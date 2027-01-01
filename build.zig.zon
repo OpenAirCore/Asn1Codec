@@ -1,0 +1,16 @@
+.{
+    .name = .asn1codec,
+    .version = "0.1.0",
+    .fingerprint = 0xa559d2be754ce432,
+    .minimum_zig_version = "0.17.1",
+    .paths = .{
+        "build.zig",
+        "build.zig.zon",
+        "runtime/goruntime",
+        "runtime/zigruntime",
+        "utils/zig",
+        "gen/zig",
+        "test/zig",
+    },
+    .dependencies = .{},
+}

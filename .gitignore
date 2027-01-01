@@ -1,0 +1,7 @@
+/asn1c
+stdout.txt
+*.pcap
+
+__pycache__/
+.zig-cache/
+zig-out/

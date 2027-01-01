@@ -1,0 +1,74 @@
+{
+  "rrc_4g/SetupRelease.go": [
+    "// encode (*v.Setup): parameterized type not implemented",
+    "// decode (*v.Setup): parameterized type not implemented"
+  ],
+  "rrc_5g/SetupRelease.go": [
+    "// encode (*v.Setup): parameterized type not implemented",
+    "// decode (*v.Setup): parameterized type not implemented"
+  ],
+  "ngap/PrivateIE_Field.go": [
+    "// encode v.Value: ClassRef NGAP-PRIVATE-IES.&Value not resolved",
+    "// decode v.Value: ClassRef NGAP-PRIVATE-IES.&Value not resolved"
+  ],
+  "ngap/PrivateIE_ID.go": [
+    "// encode (*v.Global): kind=OBJECT IDENTIFIER not implemented",
+    "// decode (*v.Global): kind=OBJECT IDENTIFIER not implemented"
+  ],
+  "ngap/ProtocolIE_FieldPair.go": [
+    "// encode v.FirstValue: ClassRef NGAP-PROTOCOL-IES-PAIR.&FirstValue not resolved",
+    "// encode v.SecondValue: ClassRef NGAP-PROTOCOL-IES-PAIR.&SecondValue not resolved",
+    "// decode v.FirstValue: ClassRef NGAP-PROTOCOL-IES-PAIR.&FirstValue not resolved",
+    "// decode v.SecondValue: ClassRef NGAP-PROTOCOL-IES-PAIR.&SecondValue not resolved"
+  ],
+  "s1ap/PrivateIE_Field.go": [
+    "// encode v.Value: ClassRef S1AP-PRIVATE-IES.&Value not resolved",
+    "// decode v.Value: ClassRef S1AP-PRIVATE-IES.&Value not resolved"
+  ],
+  "s1ap/PrivateIE_ID.go": [
+    "// encode (*v.Global): kind=OBJECT IDENTIFIER not implemented",
+    "// decode (*v.Global): kind=OBJECT IDENTIFIER not implemented"
+  ],
+  "s1ap/ProtocolIE_FieldPair.go": [
+    "// encode v.FirstValue: ClassRef S1AP-PROTOCOL-IES-PAIR.&FirstValue not resolved",
+    "// encode v.SecondValue: ClassRef S1AP-PROTOCOL-IES-PAIR.&SecondValue not resolved",
+    "// decode v.FirstValue: ClassRef S1AP-PROTOCOL-IES-PAIR.&FirstValue not resolved",
+    "// decode v.SecondValue: ClassRef S1AP-PROTOCOL-IES-PAIR.&SecondValue not resolved"
+  ],
+  "f1ap/PrivateIE_Field.go": [
+    "// encode v.Value: ClassRef F1AP-PRIVATE-IES.&Value not resolved",
+    "// decode v.Value: ClassRef F1AP-PRIVATE-IES.&Value not resolved"
+  ],
+  "f1ap/PrivateIE_ID.go": [
+    "// encode (*v.Global): kind=OBJECT IDENTIFIER not implemented",
+    "// decode (*v.Global): kind=OBJECT IDENTIFIER not implemented"
+  ],
+  "f1ap/ProtocolIE_FieldPair.go": [
+    "// encode v.FirstValue: ClassRef F1AP-PROTOCOL-IES-PAIR.&FirstValue not resolved",
+    "// encode v.SecondValue: ClassRef F1AP-PROTOCOL-IES-PAIR.&SecondValue not resolved",
+    "// decode v.FirstValue: ClassRef F1AP-PROTOCOL-IES-PAIR.&FirstValue not resolved",
+    "// decode v.SecondValue: ClassRef F1AP-PROTOCOL-IES-PAIR.&SecondValue not resolved"
+  ],
+  "xnap/PrivateIE_Field.go": [
+    "// encode v.Value: ClassRef XNAP-PRIVATE-IES.&Value not resolved",
+    "// decode v.Value: ClassRef XNAP-PRIVATE-IES.&Value not resolved"
+  ],
+  "xnap/PrivateIE_ID.go": [
+    "// encode (*v.Global): kind=OBJECT IDENTIFIER not implemented",
+    "// decode (*v.Global): kind=OBJECT IDENTIFIER not implemented"
+  ],
+  "xnap/ProtocolIE_FieldPair.go": [
+    "// encode v.FirstValue: ClassRef XNAP-PROTOCOL-IES-PAIR.&FirstValue not resolved",
+    "// encode v.SecondValue: ClassRef XNAP-PROTOCOL-IES-PAIR.&SecondValue not resolved",
+    "// decode v.FirstValue: ClassRef XNAP-PROTOCOL-IES-PAIR.&FirstValue not resolved",
+    "// decode v.SecondValue: ClassRef XNAP-PROTOCOL-IES-PAIR.&SecondValue not resolved"
+  ],
+  "e1ap/PrivateIE_Field.go": [
+    "// encode v.Value: ClassRef E1AP-PRIVATE-IES.&Value not resolved",
+    "// decode v.Value: ClassRef E1AP-PRIVATE-IES.&Value not resolved"
+  ],
+  "e1ap/PrivateIE_ID.go": [
+    "// encode (*v.Global): kind=OBJECT IDENTIFIER not implemented",
+    "// decode (*v.Global): kind=OBJECT IDENTIFIER not implemented"
+  ]
+}

@@ -1,0 +1,1015 @@
+{
+package parser
+
+import "codeup.aliyun.com/radionxt/Asn1Codec/ast"
+
+type Ident string
+
+func syntaxNamesToString(v interface{}) string {
+    items := v.([]interface{})
+    var s string
+    for i, item := range items {
+        if i > 0 {
+            s += " "
+        }
+        s += string(item.(Ident))
+    }
+    return s
+}
+
+func toClassFields(v interface{}) []ast.ObjectClassField {
+    items := v.([]interface{})
+    result := make([]ast.ObjectClassField, len(items))
+    for i, item := range items {
+        result[i] = *(item.(*ast.ObjectClassField))
+    }
+    return result
+}
+
+func toAssignments(v interface{}) []ast.Assignment {
+    items := v.([]interface{})
+    result := make([]ast.Assignment, len(items))
+    for i, item := range items {
+        result[i] = *(item.(*ast.Assignment))
+    }
+    return result
+}
+
+func flattenImports(v interface{}) []ast.Import {
+    items := v.([]interface{})
+    var result []ast.Import
+    for _, item := range items {
+        batch := item.(*[]ast.Import)
+        result = append(result, *batch...)
+    }
+    return result
+}
+
+func toImports(v interface{}) []ast.Import {
+    items := v.([]interface{})
+    result := make([]ast.Import, len(items))
+    for i, item := range items {
+        result[i] = *(item.(*ast.Import))
+    }
+    return result
+}
+
+func toFields(v interface{}) []ast.Field {
+    items := v.([]interface{})
+    result := make([]ast.Field, len(items))
+    for i, item := range items {
+        result[i] = *(item.(*ast.Field))
+    }
+    return result
+}
+
+func toFieldsFromPtrs(items []interface{}) []ast.Field {
+    result := make([]ast.Field, len(items))
+    for i, item := range items {
+        result[i] = *(item.(*ast.Field))
+    }
+    return result
+}
+
+func toFieldPtrs(v interface{}) []interface{} {
+    items := v.([]interface{})
+    result := make([]interface{}, len(items))
+    for i, item := range items {
+        result[i] = item.(*ast.Field)
+    }
+    return result
+}
+
+func toStrings(v interface{}) []string {
+    items := v.([]interface{})
+    result := make([]string, len(items))
+    for i, item := range items {
+        result[i] = string(item.(Ident))
+    }
+    return result
+}
+
+func parseSizeVal(b interface{}) int {
+    return parseInt(b)
+}
+
+func stripBlockComments(s string) string {
+	var result strings.Builder
+	inBlock := 0
+	for i := 0; i < len(s); i++ {
+		if inBlock > 0 {
+			if i+1 < len(s) && s[i] == '*' && s[i+1] == '/' {
+				inBlock--
+				i++
+			} else if i+1 < len(s) && s[i] == '/' && s[i+1] == '*' {
+				inBlock++
+				i++
+			}
+			continue
+		}
+		if i+1 < len(s) && s[i] == '/' && s[i+1] == '*' {
+			inBlock = 1
+			i++
+			continue
+		}
+		result.WriteByte(s[i])
+	}
+	return result.String()
+}
+
+func parseSizeValRef(b interface{}) (int, string) {
+    switch v := b.(type) {
+    case string:
+        n, _ := strconv.Atoi(v)
+        if n == 0 && v != "0" {
+            return 0, v // named reference
+        }
+        return n, ""
+    case []byte:
+        n, _ := strconv.Atoi(string(v))
+        return n, ""
+    }
+    return parseInt(b), ""
+}
+
+func parseInt(b interface{}) int {
+    switch v := b.(type) {
+    case []byte:
+        n, _ := strconv.Atoi(string(v))
+        return n
+    case []interface{}:
+        var s string
+        for _, c := range v {
+            s += string(c.([]byte))
+        }
+        n, _ := strconv.Atoi(s)
+        return n
+    case string:
+        n, _ := strconv.Atoi(v)
+        return n
+    }
+    return 0
+}
+
+func normalizeTableConstraint(text string) string {
+    s := strings.Join(strings.Fields(text), "")
+    if strings.HasPrefix(s, "(") && strings.HasSuffix(s, ")") {
+        s = s[1 : len(s)-1]
+    }
+    if strings.HasPrefix(s, "{{") && strings.HasSuffix(s, "}}") {
+        s = s[1 : len(s)-1]
+    }
+    return s
+}
+
+func normalizeInlineConstraint(text string) string {
+    s := strings.Join(strings.Fields(text), " ")
+    s = strings.ReplaceAll(s, "( ", "(")
+    s = strings.ReplaceAll(s, " )", ")")
+    s = strings.ReplaceAll(s, "SIZE (", "SIZE(")
+    s = strings.ReplaceAll(s, ".. ", "..")
+    s = strings.ReplaceAll(s, " ..", "..")
+    return s
+}
+
+type inlineConstraintSpec struct {
+    constraints    *ast.Constraints
+    containingType string
+}
+
+func inlineTypeString(t *ast.Type) string {
+    if t == nil {
+        return ""
+    }
+    out := string(t.Kind)
+    if t.ContainingType != "" {
+        return out + " (CONTAINING " + t.ContainingType + ")"
+    }
+    if t.Constraints == nil {
+        return out
+    }
+    c := t.Constraints
+    switch {
+    case c.SizeFixed > 0:
+        return fmt.Sprintf("%s (SIZE(%d))", out, c.SizeFixed)
+    case c.SizeMinRef != "" || c.SizeMaxRef != "" || c.SizeMin != 0 || c.SizeMax != 0:
+        min := strconv.Itoa(c.SizeMin)
+        max := strconv.Itoa(c.SizeMax)
+        if c.SizeMinRef != "" {
+            min = c.SizeMinRef
+        }
+        if c.SizeMaxRef != "" {
+            max = c.SizeMaxRef
+        }
+        return fmt.Sprintf("%s (SIZE(%s..%s))", out, min, max)
+    case c.RangeExtensible || c.RangeMinSet || c.RangeMin != 0 || c.RangeMax != 0 || c.RangeMinRef != "" || c.RangeMaxRef != "":
+        min := strconv.Itoa(c.RangeMin)
+        max := strconv.Itoa(c.RangeMax)
+        if c.RangeMinRef != "" {
+            min = c.RangeMinRef
+        }
+        if c.RangeMaxRef != "" {
+            max = c.RangeMaxRef
+        }
+        ext := ""
+        if c.RangeExtensible {
+            ext = ", ..."
+        }
+        return fmt.Sprintf("%s (%s..%s%s)", out, min, max, ext)
+    default:
+        return out
+    }
+}
+
+type seqFields struct {
+    fields         []ast.Field
+    extensible     bool
+    rootFieldCount int
+    extGroups      [][]int // indices into fields for each extension group
+    extExplicit    []bool
+}
+
+type extGroupList struct {
+    groups []interface{} // []*extGroup
+    fields []interface{} // []*ast.Field (flat)
+}
+
+type extGroup struct {
+    fields []interface{} // []*ast.Field
+    explicit bool
+}
+}
+
+Module <- _ name:Ident _ oid:OID? _ "DEFINITIONS" _ opts:ModuleOptions? _ "::=" _ "BEGIN" _ imports:ImportsClause? _ assigns:Assignment* _ "END" _ {
+    m := &ast.Module{
+        Name:        string(name.(Ident)),
+        Assignments: toAssignments(assigns),
+    }
+    if imports != nil {
+        m.Imports = flattenImports(imports)
+    }
+    _ = oid
+    _ = opts
+    return m, nil
+}
+
+OID <- "{" _ [^}]* _ "}" {
+    return nil, nil
+}
+
+ModuleOptions <- "AUTOMATIC" _ "TAGS" / "EXTENSIBILITY" _ "IMPLIED" {
+    return nil, nil
+}
+
+ImportsClause <- "IMPORTS" _ imports:ImportList+ _ ";" {
+    return imports, nil
+}
+
+ImportList <- _ symbols:ImportSymbolList _ "FROM" _ mod:Ident {
+    modName := string(mod.(Ident))
+    syms := symbols.([]Ident)
+    result := make([]ast.Import, len(syms))
+    for i, s := range syms {
+        result[i] = ast.Import{Name: string(s), Module: modName}
+    }
+    return &result, nil
+} / _ name:Ident _ "FROM" _ mod:Ident {
+    return &[]ast.Import{{
+        Name:   string(name.(Ident)),
+        Module: string(mod.(Ident)),
+    }}, nil
+}
+
+ImportSymbolList <- first:ImportSymbol rest:(_ "," _ ImportSymbol)* {
+    result := []Ident{first.(Ident)}
+    for _, r := range rest.([]interface{}) {
+        items := r.([]interface{})
+        result = append(result, items[3].(Ident))
+    }
+    return result, nil
+}
+
+ImportSymbol <- name:Ident _ "{" _ "}" {
+    return name, nil
+} / id:Ident {
+    return id, nil
+}
+
+Assignment <- ObjectSetAssignment / ClassAssignment / ValueAssignment / TypeAssignment
+
+ValueAssignment <- _ name:Ident _ typ:Type _ "::=" _ value:Value {
+    val := ""
+    if value != nil {
+        val = value.(string)
+    }
+    return &ast.Assignment{
+        Name:  string(name.(Ident)),
+        Type:  typ.(*ast.Type),
+        Value: strings.TrimSpace(val),
+    }, nil
+}
+
+Value <- [^\r\n]+ {
+    s := string(c.text)
+    s = stripBlockComments(s)
+    if idx := strings.Index(s, "--"); idx >= 0 {
+        s = strings.TrimSpace(s[:idx])
+    }
+    return s, nil
+}
+
+ObjectSetAssignment <- _ name:Ident _ className:Ident _ "::=" _ "{" _ values:ObjectSetValues _ "}" {
+    return &ast.Assignment{
+        Name: string(name.(Ident)),
+        ObjectSet: &ast.ObjectSet{
+            Class:  string(className.(Ident)),
+            Values: values.([]ast.ObjectSetValue),
+        },
+    }, nil
+}
+
+ObjectSetValues <- first:ObjectSetFieldItem rest:(_nl ObjectSetFieldItem)* tail:(ObjectSetExt _ ObjectSetSep? more:(_nl ObjectSetFieldItem)*)? {
+    // Field-value pairs on separate lines → combine into one ObjectSetValue
+    fields := []ast.ObjectSetFieldValue{*(first.(*ast.ObjectSetFieldValue))}
+    for _, r := range rest.([]interface{}) {
+        items := r.([]interface{})
+        fields = append(fields, *(items[1].(*ast.ObjectSetFieldValue)))
+    }
+    if tail != nil {
+        // X.681 extension elements: fields after the extension marker
+        // are combined into the same object value.
+        t := tail.([]interface{})
+        for _, r := range t[3].([]interface{}) {
+            items := r.([]interface{})
+            fields = append(fields, *(items[1].(*ast.ObjectSetFieldValue)))
+        }
+    }
+    return []ast.ObjectSetValue{{Fields: fields}}, nil
+} / first:ObjectSetItem rest:(_ ObjectSetSep _ ObjectSetItem)* tail:(_ ObjectSetSep? _ ObjectSetExt _ ObjectSetSep? more:(_ ObjectSetSep? _ ObjectSetItem)*)? {
+    // Inline objects or refs separated by | or ,
+    result := []ast.ObjectSetValue{*(first.(*ast.ObjectSetValue))}
+    for _, r := range rest.([]interface{}) {
+        items := r.([]interface{})
+        result = append(result, *(items[3].(*ast.ObjectSetValue)))
+    }
+    if tail != nil {
+        // X.681: elements listed after the extension marker
+        // ({ a | b, ..., c | d }) are extension elements.
+        t := tail.([]interface{})
+        for _, r := range t[6].([]interface{}) {
+            items := r.([]interface{})
+            result = append(result, *(items[3].(*ast.ObjectSetValue)))
+        }
+    }
+    return result, nil
+} / "..." {
+    return []ast.ObjectSetValue{}, nil
+}
+
+ObjectSetSep <- "|" / ","
+
+ObjectSetExt <- _ ObjectSetSep? _ "..."
+
+ObjectSetItem <- "{" _ fields:InlineField+ _ "}" {
+    items := fields.([]interface{})
+    vals := make([]ast.ObjectSetFieldValue, len(items))
+    for i, v := range items {
+        vals[i] = *(v.(*ast.ObjectSetFieldValue))
+    }
+    return &ast.ObjectSetValue{Fields: vals}, nil
+} / id:Ident {
+    return &ast.ObjectSetValue{Fields: []ast.ObjectSetFieldValue{{
+        Name: "$ref", Value: string(id.(Ident)),
+    }}}, nil
+}
+
+InlineField <- _ name:ValueIdent _ value:InlineFieldValue {
+    out := &ast.ObjectSetFieldValue{Name: name.(string)}
+    switch v := value.(type) {
+    case string:
+        out.Value = v
+    case *ast.Type:
+        out.Type = v
+        out.Value = inlineTypeString(v)
+    default:
+        return nil, fmt.Errorf("unsupported inline field value %T", value)
+    }
+    return out, nil
+}
+
+InlineFieldValue <- "OCTET" _ "STRING" _ ic:inlineConstraint? {
+    t := &ast.Type{Kind: ast.KindOctetString}
+    if ic != nil {
+        spec := ic.(*inlineConstraintSpec)
+        t.Constraints = spec.constraints
+        t.ContainingType = spec.containingType
+    }
+    return t, nil
+} / "BIT" _ "STRING" _ ic:inlineConstraint? {
+    t := &ast.Type{Kind: ast.KindBitString}
+    if ic != nil {
+        spec := ic.(*inlineConstraintSpec)
+        t.Constraints = spec.constraints
+        t.ContainingType = spec.containingType
+    }
+    return t, nil
+} / IntegerType / ObjectSetFieldValue
+
+inlineConstraint <- "(" _ "CONTAINING" _ target:Ident _ ")" {
+    return &inlineConstraintSpec{containingType: string(target.(Ident))}, nil
+} / sc:SizeConstraint {
+    return &inlineConstraintSpec{constraints: sc.(*ast.Constraints)}, nil
+}
+
+ObjectSetFieldItem <- words:SameLineIdents _s sep:ObjectSetSep? {
+    idents := words.([]Ident)
+    _ = sep
+    if len(idents) < 2 {
+        return &ast.ObjectSetFieldValue{Name: "$ref", Value: string(idents[0])}, nil
+    }
+    var name string
+    for i, id := range idents[:len(idents)-1] {
+        if i > 0 { name += " " }
+        name += string(id)
+    }
+    return &ast.ObjectSetFieldValue{Name: name, Value: string(idents[len(idents)-1])}, nil
+}
+
+_nl <- [ \t\r\n]*
+
+SameLineIdents <- first:Ident rest:(_s Ident)* {
+    result := []Ident{first.(Ident)}
+    for _, r := range rest.([]interface{}) {
+        items := r.([]interface{})
+        result = append(result, items[1].(Ident))
+    }
+    return result, nil
+}
+
+IdentList <- first:Ident rest:(_ Ident)* {
+    result := []Ident{first.(Ident)}
+    for _, r := range rest.([]interface{}) {
+        items := r.([]interface{})
+        result = append(result, items[1].(Ident))
+    }
+    return result, nil
+}
+
+_s "inline whitespace" <- [ \t]*
+
+ObjectSetField <- _ names:ObjectSetNames _ value:ObjectSetFieldValue {
+    return &ast.ObjectSetFieldValue{
+        Name:  names.(string),
+        Value: value.(string),
+    }, nil
+}
+
+ObjectSetNames <- first:Ident rest:(_ Ident)* {
+    result := string(first.(Ident))
+    for _, r := range rest.([]interface{}) {
+        items := r.([]interface{})
+        result += " " + string(items[1].(Ident))
+    }
+    return result, nil
+}
+
+ObjectSetFieldValue <- num:Number {
+    return num.(string), nil
+} / str:StringLiteral {
+    return str.(string), nil
+} / id:ValueIdent {
+    return id, nil
+}
+
+StringLiteral <- '"' [^"]* '"' {
+    return string(c.text), nil
+}
+
+ValueIdent <- [a-zA-Z][a-zA-Z0-9-]* {
+    return string(c.text), nil
+}
+
+Number <- [0-9]+ {
+    return string(c.text), nil
+}
+
+ClassAssignment <- _ name:Ident _ "::=" _ "CLASS" _ "{" _ fields:ClassFieldList _ "}" _ ws:(WithSyntax)? {
+    oc := &ast.ObjectClass{
+        Fields: fields.([]ast.ObjectClassField),
+    }
+    if ws != nil {
+        oc.WithSyntax = ws.([]string)
+    }
+    return &ast.Assignment{
+        Name:        string(name.(Ident)),
+        ObjectClass: oc,
+    }, nil
+}
+
+ClassFieldList <- first:ClassField rest:(_ "," _ ClassField)* {
+    result := []interface{}{first}
+    for _, r := range rest.([]interface{}) {
+        items := r.([]interface{})
+        result = append(result, items[3])
+    }
+    return toClassFields(result), nil
+}
+
+ClassField <- _ "&" name:Ident _ typ:ClassFieldType? _ opt:("OPTIONAL")? _ def:("DEFAULT" _ ValueIdent)? _ unique:("UNIQUE")? {
+    cf := ast.ObjectClassField{Name: string(name.(Ident))}
+    if typ != nil {
+        cf.Type = *typ.(*ast.Type)
+    }
+    if opt != nil {
+        cf.Optional = true
+    }
+    if unique != nil {
+        cf.Unique = true
+    }
+    _ = def
+    return &cf, nil
+}
+
+ClassFieldType <- IntegerType / OctetStringType / BooleanType / BitStringType / EnumeratedType / TypeReference
+
+WithSyntax <- "WITH" _ "SYNTAX" _ "{" _ items:SyntaxItem+ _ "}" {
+    result := items.([]interface{})
+    strs := make([]string, len(result))
+    for i, v := range result {
+        strs[i] = v.(string)
+    }
+    return strs, nil
+}
+
+SyntaxItem <- _ "[" _ names:SyntaxNames _ "&" ref:Ident _ "]" {
+    namesStr := syntaxNamesToString(names)
+    return "[" + namesStr + "(&" + string(ref.(Ident)) + ")]", nil
+} / _ names:SyntaxNames _ "&" ref:Ident {
+    namesStr := syntaxNamesToString(names)
+    return namesStr + "(&" + string(ref.(Ident)) + ")", nil
+}
+
+SyntaxNames <- first:Ident rest:(_ Ident)* {
+    result := []interface{}{first}
+    for _, r := range rest.([]interface{}) {
+        items := r.([]interface{})
+        result = append(result, items[1])
+    }
+    return result, nil
+}
+
+TypeAssignment <- _ name:Ident _ params:Parameters? _ "::=" _ typ:Type {
+    a := &ast.Assignment{
+        Name: string(name.(Ident)),
+        Type: typ.(*ast.Type),
+    }
+    if params != nil {
+        a.Type.Parameters = *(params.(*[]ast.Parameter))
+    }
+    return a, nil
+}
+
+Parameters <- "{" _ first:Parameter rest:(_ "," _ Parameter)* _ "}" {
+    result := []ast.Parameter{*(first.(*ast.Parameter))}
+    for _, r := range rest.([]interface{}) {
+        items := r.([]interface{})
+        result = append(result, *(items[3].(*ast.Parameter)))
+    }
+    return &result, nil
+}
+
+Parameter <- className:ValueIdent _ ":" _ paramName:Ident {
+    return &ast.Parameter{
+        Name:  string(paramName.(Ident)),
+        Class: string(className.(string)),
+    }, nil
+} / paramName:Ident {
+    return &ast.Parameter{
+        Name: string(paramName.(Ident)),
+    }, nil
+}
+
+Type <- SequenceType / SequenceOfType / ChoiceType / EnumeratedType / BitStringType / OctetStringType / ObjectIdentifierType / NullType / BooleanType / IntegerType / TypeReference
+
+ObjectIdentifierType <- "OBJECT" _ "IDENTIFIER" {
+    return &ast.Type{Kind: ast.KindObjectIdentifier}, nil
+}
+
+IntegerType <- "INTEGER" _ named:NamedNumberList? _ rc:(RangeConstraint / SingleIntConstraint)? {
+    t := &ast.Type{Kind: ast.KindInteger}
+    if named != nil {
+        t.NamedNumbers = named.([]ast.NamedNumber)
+    }
+    if rc != nil {
+        t.Constraints = rc.(*ast.Constraints)
+    }
+    return t, nil
+}
+
+NamedNumberList <- "{" _ first:NamedNumber rest:(_ "," _ NamedNumber)* _ "}" {
+    result := []ast.NamedNumber{*(first.(*ast.NamedNumber))}
+    for _, r := range rest.([]interface{}) {
+        items := r.([]interface{})
+        result = append(result, *(items[3].(*ast.NamedNumber)))
+    }
+    return result, nil
+}
+
+NamedNumber <- name:Ident _ "(" _ num:NumberToken _ ")" {
+    return &ast.NamedNumber{Name: string(name.(Ident)), Value: num.(int)}, nil
+} / name:Ident {
+    // Name referring to a previously defined value; keep name only.
+    return &ast.NamedNumber{Name: string(name.(Ident)), Value: 0}, nil
+}
+
+NumberToken <- "-"? [0-9]+ {
+    return parseInt(c.text), nil
+}
+
+SingleIntConstraint <- "(" _ val:SignedNumber _ ")" {
+    valInt, _ := parseSizeValRef(val)
+    return &ast.Constraints{RangeMin: valInt, RangeMax: valInt, RangeMinSet: true}, nil
+}
+
+BooleanType <- "BOOLEAN" {
+    return &ast.Type{Kind: ast.KindBoolean}, nil
+}
+
+NullType <- "NULL" {
+    return &ast.Type{Kind: ast.KindNull}, nil
+}
+
+OctetStringType <- "OCTET" _ "STRING" _ ic:inlineConstraint? {
+    t := &ast.Type{Kind: ast.KindOctetString}
+    if ic != nil {
+        spec := ic.(*inlineConstraintSpec)
+        t.Constraints = spec.constraints
+        t.ContainingType = spec.containingType
+    }
+    return t, nil
+}
+
+BitStringType <- "BIT" _ "STRING" _ named:NamedNumberList? _ sc:(SizeConstraint)? {
+    t := &ast.Type{Kind: ast.KindBitString}
+    if named != nil {
+        t.NamedNumbers = named.([]ast.NamedNumber)
+    }
+    if sc != nil {
+        t.Constraints = sc.(*ast.Constraints)
+    }
+    return t, nil
+}
+
+EnumeratedType <- "ENUMERATED" _ "{" _ values:EnumValueList _ ext:EnumExt? _ extVals:EnumExtValues? _ "}" {
+    t := &ast.Type{Kind: ast.KindEnumerated, EnumValues: toStrings(values)}
+    if ext != nil {
+        t.Extensible = true
+        t.RootFieldCount = len(t.EnumValues)
+    }
+    if extVals != nil {
+        t.EnumValues = append(t.EnumValues, toStrings(extVals)...)
+    }
+    return t, nil
+}
+
+EnumValueList <- first:EnumValue rest:(_ "," _ EnumValue)* {
+    result := []interface{}{first}
+    for _, r := range rest.([]interface{}) {
+        items := r.([]interface{})
+        result = append(result, items[3])
+    }
+    return result, nil
+}
+
+EnumExt <- _ "," _ "..." {
+    return true, nil
+}
+
+EnumExtValues <- _ "," _ first:EnumValue rest:(_ "," _ EnumValue)* {
+    result := []interface{}{first}
+    for _, r := range rest.([]interface{}) {
+        items := r.([]interface{})
+        result = append(result, items[3])
+    }
+    return result, nil
+}
+
+EnumValue <- name:Ident _ ("(" _ [0-9]+ _ ")")? {
+    return name, nil
+}
+
+RangeConstraint <- "(" _ min:SignedNumber _ ".." _ max:SignedNumber _ rest:(_ "|" _ SignedNumber)* _ ext:(_ "," _ "...")? _ extAdds:RangeExtAdditions? _ ")" {
+    _ = rest
+    _ = extAdds
+    minVal, minRef := parseSizeValRef(min)
+    maxVal, maxRef := parseSizeValRef(max)
+    cs := &ast.Constraints{
+        RangeMin: minVal, RangeMax: maxVal,
+        RangeMinRef: minRef, RangeMaxRef: maxRef,
+        RangeMinSet: true,
+    }
+    if ext != nil {
+        cs.RangeExtensible = true
+    }
+    return cs, nil
+}
+
+RangeExtAdditions <- _ "," _ first:RangeExtAddition rest:(_ "," _ RangeExtAddition)* {
+    return first, nil
+}
+
+RangeExtAddition <- SignedNumber _ ".." _ SignedNumber _ union:(_ "|" _ SignedNumber)* {
+    return true, nil
+} / SignedNumber _ union:(_ "|" _ SignedNumber)* {
+    return true, nil
+}
+
+SignedNumber <- "-"? [0-9]+ {
+    return c.text, nil
+} / Ident {
+    return string(c.text), nil
+}
+
+SizeConstraint <- "(" _ "SIZE" _ "(" _ size:SizeValue _ ext:(_ "," _ "...")? _ extAdds:SizeExtAdditions? _ ")" _ ")" {
+    _ = extAdds
+    if ext != nil {
+        if c, ok := size.(*ast.Constraints); ok {
+            c.SizeExtensible = true
+        }
+    }
+    return size, nil
+} / "(" _ "CONTAINING" _ [^)]* _ ")" {
+    return nil, nil
+}
+
+SizeExtAdditions <- _ "," _ SizeValue rest:(_ "," _ SizeValue)* {
+    return true, nil
+}
+
+SizeValue <- min:SizeNum _ ".." _ max:SizeNum {
+    minVal, minRef := parseSizeValRef(min)
+    maxVal, maxRef := parseSizeValRef(max)
+    return &ast.Constraints{
+        SizeMin: minVal, SizeMax: maxVal,
+        SizeMinRef: minRef, SizeMaxRef: maxRef,
+    }, nil
+} / fixed:SizeNum {
+    val, ref := parseSizeValRef(fixed)
+    return &ast.Constraints{
+        SizeFixed: val,
+        SizeMinRef: ref, SizeMaxRef: ref,
+    }, nil
+}
+
+SizeNum <- [0-9]+ {
+    return c.text, nil
+} / Ident {
+    return string(c.text), nil
+}
+
+SequenceType <- "SEQUENCE" _ "{" _ fields:FieldListWithExt? _ "}" {
+    t := &ast.Type{Kind: ast.KindSequence}
+    if fields != nil {
+        f := fields.(*seqFields)
+        t.Fields = f.fields
+        t.Extensible = f.extensible
+        t.RootFieldCount = f.rootFieldCount
+        t.ExtensionGroups = f.extGroups
+        t.ExtensionGroupExplicit = f.extExplicit
+    }
+    return t, nil
+}
+
+ChoiceType <- "CHOICE" _ "{" _ fields:FieldListWithExt? _ "}" {
+    t := &ast.Type{Kind: ast.KindChoice}
+    if fields != nil {
+        f := fields.(*seqFields)
+        t.Fields = f.fields
+        t.Extensible = f.extensible
+        t.RootFieldCount = f.rootFieldCount
+        t.ExtensionGroups = f.extGroups
+        t.ExtensionGroupExplicit = f.extExplicit
+    }
+    return t, nil
+}
+
+FieldListWithExt <- first:FieldList _ "," _ "..." _ "," _ ext:FieldListExt {
+    root := toFields(first)
+    egl := ext.(*extGroupList)
+    flatExt := toFieldsFromPtrs(egl.fields)
+    sf := &seqFields{fields: root, extensible: true, rootFieldCount: len(root)}
+    sf.fields = append(sf.fields, flatExt...)
+    // Build extGroups indices relative to the flat fields slice
+    groupStart := len(root)
+    for _, g := range egl.groups {
+        group := g.(*extGroup)
+        count := len(group.fields)
+        indices := make([]int, count)
+        for i := 0; i < count; i++ {
+            indices[i] = groupStart + i
+        }
+        sf.extGroups = append(sf.extGroups, indices)
+        sf.extExplicit = append(sf.extExplicit, group.explicit)
+        groupStart += count
+    }
+    return sf, nil
+} / first:FieldList _ "," _ "..." {
+    root := toFields(first)
+    sf := &seqFields{fields: root, extensible: true, rootFieldCount: len(root)}
+    return sf, nil
+} / first:FieldList {
+    root := toFields(first)
+    sf := &seqFields{fields: root, rootFieldCount: len(root)}
+    return sf, nil
+} / "..." _ "," _ ext:FieldListExt {
+    egl := ext.(*extGroupList)
+    flatExt := toFieldsFromPtrs(egl.fields)
+    sf := &seqFields{fields: flatExt, extensible: true, rootFieldCount: 0}
+    groupStart := 0
+    for _, g := range egl.groups {
+        group := g.(*extGroup)
+        count := len(group.fields)
+        indices := make([]int, count)
+        for i := 0; i < count; i++ {
+            indices[i] = groupStart + i
+        }
+        sf.extGroups = append(sf.extGroups, indices)
+        sf.extExplicit = append(sf.extExplicit, group.explicit)
+        groupStart += count
+    }
+    return sf, nil
+} / "..." {
+    return &seqFields{extensible: true, rootFieldCount: 0}, nil
+}
+
+FieldListExt <- first:ExtensionGroup rest:(_ "," _ ExtensionGroup)* {
+    var groups []interface{}
+    var allFields []interface{}
+    addGroup := func(g interface{}) {
+        group := g.(*extGroup)
+        groups = append(groups, group)
+        allFields = append(allFields, group.fields...)
+    }
+    addGroup(first)
+    for _, r := range rest.([]interface{}) {
+        items := r.([]interface{})
+        addGroup(items[3])
+    }
+    return &extGroupList{groups: groups, fields: allFields}, nil
+}
+
+ExtensionGroup <- _ "[[" _ fields:FieldList _ "]]" {
+    return &extGroup{fields: toFieldPtrs(fields), explicit: true}, nil
+} / _ "[[" _ _ "]]" {
+    return &extGroup{explicit: true}, nil
+} / field:Field {
+    return &extGroup{fields: []interface{}{field.(*ast.Field)}}, nil
+}
+
+SequenceOfType <- "SEQUENCE" _ sc:SizeConstraint? _ "OF" _ elemType:Type {
+    et := elemType.(*ast.Type)
+    t := &ast.Type{Kind: ast.KindSequenceOf, ElementType: et}
+    if sc != nil {
+        t.Constraints = sc.(*ast.Constraints)
+    }
+    return t, nil
+}
+
+FieldList <- first:Field rest:(_ "," _ Field)* {
+    result := []interface{}{first}
+    for _, r := range rest.([]interface{}) {
+        items := r.([]interface{})
+        result = append(result, items[3])
+    }
+    return result, nil
+}
+
+Field <- _ name:Ident _ typ:Type _ opt:Optional? _ def:Default? _ {
+    f := ast.Field{
+        Name: string(name.(Ident)),
+        Type: *typ.(*ast.Type),
+    }
+    if opt != nil {
+        f.Optional = true
+    }
+    if def != nil {
+        f.Default = true
+        f.DefaultValue = def.(string)
+    }
+    return &f, nil
+}
+
+Optional <- "OPTIONAL" {
+    return true, nil
+}
+
+Default <- "DEFAULT" _ v:DefaultValue {
+    return v.(string), nil
+}
+
+DefaultValue <- v:SignedNumber {
+    switch x := v.(type) {
+    case []byte:
+        return string(x), nil
+    case string:
+        return x, nil
+    default:
+        return "", nil
+    }
+} / v:ValueIdent {
+    return string(v.(Ident)), nil
+} / v:BitStringLiteral {
+    return string(v.([]byte)), nil
+} / "TRUE" {
+    return "TRUE", nil
+} / "FALSE" {
+    return "FALSE", nil
+} / "NULL" {
+    return "NULL", nil
+}
+
+BitStringLiteral <- "'" [0-9A-Fa-f ]* "'" [BbHh] {
+    return c.text, nil
+}
+
+WithComponentsConstraint <- "(" _ "WITH" _ "COMPONENTS" _ BalancedBraces _ ")" {
+    return nil, nil
+}
+
+BalancedBraces <- "{" ( BalancedBraces / [^{}] )* "}" {
+    return nil, nil
+}
+
+TypeReference <- className:Ident _ "." _ "&" _ fieldName:Ident _ tc:TableConstraint? {
+    t := &ast.Type{Kind: ast.KindClassRef, Name: string(className.(Ident)) + ".&" + string(fieldName.(Ident))}
+    if tc != nil {
+        t.TableConstraint = tc.(string)
+    }
+    return t, nil
+} / id:Ident _ WithComponentsConstraint? _ sc:SizeConstraint? _ tc:TableConstraint? _ params:ActualParams? {
+    t := &ast.Type{Kind: ast.KindRef, Name: string(id.(Ident))}
+    if sc != nil {
+        t.Constraints = sc.(*ast.Constraints)
+    }
+    if tc != nil {
+        // A lone object set argument { {X} } is a table constraint,
+        // not an actual parameter list — try TableConstraint first.
+        t.TableConstraint = tc.(string)
+    }
+    if params != nil {
+        t.Parameters = *(params.(*[]ast.Parameter))
+        t.ActualParameters = *(params.(*[]ast.Parameter))
+    }
+    return t, nil
+}
+
+ActualParams <- "{" _ first:ActualParam rest:(_ "," _ ActualParam)* _ "}" {
+    result := []ast.Parameter{*(first.(*ast.Parameter))}
+    for _, r := range rest.([]interface{}) {
+        items := r.([]interface{})
+        result = append(result, *(items[3].(*ast.Parameter)))
+    }
+    return &result, nil
+}
+
+ActualParam <- "{" _ content:TextUntilCloseBrace "}" {
+    // Object set / single-brace argument, e.g. { 1, maxX, {IEsSetParam} }
+    return &ast.Parameter{Reference: "{" + content.(string) + "}"}, nil
+} / "-"? [0-9]+ {
+    return &ast.Parameter{Reference: string(c.text)}, nil
+} / id:Ident {
+    return &ast.Parameter{Name: string(id.(Ident))}, nil
+}
+
+TextUntilCloseBrace <- [^{}]* {
+    return string(c.text), nil
+}
+
+TableConstraint <- "(" _ "{" _ [^}]* _ "}" _ "{" _ [^}]* _ "}" _ ")" {
+    return normalizeTableConstraint(string(c.text)), nil
+} / "(" _ "{" _ [^}]* _ "}" _ ")" {
+    return normalizeTableConstraint(string(c.text)), nil
+} / "{" _ "{" _ [^}]+ _ "}" _ "}" {
+    return normalizeTableConstraint(string(c.text)), nil
+}
+
+Ident <- !Keyword [a-zA-Z]([a-zA-Z0-9] / "-" !"-")* {
+    return Ident(c.text), nil
+}
+
+Keyword <- ("DEFINITIONS" / "BEGIN" / "END" / "IMPORTS" / "FROM" / "EXPORTS"
+    / "INTEGER" / "BOOLEAN" / "NULL" / "TRUE" / "FALSE"
+    / "OCTET" / "BIT" / "STRING" / "ENUMERATED"
+    / "SEQUENCE" / "CHOICE" / "OF" / "SET"
+    / "OPTIONAL" / "DEFAULT" / "SIZE"
+    / "CLASS" / "SYNTAX" / "WITH"
+    / "ABSENT" / "PRESENT" / "UNIVERSAL" / "APPLICATION" / "PRIVATE"
+    / "COMPONENTS" / "COMPONENT" / "ALL" / "UNIQUE") ![a-zA-Z0-9-]
+
+_ "whitespace" <- (Comment / [ \t\r\n])*
+
+Comment <- "--" ( !CommentClose [^\r\n] )* CommentClose? / BlockComment
+
+CommentClose <- "--" &[^-\r\n]
+
+BlockComment <- "/*" ( BlockComment / !"*/" . )* "*/"

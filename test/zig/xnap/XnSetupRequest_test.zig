@@ -1,0 +1,19 @@
+const std = @import("std");
+const m = @import("xnap");
+const runtime = m.runtime;
+
+test "TestXnapXnSetupRequestDecodeEncode" {
+    @setEvalBranchQuota(1000000);
+    const input = &[_]u8{
+        0x00, 0x11, 0x00, 0x29, 0x00, 0x00, 0x03, 0x00, 0x0e, 0x00, 0x08, 0x00, 0x02, 0xf8, 0x99, 0x10,
+        0x00, 0x00, 0x01, 0x00, 0x4b, 0x00, 0x0d, 0x00, 0x00, 0x00, 0x00, 0x01, 0x00, 0x02, 0xf8, 0x99,
+        0x00, 0x00, 0x00, 0x20, 0x00, 0x04, 0x00, 0x05, 0x00, 0x02, 0xf8, 0x99, 0x01,
+    };
+    var diag: runtime.Diagnostic = .{};
+    var decoded = try m.XnAP_PDU.decodeOwned(std.testing.allocator, input, .{}, &diag);
+    defer decoded.deinit();
+    var arena = std.heap.ArenaAllocator.init(std.testing.allocator);
+    defer arena.deinit();
+    const out = try decoded.value.encodeAlloc(arena.allocator(), .{}, &diag);
+    try std.testing.expectEqualSlices(u8, input, out);
+}

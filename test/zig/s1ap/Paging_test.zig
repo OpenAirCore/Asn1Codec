@@ -1,0 +1,19 @@
+const std = @import("std");
+const m = @import("s1ap");
+const runtime = m.runtime;
+
+test "TestS1apPagingDecodeEncode" {
+    @setEvalBranchQuota(1000000);
+    const input = &[_]u8{
+        0x00, 0x0a, 0x40, 0x27, 0x00, 0x00, 0x04, 0x00, 0x50, 0x40, 0x02, 0x80, 0xc0, 0x00, 0x2b, 0x40,
+        0x06, 0x00, 0x10, 0x00, 0x00, 0x2e, 0xf3, 0x00, 0x6d, 0x40, 0x01, 0x00, 0x00, 0x2e, 0x40, 0x0b,
+        0x00, 0x00, 0x2f, 0x40, 0x06, 0x00, 0x64, 0xf0, 0x11, 0x00, 0x52,
+    };
+    var diag: runtime.Diagnostic = .{};
+    var decoded = try m.S1AP_PDU.decodeOwned(std.testing.allocator, input, .{}, &diag);
+    defer decoded.deinit();
+    var arena = std.heap.ArenaAllocator.init(std.testing.allocator);
+    defer arena.deinit();
+    const out = try decoded.value.encodeAlloc(arena.allocator(), .{}, &diag);
+    try std.testing.expectEqualSlices(u8, input, out);
+}

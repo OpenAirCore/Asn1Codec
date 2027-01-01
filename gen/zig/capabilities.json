@@ -1,0 +1,54 @@
+{
+  "rrc_4g/SetupRelease.zig": [
+    "parameterized type ElementTypeParam not implemented"
+  ],
+  "rrc_5g/SetupRelease.zig": [
+    "parameterized type ElementTypeParam not implemented"
+  ],
+  "ngap/PrivateIE_Field.zig": [
+    "ClassRef NGAP-PRIVATE-IES.&Value not resolved"
+  ],
+  "ngap/PrivateIE_ID.zig": [
+    "OBJECT IDENTIFIER not implemented"
+  ],
+  "ngap/ProtocolIE_FieldPair.zig": [
+    "ClassRef NGAP-PROTOCOL-IES-PAIR.&FirstValue not resolved",
+    "ClassRef NGAP-PROTOCOL-IES-PAIR.&SecondValue not resolved"
+  ],
+  "s1ap/PrivateIE_Field.zig": [
+    "ClassRef S1AP-PRIVATE-IES.&Value not resolved"
+  ],
+  "s1ap/PrivateIE_ID.zig": [
+    "OBJECT IDENTIFIER not implemented"
+  ],
+  "s1ap/ProtocolIE_FieldPair.zig": [
+    "ClassRef S1AP-PROTOCOL-IES-PAIR.&FirstValue not resolved",
+    "ClassRef S1AP-PROTOCOL-IES-PAIR.&SecondValue not resolved"
+  ],
+  "f1ap/PrivateIE_Field.zig": [
+    "ClassRef F1AP-PRIVATE-IES.&Value not resolved"
+  ],
+  "f1ap/PrivateIE_ID.zig": [
+    "OBJECT IDENTIFIER not implemented"
+  ],
+  "f1ap/ProtocolIE_FieldPair.zig": [
+    "ClassRef F1AP-PROTOCOL-IES-PAIR.&FirstValue not resolved",
+    "ClassRef F1AP-PROTOCOL-IES-PAIR.&SecondValue not resolved"
+  ],
+  "xnap/PrivateIE_Field.zig": [
+    "ClassRef XNAP-PRIVATE-IES.&Value not resolved"
+  ],
+  "xnap/PrivateIE_ID.zig": [
+    "OBJECT IDENTIFIER not implemented"
+  ],
+  "xnap/ProtocolIE_FieldPair.zig": [
+    "ClassRef XNAP-PROTOCOL-IES-PAIR.&FirstValue not resolved",
+    "ClassRef XNAP-PROTOCOL-IES-PAIR.&SecondValue not resolved"
+  ],
+  "e1ap/PrivateIE_Field.zig": [
+    "ClassRef E1AP-PRIVATE-IES.&Value not resolved"
+  ],
+  "e1ap/PrivateIE_ID.zig": [
+    "OBJECT IDENTIFIER not implemented"
+  ]
+}
