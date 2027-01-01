@@ -13,7 +13,7 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 DEFAULT_DOCS_DIR = ROOT / "tools" / "docs"
 ARCHIVE_BASE = "https://www.3gpp.org/ftp/Specs/archive"
 
-SPECS = ("36331-j50", "36413-j20", "38331-h20", "38413-h30", "38473-j50", "38423-j50", "37483-j50", "37355-j40")
+SPECS = ("36331-j50", "36413-j20", "38331-h20", "38413-h30", "38473-j50", "38423-j50", "37483-j50", "37355-j40", "38455-j30")
 
 
 def spec_url(spec):
@@ -71,7 +71,7 @@ def download_all(docs_dir=DEFAULT_DOCS_DIR, specs=SPECS, force=False):
 
 def main():
     parser = argparse.ArgumentParser(
-        description="从 3GPP 下载 36331-j50、36413-j20、38331-h20、38413-h30、38473-j50、38423-j50、37483-j50、37355-j40 规范文档"
+        description="从 3GPP 下载 36331-j50、36413-j20、38331-h20、38413-h30、38473-j50、38423-j50、37483-j50、37355-j40、38455-j30 规范文档"
     )
     parser.add_argument(
         "specs",

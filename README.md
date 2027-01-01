@@ -1,6 +1,6 @@
 # Asn1Codec
 
-ASN.1 codec generator: parse 3GPP ASN.1 specs (36.331 RRC 4G / 38.331 RRC 5G / 38.413 NGAP / 36.413 S1AP / 38.473 F1AP / 38.423 XnAP / 37.483 E1AP / 37.355 LPP), generate Go UPER/APER codec libraries. Requires Go 1.24+.
+ASN.1 codec generator: parse 3GPP ASN.1 specs (36.331 RRC 4G / 38.331 RRC 5G / 38.413 NGAP / 36.413 S1AP / 38.473 F1AP / 38.423 XnAP / 37.483 E1AP / 37.355 LPP / 38.455 NRPPa), generate Go UPER/APER codec libraries. Requires Go 1.24+.
 
 ## 验证与支持边界
 
@@ -13,7 +13,7 @@ ASN.1 codec generator: parse 3GPP ASN.1 specs (36.331 RRC 4G / 38.331 RRC 5G / 3
 需要 `python3`；Go 模块下载需能够访问 go.mod 中的现有私有 openapi 依赖。
 工具不会自动安装或获取私有仓库凭据。
 
-默认生成拒绝未支持构造。八套规范通过显式 `-allow-unsupported` 生成，例外列在
+默认生成拒绝未支持构造。九套规范通过显式 `-allow-unsupported` 生成，例外列在
 [`gen/go/capabilities.json`](gen/go/capabilities.json)，这些路径返回 `goruntime.ErrUnsupported`，
 不代表全部 ASN.1 标准构造均已实现。BER 是独立运行时 API，不支持通过生成器选择 BER。
 
@@ -39,7 +39,7 @@ CONTAINING 已成功解码时，typed value 优先重新编码；使用 `Set<Fie
 ## Architecture
 
 ```
-ASN.1 file (36.331/38.331/36.413/38.413/38.473/38.423/37.483/37.355)
+ASN.1 file (36.331/38.331/36.413/38.413/38.473/38.423/37.483/37.355/38.455)
     │
     ▼
 PEG Parser (pigeon) ─── asn1.peg ──▶ AST (JSON)
@@ -218,6 +218,7 @@ func (v *Count) Decode(b *runtime.BitBuffer) {
 | 38.423 (XnAP) | 562KB | 2312 | 875 | 13.4MB Go |
 | 37.483 (E1AP) | 268KB | 971 | 388 | 6.0MB Go |
 | 37.355 (LPP) | 311KB | 889 | 0 | 8.0MB Go |
+| 38.455 (NRPPa) | 176KB | 785 | 308 | 4.2MB Go |
 
 ## Tools
 
@@ -244,7 +245,7 @@ gen/go/rrc_4g/               Generated Go codec
 Usage:
 
 ```bash
-# 1. Download 36331-j50 / 36413-j20 / 38331-h20 / 38413-h30 / 38473-j50 / 38423-j50 / 37483-j50 / 37355-j40 documents from 3GPP
+# 1. Download 36331-j50 / 36413-j20 / 38331-h20 / 38413-h30 / 38473-j50 / 38423-j50 / 37483-j50 / 37355-j40 / 38455-j30 documents from 3GPP
 python3 tools/download_3gpp_docs.py
 
 # 2. Extract normative ASN.1 into asn1files/ (downloads missing docs automatically)
@@ -264,7 +265,7 @@ The extraction script automatically:
 
 ### generate.sh
 
-The [`generate.sh`](file:///data/workspace/CommonLibray/Asn1Codec/generate.sh) script orchestrates the full regeneration pipeline: rebuilds the parser (pigeon), compiles the CLI, and regenerates Go and Zig codecs for RRC/LPP (UPER), NGAP/S1AP/F1AP/XnAP/E1AP (APER) specs.
+The [`generate.sh`](file:///data/workspace/CommonLibray/Asn1Codec/generate.sh) script orchestrates the full regeneration pipeline: rebuilds the parser (pigeon), compiles the CLI, and regenerates Go and Zig codecs for RRC/LPP (UPER), NGAP/S1AP/F1AP/XnAP/E1AP/NRPPa (APER) specs.
 
 ## Build
 

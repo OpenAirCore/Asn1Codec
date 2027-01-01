@@ -2,7 +2,7 @@
 
 ## 1. 目标与边界
 
-- 目标：为现有 8 套 3GPP 规范生成纯 Zig 编解码库：
+- 目标：为现有 9 套 3GPP 规范生成纯 Zig 编解码库：
   - `rrc_4g`（UPER）
   - `rrc_5g`（UPER）
   - `ngap`（APER）
@@ -11,6 +11,7 @@
   - `xnap`（APER）
   - `e1ap`（APER）
   - `lpp`（UPER）
+  - `nrppa`（APER）
 - 生成代码与 Go 版本保持**线格式兼容**：同一消息编码结果一致，能互相解码。
 - 功能对齐 Go 生成代码的核心部分：
   - UPER / APER 编解码
@@ -47,7 +48,7 @@ gen/go/...  gen/zig/...  ──► runtime/zigruntime（纯 Zig 运行时）
 
 理由：
 
-1. 现有解析器、AST、3GPP 协议语义已经过 8 套规范验证，包括对象类、对象集、IE 集合、参数化容器、表约束等复杂构造。
+1. 现有解析器、AST、3GPP 协议语义已经过 9 套规范验证，包括对象类、对象集、IE 集合、参数化容器、表约束等复杂构造。
 2. 生成阶段使用 Go 工具链不影响消费端：生成的 Zig 代码和 Zig runtime 不依赖 Go。
 3. 避免在 Zig 中重新实现解析器造成两套前端语义漂移。
 
@@ -89,7 +90,7 @@ gen/zig/<pkg>/
 - 预生成结果提交到仓库，与 `gen/go` 一致；Zig 消费方不需要安装 Go。
 - `build.zig` / `build.zig.zon` 提供模块：
   - `zigruntime`
-  - `ngap`、`s1ap`、`f1ap`、`xnap`、`e1ap`、`lpp`、`rrc_4g`、`rrc_5g`
+  - `ngap`、`s1ap`、`f1ap`、`xnap`、`e1ap`、`lpp`、`nrppa`、`rrc_4g`、`rrc_5g`
   - `zig build test`
 
 工具链固定为当前环境安装的 Zig `0.17.1`（`minimum_zig_version`），`std` API 适配集中在 runtime 内。
@@ -200,7 +201,7 @@ pub fn decode(
 ) runtime.Error!Decoded(T);
 ```
 
-`Decoded(T)` 包含 `value: T` 与内部 arena，`deinit()` 一次性释放全部字符串、列表、open type 等解码分配；这避免为 8 套规范中的每个类型生成递归 `deinit`，也避免调用方漏释放嵌套切片。低层 `Decoder` 仍保留显式 allocator 参数，供需要自定义内存策略的场景直接使用。
+`Decoded(T)` 包含 `value: T` 与内部 arena，`deinit()` 一次性释放全部字符串、列表、open type 等解码分配；这避免为 9 套规范中的每个类型生成递归 `deinit`，也避免调用方漏释放嵌套切片。低层 `Decoder` 仍保留显式 allocator 参数，供需要自定义内存策略的场景直接使用。
 
 ### 4.2 编码规则与零开销
 
@@ -235,7 +236,7 @@ pub fn decode(
 1. **运行时单测**：将 Go `runtime/goruntime` 中原语、bit buffer、UPER/APER、BitString、限制等测试逻辑移植为 Zig 测试，作为最底层基线。
 2. **生成器单测**：针对简单 ASN.1 模块验证生成源码可编译、命名稳定、类型映射符合预期。
 3. **跨语言线格式一致性**：
-   - 复用 `test/go/{ngap,s1ap,f1ap,xnap,e1ap,lpp,rrc}` 的输入十六进制样本；
+   - 复用 `test/go/{ngap,s1ap,f1ap,xnap,e1ap,lpp,nrppa,rrc}` 的输入十六进制样本；
    - 生成共享测试向量（输入字节、Go 解码后规范重编码字节、关键字段期望）；
    - Zig 解码后重编码与 Go 规范编码逐字节比较，并检查关键字段和未知扩展保留；
    - 增加 Go ↔ Zig 差分测试/模糊测试，畸形输入只允许返回受控错误，不允许 panic/UB。
@@ -262,8 +263,8 @@ pub fn decode(
 ### 阶段 2：协议语义完整生成
 
 - 对象类、对象集、IE 集合、内联 IE 结构、参数化容器、表约束、open type / CONTAINING、未知扩展保留、typed 常量。
-- 8 套协议全部生成并通过编译；在 `-allow-unsupported` 模式下生成与 Go 对齐的 fail-closed 路径。
-- 验收：8 套协议 Zig 包生成成功；Go 测试向量可在 Zig 中解码、重编码并保持字节一致。
+- 9 套协议全部生成并通过编译；在 `-allow-unsupported` 模式下生成与 Go 对齐的 fail-closed 路径。
+- 验收：9 套协议 Zig 包生成成功；Go 测试向量可在 Zig 中解码、重编码并保持字节一致。
 
 ### 阶段 3：一致性与加固
 
@@ -302,7 +303,7 @@ pub fn decode(
 
 - 新增 `runtime/zigruntime/`：纯 Zig 运行时，按 `root.zig` 门面 + `types.zig`、`bit_util.zig`、`encoder.zig`、`decoder.zig`、`list.zig`、`api.zig` 拆分，包含位读写、UPER/APER 原语、SEQUENCE OF 清单、扩展位图、open type/containing 支持、资源上限、`Diagnostic`、`BitString`、`Decoded(T)` arena 所有权模型。
 - 新增 `generator/ziggen` 与 `cmd/asn1c -lang zig`：复用现有解析器与 `generator/semantic` 协议语义，生成每类型一个 `.zig` 文件、`root.zig`、`zzz_constants.zig` 与能力清单；Go 后端位于 `generator/gogen`。
-- 生成并提交 8 套协议包到 `gen/zig/{rrc_4g,rrc_5g,ngap,s1ap,f1ap,xnap,e1ap,lpp}`，`gen/zig/capabilities.json` 与 Go 能力清单一致 fail-closed。
+- 生成并提交 9 套协议包到 `gen/zig/{rrc_4g,rrc_5g,ngap,s1ap,f1ap,xnap,e1ap,lpp,nrppa}`，`gen/zig/capabilities.json` 与 Go 能力清单一致 fail-closed。
 - `build.zig` / `build.zig.zon` 提供 `zig build test`，测试包含运行时原语、诊断、限制，以及从 Go 一致性测试提取的 44 个 NGAP/S1AP/RRC 5G 真实报文向量（解码后重编码逐字节一致，并包含字段、校验、containing raw 透传测试）。
 - `tools/regenerate.py` 同时暂存生成 Go/Zig 产物，先在临时工作区运行 `zig build test` 与 `go test` 校验，再原子替换。
 

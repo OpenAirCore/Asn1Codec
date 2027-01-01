@@ -25,7 +25,7 @@ with tempfile.TemporaryDirectory(prefix="asn1-generate-", dir=temp_root) as tmp:
     subprocess.run(["go", "build", "-overlay", str(parser_overlay), "-o", str(binary), "./cmd/asn1c"], check=True)
     outputs = {root / "parser/asn1.go": parser}
     diagnostics = {}
-    for pkg, spec, encoding in [("rrc_4g", "36331-j50", "uper"), ("rrc_5g", "38331-h20", "uper"), ("ngap", "38413-h30", "aper"), ("s1ap", "36413-j20", "aper"), ("f1ap", "38473-j50", "aper"), ("xnap", "38423-j50", "aper"), ("e1ap", "37483-j50", "aper"), ("lpp", "37355-j40", "uper")]:
+    for pkg, spec, encoding in [("rrc_4g", "36331-j50", "uper"), ("rrc_5g", "38331-h20", "uper"), ("ngap", "38413-h30", "aper"), ("s1ap", "36413-j20", "aper"), ("f1ap", "38473-j50", "aper"), ("xnap", "38423-j50", "aper"), ("e1ap", "37483-j50", "aper"), ("lpp", "37355-j40", "uper"), ("nrppa", "38455-j30", "aper")]:
         dest = stage / pkg
         ast_dest = stage / f"{spec}.json"
         # These specifications still contain generic formal parameters/private IEs.
@@ -46,7 +46,8 @@ with tempfile.TemporaryDirectory(prefix="asn1-generate-", dir=temp_root) as tmp:
     specs = [("rrc_4g", "36331-j50", "uper"), ("rrc_5g", "38331-h20", "uper"),
              ("ngap", "38413-h30", "aper"), ("s1ap", "36413-j20", "aper"),
              ("f1ap", "38473-j50", "aper"), ("xnap", "38423-j50", "aper"),
-             ("e1ap", "37483-j50", "aper"), ("lpp", "37355-j40", "uper")]
+             ("e1ap", "37483-j50", "aper"), ("lpp", "37355-j40", "uper"),
+             ("nrppa", "38455-j30", "aper")]
     for pkg, spec, encoding in specs:
         dest = stage / "zig" / pkg
         caps_dest = stage / f"zig-{pkg}-capabilities.json"
@@ -107,7 +108,7 @@ with tempfile.TemporaryDirectory(prefix="asn1-generate-", dir=temp_root) as tmp:
         cleanup_created_dirs()
         if changed:
             raise SystemExit("生成漂移：\n" + "\n".join(str(p.relative_to(root)) for p in changed))
-        print("生成一致性检查通过：解析器及 8 套 codec 无漂移")
+        print("生成一致性检查通过：解析器及 9 套 codec 无漂移")
     else:
         # The staged generation and compile checks succeeded before any replacement.
         for dst in changed:

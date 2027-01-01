@@ -10,4 +10,5 @@ test "compile all generated packages" {
     std.testing.refAllDecls(@import("xnap"));
     std.testing.refAllDecls(@import("e1ap"));
     std.testing.refAllDecls(@import("lpp"));
+    std.testing.refAllDecls(@import("nrppa"));
 }

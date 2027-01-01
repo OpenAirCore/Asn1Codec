@@ -50,5 +50,11 @@
   ],
   "e1ap/PrivateIE_ID.zig": [
     "OBJECT IDENTIFIER not implemented"
+  ],
+  "nrppa/PrivateIE_Field.zig": [
+    "ClassRef NRPPA-PRIVATE-IES.&Value not resolved"
+  ],
+  "nrppa/PrivateIE_ID.zig": [
+    "OBJECT IDENTIFIER not implemented"
   ]
 }

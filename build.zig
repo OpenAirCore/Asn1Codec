@@ -63,6 +63,13 @@ pub fn build(b: *std.Build) void {
         .imports = &.{.{ .name = "zigruntime", .module = runtime_mod }},
     });
 
+    const nrppa_mod = b.addModule("nrppa", .{
+        .root_source_file = b.path("gen/zig/nrppa/root.zig"),
+        .target = target,
+        .optimize = optimize,
+        .imports = &.{.{ .name = "zigruntime", .module = runtime_mod }},
+    });
+
     const ngap_utils_mod = b.addModule("ngap_utils", .{
         .root_source_file = b.path("utils/zig/ngap_utils/root.zig"),
         .target = target,
@@ -98,6 +105,7 @@ pub fn build(b: *std.Build) void {
         .{ .name = "xnap", .mod = xnap_mod, .test_file = "test/zig/xnap/all_test.zig" },
         .{ .name = "e1ap", .mod = e1ap_mod, .test_file = "test/zig/e1ap/all_test.zig" },
         .{ .name = "lpp", .mod = lpp_mod, .test_file = "test/zig/lpp/all_test.zig" },
+        .{ .name = "nrppa", .mod = nrppa_mod, .test_file = "test/zig/nrppa/all_test.zig" },
     };
     inline for (tests) |p| {
         const test_mod = b.createModule(.{
@@ -135,6 +143,7 @@ pub fn build(b: *std.Build) void {
         .{ .name = "xnap", .module = xnap_mod },
         .{ .name = "e1ap", .module = e1ap_mod },
         .{ .name = "lpp", .module = lpp_mod },
+        .{ .name = "nrppa", .module = nrppa_mod },
     };
     const check_mod = b.createModule(.{
         .root_source_file = b.path("test/zig/compile_all_test.zig"),

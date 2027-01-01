@@ -70,5 +70,13 @@
   "e1ap/PrivateIE_ID.go": [
     "// encode (*v.Global): kind=OBJECT IDENTIFIER not implemented",
     "// decode (*v.Global): kind=OBJECT IDENTIFIER not implemented"
+  ],
+  "nrppa/PrivateIE_Field.go": [
+    "// encode v.Value: ClassRef NRPPA-PRIVATE-IES.&Value not resolved",
+    "// decode v.Value: ClassRef NRPPA-PRIVATE-IES.&Value not resolved"
+  ],
+  "nrppa/PrivateIE_ID.go": [
+    "// encode (*v.Global): kind=OBJECT IDENTIFIER not implemented",
+    "// decode (*v.Global): kind=OBJECT IDENTIFIER not implemented"
   ]
 }
