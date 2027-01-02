@@ -3,31 +3,52 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
+
+pub const NGAPIESupportInformationResponseItem_Ngap_ProtocolIESupportInfo = enum(i64) { supported = 0, not_supported = 1, _, };
+pub const NGAPIESupportInformationResponseItem_Ngap_ProtocolIEPresenceInfo = enum(i64) { present = 0, not_present = 1, _, };
 
 // NGAPIESupportInformationResponseItem is a SEQUENCE type
 pub const NGAPIESupportInformationResponseItem = struct {
     ngap_protocol_ie_id: root.ProtocolIE_ID = 0,
-    ngap_protocol_ie_support_info: i64 = 0,
-    ngap_protocol_ie_presence_info: i64 = 0,
+    ngap_protocol_ie_support_info: NGAPIESupportInformationResponseItem_Ngap_ProtocolIESupportInfo = @as(NGAPIESupportInformationResponseItem_Ngap_ProtocolIESupportInfo, .supported),
+    ngap_protocol_ie_presence_info: NGAPIESupportInformationResponseItem_Ngap_ProtocolIEPresenceInfo = @as(NGAPIESupportInformationResponseItem_Ngap_ProtocolIEPresenceInfo, .present),
     ie_extensions: ?[]root.NGAPIESupportInformationResponseItem_ExtIEs = null,
     unknown_extension_payloads: []?[]u8 = &.{},
     unknown_extension_raw: runtime.BitString = .{},
     pub fn useTypedExtensions(self: *@This()) void { self.unknown_extension_raw = .{}; }
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
@@ -37,28 +58,30 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const NGAPIESupportInformationRespons
     try b.encodeBoolean(has_extensions);
     try b.encodeBoolean(v.ie_extensions != null);
     b.setPath("NGAPIESupportInformationResponseItem.ngap-ProtocolIE-Id");
-    try root.encode_ProtocolIE_ID(b, &v.ngap_protocol_ie_id);
+    try internal.encode_ProtocolIE_ID(b, &v.ngap_protocol_ie_id);
     b.setPath("NGAPIESupportInformationResponseItem.ngap-ProtocolIESupportInfo");
-    if (v.ngap_protocol_ie_support_info < 2) {
+    const _enum_int_61: i64 = @intFromEnum(v.ngap_protocol_ie_support_info);
+    if (_enum_int_61 < 2) {
         try b.encodeBoolean(false);
-        try b.encodeConstrainedInt(@as(i64, v.ngap_protocol_ie_support_info), 0, 1);
+        try b.encodeConstrainedInt(_enum_int_61, 0, 1);
     } else {
         try b.encodeBoolean(true);
-        try b.encodeNormallySmallLength(@as(i64, v.ngap_protocol_ie_support_info) - 2);
+        try b.encodeNormallySmallLength(_enum_int_61 - 2);
     }
     b.setPath("NGAPIESupportInformationResponseItem.ngap-ProtocolIEPresenceInfo");
-    if (v.ngap_protocol_ie_presence_info < 2) {
+    const _enum_int_62: i64 = @intFromEnum(v.ngap_protocol_ie_presence_info);
+    if (_enum_int_62 < 2) {
         try b.encodeBoolean(false);
-        try b.encodeConstrainedInt(@as(i64, v.ngap_protocol_ie_presence_info), 0, 1);
+        try b.encodeConstrainedInt(_enum_int_62, 0, 1);
     } else {
         try b.encodeBoolean(true);
-        try b.encodeNormallySmallLength(@as(i64, v.ngap_protocol_ie_presence_info) - 2);
+        try b.encodeNormallySmallLength(_enum_int_62 - 2);
     }
     if (v.ie_extensions != null) {
         b.setPath("NGAPIESupportInformationResponseItem.iE-Extensions");
         if (v.ie_extensions) |*val| {
             runtime.ignore(val);
-            try runtime.encodeList(b, root.NGAPIESupportInformationResponseItem_ExtIEs, val.*, 1, root.maxProtocolExtensions, false, root.encode_NGAPIESupportInformationResponseItem_ExtIEs);
+            try runtime.encodeList(b, root.NGAPIESupportInformationResponseItem_ExtIEs, val.*, 1, root.maxProtocolExtensions, false, internal.encode_NGAPIESupportInformationResponseItem_ExtIEs);
         }
     }
     if (has_extensions) {
@@ -94,26 +117,28 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!NGAPIESupportInformationRes
     const has_extensions = try b.decodeBoolean();
     const _p_3 = try b.decodeBoolean();
     b.setPath("NGAPIESupportInformationResponseItem.ngap-ProtocolIE-Id");
-    v.ngap_protocol_ie_id = try root.decode_ProtocolIE_ID(b);
+    v.ngap_protocol_ie_id = try internal.decode_ProtocolIE_ID(b);
     b.setPath("NGAPIESupportInformationResponseItem.ngap-ProtocolIESupportInfo");
-    const _ext_val_31 = try b.decodeBoolean();
-    if (_ext_val_31) {
-        const _ns_val_32 = try b.decodeNormallySmallLength();
-        v.ngap_protocol_ie_support_info = 2 + _ns_val_32;
+    const _ext_val_63 = try b.decodeBoolean();
+    if (_ext_val_63) {
+        const _ns_val_64 = try b.decodeNormallySmallLength();
+        const _enum_raw_65 = std.math.add(i64, 2, _ns_val_64) catch return b.fail(error.ConstraintViolation);
+        v.ngap_protocol_ie_support_info = @enumFromInt(_enum_raw_65);
     } else {
-        v.ngap_protocol_ie_support_info = try b.decodeConstrainedInt(0, 1);
+        v.ngap_protocol_ie_support_info = @enumFromInt(try b.decodeConstrainedInt(0, 1));
     }
     b.setPath("NGAPIESupportInformationResponseItem.ngap-ProtocolIEPresenceInfo");
-    const _ext_val_33 = try b.decodeBoolean();
-    if (_ext_val_33) {
-        const _ns_val_34 = try b.decodeNormallySmallLength();
-        v.ngap_protocol_ie_presence_info = 2 + _ns_val_34;
+    const _ext_val_66 = try b.decodeBoolean();
+    if (_ext_val_66) {
+        const _ns_val_67 = try b.decodeNormallySmallLength();
+        const _enum_raw_68 = std.math.add(i64, 2, _ns_val_67) catch return b.fail(error.ConstraintViolation);
+        v.ngap_protocol_ie_presence_info = @enumFromInt(_enum_raw_68);
     } else {
-        v.ngap_protocol_ie_presence_info = try b.decodeConstrainedInt(0, 1);
+        v.ngap_protocol_ie_presence_info = @enumFromInt(try b.decodeConstrainedInt(0, 1));
     }
     if (_p_3) {
         b.setPath("NGAPIESupportInformationResponseItem.iE-Extensions");
-        v.ie_extensions = try runtime.decodeList(b, root.NGAPIESupportInformationResponseItem_ExtIEs, 1, root.maxProtocolExtensions, false, root.decode_NGAPIESupportInformationResponseItem_ExtIEs);
+        v.ie_extensions = try runtime.decodeList(b, root.NGAPIESupportInformationResponseItem_ExtIEs, 1, root.maxProtocolExtensions, false, internal.decode_NGAPIESupportInformationResponseItem_ExtIEs);
     } else {
         v.ie_extensions = null;
     }

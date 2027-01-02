@@ -3,27 +3,49 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
+
+pub const UE_CapabilityRequestFilterCommon_Mrdc_Request_OmitEN_DC = enum(i64) { true = 0, };
+pub const UE_CapabilityRequestFilterCommon_Mrdc_Request_IncludeNR_DC = enum(i64) { true = 0, };
+pub const UE_CapabilityRequestFilterCommon_Mrdc_Request_IncludeNE_DC = enum(i64) { true = 0, };
 
 // UE_CapabilityRequestFilterCommon_Mrdc_Request is a SEQUENCE type
 pub const UE_CapabilityRequestFilterCommon_Mrdc_Request = struct {
-    omit_en_dc: ?i64 = null,
-    include_nr_dc: ?i64 = null,
-    include_ne_dc: ?i64 = null,
+    omit_en_dc: ?UE_CapabilityRequestFilterCommon_Mrdc_Request_OmitEN_DC = null,
+    include_nr_dc: ?UE_CapabilityRequestFilterCommon_Mrdc_Request_IncludeNR_DC = null,
+    include_ne_dc: ?UE_CapabilityRequestFilterCommon_Mrdc_Request_IncludeNE_DC = null,
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
@@ -36,21 +58,24 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const UE_CapabilityRequestFilterCommo
         b.setPath("UE_CapabilityRequestFilterCommon_Mrdc_Request.omitEN-DC");
         if (v.omit_en_dc) |*val| {
             runtime.ignore(val);
-            try b.encodeEnumerated(@as(i64, val.*), 1);
+            const _enum_int_2334: i64 = @intFromEnum(val.*);
+            try b.encodeEnumerated(_enum_int_2334, 1);
         }
     }
     if (v.include_nr_dc != null) {
         b.setPath("UE_CapabilityRequestFilterCommon_Mrdc_Request.includeNR-DC");
         if (v.include_nr_dc) |*val| {
             runtime.ignore(val);
-            try b.encodeEnumerated(@as(i64, val.*), 1);
+            const _enum_int_2335: i64 = @intFromEnum(val.*);
+            try b.encodeEnumerated(_enum_int_2335, 1);
         }
     }
     if (v.include_ne_dc != null) {
         b.setPath("UE_CapabilityRequestFilterCommon_Mrdc_Request.includeNE-DC");
         if (v.include_ne_dc) |*val| {
             runtime.ignore(val);
-            try b.encodeEnumerated(@as(i64, val.*), 1);
+            const _enum_int_2336: i64 = @intFromEnum(val.*);
+            try b.encodeEnumerated(_enum_int_2336, 1);
         }
     }
 }
@@ -65,19 +90,19 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!UE_CapabilityRequestFilterC
     const _p_2 = try b.decodeBoolean();
     if (_p_0) {
         b.setPath("UE_CapabilityRequestFilterCommon_Mrdc_Request.omitEN-DC");
-        v.omit_en_dc = try b.decodeEnumerated(1);
+        v.omit_en_dc = @enumFromInt(try b.decodeEnumerated(1));
     } else {
         v.omit_en_dc = null;
     }
     if (_p_1) {
         b.setPath("UE_CapabilityRequestFilterCommon_Mrdc_Request.includeNR-DC");
-        v.include_nr_dc = try b.decodeEnumerated(1);
+        v.include_nr_dc = @enumFromInt(try b.decodeEnumerated(1));
     } else {
         v.include_nr_dc = null;
     }
     if (_p_2) {
         b.setPath("UE_CapabilityRequestFilterCommon_Mrdc_Request.includeNE-DC");
-        v.include_ne_dc = try b.decodeEnumerated(1);
+        v.include_ne_dc = @enumFromInt(try b.decodeEnumerated(1));
     } else {
         v.include_ne_dc = null;
     }

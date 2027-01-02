@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // BAPMappingConfiguration_IEsValue is a CHOICE type for BAPMappingConfiguration_IEs values
 pub const BAPMappingConfiguration_IEsValue = union(enum) {
@@ -16,20 +17,37 @@ pub const BAPMappingConfiguration_IEsValue = union(enum) {
     re_routing_enable_indicator: *root.Re_routingEnableIndicator,
     bap_header_rewriting_removed_list: *root.BAP_Header_Rewriting_Removed_List,
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
@@ -50,28 +68,28 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const BAPMappingConfiguration_IEsValu
     switch (v.*) {
         .none => {},
         .transaction_id => |payload| {
-            try root.encode_TransactionID(b, payload);
+            try internal.encode_TransactionID(b, payload);
         },
         .bh_routing_information_added_list => |payload| {
-            try root.encode_BH_Routing_Information_Added_List(b, payload);
+            try internal.encode_BH_Routing_Information_Added_List(b, payload);
         },
         .bh_routing_information_removed_list => |payload| {
-            try root.encode_BH_Routing_Information_Removed_List(b, payload);
+            try internal.encode_BH_Routing_Information_Removed_List(b, payload);
         },
         .traffic_mapping_info => |payload| {
-            try root.encode_TrafficMappingInfo(b, payload);
+            try internal.encode_TrafficMappingInfo(b, payload);
         },
         .buffer_size_thresh => |payload| {
-            try root.encode_BufferSizeThresh(b, payload);
+            try internal.encode_BufferSizeThresh(b, payload);
         },
         .bap_header_rewriting_added_list => |payload| {
-            try root.encode_BAP_Header_Rewriting_Added_List(b, payload);
+            try internal.encode_BAP_Header_Rewriting_Added_List(b, payload);
         },
         .re_routing_enable_indicator => |payload| {
-            try root.encode_Re_routingEnableIndicator(b, payload);
+            try internal.encode_Re_routingEnableIndicator(b, payload);
         },
         .bap_header_rewriting_removed_list => |payload| {
-            try root.encode_BAP_Header_Rewriting_Removed_List(b, payload);
+            try internal.encode_BAP_Header_Rewriting_Removed_List(b, payload);
         },
     }
 }
@@ -85,7 +103,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!BAPMappingConfiguration_IEs
         0 => {
             if (b.encoding == .aper) b.alignToByte();
             var val_tmp: root.TransactionID = undefined;
-            val_tmp = try root.decode_TransactionID(b);
+            val_tmp = try internal.decode_TransactionID(b);
             const ptr = try b.create(root.TransactionID);
             ptr.* = val_tmp;
             return .{ .transaction_id = ptr };
@@ -93,7 +111,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!BAPMappingConfiguration_IEs
         1 => {
             if (b.encoding == .aper) b.alignToByte();
             var val_tmp: root.BH_Routing_Information_Added_List = undefined;
-            val_tmp = try root.decode_BH_Routing_Information_Added_List(b);
+            val_tmp = try internal.decode_BH_Routing_Information_Added_List(b);
             const ptr = try b.create(root.BH_Routing_Information_Added_List);
             ptr.* = val_tmp;
             return .{ .bh_routing_information_added_list = ptr };
@@ -101,7 +119,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!BAPMappingConfiguration_IEs
         2 => {
             if (b.encoding == .aper) b.alignToByte();
             var val_tmp: root.BH_Routing_Information_Removed_List = undefined;
-            val_tmp = try root.decode_BH_Routing_Information_Removed_List(b);
+            val_tmp = try internal.decode_BH_Routing_Information_Removed_List(b);
             const ptr = try b.create(root.BH_Routing_Information_Removed_List);
             ptr.* = val_tmp;
             return .{ .bh_routing_information_removed_list = ptr };
@@ -109,7 +127,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!BAPMappingConfiguration_IEs
         3 => {
             if (b.encoding == .aper) b.alignToByte();
             var val_tmp: root.TrafficMappingInfo = undefined;
-            val_tmp = try root.decode_TrafficMappingInfo(b);
+            val_tmp = try internal.decode_TrafficMappingInfo(b);
             const ptr = try b.create(root.TrafficMappingInfo);
             ptr.* = val_tmp;
             return .{ .traffic_mapping_info = ptr };
@@ -117,7 +135,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!BAPMappingConfiguration_IEs
         4 => {
             if (b.encoding == .aper) b.alignToByte();
             var val_tmp: root.BufferSizeThresh = undefined;
-            val_tmp = try root.decode_BufferSizeThresh(b);
+            val_tmp = try internal.decode_BufferSizeThresh(b);
             const ptr = try b.create(root.BufferSizeThresh);
             ptr.* = val_tmp;
             return .{ .buffer_size_thresh = ptr };
@@ -125,7 +143,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!BAPMappingConfiguration_IEs
         5 => {
             if (b.encoding == .aper) b.alignToByte();
             var val_tmp: root.BAP_Header_Rewriting_Added_List = undefined;
-            val_tmp = try root.decode_BAP_Header_Rewriting_Added_List(b);
+            val_tmp = try internal.decode_BAP_Header_Rewriting_Added_List(b);
             const ptr = try b.create(root.BAP_Header_Rewriting_Added_List);
             ptr.* = val_tmp;
             return .{ .bap_header_rewriting_added_list = ptr };
@@ -133,7 +151,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!BAPMappingConfiguration_IEs
         6 => {
             if (b.encoding == .aper) b.alignToByte();
             var val_tmp: root.Re_routingEnableIndicator = undefined;
-            val_tmp = try root.decode_Re_routingEnableIndicator(b);
+            val_tmp = try internal.decode_Re_routingEnableIndicator(b);
             const ptr = try b.create(root.Re_routingEnableIndicator);
             ptr.* = val_tmp;
             return .{ .re_routing_enable_indicator = ptr };
@@ -141,7 +159,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!BAPMappingConfiguration_IEs
         7 => {
             if (b.encoding == .aper) b.alignToByte();
             var val_tmp: root.BAP_Header_Rewriting_Removed_List = undefined;
-            val_tmp = try root.decode_BAP_Header_Rewriting_Removed_List(b);
+            val_tmp = try internal.decode_BAP_Header_Rewriting_Removed_List(b);
             const ptr = try b.create(root.BAP_Header_Rewriting_Removed_List);
             ptr.* = val_tmp;
             return .{ .bap_header_rewriting_removed_list = ptr };

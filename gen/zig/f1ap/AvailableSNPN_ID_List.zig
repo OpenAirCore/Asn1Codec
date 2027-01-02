@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // AvailableSNPN_ID_List is a SEQUENCE OF type
 pub const AvailableSNPN_ID_List = []root.AvailableSNPN_ID_List_Item;
@@ -11,7 +12,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const AvailableSNPN_ID_List) runtime.
     b.setPath("AvailableSNPN_ID_List");
     try runtime.encodeList(b, root.AvailableSNPN_ID_List_Item, v.*, 1, root.maxnoofNIDsupported, false, struct {
         fn item(enc: *runtime.Encoder, item_val: *const root.AvailableSNPN_ID_List_Item) runtime.Error!void {
-            try root.encode_AvailableSNPN_ID_List_Item(enc, &item_val.*);
+            try internal.encode_AvailableSNPN_ID_List_Item(enc, &item_val.*);
         }
     }.item);
 }
@@ -22,7 +23,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!AvailableSNPN_ID_List {
     b.setPath("AvailableSNPN_ID_List");
     return try runtime.decodeList(b, root.AvailableSNPN_ID_List_Item, 1, root.maxnoofNIDsupported, false, struct {
         fn item(dec: *runtime.Decoder) runtime.Error!root.AvailableSNPN_ID_List_Item {
-            return try root.decode_AvailableSNPN_ID_List_Item(dec);
+            return try internal.decode_AvailableSNPN_ID_List_Item(dec);
         }
     }.item);
 }

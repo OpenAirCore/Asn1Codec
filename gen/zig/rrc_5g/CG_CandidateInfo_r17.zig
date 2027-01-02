@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // CG_CandidateInfo_r17 is a SEQUENCE type
 pub const CG_CandidateInfo_r17 = struct {
@@ -10,41 +11,58 @@ pub const CG_CandidateInfo_r17 = struct {
     candidate_cg_config_r17: ?*root.CG_Config = null,
     candidate_cg_config_r17_raw: ?[]const u8 = null,
     candidate_cg_config_r17_raw_decode_error: ?runtime.Error = null,
-    pub fn setCandidateCG_Config_r17Raw(self: *@This(), data: []const u8) runtime.Error!void { self.candidate_cg_config_r17_raw = data; self.candidate_cg_config_r17 = null; }
+    pub fn setCandidateCG_Config_r17Raw(self: *@This(), data: []const u8) void { self.candidate_cg_config_r17_raw = data; self.candidate_cg_config_r17 = null; }
     pub fn getCandidateCG_Config_r17Raw(self: *const @This()) ?[]const u8 { return self.candidate_cg_config_r17_raw; }
     pub fn useCandidateCG_Config_r17Typed(self: *@This()) void { self.candidate_cg_config_r17_raw = null; self.candidate_cg_config_r17_raw_decode_error = null; }
     pub fn CandidateCG_Config_r17DecodeError(self: *const @This()) ?runtime.Error { return self.candidate_cg_config_r17_raw_decode_error; }
-    pub fn setContainingRaw(self: *@This(), data: []const u8) runtime.Error!void { return self.setCandidateCG_Config_r17Raw(data); }
+    pub fn setContainingRaw(self: *@This(), data: []const u8) void { self.setCandidateCG_Config_r17Raw(data); }
     pub fn getContainingRaw(self: *const @This()) ?[]const u8 { return self.getCandidateCG_Config_r17Raw(); }
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const CG_CandidateInfo_r17) runtime.Error!void {
     b.setPath("CG_CandidateInfo_r17");
     b.setPath("CG_CandidateInfo_r17.cg-CandidateInfoId-r17");
-    try root.encode_CG_CandidateInfoId_r17(b, &v.cg_candidate_info_id_r17);
+    try internal.encode_CG_CandidateInfoId_r17(b, &v.cg_candidate_info_id_r17);
     b.setPath("CG_CandidateInfo_r17.candidateCG-Config-r17");
     if (v.candidate_cg_config_r17 == null and v.candidate_cg_config_r17_raw != null) {
         try b.encodeOctetString(v.candidate_cg_config_r17_raw.?, 0, -1);
     } else if (v.candidate_cg_config_r17) |typed_val| {
         var child_candidate_cg_config_r17 = b.newChild();
         defer child_candidate_cg_config_r17.deinit();
-        try root.encode_CG_Config(&child_candidate_cg_config_r17, typed_val);
+        try internal.encode_CG_Config(&child_candidate_cg_config_r17, typed_val);
         try b.encodeOctetString(child_candidate_cg_config_r17.bytes(), 0, -1);
     } else {
         return b.fail(error.ConstraintViolation);
@@ -57,14 +75,14 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!CG_CandidateInfo_r17 {
     b.setPath("CG_CandidateInfo_r17");
     var v: CG_CandidateInfo_r17 = .{};
     b.setPath("CG_CandidateInfo_r17.cg-CandidateInfoId-r17");
-    v.cg_candidate_info_id_r17 = try root.decode_CG_CandidateInfoId_r17(b);
+    v.cg_candidate_info_id_r17 = try internal.decode_CG_CandidateInfoId_r17(b);
     b.setPath("CG_CandidateInfo_r17.candidateCG-Config-r17");
     b.setPath("CG_CandidateInfo_r17.candidateCG-Config-r17");
     const data_candidate_cg_config_r17 = try b.decodeOctetString(0, -1);
     v.candidate_cg_config_r17_raw = data_candidate_cg_config_r17;
     v.candidate_cg_config_r17_raw_decode_error = null;
     var payload_candidate_cg_config_r17 = b.childNoDiag(data_candidate_cg_config_r17);
-    const ptr_candidate_cg_config_r17_val = root.decode_CG_Config(&payload_candidate_cg_config_r17) catch |err| blk: {
+    const ptr_candidate_cg_config_r17_val = internal.decode_CG_Config(&payload_candidate_cg_config_r17) catch |err| blk: {
             v.candidate_cg_config_r17_raw_decode_error = err;
             v.candidate_cg_config_r17 = null;
         break :blk null;

@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // WLAN_OffloadConfig_r12 is a SEQUENCE type
 pub const WLAN_OffloadConfig_r12 = struct {
@@ -20,20 +21,37 @@ pub const WLAN_OffloadConfig_r12 = struct {
     unknown_extension_raw: runtime.BitString = .{},
     pub fn useTypedExtensions(self: *@This()) void { self.unknown_extension_raw = .{}; }
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
@@ -55,56 +73,56 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const WLAN_OffloadConfig_r12) runtime
         b.setPath("WLAN_OffloadConfig_r12.thresholdRSRP-r12");
         if (v.threshold_rsrp_r12) |*val| {
             runtime.ignore(val);
-            try root.encode_WLAN_OffloadConfig_r12_ThresholdRSRP_r12(b, &val.*);
+            try internal.encode_WLAN_OffloadConfig_r12_ThresholdRSRP_r12(b, &val.*);
         }
     }
     if (v.threshold_rsrq_r12 != null) {
         b.setPath("WLAN_OffloadConfig_r12.thresholdRSRQ-r12");
         if (v.threshold_rsrq_r12) |*val| {
             runtime.ignore(val);
-            try root.encode_WLAN_OffloadConfig_r12_ThresholdRSRQ_r12(b, &val.*);
+            try internal.encode_WLAN_OffloadConfig_r12_ThresholdRSRQ_r12(b, &val.*);
         }
     }
     if (v.threshold_rsrq_on_all_symbols_with_wb_r12 != null) {
         b.setPath("WLAN_OffloadConfig_r12.thresholdRSRQ-OnAllSymbolsWithWB-r12");
         if (v.threshold_rsrq_on_all_symbols_with_wb_r12) |*val| {
             runtime.ignore(val);
-            try root.encode_WLAN_OffloadConfig_r12_ThresholdRSRQ_OnAllSymbolsWithWB_r12(b, &val.*);
+            try internal.encode_WLAN_OffloadConfig_r12_ThresholdRSRQ_OnAllSymbolsWithWB_r12(b, &val.*);
         }
     }
     if (v.threshold_rsrq_on_all_symbols_r12 != null) {
         b.setPath("WLAN_OffloadConfig_r12.thresholdRSRQ-OnAllSymbols-r12");
         if (v.threshold_rsrq_on_all_symbols_r12) |*val| {
             runtime.ignore(val);
-            try root.encode_WLAN_OffloadConfig_r12_ThresholdRSRQ_OnAllSymbols_r12(b, &val.*);
+            try internal.encode_WLAN_OffloadConfig_r12_ThresholdRSRQ_OnAllSymbols_r12(b, &val.*);
         }
     }
     if (v.threshold_rsrq_wb_r12 != null) {
         b.setPath("WLAN_OffloadConfig_r12.thresholdRSRQ-WB-r12");
         if (v.threshold_rsrq_wb_r12) |*val| {
             runtime.ignore(val);
-            try root.encode_WLAN_OffloadConfig_r12_ThresholdRSRQ_WB_r12(b, &val.*);
+            try internal.encode_WLAN_OffloadConfig_r12_ThresholdRSRQ_WB_r12(b, &val.*);
         }
     }
     if (v.threshold_channel_utilization_r12 != null) {
         b.setPath("WLAN_OffloadConfig_r12.thresholdChannelUtilization-r12");
         if (v.threshold_channel_utilization_r12) |*val| {
             runtime.ignore(val);
-            try root.encode_WLAN_OffloadConfig_r12_ThresholdChannelUtilization_r12(b, &val.*);
+            try internal.encode_WLAN_OffloadConfig_r12_ThresholdChannelUtilization_r12(b, &val.*);
         }
     }
     if (v.threshold_backhaul_bandwidth_r12 != null) {
         b.setPath("WLAN_OffloadConfig_r12.thresholdBackhaul-Bandwidth-r12");
         if (v.threshold_backhaul_bandwidth_r12) |*val| {
             runtime.ignore(val);
-            try root.encode_WLAN_OffloadConfig_r12_ThresholdBackhaul_Bandwidth_r12(b, &val.*);
+            try internal.encode_WLAN_OffloadConfig_r12_ThresholdBackhaul_Bandwidth_r12(b, &val.*);
         }
     }
     if (v.threshold_wlan_rssi_r12 != null) {
         b.setPath("WLAN_OffloadConfig_r12.thresholdWLAN-RSSI-r12");
         if (v.threshold_wlan_rssi_r12) |*val| {
             runtime.ignore(val);
-            try root.encode_WLAN_OffloadConfig_r12_ThresholdWLAN_RSSI_r12(b, &val.*);
+            try internal.encode_WLAN_OffloadConfig_r12_ThresholdWLAN_RSSI_r12(b, &val.*);
         }
     }
     if (v.offload_preference_indicator_r12 != null) {
@@ -118,7 +136,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const WLAN_OffloadConfig_r12) runtime
         b.setPath("WLAN_OffloadConfig_r12.t-SteeringWLAN-r12");
         if (v.t_steering_wlan_r12) |*val| {
             runtime.ignore(val);
-            try root.encode_T_Reselection(b, &val.*);
+            try internal.encode_T_Reselection(b, &val.*);
         }
     }
     if (has_extensions) {
@@ -164,49 +182,49 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!WLAN_OffloadConfig_r12 {
     const _p_9 = try b.decodeBoolean();
     if (_p_0) {
         b.setPath("WLAN_OffloadConfig_r12.thresholdRSRP-r12");
-        v.threshold_rsrp_r12 = try root.decode_WLAN_OffloadConfig_r12_ThresholdRSRP_r12(b);
+        v.threshold_rsrp_r12 = try internal.decode_WLAN_OffloadConfig_r12_ThresholdRSRP_r12(b);
     } else {
         v.threshold_rsrp_r12 = null;
     }
     if (_p_1) {
         b.setPath("WLAN_OffloadConfig_r12.thresholdRSRQ-r12");
-        v.threshold_rsrq_r12 = try root.decode_WLAN_OffloadConfig_r12_ThresholdRSRQ_r12(b);
+        v.threshold_rsrq_r12 = try internal.decode_WLAN_OffloadConfig_r12_ThresholdRSRQ_r12(b);
     } else {
         v.threshold_rsrq_r12 = null;
     }
     if (_p_2) {
         b.setPath("WLAN_OffloadConfig_r12.thresholdRSRQ-OnAllSymbolsWithWB-r12");
-        v.threshold_rsrq_on_all_symbols_with_wb_r12 = try root.decode_WLAN_OffloadConfig_r12_ThresholdRSRQ_OnAllSymbolsWithWB_r12(b);
+        v.threshold_rsrq_on_all_symbols_with_wb_r12 = try internal.decode_WLAN_OffloadConfig_r12_ThresholdRSRQ_OnAllSymbolsWithWB_r12(b);
     } else {
         v.threshold_rsrq_on_all_symbols_with_wb_r12 = null;
     }
     if (_p_3) {
         b.setPath("WLAN_OffloadConfig_r12.thresholdRSRQ-OnAllSymbols-r12");
-        v.threshold_rsrq_on_all_symbols_r12 = try root.decode_WLAN_OffloadConfig_r12_ThresholdRSRQ_OnAllSymbols_r12(b);
+        v.threshold_rsrq_on_all_symbols_r12 = try internal.decode_WLAN_OffloadConfig_r12_ThresholdRSRQ_OnAllSymbols_r12(b);
     } else {
         v.threshold_rsrq_on_all_symbols_r12 = null;
     }
     if (_p_4) {
         b.setPath("WLAN_OffloadConfig_r12.thresholdRSRQ-WB-r12");
-        v.threshold_rsrq_wb_r12 = try root.decode_WLAN_OffloadConfig_r12_ThresholdRSRQ_WB_r12(b);
+        v.threshold_rsrq_wb_r12 = try internal.decode_WLAN_OffloadConfig_r12_ThresholdRSRQ_WB_r12(b);
     } else {
         v.threshold_rsrq_wb_r12 = null;
     }
     if (_p_5) {
         b.setPath("WLAN_OffloadConfig_r12.thresholdChannelUtilization-r12");
-        v.threshold_channel_utilization_r12 = try root.decode_WLAN_OffloadConfig_r12_ThresholdChannelUtilization_r12(b);
+        v.threshold_channel_utilization_r12 = try internal.decode_WLAN_OffloadConfig_r12_ThresholdChannelUtilization_r12(b);
     } else {
         v.threshold_channel_utilization_r12 = null;
     }
     if (_p_6) {
         b.setPath("WLAN_OffloadConfig_r12.thresholdBackhaul-Bandwidth-r12");
-        v.threshold_backhaul_bandwidth_r12 = try root.decode_WLAN_OffloadConfig_r12_ThresholdBackhaul_Bandwidth_r12(b);
+        v.threshold_backhaul_bandwidth_r12 = try internal.decode_WLAN_OffloadConfig_r12_ThresholdBackhaul_Bandwidth_r12(b);
     } else {
         v.threshold_backhaul_bandwidth_r12 = null;
     }
     if (_p_7) {
         b.setPath("WLAN_OffloadConfig_r12.thresholdWLAN-RSSI-r12");
-        v.threshold_wlan_rssi_r12 = try root.decode_WLAN_OffloadConfig_r12_ThresholdWLAN_RSSI_r12(b);
+        v.threshold_wlan_rssi_r12 = try internal.decode_WLAN_OffloadConfig_r12_ThresholdWLAN_RSSI_r12(b);
     } else {
         v.threshold_wlan_rssi_r12 = null;
     }
@@ -218,7 +236,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!WLAN_OffloadConfig_r12 {
     }
     if (_p_9) {
         b.setPath("WLAN_OffloadConfig_r12.t-SteeringWLAN-r12");
-        v.t_steering_wlan_r12 = try root.decode_T_Reselection(b);
+        v.t_steering_wlan_r12 = try internal.decode_T_Reselection(b);
     } else {
         v.t_steering_wlan_r12 = null;
     }

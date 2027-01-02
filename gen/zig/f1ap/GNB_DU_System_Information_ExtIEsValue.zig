@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // GNB_DU_System_Information_ExtIEsValue is a CHOICE type for GNB_DU_System_Information_ExtIEs values
 pub const GNB_DU_System_Information_ExtIEsValue = union(enum) {
@@ -19,20 +20,37 @@ pub const GNB_DU_System_Information_ExtIEsValue = union(enum) {
     sib23_message: *root.SIB23_message,
     sib17bis_message: *root.SIB17bis_message,
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
@@ -56,37 +74,37 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const GNB_DU_System_Information_ExtIE
     switch (v.*) {
         .none => {},
         .sib12_message => |payload| {
-            try root.encode_SIB12_message(b, payload);
+            try internal.encode_SIB12_message(b, payload);
         },
         .sib13_message => |payload| {
-            try root.encode_SIB13_message(b, payload);
+            try internal.encode_SIB13_message(b, payload);
         },
         .sib14_message => |payload| {
-            try root.encode_SIB14_message(b, payload);
+            try internal.encode_SIB14_message(b, payload);
         },
         .sib10_message => |payload| {
-            try root.encode_SIB10_message(b, payload);
+            try internal.encode_SIB10_message(b, payload);
         },
         .sib17_message => |payload| {
-            try root.encode_SIB17_message(b, payload);
+            try internal.encode_SIB17_message(b, payload);
         },
         .sib20_message => |payload| {
-            try root.encode_SIB20_message(b, payload);
+            try internal.encode_SIB20_message(b, payload);
         },
         .sib15_message => |payload| {
-            try root.encode_SIB15_message(b, payload);
+            try internal.encode_SIB15_message(b, payload);
         },
         .sib24_message => |payload| {
-            try root.encode_SIB24_message(b, payload);
+            try internal.encode_SIB24_message(b, payload);
         },
         .sib22_message => |payload| {
-            try root.encode_SIB22_message(b, payload);
+            try internal.encode_SIB22_message(b, payload);
         },
         .sib23_message => |payload| {
-            try root.encode_SIB23_message(b, payload);
+            try internal.encode_SIB23_message(b, payload);
         },
         .sib17bis_message => |payload| {
-            try root.encode_SIB17bis_message(b, payload);
+            try internal.encode_SIB17bis_message(b, payload);
         },
     }
 }
@@ -100,7 +118,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!GNB_DU_System_Information_E
         0 => {
             if (b.encoding == .aper) b.alignToByte();
             var val_tmp: root.SIB12_message = undefined;
-            val_tmp = try root.decode_SIB12_message(b);
+            val_tmp = try internal.decode_SIB12_message(b);
             const ptr = try b.create(root.SIB12_message);
             ptr.* = val_tmp;
             return .{ .sib12_message = ptr };
@@ -108,7 +126,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!GNB_DU_System_Information_E
         1 => {
             if (b.encoding == .aper) b.alignToByte();
             var val_tmp: root.SIB13_message = undefined;
-            val_tmp = try root.decode_SIB13_message(b);
+            val_tmp = try internal.decode_SIB13_message(b);
             const ptr = try b.create(root.SIB13_message);
             ptr.* = val_tmp;
             return .{ .sib13_message = ptr };
@@ -116,7 +134,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!GNB_DU_System_Information_E
         2 => {
             if (b.encoding == .aper) b.alignToByte();
             var val_tmp: root.SIB14_message = undefined;
-            val_tmp = try root.decode_SIB14_message(b);
+            val_tmp = try internal.decode_SIB14_message(b);
             const ptr = try b.create(root.SIB14_message);
             ptr.* = val_tmp;
             return .{ .sib14_message = ptr };
@@ -124,7 +142,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!GNB_DU_System_Information_E
         3 => {
             if (b.encoding == .aper) b.alignToByte();
             var val_tmp: root.SIB10_message = undefined;
-            val_tmp = try root.decode_SIB10_message(b);
+            val_tmp = try internal.decode_SIB10_message(b);
             const ptr = try b.create(root.SIB10_message);
             ptr.* = val_tmp;
             return .{ .sib10_message = ptr };
@@ -132,7 +150,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!GNB_DU_System_Information_E
         4 => {
             if (b.encoding == .aper) b.alignToByte();
             var val_tmp: root.SIB17_message = undefined;
-            val_tmp = try root.decode_SIB17_message(b);
+            val_tmp = try internal.decode_SIB17_message(b);
             const ptr = try b.create(root.SIB17_message);
             ptr.* = val_tmp;
             return .{ .sib17_message = ptr };
@@ -140,7 +158,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!GNB_DU_System_Information_E
         5 => {
             if (b.encoding == .aper) b.alignToByte();
             var val_tmp: root.SIB20_message = undefined;
-            val_tmp = try root.decode_SIB20_message(b);
+            val_tmp = try internal.decode_SIB20_message(b);
             const ptr = try b.create(root.SIB20_message);
             ptr.* = val_tmp;
             return .{ .sib20_message = ptr };
@@ -148,7 +166,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!GNB_DU_System_Information_E
         6 => {
             if (b.encoding == .aper) b.alignToByte();
             var val_tmp: root.SIB15_message = undefined;
-            val_tmp = try root.decode_SIB15_message(b);
+            val_tmp = try internal.decode_SIB15_message(b);
             const ptr = try b.create(root.SIB15_message);
             ptr.* = val_tmp;
             return .{ .sib15_message = ptr };
@@ -156,7 +174,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!GNB_DU_System_Information_E
         7 => {
             if (b.encoding == .aper) b.alignToByte();
             var val_tmp: root.SIB24_message = undefined;
-            val_tmp = try root.decode_SIB24_message(b);
+            val_tmp = try internal.decode_SIB24_message(b);
             const ptr = try b.create(root.SIB24_message);
             ptr.* = val_tmp;
             return .{ .sib24_message = ptr };
@@ -164,7 +182,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!GNB_DU_System_Information_E
         8 => {
             if (b.encoding == .aper) b.alignToByte();
             var val_tmp: root.SIB22_message = undefined;
-            val_tmp = try root.decode_SIB22_message(b);
+            val_tmp = try internal.decode_SIB22_message(b);
             const ptr = try b.create(root.SIB22_message);
             ptr.* = val_tmp;
             return .{ .sib22_message = ptr };
@@ -172,7 +190,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!GNB_DU_System_Information_E
         9 => {
             if (b.encoding == .aper) b.alignToByte();
             var val_tmp: root.SIB23_message = undefined;
-            val_tmp = try root.decode_SIB23_message(b);
+            val_tmp = try internal.decode_SIB23_message(b);
             const ptr = try b.create(root.SIB23_message);
             ptr.* = val_tmp;
             return .{ .sib23_message = ptr };
@@ -180,7 +198,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!GNB_DU_System_Information_E
         10 => {
             if (b.encoding == .aper) b.alignToByte();
             var val_tmp: root.SIB17bis_message = undefined;
-            val_tmp = try root.decode_SIB17bis_message(b);
+            val_tmp = try internal.decode_SIB17bis_message(b);
             const ptr = try b.create(root.SIB17bis_message);
             ptr.* = val_tmp;
             return .{ .sib17bis_message = ptr };

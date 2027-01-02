@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // LastVisitedEUTRANCellInformation_ExtIEsValue is a CHOICE type for LastVisitedEUTRANCellInformation_ExtIEs values
 pub const LastVisitedEUTRANCellInformation_ExtIEsValue = union(enum) {
@@ -11,20 +12,37 @@ pub const LastVisitedEUTRANCellInformation_ExtIEsValue = union(enum) {
     cause: *root.Cause,
     last_visited_ps_cell_list: *root.LastVisitedPSCellList,
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
@@ -40,13 +58,13 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const LastVisitedEUTRANCellInformatio
     switch (v.*) {
         .none => {},
         .time_ue_stayed_in_cell_enhanced_granularity => |payload| {
-            try root.encode_Time_UE_StayedInCell_EnhancedGranularity(b, payload);
+            try internal.encode_Time_UE_StayedInCell_EnhancedGranularity(b, payload);
         },
         .cause => |payload| {
-            try root.encode_Cause(b, payload);
+            try internal.encode_Cause(b, payload);
         },
         .last_visited_ps_cell_list => |payload| {
-            try root.encode_LastVisitedPSCellList(b, payload);
+            try internal.encode_LastVisitedPSCellList(b, payload);
         },
     }
 }
@@ -60,7 +78,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!LastVisitedEUTRANCellInform
         0 => {
             if (b.encoding == .aper) b.alignToByte();
             var val_tmp: root.Time_UE_StayedInCell_EnhancedGranularity = undefined;
-            val_tmp = try root.decode_Time_UE_StayedInCell_EnhancedGranularity(b);
+            val_tmp = try internal.decode_Time_UE_StayedInCell_EnhancedGranularity(b);
             const ptr = try b.create(root.Time_UE_StayedInCell_EnhancedGranularity);
             ptr.* = val_tmp;
             return .{ .time_ue_stayed_in_cell_enhanced_granularity = ptr };
@@ -68,7 +86,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!LastVisitedEUTRANCellInform
         1 => {
             if (b.encoding == .aper) b.alignToByte();
             var val_tmp: root.Cause = undefined;
-            val_tmp = try root.decode_Cause(b);
+            val_tmp = try internal.decode_Cause(b);
             const ptr = try b.create(root.Cause);
             ptr.* = val_tmp;
             return .{ .cause = ptr };
@@ -76,7 +94,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!LastVisitedEUTRANCellInform
         2 => {
             if (b.encoding == .aper) b.alignToByte();
             var val_tmp: root.LastVisitedPSCellList = undefined;
-            val_tmp = try root.decode_LastVisitedPSCellList(b);
+            val_tmp = try internal.decode_LastVisitedPSCellList(b);
             const ptr = try b.create(root.LastVisitedPSCellList);
             ptr.* = val_tmp;
             return .{ .last_visited_ps_cell_list = ptr };

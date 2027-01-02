@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // SupportedBand3MHzCBWList_NR_SA_r18 is a SEQUENCE OF type
 pub const SupportedBand3MHzCBWList_NR_SA_r18 = []root.SupportedBandNR3MHzCBW_r18;
@@ -11,7 +12,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const SupportedBand3MHzCBWList_NR_SA_
     b.setPath("SupportedBand3MHzCBWList_NR_SA_r18");
     try runtime.encodeList(b, root.SupportedBandNR3MHzCBW_r18, v.*, 1, 1024, false, struct {
         fn item(enc: *runtime.Encoder, item_val: *const root.SupportedBandNR3MHzCBW_r18) runtime.Error!void {
-            try root.encode_SupportedBandNR3MHzCBW_r18(enc, &item_val.*);
+            try internal.encode_SupportedBandNR3MHzCBW_r18(enc, &item_val.*);
         }
     }.item);
 }
@@ -22,7 +23,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SupportedBand3MHzCBWList_NR
     b.setPath("SupportedBand3MHzCBWList_NR_SA_r18");
     return try runtime.decodeList(b, root.SupportedBandNR3MHzCBW_r18, 1, 1024, false, struct {
         fn item(dec: *runtime.Decoder) runtime.Error!root.SupportedBandNR3MHzCBW_r18 {
-            return try root.decode_SupportedBandNR3MHzCBW_r18(dec);
+            return try internal.decode_SupportedBandNR3MHzCBW_r18(dec);
         }
     }.item);
 }

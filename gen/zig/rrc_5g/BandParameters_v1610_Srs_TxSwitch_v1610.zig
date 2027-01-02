@@ -3,32 +3,53 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
+
+pub const BandParameters_v1610_Srs_TxSwitch_v1610_SupportedSRS_TxPortSwitch_v1610 = enum(i64) { t1r1_t1r2 = 0, t1r1_t1r2_t1r4 = 1, t1r1_t1r2_t2r2_t2r4 = 2, t1r1_t1r2_t2r2_t1r4_t2r4 = 3, t1r1_t2r2 = 4, t1r1_t2r2_t4r4 = 5, };
 
 // BandParameters_v1610_Srs_TxSwitch_v1610 is a SEQUENCE type
 pub const BandParameters_v1610_Srs_TxSwitch_v1610 = struct {
-    supported_srs_tx_port_switch_v1610: i64 = 0,
+    supported_srs_tx_port_switch_v1610: BandParameters_v1610_Srs_TxSwitch_v1610_SupportedSRS_TxPortSwitch_v1610 = @as(BandParameters_v1610_Srs_TxSwitch_v1610_SupportedSRS_TxPortSwitch_v1610, .t1r1_t1r2),
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const BandParameters_v1610_Srs_TxSwitch_v1610) runtime.Error!void {
     b.setPath("BandParameters_v1610_Srs_TxSwitch_v1610");
     b.setPath("BandParameters_v1610_Srs_TxSwitch_v1610.supportedSRS-TxPortSwitch-v1610");
-    try b.encodeEnumerated(@as(i64, v.supported_srs_tx_port_switch_v1610), 6);
+    const _enum_int_2056: i64 = @intFromEnum(v.supported_srs_tx_port_switch_v1610);
+    try b.encodeEnumerated(_enum_int_2056, 6);
 }
 
 pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!BandParameters_v1610_Srs_TxSwitch_v1610 {
@@ -37,7 +58,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!BandParameters_v1610_Srs_Tx
     b.setPath("BandParameters_v1610_Srs_TxSwitch_v1610");
     var v: BandParameters_v1610_Srs_TxSwitch_v1610 = .{};
     b.setPath("BandParameters_v1610_Srs_TxSwitch_v1610.supportedSRS-TxPortSwitch-v1610");
-    v.supported_srs_tx_port_switch_v1610 = try b.decodeEnumerated(6);
+    v.supported_srs_tx_port_switch_v1610 = @enumFromInt(try b.decodeEnumerated(6));
     return v;
 }
 

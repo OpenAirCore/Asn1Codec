@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // Error_r9_IEs is a SEQUENCE type
 pub const Error_r9_IEs = struct {
@@ -12,20 +13,37 @@ pub const Error_r9_IEs = struct {
     unknown_extension_raw: runtime.BitString = .{},
     pub fn useTypedExtensions(self: *@This()) void { self.unknown_extension_raw = .{}; }
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
@@ -39,7 +57,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const Error_r9_IEs) runtime.Error!voi
         b.setPath("Error_r9_IEs.commonIEsError");
         if (v.common_i_es_error) |*val| {
             runtime.ignore(val);
-            try root.encode_CommonIEsError(b, &val.*);
+            try internal.encode_CommonIEsError(b, &val.*);
         }
     }
     if (has_extensions) {
@@ -67,7 +85,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const Error_r9_IEs) runtime.Error!voi
             group_payload_0.setPath("Error_r9_IEs.epdu-Error");
             if (v.epdu_error) |*val| {
                 runtime.ignore(val);
-                try root.encode_EPDU_Sequence(group_payload_0, &val.*);
+                try internal.encode_EPDU_Sequence(group_payload_0, &val.*);
             }
             const _group_bytes = group_payload_0.bytes();
             if (ext_owned[0]) { if (ext_payloads[0]) |old| b.allocator.free(old); }
@@ -97,7 +115,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!Error_r9_IEs {
     const _p_0 = try b.decodeBoolean();
     if (_p_0) {
         b.setPath("Error_r9_IEs.commonIEsError");
-        v.common_i_es_error = try root.decode_CommonIEsError(b);
+        v.common_i_es_error = try internal.decode_CommonIEsError(b);
     } else {
         v.common_i_es_error = null;
     }
@@ -126,7 +144,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!Error_r9_IEs {
             switch (_i) {
                 0 => {
                     payload.setPath("Error_r9_IEs.epdu-Error");
-                    v.epdu_error = try root.decode_EPDU_Sequence(payload);
+                    v.epdu_error = try internal.decode_EPDU_Sequence(payload);
                 },
                 else => { v.unknown_extension_payloads[_i] = data; },
             }

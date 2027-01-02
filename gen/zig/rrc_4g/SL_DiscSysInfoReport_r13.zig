@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // SL_DiscSysInfoReport_r13 is a SEQUENCE type
 pub const SL_DiscSysInfoReport_r13 = struct {
@@ -24,20 +25,37 @@ pub const SL_DiscSysInfoReport_r13 = struct {
     unknown_extension_raw: runtime.BitString = .{},
     pub fn useTypedExtensions(self: *@This()) void { self.unknown_extension_raw = .{}; }
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
@@ -63,84 +81,84 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const SL_DiscSysInfoReport_r13) runti
         b.setPath("SL_DiscSysInfoReport_r13.plmn-IdentityList-r13");
         if (v.plmn_identity_list_r13) |*val| {
             runtime.ignore(val);
-            try root.encode_PLMN_IdentityList(b, &val.*);
+            try internal.encode_PLMN_IdentityList(b, &val.*);
         }
     }
     if (v.cell_identity_13 != null) {
         b.setPath("SL_DiscSysInfoReport_r13.cellIdentity-13");
         if (v.cell_identity_13) |*val| {
             runtime.ignore(val);
-            try root.encode_CellIdentity(b, &val.*);
+            try internal.encode_CellIdentity(b, &val.*);
         }
     }
     if (v.carrier_freq_info_13 != null) {
         b.setPath("SL_DiscSysInfoReport_r13.carrierFreqInfo-13");
         if (v.carrier_freq_info_13) |*val| {
             runtime.ignore(val);
-            try root.encode_ARFCN_ValueEUTRA_r9(b, &val.*);
+            try internal.encode_ARFCN_ValueEUTRA_r9(b, &val.*);
         }
     }
     if (v.disc_rx_resources_r13 != null) {
         b.setPath("SL_DiscSysInfoReport_r13.discRxResources-r13");
         if (v.disc_rx_resources_r13) |*val| {
             runtime.ignore(val);
-            try root.encode_SL_DiscRxPoolList_r12(b, &val.*);
+            try internal.encode_SL_DiscRxPoolList_r12(b, &val.*);
         }
     }
     if (v.disc_tx_pool_common_r13 != null) {
         b.setPath("SL_DiscSysInfoReport_r13.discTxPoolCommon-r13");
         if (v.disc_tx_pool_common_r13) |*val| {
             runtime.ignore(val);
-            try root.encode_SL_DiscTxPoolList_r12(b, &val.*);
+            try internal.encode_SL_DiscTxPoolList_r12(b, &val.*);
         }
     }
     if (v.disc_tx_power_info_r13 != null) {
         b.setPath("SL_DiscSysInfoReport_r13.discTxPowerInfo-r13");
         if (v.disc_tx_power_info_r13) |*val| {
             runtime.ignore(val);
-            try root.encode_SL_DiscTxPowerInfoList_r12(b, &val.*);
+            try internal.encode_SL_DiscTxPowerInfoList_r12(b, &val.*);
         }
     }
     if (v.disc_sync_config_r13 != null) {
         b.setPath("SL_DiscSysInfoReport_r13.discSyncConfig-r13");
         if (v.disc_sync_config_r13) |*val| {
             runtime.ignore(val);
-            try root.encode_SL_SyncConfigNFreq_r13(b, &val.*);
+            try internal.encode_SL_SyncConfigNFreq_r13(b, &val.*);
         }
     }
     if (v.disc_cell_selection_info_r13 != null) {
         b.setPath("SL_DiscSysInfoReport_r13.discCellSelectionInfo-r13");
         if (v.disc_cell_selection_info_r13) |*val| {
             runtime.ignore(val);
-            try root.encode_SL_DiscSysInfoReport_r13_DiscCellSelectionInfo_r13(b, &val.*);
+            try internal.encode_SL_DiscSysInfoReport_r13_DiscCellSelectionInfo_r13(b, &val.*);
         }
     }
     if (v.cell_reselection_info_r13 != null) {
         b.setPath("SL_DiscSysInfoReport_r13.cellReselectionInfo-r13");
         if (v.cell_reselection_info_r13) |*val| {
             runtime.ignore(val);
-            try root.encode_SL_DiscSysInfoReport_r13_CellReselectionInfo_r13(b, &val.*);
+            try internal.encode_SL_DiscSysInfoReport_r13_CellReselectionInfo_r13(b, &val.*);
         }
     }
     if (v.tdd_config_r13 != null) {
         b.setPath("SL_DiscSysInfoReport_r13.tdd-Config-r13");
         if (v.tdd_config_r13) |*val| {
             runtime.ignore(val);
-            try root.encode_TDD_Config(b, &val.*);
+            try internal.encode_TDD_Config(b, &val.*);
         }
     }
     if (v.freq_info_r13 != null) {
         b.setPath("SL_DiscSysInfoReport_r13.freqInfo-r13");
         if (v.freq_info_r13) |*val| {
             runtime.ignore(val);
-            try root.encode_SL_DiscSysInfoReport_r13_FreqInfo_r13(b, &val.*);
+            try internal.encode_SL_DiscSysInfoReport_r13_FreqInfo_r13(b, &val.*);
         }
     }
     if (v.p_max_r13 != null) {
         b.setPath("SL_DiscSysInfoReport_r13.p-Max-r13");
         if (v.p_max_r13) |*val| {
             runtime.ignore(val);
-            try root.encode_P_Max(b, &val.*);
+            try internal.encode_P_Max(b, &val.*);
         }
     }
     if (v.reference_signal_power_r13 != null) {
@@ -177,7 +195,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const SL_DiscSysInfoReport_r13) runti
                 group_payload_0.setPath("SL_DiscSysInfoReport_r13.freqInfo-v1370");
                 if (v.freq_info_v1370) |*val| {
                     runtime.ignore(val);
-                    try root.encode_SL_DiscSysInfoReport_r13_FreqInfo_v1370(group_payload_0, &val.*);
+                    try internal.encode_SL_DiscSysInfoReport_r13_FreqInfo_v1370(group_payload_0, &val.*);
                 }
             }
             const _group_bytes = group_payload_0.bytes();
@@ -220,73 +238,73 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SL_DiscSysInfoReport_r13 {
     const _p_12 = try b.decodeBoolean();
     if (_p_0) {
         b.setPath("SL_DiscSysInfoReport_r13.plmn-IdentityList-r13");
-        v.plmn_identity_list_r13 = try root.decode_PLMN_IdentityList(b);
+        v.plmn_identity_list_r13 = try internal.decode_PLMN_IdentityList(b);
     } else {
         v.plmn_identity_list_r13 = null;
     }
     if (_p_1) {
         b.setPath("SL_DiscSysInfoReport_r13.cellIdentity-13");
-        v.cell_identity_13 = try root.decode_CellIdentity(b);
+        v.cell_identity_13 = try internal.decode_CellIdentity(b);
     } else {
         v.cell_identity_13 = null;
     }
     if (_p_2) {
         b.setPath("SL_DiscSysInfoReport_r13.carrierFreqInfo-13");
-        v.carrier_freq_info_13 = try root.decode_ARFCN_ValueEUTRA_r9(b);
+        v.carrier_freq_info_13 = try internal.decode_ARFCN_ValueEUTRA_r9(b);
     } else {
         v.carrier_freq_info_13 = null;
     }
     if (_p_3) {
         b.setPath("SL_DiscSysInfoReport_r13.discRxResources-r13");
-        v.disc_rx_resources_r13 = try root.decode_SL_DiscRxPoolList_r12(b);
+        v.disc_rx_resources_r13 = try internal.decode_SL_DiscRxPoolList_r12(b);
     } else {
         v.disc_rx_resources_r13 = null;
     }
     if (_p_4) {
         b.setPath("SL_DiscSysInfoReport_r13.discTxPoolCommon-r13");
-        v.disc_tx_pool_common_r13 = try root.decode_SL_DiscTxPoolList_r12(b);
+        v.disc_tx_pool_common_r13 = try internal.decode_SL_DiscTxPoolList_r12(b);
     } else {
         v.disc_tx_pool_common_r13 = null;
     }
     if (_p_5) {
         b.setPath("SL_DiscSysInfoReport_r13.discTxPowerInfo-r13");
-        v.disc_tx_power_info_r13 = try root.decode_SL_DiscTxPowerInfoList_r12(b);
+        v.disc_tx_power_info_r13 = try internal.decode_SL_DiscTxPowerInfoList_r12(b);
     } else {
         v.disc_tx_power_info_r13 = null;
     }
     if (_p_6) {
         b.setPath("SL_DiscSysInfoReport_r13.discSyncConfig-r13");
-        v.disc_sync_config_r13 = try root.decode_SL_SyncConfigNFreq_r13(b);
+        v.disc_sync_config_r13 = try internal.decode_SL_SyncConfigNFreq_r13(b);
     } else {
         v.disc_sync_config_r13 = null;
     }
     if (_p_7) {
         b.setPath("SL_DiscSysInfoReport_r13.discCellSelectionInfo-r13");
-        v.disc_cell_selection_info_r13 = try root.decode_SL_DiscSysInfoReport_r13_DiscCellSelectionInfo_r13(b);
+        v.disc_cell_selection_info_r13 = try internal.decode_SL_DiscSysInfoReport_r13_DiscCellSelectionInfo_r13(b);
     } else {
         v.disc_cell_selection_info_r13 = null;
     }
     if (_p_8) {
         b.setPath("SL_DiscSysInfoReport_r13.cellReselectionInfo-r13");
-        v.cell_reselection_info_r13 = try root.decode_SL_DiscSysInfoReport_r13_CellReselectionInfo_r13(b);
+        v.cell_reselection_info_r13 = try internal.decode_SL_DiscSysInfoReport_r13_CellReselectionInfo_r13(b);
     } else {
         v.cell_reselection_info_r13 = null;
     }
     if (_p_9) {
         b.setPath("SL_DiscSysInfoReport_r13.tdd-Config-r13");
-        v.tdd_config_r13 = try root.decode_TDD_Config(b);
+        v.tdd_config_r13 = try internal.decode_TDD_Config(b);
     } else {
         v.tdd_config_r13 = null;
     }
     if (_p_10) {
         b.setPath("SL_DiscSysInfoReport_r13.freqInfo-r13");
-        v.freq_info_r13 = try root.decode_SL_DiscSysInfoReport_r13_FreqInfo_r13(b);
+        v.freq_info_r13 = try internal.decode_SL_DiscSysInfoReport_r13_FreqInfo_r13(b);
     } else {
         v.freq_info_r13 = null;
     }
     if (_p_11) {
         b.setPath("SL_DiscSysInfoReport_r13.p-Max-r13");
-        v.p_max_r13 = try root.decode_P_Max(b);
+        v.p_max_r13 = try internal.decode_P_Max(b);
     } else {
         v.p_max_r13 = null;
     }
@@ -323,7 +341,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SL_DiscSysInfoReport_r13 {
                     const p_0 = try payload.decodeBoolean();
                     if (p_0) {
                         payload.setPath("SL_DiscSysInfoReport_r13.freqInfo-v1370");
-                        v.freq_info_v1370 = try root.decode_SL_DiscSysInfoReport_r13_FreqInfo_v1370(payload);
+                        v.freq_info_v1370 = try internal.decode_SL_DiscSysInfoReport_r13_FreqInfo_v1370(payload);
                     } else {
                         v.freq_info_v1370 = null;
                     }

@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // SPS_ConfigUL_STTI_ToReleaseList_r15 is a SEQUENCE OF type
 pub const SPS_ConfigUL_STTI_ToReleaseList_r15 = []root.SPS_ConfigIndex_r15;
@@ -11,7 +12,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const SPS_ConfigUL_STTI_ToReleaseList
     b.setPath("SPS_ConfigUL_STTI_ToReleaseList_r15");
     try runtime.encodeList(b, root.SPS_ConfigIndex_r15, v.*, 1, 6, false, struct {
         fn item(enc: *runtime.Encoder, item_val: *const root.SPS_ConfigIndex_r15) runtime.Error!void {
-            try root.encode_SPS_ConfigIndex_r15(enc, &item_val.*);
+            try internal.encode_SPS_ConfigIndex_r15(enc, &item_val.*);
         }
     }.item);
 }
@@ -22,7 +23,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SPS_ConfigUL_STTI_ToRelease
     b.setPath("SPS_ConfigUL_STTI_ToReleaseList_r15");
     return try runtime.decodeList(b, root.SPS_ConfigIndex_r15, 1, 6, false, struct {
         fn item(dec: *runtime.Decoder) runtime.Error!root.SPS_ConfigIndex_r15 {
-            return try root.decode_SPS_ConfigIndex_r15(dec);
+            return try internal.decode_SPS_ConfigIndex_r15(dec);
         }
     }.item);
 }

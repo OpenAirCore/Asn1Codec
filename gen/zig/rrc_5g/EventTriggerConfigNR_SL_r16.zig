@@ -3,31 +3,51 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
+
+pub const EventTriggerConfigNR_SL_r16_ReportAmount_r16 = enum(i64) { r1 = 0, r2 = 1, r4 = 2, r8 = 3, r16 = 4, r32 = 5, r64 = 6, infinity = 7, };
 
 // EventTriggerConfigNR_SL_r16 is a SEQUENCE type
 pub const EventTriggerConfigNR_SL_r16 = struct {
     event_id_r16: root.EventTriggerConfigNR_SL_r16_EventId_r16 = .{ .none = {} },
-    report_interval_r16: root.ReportInterval = 0,
-    report_amount_r16: i64 = 0,
+    report_interval_r16: root.ReportInterval = @as(root.ReportInterval, .ms120),
+    report_amount_r16: EventTriggerConfigNR_SL_r16_ReportAmount_r16 = @as(EventTriggerConfigNR_SL_r16_ReportAmount_r16, .r1),
     report_quantity_r16: root.MeasReportQuantity_r16 = .{},
     unknown_extension_payloads: []?[]u8 = &.{},
     unknown_extension_raw: runtime.BitString = .{},
     pub fn useTypedExtensions(self: *@This()) void { self.unknown_extension_raw = .{}; }
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
@@ -36,13 +56,14 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const EventTriggerConfigNR_SL_r16) ru
     const has_extensions: bool = v.unknown_extension_payloads.len > 0 or v.unknown_extension_raw.bit_len > 0;
     try b.encodeBoolean(has_extensions);
     b.setPath("EventTriggerConfigNR_SL_r16.eventId-r16");
-    try root.encode_EventTriggerConfigNR_SL_r16_EventId_r16(b, &v.event_id_r16);
+    try internal.encode_EventTriggerConfigNR_SL_r16_EventId_r16(b, &v.event_id_r16);
     b.setPath("EventTriggerConfigNR_SL_r16.reportInterval-r16");
-    try root.encode_ReportInterval(b, &v.report_interval_r16);
+    try internal.encode_ReportInterval(b, &v.report_interval_r16);
     b.setPath("EventTriggerConfigNR_SL_r16.reportAmount-r16");
-    try b.encodeEnumerated(@as(i64, v.report_amount_r16), 8);
+    const _enum_int_594: i64 = @intFromEnum(v.report_amount_r16);
+    try b.encodeEnumerated(_enum_int_594, 8);
     b.setPath("EventTriggerConfigNR_SL_r16.reportQuantity-r16");
-    try root.encode_MeasReportQuantity_r16(b, &v.report_quantity_r16);
+    try internal.encode_MeasReportQuantity_r16(b, &v.report_quantity_r16);
     if (has_extensions) {
         if (v.unknown_extension_raw.bit_len > 0) {
             try b.writeBitStringRaw(v.unknown_extension_raw);
@@ -75,13 +96,13 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!EventTriggerConfigNR_SL_r16
     var v: EventTriggerConfigNR_SL_r16 = .{};
     const has_extensions = try b.decodeBoolean();
     b.setPath("EventTriggerConfigNR_SL_r16.eventId-r16");
-    v.event_id_r16 = try root.decode_EventTriggerConfigNR_SL_r16_EventId_r16(b);
+    v.event_id_r16 = try internal.decode_EventTriggerConfigNR_SL_r16_EventId_r16(b);
     b.setPath("EventTriggerConfigNR_SL_r16.reportInterval-r16");
-    v.report_interval_r16 = try root.decode_ReportInterval(b);
+    v.report_interval_r16 = try internal.decode_ReportInterval(b);
     b.setPath("EventTriggerConfigNR_SL_r16.reportAmount-r16");
-    v.report_amount_r16 = try b.decodeEnumerated(8);
+    v.report_amount_r16 = @enumFromInt(try b.decodeEnumerated(8));
     b.setPath("EventTriggerConfigNR_SL_r16.reportQuantity-r16");
-    v.report_quantity_r16 = try root.decode_MeasReportQuantity_r16(b);
+    v.report_quantity_r16 = try internal.decode_MeasReportQuantity_r16(b);
     v.unknown_extension_payloads = &.{};
     v.unknown_extension_raw = .{};
     if (has_extensions) {

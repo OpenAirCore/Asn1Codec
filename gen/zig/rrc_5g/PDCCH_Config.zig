@@ -3,6 +3,10 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
+
+pub const PDCCH_Config_MonitoringCapabilityConfig_r16 = enum(i64) { r15monitoringcapability = 0, r16monitoringcapability = 1, };
+pub const PDCCH_Config_MonitoringCapabilityConfig_v1710 = enum(i64) { r17monitoringcapability = 0, };
 
 // PDCCH_Config is a SEQUENCE type
 pub const PDCCH_Config = struct {
@@ -18,30 +22,47 @@ pub const PDCCH_Config = struct {
     control_resource_set_to_release_list_size_ext_r16: ?[]root.ControlResourceSetId_r16 = null,
     search_spaces_to_add_mod_list_ext_r16: ?[]root.SearchSpaceExt_r16 = null,
     uplink_cancellation_r16: ?root.SetupRelease = null,
-    monitoring_capability_config_r16: ?i64 = null,
+    monitoring_capability_config_r16: ?PDCCH_Config_MonitoringCapabilityConfig_r16 = null,
     search_space_switch_config_r16: ?root.SearchSpaceSwitchConfig_r16 = null,
     search_spaces_to_add_mod_list_ext_v1700: ?[]root.SearchSpaceExt_v1700 = null,
-    monitoring_capability_config_v1710: ?i64 = null,
+    monitoring_capability_config_v1710: ?PDCCH_Config_MonitoringCapabilityConfig_v1710 = null,
     search_space_switch_config_r17: ?root.SearchSpaceSwitchConfig_r17 = null,
     pdcch_skipping_duration_list_r17: ?[]root.SCS_SpecificDuration_r17 = null,
     unknown_extension_payloads: []?[]u8 = &.{},
     unknown_extension_raw: runtime.BitString = .{},
     pub fn useTypedExtensions(self: *@This()) void { self.unknown_extension_raw = .{}; }
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
@@ -71,56 +92,56 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const PDCCH_Config) runtime.Error!voi
         b.setPath("PDCCH_Config.controlResourceSetToAddModList");
         if (v.control_resource_set_to_add_mod_list) |*val| {
             runtime.ignore(val);
-            try runtime.encodeList(b, root.ControlResourceSet, val.*, 1, 3, false, root.encode_ControlResourceSet);
+            try runtime.encodeList(b, root.ControlResourceSet, val.*, 1, 3, false, internal.encode_ControlResourceSet);
         }
     }
     if (v.control_resource_set_to_release_list != null) {
         b.setPath("PDCCH_Config.controlResourceSetToReleaseList");
         if (v.control_resource_set_to_release_list) |*val| {
             runtime.ignore(val);
-            try runtime.encodeList(b, root.ControlResourceSetId, val.*, 1, 3, false, root.encode_ControlResourceSetId);
+            try runtime.encodeList(b, root.ControlResourceSetId, val.*, 1, 3, false, internal.encode_ControlResourceSetId);
         }
     }
     if (v.search_spaces_to_add_mod_list != null) {
         b.setPath("PDCCH_Config.searchSpacesToAddModList");
         if (v.search_spaces_to_add_mod_list) |*val| {
             runtime.ignore(val);
-            try runtime.encodeList(b, root.SearchSpace, val.*, 1, 10, false, root.encode_SearchSpace);
+            try runtime.encodeList(b, root.SearchSpace, val.*, 1, 10, false, internal.encode_SearchSpace);
         }
     }
     if (v.search_spaces_to_release_list != null) {
         b.setPath("PDCCH_Config.searchSpacesToReleaseList");
         if (v.search_spaces_to_release_list) |*val| {
             runtime.ignore(val);
-            try runtime.encodeList(b, root.SearchSpaceId, val.*, 1, 10, false, root.encode_SearchSpaceId);
+            try runtime.encodeList(b, root.SearchSpaceId, val.*, 1, 10, false, internal.encode_SearchSpaceId);
         }
     }
     if (v.downlink_preemption != null) {
         b.setPath("PDCCH_Config.downlinkPreemption");
         if (v.downlink_preemption) |*val| {
             runtime.ignore(val);
-            try root.encode_SetupRelease(b, &val.*);
+            try internal.encode_SetupRelease(b, &val.*);
         }
     }
     if (v.tpc_pusch != null) {
         b.setPath("PDCCH_Config.tpc-PUSCH");
         if (v.tpc_pusch) |*val| {
             runtime.ignore(val);
-            try root.encode_SetupRelease(b, &val.*);
+            try internal.encode_SetupRelease(b, &val.*);
         }
     }
     if (v.tpc_pucch != null) {
         b.setPath("PDCCH_Config.tpc-PUCCH");
         if (v.tpc_pucch) |*val| {
             runtime.ignore(val);
-            try root.encode_SetupRelease(b, &val.*);
+            try internal.encode_SetupRelease(b, &val.*);
         }
     }
     if (v.tpc_srs != null) {
         b.setPath("PDCCH_Config.tpc-SRS");
         if (v.tpc_srs) |*val| {
             runtime.ignore(val);
-            try root.encode_SetupRelease(b, &val.*);
+            try internal.encode_SetupRelease(b, &val.*);
         }
     }
     if (has_extensions) {
@@ -155,42 +176,43 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const PDCCH_Config) runtime.Error!voi
                 group_payload_0.setPath("PDCCH_Config.controlResourceSetToAddModListSizeExt-v1610");
                 if (v.control_resource_set_to_add_mod_list_size_ext_v1610) |*val| {
                     runtime.ignore(val);
-                    try runtime.encodeList(group_payload_0, root.ControlResourceSet, val.*, 1, 2, false, root.encode_ControlResourceSet);
+                    try runtime.encodeList(group_payload_0, root.ControlResourceSet, val.*, 1, 2, false, internal.encode_ControlResourceSet);
                 }
             }
             if (v.control_resource_set_to_release_list_size_ext_r16 != null) {
                 group_payload_0.setPath("PDCCH_Config.controlResourceSetToReleaseListSizeExt-r16");
                 if (v.control_resource_set_to_release_list_size_ext_r16) |*val| {
                     runtime.ignore(val);
-                    try runtime.encodeList(group_payload_0, root.ControlResourceSetId_r16, val.*, 1, 5, false, root.encode_ControlResourceSetId_r16);
+                    try runtime.encodeList(group_payload_0, root.ControlResourceSetId_r16, val.*, 1, 5, false, internal.encode_ControlResourceSetId_r16);
                 }
             }
             if (v.search_spaces_to_add_mod_list_ext_r16 != null) {
                 group_payload_0.setPath("PDCCH_Config.searchSpacesToAddModListExt-r16");
                 if (v.search_spaces_to_add_mod_list_ext_r16) |*val| {
                     runtime.ignore(val);
-                    try runtime.encodeList(group_payload_0, root.SearchSpaceExt_r16, val.*, 1, 10, false, root.encode_SearchSpaceExt_r16);
+                    try runtime.encodeList(group_payload_0, root.SearchSpaceExt_r16, val.*, 1, 10, false, internal.encode_SearchSpaceExt_r16);
                 }
             }
             if (v.uplink_cancellation_r16 != null) {
                 group_payload_0.setPath("PDCCH_Config.uplinkCancellation-r16");
                 if (v.uplink_cancellation_r16) |*val| {
                     runtime.ignore(val);
-                    try root.encode_SetupRelease(group_payload_0, &val.*);
+                    try internal.encode_SetupRelease(group_payload_0, &val.*);
                 }
             }
             if (v.monitoring_capability_config_r16 != null) {
                 group_payload_0.setPath("PDCCH_Config.monitoringCapabilityConfig-r16");
                 if (v.monitoring_capability_config_r16) |*val| {
                     runtime.ignore(val);
-                    try group_payload_0.encodeEnumerated(@as(i64, val.*), 2);
+                    const _enum_int_373: i64 = @intFromEnum(val.*);
+                    try group_payload_0.encodeEnumerated(_enum_int_373, 2);
                 }
             }
             if (v.search_space_switch_config_r16 != null) {
                 group_payload_0.setPath("PDCCH_Config.searchSpaceSwitchConfig-r16");
                 if (v.search_space_switch_config_r16) |*val| {
                     runtime.ignore(val);
-                    try root.encode_SearchSpaceSwitchConfig_r16(group_payload_0, &val.*);
+                    try internal.encode_SearchSpaceSwitchConfig_r16(group_payload_0, &val.*);
                 }
             }
             const _group_bytes = group_payload_0.bytes();
@@ -214,28 +236,29 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const PDCCH_Config) runtime.Error!voi
                 group_payload_1.setPath("PDCCH_Config.searchSpacesToAddModListExt-v1700");
                 if (v.search_spaces_to_add_mod_list_ext_v1700) |*val| {
                     runtime.ignore(val);
-                    try runtime.encodeList(group_payload_1, root.SearchSpaceExt_v1700, val.*, 1, 10, false, root.encode_SearchSpaceExt_v1700);
+                    try runtime.encodeList(group_payload_1, root.SearchSpaceExt_v1700, val.*, 1, 10, false, internal.encode_SearchSpaceExt_v1700);
                 }
             }
             if (v.monitoring_capability_config_v1710 != null) {
                 group_payload_1.setPath("PDCCH_Config.monitoringCapabilityConfig-v1710");
                 if (v.monitoring_capability_config_v1710) |*val| {
                     runtime.ignore(val);
-                    try group_payload_1.encodeEnumerated(@as(i64, val.*), 1);
+                    const _enum_int_374: i64 = @intFromEnum(val.*);
+                    try group_payload_1.encodeEnumerated(_enum_int_374, 1);
                 }
             }
             if (v.search_space_switch_config_r17 != null) {
                 group_payload_1.setPath("PDCCH_Config.searchSpaceSwitchConfig-r17");
                 if (v.search_space_switch_config_r17) |*val| {
                     runtime.ignore(val);
-                    try root.encode_SearchSpaceSwitchConfig_r17(group_payload_1, &val.*);
+                    try internal.encode_SearchSpaceSwitchConfig_r17(group_payload_1, &val.*);
                 }
             }
             if (v.pdcch_skipping_duration_list_r17 != null) {
                 group_payload_1.setPath("PDCCH_Config.pdcch-SkippingDurationList-r17");
                 if (v.pdcch_skipping_duration_list_r17) |*val| {
                     runtime.ignore(val);
-                    try runtime.encodeList(group_payload_1, root.SCS_SpecificDuration_r17, val.*, 1, 3, false, root.encode_SCS_SpecificDuration_r17);
+                    try runtime.encodeList(group_payload_1, root.SCS_SpecificDuration_r17, val.*, 1, 3, false, internal.encode_SCS_SpecificDuration_r17);
                 }
             }
             const _group_bytes = group_payload_1.bytes();
@@ -273,49 +296,49 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!PDCCH_Config {
     const _p_7 = try b.decodeBoolean();
     if (_p_0) {
         b.setPath("PDCCH_Config.controlResourceSetToAddModList");
-        v.control_resource_set_to_add_mod_list = try runtime.decodeList(b, root.ControlResourceSet, 1, 3, false, root.decode_ControlResourceSet);
+        v.control_resource_set_to_add_mod_list = try runtime.decodeList(b, root.ControlResourceSet, 1, 3, false, internal.decode_ControlResourceSet);
     } else {
         v.control_resource_set_to_add_mod_list = null;
     }
     if (_p_1) {
         b.setPath("PDCCH_Config.controlResourceSetToReleaseList");
-        v.control_resource_set_to_release_list = try runtime.decodeList(b, root.ControlResourceSetId, 1, 3, false, root.decode_ControlResourceSetId);
+        v.control_resource_set_to_release_list = try runtime.decodeList(b, root.ControlResourceSetId, 1, 3, false, internal.decode_ControlResourceSetId);
     } else {
         v.control_resource_set_to_release_list = null;
     }
     if (_p_2) {
         b.setPath("PDCCH_Config.searchSpacesToAddModList");
-        v.search_spaces_to_add_mod_list = try runtime.decodeList(b, root.SearchSpace, 1, 10, false, root.decode_SearchSpace);
+        v.search_spaces_to_add_mod_list = try runtime.decodeList(b, root.SearchSpace, 1, 10, false, internal.decode_SearchSpace);
     } else {
         v.search_spaces_to_add_mod_list = null;
     }
     if (_p_3) {
         b.setPath("PDCCH_Config.searchSpacesToReleaseList");
-        v.search_spaces_to_release_list = try runtime.decodeList(b, root.SearchSpaceId, 1, 10, false, root.decode_SearchSpaceId);
+        v.search_spaces_to_release_list = try runtime.decodeList(b, root.SearchSpaceId, 1, 10, false, internal.decode_SearchSpaceId);
     } else {
         v.search_spaces_to_release_list = null;
     }
     if (_p_4) {
         b.setPath("PDCCH_Config.downlinkPreemption");
-        v.downlink_preemption = try root.decode_SetupRelease(b);
+        v.downlink_preemption = try internal.decode_SetupRelease(b);
     } else {
         v.downlink_preemption = null;
     }
     if (_p_5) {
         b.setPath("PDCCH_Config.tpc-PUSCH");
-        v.tpc_pusch = try root.decode_SetupRelease(b);
+        v.tpc_pusch = try internal.decode_SetupRelease(b);
     } else {
         v.tpc_pusch = null;
     }
     if (_p_6) {
         b.setPath("PDCCH_Config.tpc-PUCCH");
-        v.tpc_pucch = try root.decode_SetupRelease(b);
+        v.tpc_pucch = try internal.decode_SetupRelease(b);
     } else {
         v.tpc_pucch = null;
     }
     if (_p_7) {
         b.setPath("PDCCH_Config.tpc-SRS");
-        v.tpc_srs = try root.decode_SetupRelease(b);
+        v.tpc_srs = try internal.decode_SetupRelease(b);
     } else {
         v.tpc_srs = null;
     }
@@ -360,37 +383,37 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!PDCCH_Config {
                     const p_5 = try payload.decodeBoolean();
                     if (p_0) {
                         payload.setPath("PDCCH_Config.controlResourceSetToAddModListSizeExt-v1610");
-                        v.control_resource_set_to_add_mod_list_size_ext_v1610 = try runtime.decodeList(payload, root.ControlResourceSet, 1, 2, false, root.decode_ControlResourceSet);
+                        v.control_resource_set_to_add_mod_list_size_ext_v1610 = try runtime.decodeList(payload, root.ControlResourceSet, 1, 2, false, internal.decode_ControlResourceSet);
                     } else {
                         v.control_resource_set_to_add_mod_list_size_ext_v1610 = null;
                     }
                     if (p_1) {
                         payload.setPath("PDCCH_Config.controlResourceSetToReleaseListSizeExt-r16");
-                        v.control_resource_set_to_release_list_size_ext_r16 = try runtime.decodeList(payload, root.ControlResourceSetId_r16, 1, 5, false, root.decode_ControlResourceSetId_r16);
+                        v.control_resource_set_to_release_list_size_ext_r16 = try runtime.decodeList(payload, root.ControlResourceSetId_r16, 1, 5, false, internal.decode_ControlResourceSetId_r16);
                     } else {
                         v.control_resource_set_to_release_list_size_ext_r16 = null;
                     }
                     if (p_2) {
                         payload.setPath("PDCCH_Config.searchSpacesToAddModListExt-r16");
-                        v.search_spaces_to_add_mod_list_ext_r16 = try runtime.decodeList(payload, root.SearchSpaceExt_r16, 1, 10, false, root.decode_SearchSpaceExt_r16);
+                        v.search_spaces_to_add_mod_list_ext_r16 = try runtime.decodeList(payload, root.SearchSpaceExt_r16, 1, 10, false, internal.decode_SearchSpaceExt_r16);
                     } else {
                         v.search_spaces_to_add_mod_list_ext_r16 = null;
                     }
                     if (p_3) {
                         payload.setPath("PDCCH_Config.uplinkCancellation-r16");
-                        v.uplink_cancellation_r16 = try root.decode_SetupRelease(payload);
+                        v.uplink_cancellation_r16 = try internal.decode_SetupRelease(payload);
                     } else {
                         v.uplink_cancellation_r16 = null;
                     }
                     if (p_4) {
                         payload.setPath("PDCCH_Config.monitoringCapabilityConfig-r16");
-                        v.monitoring_capability_config_r16 = try payload.decodeEnumerated(2);
+                        v.monitoring_capability_config_r16 = @enumFromInt(try payload.decodeEnumerated(2));
                     } else {
                         v.monitoring_capability_config_r16 = null;
                     }
                     if (p_5) {
                         payload.setPath("PDCCH_Config.searchSpaceSwitchConfig-r16");
-                        v.search_space_switch_config_r16 = try root.decode_SearchSpaceSwitchConfig_r16(payload);
+                        v.search_space_switch_config_r16 = try internal.decode_SearchSpaceSwitchConfig_r16(payload);
                     } else {
                         v.search_space_switch_config_r16 = null;
                     }
@@ -402,25 +425,25 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!PDCCH_Config {
                     const p_3 = try payload.decodeBoolean();
                     if (p_0) {
                         payload.setPath("PDCCH_Config.searchSpacesToAddModListExt-v1700");
-                        v.search_spaces_to_add_mod_list_ext_v1700 = try runtime.decodeList(payload, root.SearchSpaceExt_v1700, 1, 10, false, root.decode_SearchSpaceExt_v1700);
+                        v.search_spaces_to_add_mod_list_ext_v1700 = try runtime.decodeList(payload, root.SearchSpaceExt_v1700, 1, 10, false, internal.decode_SearchSpaceExt_v1700);
                     } else {
                         v.search_spaces_to_add_mod_list_ext_v1700 = null;
                     }
                     if (p_1) {
                         payload.setPath("PDCCH_Config.monitoringCapabilityConfig-v1710");
-                        v.monitoring_capability_config_v1710 = try payload.decodeEnumerated(1);
+                        v.monitoring_capability_config_v1710 = @enumFromInt(try payload.decodeEnumerated(1));
                     } else {
                         v.monitoring_capability_config_v1710 = null;
                     }
                     if (p_2) {
                         payload.setPath("PDCCH_Config.searchSpaceSwitchConfig-r17");
-                        v.search_space_switch_config_r17 = try root.decode_SearchSpaceSwitchConfig_r17(payload);
+                        v.search_space_switch_config_r17 = try internal.decode_SearchSpaceSwitchConfig_r17(payload);
                     } else {
                         v.search_space_switch_config_r17 = null;
                     }
                     if (p_3) {
                         payload.setPath("PDCCH_Config.pdcch-SkippingDurationList-r17");
-                        v.pdcch_skipping_duration_list_r17 = try runtime.decodeList(payload, root.SCS_SpecificDuration_r17, 1, 3, false, root.decode_SCS_SpecificDuration_r17);
+                        v.pdcch_skipping_duration_list_r17 = try runtime.decodeList(payload, root.SCS_SpecificDuration_r17, 1, 3, false, internal.decode_SCS_SpecificDuration_r17);
                     } else {
                         v.pdcch_skipping_duration_list_r17 = null;
                     }

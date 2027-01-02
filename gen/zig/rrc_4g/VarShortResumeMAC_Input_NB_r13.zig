@@ -3,22 +3,23 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // VarShortResumeMAC_Input_NB_r13 is a reference to VarShortResumeMAC_Input_r13
 pub const VarShortResumeMAC_Input_NB_r13 = root.VarShortResumeMAC_Input_r13;
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const VarShortResumeMAC_Input_NB_r13) runtime.Error!void {
     b.setPath("VarShortResumeMAC_Input_NB_r13");
-    return root.encode_VarShortResumeMAC_Input_r13(b, v);
+    return internal.encode_VarShortResumeMAC_Input_r13(b, v);
 }
 
 pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!VarShortResumeMAC_Input_NB_r13 {
     try b.enter();
     defer b.leave();
     b.setPath("VarShortResumeMAC_Input_NB_r13");
-    return root.decode_VarShortResumeMAC_Input_r13(b);
+    return internal.decode_VarShortResumeMAC_Input_r13(b);
 }
 
 pub fn validateImpl(v: *const VarShortResumeMAC_Input_NB_r13) runtime.Error!void {
-    return root.validate_VarShortResumeMAC_Input_r13(v);
+    return internal.validate_VarShortResumeMAC_Input_r13(v);
 }

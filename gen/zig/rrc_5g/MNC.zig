@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // MNC is a SEQUENCE OF type
 pub const MNC = []root.MCC_MNC_Digit;
@@ -11,7 +12,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const MNC) runtime.Error!void {
     b.setPath("MNC");
     try runtime.encodeList(b, root.MCC_MNC_Digit, v.*, 2, 3, false, struct {
         fn item(enc: *runtime.Encoder, item_val: *const root.MCC_MNC_Digit) runtime.Error!void {
-            try root.encode_MCC_MNC_Digit(enc, &item_val.*);
+            try internal.encode_MCC_MNC_Digit(enc, &item_val.*);
         }
     }.item);
 }
@@ -22,7 +23,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!MNC {
     b.setPath("MNC");
     return try runtime.decodeList(b, root.MCC_MNC_Digit, 2, 3, false, struct {
         fn item(dec: *runtime.Decoder) runtime.Error!root.MCC_MNC_Digit {
-            return try root.decode_MCC_MNC_Digit(dec);
+            return try internal.decode_MCC_MNC_Digit(dec);
         }
     }.item);
 }

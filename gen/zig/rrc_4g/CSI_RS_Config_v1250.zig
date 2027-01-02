@@ -3,26 +3,44 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // CSI_RS_Config_v1250 is a SEQUENCE type
 pub const CSI_RS_Config_v1250 = struct {
     zero_tx_power_csi_rs2_r12: ?root.ZeroTxPowerCSI_RS_Conf_r12 = null,
     ds_zero_tx_power_csi_rs_r12: ?root.CSI_RS_Config_v1250_Ds_ZeroTxPowerCSI_RS_r12 = null,
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
@@ -34,14 +52,14 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const CSI_RS_Config_v1250) runtime.Er
         b.setPath("CSI_RS_Config_v1250.zeroTxPowerCSI-RS2-r12");
         if (v.zero_tx_power_csi_rs2_r12) |*val| {
             runtime.ignore(val);
-            try root.encode_ZeroTxPowerCSI_RS_Conf_r12(b, &val.*);
+            try internal.encode_ZeroTxPowerCSI_RS_Conf_r12(b, &val.*);
         }
     }
     if (v.ds_zero_tx_power_csi_rs_r12 != null) {
         b.setPath("CSI_RS_Config_v1250.ds-ZeroTxPowerCSI-RS-r12");
         if (v.ds_zero_tx_power_csi_rs_r12) |*val| {
             runtime.ignore(val);
-            try root.encode_CSI_RS_Config_v1250_Ds_ZeroTxPowerCSI_RS_r12(b, &val.*);
+            try internal.encode_CSI_RS_Config_v1250_Ds_ZeroTxPowerCSI_RS_r12(b, &val.*);
         }
     }
 }
@@ -55,13 +73,13 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!CSI_RS_Config_v1250 {
     const _p_1 = try b.decodeBoolean();
     if (_p_0) {
         b.setPath("CSI_RS_Config_v1250.zeroTxPowerCSI-RS2-r12");
-        v.zero_tx_power_csi_rs2_r12 = try root.decode_ZeroTxPowerCSI_RS_Conf_r12(b);
+        v.zero_tx_power_csi_rs2_r12 = try internal.decode_ZeroTxPowerCSI_RS_Conf_r12(b);
     } else {
         v.zero_tx_power_csi_rs2_r12 = null;
     }
     if (_p_1) {
         b.setPath("CSI_RS_Config_v1250.ds-ZeroTxPowerCSI-RS-r12");
-        v.ds_zero_tx_power_csi_rs_r12 = try root.decode_CSI_RS_Config_v1250_Ds_ZeroTxPowerCSI_RS_r12(b);
+        v.ds_zero_tx_power_csi_rs_r12 = try internal.decode_CSI_RS_Config_v1250_Ds_ZeroTxPowerCSI_RS_r12(b);
     } else {
         v.ds_zero_tx_power_csi_rs_r12 = null;
     }

@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // HandoverReport_IEsValue is a CHOICE type for HandoverReport_IEs values
 pub const HandoverReport_IEsValue = union(enum) {
@@ -18,20 +19,37 @@ pub const HandoverReport_IEsValue = union(enum) {
     cho_configuration: *root.CHOConfiguration,
     time_since_failure: *root.TimeSinceFailure,
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
@@ -54,34 +72,34 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const HandoverReport_IEsValue) runtim
     switch (v.*) {
         .none => {},
         .handover_report_type => |payload| {
-            try root.encode_HandoverReportType(b, payload);
+            try internal.encode_HandoverReportType(b, payload);
         },
         .cause => |payload| {
-            try root.encode_Cause(b, payload);
+            try internal.encode_Cause(b, payload);
         },
         .global_ng_ran_cell_id => |payload| {
-            try root.encode_GlobalNG_RANCell_ID(b, payload);
+            try internal.encode_GlobalNG_RANCell_ID(b, payload);
         },
         .global_cell_id => |payload| {
-            try root.encode_GlobalCell_ID(b, payload);
+            try internal.encode_GlobalCell_ID(b, payload);
         },
         .target_cellin_eutran => |payload| {
-            try root.encode_TargetCellinEUTRAN(b, payload);
+            try internal.encode_TargetCellinEUTRAN(b, payload);
         },
         .c_rnti => |payload| {
-            try root.encode_C_RNTI(b, payload);
+            try internal.encode_C_RNTI(b, payload);
         },
         .mobility_information => |payload| {
-            try root.encode_MobilityInformation(b, payload);
+            try internal.encode_MobilityInformation(b, payload);
         },
         .uerlf_report_container => |payload| {
-            try root.encode_UERLFReportContainer(b, payload);
+            try internal.encode_UERLFReportContainer(b, payload);
         },
         .cho_configuration => |payload| {
-            try root.encode_CHOConfiguration(b, payload);
+            try internal.encode_CHOConfiguration(b, payload);
         },
         .time_since_failure => |payload| {
-            try root.encode_TimeSinceFailure(b, payload);
+            try internal.encode_TimeSinceFailure(b, payload);
         },
     }
 }
@@ -95,7 +113,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!HandoverReport_IEsValue {
         0 => {
             if (b.encoding == .aper) b.alignToByte();
             var val_tmp: root.HandoverReportType = undefined;
-            val_tmp = try root.decode_HandoverReportType(b);
+            val_tmp = try internal.decode_HandoverReportType(b);
             const ptr = try b.create(root.HandoverReportType);
             ptr.* = val_tmp;
             return .{ .handover_report_type = ptr };
@@ -103,7 +121,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!HandoverReport_IEsValue {
         1 => {
             if (b.encoding == .aper) b.alignToByte();
             var val_tmp: root.Cause = undefined;
-            val_tmp = try root.decode_Cause(b);
+            val_tmp = try internal.decode_Cause(b);
             const ptr = try b.create(root.Cause);
             ptr.* = val_tmp;
             return .{ .cause = ptr };
@@ -111,7 +129,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!HandoverReport_IEsValue {
         2 => {
             if (b.encoding == .aper) b.alignToByte();
             var val_tmp: root.GlobalNG_RANCell_ID = undefined;
-            val_tmp = try root.decode_GlobalNG_RANCell_ID(b);
+            val_tmp = try internal.decode_GlobalNG_RANCell_ID(b);
             const ptr = try b.create(root.GlobalNG_RANCell_ID);
             ptr.* = val_tmp;
             return .{ .global_ng_ran_cell_id = ptr };
@@ -119,7 +137,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!HandoverReport_IEsValue {
         3 => {
             if (b.encoding == .aper) b.alignToByte();
             var val_tmp: root.GlobalCell_ID = undefined;
-            val_tmp = try root.decode_GlobalCell_ID(b);
+            val_tmp = try internal.decode_GlobalCell_ID(b);
             const ptr = try b.create(root.GlobalCell_ID);
             ptr.* = val_tmp;
             return .{ .global_cell_id = ptr };
@@ -127,7 +145,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!HandoverReport_IEsValue {
         4 => {
             if (b.encoding == .aper) b.alignToByte();
             var val_tmp: root.TargetCellinEUTRAN = undefined;
-            val_tmp = try root.decode_TargetCellinEUTRAN(b);
+            val_tmp = try internal.decode_TargetCellinEUTRAN(b);
             const ptr = try b.create(root.TargetCellinEUTRAN);
             ptr.* = val_tmp;
             return .{ .target_cellin_eutran = ptr };
@@ -135,7 +153,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!HandoverReport_IEsValue {
         5 => {
             if (b.encoding == .aper) b.alignToByte();
             var val_tmp: root.C_RNTI = undefined;
-            val_tmp = try root.decode_C_RNTI(b);
+            val_tmp = try internal.decode_C_RNTI(b);
             const ptr = try b.create(root.C_RNTI);
             ptr.* = val_tmp;
             return .{ .c_rnti = ptr };
@@ -143,7 +161,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!HandoverReport_IEsValue {
         6 => {
             if (b.encoding == .aper) b.alignToByte();
             var val_tmp: root.MobilityInformation = undefined;
-            val_tmp = try root.decode_MobilityInformation(b);
+            val_tmp = try internal.decode_MobilityInformation(b);
             const ptr = try b.create(root.MobilityInformation);
             ptr.* = val_tmp;
             return .{ .mobility_information = ptr };
@@ -151,7 +169,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!HandoverReport_IEsValue {
         7 => {
             if (b.encoding == .aper) b.alignToByte();
             var val_tmp: root.UERLFReportContainer = undefined;
-            val_tmp = try root.decode_UERLFReportContainer(b);
+            val_tmp = try internal.decode_UERLFReportContainer(b);
             const ptr = try b.create(root.UERLFReportContainer);
             ptr.* = val_tmp;
             return .{ .uerlf_report_container = ptr };
@@ -159,7 +177,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!HandoverReport_IEsValue {
         8 => {
             if (b.encoding == .aper) b.alignToByte();
             var val_tmp: root.CHOConfiguration = undefined;
-            val_tmp = try root.decode_CHOConfiguration(b);
+            val_tmp = try internal.decode_CHOConfiguration(b);
             const ptr = try b.create(root.CHOConfiguration);
             ptr.* = val_tmp;
             return .{ .cho_configuration = ptr };
@@ -167,7 +185,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!HandoverReport_IEsValue {
         9 => {
             if (b.encoding == .aper) b.alignToByte();
             var val_tmp: root.TimeSinceFailure = undefined;
-            val_tmp = try root.decode_TimeSinceFailure(b);
+            val_tmp = try internal.decode_TimeSinceFailure(b);
             const ptr = try b.create(root.TimeSinceFailure);
             ptr.* = val_tmp;
             return .{ .time_since_failure = ptr };

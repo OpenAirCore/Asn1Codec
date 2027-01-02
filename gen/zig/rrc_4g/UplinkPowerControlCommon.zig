@@ -3,29 +3,47 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // UplinkPowerControlCommon is a SEQUENCE type
 pub const UplinkPowerControlCommon = struct {
     p0_nominal_pusch: i64 = 0,
-    alpha: root.Alpha_r12 = 0,
+    alpha: root.Alpha_r12 = @as(root.Alpha_r12, .al0),
     p0_nominal_pucch: i64 = 0,
     delta_f_list_pucch: root.DeltaFList_PUCCH = .{},
     delta_preamble_msg3: i64 = 0,
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
@@ -34,11 +52,11 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const UplinkPowerControlCommon) runti
     b.setPath("UplinkPowerControlCommon.p0-NominalPUSCH");
     try b.encodeConstrainedInt(@as(i64, v.p0_nominal_pusch), -126, 24);
     b.setPath("UplinkPowerControlCommon.alpha");
-    try root.encode_Alpha_r12(b, &v.alpha);
+    try internal.encode_Alpha_r12(b, &v.alpha);
     b.setPath("UplinkPowerControlCommon.p0-NominalPUCCH");
     try b.encodeConstrainedInt(@as(i64, v.p0_nominal_pucch), -127, -96);
     b.setPath("UplinkPowerControlCommon.deltaFList-PUCCH");
-    try root.encode_DeltaFList_PUCCH(b, &v.delta_f_list_pucch);
+    try internal.encode_DeltaFList_PUCCH(b, &v.delta_f_list_pucch);
     b.setPath("UplinkPowerControlCommon.deltaPreambleMsg3");
     try b.encodeConstrainedInt(@as(i64, v.delta_preamble_msg3), -1, 6);
 }
@@ -51,11 +69,11 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!UplinkPowerControlCommon {
     b.setPath("UplinkPowerControlCommon.p0-NominalPUSCH");
     v.p0_nominal_pusch = try b.decodeConstrainedInt(-126, 24);
     b.setPath("UplinkPowerControlCommon.alpha");
-    v.alpha = try root.decode_Alpha_r12(b);
+    v.alpha = try internal.decode_Alpha_r12(b);
     b.setPath("UplinkPowerControlCommon.p0-NominalPUCCH");
     v.p0_nominal_pucch = try b.decodeConstrainedInt(-127, -96);
     b.setPath("UplinkPowerControlCommon.deltaFList-PUCCH");
-    v.delta_f_list_pucch = try root.decode_DeltaFList_PUCCH(b);
+    v.delta_f_list_pucch = try internal.decode_DeltaFList_PUCCH(b);
     b.setPath("UplinkPowerControlCommon.deltaPreambleMsg3");
     v.delta_preamble_msg3 = try b.decodeConstrainedInt(-1, 6);
     return v;

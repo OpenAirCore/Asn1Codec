@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // AperiodicSRSResourceTriggerList is a SEQUENCE OF type
 pub const AperiodicSRSResourceTriggerList = []root.AperiodicSRSResourceTrigger;
@@ -11,7 +12,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const AperiodicSRSResourceTriggerList
     b.setPath("AperiodicSRSResourceTriggerList");
     try runtime.encodeList(b, root.AperiodicSRSResourceTrigger, v.*, 1, root.maxnoofSRSTriggerStates, false, struct {
         fn item(enc: *runtime.Encoder, item_val: *const root.AperiodicSRSResourceTrigger) runtime.Error!void {
-            try root.encode_AperiodicSRSResourceTrigger(enc, &item_val.*);
+            try internal.encode_AperiodicSRSResourceTrigger(enc, &item_val.*);
         }
     }.item);
 }
@@ -22,7 +23,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!AperiodicSRSResourceTrigger
     b.setPath("AperiodicSRSResourceTriggerList");
     return try runtime.decodeList(b, root.AperiodicSRSResourceTrigger, 1, root.maxnoofSRSTriggerStates, false, struct {
         fn item(dec: *runtime.Decoder) runtime.Error!root.AperiodicSRSResourceTrigger {
-            return try root.decode_AperiodicSRSResourceTrigger(dec);
+            return try internal.decode_AperiodicSRSResourceTrigger(dec);
         }
     }.item);
 }

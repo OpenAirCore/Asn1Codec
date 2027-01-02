@@ -3,34 +3,63 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
+
+pub const CE_MultiTB_Parameters_r16_Pdsch_MultiTB_CE_ModeA_r16 = enum(i64) { supported = 0, };
+pub const CE_MultiTB_Parameters_r16_Pdsch_MultiTB_CE_ModeB_r16 = enum(i64) { supported = 0, };
+pub const CE_MultiTB_Parameters_r16_Pusch_MultiTB_CE_ModeA_r16 = enum(i64) { supported = 0, };
+pub const CE_MultiTB_Parameters_r16_Pusch_MultiTB_CE_ModeB_r16 = enum(i64) { supported = 0, };
+pub const CE_MultiTB_Parameters_r16_Ce_MultiTB_64QAM_r16 = enum(i64) { supported = 0, };
+pub const CE_MultiTB_Parameters_r16_Ce_MultiTB_EarlyTermination_r16 = enum(i64) { supported = 0, };
+pub const CE_MultiTB_Parameters_r16_Ce_MultiTB_FrequencyHopping_r16 = enum(i64) { supported = 0, };
+pub const CE_MultiTB_Parameters_r16_Ce_MultiTB_HARQ_AckBundling_r16 = enum(i64) { supported = 0, };
+pub const CE_MultiTB_Parameters_r16_Ce_MultiTB_Interleaving_r16 = enum(i64) { supported = 0, };
+pub const CE_MultiTB_Parameters_r16_Ce_MultiTB_SubPRB_r16 = enum(i64) { supported = 0, };
 
 // CE_MultiTB_Parameters_r16 is a SEQUENCE type
 pub const CE_MultiTB_Parameters_r16 = struct {
-    pdsch_multi_tb_ce_mode_a_r16: ?i64 = null,
-    pdsch_multi_tb_ce_mode_b_r16: ?i64 = null,
-    pusch_multi_tb_ce_mode_a_r16: ?i64 = null,
-    pusch_multi_tb_ce_mode_b_r16: ?i64 = null,
-    ce_multi_tb_64_qam_r16: ?i64 = null,
-    ce_multi_tb_early_termination_r16: ?i64 = null,
-    ce_multi_tb_frequency_hopping_r16: ?i64 = null,
-    ce_multi_tb_harq_ack_bundling_r16: ?i64 = null,
-    ce_multi_tb_interleaving_r16: ?i64 = null,
-    ce_multi_tb_sub_prb_r16: ?i64 = null,
+    pdsch_multi_tb_ce_mode_a_r16: ?CE_MultiTB_Parameters_r16_Pdsch_MultiTB_CE_ModeA_r16 = null,
+    pdsch_multi_tb_ce_mode_b_r16: ?CE_MultiTB_Parameters_r16_Pdsch_MultiTB_CE_ModeB_r16 = null,
+    pusch_multi_tb_ce_mode_a_r16: ?CE_MultiTB_Parameters_r16_Pusch_MultiTB_CE_ModeA_r16 = null,
+    pusch_multi_tb_ce_mode_b_r16: ?CE_MultiTB_Parameters_r16_Pusch_MultiTB_CE_ModeB_r16 = null,
+    ce_multi_tb_64_qam_r16: ?CE_MultiTB_Parameters_r16_Ce_MultiTB_64QAM_r16 = null,
+    ce_multi_tb_early_termination_r16: ?CE_MultiTB_Parameters_r16_Ce_MultiTB_EarlyTermination_r16 = null,
+    ce_multi_tb_frequency_hopping_r16: ?CE_MultiTB_Parameters_r16_Ce_MultiTB_FrequencyHopping_r16 = null,
+    ce_multi_tb_harq_ack_bundling_r16: ?CE_MultiTB_Parameters_r16_Ce_MultiTB_HARQ_AckBundling_r16 = null,
+    ce_multi_tb_interleaving_r16: ?CE_MultiTB_Parameters_r16_Ce_MultiTB_Interleaving_r16 = null,
+    ce_multi_tb_sub_prb_r16: ?CE_MultiTB_Parameters_r16_Ce_MultiTB_SubPRB_r16 = null,
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
@@ -50,70 +79,80 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const CE_MultiTB_Parameters_r16) runt
         b.setPath("CE_MultiTB_Parameters_r16.pdsch-MultiTB-CE-ModeA-r16");
         if (v.pdsch_multi_tb_ce_mode_a_r16) |*val| {
             runtime.ignore(val);
-            try b.encodeEnumerated(@as(i64, val.*), 1);
+            const _enum_int_1142: i64 = @intFromEnum(val.*);
+            try b.encodeEnumerated(_enum_int_1142, 1);
         }
     }
     if (v.pdsch_multi_tb_ce_mode_b_r16 != null) {
         b.setPath("CE_MultiTB_Parameters_r16.pdsch-MultiTB-CE-ModeB-r16");
         if (v.pdsch_multi_tb_ce_mode_b_r16) |*val| {
             runtime.ignore(val);
-            try b.encodeEnumerated(@as(i64, val.*), 1);
+            const _enum_int_1143: i64 = @intFromEnum(val.*);
+            try b.encodeEnumerated(_enum_int_1143, 1);
         }
     }
     if (v.pusch_multi_tb_ce_mode_a_r16 != null) {
         b.setPath("CE_MultiTB_Parameters_r16.pusch-MultiTB-CE-ModeA-r16");
         if (v.pusch_multi_tb_ce_mode_a_r16) |*val| {
             runtime.ignore(val);
-            try b.encodeEnumerated(@as(i64, val.*), 1);
+            const _enum_int_1144: i64 = @intFromEnum(val.*);
+            try b.encodeEnumerated(_enum_int_1144, 1);
         }
     }
     if (v.pusch_multi_tb_ce_mode_b_r16 != null) {
         b.setPath("CE_MultiTB_Parameters_r16.pusch-MultiTB-CE-ModeB-r16");
         if (v.pusch_multi_tb_ce_mode_b_r16) |*val| {
             runtime.ignore(val);
-            try b.encodeEnumerated(@as(i64, val.*), 1);
+            const _enum_int_1145: i64 = @intFromEnum(val.*);
+            try b.encodeEnumerated(_enum_int_1145, 1);
         }
     }
     if (v.ce_multi_tb_64_qam_r16 != null) {
         b.setPath("CE_MultiTB_Parameters_r16.ce-MultiTB-64QAM-r16");
         if (v.ce_multi_tb_64_qam_r16) |*val| {
             runtime.ignore(val);
-            try b.encodeEnumerated(@as(i64, val.*), 1);
+            const _enum_int_1146: i64 = @intFromEnum(val.*);
+            try b.encodeEnumerated(_enum_int_1146, 1);
         }
     }
     if (v.ce_multi_tb_early_termination_r16 != null) {
         b.setPath("CE_MultiTB_Parameters_r16.ce-MultiTB-EarlyTermination-r16");
         if (v.ce_multi_tb_early_termination_r16) |*val| {
             runtime.ignore(val);
-            try b.encodeEnumerated(@as(i64, val.*), 1);
+            const _enum_int_1147: i64 = @intFromEnum(val.*);
+            try b.encodeEnumerated(_enum_int_1147, 1);
         }
     }
     if (v.ce_multi_tb_frequency_hopping_r16 != null) {
         b.setPath("CE_MultiTB_Parameters_r16.ce-MultiTB-FrequencyHopping-r16");
         if (v.ce_multi_tb_frequency_hopping_r16) |*val| {
             runtime.ignore(val);
-            try b.encodeEnumerated(@as(i64, val.*), 1);
+            const _enum_int_1148: i64 = @intFromEnum(val.*);
+            try b.encodeEnumerated(_enum_int_1148, 1);
         }
     }
     if (v.ce_multi_tb_harq_ack_bundling_r16 != null) {
         b.setPath("CE_MultiTB_Parameters_r16.ce-MultiTB-HARQ-AckBundling-r16");
         if (v.ce_multi_tb_harq_ack_bundling_r16) |*val| {
             runtime.ignore(val);
-            try b.encodeEnumerated(@as(i64, val.*), 1);
+            const _enum_int_1149: i64 = @intFromEnum(val.*);
+            try b.encodeEnumerated(_enum_int_1149, 1);
         }
     }
     if (v.ce_multi_tb_interleaving_r16 != null) {
         b.setPath("CE_MultiTB_Parameters_r16.ce-MultiTB-Interleaving-r16");
         if (v.ce_multi_tb_interleaving_r16) |*val| {
             runtime.ignore(val);
-            try b.encodeEnumerated(@as(i64, val.*), 1);
+            const _enum_int_1150: i64 = @intFromEnum(val.*);
+            try b.encodeEnumerated(_enum_int_1150, 1);
         }
     }
     if (v.ce_multi_tb_sub_prb_r16 != null) {
         b.setPath("CE_MultiTB_Parameters_r16.ce-MultiTB-SubPRB-r16");
         if (v.ce_multi_tb_sub_prb_r16) |*val| {
             runtime.ignore(val);
-            try b.encodeEnumerated(@as(i64, val.*), 1);
+            const _enum_int_1151: i64 = @intFromEnum(val.*);
+            try b.encodeEnumerated(_enum_int_1151, 1);
         }
     }
 }
@@ -135,61 +174,61 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!CE_MultiTB_Parameters_r16 {
     const _p_9 = try b.decodeBoolean();
     if (_p_0) {
         b.setPath("CE_MultiTB_Parameters_r16.pdsch-MultiTB-CE-ModeA-r16");
-        v.pdsch_multi_tb_ce_mode_a_r16 = try b.decodeEnumerated(1);
+        v.pdsch_multi_tb_ce_mode_a_r16 = @enumFromInt(try b.decodeEnumerated(1));
     } else {
         v.pdsch_multi_tb_ce_mode_a_r16 = null;
     }
     if (_p_1) {
         b.setPath("CE_MultiTB_Parameters_r16.pdsch-MultiTB-CE-ModeB-r16");
-        v.pdsch_multi_tb_ce_mode_b_r16 = try b.decodeEnumerated(1);
+        v.pdsch_multi_tb_ce_mode_b_r16 = @enumFromInt(try b.decodeEnumerated(1));
     } else {
         v.pdsch_multi_tb_ce_mode_b_r16 = null;
     }
     if (_p_2) {
         b.setPath("CE_MultiTB_Parameters_r16.pusch-MultiTB-CE-ModeA-r16");
-        v.pusch_multi_tb_ce_mode_a_r16 = try b.decodeEnumerated(1);
+        v.pusch_multi_tb_ce_mode_a_r16 = @enumFromInt(try b.decodeEnumerated(1));
     } else {
         v.pusch_multi_tb_ce_mode_a_r16 = null;
     }
     if (_p_3) {
         b.setPath("CE_MultiTB_Parameters_r16.pusch-MultiTB-CE-ModeB-r16");
-        v.pusch_multi_tb_ce_mode_b_r16 = try b.decodeEnumerated(1);
+        v.pusch_multi_tb_ce_mode_b_r16 = @enumFromInt(try b.decodeEnumerated(1));
     } else {
         v.pusch_multi_tb_ce_mode_b_r16 = null;
     }
     if (_p_4) {
         b.setPath("CE_MultiTB_Parameters_r16.ce-MultiTB-64QAM-r16");
-        v.ce_multi_tb_64_qam_r16 = try b.decodeEnumerated(1);
+        v.ce_multi_tb_64_qam_r16 = @enumFromInt(try b.decodeEnumerated(1));
     } else {
         v.ce_multi_tb_64_qam_r16 = null;
     }
     if (_p_5) {
         b.setPath("CE_MultiTB_Parameters_r16.ce-MultiTB-EarlyTermination-r16");
-        v.ce_multi_tb_early_termination_r16 = try b.decodeEnumerated(1);
+        v.ce_multi_tb_early_termination_r16 = @enumFromInt(try b.decodeEnumerated(1));
     } else {
         v.ce_multi_tb_early_termination_r16 = null;
     }
     if (_p_6) {
         b.setPath("CE_MultiTB_Parameters_r16.ce-MultiTB-FrequencyHopping-r16");
-        v.ce_multi_tb_frequency_hopping_r16 = try b.decodeEnumerated(1);
+        v.ce_multi_tb_frequency_hopping_r16 = @enumFromInt(try b.decodeEnumerated(1));
     } else {
         v.ce_multi_tb_frequency_hopping_r16 = null;
     }
     if (_p_7) {
         b.setPath("CE_MultiTB_Parameters_r16.ce-MultiTB-HARQ-AckBundling-r16");
-        v.ce_multi_tb_harq_ack_bundling_r16 = try b.decodeEnumerated(1);
+        v.ce_multi_tb_harq_ack_bundling_r16 = @enumFromInt(try b.decodeEnumerated(1));
     } else {
         v.ce_multi_tb_harq_ack_bundling_r16 = null;
     }
     if (_p_8) {
         b.setPath("CE_MultiTB_Parameters_r16.ce-MultiTB-Interleaving-r16");
-        v.ce_multi_tb_interleaving_r16 = try b.decodeEnumerated(1);
+        v.ce_multi_tb_interleaving_r16 = @enumFromInt(try b.decodeEnumerated(1));
     } else {
         v.ce_multi_tb_interleaving_r16 = null;
     }
     if (_p_9) {
         b.setPath("CE_MultiTB_Parameters_r16.ce-MultiTB-SubPRB-r16");
-        v.ce_multi_tb_sub_prb_r16 = try b.decodeEnumerated(1);
+        v.ce_multi_tb_sub_prb_r16 = @enumFromInt(try b.decodeEnumerated(1));
     } else {
         v.ce_multi_tb_sub_prb_r16 = null;
     }

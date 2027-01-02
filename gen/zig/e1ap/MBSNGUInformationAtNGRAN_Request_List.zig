@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // MBSNGUInformationAtNGRAN_Request_List is a SEQUENCE OF type
 pub const MBSNGUInformationAtNGRAN_Request_List = []root.MBSNGUInformationAtNGRAN_Request_Item;
@@ -11,7 +12,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const MBSNGUInformationAtNGRAN_Reques
     b.setPath("MBSNGUInformationAtNGRAN_Request_List");
     try runtime.encodeList(b, root.MBSNGUInformationAtNGRAN_Request_Item, v.*, 1, root.maxnoofMBSAreaSessionIDs, false, struct {
         fn item(enc: *runtime.Encoder, item_val: *const root.MBSNGUInformationAtNGRAN_Request_Item) runtime.Error!void {
-            try root.encode_MBSNGUInformationAtNGRAN_Request_Item(enc, &item_val.*);
+            try internal.encode_MBSNGUInformationAtNGRAN_Request_Item(enc, &item_val.*);
         }
     }.item);
 }
@@ -22,7 +23,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!MBSNGUInformationAtNGRAN_Re
     b.setPath("MBSNGUInformationAtNGRAN_Request_List");
     return try runtime.decodeList(b, root.MBSNGUInformationAtNGRAN_Request_Item, 1, root.maxnoofMBSAreaSessionIDs, false, struct {
         fn item(dec: *runtime.Decoder) runtime.Error!root.MBSNGUInformationAtNGRAN_Request_Item {
-            return try root.decode_MBSNGUInformationAtNGRAN_Request_Item(dec);
+            return try internal.decode_MBSNGUInformationAtNGRAN_Request_Item(dec);
         }
     }.item);
 }

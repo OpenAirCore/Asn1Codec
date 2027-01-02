@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // ProvideAssistanceData_r9_IEs is a SEQUENCE type
 pub const ProvideAssistanceData_r9_IEs = struct {
@@ -22,20 +23,37 @@ pub const ProvideAssistanceData_r9_IEs = struct {
     unknown_extension_raw: runtime.BitString = .{},
     pub fn useTypedExtensions(self: *@This()) void { self.unknown_extension_raw = .{}; }
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
@@ -59,28 +77,28 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const ProvideAssistanceData_r9_IEs) r
         b.setPath("ProvideAssistanceData_r9_IEs.commonIEsProvideAssistanceData");
         if (v.common_i_es_provide_assistance_data) |*val| {
             runtime.ignore(val);
-            try root.encode_CommonIEsProvideAssistanceData(b, &val.*);
+            try internal.encode_CommonIEsProvideAssistanceData(b, &val.*);
         }
     }
     if (v.a_gnss_provide_assistance_data != null) {
         b.setPath("ProvideAssistanceData_r9_IEs.a-gnss-ProvideAssistanceData");
         if (v.a_gnss_provide_assistance_data) |*val| {
             runtime.ignore(val);
-            try root.encode_A_GNSS_ProvideAssistanceData(b, &val.*);
+            try internal.encode_A_GNSS_ProvideAssistanceData(b, &val.*);
         }
     }
     if (v.otdoa_provide_assistance_data != null) {
         b.setPath("ProvideAssistanceData_r9_IEs.otdoa-ProvideAssistanceData");
         if (v.otdoa_provide_assistance_data) |*val| {
             runtime.ignore(val);
-            try root.encode_OTDOA_ProvideAssistanceData(b, &val.*);
+            try internal.encode_OTDOA_ProvideAssistanceData(b, &val.*);
         }
     }
     if (v.epdu_provide_assistance_data != null) {
         b.setPath("ProvideAssistanceData_r9_IEs.epdu-Provide-Assistance-Data");
         if (v.epdu_provide_assistance_data) |*val| {
             runtime.ignore(val);
-            try root.encode_EPDU_Sequence(b, &val.*);
+            try internal.encode_EPDU_Sequence(b, &val.*);
         }
     }
     if (has_extensions) {
@@ -112,21 +130,21 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const ProvideAssistanceData_r9_IEs) r
                 group_payload_0.setPath("ProvideAssistanceData_r9_IEs.sensor-ProvideAssistanceData-r14");
                 if (v.sensor_provide_assistance_data_r14) |*val| {
                     runtime.ignore(val);
-                    try root.encode_Sensor_ProvideAssistanceData_r14(group_payload_0, &val.*);
+                    try internal.encode_Sensor_ProvideAssistanceData_r14(group_payload_0, &val.*);
                 }
             }
             if (v.tbs_provide_assistance_data_r14 != null) {
                 group_payload_0.setPath("ProvideAssistanceData_r9_IEs.tbs-ProvideAssistanceData-r14");
                 if (v.tbs_provide_assistance_data_r14) |*val| {
                     runtime.ignore(val);
-                    try root.encode_TBS_ProvideAssistanceData_r14(group_payload_0, &val.*);
+                    try internal.encode_TBS_ProvideAssistanceData_r14(group_payload_0, &val.*);
                 }
             }
             if (v.wlan_provide_assistance_data_r14 != null) {
                 group_payload_0.setPath("ProvideAssistanceData_r9_IEs.wlan-ProvideAssistanceData-r14");
                 if (v.wlan_provide_assistance_data_r14) |*val| {
                     runtime.ignore(val);
-                    try root.encode_WLAN_ProvideAssistanceData_r14(group_payload_0, &val.*);
+                    try internal.encode_WLAN_ProvideAssistanceData_r14(group_payload_0, &val.*);
                 }
             }
             const _group_bytes = group_payload_0.bytes();
@@ -149,21 +167,21 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const ProvideAssistanceData_r9_IEs) r
                 group_payload_1.setPath("ProvideAssistanceData_r9_IEs.nr-Multi-RTT-ProvideAssistanceData-r16");
                 if (v.nr_multi_rtt_provide_assistance_data_r16) |*val| {
                     runtime.ignore(val);
-                    try root.encode_NR_Multi_RTT_ProvideAssistanceData_r16(group_payload_1, &val.*);
+                    try internal.encode_NR_Multi_RTT_ProvideAssistanceData_r16(group_payload_1, &val.*);
                 }
             }
             if (v.nr_dl_ao_d_provide_assistance_data_r16 != null) {
                 group_payload_1.setPath("ProvideAssistanceData_r9_IEs.nr-DL-AoD-ProvideAssistanceData-r16");
                 if (v.nr_dl_ao_d_provide_assistance_data_r16) |*val| {
                     runtime.ignore(val);
-                    try root.encode_NR_DL_AoD_ProvideAssistanceData_r16(group_payload_1, &val.*);
+                    try internal.encode_NR_DL_AoD_ProvideAssistanceData_r16(group_payload_1, &val.*);
                 }
             }
             if (v.nr_dl_tdoa_provide_assistance_data_r16 != null) {
                 group_payload_1.setPath("ProvideAssistanceData_r9_IEs.nr-DL-TDOA-ProvideAssistanceData-r16");
                 if (v.nr_dl_tdoa_provide_assistance_data_r16) |*val| {
                     runtime.ignore(val);
-                    try root.encode_NR_DL_TDOA_ProvideAssistanceData_r16(group_payload_1, &val.*);
+                    try internal.encode_NR_DL_TDOA_ProvideAssistanceData_r16(group_payload_1, &val.*);
                 }
             }
             const _group_bytes = group_payload_1.bytes();
@@ -184,7 +202,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const ProvideAssistanceData_r9_IEs) r
                 group_payload_2.setPath("ProvideAssistanceData_r9_IEs.bt-ProvideAssistanceData-r18");
                 if (v.bt_provide_assistance_data_r18) |*val| {
                     runtime.ignore(val);
-                    try root.encode_BT_ProvideAssistanceData_r18(group_payload_2, &val.*);
+                    try internal.encode_BT_ProvideAssistanceData_r18(group_payload_2, &val.*);
                 }
             }
             const _group_bytes = group_payload_2.bytes();
@@ -205,7 +223,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const ProvideAssistanceData_r9_IEs) r
                 group_payload_3.setPath("ProvideAssistanceData_r9_IEs.nr-DL-AIML-ProvideAssistanceData-r19");
                 if (v.nr_dl_aiml_provide_assistance_data_r19) |*val| {
                     runtime.ignore(val);
-                    try root.encode_NR_DL_AIML_ProvideAssistanceData_r19(group_payload_3, &val.*);
+                    try internal.encode_NR_DL_AIML_ProvideAssistanceData_r19(group_payload_3, &val.*);
                 }
             }
             const _group_bytes = group_payload_3.bytes();
@@ -239,25 +257,25 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!ProvideAssistanceData_r9_IE
     const _p_3 = try b.decodeBoolean();
     if (_p_0) {
         b.setPath("ProvideAssistanceData_r9_IEs.commonIEsProvideAssistanceData");
-        v.common_i_es_provide_assistance_data = try root.decode_CommonIEsProvideAssistanceData(b);
+        v.common_i_es_provide_assistance_data = try internal.decode_CommonIEsProvideAssistanceData(b);
     } else {
         v.common_i_es_provide_assistance_data = null;
     }
     if (_p_1) {
         b.setPath("ProvideAssistanceData_r9_IEs.a-gnss-ProvideAssistanceData");
-        v.a_gnss_provide_assistance_data = try root.decode_A_GNSS_ProvideAssistanceData(b);
+        v.a_gnss_provide_assistance_data = try internal.decode_A_GNSS_ProvideAssistanceData(b);
     } else {
         v.a_gnss_provide_assistance_data = null;
     }
     if (_p_2) {
         b.setPath("ProvideAssistanceData_r9_IEs.otdoa-ProvideAssistanceData");
-        v.otdoa_provide_assistance_data = try root.decode_OTDOA_ProvideAssistanceData(b);
+        v.otdoa_provide_assistance_data = try internal.decode_OTDOA_ProvideAssistanceData(b);
     } else {
         v.otdoa_provide_assistance_data = null;
     }
     if (_p_3) {
         b.setPath("ProvideAssistanceData_r9_IEs.epdu-Provide-Assistance-Data");
-        v.epdu_provide_assistance_data = try root.decode_EPDU_Sequence(b);
+        v.epdu_provide_assistance_data = try internal.decode_EPDU_Sequence(b);
     } else {
         v.epdu_provide_assistance_data = null;
     }
@@ -297,19 +315,19 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!ProvideAssistanceData_r9_IE
                     const p_2 = try payload.decodeBoolean();
                     if (p_0) {
                         payload.setPath("ProvideAssistanceData_r9_IEs.sensor-ProvideAssistanceData-r14");
-                        v.sensor_provide_assistance_data_r14 = try root.decode_Sensor_ProvideAssistanceData_r14(payload);
+                        v.sensor_provide_assistance_data_r14 = try internal.decode_Sensor_ProvideAssistanceData_r14(payload);
                     } else {
                         v.sensor_provide_assistance_data_r14 = null;
                     }
                     if (p_1) {
                         payload.setPath("ProvideAssistanceData_r9_IEs.tbs-ProvideAssistanceData-r14");
-                        v.tbs_provide_assistance_data_r14 = try root.decode_TBS_ProvideAssistanceData_r14(payload);
+                        v.tbs_provide_assistance_data_r14 = try internal.decode_TBS_ProvideAssistanceData_r14(payload);
                     } else {
                         v.tbs_provide_assistance_data_r14 = null;
                     }
                     if (p_2) {
                         payload.setPath("ProvideAssistanceData_r9_IEs.wlan-ProvideAssistanceData-r14");
-                        v.wlan_provide_assistance_data_r14 = try root.decode_WLAN_ProvideAssistanceData_r14(payload);
+                        v.wlan_provide_assistance_data_r14 = try internal.decode_WLAN_ProvideAssistanceData_r14(payload);
                     } else {
                         v.wlan_provide_assistance_data_r14 = null;
                     }
@@ -320,19 +338,19 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!ProvideAssistanceData_r9_IE
                     const p_2 = try payload.decodeBoolean();
                     if (p_0) {
                         payload.setPath("ProvideAssistanceData_r9_IEs.nr-Multi-RTT-ProvideAssistanceData-r16");
-                        v.nr_multi_rtt_provide_assistance_data_r16 = try root.decode_NR_Multi_RTT_ProvideAssistanceData_r16(payload);
+                        v.nr_multi_rtt_provide_assistance_data_r16 = try internal.decode_NR_Multi_RTT_ProvideAssistanceData_r16(payload);
                     } else {
                         v.nr_multi_rtt_provide_assistance_data_r16 = null;
                     }
                     if (p_1) {
                         payload.setPath("ProvideAssistanceData_r9_IEs.nr-DL-AoD-ProvideAssistanceData-r16");
-                        v.nr_dl_ao_d_provide_assistance_data_r16 = try root.decode_NR_DL_AoD_ProvideAssistanceData_r16(payload);
+                        v.nr_dl_ao_d_provide_assistance_data_r16 = try internal.decode_NR_DL_AoD_ProvideAssistanceData_r16(payload);
                     } else {
                         v.nr_dl_ao_d_provide_assistance_data_r16 = null;
                     }
                     if (p_2) {
                         payload.setPath("ProvideAssistanceData_r9_IEs.nr-DL-TDOA-ProvideAssistanceData-r16");
-                        v.nr_dl_tdoa_provide_assistance_data_r16 = try root.decode_NR_DL_TDOA_ProvideAssistanceData_r16(payload);
+                        v.nr_dl_tdoa_provide_assistance_data_r16 = try internal.decode_NR_DL_TDOA_ProvideAssistanceData_r16(payload);
                     } else {
                         v.nr_dl_tdoa_provide_assistance_data_r16 = null;
                     }
@@ -341,7 +359,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!ProvideAssistanceData_r9_IE
                     const p_0 = try payload.decodeBoolean();
                     if (p_0) {
                         payload.setPath("ProvideAssistanceData_r9_IEs.bt-ProvideAssistanceData-r18");
-                        v.bt_provide_assistance_data_r18 = try root.decode_BT_ProvideAssistanceData_r18(payload);
+                        v.bt_provide_assistance_data_r18 = try internal.decode_BT_ProvideAssistanceData_r18(payload);
                     } else {
                         v.bt_provide_assistance_data_r18 = null;
                     }
@@ -350,7 +368,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!ProvideAssistanceData_r9_IE
                     const p_0 = try payload.decodeBoolean();
                     if (p_0) {
                         payload.setPath("ProvideAssistanceData_r9_IEs.nr-DL-AIML-ProvideAssistanceData-r19");
-                        v.nr_dl_aiml_provide_assistance_data_r19 = try root.decode_NR_DL_AIML_ProvideAssistanceData_r19(payload);
+                        v.nr_dl_aiml_provide_assistance_data_r19 = try internal.decode_NR_DL_AIML_ProvideAssistanceData_r19(payload);
                     } else {
                         v.nr_dl_aiml_provide_assistance_data_r19 = null;
                     }

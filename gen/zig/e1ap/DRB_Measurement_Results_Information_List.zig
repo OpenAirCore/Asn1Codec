@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // DRB_Measurement_Results_Information_List is a SEQUENCE OF type
 pub const DRB_Measurement_Results_Information_List = []root.DRB_Measurement_Results_Information_Item;
@@ -11,7 +12,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const DRB_Measurement_Results_Informa
     b.setPath("DRB_Measurement_Results_Information_List");
     try runtime.encodeList(b, root.DRB_Measurement_Results_Information_Item, v.*, 1, root.maxnoofDRBs, false, struct {
         fn item(enc: *runtime.Encoder, item_val: *const root.DRB_Measurement_Results_Information_Item) runtime.Error!void {
-            try root.encode_DRB_Measurement_Results_Information_Item(enc, &item_val.*);
+            try internal.encode_DRB_Measurement_Results_Information_Item(enc, &item_val.*);
         }
     }.item);
 }
@@ -22,7 +23,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!DRB_Measurement_Results_Inf
     b.setPath("DRB_Measurement_Results_Information_List");
     return try runtime.decodeList(b, root.DRB_Measurement_Results_Information_Item, 1, root.maxnoofDRBs, false, struct {
         fn item(dec: *runtime.Decoder) runtime.Error!root.DRB_Measurement_Results_Information_Item {
-            return try root.decode_DRB_Measurement_Results_Information_Item(dec);
+            return try internal.decode_DRB_Measurement_Results_Information_Item(dec);
         }
     }.item);
 }

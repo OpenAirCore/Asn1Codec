@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // PUR_ConfigID_NB_r16 is a BIT STRING type
 pub const PUR_ConfigID_NB_r16 = runtime.BitString;

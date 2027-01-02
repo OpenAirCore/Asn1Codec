@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // CSG_IdList is a SEQUENCE OF type
 pub const CSG_IdList = []root.CSG_IdList_Item;
@@ -11,7 +12,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const CSG_IdList) runtime.Error!void 
     b.setPath("CSG_IdList");
     try runtime.encodeList(b, root.CSG_IdList_Item, v.*, 1, root.maxnoofCSGs, false, struct {
         fn item(enc: *runtime.Encoder, item_val: *const root.CSG_IdList_Item) runtime.Error!void {
-            try root.encode_CSG_IdList_Item(enc, &item_val.*);
+            try internal.encode_CSG_IdList_Item(enc, &item_val.*);
         }
     }.item);
 }
@@ -22,7 +23,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!CSG_IdList {
     b.setPath("CSG_IdList");
     return try runtime.decodeList(b, root.CSG_IdList_Item, 1, root.maxnoofCSGs, false, struct {
         fn item(dec: *runtime.Decoder) runtime.Error!root.CSG_IdList_Item {
-            return try root.decode_CSG_IdList_Item(dec);
+            return try internal.decode_CSG_IdList_Item(dec);
         }
     }.item);
 }

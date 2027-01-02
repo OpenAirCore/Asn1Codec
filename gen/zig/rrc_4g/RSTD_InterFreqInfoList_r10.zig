@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // RSTD_InterFreqInfoList_r10 is a SEQUENCE OF type
 pub const RSTD_InterFreqInfoList_r10 = []root.RSTD_InterFreqInfo_r10;
@@ -11,7 +12,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const RSTD_InterFreqInfoList_r10) run
     b.setPath("RSTD_InterFreqInfoList_r10");
     try runtime.encodeList(b, root.RSTD_InterFreqInfo_r10, v.*, 1, 3, false, struct {
         fn item(enc: *runtime.Encoder, item_val: *const root.RSTD_InterFreqInfo_r10) runtime.Error!void {
-            try root.encode_RSTD_InterFreqInfo_r10(enc, &item_val.*);
+            try internal.encode_RSTD_InterFreqInfo_r10(enc, &item_val.*);
         }
     }.item);
 }
@@ -22,7 +23,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!RSTD_InterFreqInfoList_r10 
     b.setPath("RSTD_InterFreqInfoList_r10");
     return try runtime.decodeList(b, root.RSTD_InterFreqInfo_r10, 1, 3, false, struct {
         fn item(dec: *runtime.Decoder) runtime.Error!root.RSTD_InterFreqInfo_r10 {
-            return try root.decode_RSTD_InterFreqInfo_r10(dec);
+            return try internal.decode_RSTD_InterFreqInfo_r10(dec);
         }
     }.item);
 }

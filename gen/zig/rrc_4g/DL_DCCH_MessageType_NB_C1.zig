@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // DL_DCCH_MessageType_NB_C1 is a CHOICE type
 pub const DL_DCCH_MessageType_NB_C1 = union(enum) {
@@ -16,20 +17,37 @@ pub const DL_DCCH_MessageType_NB_C1 = union(enum) {
     ue_information_request_r16: *root.UEInformationRequest_NB_r16,
     spare1: void,
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
@@ -55,49 +73,49 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const DL_DCCH_MessageType_NB_C1) runt
             runtime.ignore(payload);
             try b.encodeEnumerated(0, 8);
             b.setPath("DL_DCCH_MessageType_NB_C1.dlInformationTransfer-r13");
-            try root.encode_DLInformationTransfer_NB(b, &payload.*);
+            try internal.encode_DLInformationTransfer_NB(b, &payload.*);
             return;
         },
         .rrc_connection_reconfiguration_r13 => |payload| {
             runtime.ignore(payload);
             try b.encodeEnumerated(1, 8);
             b.setPath("DL_DCCH_MessageType_NB_C1.rrcConnectionReconfiguration-r13");
-            try root.encode_RRCConnectionReconfiguration_NB(b, &payload.*);
+            try internal.encode_RRCConnectionReconfiguration_NB(b, &payload.*);
             return;
         },
         .rrc_connection_release_r13 => |payload| {
             runtime.ignore(payload);
             try b.encodeEnumerated(2, 8);
             b.setPath("DL_DCCH_MessageType_NB_C1.rrcConnectionRelease-r13");
-            try root.encode_RRCConnectionRelease_NB(b, &payload.*);
+            try internal.encode_RRCConnectionRelease_NB(b, &payload.*);
             return;
         },
         .security_mode_command_r13 => |payload| {
             runtime.ignore(payload);
             try b.encodeEnumerated(3, 8);
             b.setPath("DL_DCCH_MessageType_NB_C1.securityModeCommand-r13");
-            try root.encode_SecurityModeCommand(b, &payload.*);
+            try internal.encode_SecurityModeCommand(b, &payload.*);
             return;
         },
         .ue_capability_enquiry_r13 => |payload| {
             runtime.ignore(payload);
             try b.encodeEnumerated(4, 8);
             b.setPath("DL_DCCH_MessageType_NB_C1.ueCapabilityEnquiry-r13");
-            try root.encode_UECapabilityEnquiry_NB(b, &payload.*);
+            try internal.encode_UECapabilityEnquiry_NB(b, &payload.*);
             return;
         },
         .rrc_connection_resume_r13 => |payload| {
             runtime.ignore(payload);
             try b.encodeEnumerated(5, 8);
             b.setPath("DL_DCCH_MessageType_NB_C1.rrcConnectionResume-r13");
-            try root.encode_RRCConnectionResume_NB(b, &payload.*);
+            try internal.encode_RRCConnectionResume_NB(b, &payload.*);
             return;
         },
         .ue_information_request_r16 => |payload| {
             runtime.ignore(payload);
             try b.encodeEnumerated(6, 8);
             b.setPath("DL_DCCH_MessageType_NB_C1.ueInformationRequest-r16");
-            try root.encode_UEInformationRequest_NB_r16(b, &payload.*);
+            try internal.encode_UEInformationRequest_NB_r16(b, &payload.*);
             return;
         },
         .spare1 => {
@@ -118,7 +136,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!DL_DCCH_MessageType_NB_C1 {
         0 => {
             b.setPath("DL_DCCH_MessageType_NB_C1.dlInformationTransfer-r13");
             var _val: root.DLInformationTransfer_NB = undefined;
-            _val = try root.decode_DLInformationTransfer_NB(b);
+            _val = try internal.decode_DLInformationTransfer_NB(b);
             const _ptr = try b.create(root.DLInformationTransfer_NB);
             _ptr.* = _val;
             return .{ .dl_information_transfer_r13 = _ptr };
@@ -126,7 +144,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!DL_DCCH_MessageType_NB_C1 {
         1 => {
             b.setPath("DL_DCCH_MessageType_NB_C1.rrcConnectionReconfiguration-r13");
             var _val: root.RRCConnectionReconfiguration_NB = undefined;
-            _val = try root.decode_RRCConnectionReconfiguration_NB(b);
+            _val = try internal.decode_RRCConnectionReconfiguration_NB(b);
             const _ptr = try b.create(root.RRCConnectionReconfiguration_NB);
             _ptr.* = _val;
             return .{ .rrc_connection_reconfiguration_r13 = _ptr };
@@ -134,7 +152,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!DL_DCCH_MessageType_NB_C1 {
         2 => {
             b.setPath("DL_DCCH_MessageType_NB_C1.rrcConnectionRelease-r13");
             var _val: root.RRCConnectionRelease_NB = undefined;
-            _val = try root.decode_RRCConnectionRelease_NB(b);
+            _val = try internal.decode_RRCConnectionRelease_NB(b);
             const _ptr = try b.create(root.RRCConnectionRelease_NB);
             _ptr.* = _val;
             return .{ .rrc_connection_release_r13 = _ptr };
@@ -142,7 +160,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!DL_DCCH_MessageType_NB_C1 {
         3 => {
             b.setPath("DL_DCCH_MessageType_NB_C1.securityModeCommand-r13");
             var _val: root.SecurityModeCommand = undefined;
-            _val = try root.decode_SecurityModeCommand(b);
+            _val = try internal.decode_SecurityModeCommand(b);
             const _ptr = try b.create(root.SecurityModeCommand);
             _ptr.* = _val;
             return .{ .security_mode_command_r13 = _ptr };
@@ -150,7 +168,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!DL_DCCH_MessageType_NB_C1 {
         4 => {
             b.setPath("DL_DCCH_MessageType_NB_C1.ueCapabilityEnquiry-r13");
             var _val: root.UECapabilityEnquiry_NB = undefined;
-            _val = try root.decode_UECapabilityEnquiry_NB(b);
+            _val = try internal.decode_UECapabilityEnquiry_NB(b);
             const _ptr = try b.create(root.UECapabilityEnquiry_NB);
             _ptr.* = _val;
             return .{ .ue_capability_enquiry_r13 = _ptr };
@@ -158,7 +176,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!DL_DCCH_MessageType_NB_C1 {
         5 => {
             b.setPath("DL_DCCH_MessageType_NB_C1.rrcConnectionResume-r13");
             var _val: root.RRCConnectionResume_NB = undefined;
-            _val = try root.decode_RRCConnectionResume_NB(b);
+            _val = try internal.decode_RRCConnectionResume_NB(b);
             const _ptr = try b.create(root.RRCConnectionResume_NB);
             _ptr.* = _val;
             return .{ .rrc_connection_resume_r13 = _ptr };
@@ -166,7 +184,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!DL_DCCH_MessageType_NB_C1 {
         6 => {
             b.setPath("DL_DCCH_MessageType_NB_C1.ueInformationRequest-r16");
             var _val: root.UEInformationRequest_NB_r16 = undefined;
-            _val = try root.decode_UEInformationRequest_NB_r16(b);
+            _val = try internal.decode_UEInformationRequest_NB_r16(b);
             const _ptr = try b.create(root.UEInformationRequest_NB_r16);
             _ptr.* = _val;
             return .{ .ue_information_request_r16 = _ptr };

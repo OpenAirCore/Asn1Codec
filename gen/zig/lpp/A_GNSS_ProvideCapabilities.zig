@@ -3,6 +3,9 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
+
+pub const A_GNSS_ProvideCapabilities_IdleStateForMeasurements_r14 = enum(i64) { required = 0, };
 
 // A_GNSS_ProvideCapabilities is a SEQUENCE type
 pub const A_GNSS_ProvideCapabilities = struct {
@@ -11,7 +14,7 @@ pub const A_GNSS_ProvideCapabilities = struct {
     location_coordinate_types: ?root.LocationCoordinateTypes = null,
     velocity_types: ?root.VelocityTypes = null,
     periodical_reporting_not_supported_r14: ?root.PositioningModes = null,
-    idle_state_for_measurements_r14: ?i64 = null,
+    idle_state_for_measurements_r14: ?A_GNSS_ProvideCapabilities_IdleStateForMeasurements_r14 = null,
     periodic_assistance_data_r15: ?runtime.BitString = null,
     scheduled_location_request_supported_r17: ?root.ScheduledLocationTimeSupportPerMode_r17 = null,
     periodic_reporting_interval_ms_support_r18: ?root.PeriodicReportingIntervalMsSupportPerMode_r18 = null,
@@ -19,20 +22,37 @@ pub const A_GNSS_ProvideCapabilities = struct {
     unknown_extension_raw: runtime.BitString = .{},
     pub fn useTypedExtensions(self: *@This()) void { self.unknown_extension_raw = .{}; }
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
@@ -53,28 +73,28 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const A_GNSS_ProvideCapabilities) run
         b.setPath("A_GNSS_ProvideCapabilities.gnss-SupportList");
         if (v.gnss_support_list) |*val| {
             runtime.ignore(val);
-            try root.encode_GNSS_SupportList(b, &val.*);
+            try internal.encode_GNSS_SupportList(b, &val.*);
         }
     }
     if (v.assistance_data_support_list != null) {
         b.setPath("A_GNSS_ProvideCapabilities.assistanceDataSupportList");
         if (v.assistance_data_support_list) |*val| {
             runtime.ignore(val);
-            try root.encode_AssistanceDataSupportList(b, &val.*);
+            try internal.encode_AssistanceDataSupportList(b, &val.*);
         }
     }
     if (v.location_coordinate_types != null) {
         b.setPath("A_GNSS_ProvideCapabilities.locationCoordinateTypes");
         if (v.location_coordinate_types) |*val| {
             runtime.ignore(val);
-            try root.encode_LocationCoordinateTypes(b, &val.*);
+            try internal.encode_LocationCoordinateTypes(b, &val.*);
         }
     }
     if (v.velocity_types != null) {
         b.setPath("A_GNSS_ProvideCapabilities.velocityTypes");
         if (v.velocity_types) |*val| {
             runtime.ignore(val);
-            try root.encode_VelocityTypes(b, &val.*);
+            try internal.encode_VelocityTypes(b, &val.*);
         }
     }
     if (has_extensions) {
@@ -105,14 +125,15 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const A_GNSS_ProvideCapabilities) run
                 group_payload_0.setPath("A_GNSS_ProvideCapabilities.periodicalReportingNotSupported-r14");
                 if (v.periodical_reporting_not_supported_r14) |*val| {
                     runtime.ignore(val);
-                    try root.encode_PositioningModes(group_payload_0, &val.*);
+                    try internal.encode_PositioningModes(group_payload_0, &val.*);
                 }
             }
             if (v.idle_state_for_measurements_r14 != null) {
                 group_payload_0.setPath("A_GNSS_ProvideCapabilities.idleStateForMeasurements-r14");
                 if (v.idle_state_for_measurements_r14) |*val| {
                     runtime.ignore(val);
-                    try group_payload_0.encodeEnumerated(@as(i64, val.*), 1);
+                    const _enum_int_473: i64 = @intFromEnum(val.*);
+                    try group_payload_0.encodeEnumerated(_enum_int_473, 1);
                 }
             }
             const _group_bytes = group_payload_0.bytes();
@@ -154,7 +175,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const A_GNSS_ProvideCapabilities) run
                 group_payload_2.setPath("A_GNSS_ProvideCapabilities.scheduledLocationRequestSupported-r17");
                 if (v.scheduled_location_request_supported_r17) |*val| {
                     runtime.ignore(val);
-                    try root.encode_ScheduledLocationTimeSupportPerMode_r17(group_payload_2, &val.*);
+                    try internal.encode_ScheduledLocationTimeSupportPerMode_r17(group_payload_2, &val.*);
                 }
             }
             const _group_bytes = group_payload_2.bytes();
@@ -175,7 +196,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const A_GNSS_ProvideCapabilities) run
                 group_payload_3.setPath("A_GNSS_ProvideCapabilities.periodicReportingIntervalMsSupport-r18");
                 if (v.periodic_reporting_interval_ms_support_r18) |*val| {
                     runtime.ignore(val);
-                    try root.encode_PeriodicReportingIntervalMsSupportPerMode_r18(group_payload_3, &val.*);
+                    try internal.encode_PeriodicReportingIntervalMsSupportPerMode_r18(group_payload_3, &val.*);
                 }
             }
             const _group_bytes = group_payload_3.bytes();
@@ -209,25 +230,25 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!A_GNSS_ProvideCapabilities 
     const _p_3 = try b.decodeBoolean();
     if (_p_0) {
         b.setPath("A_GNSS_ProvideCapabilities.gnss-SupportList");
-        v.gnss_support_list = try root.decode_GNSS_SupportList(b);
+        v.gnss_support_list = try internal.decode_GNSS_SupportList(b);
     } else {
         v.gnss_support_list = null;
     }
     if (_p_1) {
         b.setPath("A_GNSS_ProvideCapabilities.assistanceDataSupportList");
-        v.assistance_data_support_list = try root.decode_AssistanceDataSupportList(b);
+        v.assistance_data_support_list = try internal.decode_AssistanceDataSupportList(b);
     } else {
         v.assistance_data_support_list = null;
     }
     if (_p_2) {
         b.setPath("A_GNSS_ProvideCapabilities.locationCoordinateTypes");
-        v.location_coordinate_types = try root.decode_LocationCoordinateTypes(b);
+        v.location_coordinate_types = try internal.decode_LocationCoordinateTypes(b);
     } else {
         v.location_coordinate_types = null;
     }
     if (_p_3) {
         b.setPath("A_GNSS_ProvideCapabilities.velocityTypes");
-        v.velocity_types = try root.decode_VelocityTypes(b);
+        v.velocity_types = try internal.decode_VelocityTypes(b);
     } else {
         v.velocity_types = null;
     }
@@ -263,13 +284,13 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!A_GNSS_ProvideCapabilities 
                     const p_1 = try payload.decodeBoolean();
                     if (p_0) {
                         payload.setPath("A_GNSS_ProvideCapabilities.periodicalReportingNotSupported-r14");
-                        v.periodical_reporting_not_supported_r14 = try root.decode_PositioningModes(payload);
+                        v.periodical_reporting_not_supported_r14 = try internal.decode_PositioningModes(payload);
                     } else {
                         v.periodical_reporting_not_supported_r14 = null;
                     }
                     if (p_1) {
                         payload.setPath("A_GNSS_ProvideCapabilities.idleStateForMeasurements-r14");
-                        v.idle_state_for_measurements_r14 = try payload.decodeEnumerated(1);
+                        v.idle_state_for_measurements_r14 = @enumFromInt(try payload.decodeEnumerated(1));
                     } else {
                         v.idle_state_for_measurements_r14 = null;
                     }
@@ -287,7 +308,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!A_GNSS_ProvideCapabilities 
                     const p_0 = try payload.decodeBoolean();
                     if (p_0) {
                         payload.setPath("A_GNSS_ProvideCapabilities.scheduledLocationRequestSupported-r17");
-                        v.scheduled_location_request_supported_r17 = try root.decode_ScheduledLocationTimeSupportPerMode_r17(payload);
+                        v.scheduled_location_request_supported_r17 = try internal.decode_ScheduledLocationTimeSupportPerMode_r17(payload);
                     } else {
                         v.scheduled_location_request_supported_r17 = null;
                     }
@@ -296,7 +317,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!A_GNSS_ProvideCapabilities 
                     const p_0 = try payload.decodeBoolean();
                     if (p_0) {
                         payload.setPath("A_GNSS_ProvideCapabilities.periodicReportingIntervalMsSupport-r18");
-                        v.periodic_reporting_interval_ms_support_r18 = try root.decode_PeriodicReportingIntervalMsSupportPerMode_r18(payload);
+                        v.periodic_reporting_interval_ms_support_r18 = try internal.decode_PeriodicReportingIntervalMsSupportPerMode_r18(payload);
                     } else {
                         v.periodic_reporting_interval_ms_support_r18 = null;
                     }

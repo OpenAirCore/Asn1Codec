@@ -3,6 +3,14 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
+
+pub const MobilityControlInfo_T304 = enum(i64) { ms50 = 0, ms100 = 1, ms150 = 2, ms200 = 3, ms500 = 4, ms1000 = 5, ms2000 = 6, ms10000_v1310 = 7, };
+pub const MobilityControlInfo_Drb_ContinueROHC_r11 = enum(i64) { true = 0, };
+pub const MobilityControlInfo_HandoverWithoutWT_Change_r14 = enum(i64) { keep_lwa_config = 0, send_end_marker = 1, };
+pub const MobilityControlInfo_MakeBeforeBreak_r14 = enum(i64) { true = 0, };
+pub const MobilityControlInfo_SameSFN_Indication_r14 = enum(i64) { true = 0, };
+pub const MobilityControlInfo_Gnss_PositionFixDurationReporting_r18 = enum(i64) { true = 0, };
 
 // MobilityControlInfo is a SEQUENCE type
 pub const MobilityControlInfo = struct {
@@ -10,39 +18,56 @@ pub const MobilityControlInfo = struct {
     carrier_freq: ?root.CarrierFreqEUTRA = null,
     carrier_bandwidth: ?root.CarrierBandwidthEUTRA = null,
     additional_spectrum_emission: ?root.AdditionalSpectrumEmission = null,
-    t304: i64 = 0,
+    t304: MobilityControlInfo_T304 = @as(MobilityControlInfo_T304, .ms50),
     new_ue_identity: root.C_RNTI = .{},
     radio_resource_config_common: root.RadioResourceConfigCommon = .{},
     rach_config_dedicated: ?root.RACH_ConfigDedicated = null,
     carrier_freq_v9e0: ?root.CarrierFreqEUTRA_v9e0 = null,
-    drb_continue_rohc_r11: ?i64 = null,
+    drb_continue_rohc_r11: ?MobilityControlInfo_Drb_ContinueROHC_r11 = null,
     mobility_control_info_v2_x_r14: ?root.MobilityControlInfoV2X_r14 = null,
-    handover_without_wt_change_r14: ?i64 = null,
-    make_before_break_r14: ?i64 = null,
+    handover_without_wt_change_r14: ?MobilityControlInfo_HandoverWithoutWT_Change_r14 = null,
+    make_before_break_r14: ?MobilityControlInfo_MakeBeforeBreak_r14 = null,
     rach_skip_r14: ?root.RACH_Skip_r14 = null,
-    same_sfn_indication_r14: ?i64 = null,
+    same_sfn_indication_r14: ?MobilityControlInfo_SameSFN_Indication_r14 = null,
     mib_repetition_status_r14: ?bool = null,
     scheduling_info_sib1_br_r14: ?i64 = null,
     daps_config_r16: ?root.DAPS_Config_r16 = null,
-    gnss_position_fix_duration_reporting_r18: ?i64 = null,
+    gnss_position_fix_duration_reporting_r18: ?MobilityControlInfo_Gnss_PositionFixDurationReporting_r18 = null,
     unknown_extension_payloads: []?[]u8 = &.{},
     unknown_extension_raw: runtime.BitString = .{},
     pub fn useTypedExtensions(self: *@This()) void { self.unknown_extension_raw = .{}; }
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
@@ -66,39 +91,40 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const MobilityControlInfo) runtime.Er
     try b.encodeBoolean(v.additional_spectrum_emission != null);
     try b.encodeBoolean(v.rach_config_dedicated != null);
     b.setPath("MobilityControlInfo.targetPhysCellId");
-    try root.encode_PhysCellId(b, &v.target_phys_cell_id);
+    try internal.encode_PhysCellId(b, &v.target_phys_cell_id);
     if (v.carrier_freq != null) {
         b.setPath("MobilityControlInfo.carrierFreq");
         if (v.carrier_freq) |*val| {
             runtime.ignore(val);
-            try root.encode_CarrierFreqEUTRA(b, &val.*);
+            try internal.encode_CarrierFreqEUTRA(b, &val.*);
         }
     }
     if (v.carrier_bandwidth != null) {
         b.setPath("MobilityControlInfo.carrierBandwidth");
         if (v.carrier_bandwidth) |*val| {
             runtime.ignore(val);
-            try root.encode_CarrierBandwidthEUTRA(b, &val.*);
+            try internal.encode_CarrierBandwidthEUTRA(b, &val.*);
         }
     }
     if (v.additional_spectrum_emission != null) {
         b.setPath("MobilityControlInfo.additionalSpectrumEmission");
         if (v.additional_spectrum_emission) |*val| {
             runtime.ignore(val);
-            try root.encode_AdditionalSpectrumEmission(b, &val.*);
+            try internal.encode_AdditionalSpectrumEmission(b, &val.*);
         }
     }
     b.setPath("MobilityControlInfo.t304");
-    try b.encodeEnumerated(@as(i64, v.t304), 8);
+    const _enum_int_554: i64 = @intFromEnum(v.t304);
+    try b.encodeEnumerated(_enum_int_554, 8);
     b.setPath("MobilityControlInfo.newUE-Identity");
-    try root.encode_C_RNTI(b, &v.new_ue_identity);
+    try internal.encode_C_RNTI(b, &v.new_ue_identity);
     b.setPath("MobilityControlInfo.radioResourceConfigCommon");
-    try root.encode_RadioResourceConfigCommon(b, &v.radio_resource_config_common);
+    try internal.encode_RadioResourceConfigCommon(b, &v.radio_resource_config_common);
     if (v.rach_config_dedicated != null) {
         b.setPath("MobilityControlInfo.rach-ConfigDedicated");
         if (v.rach_config_dedicated) |*val| {
             runtime.ignore(val);
-            try root.encode_RACH_ConfigDedicated(b, &val.*);
+            try internal.encode_RACH_ConfigDedicated(b, &val.*);
         }
     }
     if (has_extensions) {
@@ -128,7 +154,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const MobilityControlInfo) runtime.Er
                 group_payload_0.setPath("MobilityControlInfo.carrierFreq-v9e0");
                 if (v.carrier_freq_v9e0) |*val| {
                     runtime.ignore(val);
-                    try root.encode_CarrierFreqEUTRA_v9e0(group_payload_0, &val.*);
+                    try internal.encode_CarrierFreqEUTRA_v9e0(group_payload_0, &val.*);
                 }
             }
             const _group_bytes = group_payload_0.bytes();
@@ -149,7 +175,8 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const MobilityControlInfo) runtime.Er
                 group_payload_1.setPath("MobilityControlInfo.drb-ContinueROHC-r11");
                 if (v.drb_continue_rohc_r11) |*val| {
                     runtime.ignore(val);
-                    try group_payload_1.encodeEnumerated(@as(i64, val.*), 1);
+                    const _enum_int_555: i64 = @intFromEnum(val.*);
+                    try group_payload_1.encodeEnumerated(_enum_int_555, 1);
                 }
             }
             const _group_bytes = group_payload_1.bytes();
@@ -174,35 +201,38 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const MobilityControlInfo) runtime.Er
                 group_payload_2.setPath("MobilityControlInfo.mobilityControlInfoV2X-r14");
                 if (v.mobility_control_info_v2_x_r14) |*val| {
                     runtime.ignore(val);
-                    try root.encode_MobilityControlInfoV2X_r14(group_payload_2, &val.*);
+                    try internal.encode_MobilityControlInfoV2X_r14(group_payload_2, &val.*);
                 }
             }
             if (v.handover_without_wt_change_r14 != null) {
                 group_payload_2.setPath("MobilityControlInfo.handoverWithoutWT-Change-r14");
                 if (v.handover_without_wt_change_r14) |*val| {
                     runtime.ignore(val);
-                    try group_payload_2.encodeEnumerated(@as(i64, val.*), 2);
+                    const _enum_int_556: i64 = @intFromEnum(val.*);
+                    try group_payload_2.encodeEnumerated(_enum_int_556, 2);
                 }
             }
             if (v.make_before_break_r14 != null) {
                 group_payload_2.setPath("MobilityControlInfo.makeBeforeBreak-r14");
                 if (v.make_before_break_r14) |*val| {
                     runtime.ignore(val);
-                    try group_payload_2.encodeEnumerated(@as(i64, val.*), 1);
+                    const _enum_int_557: i64 = @intFromEnum(val.*);
+                    try group_payload_2.encodeEnumerated(_enum_int_557, 1);
                 }
             }
             if (v.rach_skip_r14 != null) {
                 group_payload_2.setPath("MobilityControlInfo.rach-Skip-r14");
                 if (v.rach_skip_r14) |*val| {
                     runtime.ignore(val);
-                    try root.encode_RACH_Skip_r14(group_payload_2, &val.*);
+                    try internal.encode_RACH_Skip_r14(group_payload_2, &val.*);
                 }
             }
             if (v.same_sfn_indication_r14 != null) {
                 group_payload_2.setPath("MobilityControlInfo.sameSFN-Indication-r14");
                 if (v.same_sfn_indication_r14) |*val| {
                     runtime.ignore(val);
-                    try group_payload_2.encodeEnumerated(@as(i64, val.*), 1);
+                    const _enum_int_558: i64 = @intFromEnum(val.*);
+                    try group_payload_2.encodeEnumerated(_enum_int_558, 1);
                 }
             }
             const _group_bytes = group_payload_2.bytes();
@@ -252,7 +282,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const MobilityControlInfo) runtime.Er
                 group_payload_4.setPath("MobilityControlInfo.daps-Config-r16");
                 if (v.daps_config_r16) |*val| {
                     runtime.ignore(val);
-                    try root.encode_DAPS_Config_r16(group_payload_4, &val.*);
+                    try internal.encode_DAPS_Config_r16(group_payload_4, &val.*);
                 }
             }
             const _group_bytes = group_payload_4.bytes();
@@ -273,7 +303,8 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const MobilityControlInfo) runtime.Er
                 group_payload_5.setPath("MobilityControlInfo.gnss-PositionFixDurationReporting-r18");
                 if (v.gnss_position_fix_duration_reporting_r18) |*val| {
                     runtime.ignore(val);
-                    try group_payload_5.encodeEnumerated(@as(i64, val.*), 1);
+                    const _enum_int_559: i64 = @intFromEnum(val.*);
+                    try group_payload_5.encodeEnumerated(_enum_int_559, 1);
                 }
             }
             const _group_bytes = group_payload_5.bytes();
@@ -306,34 +337,34 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!MobilityControlInfo {
     const _p_3 = try b.decodeBoolean();
     const _p_7 = try b.decodeBoolean();
     b.setPath("MobilityControlInfo.targetPhysCellId");
-    v.target_phys_cell_id = try root.decode_PhysCellId(b);
+    v.target_phys_cell_id = try internal.decode_PhysCellId(b);
     if (_p_1) {
         b.setPath("MobilityControlInfo.carrierFreq");
-        v.carrier_freq = try root.decode_CarrierFreqEUTRA(b);
+        v.carrier_freq = try internal.decode_CarrierFreqEUTRA(b);
     } else {
         v.carrier_freq = null;
     }
     if (_p_2) {
         b.setPath("MobilityControlInfo.carrierBandwidth");
-        v.carrier_bandwidth = try root.decode_CarrierBandwidthEUTRA(b);
+        v.carrier_bandwidth = try internal.decode_CarrierBandwidthEUTRA(b);
     } else {
         v.carrier_bandwidth = null;
     }
     if (_p_3) {
         b.setPath("MobilityControlInfo.additionalSpectrumEmission");
-        v.additional_spectrum_emission = try root.decode_AdditionalSpectrumEmission(b);
+        v.additional_spectrum_emission = try internal.decode_AdditionalSpectrumEmission(b);
     } else {
         v.additional_spectrum_emission = null;
     }
     b.setPath("MobilityControlInfo.t304");
-    v.t304 = try b.decodeEnumerated(8);
+    v.t304 = @enumFromInt(try b.decodeEnumerated(8));
     b.setPath("MobilityControlInfo.newUE-Identity");
-    v.new_ue_identity = try root.decode_C_RNTI(b);
+    v.new_ue_identity = try internal.decode_C_RNTI(b);
     b.setPath("MobilityControlInfo.radioResourceConfigCommon");
-    v.radio_resource_config_common = try root.decode_RadioResourceConfigCommon(b);
+    v.radio_resource_config_common = try internal.decode_RadioResourceConfigCommon(b);
     if (_p_7) {
         b.setPath("MobilityControlInfo.rach-ConfigDedicated");
-        v.rach_config_dedicated = try root.decode_RACH_ConfigDedicated(b);
+        v.rach_config_dedicated = try internal.decode_RACH_ConfigDedicated(b);
     } else {
         v.rach_config_dedicated = null;
     }
@@ -374,7 +405,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!MobilityControlInfo {
                     const p_0 = try payload.decodeBoolean();
                     if (p_0) {
                         payload.setPath("MobilityControlInfo.carrierFreq-v9e0");
-                        v.carrier_freq_v9e0 = try root.decode_CarrierFreqEUTRA_v9e0(payload);
+                        v.carrier_freq_v9e0 = try internal.decode_CarrierFreqEUTRA_v9e0(payload);
                     } else {
                         v.carrier_freq_v9e0 = null;
                     }
@@ -383,7 +414,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!MobilityControlInfo {
                     const p_0 = try payload.decodeBoolean();
                     if (p_0) {
                         payload.setPath("MobilityControlInfo.drb-ContinueROHC-r11");
-                        v.drb_continue_rohc_r11 = try payload.decodeEnumerated(1);
+                        v.drb_continue_rohc_r11 = @enumFromInt(try payload.decodeEnumerated(1));
                     } else {
                         v.drb_continue_rohc_r11 = null;
                     }
@@ -396,31 +427,31 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!MobilityControlInfo {
                     const p_4 = try payload.decodeBoolean();
                     if (p_0) {
                         payload.setPath("MobilityControlInfo.mobilityControlInfoV2X-r14");
-                        v.mobility_control_info_v2_x_r14 = try root.decode_MobilityControlInfoV2X_r14(payload);
+                        v.mobility_control_info_v2_x_r14 = try internal.decode_MobilityControlInfoV2X_r14(payload);
                     } else {
                         v.mobility_control_info_v2_x_r14 = null;
                     }
                     if (p_1) {
                         payload.setPath("MobilityControlInfo.handoverWithoutWT-Change-r14");
-                        v.handover_without_wt_change_r14 = try payload.decodeEnumerated(2);
+                        v.handover_without_wt_change_r14 = @enumFromInt(try payload.decodeEnumerated(2));
                     } else {
                         v.handover_without_wt_change_r14 = null;
                     }
                     if (p_2) {
                         payload.setPath("MobilityControlInfo.makeBeforeBreak-r14");
-                        v.make_before_break_r14 = try payload.decodeEnumerated(1);
+                        v.make_before_break_r14 = @enumFromInt(try payload.decodeEnumerated(1));
                     } else {
                         v.make_before_break_r14 = null;
                     }
                     if (p_3) {
                         payload.setPath("MobilityControlInfo.rach-Skip-r14");
-                        v.rach_skip_r14 = try root.decode_RACH_Skip_r14(payload);
+                        v.rach_skip_r14 = try internal.decode_RACH_Skip_r14(payload);
                     } else {
                         v.rach_skip_r14 = null;
                     }
                     if (p_4) {
                         payload.setPath("MobilityControlInfo.sameSFN-Indication-r14");
-                        v.same_sfn_indication_r14 = try payload.decodeEnumerated(1);
+                        v.same_sfn_indication_r14 = @enumFromInt(try payload.decodeEnumerated(1));
                     } else {
                         v.same_sfn_indication_r14 = null;
                     }
@@ -445,7 +476,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!MobilityControlInfo {
                     const p_0 = try payload.decodeBoolean();
                     if (p_0) {
                         payload.setPath("MobilityControlInfo.daps-Config-r16");
-                        v.daps_config_r16 = try root.decode_DAPS_Config_r16(payload);
+                        v.daps_config_r16 = try internal.decode_DAPS_Config_r16(payload);
                     } else {
                         v.daps_config_r16 = null;
                     }
@@ -454,7 +485,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!MobilityControlInfo {
                     const p_0 = try payload.decodeBoolean();
                     if (p_0) {
                         payload.setPath("MobilityControlInfo.gnss-PositionFixDurationReporting-r18");
-                        v.gnss_position_fix_duration_reporting_r18 = try payload.decodeEnumerated(1);
+                        v.gnss_position_fix_duration_reporting_r18 = @enumFromInt(try payload.decodeEnumerated(1));
                     } else {
                         v.gnss_position_fix_duration_reporting_r18 = null;
                     }

@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // InterSystemHandoverReportType is a CHOICE type
 pub const InterSystemHandoverReportType = union(enum) {
@@ -11,20 +12,37 @@ pub const InterSystemHandoverReportType = union(enum) {
     intersystem_unnecessary_ho: *root.IntersystemUnnecessaryHO,
     choice_extensions: []root.InterSystemHandoverReportType_ExtIEs,
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
@@ -45,21 +63,21 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const InterSystemHandoverReportType) 
             runtime.ignore(payload);
             try b.encodeEnumerated(0, 3);
             b.setPath("InterSystemHandoverReportType.tooearlyIntersystemHO");
-            try root.encode_TooearlyIntersystemHO(b, &payload.*);
+            try internal.encode_TooearlyIntersystemHO(b, &payload.*);
             return;
         },
         .intersystem_unnecessary_ho => |payload| {
             runtime.ignore(payload);
             try b.encodeEnumerated(1, 3);
             b.setPath("InterSystemHandoverReportType.intersystemUnnecessaryHO");
-            try root.encode_IntersystemUnnecessaryHO(b, &payload.*);
+            try internal.encode_IntersystemUnnecessaryHO(b, &payload.*);
             return;
         },
         .choice_extensions => |payload| {
             runtime.ignore(payload);
             try b.encodeEnumerated(2, 3);
             b.setPath("InterSystemHandoverReportType.choice-Extensions");
-            try runtime.encodeList(b, root.InterSystemHandoverReportType_ExtIEs, payload, 0, -1, false, root.encode_InterSystemHandoverReportType_ExtIEs);
+            try runtime.encodeList(b, root.InterSystemHandoverReportType_ExtIEs, payload, 0, -1, false, internal.encode_InterSystemHandoverReportType_ExtIEs);
             return;
         },
     }
@@ -74,7 +92,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!InterSystemHandoverReportTy
         0 => {
             b.setPath("InterSystemHandoverReportType.tooearlyIntersystemHO");
             var _val: root.TooearlyIntersystemHO = undefined;
-            _val = try root.decode_TooearlyIntersystemHO(b);
+            _val = try internal.decode_TooearlyIntersystemHO(b);
             const _ptr = try b.create(root.TooearlyIntersystemHO);
             _ptr.* = _val;
             return .{ .tooearly_intersystem_ho = _ptr };
@@ -82,7 +100,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!InterSystemHandoverReportTy
         1 => {
             b.setPath("InterSystemHandoverReportType.intersystemUnnecessaryHO");
             var _val: root.IntersystemUnnecessaryHO = undefined;
-            _val = try root.decode_IntersystemUnnecessaryHO(b);
+            _val = try internal.decode_IntersystemUnnecessaryHO(b);
             const _ptr = try b.create(root.IntersystemUnnecessaryHO);
             _ptr.* = _val;
             return .{ .intersystem_unnecessary_ho = _ptr };
@@ -90,7 +108,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!InterSystemHandoverReportTy
         2 => {
             b.setPath("InterSystemHandoverReportType.choice-Extensions");
             var _val: []root.InterSystemHandoverReportType_ExtIEs = undefined;
-            _val = try runtime.decodeList(b, root.InterSystemHandoverReportType_ExtIEs, 0, -1, false, root.decode_InterSystemHandoverReportType_ExtIEs);
+            _val = try runtime.decodeList(b, root.InterSystemHandoverReportType_ExtIEs, 0, -1, false, internal.decode_InterSystemHandoverReportType_ExtIEs);
             return .{ .choice_extensions = _val };
         },
         else => return b.fail(error.ConstraintViolation),

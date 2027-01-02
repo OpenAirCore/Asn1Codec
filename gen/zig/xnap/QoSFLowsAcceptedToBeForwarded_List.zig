@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // QoSFLowsAcceptedToBeForwarded_List is a SEQUENCE OF type
 pub const QoSFLowsAcceptedToBeForwarded_List = []root.QoSFLowsAcceptedToBeForwarded_Item;
@@ -11,7 +12,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const QoSFLowsAcceptedToBeForwarded_L
     b.setPath("QoSFLowsAcceptedToBeForwarded_List");
     try runtime.encodeList(b, root.QoSFLowsAcceptedToBeForwarded_Item, v.*, 1, root.maxnoofQoSFlows, false, struct {
         fn item(enc: *runtime.Encoder, item_val: *const root.QoSFLowsAcceptedToBeForwarded_Item) runtime.Error!void {
-            try root.encode_QoSFLowsAcceptedToBeForwarded_Item(enc, &item_val.*);
+            try internal.encode_QoSFLowsAcceptedToBeForwarded_Item(enc, &item_val.*);
         }
     }.item);
 }
@@ -22,7 +23,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!QoSFLowsAcceptedToBeForward
     b.setPath("QoSFLowsAcceptedToBeForwarded_List");
     return try runtime.decodeList(b, root.QoSFLowsAcceptedToBeForwarded_Item, 1, root.maxnoofQoSFlows, false, struct {
         fn item(dec: *runtime.Decoder) runtime.Error!root.QoSFLowsAcceptedToBeForwarded_Item {
-            return try root.decode_QoSFLowsAcceptedToBeForwarded_Item(dec);
+            return try internal.decode_QoSFLowsAcceptedToBeForwarded_Item(dec);
         }
     }.item);
 }

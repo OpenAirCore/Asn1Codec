@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // RACH_ConfigDedicated is a SEQUENCE type
 pub const RACH_ConfigDedicated = struct {
@@ -14,20 +15,37 @@ pub const RACH_ConfigDedicated = struct {
     unknown_extension_raw: runtime.BitString = .{},
     pub fn useTypedExtensions(self: *@This()) void { self.unknown_extension_raw = .{}; }
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
@@ -43,14 +61,14 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const RACH_ConfigDedicated) runtime.E
         b.setPath("RACH_ConfigDedicated.cfra");
         if (v.cfra) |*val| {
             runtime.ignore(val);
-            try root.encode_CFRA(b, &val.*);
+            try internal.encode_CFRA(b, &val.*);
         }
     }
     if (v.ra_prioritization != null) {
         b.setPath("RACH_ConfigDedicated.ra-Prioritization");
         if (v.ra_prioritization) |*val| {
             runtime.ignore(val);
-            try root.encode_RA_Prioritization(b, &val.*);
+            try internal.encode_RA_Prioritization(b, &val.*);
         }
     }
     if (has_extensions) {
@@ -81,14 +99,14 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const RACH_ConfigDedicated) runtime.E
                 group_payload_0.setPath("RACH_ConfigDedicated.ra-PrioritizationTwoStep-r16");
                 if (v.ra_prioritization_two_step_r16) |*val| {
                     runtime.ignore(val);
-                    try root.encode_RA_Prioritization(group_payload_0, &val.*);
+                    try internal.encode_RA_Prioritization(group_payload_0, &val.*);
                 }
             }
             if (v.cfra_two_step_r16 != null) {
                 group_payload_0.setPath("RACH_ConfigDedicated.cfra-TwoStep-r16");
                 if (v.cfra_two_step_r16) |*val| {
                     runtime.ignore(val);
-                    try root.encode_CFRA_TwoStep_r16(group_payload_0, &val.*);
+                    try internal.encode_CFRA_TwoStep_r16(group_payload_0, &val.*);
                 }
             }
             const _group_bytes = group_payload_0.bytes();
@@ -120,13 +138,13 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!RACH_ConfigDedicated {
     const _p_1 = try b.decodeBoolean();
     if (_p_0) {
         b.setPath("RACH_ConfigDedicated.cfra");
-        v.cfra = try root.decode_CFRA(b);
+        v.cfra = try internal.decode_CFRA(b);
     } else {
         v.cfra = null;
     }
     if (_p_1) {
         b.setPath("RACH_ConfigDedicated.ra-Prioritization");
-        v.ra_prioritization = try root.decode_RA_Prioritization(b);
+        v.ra_prioritization = try internal.decode_RA_Prioritization(b);
     } else {
         v.ra_prioritization = null;
     }
@@ -159,13 +177,13 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!RACH_ConfigDedicated {
                     const p_1 = try payload.decodeBoolean();
                     if (p_0) {
                         payload.setPath("RACH_ConfigDedicated.ra-PrioritizationTwoStep-r16");
-                        v.ra_prioritization_two_step_r16 = try root.decode_RA_Prioritization(payload);
+                        v.ra_prioritization_two_step_r16 = try internal.decode_RA_Prioritization(payload);
                     } else {
                         v.ra_prioritization_two_step_r16 = null;
                     }
                     if (p_1) {
                         payload.setPath("RACH_ConfigDedicated.cfra-TwoStep-r16");
-                        v.cfra_two_step_r16 = try root.decode_CFRA_TwoStep_r16(payload);
+                        v.cfra_two_step_r16 = try internal.decode_CFRA_TwoStep_r16(payload);
                     } else {
                         v.cfra_two_step_r16 = null;
                     }

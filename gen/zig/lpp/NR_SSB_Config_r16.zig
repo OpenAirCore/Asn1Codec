@@ -3,6 +3,10 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
+
+pub const NR_SSB_Config_r16_Ssb_periodicity_r16 = enum(i64) { ms5 = 0, ms10 = 1, ms20 = 2, ms40 = 3, ms80 = 4, ms160 = 5, _, };
+pub const NR_SSB_Config_r16_Ssb_SubcarrierSpacing_r16 = enum(i64) { k_hz15 = 0, k_hz30 = 1, k_hz60 = 2, k_hz120 = 3, k_hz240 = 4, _, };
 
 // NR_SSB_Config_r16 is a SEQUENCE type
 pub const NR_SSB_Config_r16 = struct {
@@ -10,28 +14,45 @@ pub const NR_SSB_Config_r16 = struct {
     nr_arfcn_r16: root.ARFCN_ValueNR_r15 = 0,
     ss_pbch_block_power_r16: i64 = 0,
     half_frame_index_r16: i64 = 0,
-    ssb_periodicity_r16: i64 = 0,
+    ssb_periodicity_r16: NR_SSB_Config_r16_Ssb_periodicity_r16 = @as(NR_SSB_Config_r16_Ssb_periodicity_r16, .ms5),
     ssb_positions_in_burst_r16: ?root.NR_SSB_Config_r16_Ssb_PositionsInBurst_r16 = null,
-    ssb_subcarrier_spacing_r16: i64 = 0,
+    ssb_subcarrier_spacing_r16: NR_SSB_Config_r16_Ssb_SubcarrierSpacing_r16 = @as(NR_SSB_Config_r16_Ssb_SubcarrierSpacing_r16, .k_hz15),
     sfn_ssb_offset_r16: i64 = 0,
     unknown_extension_payloads: []?[]u8 = &.{},
     unknown_extension_raw: runtime.BitString = .{},
     pub fn useTypedExtensions(self: *@This()) void { self.unknown_extension_raw = .{}; }
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
@@ -41,35 +62,37 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const NR_SSB_Config_r16) runtime.Erro
     try b.encodeBoolean(has_extensions);
     try b.encodeBoolean(v.ssb_positions_in_burst_r16 != null);
     b.setPath("NR_SSB_Config_r16.nr-PhysCellID-r16");
-    try root.encode_NR_PhysCellID_r16(b, &v.nr_phys_cell_id_r16);
+    try internal.encode_NR_PhysCellID_r16(b, &v.nr_phys_cell_id_r16);
     b.setPath("NR_SSB_Config_r16.nr-ARFCN-r16");
-    try root.encode_ARFCN_ValueNR_r15(b, &v.nr_arfcn_r16);
+    try internal.encode_ARFCN_ValueNR_r15(b, &v.nr_arfcn_r16);
     b.setPath("NR_SSB_Config_r16.ss-PBCH-BlockPower-r16");
     try b.encodeConstrainedInt(@as(i64, v.ss_pbch_block_power_r16), -60, 50);
     b.setPath("NR_SSB_Config_r16.halfFrameIndex-r16");
     try b.encodeConstrainedInt(@as(i64, v.half_frame_index_r16), 0, 1);
     b.setPath("NR_SSB_Config_r16.ssb-periodicity-r16");
-    if (v.ssb_periodicity_r16 < 6) {
+    const _enum_int_174: i64 = @intFromEnum(v.ssb_periodicity_r16);
+    if (_enum_int_174 < 6) {
         try b.encodeBoolean(false);
-        try b.encodeConstrainedInt(@as(i64, v.ssb_periodicity_r16), 0, 5);
+        try b.encodeConstrainedInt(_enum_int_174, 0, 5);
     } else {
         try b.encodeBoolean(true);
-        try b.encodeNormallySmallLength(@as(i64, v.ssb_periodicity_r16) - 6);
+        try b.encodeNormallySmallLength(_enum_int_174 - 6);
     }
     if (v.ssb_positions_in_burst_r16 != null) {
         b.setPath("NR_SSB_Config_r16.ssb-PositionsInBurst-r16");
         if (v.ssb_positions_in_burst_r16) |*val| {
             runtime.ignore(val);
-            try root.encode_NR_SSB_Config_r16_Ssb_PositionsInBurst_r16(b, &val.*);
+            try internal.encode_NR_SSB_Config_r16_Ssb_PositionsInBurst_r16(b, &val.*);
         }
     }
     b.setPath("NR_SSB_Config_r16.ssb-SubcarrierSpacing-r16");
-    if (v.ssb_subcarrier_spacing_r16 < 5) {
+    const _enum_int_175: i64 = @intFromEnum(v.ssb_subcarrier_spacing_r16);
+    if (_enum_int_175 < 5) {
         try b.encodeBoolean(false);
-        try b.encodeConstrainedInt(@as(i64, v.ssb_subcarrier_spacing_r16), 0, 4);
+        try b.encodeConstrainedInt(_enum_int_175, 0, 4);
     } else {
         try b.encodeBoolean(true);
-        try b.encodeNormallySmallLength(@as(i64, v.ssb_subcarrier_spacing_r16) - 5);
+        try b.encodeNormallySmallLength(_enum_int_175 - 5);
     }
     b.setPath("NR_SSB_Config_r16.sfn-SSB-Offset-r16");
     try b.encodeConstrainedInt(@as(i64, v.sfn_ssb_offset_r16), 0, 15);
@@ -106,34 +129,36 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!NR_SSB_Config_r16 {
     const has_extensions = try b.decodeBoolean();
     const _p_5 = try b.decodeBoolean();
     b.setPath("NR_SSB_Config_r16.nr-PhysCellID-r16");
-    v.nr_phys_cell_id_r16 = try root.decode_NR_PhysCellID_r16(b);
+    v.nr_phys_cell_id_r16 = try internal.decode_NR_PhysCellID_r16(b);
     b.setPath("NR_SSB_Config_r16.nr-ARFCN-r16");
-    v.nr_arfcn_r16 = try root.decode_ARFCN_ValueNR_r15(b);
+    v.nr_arfcn_r16 = try internal.decode_ARFCN_ValueNR_r15(b);
     b.setPath("NR_SSB_Config_r16.ss-PBCH-BlockPower-r16");
     v.ss_pbch_block_power_r16 = try b.decodeConstrainedInt(-60, 50);
     b.setPath("NR_SSB_Config_r16.halfFrameIndex-r16");
     v.half_frame_index_r16 = try b.decodeConstrainedInt(0, 1);
     b.setPath("NR_SSB_Config_r16.ssb-periodicity-r16");
-    const _ext_val_59 = try b.decodeBoolean();
-    if (_ext_val_59) {
-        const _ns_val_60 = try b.decodeNormallySmallLength();
-        v.ssb_periodicity_r16 = 6 + _ns_val_60;
+    const _ext_val_176 = try b.decodeBoolean();
+    if (_ext_val_176) {
+        const _ns_val_177 = try b.decodeNormallySmallLength();
+        const _enum_raw_178 = std.math.add(i64, 6, _ns_val_177) catch return b.fail(error.ConstraintViolation);
+        v.ssb_periodicity_r16 = @enumFromInt(_enum_raw_178);
     } else {
-        v.ssb_periodicity_r16 = try b.decodeConstrainedInt(0, 5);
+        v.ssb_periodicity_r16 = @enumFromInt(try b.decodeConstrainedInt(0, 5));
     }
     if (_p_5) {
         b.setPath("NR_SSB_Config_r16.ssb-PositionsInBurst-r16");
-        v.ssb_positions_in_burst_r16 = try root.decode_NR_SSB_Config_r16_Ssb_PositionsInBurst_r16(b);
+        v.ssb_positions_in_burst_r16 = try internal.decode_NR_SSB_Config_r16_Ssb_PositionsInBurst_r16(b);
     } else {
         v.ssb_positions_in_burst_r16 = null;
     }
     b.setPath("NR_SSB_Config_r16.ssb-SubcarrierSpacing-r16");
-    const _ext_val_61 = try b.decodeBoolean();
-    if (_ext_val_61) {
-        const _ns_val_62 = try b.decodeNormallySmallLength();
-        v.ssb_subcarrier_spacing_r16 = 5 + _ns_val_62;
+    const _ext_val_179 = try b.decodeBoolean();
+    if (_ext_val_179) {
+        const _ns_val_180 = try b.decodeNormallySmallLength();
+        const _enum_raw_181 = std.math.add(i64, 5, _ns_val_180) catch return b.fail(error.ConstraintViolation);
+        v.ssb_subcarrier_spacing_r16 = @enumFromInt(_enum_raw_181);
     } else {
-        v.ssb_subcarrier_spacing_r16 = try b.decodeConstrainedInt(0, 4);
+        v.ssb_subcarrier_spacing_r16 = @enumFromInt(try b.decodeConstrainedInt(0, 4));
     }
     b.setPath("NR_SSB_Config_r16.sfn-SSB-Offset-r16");
     v.sfn_ssb_offset_r16 = try b.decodeConstrainedInt(0, 15);

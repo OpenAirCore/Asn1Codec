@@ -3,26 +3,47 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
+
+pub const IRAT_ParametersGERAN_v920_Dtm_r9 = enum(i64) { supported = 0, };
+pub const IRAT_ParametersGERAN_v920_E_RedirectionGERAN_r9 = enum(i64) { supported = 0, };
 
 // IRAT_ParametersGERAN_v920 is a SEQUENCE type
 pub const IRAT_ParametersGERAN_v920 = struct {
-    dtm_r9: ?i64 = null,
-    e_redirection_geran_r9: ?i64 = null,
+    dtm_r9: ?IRAT_ParametersGERAN_v920_Dtm_r9 = null,
+    e_redirection_geran_r9: ?IRAT_ParametersGERAN_v920_E_RedirectionGERAN_r9 = null,
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
@@ -34,14 +55,16 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const IRAT_ParametersGERAN_v920) runt
         b.setPath("IRAT_ParametersGERAN_v920.dtm-r9");
         if (v.dtm_r9) |*val| {
             runtime.ignore(val);
-            try b.encodeEnumerated(@as(i64, val.*), 1);
+            const _enum_int_1021: i64 = @intFromEnum(val.*);
+            try b.encodeEnumerated(_enum_int_1021, 1);
         }
     }
     if (v.e_redirection_geran_r9 != null) {
         b.setPath("IRAT_ParametersGERAN_v920.e-RedirectionGERAN-r9");
         if (v.e_redirection_geran_r9) |*val| {
             runtime.ignore(val);
-            try b.encodeEnumerated(@as(i64, val.*), 1);
+            const _enum_int_1022: i64 = @intFromEnum(val.*);
+            try b.encodeEnumerated(_enum_int_1022, 1);
         }
     }
 }
@@ -55,13 +78,13 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!IRAT_ParametersGERAN_v920 {
     const _p_1 = try b.decodeBoolean();
     if (_p_0) {
         b.setPath("IRAT_ParametersGERAN_v920.dtm-r9");
-        v.dtm_r9 = try b.decodeEnumerated(1);
+        v.dtm_r9 = @enumFromInt(try b.decodeEnumerated(1));
     } else {
         v.dtm_r9 = null;
     }
     if (_p_1) {
         b.setPath("IRAT_ParametersGERAN_v920.e-RedirectionGERAN-r9");
-        v.e_redirection_geran_r9 = try b.decodeEnumerated(1);
+        v.e_redirection_geran_r9 = @enumFromInt(try b.decodeEnumerated(1));
     } else {
         v.e_redirection_geran_r9 = null;
     }

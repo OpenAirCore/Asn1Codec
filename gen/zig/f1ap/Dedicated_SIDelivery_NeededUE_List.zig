@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // Dedicated_SIDelivery_NeededUE_List is a SEQUENCE OF type
 pub const Dedicated_SIDelivery_NeededUE_List = []root.Dedicated_SIDelivery_NeededUE_ItemIEs;
@@ -11,7 +12,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const Dedicated_SIDelivery_NeededUE_L
     b.setPath("Dedicated_SIDelivery_NeededUE_List");
     try runtime.encodeList(b, root.Dedicated_SIDelivery_NeededUE_ItemIEs, v.*, 1, root.maxnoofUEIDs, false, struct {
         fn item(enc: *runtime.Encoder, item_val: *const root.Dedicated_SIDelivery_NeededUE_ItemIEs) runtime.Error!void {
-            try root.encode_Dedicated_SIDelivery_NeededUE_ItemIEs(enc, &item_val.*);
+            try internal.encode_Dedicated_SIDelivery_NeededUE_ItemIEs(enc, &item_val.*);
         }
     }.item);
 }
@@ -22,7 +23,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!Dedicated_SIDelivery_Needed
     b.setPath("Dedicated_SIDelivery_NeededUE_List");
     return try runtime.decodeList(b, root.Dedicated_SIDelivery_NeededUE_ItemIEs, 1, root.maxnoofUEIDs, false, struct {
         fn item(dec: *runtime.Decoder) runtime.Error!root.Dedicated_SIDelivery_NeededUE_ItemIEs {
-            return try root.decode_Dedicated_SIDelivery_NeededUE_ItemIEs(dec);
+            return try internal.decode_Dedicated_SIDelivery_NeededUE_ItemIEs(dec);
         }
     }.item);
 }

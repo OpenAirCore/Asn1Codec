@@ -3,20 +3,48 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // LoggingInterval_r16 is an ENUMERATED type
-pub const LoggingInterval_r16 = i64;
+pub const LoggingInterval_r16 = enum(i64) {
+    ms320 = 0,
+    ms640 = 1,
+    ms1280 = 2,
+    ms2560 = 3,
+    ms5120 = 4,
+    ms10240 = 5,
+    ms20480 = 6,
+    ms30720 = 7,
+    ms40960 = 8,
+    ms61440 = 9,
+    infinity = 10,
+};
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const LoggingInterval_r16) runtime.Error!void {
     b.setPath("LoggingInterval_r16");
-    try b.encodeEnumerated(v.*, 11);
+    const _int: i64 = @intFromEnum(v.*);
+    try b.encodeEnumerated(_int, 11);
 }
 
 pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!LoggingInterval_r16 {
     try b.enter();
     defer b.leave();
     b.setPath("LoggingInterval_r16");
-    return try b.decodeEnumerated(11);
+    const _raw = try b.decodeEnumerated(11);
+    return switch (_raw) {
+        0 => .ms320,
+        1 => .ms640,
+        2 => .ms1280,
+        3 => .ms2560,
+        4 => .ms5120,
+        5 => .ms10240,
+        6 => .ms20480,
+        7 => .ms30720,
+        8 => .ms40960,
+        9 => .ms61440,
+        10 => .infinity,
+        else => return b.fail(error.InvalidEnum),
+    };
 }
 
 pub fn validateImpl(v: *const LoggingInterval_r16) runtime.Error!void { _ = v; }

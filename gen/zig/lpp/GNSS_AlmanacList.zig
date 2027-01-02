@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // GNSS_AlmanacList is a SEQUENCE OF type
 pub const GNSS_AlmanacList = []root.GNSS_AlmanacElement;
@@ -11,7 +12,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const GNSS_AlmanacList) runtime.Error
     b.setPath("GNSS_AlmanacList");
     try runtime.encodeList(b, root.GNSS_AlmanacElement, v.*, 1, 64, false, struct {
         fn item(enc: *runtime.Encoder, item_val: *const root.GNSS_AlmanacElement) runtime.Error!void {
-            try root.encode_GNSS_AlmanacElement(enc, &item_val.*);
+            try internal.encode_GNSS_AlmanacElement(enc, &item_val.*);
         }
     }.item);
 }
@@ -22,7 +23,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!GNSS_AlmanacList {
     b.setPath("GNSS_AlmanacList");
     return try runtime.decodeList(b, root.GNSS_AlmanacElement, 1, 64, false, struct {
         fn item(dec: *runtime.Decoder) runtime.Error!root.GNSS_AlmanacElement {
-            return try root.decode_GNSS_AlmanacElement(dec);
+            return try internal.decode_GNSS_AlmanacElement(dec);
         }
     }.item);
 }

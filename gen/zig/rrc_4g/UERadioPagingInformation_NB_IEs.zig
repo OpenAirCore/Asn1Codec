@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // UERadioPagingInformation_NB_IEs is a SEQUENCE type
 pub const UERadioPagingInformation_NB_IEs = struct {
@@ -11,27 +12,44 @@ pub const UERadioPagingInformation_NB_IEs = struct {
     ue_radio_paging_info_r13_raw_decode_error: ?runtime.Error = null,
     non_critical_extension: ?void = null,
     non_critical_extension_trailing_raw: ?runtime.BitString = null,
-    pub fn setUe_RadioPagingInfo_r13Raw(self: *@This(), data: []const u8) runtime.Error!void { self.ue_radio_paging_info_r13_raw = data; self.ue_radio_paging_info_r13 = null; }
+    pub fn setUe_RadioPagingInfo_r13Raw(self: *@This(), data: []const u8) void { self.ue_radio_paging_info_r13_raw = data; self.ue_radio_paging_info_r13 = null; }
     pub fn getUe_RadioPagingInfo_r13Raw(self: *const @This()) ?[]const u8 { return self.ue_radio_paging_info_r13_raw; }
     pub fn useUe_RadioPagingInfo_r13Typed(self: *@This()) void { self.ue_radio_paging_info_r13_raw = null; self.ue_radio_paging_info_r13_raw_decode_error = null; }
     pub fn Ue_RadioPagingInfo_r13DecodeError(self: *const @This()) ?runtime.Error { return self.ue_radio_paging_info_r13_raw_decode_error; }
-    pub fn setContainingRaw(self: *@This(), data: []const u8) runtime.Error!void { return self.setUe_RadioPagingInfo_r13Raw(data); }
+    pub fn setContainingRaw(self: *@This(), data: []const u8) void { self.setUe_RadioPagingInfo_r13Raw(data); }
     pub fn getContainingRaw(self: *const @This()) ?[]const u8 { return self.getUe_RadioPagingInfo_r13Raw(); }
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
@@ -44,7 +62,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const UERadioPagingInformation_NB_IEs
     } else if (v.ue_radio_paging_info_r13) |typed_val| {
         var child_ue_radio_paging_info_r13 = b.newChild();
         defer child_ue_radio_paging_info_r13.deinit();
-        try root.encode_UE_RadioPagingInfo_NB_r13(&child_ue_radio_paging_info_r13, typed_val);
+        try internal.encode_UE_RadioPagingInfo_NB_r13(&child_ue_radio_paging_info_r13, typed_val);
         try b.encodeOctetString(child_ue_radio_paging_info_r13.bytes(), 0, -1);
     } else {
         return b.fail(error.ConstraintViolation);
@@ -69,7 +87,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!UERadioPagingInformation_NB
     v.ue_radio_paging_info_r13_raw = data_ue_radio_paging_info_r13;
     v.ue_radio_paging_info_r13_raw_decode_error = null;
     var payload_ue_radio_paging_info_r13 = b.childNoDiag(data_ue_radio_paging_info_r13);
-    const ptr_ue_radio_paging_info_r13_val = root.decode_UE_RadioPagingInfo_NB_r13(&payload_ue_radio_paging_info_r13) catch |err| blk: {
+    const ptr_ue_radio_paging_info_r13_val = internal.decode_UE_RadioPagingInfo_NB_r13(&payload_ue_radio_paging_info_r13) catch |err| blk: {
             v.ue_radio_paging_info_r13_raw_decode_error = err;
             v.ue_radio_paging_info_r13 = null;
         break :blk null;

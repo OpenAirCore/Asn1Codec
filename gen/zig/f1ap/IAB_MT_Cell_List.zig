@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // IAB_MT_Cell_List is a SEQUENCE OF type
 pub const IAB_MT_Cell_List = []root.IAB_MT_Cell_List_Item;
@@ -11,7 +12,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const IAB_MT_Cell_List) runtime.Error
     b.setPath("IAB_MT_Cell_List");
     try runtime.encodeList(b, root.IAB_MT_Cell_List_Item, v.*, 1, root.maxnoofServingCells, false, struct {
         fn item(enc: *runtime.Encoder, item_val: *const root.IAB_MT_Cell_List_Item) runtime.Error!void {
-            try root.encode_IAB_MT_Cell_List_Item(enc, &item_val.*);
+            try internal.encode_IAB_MT_Cell_List_Item(enc, &item_val.*);
         }
     }.item);
 }
@@ -22,7 +23,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!IAB_MT_Cell_List {
     b.setPath("IAB_MT_Cell_List");
     return try runtime.decodeList(b, root.IAB_MT_Cell_List_Item, 1, root.maxnoofServingCells, false, struct {
         fn item(dec: *runtime.Decoder) runtime.Error!root.IAB_MT_Cell_List_Item {
-            return try root.decode_IAB_MT_Cell_List_Item(dec);
+            return try internal.decode_IAB_MT_Cell_List_Item(dec);
         }
     }.item);
 }

@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // ResultCSI_RSRQ_PerCSI_RS is a SEQUENCE OF type
 pub const ResultCSI_RSRQ_PerCSI_RS = []root.ResultCSI_RSRQ_PerCSI_RS_Item;
@@ -11,7 +12,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const ResultCSI_RSRQ_PerCSI_RS) runti
     b.setPath("ResultCSI_RSRQ_PerCSI_RS");
     try runtime.encodeList(b, root.ResultCSI_RSRQ_PerCSI_RS_Item, v.*, 1, root.maxIndexesReport, false, struct {
         fn item(enc: *runtime.Encoder, item_val: *const root.ResultCSI_RSRQ_PerCSI_RS_Item) runtime.Error!void {
-            try root.encode_ResultCSI_RSRQ_PerCSI_RS_Item(enc, &item_val.*);
+            try internal.encode_ResultCSI_RSRQ_PerCSI_RS_Item(enc, &item_val.*);
         }
     }.item);
 }
@@ -22,7 +23,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!ResultCSI_RSRQ_PerCSI_RS {
     b.setPath("ResultCSI_RSRQ_PerCSI_RS");
     return try runtime.decodeList(b, root.ResultCSI_RSRQ_PerCSI_RS_Item, 1, root.maxIndexesReport, false, struct {
         fn item(dec: *runtime.Decoder) runtime.Error!root.ResultCSI_RSRQ_PerCSI_RS_Item {
-            return try root.decode_ResultCSI_RSRQ_PerCSI_RS_Item(dec);
+            return try internal.decode_ResultCSI_RSRQ_PerCSI_RS_Item(dec);
         }
     }.item);
 }

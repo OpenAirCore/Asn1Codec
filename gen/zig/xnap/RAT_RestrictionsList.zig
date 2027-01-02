@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // RAT_RestrictionsList is a SEQUENCE OF type
 pub const RAT_RestrictionsList = []root.RAT_RestrictionsItem;
@@ -11,7 +12,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const RAT_RestrictionsList) runtime.E
     b.setPath("RAT_RestrictionsList");
     try runtime.encodeList(b, root.RAT_RestrictionsItem, v.*, 1, root.maxnoofPLMNs, false, struct {
         fn item(enc: *runtime.Encoder, item_val: *const root.RAT_RestrictionsItem) runtime.Error!void {
-            try root.encode_RAT_RestrictionsItem(enc, &item_val.*);
+            try internal.encode_RAT_RestrictionsItem(enc, &item_val.*);
         }
     }.item);
 }
@@ -22,7 +23,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!RAT_RestrictionsList {
     b.setPath("RAT_RestrictionsList");
     return try runtime.decodeList(b, root.RAT_RestrictionsItem, 1, root.maxnoofPLMNs, false, struct {
         fn item(dec: *runtime.Decoder) runtime.Error!root.RAT_RestrictionsItem {
-            return try root.decode_RAT_RestrictionsItem(dec);
+            return try internal.decode_RAT_RestrictionsItem(dec);
         }
     }.item);
 }

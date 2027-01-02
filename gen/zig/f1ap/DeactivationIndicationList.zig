@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // DeactivationIndicationList is a SEQUENCE OF type
 pub const DeactivationIndicationList = []root.DeactivationIndicationList_Item;
@@ -11,7 +12,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const DeactivationIndicationList) run
     b.setPath("DeactivationIndicationList");
     try runtime.encodeList(b, root.DeactivationIndicationList_Item, v.*, 1, root.maxnoofUEsInQMCTransferControlMessage, false, struct {
         fn item(enc: *runtime.Encoder, item_val: *const root.DeactivationIndicationList_Item) runtime.Error!void {
-            try root.encode_DeactivationIndicationList_Item(enc, &item_val.*);
+            try internal.encode_DeactivationIndicationList_Item(enc, &item_val.*);
         }
     }.item);
 }
@@ -22,7 +23,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!DeactivationIndicationList 
     b.setPath("DeactivationIndicationList");
     return try runtime.decodeList(b, root.DeactivationIndicationList_Item, 1, root.maxnoofUEsInQMCTransferControlMessage, false, struct {
         fn item(dec: *runtime.Decoder) runtime.Error!root.DeactivationIndicationList_Item {
-            return try root.decode_DeactivationIndicationList_Item(dec);
+            return try internal.decode_DeactivationIndicationList_Item(dec);
         }
     }.item);
 }

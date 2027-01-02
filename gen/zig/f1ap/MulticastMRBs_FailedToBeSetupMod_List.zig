@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // MulticastMRBs_FailedToBeSetupMod_List is a SEQUENCE OF type
 pub const MulticastMRBs_FailedToBeSetupMod_List = []root.MulticastMRBs_FailedToBeSetupMod_ItemIEs;
@@ -11,7 +12,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const MulticastMRBs_FailedToBeSetupMo
     b.setPath("MulticastMRBs_FailedToBeSetupMod_List");
     try runtime.encodeList(b, root.MulticastMRBs_FailedToBeSetupMod_ItemIEs, v.*, 1, root.maxnoofMRBs, false, struct {
         fn item(enc: *runtime.Encoder, item_val: *const root.MulticastMRBs_FailedToBeSetupMod_ItemIEs) runtime.Error!void {
-            try root.encode_MulticastMRBs_FailedToBeSetupMod_ItemIEs(enc, &item_val.*);
+            try internal.encode_MulticastMRBs_FailedToBeSetupMod_ItemIEs(enc, &item_val.*);
         }
     }.item);
 }
@@ -22,7 +23,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!MulticastMRBs_FailedToBeSet
     b.setPath("MulticastMRBs_FailedToBeSetupMod_List");
     return try runtime.decodeList(b, root.MulticastMRBs_FailedToBeSetupMod_ItemIEs, 1, root.maxnoofMRBs, false, struct {
         fn item(dec: *runtime.Decoder) runtime.Error!root.MulticastMRBs_FailedToBeSetupMod_ItemIEs {
-            return try root.decode_MulticastMRBs_FailedToBeSetupMod_ItemIEs(dec);
+            return try internal.decode_MulticastMRBs_FailedToBeSetupMod_ItemIEs(dec);
         }
     }.item);
 }

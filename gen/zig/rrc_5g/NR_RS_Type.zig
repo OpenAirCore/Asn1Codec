@@ -3,20 +3,30 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // NR_RS_Type is an ENUMERATED type
-pub const NR_RS_Type = i64;
+pub const NR_RS_Type = enum(i64) {
+    ssb = 0,
+    csi_rs = 1,
+};
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const NR_RS_Type) runtime.Error!void {
     b.setPath("NR_RS_Type");
-    try b.encodeEnumerated(v.*, 2);
+    const _int: i64 = @intFromEnum(v.*);
+    try b.encodeEnumerated(_int, 2);
 }
 
 pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!NR_RS_Type {
     try b.enter();
     defer b.leave();
     b.setPath("NR_RS_Type");
-    return try b.decodeEnumerated(2);
+    const _raw = try b.decodeEnumerated(2);
+    return switch (_raw) {
+        0 => .ssb,
+        1 => .csi_rs,
+        else => return b.fail(error.InvalidEnum),
+    };
 }
 
 pub fn validateImpl(v: *const NR_RS_Type) runtime.Error!void { _ = v; }

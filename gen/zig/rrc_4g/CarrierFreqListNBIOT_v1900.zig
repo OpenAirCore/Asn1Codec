@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // CarrierFreqListNBIOT_v1900 is a SEQUENCE OF type
 pub const CarrierFreqListNBIOT_v1900 = []root.CarrierFreqNBIOT_v1900;
@@ -11,7 +12,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const CarrierFreqListNBIOT_v1900) run
     b.setPath("CarrierFreqListNBIOT_v1900");
     try runtime.encodeList(b, root.CarrierFreqNBIOT_v1900, v.*, 1, 8, false, struct {
         fn item(enc: *runtime.Encoder, item_val: *const root.CarrierFreqNBIOT_v1900) runtime.Error!void {
-            try root.encode_CarrierFreqNBIOT_v1900(enc, &item_val.*);
+            try internal.encode_CarrierFreqNBIOT_v1900(enc, &item_val.*);
         }
     }.item);
 }
@@ -22,7 +23,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!CarrierFreqListNBIOT_v1900 
     b.setPath("CarrierFreqListNBIOT_v1900");
     return try runtime.decodeList(b, root.CarrierFreqNBIOT_v1900, 1, 8, false, struct {
         fn item(dec: *runtime.Decoder) runtime.Error!root.CarrierFreqNBIOT_v1900 {
-            return try root.decode_CarrierFreqNBIOT_v1900(dec);
+            return try internal.decode_CarrierFreqNBIOT_v1900(dec);
         }
     }.item);
 }

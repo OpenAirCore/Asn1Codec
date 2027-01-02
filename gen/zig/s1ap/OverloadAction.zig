@@ -3,18 +3,29 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // OverloadAction is an ENUMERATED type
-pub const OverloadAction = i64;
+pub const OverloadAction = enum(i64) {
+    reject_non_emergency_mo_dt = 0,
+    reject_rrc_cr_signalling = 1,
+    permit_emergency_sessions_and_mobile_terminated_services_only = 2,
+    permit_high_priority_sessions_and_mobile_terminated_services_only = 3,
+    reject_delay_tolerant_access = 4,
+    permit_high_priority_sessions_and_exception_reporting_and_mobile_terminated_services_only = 5,
+    not_accept_mo_data_or_delay_tolerant_access_from_cp_c_io_t = 6,
+    _,
+};
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const OverloadAction) runtime.Error!void {
     b.setPath("OverloadAction");
-    if (v.* < 3) {
+    const _int: i64 = @intFromEnum(v.*);
+    if (_int < 3) {
         try b.encodeBoolean(false);
-        try b.encodeConstrainedInt(v.*, 0, 2);
+        try b.encodeConstrainedInt(_int, 0, 2);
     } else {
         try b.encodeBoolean(true);
-        try b.encodeNormallySmallLength(v.* - 3);
+        try b.encodeNormallySmallLength(_int - 3);
     }
 }
 
@@ -25,9 +36,16 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!OverloadAction {
     const ext = try b.decodeBoolean();
     if (ext) {
         const ns = try b.decodeNormallySmallLength();
-        return 3 + ns;
+        const _raw = std.math.add(i64, 3, ns) catch return b.fail(error.ConstraintViolation);
+        return @enumFromInt(_raw);
     }
-    return try b.decodeConstrainedInt(0, 2);
+    const _raw = try b.decodeConstrainedInt(0, 2);
+    return switch (_raw) {
+        0 => .reject_non_emergency_mo_dt,
+        1 => .reject_rrc_cr_signalling,
+        2 => .permit_emergency_sessions_and_mobile_terminated_services_only,
+        else => return b.fail(error.InvalidEnum),
+    };
 }
 
 pub fn validateImpl(v: *const OverloadAction) runtime.Error!void { _ = v; }

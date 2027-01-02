@@ -3,32 +3,59 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
+
+pub const MIMO_ParametersPerBand_Ssb_csirs_SINR_measurement_r16_MaxNumberSSB_CSIRS_OneTx_CMR_r16 = enum(i64) { n8 = 0, n16 = 1, n32 = 2, n64 = 3, };
+pub const MIMO_ParametersPerBand_Ssb_csirs_SINR_measurement_r16_MaxNumberCSI_IM_NZP_IMR_res_r16 = enum(i64) { n8 = 0, n16 = 1, n32 = 2, n64 = 3, };
+pub const MIMO_ParametersPerBand_Ssb_csirs_SINR_measurement_r16_MaxNumberCSIRS_2Tx_res_r16 = enum(i64) { n0 = 0, n4 = 1, n8 = 2, n16 = 3, n32 = 4, n64 = 5, };
+pub const MIMO_ParametersPerBand_Ssb_csirs_SINR_measurement_r16_MaxNumberSSB_CSIRS_res_r16 = enum(i64) { n8 = 0, n16 = 1, n32 = 2, n64 = 3, n128 = 4, };
+pub const MIMO_ParametersPerBand_Ssb_csirs_SINR_measurement_r16_MaxNumberCSI_IM_NZP_IMR_res_mem_r16 = enum(i64) { n8 = 0, n16 = 1, n32 = 2, n64 = 3, n128 = 4, };
+pub const MIMO_ParametersPerBand_Ssb_csirs_SINR_measurement_r16_SupportedCSI_RS_Density_CMR_r16 = enum(i64) { one = 0, three = 1, one_and_three = 2, };
+pub const MIMO_ParametersPerBand_Ssb_csirs_SINR_measurement_r16_MaxNumberAperiodicCSI_RS_Res_r16 = enum(i64) { n2 = 0, n4 = 1, n8 = 2, n16 = 3, n32 = 4, n64 = 5, };
+pub const MIMO_ParametersPerBand_Ssb_csirs_SINR_measurement_r16_SupportedSINR_meas_r16 = enum(i64) { ssb_with_csi_im = 0, ssb_with_nzp_imr = 1, csirs_with_nzp_imr = 2, csi_rs_without_imr = 3, };
 
 // MIMO_ParametersPerBand_Ssb_csirs_SINR_measurement_r16 is a SEQUENCE type
 pub const MIMO_ParametersPerBand_Ssb_csirs_SINR_measurement_r16 = struct {
-    max_number_ssb_csirs_one_tx_cmr_r16: i64 = 0,
-    max_number_csi_im_nzp_imr_res_r16: i64 = 0,
-    max_number_csirs_2_tx_res_r16: i64 = 0,
-    max_number_ssb_csirs_res_r16: i64 = 0,
-    max_number_csi_im_nzp_imr_res_mem_r16: i64 = 0,
-    supported_csi_rs_density_cmr_r16: i64 = 0,
-    max_number_aperiodic_csi_rs_res_r16: i64 = 0,
-    supported_sinr_meas_r16: ?i64 = null,
+    max_number_ssb_csirs_one_tx_cmr_r16: MIMO_ParametersPerBand_Ssb_csirs_SINR_measurement_r16_MaxNumberSSB_CSIRS_OneTx_CMR_r16 = @as(MIMO_ParametersPerBand_Ssb_csirs_SINR_measurement_r16_MaxNumberSSB_CSIRS_OneTx_CMR_r16, .n8),
+    max_number_csi_im_nzp_imr_res_r16: MIMO_ParametersPerBand_Ssb_csirs_SINR_measurement_r16_MaxNumberCSI_IM_NZP_IMR_res_r16 = @as(MIMO_ParametersPerBand_Ssb_csirs_SINR_measurement_r16_MaxNumberCSI_IM_NZP_IMR_res_r16, .n8),
+    max_number_csirs_2_tx_res_r16: MIMO_ParametersPerBand_Ssb_csirs_SINR_measurement_r16_MaxNumberCSIRS_2Tx_res_r16 = @as(MIMO_ParametersPerBand_Ssb_csirs_SINR_measurement_r16_MaxNumberCSIRS_2Tx_res_r16, .n0),
+    max_number_ssb_csirs_res_r16: MIMO_ParametersPerBand_Ssb_csirs_SINR_measurement_r16_MaxNumberSSB_CSIRS_res_r16 = @as(MIMO_ParametersPerBand_Ssb_csirs_SINR_measurement_r16_MaxNumberSSB_CSIRS_res_r16, .n8),
+    max_number_csi_im_nzp_imr_res_mem_r16: MIMO_ParametersPerBand_Ssb_csirs_SINR_measurement_r16_MaxNumberCSI_IM_NZP_IMR_res_mem_r16 = @as(MIMO_ParametersPerBand_Ssb_csirs_SINR_measurement_r16_MaxNumberCSI_IM_NZP_IMR_res_mem_r16, .n8),
+    supported_csi_rs_density_cmr_r16: MIMO_ParametersPerBand_Ssb_csirs_SINR_measurement_r16_SupportedCSI_RS_Density_CMR_r16 = @as(MIMO_ParametersPerBand_Ssb_csirs_SINR_measurement_r16_SupportedCSI_RS_Density_CMR_r16, .one),
+    max_number_aperiodic_csi_rs_res_r16: MIMO_ParametersPerBand_Ssb_csirs_SINR_measurement_r16_MaxNumberAperiodicCSI_RS_Res_r16 = @as(MIMO_ParametersPerBand_Ssb_csirs_SINR_measurement_r16_MaxNumberAperiodicCSI_RS_Res_r16, .n2),
+    supported_sinr_meas_r16: ?MIMO_ParametersPerBand_Ssb_csirs_SINR_measurement_r16_SupportedSINR_meas_r16 = null,
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
@@ -36,24 +63,32 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const MIMO_ParametersPerBand_Ssb_csir
     b.setPath("MIMO_ParametersPerBand_Ssb_csirs_SINR_measurement_r16");
     try b.encodeBoolean(v.supported_sinr_meas_r16 != null);
     b.setPath("MIMO_ParametersPerBand_Ssb_csirs_SINR_measurement_r16.maxNumberSSB-CSIRS-OneTx-CMR-r16");
-    try b.encodeEnumerated(@as(i64, v.max_number_ssb_csirs_one_tx_cmr_r16), 4);
+    const _enum_int_2195: i64 = @intFromEnum(v.max_number_ssb_csirs_one_tx_cmr_r16);
+    try b.encodeEnumerated(_enum_int_2195, 4);
     b.setPath("MIMO_ParametersPerBand_Ssb_csirs_SINR_measurement_r16.maxNumberCSI-IM-NZP-IMR-res-r16");
-    try b.encodeEnumerated(@as(i64, v.max_number_csi_im_nzp_imr_res_r16), 4);
+    const _enum_int_2196: i64 = @intFromEnum(v.max_number_csi_im_nzp_imr_res_r16);
+    try b.encodeEnumerated(_enum_int_2196, 4);
     b.setPath("MIMO_ParametersPerBand_Ssb_csirs_SINR_measurement_r16.maxNumberCSIRS-2Tx-res-r16");
-    try b.encodeEnumerated(@as(i64, v.max_number_csirs_2_tx_res_r16), 6);
+    const _enum_int_2197: i64 = @intFromEnum(v.max_number_csirs_2_tx_res_r16);
+    try b.encodeEnumerated(_enum_int_2197, 6);
     b.setPath("MIMO_ParametersPerBand_Ssb_csirs_SINR_measurement_r16.maxNumberSSB-CSIRS-res-r16");
-    try b.encodeEnumerated(@as(i64, v.max_number_ssb_csirs_res_r16), 5);
+    const _enum_int_2198: i64 = @intFromEnum(v.max_number_ssb_csirs_res_r16);
+    try b.encodeEnumerated(_enum_int_2198, 5);
     b.setPath("MIMO_ParametersPerBand_Ssb_csirs_SINR_measurement_r16.maxNumberCSI-IM-NZP-IMR-res-mem-r16");
-    try b.encodeEnumerated(@as(i64, v.max_number_csi_im_nzp_imr_res_mem_r16), 5);
+    const _enum_int_2199: i64 = @intFromEnum(v.max_number_csi_im_nzp_imr_res_mem_r16);
+    try b.encodeEnumerated(_enum_int_2199, 5);
     b.setPath("MIMO_ParametersPerBand_Ssb_csirs_SINR_measurement_r16.supportedCSI-RS-Density-CMR-r16");
-    try b.encodeEnumerated(@as(i64, v.supported_csi_rs_density_cmr_r16), 3);
+    const _enum_int_2200: i64 = @intFromEnum(v.supported_csi_rs_density_cmr_r16);
+    try b.encodeEnumerated(_enum_int_2200, 3);
     b.setPath("MIMO_ParametersPerBand_Ssb_csirs_SINR_measurement_r16.maxNumberAperiodicCSI-RS-Res-r16");
-    try b.encodeEnumerated(@as(i64, v.max_number_aperiodic_csi_rs_res_r16), 6);
+    const _enum_int_2201: i64 = @intFromEnum(v.max_number_aperiodic_csi_rs_res_r16);
+    try b.encodeEnumerated(_enum_int_2201, 6);
     if (v.supported_sinr_meas_r16 != null) {
         b.setPath("MIMO_ParametersPerBand_Ssb_csirs_SINR_measurement_r16.supportedSINR-meas-r16");
         if (v.supported_sinr_meas_r16) |*val| {
             runtime.ignore(val);
-            try b.encodeEnumerated(@as(i64, val.*), 4);
+            const _enum_int_2202: i64 = @intFromEnum(val.*);
+            try b.encodeEnumerated(_enum_int_2202, 4);
         }
     }
 }
@@ -65,22 +100,22 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!MIMO_ParametersPerBand_Ssb_
     var v: MIMO_ParametersPerBand_Ssb_csirs_SINR_measurement_r16 = .{};
     const _p_7 = try b.decodeBoolean();
     b.setPath("MIMO_ParametersPerBand_Ssb_csirs_SINR_measurement_r16.maxNumberSSB-CSIRS-OneTx-CMR-r16");
-    v.max_number_ssb_csirs_one_tx_cmr_r16 = try b.decodeEnumerated(4);
+    v.max_number_ssb_csirs_one_tx_cmr_r16 = @enumFromInt(try b.decodeEnumerated(4));
     b.setPath("MIMO_ParametersPerBand_Ssb_csirs_SINR_measurement_r16.maxNumberCSI-IM-NZP-IMR-res-r16");
-    v.max_number_csi_im_nzp_imr_res_r16 = try b.decodeEnumerated(4);
+    v.max_number_csi_im_nzp_imr_res_r16 = @enumFromInt(try b.decodeEnumerated(4));
     b.setPath("MIMO_ParametersPerBand_Ssb_csirs_SINR_measurement_r16.maxNumberCSIRS-2Tx-res-r16");
-    v.max_number_csirs_2_tx_res_r16 = try b.decodeEnumerated(6);
+    v.max_number_csirs_2_tx_res_r16 = @enumFromInt(try b.decodeEnumerated(6));
     b.setPath("MIMO_ParametersPerBand_Ssb_csirs_SINR_measurement_r16.maxNumberSSB-CSIRS-res-r16");
-    v.max_number_ssb_csirs_res_r16 = try b.decodeEnumerated(5);
+    v.max_number_ssb_csirs_res_r16 = @enumFromInt(try b.decodeEnumerated(5));
     b.setPath("MIMO_ParametersPerBand_Ssb_csirs_SINR_measurement_r16.maxNumberCSI-IM-NZP-IMR-res-mem-r16");
-    v.max_number_csi_im_nzp_imr_res_mem_r16 = try b.decodeEnumerated(5);
+    v.max_number_csi_im_nzp_imr_res_mem_r16 = @enumFromInt(try b.decodeEnumerated(5));
     b.setPath("MIMO_ParametersPerBand_Ssb_csirs_SINR_measurement_r16.supportedCSI-RS-Density-CMR-r16");
-    v.supported_csi_rs_density_cmr_r16 = try b.decodeEnumerated(3);
+    v.supported_csi_rs_density_cmr_r16 = @enumFromInt(try b.decodeEnumerated(3));
     b.setPath("MIMO_ParametersPerBand_Ssb_csirs_SINR_measurement_r16.maxNumberAperiodicCSI-RS-Res-r16");
-    v.max_number_aperiodic_csi_rs_res_r16 = try b.decodeEnumerated(6);
+    v.max_number_aperiodic_csi_rs_res_r16 = @enumFromInt(try b.decodeEnumerated(6));
     if (_p_7) {
         b.setPath("MIMO_ParametersPerBand_Ssb_csirs_SINR_measurement_r16.supportedSINR-meas-r16");
-        v.supported_sinr_meas_r16 = try b.decodeEnumerated(4);
+        v.supported_sinr_meas_r16 = @enumFromInt(try b.decodeEnumerated(4));
     } else {
         v.supported_sinr_meas_r16 = null;
     }

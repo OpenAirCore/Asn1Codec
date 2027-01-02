@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // PrivateIE_Container is a SEQUENCE OF type
 pub const PrivateIE_Container = []root.PrivateIE_Field;
@@ -11,7 +12,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const PrivateIE_Container) runtime.Er
     b.setPath("PrivateIE_Container");
     try runtime.encodeList(b, root.PrivateIE_Field, v.*, 1, root.maxPrivateIEs, false, struct {
         fn item(enc: *runtime.Encoder, item_val: *const root.PrivateIE_Field) runtime.Error!void {
-            try root.encode_PrivateIE_Field(enc, &item_val.*);
+            try internal.encode_PrivateIE_Field(enc, &item_val.*);
         }
     }.item);
 }
@@ -22,7 +23,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!PrivateIE_Container {
     b.setPath("PrivateIE_Container");
     return try runtime.decodeList(b, root.PrivateIE_Field, 1, root.maxPrivateIEs, false, struct {
         fn item(dec: *runtime.Decoder) runtime.Error!root.PrivateIE_Field {
-            return try root.decode_PrivateIE_Field(dec);
+            return try internal.decode_PrivateIE_Field(dec);
         }
     }.item);
 }

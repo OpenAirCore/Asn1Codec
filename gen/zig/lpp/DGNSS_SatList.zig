@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // DGNSS_SatList is a SEQUENCE OF type
 pub const DGNSS_SatList = []root.DGNSS_CorrectionsElement;
@@ -11,7 +12,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const DGNSS_SatList) runtime.Error!vo
     b.setPath("DGNSS_SatList");
     try runtime.encodeList(b, root.DGNSS_CorrectionsElement, v.*, 1, 64, false, struct {
         fn item(enc: *runtime.Encoder, item_val: *const root.DGNSS_CorrectionsElement) runtime.Error!void {
-            try root.encode_DGNSS_CorrectionsElement(enc, &item_val.*);
+            try internal.encode_DGNSS_CorrectionsElement(enc, &item_val.*);
         }
     }.item);
 }
@@ -22,7 +23,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!DGNSS_SatList {
     b.setPath("DGNSS_SatList");
     return try runtime.decodeList(b, root.DGNSS_CorrectionsElement, 1, 64, false, struct {
         fn item(dec: *runtime.Decoder) runtime.Error!root.DGNSS_CorrectionsElement {
-            return try root.decode_DGNSS_CorrectionsElement(dec);
+            return try internal.decode_DGNSS_CorrectionsElement(dec);
         }
     }.item);
 }

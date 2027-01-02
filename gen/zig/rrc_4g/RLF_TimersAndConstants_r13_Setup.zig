@@ -3,29 +3,50 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
+
+pub const RLF_TimersAndConstants_r13_Setup_T301_v1310 = enum(i64) { ms2500 = 0, ms3000 = 1, ms3500 = 2, ms4000 = 3, ms5000 = 4, ms6000 = 5, ms8000 = 6, ms10000 = 7, };
+pub const RLF_TimersAndConstants_r13_Setup_T310_v1330 = enum(i64) { ms4000 = 0, ms6000 = 1, };
 
 // RLF_TimersAndConstants_r13_Setup is a SEQUENCE type
 pub const RLF_TimersAndConstants_r13_Setup = struct {
-    t301_v1310: i64 = 0,
-    t310_v1330: ?i64 = null,
+    t301_v1310: RLF_TimersAndConstants_r13_Setup_T301_v1310 = @as(RLF_TimersAndConstants_r13_Setup_T301_v1310, .ms2500),
+    t310_v1330: ?RLF_TimersAndConstants_r13_Setup_T310_v1330 = null,
     unknown_extension_payloads: []?[]u8 = &.{},
     unknown_extension_raw: runtime.BitString = .{},
     pub fn useTypedExtensions(self: *@This()) void { self.unknown_extension_raw = .{}; }
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
@@ -35,7 +56,8 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const RLF_TimersAndConstants_r13_Setu
     if (!has_extensions) has_extensions = v.t310_v1330 != null;
     try b.encodeBoolean(has_extensions);
     b.setPath("RLF_TimersAndConstants_r13_Setup.t301-v1310");
-    try b.encodeEnumerated(@as(i64, v.t301_v1310), 8);
+    const _enum_int_1755: i64 = @intFromEnum(v.t301_v1310);
+    try b.encodeEnumerated(_enum_int_1755, 8);
     if (has_extensions) {
         var ext_count: usize = 1;
         if (v.unknown_extension_payloads.len > ext_count) ext_count = v.unknown_extension_payloads.len;
@@ -63,7 +85,8 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const RLF_TimersAndConstants_r13_Setu
                 group_payload_0.setPath("RLF_TimersAndConstants_r13_Setup.t310-v1330");
                 if (v.t310_v1330) |*val| {
                     runtime.ignore(val);
-                    try group_payload_0.encodeEnumerated(@as(i64, val.*), 2);
+                    const _enum_int_1756: i64 = @intFromEnum(val.*);
+                    try group_payload_0.encodeEnumerated(_enum_int_1756, 2);
                 }
             }
             const _group_bytes = group_payload_0.bytes();
@@ -92,7 +115,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!RLF_TimersAndConstants_r13_
     var v: RLF_TimersAndConstants_r13_Setup = .{};
     const has_extensions = try b.decodeBoolean();
     b.setPath("RLF_TimersAndConstants_r13_Setup.t301-v1310");
-    v.t301_v1310 = try b.decodeEnumerated(8);
+    v.t301_v1310 = @enumFromInt(try b.decodeEnumerated(8));
     v.unknown_extension_payloads = &.{};
     v.unknown_extension_raw = .{};
     v.t310_v1330 = null;
@@ -120,7 +143,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!RLF_TimersAndConstants_r13_
                     const p_0 = try payload.decodeBoolean();
                     if (p_0) {
                         payload.setPath("RLF_TimersAndConstants_r13_Setup.t310-v1330");
-                        v.t310_v1330 = try payload.decodeEnumerated(2);
+                        v.t310_v1330 = @enumFromInt(try payload.decodeEnumerated(2));
                     } else {
                         v.t310_v1330 = null;
                     }

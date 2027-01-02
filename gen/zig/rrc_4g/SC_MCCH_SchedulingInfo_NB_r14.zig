@@ -3,30 +3,51 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
+
+pub const SC_MCCH_SchedulingInfo_NB_r14_OnDurationTimerSCPTM_r14 = enum(i64) { pp1 = 0, pp2 = 1, pp3 = 2, pp4 = 3, pp8 = 4, pp16 = 5, pp32 = 6, spare = 7, };
+pub const SC_MCCH_SchedulingInfo_NB_r14_Drx_InactivityTimerSCPTM_r14 = enum(i64) { pp0 = 0, pp1 = 1, pp2 = 2, pp3 = 3, pp4 = 4, pp8 = 5, pp16 = 6, pp32 = 7, };
 
 // SC_MCCH_SchedulingInfo_NB_r14 is a SEQUENCE type
 pub const SC_MCCH_SchedulingInfo_NB_r14 = struct {
-    on_duration_timer_scptm_r14: i64 = 0,
-    drx_inactivity_timer_scptm_r14: i64 = 0,
+    on_duration_timer_scptm_r14: SC_MCCH_SchedulingInfo_NB_r14_OnDurationTimerSCPTM_r14 = @as(SC_MCCH_SchedulingInfo_NB_r14_OnDurationTimerSCPTM_r14, .pp1),
+    drx_inactivity_timer_scptm_r14: SC_MCCH_SchedulingInfo_NB_r14_Drx_InactivityTimerSCPTM_r14 = @as(SC_MCCH_SchedulingInfo_NB_r14_Drx_InactivityTimerSCPTM_r14, .pp0),
     scheduling_period_start_offset_scptm_r14: root.SC_MCCH_SchedulingInfo_NB_r14_SchedulingPeriodStartOffsetSCPTM_r14 = .{ .none = {} },
     unknown_extension_payloads: []?[]u8 = &.{},
     unknown_extension_raw: runtime.BitString = .{},
     pub fn useTypedExtensions(self: *@This()) void { self.unknown_extension_raw = .{}; }
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
@@ -35,11 +56,13 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const SC_MCCH_SchedulingInfo_NB_r14) 
     const has_extensions: bool = v.unknown_extension_payloads.len > 0 or v.unknown_extension_raw.bit_len > 0;
     try b.encodeBoolean(has_extensions);
     b.setPath("SC_MCCH_SchedulingInfo_NB_r14.onDurationTimerSCPTM-r14");
-    try b.encodeEnumerated(@as(i64, v.on_duration_timer_scptm_r14), 8);
+    const _enum_int_1403: i64 = @intFromEnum(v.on_duration_timer_scptm_r14);
+    try b.encodeEnumerated(_enum_int_1403, 8);
     b.setPath("SC_MCCH_SchedulingInfo_NB_r14.drx-InactivityTimerSCPTM-r14");
-    try b.encodeEnumerated(@as(i64, v.drx_inactivity_timer_scptm_r14), 8);
+    const _enum_int_1404: i64 = @intFromEnum(v.drx_inactivity_timer_scptm_r14);
+    try b.encodeEnumerated(_enum_int_1404, 8);
     b.setPath("SC_MCCH_SchedulingInfo_NB_r14.schedulingPeriodStartOffsetSCPTM-r14");
-    try root.encode_SC_MCCH_SchedulingInfo_NB_r14_SchedulingPeriodStartOffsetSCPTM_r14(b, &v.scheduling_period_start_offset_scptm_r14);
+    try internal.encode_SC_MCCH_SchedulingInfo_NB_r14_SchedulingPeriodStartOffsetSCPTM_r14(b, &v.scheduling_period_start_offset_scptm_r14);
     if (has_extensions) {
         if (v.unknown_extension_raw.bit_len > 0) {
             try b.writeBitStringRaw(v.unknown_extension_raw);
@@ -72,11 +95,11 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SC_MCCH_SchedulingInfo_NB_r
     var v: SC_MCCH_SchedulingInfo_NB_r14 = .{};
     const has_extensions = try b.decodeBoolean();
     b.setPath("SC_MCCH_SchedulingInfo_NB_r14.onDurationTimerSCPTM-r14");
-    v.on_duration_timer_scptm_r14 = try b.decodeEnumerated(8);
+    v.on_duration_timer_scptm_r14 = @enumFromInt(try b.decodeEnumerated(8));
     b.setPath("SC_MCCH_SchedulingInfo_NB_r14.drx-InactivityTimerSCPTM-r14");
-    v.drx_inactivity_timer_scptm_r14 = try b.decodeEnumerated(8);
+    v.drx_inactivity_timer_scptm_r14 = @enumFromInt(try b.decodeEnumerated(8));
     b.setPath("SC_MCCH_SchedulingInfo_NB_r14.schedulingPeriodStartOffsetSCPTM-r14");
-    v.scheduling_period_start_offset_scptm_r14 = try root.decode_SC_MCCH_SchedulingInfo_NB_r14_SchedulingPeriodStartOffsetSCPTM_r14(b);
+    v.scheduling_period_start_offset_scptm_r14 = try internal.decode_SC_MCCH_SchedulingInfo_NB_r14_SchedulingPeriodStartOffsetSCPTM_r14(b);
     v.unknown_extension_payloads = &.{};
     v.unknown_extension_raw = .{};
     if (has_extensions) {

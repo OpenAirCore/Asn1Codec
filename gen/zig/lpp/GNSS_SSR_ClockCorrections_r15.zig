@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // GNSS_SSR_ClockCorrections_r15 is a SEQUENCE type
 pub const GNSS_SSR_ClockCorrections_r15 = struct {
@@ -16,20 +17,37 @@ pub const GNSS_SSR_ClockCorrections_r15 = struct {
     unknown_extension_raw: runtime.BitString = .{},
     pub fn useTypedExtensions(self: *@This()) void { self.unknown_extension_raw = .{}; }
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
@@ -40,13 +58,13 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const GNSS_SSR_ClockCorrections_r15) 
     if (!has_extensions) has_extensions = v.ssr_provider_info_r19 != null;
     try b.encodeBoolean(has_extensions);
     b.setPath("GNSS_SSR_ClockCorrections_r15.epochTime-r15");
-    try root.encode_GNSS_SystemTime(b, &v.epoch_time_r15);
+    try internal.encode_GNSS_SystemTime(b, &v.epoch_time_r15);
     b.setPath("GNSS_SSR_ClockCorrections_r15.ssrUpdateInterval-r15");
     try b.encodeConstrainedInt(@as(i64, v.ssr_update_interval_r15), 0, 15);
     b.setPath("GNSS_SSR_ClockCorrections_r15.iod-ssr-r15");
     try b.encodeConstrainedInt(@as(i64, v.iod_ssr_r15), 0, 15);
     b.setPath("GNSS_SSR_ClockCorrections_r15.ssr-ClockCorrectionList-r15");
-    try root.encode_SSR_ClockCorrectionList_r15(b, &v.ssr_clock_correction_list_r15);
+    try internal.encode_SSR_ClockCorrectionList_r15(b, &v.ssr_clock_correction_list_r15);
     if (has_extensions) {
         var ext_count: usize = 2;
         if (v.unknown_extension_payloads.len > ext_count) ext_count = v.unknown_extension_payloads.len;
@@ -74,7 +92,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const GNSS_SSR_ClockCorrections_r15) 
                 group_payload_0.setPath("GNSS_SSR_ClockCorrections_r15.clock-IntegrityParameters-r17");
                 if (v.clock_integrity_parameters_r17) |*val| {
                     runtime.ignore(val);
-                    try root.encode_CLOCK_IntegrityParameters_r17(group_payload_0, &val.*);
+                    try internal.encode_CLOCK_IntegrityParameters_r17(group_payload_0, &val.*);
                 }
             }
             const _group_bytes = group_payload_0.bytes();
@@ -95,7 +113,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const GNSS_SSR_ClockCorrections_r15) 
                 group_payload_1.setPath("GNSS_SSR_ClockCorrections_r15.ssr-ProviderInfo-r19");
                 if (v.ssr_provider_info_r19) |*val| {
                     runtime.ignore(val);
-                    try root.encode_GNSS_SSR_ProviderInfo_r19(group_payload_1, &val.*);
+                    try internal.encode_GNSS_SSR_ProviderInfo_r19(group_payload_1, &val.*);
                 }
             }
             const _group_bytes = group_payload_1.bytes();
@@ -124,13 +142,13 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!GNSS_SSR_ClockCorrections_r
     var v: GNSS_SSR_ClockCorrections_r15 = .{};
     const has_extensions = try b.decodeBoolean();
     b.setPath("GNSS_SSR_ClockCorrections_r15.epochTime-r15");
-    v.epoch_time_r15 = try root.decode_GNSS_SystemTime(b);
+    v.epoch_time_r15 = try internal.decode_GNSS_SystemTime(b);
     b.setPath("GNSS_SSR_ClockCorrections_r15.ssrUpdateInterval-r15");
     v.ssr_update_interval_r15 = try b.decodeConstrainedInt(0, 15);
     b.setPath("GNSS_SSR_ClockCorrections_r15.iod-ssr-r15");
     v.iod_ssr_r15 = try b.decodeConstrainedInt(0, 15);
     b.setPath("GNSS_SSR_ClockCorrections_r15.ssr-ClockCorrectionList-r15");
-    v.ssr_clock_correction_list_r15 = try root.decode_SSR_ClockCorrectionList_r15(b);
+    v.ssr_clock_correction_list_r15 = try internal.decode_SSR_ClockCorrectionList_r15(b);
     v.unknown_extension_payloads = &.{};
     v.unknown_extension_raw = .{};
     v.clock_integrity_parameters_r17 = null;
@@ -159,7 +177,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!GNSS_SSR_ClockCorrections_r
                     const p_0 = try payload.decodeBoolean();
                     if (p_0) {
                         payload.setPath("GNSS_SSR_ClockCorrections_r15.clock-IntegrityParameters-r17");
-                        v.clock_integrity_parameters_r17 = try root.decode_CLOCK_IntegrityParameters_r17(payload);
+                        v.clock_integrity_parameters_r17 = try internal.decode_CLOCK_IntegrityParameters_r17(payload);
                     } else {
                         v.clock_integrity_parameters_r17 = null;
                     }
@@ -168,7 +186,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!GNSS_SSR_ClockCorrections_r
                     const p_0 = try payload.decodeBoolean();
                     if (p_0) {
                         payload.setPath("GNSS_SSR_ClockCorrections_r15.ssr-ProviderInfo-r19");
-                        v.ssr_provider_info_r19 = try root.decode_GNSS_SSR_ProviderInfo_r19(payload);
+                        v.ssr_provider_info_r19 = try internal.decode_GNSS_SSR_ProviderInfo_r19(payload);
                     } else {
                         v.ssr_provider_info_r19 = null;
                     }

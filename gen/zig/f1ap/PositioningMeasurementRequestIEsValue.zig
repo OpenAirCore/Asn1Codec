@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // PositioningMeasurementRequestIEsValue is a CHOICE type for PositioningMeasurementRequestIEs values
 pub const PositioningMeasurementRequestIEsValue = union(enum) {
@@ -26,20 +27,37 @@ pub const PositioningMeasurementRequestIEsValue = union(enum) {
     pos_measurement_amount: *root.PosMeasurementAmount,
     time_window_information_measurement_list: *root.TimeWindowInformation_Measurement_List,
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
@@ -70,58 +88,58 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const PositioningMeasurementRequestIE
     switch (v.*) {
         .none => {},
         .transaction_id => |payload| {
-            try root.encode_TransactionID(b, payload);
+            try internal.encode_TransactionID(b, payload);
         },
         .lmf_measurement_id => |payload| {
-            try root.encode_LMF_MeasurementID(b, payload);
+            try internal.encode_LMF_MeasurementID(b, payload);
         },
         .ran_measurement_id => |payload| {
-            try root.encode_RAN_MeasurementID(b, payload);
+            try internal.encode_RAN_MeasurementID(b, payload);
         },
         .trp_measurement_request_list => |payload| {
-            try root.encode_TRP_MeasurementRequestList(b, payload);
+            try internal.encode_TRP_MeasurementRequestList(b, payload);
         },
         .pos_report_characteristics => |payload| {
-            try root.encode_PosReportCharacteristics(b, payload);
+            try internal.encode_PosReportCharacteristics(b, payload);
         },
         .measurement_periodicity => |payload| {
-            try root.encode_MeasurementPeriodicity(b, payload);
+            try internal.encode_MeasurementPeriodicity(b, payload);
         },
         .pos_measurement_quantities => |payload| {
-            try root.encode_PosMeasurementQuantities(b, payload);
+            try internal.encode_PosMeasurementQuantities(b, payload);
         },
         .relative_time1900 => |payload| {
-            try root.encode_RelativeTime1900(b, payload);
+            try internal.encode_RelativeTime1900(b, payload);
         },
         .srs_configuration => |payload| {
-            try root.encode_SRSConfiguration(b, payload);
+            try internal.encode_SRSConfiguration(b, payload);
         },
         .measurement_beam_info_request => |payload| {
-            try root.encode_MeasurementBeamInfoRequest(b, payload);
+            try internal.encode_MeasurementBeamInfoRequest(b, payload);
         },
         .system_frame_number => |payload| {
-            try root.encode_SystemFrameNumber(b, payload);
+            try internal.encode_SystemFrameNumber(b, payload);
         },
         .slot_number => |payload| {
-            try root.encode_SlotNumber(b, payload);
+            try internal.encode_SlotNumber(b, payload);
         },
         .measurement_periodicity_extended => |payload| {
-            try root.encode_MeasurementPeriodicityExtended(b, payload);
+            try internal.encode_MeasurementPeriodicityExtended(b, payload);
         },
         .response_time => |payload| {
-            try root.encode_ResponseTime(b, payload);
+            try internal.encode_ResponseTime(b, payload);
         },
         .measurement_characteristics_request_indicator => |payload| {
-            try root.encode_MeasurementCharacteristicsRequestIndicator(b, payload);
+            try internal.encode_MeasurementCharacteristicsRequestIndicator(b, payload);
         },
         .measurement_time_occasion => |payload| {
-            try root.encode_MeasurementTimeOccasion(b, payload);
+            try internal.encode_MeasurementTimeOccasion(b, payload);
         },
         .pos_measurement_amount => |payload| {
-            try root.encode_PosMeasurementAmount(b, payload);
+            try internal.encode_PosMeasurementAmount(b, payload);
         },
         .time_window_information_measurement_list => |payload| {
-            try root.encode_TimeWindowInformation_Measurement_List(b, payload);
+            try internal.encode_TimeWindowInformation_Measurement_List(b, payload);
         },
     }
 }
@@ -135,7 +153,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!PositioningMeasurementReque
         0 => {
             if (b.encoding == .aper) b.alignToByte();
             var val_tmp: root.TransactionID = undefined;
-            val_tmp = try root.decode_TransactionID(b);
+            val_tmp = try internal.decode_TransactionID(b);
             const ptr = try b.create(root.TransactionID);
             ptr.* = val_tmp;
             return .{ .transaction_id = ptr };
@@ -143,7 +161,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!PositioningMeasurementReque
         1 => {
             if (b.encoding == .aper) b.alignToByte();
             var val_tmp: root.LMF_MeasurementID = undefined;
-            val_tmp = try root.decode_LMF_MeasurementID(b);
+            val_tmp = try internal.decode_LMF_MeasurementID(b);
             const ptr = try b.create(root.LMF_MeasurementID);
             ptr.* = val_tmp;
             return .{ .lmf_measurement_id = ptr };
@@ -151,7 +169,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!PositioningMeasurementReque
         2 => {
             if (b.encoding == .aper) b.alignToByte();
             var val_tmp: root.RAN_MeasurementID = undefined;
-            val_tmp = try root.decode_RAN_MeasurementID(b);
+            val_tmp = try internal.decode_RAN_MeasurementID(b);
             const ptr = try b.create(root.RAN_MeasurementID);
             ptr.* = val_tmp;
             return .{ .ran_measurement_id = ptr };
@@ -159,7 +177,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!PositioningMeasurementReque
         3 => {
             if (b.encoding == .aper) b.alignToByte();
             var val_tmp: root.TRP_MeasurementRequestList = undefined;
-            val_tmp = try root.decode_TRP_MeasurementRequestList(b);
+            val_tmp = try internal.decode_TRP_MeasurementRequestList(b);
             const ptr = try b.create(root.TRP_MeasurementRequestList);
             ptr.* = val_tmp;
             return .{ .trp_measurement_request_list = ptr };
@@ -167,7 +185,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!PositioningMeasurementReque
         4 => {
             if (b.encoding == .aper) b.alignToByte();
             var val_tmp: root.PosReportCharacteristics = undefined;
-            val_tmp = try root.decode_PosReportCharacteristics(b);
+            val_tmp = try internal.decode_PosReportCharacteristics(b);
             const ptr = try b.create(root.PosReportCharacteristics);
             ptr.* = val_tmp;
             return .{ .pos_report_characteristics = ptr };
@@ -175,7 +193,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!PositioningMeasurementReque
         5 => {
             if (b.encoding == .aper) b.alignToByte();
             var val_tmp: root.MeasurementPeriodicity = undefined;
-            val_tmp = try root.decode_MeasurementPeriodicity(b);
+            val_tmp = try internal.decode_MeasurementPeriodicity(b);
             const ptr = try b.create(root.MeasurementPeriodicity);
             ptr.* = val_tmp;
             return .{ .measurement_periodicity = ptr };
@@ -183,7 +201,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!PositioningMeasurementReque
         6 => {
             if (b.encoding == .aper) b.alignToByte();
             var val_tmp: root.PosMeasurementQuantities = undefined;
-            val_tmp = try root.decode_PosMeasurementQuantities(b);
+            val_tmp = try internal.decode_PosMeasurementQuantities(b);
             const ptr = try b.create(root.PosMeasurementQuantities);
             ptr.* = val_tmp;
             return .{ .pos_measurement_quantities = ptr };
@@ -191,7 +209,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!PositioningMeasurementReque
         7 => {
             if (b.encoding == .aper) b.alignToByte();
             var val_tmp: root.RelativeTime1900 = undefined;
-            val_tmp = try root.decode_RelativeTime1900(b);
+            val_tmp = try internal.decode_RelativeTime1900(b);
             const ptr = try b.create(root.RelativeTime1900);
             ptr.* = val_tmp;
             return .{ .relative_time1900 = ptr };
@@ -199,7 +217,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!PositioningMeasurementReque
         8 => {
             if (b.encoding == .aper) b.alignToByte();
             var val_tmp: root.SRSConfiguration = undefined;
-            val_tmp = try root.decode_SRSConfiguration(b);
+            val_tmp = try internal.decode_SRSConfiguration(b);
             const ptr = try b.create(root.SRSConfiguration);
             ptr.* = val_tmp;
             return .{ .srs_configuration = ptr };
@@ -207,7 +225,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!PositioningMeasurementReque
         9 => {
             if (b.encoding == .aper) b.alignToByte();
             var val_tmp: root.MeasurementBeamInfoRequest = undefined;
-            val_tmp = try root.decode_MeasurementBeamInfoRequest(b);
+            val_tmp = try internal.decode_MeasurementBeamInfoRequest(b);
             const ptr = try b.create(root.MeasurementBeamInfoRequest);
             ptr.* = val_tmp;
             return .{ .measurement_beam_info_request = ptr };
@@ -215,7 +233,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!PositioningMeasurementReque
         10 => {
             if (b.encoding == .aper) b.alignToByte();
             var val_tmp: root.SystemFrameNumber = undefined;
-            val_tmp = try root.decode_SystemFrameNumber(b);
+            val_tmp = try internal.decode_SystemFrameNumber(b);
             const ptr = try b.create(root.SystemFrameNumber);
             ptr.* = val_tmp;
             return .{ .system_frame_number = ptr };
@@ -223,7 +241,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!PositioningMeasurementReque
         11 => {
             if (b.encoding == .aper) b.alignToByte();
             var val_tmp: root.SlotNumber = undefined;
-            val_tmp = try root.decode_SlotNumber(b);
+            val_tmp = try internal.decode_SlotNumber(b);
             const ptr = try b.create(root.SlotNumber);
             ptr.* = val_tmp;
             return .{ .slot_number = ptr };
@@ -231,7 +249,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!PositioningMeasurementReque
         12 => {
             if (b.encoding == .aper) b.alignToByte();
             var val_tmp: root.MeasurementPeriodicityExtended = undefined;
-            val_tmp = try root.decode_MeasurementPeriodicityExtended(b);
+            val_tmp = try internal.decode_MeasurementPeriodicityExtended(b);
             const ptr = try b.create(root.MeasurementPeriodicityExtended);
             ptr.* = val_tmp;
             return .{ .measurement_periodicity_extended = ptr };
@@ -239,7 +257,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!PositioningMeasurementReque
         13 => {
             if (b.encoding == .aper) b.alignToByte();
             var val_tmp: root.ResponseTime = undefined;
-            val_tmp = try root.decode_ResponseTime(b);
+            val_tmp = try internal.decode_ResponseTime(b);
             const ptr = try b.create(root.ResponseTime);
             ptr.* = val_tmp;
             return .{ .response_time = ptr };
@@ -247,7 +265,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!PositioningMeasurementReque
         14 => {
             if (b.encoding == .aper) b.alignToByte();
             var val_tmp: root.MeasurementCharacteristicsRequestIndicator = undefined;
-            val_tmp = try root.decode_MeasurementCharacteristicsRequestIndicator(b);
+            val_tmp = try internal.decode_MeasurementCharacteristicsRequestIndicator(b);
             const ptr = try b.create(root.MeasurementCharacteristicsRequestIndicator);
             ptr.* = val_tmp;
             return .{ .measurement_characteristics_request_indicator = ptr };
@@ -255,7 +273,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!PositioningMeasurementReque
         15 => {
             if (b.encoding == .aper) b.alignToByte();
             var val_tmp: root.MeasurementTimeOccasion = undefined;
-            val_tmp = try root.decode_MeasurementTimeOccasion(b);
+            val_tmp = try internal.decode_MeasurementTimeOccasion(b);
             const ptr = try b.create(root.MeasurementTimeOccasion);
             ptr.* = val_tmp;
             return .{ .measurement_time_occasion = ptr };
@@ -263,7 +281,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!PositioningMeasurementReque
         16 => {
             if (b.encoding == .aper) b.alignToByte();
             var val_tmp: root.PosMeasurementAmount = undefined;
-            val_tmp = try root.decode_PosMeasurementAmount(b);
+            val_tmp = try internal.decode_PosMeasurementAmount(b);
             const ptr = try b.create(root.PosMeasurementAmount);
             ptr.* = val_tmp;
             return .{ .pos_measurement_amount = ptr };
@@ -271,7 +289,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!PositioningMeasurementReque
         17 => {
             if (b.encoding == .aper) b.alignToByte();
             var val_tmp: root.TimeWindowInformation_Measurement_List = undefined;
-            val_tmp = try root.decode_TimeWindowInformation_Measurement_List(b);
+            val_tmp = try internal.decode_TimeWindowInformation_Measurement_List(b);
             const ptr = try b.create(root.TimeWindowInformation_Measurement_List);
             ptr.* = val_tmp;
             return .{ .time_window_information_measurement_list = ptr };

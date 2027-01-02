@@ -3,28 +3,48 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
+
+pub const GNSS_ID_r15_Gnss_id_r15 = enum(i64) { gps = 0, sbas = 1, qzss = 2, galileo = 3, glonass = 4, bds = 5, navic_v1610 = 6, _, };
 
 // GNSS_ID_r15 is a SEQUENCE type
 pub const GNSS_ID_r15 = struct {
-    gnss_id_r15: i64 = 0,
+    gnss_id_r15: GNSS_ID_r15_Gnss_id_r15 = @as(GNSS_ID_r15_Gnss_id_r15, .gps),
     unknown_extension_payloads: []?[]u8 = &.{},
     unknown_extension_raw: runtime.BitString = .{},
     pub fn useTypedExtensions(self: *@This()) void { self.unknown_extension_raw = .{}; }
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
@@ -33,12 +53,13 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const GNSS_ID_r15) runtime.Error!void
     const has_extensions: bool = v.unknown_extension_payloads.len > 0 or v.unknown_extension_raw.bit_len > 0;
     try b.encodeBoolean(has_extensions);
     b.setPath("GNSS_ID_r15.gnss-id-r15");
-    if (v.gnss_id_r15 < 6) {
+    const _enum_int_631: i64 = @intFromEnum(v.gnss_id_r15);
+    if (_enum_int_631 < 6) {
         try b.encodeBoolean(false);
-        try b.encodeConstrainedInt(@as(i64, v.gnss_id_r15), 0, 5);
+        try b.encodeConstrainedInt(_enum_int_631, 0, 5);
     } else {
         try b.encodeBoolean(true);
-        try b.encodeNormallySmallLength(@as(i64, v.gnss_id_r15) - 6);
+        try b.encodeNormallySmallLength(_enum_int_631 - 6);
     }
     if (has_extensions) {
         if (v.unknown_extension_raw.bit_len > 0) {
@@ -72,12 +93,13 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!GNSS_ID_r15 {
     var v: GNSS_ID_r15 = .{};
     const has_extensions = try b.decodeBoolean();
     b.setPath("GNSS_ID_r15.gnss-id-r15");
-    const _ext_val_11 = try b.decodeBoolean();
-    if (_ext_val_11) {
-        const _ns_val_12 = try b.decodeNormallySmallLength();
-        v.gnss_id_r15 = 6 + _ns_val_12;
+    const _ext_val_632 = try b.decodeBoolean();
+    if (_ext_val_632) {
+        const _ns_val_633 = try b.decodeNormallySmallLength();
+        const _enum_raw_634 = std.math.add(i64, 6, _ns_val_633) catch return b.fail(error.ConstraintViolation);
+        v.gnss_id_r15 = @enumFromInt(_enum_raw_634);
     } else {
-        v.gnss_id_r15 = try b.decodeConstrainedInt(0, 5);
+        v.gnss_id_r15 = @enumFromInt(try b.decodeConstrainedInt(0, 5));
     }
     v.unknown_extension_payloads = &.{};
     v.unknown_extension_raw = .{};

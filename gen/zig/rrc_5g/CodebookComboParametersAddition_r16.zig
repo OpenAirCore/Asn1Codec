@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // CodebookComboParametersAddition_r16 is a SEQUENCE type
 pub const CodebookComboParametersAddition_r16 = struct {
@@ -21,20 +22,37 @@ pub const CodebookComboParametersAddition_r16 = struct {
     type1_mp_e_type2_r2_ps_null_r16: ?root.CodebookComboParametersAddition_r16_Type1MP_eType2R2PS_null_r16 = null,
     type1_mp_type2_type2_ps_r16: ?root.CodebookComboParametersAddition_r16_Type1MP_Type2_Type2PS_r16 = null,
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
@@ -58,98 +76,98 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const CodebookComboParametersAddition
         b.setPath("CodebookComboParametersAddition_r16.type1SP-Type2-null-r16");
         if (v.type1_sp_type2_null_r16) |*val| {
             runtime.ignore(val);
-            try root.encode_CodebookComboParametersAddition_r16_Type1SP_Type2_null_r16(b, &val.*);
+            try internal.encode_CodebookComboParametersAddition_r16_Type1SP_Type2_null_r16(b, &val.*);
         }
     }
     if (v.type1_sp_type2_ps_null_r16 != null) {
         b.setPath("CodebookComboParametersAddition_r16.type1SP-Type2PS-null-r16");
         if (v.type1_sp_type2_ps_null_r16) |*val| {
             runtime.ignore(val);
-            try root.encode_CodebookComboParametersAddition_r16_Type1SP_Type2PS_null_r16(b, &val.*);
+            try internal.encode_CodebookComboParametersAddition_r16_Type1SP_Type2PS_null_r16(b, &val.*);
         }
     }
     if (v.type1_sp_e_type2_r1_null_r16 != null) {
         b.setPath("CodebookComboParametersAddition_r16.type1SP-eType2R1-null-r16");
         if (v.type1_sp_e_type2_r1_null_r16) |*val| {
             runtime.ignore(val);
-            try root.encode_CodebookComboParametersAddition_r16_Type1SP_eType2R1_null_r16(b, &val.*);
+            try internal.encode_CodebookComboParametersAddition_r16_Type1SP_eType2R1_null_r16(b, &val.*);
         }
     }
     if (v.type1_sp_e_type2_r2_null_r16 != null) {
         b.setPath("CodebookComboParametersAddition_r16.type1SP-eType2R2-null-r16");
         if (v.type1_sp_e_type2_r2_null_r16) |*val| {
             runtime.ignore(val);
-            try root.encode_CodebookComboParametersAddition_r16_Type1SP_eType2R2_null_r16(b, &val.*);
+            try internal.encode_CodebookComboParametersAddition_r16_Type1SP_eType2R2_null_r16(b, &val.*);
         }
     }
     if (v.type1_sp_e_type2_r1_ps_null_r16 != null) {
         b.setPath("CodebookComboParametersAddition_r16.type1SP-eType2R1PS-null-r16");
         if (v.type1_sp_e_type2_r1_ps_null_r16) |*val| {
             runtime.ignore(val);
-            try root.encode_CodebookComboParametersAddition_r16_Type1SP_eType2R1PS_null_r16(b, &val.*);
+            try internal.encode_CodebookComboParametersAddition_r16_Type1SP_eType2R1PS_null_r16(b, &val.*);
         }
     }
     if (v.type1_sp_e_type2_r2_ps_null_r16 != null) {
         b.setPath("CodebookComboParametersAddition_r16.type1SP-eType2R2PS-null-r16");
         if (v.type1_sp_e_type2_r2_ps_null_r16) |*val| {
             runtime.ignore(val);
-            try root.encode_CodebookComboParametersAddition_r16_Type1SP_eType2R2PS_null_r16(b, &val.*);
+            try internal.encode_CodebookComboParametersAddition_r16_Type1SP_eType2R2PS_null_r16(b, &val.*);
         }
     }
     if (v.type1_sp_type2_type2_ps_r16 != null) {
         b.setPath("CodebookComboParametersAddition_r16.type1SP-Type2-Type2PS-r16");
         if (v.type1_sp_type2_type2_ps_r16) |*val| {
             runtime.ignore(val);
-            try root.encode_CodebookComboParametersAddition_r16_Type1SP_Type2_Type2PS_r16(b, &val.*);
+            try internal.encode_CodebookComboParametersAddition_r16_Type1SP_Type2_Type2PS_r16(b, &val.*);
         }
     }
     if (v.type1_mp_type2_null_r16 != null) {
         b.setPath("CodebookComboParametersAddition_r16.type1MP-Type2-null-r16");
         if (v.type1_mp_type2_null_r16) |*val| {
             runtime.ignore(val);
-            try root.encode_CodebookComboParametersAddition_r16_Type1MP_Type2_null_r16(b, &val.*);
+            try internal.encode_CodebookComboParametersAddition_r16_Type1MP_Type2_null_r16(b, &val.*);
         }
     }
     if (v.type1_mp_type2_ps_null_r16 != null) {
         b.setPath("CodebookComboParametersAddition_r16.type1MP-Type2PS-null-r16");
         if (v.type1_mp_type2_ps_null_r16) |*val| {
             runtime.ignore(val);
-            try root.encode_CodebookComboParametersAddition_r16_Type1MP_Type2PS_null_r16(b, &val.*);
+            try internal.encode_CodebookComboParametersAddition_r16_Type1MP_Type2PS_null_r16(b, &val.*);
         }
     }
     if (v.type1_mp_e_type2_r1_null_r16 != null) {
         b.setPath("CodebookComboParametersAddition_r16.type1MP-eType2R1-null-r16");
         if (v.type1_mp_e_type2_r1_null_r16) |*val| {
             runtime.ignore(val);
-            try root.encode_CodebookComboParametersAddition_r16_Type1MP_eType2R1_null_r16(b, &val.*);
+            try internal.encode_CodebookComboParametersAddition_r16_Type1MP_eType2R1_null_r16(b, &val.*);
         }
     }
     if (v.type1_mp_e_type2_r2_null_r16 != null) {
         b.setPath("CodebookComboParametersAddition_r16.type1MP-eType2R2-null-r16");
         if (v.type1_mp_e_type2_r2_null_r16) |*val| {
             runtime.ignore(val);
-            try root.encode_CodebookComboParametersAddition_r16_Type1MP_eType2R2_null_r16(b, &val.*);
+            try internal.encode_CodebookComboParametersAddition_r16_Type1MP_eType2R2_null_r16(b, &val.*);
         }
     }
     if (v.type1_mp_e_type2_r1_ps_null_r16 != null) {
         b.setPath("CodebookComboParametersAddition_r16.type1MP-eType2R1PS-null-r16");
         if (v.type1_mp_e_type2_r1_ps_null_r16) |*val| {
             runtime.ignore(val);
-            try root.encode_CodebookComboParametersAddition_r16_Type1MP_eType2R1PS_null_r16(b, &val.*);
+            try internal.encode_CodebookComboParametersAddition_r16_Type1MP_eType2R1PS_null_r16(b, &val.*);
         }
     }
     if (v.type1_mp_e_type2_r2_ps_null_r16 != null) {
         b.setPath("CodebookComboParametersAddition_r16.type1MP-eType2R2PS-null-r16");
         if (v.type1_mp_e_type2_r2_ps_null_r16) |*val| {
             runtime.ignore(val);
-            try root.encode_CodebookComboParametersAddition_r16_Type1MP_eType2R2PS_null_r16(b, &val.*);
+            try internal.encode_CodebookComboParametersAddition_r16_Type1MP_eType2R2PS_null_r16(b, &val.*);
         }
     }
     if (v.type1_mp_type2_type2_ps_r16 != null) {
         b.setPath("CodebookComboParametersAddition_r16.type1MP-Type2-Type2PS-r16");
         if (v.type1_mp_type2_type2_ps_r16) |*val| {
             runtime.ignore(val);
-            try root.encode_CodebookComboParametersAddition_r16_Type1MP_Type2_Type2PS_r16(b, &val.*);
+            try internal.encode_CodebookComboParametersAddition_r16_Type1MP_Type2_Type2PS_r16(b, &val.*);
         }
     }
 }
@@ -175,85 +193,85 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!CodebookComboParametersAddi
     const _p_13 = try b.decodeBoolean();
     if (_p_0) {
         b.setPath("CodebookComboParametersAddition_r16.type1SP-Type2-null-r16");
-        v.type1_sp_type2_null_r16 = try root.decode_CodebookComboParametersAddition_r16_Type1SP_Type2_null_r16(b);
+        v.type1_sp_type2_null_r16 = try internal.decode_CodebookComboParametersAddition_r16_Type1SP_Type2_null_r16(b);
     } else {
         v.type1_sp_type2_null_r16 = null;
     }
     if (_p_1) {
         b.setPath("CodebookComboParametersAddition_r16.type1SP-Type2PS-null-r16");
-        v.type1_sp_type2_ps_null_r16 = try root.decode_CodebookComboParametersAddition_r16_Type1SP_Type2PS_null_r16(b);
+        v.type1_sp_type2_ps_null_r16 = try internal.decode_CodebookComboParametersAddition_r16_Type1SP_Type2PS_null_r16(b);
     } else {
         v.type1_sp_type2_ps_null_r16 = null;
     }
     if (_p_2) {
         b.setPath("CodebookComboParametersAddition_r16.type1SP-eType2R1-null-r16");
-        v.type1_sp_e_type2_r1_null_r16 = try root.decode_CodebookComboParametersAddition_r16_Type1SP_eType2R1_null_r16(b);
+        v.type1_sp_e_type2_r1_null_r16 = try internal.decode_CodebookComboParametersAddition_r16_Type1SP_eType2R1_null_r16(b);
     } else {
         v.type1_sp_e_type2_r1_null_r16 = null;
     }
     if (_p_3) {
         b.setPath("CodebookComboParametersAddition_r16.type1SP-eType2R2-null-r16");
-        v.type1_sp_e_type2_r2_null_r16 = try root.decode_CodebookComboParametersAddition_r16_Type1SP_eType2R2_null_r16(b);
+        v.type1_sp_e_type2_r2_null_r16 = try internal.decode_CodebookComboParametersAddition_r16_Type1SP_eType2R2_null_r16(b);
     } else {
         v.type1_sp_e_type2_r2_null_r16 = null;
     }
     if (_p_4) {
         b.setPath("CodebookComboParametersAddition_r16.type1SP-eType2R1PS-null-r16");
-        v.type1_sp_e_type2_r1_ps_null_r16 = try root.decode_CodebookComboParametersAddition_r16_Type1SP_eType2R1PS_null_r16(b);
+        v.type1_sp_e_type2_r1_ps_null_r16 = try internal.decode_CodebookComboParametersAddition_r16_Type1SP_eType2R1PS_null_r16(b);
     } else {
         v.type1_sp_e_type2_r1_ps_null_r16 = null;
     }
     if (_p_5) {
         b.setPath("CodebookComboParametersAddition_r16.type1SP-eType2R2PS-null-r16");
-        v.type1_sp_e_type2_r2_ps_null_r16 = try root.decode_CodebookComboParametersAddition_r16_Type1SP_eType2R2PS_null_r16(b);
+        v.type1_sp_e_type2_r2_ps_null_r16 = try internal.decode_CodebookComboParametersAddition_r16_Type1SP_eType2R2PS_null_r16(b);
     } else {
         v.type1_sp_e_type2_r2_ps_null_r16 = null;
     }
     if (_p_6) {
         b.setPath("CodebookComboParametersAddition_r16.type1SP-Type2-Type2PS-r16");
-        v.type1_sp_type2_type2_ps_r16 = try root.decode_CodebookComboParametersAddition_r16_Type1SP_Type2_Type2PS_r16(b);
+        v.type1_sp_type2_type2_ps_r16 = try internal.decode_CodebookComboParametersAddition_r16_Type1SP_Type2_Type2PS_r16(b);
     } else {
         v.type1_sp_type2_type2_ps_r16 = null;
     }
     if (_p_7) {
         b.setPath("CodebookComboParametersAddition_r16.type1MP-Type2-null-r16");
-        v.type1_mp_type2_null_r16 = try root.decode_CodebookComboParametersAddition_r16_Type1MP_Type2_null_r16(b);
+        v.type1_mp_type2_null_r16 = try internal.decode_CodebookComboParametersAddition_r16_Type1MP_Type2_null_r16(b);
     } else {
         v.type1_mp_type2_null_r16 = null;
     }
     if (_p_8) {
         b.setPath("CodebookComboParametersAddition_r16.type1MP-Type2PS-null-r16");
-        v.type1_mp_type2_ps_null_r16 = try root.decode_CodebookComboParametersAddition_r16_Type1MP_Type2PS_null_r16(b);
+        v.type1_mp_type2_ps_null_r16 = try internal.decode_CodebookComboParametersAddition_r16_Type1MP_Type2PS_null_r16(b);
     } else {
         v.type1_mp_type2_ps_null_r16 = null;
     }
     if (_p_9) {
         b.setPath("CodebookComboParametersAddition_r16.type1MP-eType2R1-null-r16");
-        v.type1_mp_e_type2_r1_null_r16 = try root.decode_CodebookComboParametersAddition_r16_Type1MP_eType2R1_null_r16(b);
+        v.type1_mp_e_type2_r1_null_r16 = try internal.decode_CodebookComboParametersAddition_r16_Type1MP_eType2R1_null_r16(b);
     } else {
         v.type1_mp_e_type2_r1_null_r16 = null;
     }
     if (_p_10) {
         b.setPath("CodebookComboParametersAddition_r16.type1MP-eType2R2-null-r16");
-        v.type1_mp_e_type2_r2_null_r16 = try root.decode_CodebookComboParametersAddition_r16_Type1MP_eType2R2_null_r16(b);
+        v.type1_mp_e_type2_r2_null_r16 = try internal.decode_CodebookComboParametersAddition_r16_Type1MP_eType2R2_null_r16(b);
     } else {
         v.type1_mp_e_type2_r2_null_r16 = null;
     }
     if (_p_11) {
         b.setPath("CodebookComboParametersAddition_r16.type1MP-eType2R1PS-null-r16");
-        v.type1_mp_e_type2_r1_ps_null_r16 = try root.decode_CodebookComboParametersAddition_r16_Type1MP_eType2R1PS_null_r16(b);
+        v.type1_mp_e_type2_r1_ps_null_r16 = try internal.decode_CodebookComboParametersAddition_r16_Type1MP_eType2R1PS_null_r16(b);
     } else {
         v.type1_mp_e_type2_r1_ps_null_r16 = null;
     }
     if (_p_12) {
         b.setPath("CodebookComboParametersAddition_r16.type1MP-eType2R2PS-null-r16");
-        v.type1_mp_e_type2_r2_ps_null_r16 = try root.decode_CodebookComboParametersAddition_r16_Type1MP_eType2R2PS_null_r16(b);
+        v.type1_mp_e_type2_r2_ps_null_r16 = try internal.decode_CodebookComboParametersAddition_r16_Type1MP_eType2R2PS_null_r16(b);
     } else {
         v.type1_mp_e_type2_r2_ps_null_r16 = null;
     }
     if (_p_13) {
         b.setPath("CodebookComboParametersAddition_r16.type1MP-Type2-Type2PS-r16");
-        v.type1_mp_type2_type2_ps_r16 = try root.decode_CodebookComboParametersAddition_r16_Type1MP_Type2_Type2PS_r16(b);
+        v.type1_mp_type2_type2_ps_r16 = try internal.decode_CodebookComboParametersAddition_r16_Type1MP_Type2_Type2PS_r16(b);
     } else {
         v.type1_mp_type2_type2_ps_r16 = null;
     }

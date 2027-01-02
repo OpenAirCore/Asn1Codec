@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // MC_PagingCell_list is a SEQUENCE OF type
 pub const MC_PagingCell_list = []root.MC_PagingCell_ItemIEs;
@@ -11,7 +12,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const MC_PagingCell_list) runtime.Err
     b.setPath("MC_PagingCell_list");
     try runtime.encodeList(b, root.MC_PagingCell_ItemIEs, v.*, 1, root.maxnoofPagingCells, false, struct {
         fn item(enc: *runtime.Encoder, item_val: *const root.MC_PagingCell_ItemIEs) runtime.Error!void {
-            try root.encode_MC_PagingCell_ItemIEs(enc, &item_val.*);
+            try internal.encode_MC_PagingCell_ItemIEs(enc, &item_val.*);
         }
     }.item);
 }
@@ -22,7 +23,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!MC_PagingCell_list {
     b.setPath("MC_PagingCell_list");
     return try runtime.decodeList(b, root.MC_PagingCell_ItemIEs, 1, root.maxnoofPagingCells, false, struct {
         fn item(dec: *runtime.Decoder) runtime.Error!root.MC_PagingCell_ItemIEs {
-            return try root.decode_MC_PagingCell_ItemIEs(dec);
+            return try internal.decode_MC_PagingCell_ItemIEs(dec);
         }
     }.item);
 }

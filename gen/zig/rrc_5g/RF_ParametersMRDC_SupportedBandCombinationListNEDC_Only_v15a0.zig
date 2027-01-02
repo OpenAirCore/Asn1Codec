@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // RF_ParametersMRDC_SupportedBandCombinationListNEDC_Only_v15a0 is a SEQUENCE type
 pub const RF_ParametersMRDC_SupportedBandCombinationListNEDC_Only_v15a0 = struct {
@@ -12,20 +13,37 @@ pub const RF_ParametersMRDC_SupportedBandCombinationListNEDC_Only_v15a0 = struct
     supported_band_combination_list_v1580: ?root.BandCombinationList_v1580 = null,
     supported_band_combination_list_v1590: ?root.BandCombinationList_v1590 = null,
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
@@ -40,35 +58,35 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const RF_ParametersMRDC_SupportedBand
         b.setPath("RF_ParametersMRDC_SupportedBandCombinationListNEDC_Only_v15a0.supportedBandCombinationList-v1540");
         if (v.supported_band_combination_list_v1540) |*val| {
             runtime.ignore(val);
-            try root.encode_BandCombinationList_v1540(b, &val.*);
+            try internal.encode_BandCombinationList_v1540(b, &val.*);
         }
     }
     if (v.supported_band_combination_list_v1560 != null) {
         b.setPath("RF_ParametersMRDC_SupportedBandCombinationListNEDC_Only_v15a0.supportedBandCombinationList-v1560");
         if (v.supported_band_combination_list_v1560) |*val| {
             runtime.ignore(val);
-            try root.encode_BandCombinationList_v1560(b, &val.*);
+            try internal.encode_BandCombinationList_v1560(b, &val.*);
         }
     }
     if (v.supported_band_combination_list_v1570 != null) {
         b.setPath("RF_ParametersMRDC_SupportedBandCombinationListNEDC_Only_v15a0.supportedBandCombinationList-v1570");
         if (v.supported_band_combination_list_v1570) |*val| {
             runtime.ignore(val);
-            try root.encode_BandCombinationList_v1570(b, &val.*);
+            try internal.encode_BandCombinationList_v1570(b, &val.*);
         }
     }
     if (v.supported_band_combination_list_v1580 != null) {
         b.setPath("RF_ParametersMRDC_SupportedBandCombinationListNEDC_Only_v15a0.supportedBandCombinationList-v1580");
         if (v.supported_band_combination_list_v1580) |*val| {
             runtime.ignore(val);
-            try root.encode_BandCombinationList_v1580(b, &val.*);
+            try internal.encode_BandCombinationList_v1580(b, &val.*);
         }
     }
     if (v.supported_band_combination_list_v1590 != null) {
         b.setPath("RF_ParametersMRDC_SupportedBandCombinationListNEDC_Only_v15a0.supportedBandCombinationList-v1590");
         if (v.supported_band_combination_list_v1590) |*val| {
             runtime.ignore(val);
-            try root.encode_BandCombinationList_v1590(b, &val.*);
+            try internal.encode_BandCombinationList_v1590(b, &val.*);
         }
     }
 }
@@ -85,31 +103,31 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!RF_ParametersMRDC_Supported
     const _p_4 = try b.decodeBoolean();
     if (_p_0) {
         b.setPath("RF_ParametersMRDC_SupportedBandCombinationListNEDC_Only_v15a0.supportedBandCombinationList-v1540");
-        v.supported_band_combination_list_v1540 = try root.decode_BandCombinationList_v1540(b);
+        v.supported_band_combination_list_v1540 = try internal.decode_BandCombinationList_v1540(b);
     } else {
         v.supported_band_combination_list_v1540 = null;
     }
     if (_p_1) {
         b.setPath("RF_ParametersMRDC_SupportedBandCombinationListNEDC_Only_v15a0.supportedBandCombinationList-v1560");
-        v.supported_band_combination_list_v1560 = try root.decode_BandCombinationList_v1560(b);
+        v.supported_band_combination_list_v1560 = try internal.decode_BandCombinationList_v1560(b);
     } else {
         v.supported_band_combination_list_v1560 = null;
     }
     if (_p_2) {
         b.setPath("RF_ParametersMRDC_SupportedBandCombinationListNEDC_Only_v15a0.supportedBandCombinationList-v1570");
-        v.supported_band_combination_list_v1570 = try root.decode_BandCombinationList_v1570(b);
+        v.supported_band_combination_list_v1570 = try internal.decode_BandCombinationList_v1570(b);
     } else {
         v.supported_band_combination_list_v1570 = null;
     }
     if (_p_3) {
         b.setPath("RF_ParametersMRDC_SupportedBandCombinationListNEDC_Only_v15a0.supportedBandCombinationList-v1580");
-        v.supported_band_combination_list_v1580 = try root.decode_BandCombinationList_v1580(b);
+        v.supported_band_combination_list_v1580 = try internal.decode_BandCombinationList_v1580(b);
     } else {
         v.supported_band_combination_list_v1580 = null;
     }
     if (_p_4) {
         b.setPath("RF_ParametersMRDC_SupportedBandCombinationListNEDC_Only_v15a0.supportedBandCombinationList-v1590");
-        v.supported_band_combination_list_v1590 = try root.decode_BandCombinationList_v1590(b);
+        v.supported_band_combination_list_v1590 = try internal.decode_BandCombinationList_v1590(b);
     } else {
         v.supported_band_combination_list_v1590 = null;
     }

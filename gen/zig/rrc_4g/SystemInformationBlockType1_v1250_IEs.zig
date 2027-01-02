@@ -3,28 +3,48 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
+
+pub const SystemInformationBlockType1_v1250_IEs_FreqBandIndicatorPriority_r12 = enum(i64) { true = 0, };
 
 // SystemInformationBlockType1_v1250_IEs is a SEQUENCE type
 pub const SystemInformationBlockType1_v1250_IEs = struct {
     cell_access_related_info_v1250: root.SystemInformationBlockType1_v1250_IEs_CellAccessRelatedInfo_v1250 = .{},
     cell_selection_info_v1250: ?root.CellSelectionInfo_v1250 = null,
-    freq_band_indicator_priority_r12: ?i64 = null,
+    freq_band_indicator_priority_r12: ?SystemInformationBlockType1_v1250_IEs_FreqBandIndicatorPriority_r12 = null,
     non_critical_extension: ?root.SystemInformationBlockType1_v1310_IEs = null,
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
@@ -34,26 +54,27 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const SystemInformationBlockType1_v12
     try b.encodeBoolean(v.freq_band_indicator_priority_r12 != null);
     try b.encodeBoolean(v.non_critical_extension != null);
     b.setPath("SystemInformationBlockType1_v1250_IEs.cellAccessRelatedInfo-v1250");
-    try root.encode_SystemInformationBlockType1_v1250_IEs_CellAccessRelatedInfo_v1250(b, &v.cell_access_related_info_v1250);
+    try internal.encode_SystemInformationBlockType1_v1250_IEs_CellAccessRelatedInfo_v1250(b, &v.cell_access_related_info_v1250);
     if (v.cell_selection_info_v1250 != null) {
         b.setPath("SystemInformationBlockType1_v1250_IEs.cellSelectionInfo-v1250");
         if (v.cell_selection_info_v1250) |*val| {
             runtime.ignore(val);
-            try root.encode_CellSelectionInfo_v1250(b, &val.*);
+            try internal.encode_CellSelectionInfo_v1250(b, &val.*);
         }
     }
     if (v.freq_band_indicator_priority_r12 != null) {
         b.setPath("SystemInformationBlockType1_v1250_IEs.freqBandIndicatorPriority-r12");
         if (v.freq_band_indicator_priority_r12) |*val| {
             runtime.ignore(val);
-            try b.encodeEnumerated(@as(i64, val.*), 1);
+            const _enum_int_142: i64 = @intFromEnum(val.*);
+            try b.encodeEnumerated(_enum_int_142, 1);
         }
     }
     if (v.non_critical_extension != null) {
         b.setPath("SystemInformationBlockType1_v1250_IEs.nonCriticalExtension");
         if (v.non_critical_extension) |*val| {
             runtime.ignore(val);
-            try root.encode_SystemInformationBlockType1_v1310_IEs(b, &val.*);
+            try internal.encode_SystemInformationBlockType1_v1310_IEs(b, &val.*);
         }
     }
 }
@@ -67,22 +88,22 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SystemInformationBlockType1
     const _p_2 = try b.decodeBoolean();
     const _p_3 = try b.decodeBoolean();
     b.setPath("SystemInformationBlockType1_v1250_IEs.cellAccessRelatedInfo-v1250");
-    v.cell_access_related_info_v1250 = try root.decode_SystemInformationBlockType1_v1250_IEs_CellAccessRelatedInfo_v1250(b);
+    v.cell_access_related_info_v1250 = try internal.decode_SystemInformationBlockType1_v1250_IEs_CellAccessRelatedInfo_v1250(b);
     if (_p_1) {
         b.setPath("SystemInformationBlockType1_v1250_IEs.cellSelectionInfo-v1250");
-        v.cell_selection_info_v1250 = try root.decode_CellSelectionInfo_v1250(b);
+        v.cell_selection_info_v1250 = try internal.decode_CellSelectionInfo_v1250(b);
     } else {
         v.cell_selection_info_v1250 = null;
     }
     if (_p_2) {
         b.setPath("SystemInformationBlockType1_v1250_IEs.freqBandIndicatorPriority-r12");
-        v.freq_band_indicator_priority_r12 = try b.decodeEnumerated(1);
+        v.freq_band_indicator_priority_r12 = @enumFromInt(try b.decodeEnumerated(1));
     } else {
         v.freq_band_indicator_priority_r12 = null;
     }
     if (_p_3) {
         b.setPath("SystemInformationBlockType1_v1250_IEs.nonCriticalExtension");
-        v.non_critical_extension = try root.decode_SystemInformationBlockType1_v1310_IEs(b);
+        v.non_critical_extension = try internal.decode_SystemInformationBlockType1_v1310_IEs(b);
     } else {
         v.non_critical_extension = null;
     }

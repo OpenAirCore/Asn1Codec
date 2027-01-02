@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // SupportedBandListEUTRA_v1310 is a SEQUENCE OF type
 pub const SupportedBandListEUTRA_v1310 = []root.SupportedBandEUTRA_v1310;
@@ -11,7 +12,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const SupportedBandListEUTRA_v1310) r
     b.setPath("SupportedBandListEUTRA_v1310");
     try runtime.encodeList(b, root.SupportedBandEUTRA_v1310, v.*, 1, root.maxBands, false, struct {
         fn item(enc: *runtime.Encoder, item_val: *const root.SupportedBandEUTRA_v1310) runtime.Error!void {
-            try root.encode_SupportedBandEUTRA_v1310(enc, &item_val.*);
+            try internal.encode_SupportedBandEUTRA_v1310(enc, &item_val.*);
         }
     }.item);
 }
@@ -22,7 +23,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SupportedBandListEUTRA_v131
     b.setPath("SupportedBandListEUTRA_v1310");
     return try runtime.decodeList(b, root.SupportedBandEUTRA_v1310, 1, root.maxBands, false, struct {
         fn item(dec: *runtime.Decoder) runtime.Error!root.SupportedBandEUTRA_v1310 {
-            return try root.decode_SupportedBandEUTRA_v1310(dec);
+            return try internal.decode_SupportedBandEUTRA_v1310(dec);
         }
     }.item);
 }

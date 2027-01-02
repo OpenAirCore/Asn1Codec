@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // DRB_ToReleaseList is a SEQUENCE OF type
 pub const DRB_ToReleaseList = []root.DRB_Identity;
@@ -11,7 +12,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const DRB_ToReleaseList) runtime.Erro
     b.setPath("DRB_ToReleaseList");
     try runtime.encodeList(b, root.DRB_Identity, v.*, 1, root.maxDRB, false, struct {
         fn item(enc: *runtime.Encoder, item_val: *const root.DRB_Identity) runtime.Error!void {
-            try root.encode_DRB_Identity(enc, &item_val.*);
+            try internal.encode_DRB_Identity(enc, &item_val.*);
         }
     }.item);
 }
@@ -22,7 +23,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!DRB_ToReleaseList {
     b.setPath("DRB_ToReleaseList");
     return try runtime.decodeList(b, root.DRB_Identity, 1, root.maxDRB, false, struct {
         fn item(dec: *runtime.Decoder) runtime.Error!root.DRB_Identity {
-            return try root.decode_DRB_Identity(dec);
+            return try internal.decode_DRB_Identity(dec);
         }
     }.item);
 }

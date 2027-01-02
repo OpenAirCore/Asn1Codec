@@ -3,33 +3,55 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
+
+pub const DMRS_UplinkConfig_Dmrs_Type = enum(i64) { type2 = 0, };
+pub const DMRS_UplinkConfig_Dmrs_AdditionalPosition = enum(i64) { pos0 = 0, pos1 = 1, pos3 = 2, };
+pub const DMRS_UplinkConfig_MaxLength = enum(i64) { len2 = 0, };
 
 // DMRS_UplinkConfig is a SEQUENCE type
 pub const DMRS_UplinkConfig = struct {
-    dmrs_type: ?i64 = null,
-    dmrs_additional_position: ?i64 = null,
+    dmrs_type: ?DMRS_UplinkConfig_Dmrs_Type = null,
+    dmrs_additional_position: ?DMRS_UplinkConfig_Dmrs_AdditionalPosition = null,
     phase_tracking_rs: ?root.SetupRelease = null,
-    max_length: ?i64 = null,
+    max_length: ?DMRS_UplinkConfig_MaxLength = null,
     transform_precoding_disabled: ?root.DMRS_UplinkConfig_TransformPrecodingDisabled = null,
     transform_precoding_enabled: ?root.DMRS_UplinkConfig_TransformPrecodingEnabled = null,
     unknown_extension_payloads: []?[]u8 = &.{},
     unknown_extension_raw: runtime.BitString = .{},
     pub fn useTypedExtensions(self: *@This()) void { self.unknown_extension_raw = .{}; }
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
@@ -47,42 +69,45 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const DMRS_UplinkConfig) runtime.Erro
         b.setPath("DMRS_UplinkConfig.dmrs-Type");
         if (v.dmrs_type) |*val| {
             runtime.ignore(val);
-            try b.encodeEnumerated(@as(i64, val.*), 1);
+            const _enum_int_259: i64 = @intFromEnum(val.*);
+            try b.encodeEnumerated(_enum_int_259, 1);
         }
     }
     if (v.dmrs_additional_position != null) {
         b.setPath("DMRS_UplinkConfig.dmrs-AdditionalPosition");
         if (v.dmrs_additional_position) |*val| {
             runtime.ignore(val);
-            try b.encodeEnumerated(@as(i64, val.*), 3);
+            const _enum_int_260: i64 = @intFromEnum(val.*);
+            try b.encodeEnumerated(_enum_int_260, 3);
         }
     }
     if (v.phase_tracking_rs != null) {
         b.setPath("DMRS_UplinkConfig.phaseTrackingRS");
         if (v.phase_tracking_rs) |*val| {
             runtime.ignore(val);
-            try root.encode_SetupRelease(b, &val.*);
+            try internal.encode_SetupRelease(b, &val.*);
         }
     }
     if (v.max_length != null) {
         b.setPath("DMRS_UplinkConfig.maxLength");
         if (v.max_length) |*val| {
             runtime.ignore(val);
-            try b.encodeEnumerated(@as(i64, val.*), 1);
+            const _enum_int_261: i64 = @intFromEnum(val.*);
+            try b.encodeEnumerated(_enum_int_261, 1);
         }
     }
     if (v.transform_precoding_disabled != null) {
         b.setPath("DMRS_UplinkConfig.transformPrecodingDisabled");
         if (v.transform_precoding_disabled) |*val| {
             runtime.ignore(val);
-            try root.encode_DMRS_UplinkConfig_TransformPrecodingDisabled(b, &val.*);
+            try internal.encode_DMRS_UplinkConfig_TransformPrecodingDisabled(b, &val.*);
         }
     }
     if (v.transform_precoding_enabled != null) {
         b.setPath("DMRS_UplinkConfig.transformPrecodingEnabled");
         if (v.transform_precoding_enabled) |*val| {
             runtime.ignore(val);
-            try root.encode_DMRS_UplinkConfig_TransformPrecodingEnabled(b, &val.*);
+            try internal.encode_DMRS_UplinkConfig_TransformPrecodingEnabled(b, &val.*);
         }
     }
     if (has_extensions) {
@@ -124,37 +149,37 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!DMRS_UplinkConfig {
     const _p_5 = try b.decodeBoolean();
     if (_p_0) {
         b.setPath("DMRS_UplinkConfig.dmrs-Type");
-        v.dmrs_type = try b.decodeEnumerated(1);
+        v.dmrs_type = @enumFromInt(try b.decodeEnumerated(1));
     } else {
         v.dmrs_type = null;
     }
     if (_p_1) {
         b.setPath("DMRS_UplinkConfig.dmrs-AdditionalPosition");
-        v.dmrs_additional_position = try b.decodeEnumerated(3);
+        v.dmrs_additional_position = @enumFromInt(try b.decodeEnumerated(3));
     } else {
         v.dmrs_additional_position = null;
     }
     if (_p_2) {
         b.setPath("DMRS_UplinkConfig.phaseTrackingRS");
-        v.phase_tracking_rs = try root.decode_SetupRelease(b);
+        v.phase_tracking_rs = try internal.decode_SetupRelease(b);
     } else {
         v.phase_tracking_rs = null;
     }
     if (_p_3) {
         b.setPath("DMRS_UplinkConfig.maxLength");
-        v.max_length = try b.decodeEnumerated(1);
+        v.max_length = @enumFromInt(try b.decodeEnumerated(1));
     } else {
         v.max_length = null;
     }
     if (_p_4) {
         b.setPath("DMRS_UplinkConfig.transformPrecodingDisabled");
-        v.transform_precoding_disabled = try root.decode_DMRS_UplinkConfig_TransformPrecodingDisabled(b);
+        v.transform_precoding_disabled = try internal.decode_DMRS_UplinkConfig_TransformPrecodingDisabled(b);
     } else {
         v.transform_precoding_disabled = null;
     }
     if (_p_5) {
         b.setPath("DMRS_UplinkConfig.transformPrecodingEnabled");
-        v.transform_precoding_enabled = try root.decode_DMRS_UplinkConfig_TransformPrecodingEnabled(b);
+        v.transform_precoding_enabled = try internal.decode_DMRS_UplinkConfig_TransformPrecodingEnabled(b);
     } else {
         v.transform_precoding_enabled = null;
     }

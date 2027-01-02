@@ -3,12 +3,13 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // SuspendConfig is a SEQUENCE type
 pub const SuspendConfig = struct {
     full_i_rnti: root.I_RNTI_Value = .{},
     short_i_rnti: root.ShortI_RNTI_Value = .{},
-    ran_paging_cycle: root.PagingCycle = 0,
+    ran_paging_cycle: root.PagingCycle = @as(root.PagingCycle, .rf32),
     ran_notification_area_info: ?root.RAN_NotificationAreaInfo = null,
     t380: ?root.PeriodicRNAU_TimerValue = null,
     next_hop_chaining_count: root.NextHopChainingCount = 0,
@@ -20,20 +21,37 @@ pub const SuspendConfig = struct {
     unknown_extension_raw: runtime.BitString = .{},
     pub fn useTypedExtensions(self: *@This()) void { self.unknown_extension_raw = .{}; }
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
@@ -48,27 +66,27 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const SuspendConfig) runtime.Error!vo
     try b.encodeBoolean(v.ran_notification_area_info != null);
     try b.encodeBoolean(v.t380 != null);
     b.setPath("SuspendConfig.fullI-RNTI");
-    try root.encode_I_RNTI_Value(b, &v.full_i_rnti);
+    try internal.encode_I_RNTI_Value(b, &v.full_i_rnti);
     b.setPath("SuspendConfig.shortI-RNTI");
-    try root.encode_ShortI_RNTI_Value(b, &v.short_i_rnti);
+    try internal.encode_ShortI_RNTI_Value(b, &v.short_i_rnti);
     b.setPath("SuspendConfig.ran-PagingCycle");
-    try root.encode_PagingCycle(b, &v.ran_paging_cycle);
+    try internal.encode_PagingCycle(b, &v.ran_paging_cycle);
     if (v.ran_notification_area_info != null) {
         b.setPath("SuspendConfig.ran-NotificationAreaInfo");
         if (v.ran_notification_area_info) |*val| {
             runtime.ignore(val);
-            try root.encode_RAN_NotificationAreaInfo(b, &val.*);
+            try internal.encode_RAN_NotificationAreaInfo(b, &val.*);
         }
     }
     if (v.t380 != null) {
         b.setPath("SuspendConfig.t380");
         if (v.t380) |*val| {
             runtime.ignore(val);
-            try root.encode_PeriodicRNAU_TimerValue(b, &val.*);
+            try internal.encode_PeriodicRNAU_TimerValue(b, &val.*);
         }
     }
     b.setPath("SuspendConfig.nextHopChainingCount");
-    try root.encode_NextHopChainingCount(b, &v.next_hop_chaining_count);
+    try internal.encode_NextHopChainingCount(b, &v.next_hop_chaining_count);
     if (has_extensions) {
         var ext_count: usize = 1;
         if (v.unknown_extension_payloads.len > ext_count) ext_count = v.unknown_extension_payloads.len;
@@ -99,28 +117,28 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const SuspendConfig) runtime.Error!vo
                 group_payload_0.setPath("SuspendConfig.sl-UEIdentityRemote-r17");
                 if (v.sl_ue_identity_remote_r17) |*val| {
                     runtime.ignore(val);
-                    try root.encode_RNTI_Value(group_payload_0, &val.*);
+                    try internal.encode_RNTI_Value(group_payload_0, &val.*);
                 }
             }
             if (v.sdt_config_r17 != null) {
                 group_payload_0.setPath("SuspendConfig.sdt-Config-r17");
                 if (v.sdt_config_r17) |*val| {
                     runtime.ignore(val);
-                    try root.encode_SetupRelease(group_payload_0, &val.*);
+                    try internal.encode_SetupRelease(group_payload_0, &val.*);
                 }
             }
             if (v.srs_pos_rrc_inactive_r17 != null) {
                 group_payload_0.setPath("SuspendConfig.srs-PosRRC-Inactive-r17");
                 if (v.srs_pos_rrc_inactive_r17) |*val| {
                     runtime.ignore(val);
-                    try root.encode_SetupRelease(group_payload_0, &val.*);
+                    try internal.encode_SetupRelease(group_payload_0, &val.*);
                 }
             }
             if (v.ran_extended_paging_cycle_r17 != null) {
                 group_payload_0.setPath("SuspendConfig.ran-ExtendedPagingCycle-r17");
                 if (v.ran_extended_paging_cycle_r17) |*val| {
                     runtime.ignore(val);
-                    try root.encode_ExtendedPagingCycle_r17(group_payload_0, &val.*);
+                    try internal.encode_ExtendedPagingCycle_r17(group_payload_0, &val.*);
                 }
             }
             const _group_bytes = group_payload_0.bytes();
@@ -151,25 +169,25 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SuspendConfig {
     const _p_3 = try b.decodeBoolean();
     const _p_4 = try b.decodeBoolean();
     b.setPath("SuspendConfig.fullI-RNTI");
-    v.full_i_rnti = try root.decode_I_RNTI_Value(b);
+    v.full_i_rnti = try internal.decode_I_RNTI_Value(b);
     b.setPath("SuspendConfig.shortI-RNTI");
-    v.short_i_rnti = try root.decode_ShortI_RNTI_Value(b);
+    v.short_i_rnti = try internal.decode_ShortI_RNTI_Value(b);
     b.setPath("SuspendConfig.ran-PagingCycle");
-    v.ran_paging_cycle = try root.decode_PagingCycle(b);
+    v.ran_paging_cycle = try internal.decode_PagingCycle(b);
     if (_p_3) {
         b.setPath("SuspendConfig.ran-NotificationAreaInfo");
-        v.ran_notification_area_info = try root.decode_RAN_NotificationAreaInfo(b);
+        v.ran_notification_area_info = try internal.decode_RAN_NotificationAreaInfo(b);
     } else {
         v.ran_notification_area_info = null;
     }
     if (_p_4) {
         b.setPath("SuspendConfig.t380");
-        v.t380 = try root.decode_PeriodicRNAU_TimerValue(b);
+        v.t380 = try internal.decode_PeriodicRNAU_TimerValue(b);
     } else {
         v.t380 = null;
     }
     b.setPath("SuspendConfig.nextHopChainingCount");
-    v.next_hop_chaining_count = try root.decode_NextHopChainingCount(b);
+    v.next_hop_chaining_count = try internal.decode_NextHopChainingCount(b);
     v.unknown_extension_payloads = &.{};
     v.unknown_extension_raw = .{};
     v.sl_ue_identity_remote_r17 = null;
@@ -203,25 +221,25 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SuspendConfig {
                     const p_3 = try payload.decodeBoolean();
                     if (p_0) {
                         payload.setPath("SuspendConfig.sl-UEIdentityRemote-r17");
-                        v.sl_ue_identity_remote_r17 = try root.decode_RNTI_Value(payload);
+                        v.sl_ue_identity_remote_r17 = try internal.decode_RNTI_Value(payload);
                     } else {
                         v.sl_ue_identity_remote_r17 = null;
                     }
                     if (p_1) {
                         payload.setPath("SuspendConfig.sdt-Config-r17");
-                        v.sdt_config_r17 = try root.decode_SetupRelease(payload);
+                        v.sdt_config_r17 = try internal.decode_SetupRelease(payload);
                     } else {
                         v.sdt_config_r17 = null;
                     }
                     if (p_2) {
                         payload.setPath("SuspendConfig.srs-PosRRC-Inactive-r17");
-                        v.srs_pos_rrc_inactive_r17 = try root.decode_SetupRelease(payload);
+                        v.srs_pos_rrc_inactive_r17 = try internal.decode_SetupRelease(payload);
                     } else {
                         v.srs_pos_rrc_inactive_r17 = null;
                     }
                     if (p_3) {
                         payload.setPath("SuspendConfig.ran-ExtendedPagingCycle-r17");
-                        v.ran_extended_paging_cycle_r17 = try root.decode_ExtendedPagingCycle_r17(payload);
+                        v.ran_extended_paging_cycle_r17 = try internal.decode_ExtendedPagingCycle_r17(payload);
                     } else {
                         v.ran_extended_paging_cycle_r17 = null;
                     }

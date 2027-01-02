@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // TRPList is a SEQUENCE OF type
 pub const TRPList = []root.TRPItem;
@@ -11,7 +12,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const TRPList) runtime.Error!void {
     b.setPath("TRPList");
     try runtime.encodeList(b, root.TRPItem, v.*, 1, root.maxnoTRPs, false, struct {
         fn item(enc: *runtime.Encoder, item_val: *const root.TRPItem) runtime.Error!void {
-            try root.encode_TRPItem(enc, &item_val.*);
+            try internal.encode_TRPItem(enc, &item_val.*);
         }
     }.item);
 }
@@ -22,7 +23,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!TRPList {
     b.setPath("TRPList");
     return try runtime.decodeList(b, root.TRPItem, 1, root.maxnoTRPs, false, struct {
         fn item(dec: *runtime.Decoder) runtime.Error!root.TRPItem {
-            return try root.decode_TRPItem(dec);
+            return try internal.decode_TRPItem(dec);
         }
     }.item);
 }

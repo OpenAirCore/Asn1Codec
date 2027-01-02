@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // PSCellToAddMod_r12 is a SEQUENCE type
 pub const PSCellToAddMod_r12 = struct {
@@ -18,20 +19,37 @@ pub const PSCellToAddMod_r12 = struct {
     unknown_extension_raw: runtime.BitString = .{},
     pub fn useTypedExtensions(self: *@This()) void { self.unknown_extension_raw = .{}; }
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
@@ -47,26 +65,26 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const PSCellToAddMod_r12) runtime.Err
     try b.encodeBoolean(v.radio_resource_config_common_ps_cell_r12 != null);
     try b.encodeBoolean(v.radio_resource_config_dedicated_ps_cell_r12 != null);
     b.setPath("PSCellToAddMod_r12.sCellIndex-r12");
-    try root.encode_SCellIndex_r10(b, &v.s_cell_index_r12);
+    try internal.encode_SCellIndex_r10(b, &v.s_cell_index_r12);
     if (v.cell_identification_r12 != null) {
         b.setPath("PSCellToAddMod_r12.cellIdentification-r12");
         if (v.cell_identification_r12) |*val| {
             runtime.ignore(val);
-            try root.encode_PSCellToAddMod_r12_CellIdentification_r12(b, &val.*);
+            try internal.encode_PSCellToAddMod_r12_CellIdentification_r12(b, &val.*);
         }
     }
     if (v.radio_resource_config_common_ps_cell_r12 != null) {
         b.setPath("PSCellToAddMod_r12.radioResourceConfigCommonPSCell-r12");
         if (v.radio_resource_config_common_ps_cell_r12) |*val| {
             runtime.ignore(val);
-            try root.encode_RadioResourceConfigCommonPSCell_r12(b, &val.*);
+            try internal.encode_RadioResourceConfigCommonPSCell_r12(b, &val.*);
         }
     }
     if (v.radio_resource_config_dedicated_ps_cell_r12 != null) {
         b.setPath("PSCellToAddMod_r12.radioResourceConfigDedicatedPSCell-r12");
         if (v.radio_resource_config_dedicated_ps_cell_r12) |*val| {
             runtime.ignore(val);
-            try root.encode_RadioResourceConfigDedicatedPSCell_r12(b, &val.*);
+            try internal.encode_RadioResourceConfigDedicatedPSCell_r12(b, &val.*);
         }
     }
     if (has_extensions) {
@@ -96,7 +114,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const PSCellToAddMod_r12) runtime.Err
                 group_payload_0.setPath("PSCellToAddMod_r12.antennaInfoDedicatedPSCell-v1280");
                 if (v.antenna_info_dedicated_ps_cell_v1280) |*val| {
                     runtime.ignore(val);
-                    try root.encode_AntennaInfoDedicated_v10i0(group_payload_0, &val.*);
+                    try internal.encode_AntennaInfoDedicated_v10i0(group_payload_0, &val.*);
                 }
             }
             const _group_bytes = group_payload_0.bytes();
@@ -117,7 +135,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const PSCellToAddMod_r12) runtime.Err
                 group_payload_1.setPath("PSCellToAddMod_r12.sCellIndex-r13");
                 if (v.s_cell_index_r13) |*val| {
                     runtime.ignore(val);
-                    try root.encode_SCellIndex_r13(group_payload_1, &val.*);
+                    try internal.encode_SCellIndex_r13(group_payload_1, &val.*);
                 }
             }
             const _group_bytes = group_payload_1.bytes();
@@ -138,7 +156,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const PSCellToAddMod_r12) runtime.Err
                 group_payload_2.setPath("PSCellToAddMod_r12.radioResourceConfigDedicatedPSCell-v1370");
                 if (v.radio_resource_config_dedicated_ps_cell_v1370) |*val| {
                     runtime.ignore(val);
-                    try root.encode_RadioResourceConfigDedicatedPSCell_v1370(group_payload_2, &val.*);
+                    try internal.encode_RadioResourceConfigDedicatedPSCell_v1370(group_payload_2, &val.*);
                 }
             }
             const _group_bytes = group_payload_2.bytes();
@@ -159,7 +177,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const PSCellToAddMod_r12) runtime.Err
                 group_payload_3.setPath("PSCellToAddMod_r12.radioResourceConfigDedicatedPSCell-v13c0");
                 if (v.radio_resource_config_dedicated_ps_cell_v13c0) |*val| {
                     runtime.ignore(val);
-                    try root.encode_RadioResourceConfigDedicatedPSCell_v13c0(group_payload_3, &val.*);
+                    try internal.encode_RadioResourceConfigDedicatedPSCell_v13c0(group_payload_3, &val.*);
                 }
             }
             const _group_bytes = group_payload_3.bytes();
@@ -191,22 +209,22 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!PSCellToAddMod_r12 {
     const _p_2 = try b.decodeBoolean();
     const _p_3 = try b.decodeBoolean();
     b.setPath("PSCellToAddMod_r12.sCellIndex-r12");
-    v.s_cell_index_r12 = try root.decode_SCellIndex_r10(b);
+    v.s_cell_index_r12 = try internal.decode_SCellIndex_r10(b);
     if (_p_1) {
         b.setPath("PSCellToAddMod_r12.cellIdentification-r12");
-        v.cell_identification_r12 = try root.decode_PSCellToAddMod_r12_CellIdentification_r12(b);
+        v.cell_identification_r12 = try internal.decode_PSCellToAddMod_r12_CellIdentification_r12(b);
     } else {
         v.cell_identification_r12 = null;
     }
     if (_p_2) {
         b.setPath("PSCellToAddMod_r12.radioResourceConfigCommonPSCell-r12");
-        v.radio_resource_config_common_ps_cell_r12 = try root.decode_RadioResourceConfigCommonPSCell_r12(b);
+        v.radio_resource_config_common_ps_cell_r12 = try internal.decode_RadioResourceConfigCommonPSCell_r12(b);
     } else {
         v.radio_resource_config_common_ps_cell_r12 = null;
     }
     if (_p_3) {
         b.setPath("PSCellToAddMod_r12.radioResourceConfigDedicatedPSCell-r12");
-        v.radio_resource_config_dedicated_ps_cell_r12 = try root.decode_RadioResourceConfigDedicatedPSCell_r12(b);
+        v.radio_resource_config_dedicated_ps_cell_r12 = try internal.decode_RadioResourceConfigDedicatedPSCell_r12(b);
     } else {
         v.radio_resource_config_dedicated_ps_cell_r12 = null;
     }
@@ -240,7 +258,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!PSCellToAddMod_r12 {
                     const p_0 = try payload.decodeBoolean();
                     if (p_0) {
                         payload.setPath("PSCellToAddMod_r12.antennaInfoDedicatedPSCell-v1280");
-                        v.antenna_info_dedicated_ps_cell_v1280 = try root.decode_AntennaInfoDedicated_v10i0(payload);
+                        v.antenna_info_dedicated_ps_cell_v1280 = try internal.decode_AntennaInfoDedicated_v10i0(payload);
                     } else {
                         v.antenna_info_dedicated_ps_cell_v1280 = null;
                     }
@@ -249,7 +267,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!PSCellToAddMod_r12 {
                     const p_0 = try payload.decodeBoolean();
                     if (p_0) {
                         payload.setPath("PSCellToAddMod_r12.sCellIndex-r13");
-                        v.s_cell_index_r13 = try root.decode_SCellIndex_r13(payload);
+                        v.s_cell_index_r13 = try internal.decode_SCellIndex_r13(payload);
                     } else {
                         v.s_cell_index_r13 = null;
                     }
@@ -258,7 +276,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!PSCellToAddMod_r12 {
                     const p_0 = try payload.decodeBoolean();
                     if (p_0) {
                         payload.setPath("PSCellToAddMod_r12.radioResourceConfigDedicatedPSCell-v1370");
-                        v.radio_resource_config_dedicated_ps_cell_v1370 = try root.decode_RadioResourceConfigDedicatedPSCell_v1370(payload);
+                        v.radio_resource_config_dedicated_ps_cell_v1370 = try internal.decode_RadioResourceConfigDedicatedPSCell_v1370(payload);
                     } else {
                         v.radio_resource_config_dedicated_ps_cell_v1370 = null;
                     }
@@ -267,7 +285,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!PSCellToAddMod_r12 {
                     const p_0 = try payload.decodeBoolean();
                     if (p_0) {
                         payload.setPath("PSCellToAddMod_r12.radioResourceConfigDedicatedPSCell-v13c0");
-                        v.radio_resource_config_dedicated_ps_cell_v13c0 = try root.decode_RadioResourceConfigDedicatedPSCell_v13c0(payload);
+                        v.radio_resource_config_dedicated_ps_cell_v13c0 = try internal.decode_RadioResourceConfigDedicatedPSCell_v13c0(payload);
                     } else {
                         v.radio_resource_config_dedicated_ps_cell_v13c0 = null;
                     }

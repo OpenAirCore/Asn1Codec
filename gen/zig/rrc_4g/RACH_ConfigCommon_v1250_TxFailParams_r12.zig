@@ -3,27 +3,48 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
+
+pub const RACH_ConfigCommon_v1250_TxFailParams_r12_ConnEstFailCount_r12 = enum(i64) { n1 = 0, n2 = 1, n3 = 2, n4 = 3, };
+pub const RACH_ConfigCommon_v1250_TxFailParams_r12_ConnEstFailOffsetValidity_r12 = enum(i64) { s30 = 0, s60 = 1, s120 = 2, s240 = 3, s300 = 4, s420 = 5, s600 = 6, s900 = 7, };
 
 // RACH_ConfigCommon_v1250_TxFailParams_r12 is a SEQUENCE type
 pub const RACH_ConfigCommon_v1250_TxFailParams_r12 = struct {
-    conn_est_fail_count_r12: i64 = 0,
-    conn_est_fail_offset_validity_r12: i64 = 0,
+    conn_est_fail_count_r12: RACH_ConfigCommon_v1250_TxFailParams_r12_ConnEstFailCount_r12 = @as(RACH_ConfigCommon_v1250_TxFailParams_r12_ConnEstFailCount_r12, .n1),
+    conn_est_fail_offset_validity_r12: RACH_ConfigCommon_v1250_TxFailParams_r12_ConnEstFailOffsetValidity_r12 = @as(RACH_ConfigCommon_v1250_TxFailParams_r12_ConnEstFailOffsetValidity_r12, .s30),
     conn_est_fail_offset_r12: ?i64 = null,
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
@@ -31,9 +52,11 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const RACH_ConfigCommon_v1250_TxFailP
     b.setPath("RACH_ConfigCommon_v1250_TxFailParams_r12");
     try b.encodeBoolean(v.conn_est_fail_offset_r12 != null);
     b.setPath("RACH_ConfigCommon_v1250_TxFailParams_r12.connEstFailCount-r12");
-    try b.encodeEnumerated(@as(i64, v.conn_est_fail_count_r12), 4);
+    const _enum_int_1732: i64 = @intFromEnum(v.conn_est_fail_count_r12);
+    try b.encodeEnumerated(_enum_int_1732, 4);
     b.setPath("RACH_ConfigCommon_v1250_TxFailParams_r12.connEstFailOffsetValidity-r12");
-    try b.encodeEnumerated(@as(i64, v.conn_est_fail_offset_validity_r12), 8);
+    const _enum_int_1733: i64 = @intFromEnum(v.conn_est_fail_offset_validity_r12);
+    try b.encodeEnumerated(_enum_int_1733, 8);
     if (v.conn_est_fail_offset_r12 != null) {
         b.setPath("RACH_ConfigCommon_v1250_TxFailParams_r12.connEstFailOffset-r12");
         if (v.conn_est_fail_offset_r12) |*val| {
@@ -50,9 +73,9 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!RACH_ConfigCommon_v1250_TxF
     var v: RACH_ConfigCommon_v1250_TxFailParams_r12 = .{};
     const _p_2 = try b.decodeBoolean();
     b.setPath("RACH_ConfigCommon_v1250_TxFailParams_r12.connEstFailCount-r12");
-    v.conn_est_fail_count_r12 = try b.decodeEnumerated(4);
+    v.conn_est_fail_count_r12 = @enumFromInt(try b.decodeEnumerated(4));
     b.setPath("RACH_ConfigCommon_v1250_TxFailParams_r12.connEstFailOffsetValidity-r12");
-    v.conn_est_fail_offset_validity_r12 = try b.decodeEnumerated(8);
+    v.conn_est_fail_offset_validity_r12 = @enumFromInt(try b.decodeEnumerated(8));
     if (_p_2) {
         b.setPath("RACH_ConfigCommon_v1250_TxFailParams_r12.connEstFailOffset-r12");
         v.conn_est_fail_offset_r12 = try b.decodeConstrainedInt(0, 15);

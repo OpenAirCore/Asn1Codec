@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // TAIListForPaging is a SEQUENCE OF type
 pub const TAIListForPaging = []root.TAIListForPagingItem;
@@ -11,7 +12,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const TAIListForPaging) runtime.Error
     b.setPath("TAIListForPaging");
     try runtime.encodeList(b, root.TAIListForPagingItem, v.*, 1, root.maxnoofTAIforPaging, false, struct {
         fn item(enc: *runtime.Encoder, item_val: *const root.TAIListForPagingItem) runtime.Error!void {
-            try root.encode_TAIListForPagingItem(enc, &item_val.*);
+            try internal.encode_TAIListForPagingItem(enc, &item_val.*);
         }
     }.item);
 }
@@ -22,7 +23,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!TAIListForPaging {
     b.setPath("TAIListForPaging");
     return try runtime.decodeList(b, root.TAIListForPagingItem, 1, root.maxnoofTAIforPaging, false, struct {
         fn item(dec: *runtime.Decoder) runtime.Error!root.TAIListForPagingItem {
-            return try root.decode_TAIListForPagingItem(dec);
+            return try internal.decode_TAIListForPagingItem(dec);
         }
     }.item);
 }

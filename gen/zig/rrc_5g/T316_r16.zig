@@ -3,20 +3,46 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // T316_r16 is an ENUMERATED type
-pub const T316_r16 = i64;
+pub const T316_r16 = enum(i64) {
+    ms50 = 0,
+    ms100 = 1,
+    ms200 = 2,
+    ms300 = 3,
+    ms400 = 4,
+    ms500 = 5,
+    ms600 = 6,
+    ms1000 = 7,
+    ms1500 = 8,
+    ms2000 = 9,
+};
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const T316_r16) runtime.Error!void {
     b.setPath("T316_r16");
-    try b.encodeEnumerated(v.*, 10);
+    const _int: i64 = @intFromEnum(v.*);
+    try b.encodeEnumerated(_int, 10);
 }
 
 pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!T316_r16 {
     try b.enter();
     defer b.leave();
     b.setPath("T316_r16");
-    return try b.decodeEnumerated(10);
+    const _raw = try b.decodeEnumerated(10);
+    return switch (_raw) {
+        0 => .ms50,
+        1 => .ms100,
+        2 => .ms200,
+        3 => .ms300,
+        4 => .ms400,
+        5 => .ms500,
+        6 => .ms600,
+        7 => .ms1000,
+        8 => .ms1500,
+        9 => .ms2000,
+        else => return b.fail(error.InvalidEnum),
+    };
 }
 
 pub fn validateImpl(v: *const T316_r16) runtime.Error!void { _ = v; }

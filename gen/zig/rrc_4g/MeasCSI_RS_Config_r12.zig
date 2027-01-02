@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // MeasCSI_RS_Config_r12 is a SEQUENCE type
 pub const MeasCSI_RS_Config_r12 = struct {
@@ -11,25 +12,42 @@ pub const MeasCSI_RS_Config_r12 = struct {
     scrambling_identity_r12: i64 = 0,
     resource_config_r12: i64 = 0,
     subframe_offset_r12: i64 = 0,
-    csi_rs_individual_offset_r12: root.Q_OffsetRange = 0,
+    csi_rs_individual_offset_r12: root.Q_OffsetRange = @as(root.Q_OffsetRange, .db_24),
     unknown_extension_payloads: []?[]u8 = &.{},
     unknown_extension_raw: runtime.BitString = .{},
     pub fn useTypedExtensions(self: *@This()) void { self.unknown_extension_raw = .{}; }
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
@@ -38,7 +56,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const MeasCSI_RS_Config_r12) runtime.
     const has_extensions: bool = v.unknown_extension_payloads.len > 0 or v.unknown_extension_raw.bit_len > 0;
     try b.encodeBoolean(has_extensions);
     b.setPath("MeasCSI_RS_Config_r12.measCSI-RS-Id-r12");
-    try root.encode_MeasCSI_RS_Id_r12(b, &v.meas_csi_rs_id_r12);
+    try internal.encode_MeasCSI_RS_Id_r12(b, &v.meas_csi_rs_id_r12);
     b.setPath("MeasCSI_RS_Config_r12.physCellId-r12");
     try b.encodeConstrainedInt(@as(i64, v.phys_cell_id_r12), 0, 503);
     b.setPath("MeasCSI_RS_Config_r12.scramblingIdentity-r12");
@@ -48,7 +66,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const MeasCSI_RS_Config_r12) runtime.
     b.setPath("MeasCSI_RS_Config_r12.subframeOffset-r12");
     try b.encodeConstrainedInt(@as(i64, v.subframe_offset_r12), 0, 4);
     b.setPath("MeasCSI_RS_Config_r12.csi-RS-IndividualOffset-r12");
-    try root.encode_Q_OffsetRange(b, &v.csi_rs_individual_offset_r12);
+    try internal.encode_Q_OffsetRange(b, &v.csi_rs_individual_offset_r12);
     if (has_extensions) {
         if (v.unknown_extension_raw.bit_len > 0) {
             try b.writeBitStringRaw(v.unknown_extension_raw);
@@ -81,7 +99,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!MeasCSI_RS_Config_r12 {
     var v: MeasCSI_RS_Config_r12 = .{};
     const has_extensions = try b.decodeBoolean();
     b.setPath("MeasCSI_RS_Config_r12.measCSI-RS-Id-r12");
-    v.meas_csi_rs_id_r12 = try root.decode_MeasCSI_RS_Id_r12(b);
+    v.meas_csi_rs_id_r12 = try internal.decode_MeasCSI_RS_Id_r12(b);
     b.setPath("MeasCSI_RS_Config_r12.physCellId-r12");
     v.phys_cell_id_r12 = try b.decodeConstrainedInt(0, 503);
     b.setPath("MeasCSI_RS_Config_r12.scramblingIdentity-r12");
@@ -91,7 +109,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!MeasCSI_RS_Config_r12 {
     b.setPath("MeasCSI_RS_Config_r12.subframeOffset-r12");
     v.subframe_offset_r12 = try b.decodeConstrainedInt(0, 4);
     b.setPath("MeasCSI_RS_Config_r12.csi-RS-IndividualOffset-r12");
-    v.csi_rs_individual_offset_r12 = try root.decode_Q_OffsetRange(b);
+    v.csi_rs_individual_offset_r12 = try internal.decode_Q_OffsetRange(b);
     v.unknown_extension_payloads = &.{};
     v.unknown_extension_raw = .{};
     if (has_extensions) {

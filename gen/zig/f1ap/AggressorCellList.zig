@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // AggressorCellList is a SEQUENCE OF type
 pub const AggressorCellList = []root.AggressorCellList_Item;
@@ -11,7 +12,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const AggressorCellList) runtime.Erro
     b.setPath("AggressorCellList");
     try runtime.encodeList(b, root.AggressorCellList_Item, v.*, 1, root.maxCellingNBDU, false, struct {
         fn item(enc: *runtime.Encoder, item_val: *const root.AggressorCellList_Item) runtime.Error!void {
-            try root.encode_AggressorCellList_Item(enc, &item_val.*);
+            try internal.encode_AggressorCellList_Item(enc, &item_val.*);
         }
     }.item);
 }
@@ -22,7 +23,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!AggressorCellList {
     b.setPath("AggressorCellList");
     return try runtime.decodeList(b, root.AggressorCellList_Item, 1, root.maxCellingNBDU, false, struct {
         fn item(dec: *runtime.Decoder) runtime.Error!root.AggressorCellList_Item {
-            return try root.decode_AggressorCellList_Item(dec);
+            return try internal.decode_AggressorCellList_Item(dec);
         }
     }.item);
 }

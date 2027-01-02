@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // BandParametersDL_r10 is a SEQUENCE OF type
 pub const BandParametersDL_r10 = []root.CA_MIMO_ParametersDL_r10;
@@ -11,7 +12,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const BandParametersDL_r10) runtime.E
     b.setPath("BandParametersDL_r10");
     try runtime.encodeList(b, root.CA_MIMO_ParametersDL_r10, v.*, 1, 16, false, struct {
         fn item(enc: *runtime.Encoder, item_val: *const root.CA_MIMO_ParametersDL_r10) runtime.Error!void {
-            try root.encode_CA_MIMO_ParametersDL_r10(enc, &item_val.*);
+            try internal.encode_CA_MIMO_ParametersDL_r10(enc, &item_val.*);
         }
     }.item);
 }
@@ -22,7 +23,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!BandParametersDL_r10 {
     b.setPath("BandParametersDL_r10");
     return try runtime.decodeList(b, root.CA_MIMO_ParametersDL_r10, 1, 16, false, struct {
         fn item(dec: *runtime.Decoder) runtime.Error!root.CA_MIMO_ParametersDL_r10 {
-            return try root.decode_CA_MIMO_ParametersDL_r10(dec);
+            return try internal.decode_CA_MIMO_ParametersDL_r10(dec);
         }
     }.item);
 }

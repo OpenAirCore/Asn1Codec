@@ -3,12 +3,16 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
+
+pub const ClockQualityAcceptanceCriteria_TraceabletoUTC = enum(i64) { true = 0, _, };
+pub const ClockQualityAcceptanceCriteria_TraceabletoGNSS = enum(i64) { true = 0, _, };
 
 // ClockQualityAcceptanceCriteria is a SEQUENCE type
 pub const ClockQualityAcceptanceCriteria = struct {
     synchronisation_state: ?runtime.BitString = null,
-    traceableto_utc: ?i64 = null,
-    traceableto_gnss: ?i64 = null,
+    traceableto_utc: ?ClockQualityAcceptanceCriteria_TraceabletoUTC = null,
+    traceableto_gnss: ?ClockQualityAcceptanceCriteria_TraceabletoGNSS = null,
     clock_frequency_stability: ?runtime.BitString = null,
     clock_accuracy: ?i64 = null,
     parent_time_source: ?runtime.BitString = null,
@@ -17,20 +21,37 @@ pub const ClockQualityAcceptanceCriteria = struct {
     unknown_extension_raw: runtime.BitString = .{},
     pub fn useTypedExtensions(self: *@This()) void { self.unknown_extension_raw = .{}; }
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
@@ -56,12 +77,13 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const ClockQualityAcceptanceCriteria)
         b.setPath("ClockQualityAcceptanceCriteria.traceabletoUTC");
         if (v.traceableto_utc) |*val| {
             runtime.ignore(val);
-            if (val.* < 1) {
+            const _enum_int_49: i64 = @intFromEnum(val.*);
+            if (_enum_int_49 < 1) {
                 try b.encodeBoolean(false);
-                try b.encodeConstrainedInt(@as(i64, val.*), 0, 0);
+                try b.encodeConstrainedInt(_enum_int_49, 0, 0);
             } else {
                 try b.encodeBoolean(true);
-                try b.encodeNormallySmallLength(@as(i64, val.*) - 1);
+                try b.encodeNormallySmallLength(_enum_int_49 - 1);
             }
         }
     }
@@ -69,12 +91,13 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const ClockQualityAcceptanceCriteria)
         b.setPath("ClockQualityAcceptanceCriteria.traceabletoGNSS");
         if (v.traceableto_gnss) |*val| {
             runtime.ignore(val);
-            if (val.* < 1) {
+            const _enum_int_50: i64 = @intFromEnum(val.*);
+            if (_enum_int_50 < 1) {
                 try b.encodeBoolean(false);
-                try b.encodeConstrainedInt(@as(i64, val.*), 0, 0);
+                try b.encodeConstrainedInt(_enum_int_50, 0, 0);
             } else {
                 try b.encodeBoolean(true);
-                try b.encodeNormallySmallLength(@as(i64, val.*) - 1);
+                try b.encodeNormallySmallLength(_enum_int_50 - 1);
             }
         }
     }
@@ -103,7 +126,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const ClockQualityAcceptanceCriteria)
         b.setPath("ClockQualityAcceptanceCriteria.iE-Extensions");
         if (v.ie_extensions) |*val| {
             runtime.ignore(val);
-            try runtime.encodeList(b, root.ClockQualityAcceptanceCriteria_ExtIEs, val.*, 1, root.maxProtocolExtensions, false, root.encode_ClockQualityAcceptanceCriteria_ExtIEs);
+            try runtime.encodeList(b, root.ClockQualityAcceptanceCriteria_ExtIEs, val.*, 1, root.maxProtocolExtensions, false, internal.encode_ClockQualityAcceptanceCriteria_ExtIEs);
         }
     }
     if (has_extensions) {
@@ -152,24 +175,26 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!ClockQualityAcceptanceCrite
     }
     if (_p_1) {
         b.setPath("ClockQualityAcceptanceCriteria.traceabletoUTC");
-        const _ext_val_25 = try b.decodeBoolean();
-        if (_ext_val_25) {
-            const _ns_val_26 = try b.decodeNormallySmallLength();
-            v.traceableto_utc = 1 + _ns_val_26;
+        const _ext_val_51 = try b.decodeBoolean();
+        if (_ext_val_51) {
+            const _ns_val_52 = try b.decodeNormallySmallLength();
+            const _enum_raw_53 = std.math.add(i64, 1, _ns_val_52) catch return b.fail(error.ConstraintViolation);
+            v.traceableto_utc = @enumFromInt(_enum_raw_53);
         } else {
-            v.traceableto_utc = try b.decodeConstrainedInt(0, 0);
+            v.traceableto_utc = @enumFromInt(try b.decodeConstrainedInt(0, 0));
         }
     } else {
         v.traceableto_utc = null;
     }
     if (_p_2) {
         b.setPath("ClockQualityAcceptanceCriteria.traceabletoGNSS");
-        const _ext_val_27 = try b.decodeBoolean();
-        if (_ext_val_27) {
-            const _ns_val_28 = try b.decodeNormallySmallLength();
-            v.traceableto_gnss = 1 + _ns_val_28;
+        const _ext_val_54 = try b.decodeBoolean();
+        if (_ext_val_54) {
+            const _ns_val_55 = try b.decodeNormallySmallLength();
+            const _enum_raw_56 = std.math.add(i64, 1, _ns_val_55) catch return b.fail(error.ConstraintViolation);
+            v.traceableto_gnss = @enumFromInt(_enum_raw_56);
         } else {
-            v.traceableto_gnss = try b.decodeConstrainedInt(0, 0);
+            v.traceableto_gnss = @enumFromInt(try b.decodeConstrainedInt(0, 0));
         }
     } else {
         v.traceableto_gnss = null;
@@ -194,7 +219,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!ClockQualityAcceptanceCrite
     }
     if (_p_6) {
         b.setPath("ClockQualityAcceptanceCriteria.iE-Extensions");
-        v.ie_extensions = try runtime.decodeList(b, root.ClockQualityAcceptanceCriteria_ExtIEs, 1, root.maxProtocolExtensions, false, root.decode_ClockQualityAcceptanceCriteria_ExtIEs);
+        v.ie_extensions = try runtime.decodeList(b, root.ClockQualityAcceptanceCriteria_ExtIEs, 1, root.maxProtocolExtensions, false, internal.decode_ClockQualityAcceptanceCriteria_ExtIEs);
     } else {
         v.ie_extensions = null;
     }

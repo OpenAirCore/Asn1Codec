@@ -3,20 +3,30 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // LoS_NLoSIndicatorHard is an ENUMERATED type
-pub const LoS_NLoSIndicatorHard = i64;
+pub const LoS_NLoSIndicatorHard = enum(i64) {
+    nlos = 0,
+    los = 1,
+};
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const LoS_NLoSIndicatorHard) runtime.Error!void {
     b.setPath("LoS_NLoSIndicatorHard");
-    try b.encodeEnumerated(v.*, 2);
+    const _int: i64 = @intFromEnum(v.*);
+    try b.encodeEnumerated(_int, 2);
 }
 
 pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!LoS_NLoSIndicatorHard {
     try b.enter();
     defer b.leave();
     b.setPath("LoS_NLoSIndicatorHard");
-    return try b.decodeEnumerated(2);
+    const _raw = try b.decodeEnumerated(2);
+    return switch (_raw) {
+        0 => .nlos,
+        1 => .los,
+        else => return b.fail(error.InvalidEnum),
+    };
 }
 
 pub fn validateImpl(v: *const LoS_NLoSIndicatorHard) runtime.Error!void { _ = v; }

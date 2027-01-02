@@ -66,14 +66,14 @@ func (z *zigGen) emitSequenceDecl(b *zbuf, a *ast.Assignment, tname string, info
 	}
 	for _, zi := range containing {
 		gn := semantic.ToGoExportedName(zi.f.Name)
-		b.add("    pub fn set%sRaw(self: *@This(), data: []const u8) runtime.Error!void { self.%s = data; self.%s = null; }", gn, zi.rawName, zi.zigName)
+		b.add("    pub fn set%sRaw(self: *@This(), data: []const u8) void { self.%s = data; self.%s = null; }", gn, zi.rawName, zi.zigName)
 		b.add("    pub fn get%sRaw(self: *const @This()) ?[]const u8 { return self.%s; }", gn, zi.rawName)
 		b.add("    pub fn use%sTyped(self: *@This()) void { self.%s = null; self.%s = null; }", gn, zi.rawName, zi.rawDecodeErrName)
 		b.add("    pub fn %sDecodeError(self: *const @This()) ?runtime.Error { return self.%s; }", gn, zi.rawDecodeErrName)
 	}
 	if len(containing) == 1 {
 		gn := semantic.ToGoExportedName(containing[0].f.Name)
-		b.add("    pub fn setContainingRaw(self: *@This(), data: []const u8) runtime.Error!void { return self.set%sRaw(data); }", gn)
+		b.add("    pub fn setContainingRaw(self: *@This(), data: []const u8) void { self.set%sRaw(data); }", gn)
 		b.add("    pub fn getContainingRaw(self: *const @This()) ?[]const u8 { return self.get%sRaw(); }", gn)
 	}
 	if a.Type.Extensible {
@@ -94,6 +94,7 @@ func (z *zigGen) emitSequenceValidatorHead(b *zbuf, tname string) {
 
 func (z *zigGen) emitZigSequence(b *zbuf, a *ast.Assignment, tname string) {
 	infos := z.buildFieldInfos(a.Name, a.Type)
+	z.emitInlineEnumDecls(b, a.Name)
 	b.add("// %s is a SEQUENCE type", a.Name)
 	z.emitSequenceDecl(b, a, tname, infos)
 	b.add("")
@@ -224,11 +225,11 @@ func (z *zigGen) emitFieldValueEncode(b *zbuf, ownerName string, zi zigFieldInfo
 		maxA := z.zigIntBound(maxS, maxRef)
 		ext := c != nil && c.SizeExtensible
 		elemZig := zigTypeRefQ(zi.tableIESet)
-		b.add("%stry runtime.encodeList(%s, %s, %s, %s, %s, %t, root.encode_%s);", indent, bvar, elemZig, expr, minA, maxA, ext, zi.tableIESet)
+		b.add("%stry runtime.encodeList(%s, %s, %s, %s, %s, %t, internal.encode_%s);", indent, bvar, elemZig, expr, minA, maxA, ext, zi.tableIESet)
 		return
 	}
 	if zi.inlineSynth != "" {
-		b.add("%stry root.encode_%s(%s, &%s);", indent, zi.inlineSynth, bvar, expr)
+		b.add("%stry internal.encode_%s(%s, &%s);", indent, zi.inlineSynth, bvar, expr)
 		return
 	}
 	if zi.isSeqOf {
@@ -239,15 +240,28 @@ func (z *zigGen) emitFieldValueEncode(b *zbuf, ownerName string, zi zigFieldInfo
 			maxA := z.zigIntBound(maxS, maxRef)
 			ext := c != nil && c.SizeExtensible
 			if zi.elemSynth != "" {
-				b.add("%stry runtime.encodeList(%s, %s, %s, %s, %s, %t, root.encode_%s);", indent, bvar, zi.elemZigType, expr, minA, maxA, ext, zi.elemSynth)
+				b.add("%stry runtime.encodeList(%s, %s, %s, %s, %s, %t, internal.encode_%s);", indent, bvar, zi.elemZigType, expr, minA, maxA, ext, zi.elemSynth)
 				return
 			}
 			// Named IE-set or direct-ref element type.
 			elemName := strings.TrimPrefix(zi.elemZigType, "root.")
 			if z.namedValidateExists(elemName) {
-				b.add("%stry runtime.encodeList(%s, %s, %s, %s, %s, %t, root.encode_%s);", indent, bvar, zi.elemZigType, expr, minA, maxA, ext, elemName)
+				b.add("%stry runtime.encodeList(%s, %s, %s, %s, %s, %t, internal.encode_%s);", indent, bvar, zi.elemZigType, expr, minA, maxA, ext, elemName)
 				return
 			}
+		}
+		if zi.elemType != nil && zi.elemType.Kind == ast.KindEnumerated {
+			c := z.sem.ResolveContainerConstraints(zi.f.Type)
+			minS, maxS, minRef, maxRef := z.sem.SizeRange(c)
+			minA := z.zigIntBound(minS, minRef)
+			maxA := z.zigIntBound(maxS, maxRef)
+			ext := c != nil && c.SizeExtensible
+			b.add("%stry runtime.encodeList(%s, %s, %s, %s, %s, %t, struct {", indent, bvar, zi.elemZigType, expr, minA, maxA, ext)
+			b.add("%s    fn item(enc: *runtime.Encoder, item_val: *const %s) runtime.Error!void {", indent, zi.elemZigType)
+			z.emitEncodeValueWithBuf(b, *zi.elemType, "item_val.*", indent+"        ", ownerName, "", "enc")
+			b.add("%s    }", indent)
+			b.add("%s}.item);", indent)
+			return
 		}
 		z.emitEncodeSequenceOfValue(b, zi.f.Type, expr, indent, ownerName, bvar)
 		return
@@ -261,7 +275,7 @@ func (z *zigGen) emitContainingEncode(b *zbuf, zi zigFieldInfo, indent, bvar str
 	contained := zigTypeRefQ(zi.containingTyp)
 	if inPayload {
 		b.add("%sif (%s != null) {", indent, typed)
-		b.add("%s    try root.encode_%s(%s, %s.?);", indent, zi.containingTyp, bvar, typed)
+		b.add("%s    try internal.encode_%s(%s, %s.?);", indent, zi.containingTyp, bvar, typed)
 		b.add("%s} else if (%s) |raw_data| {", indent, raw)
 		b.add("%s    try %s.encodeOctetString(raw_data, 0, -1);", indent, bvar)
 		b.add("%s} else {", indent)
@@ -275,7 +289,7 @@ func (z *zigGen) emitContainingEncode(b *zbuf, zi zigFieldInfo, indent, bvar str
 	b.add("%s    var child_%s = %s.newChild();", indent, semantic.SanitizeGoIdent(zi.zigName), bvar)
 	b.add("%s    defer child_%s.deinit();", indent, semantic.SanitizeGoIdent(zi.zigName))
 	_ = contained
-	b.add("%s    try root.encode_%s(&child_%s, typed_val);", indent, zi.containingTyp, semantic.SanitizeGoIdent(zi.zigName))
+	b.add("%s    try internal.encode_%s(&child_%s, typed_val);", indent, zi.containingTyp, semantic.SanitizeGoIdent(zi.zigName))
 	b.add("%s    try %s.encodeOctetString(child_%s.bytes(), 0, -1);", indent, bvar, semantic.SanitizeGoIdent(zi.zigName))
 	b.add("%s} else {", indent)
 	b.add("%s    return %s.fail(error.ConstraintViolation);", indent, bvar)
@@ -289,7 +303,7 @@ func (z *zigGen) emitContainingDecode(b *zbuf, ownerName string, zi zigFieldInfo
 	b.add("%s%s.setPath(\"%s\");", indent, bvar, z.ctxPath(ownerName, zi.f.Name))
 	if inPayload {
 		constVal := "const_val_" + semantic.SanitizeGoIdent(zi.zigName)
-		b.add("%sconst %s = try root.decode_%s(%s);", indent, constVal, zi.containingTyp, bvar)
+		b.add("%sconst %s = try internal.decode_%s(%s);", indent, constVal, zi.containingTyp, bvar)
 		b.add("%sconst %s_ptr = try %s.create(%s);", indent, constVal, bvar, zigTypeRefQ(zi.containingTyp))
 		b.add("%s%s_ptr.* = %s;", indent, constVal, constVal)
 		b.add("%s%s = %s_ptr;", indent, typed, constVal)
@@ -303,7 +317,7 @@ func (z *zigGen) emitContainingDecode(b *zbuf, ownerName string, zi zigFieldInfo
 	b.add("%s%s = %s;", indent, raw, dataVar)
 	b.add("%s%s = null;", indent, errField)
 	b.add("%svar %s = %s.childNoDiag(%s);", indent, payloadVar, bvar, dataVar)
-	b.add("%sconst %s_val = root.decode_%s(&%s) catch |err| blk: {", indent, ptrVar, zi.containingTyp, payloadVar)
+	b.add("%sconst %s_val = internal.decode_%s(&%s) catch |err| blk: {", indent, ptrVar, zi.containingTyp, payloadVar)
 	b.add("%s    %s%s = err;", indent+"    ", "", errField)
 	b.add("%s    %s%s = null;", indent+"    ", "", typed)
 	b.add("%s    break :blk null;", indent)
@@ -671,11 +685,11 @@ func (z *zigGen) emitFieldValueDecodeAssign(b *zbuf, ownerName string, zi zigFie
 		maxA := z.zigIntBound(maxS, maxRef)
 		ext := c != nil && c.SizeExtensible
 		elemZig := zigTypeRefQ(zi.tableIESet)
-		b.add("%s%s = try runtime.decodeList(%s, %s, %s, %s, %t, root.decode_%s);", indent, target, bvar, elemZig, minA, maxA, ext, zi.tableIESet)
+		b.add("%s%s = try runtime.decodeList(%s, %s, %s, %s, %t, internal.decode_%s);", indent, target, bvar, elemZig, minA, maxA, ext, zi.tableIESet)
 		return
 	}
 	if zi.inlineSynth != "" {
-		b.add("%s%s = try root.decode_%s(%s);", indent, target, zi.inlineSynth, bvar)
+		b.add("%s%s = try internal.decode_%s(%s);", indent, target, zi.inlineSynth, bvar)
 		return
 	}
 	if zi.isSeqOf {
@@ -686,14 +700,27 @@ func (z *zigGen) emitFieldValueDecodeAssign(b *zbuf, ownerName string, zi zigFie
 			maxA := z.zigIntBound(maxS, maxRef)
 			ext := c != nil && c.SizeExtensible
 			if zi.elemSynth != "" {
-				b.add("%s%s = try runtime.decodeList(%s, %s, %s, %s, %t, root.decode_%s);", indent, target, bvar, zi.elemZigType, minA, maxA, ext, zi.elemSynth)
+				b.add("%s%s = try runtime.decodeList(%s, %s, %s, %s, %t, internal.decode_%s);", indent, target, bvar, zi.elemZigType, minA, maxA, ext, zi.elemSynth)
 				return
 			}
 			elemName := strings.TrimPrefix(zi.elemZigType, "root.")
 			if z.namedValidateExists(elemName) {
-				b.add("%s%s = try runtime.decodeList(%s, %s, %s, %s, %t, root.decode_%s);", indent, target, bvar, zi.elemZigType, minA, maxA, ext, elemName)
+				b.add("%s%s = try runtime.decodeList(%s, %s, %s, %s, %t, internal.decode_%s);", indent, target, bvar, zi.elemZigType, minA, maxA, ext, elemName)
 				return
 			}
+		}
+		if zi.elemType != nil && zi.elemType.Kind == ast.KindEnumerated {
+			c := z.sem.ResolveContainerConstraints(zi.f.Type)
+			minS, maxS, minRef, maxRef := z.sem.SizeRange(c)
+			minA := z.zigIntBound(minS, minRef)
+			maxA := z.zigIntBound(maxS, maxRef)
+			ext := c != nil && c.SizeExtensible
+			b.add("%s%s = try runtime.decodeList(%s, %s, %s, %s, %t, struct {", indent, target, bvar, zi.elemZigType, minA, maxA, ext)
+			b.add("%s    fn item(dec: *runtime.Decoder) runtime.Error!%s {", indent, zi.elemZigType)
+			z.emitDecodeValueTo(b, *zi.elemType, "", true, indent+"        ", ownerName, "", "dec")
+			b.add("%s    }", indent)
+			b.add("%s}.item);", indent)
+			return
 		}
 		z.emitDecodeSequenceOfTo(b, zi.f.Type, target, false, indent, ownerName, bvar)
 		return
@@ -850,7 +877,7 @@ func (z *zigGen) emitIESetItemsValidation(b *zbuf, iesetName string, itemsExpr s
 	b.add("%s    for (%s[0..item_i]) |prev| {", indent, itemsExpr)
 	b.add("%s        if (prev.%s == item.%s) return error.ConstraintViolation;", indent, idField, idField)
 	b.add("%s    }", indent)
-	b.add("%s    root.validate_%s(&item) catch return error.ConstraintViolation;", indent, iesetName)
+	b.add("%s    internal.validate_%s(&item) catch return error.ConstraintViolation;", indent, iesetName)
 	b.add("%s}", indent)
 	for ei, e := range entries {
 		if !strings.EqualFold(e.Presence, "mandatory") {

@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // UL_scheduling_PDCCH_CCE_usage is an INTEGER type
 pub const UL_scheduling_PDCCH_CCE_usage = i64;

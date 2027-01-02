@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // ConfiguredGrantConfigToAddModList_r16 is a SEQUENCE OF type
 pub const ConfiguredGrantConfigToAddModList_r16 = []root.ConfiguredGrantConfig;
@@ -11,7 +12,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const ConfiguredGrantConfigToAddModLi
     b.setPath("ConfiguredGrantConfigToAddModList_r16");
     try runtime.encodeList(b, root.ConfiguredGrantConfig, v.*, 1, 12, false, struct {
         fn item(enc: *runtime.Encoder, item_val: *const root.ConfiguredGrantConfig) runtime.Error!void {
-            try root.encode_ConfiguredGrantConfig(enc, &item_val.*);
+            try internal.encode_ConfiguredGrantConfig(enc, &item_val.*);
         }
     }.item);
 }
@@ -22,7 +23,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!ConfiguredGrantConfigToAddM
     b.setPath("ConfiguredGrantConfigToAddModList_r16");
     return try runtime.decodeList(b, root.ConfiguredGrantConfig, 1, 12, false, struct {
         fn item(dec: *runtime.Decoder) runtime.Error!root.ConfiguredGrantConfig {
-            return try root.decode_ConfiguredGrantConfig(dec);
+            return try internal.decode_ConfiguredGrantConfig(dec);
         }
     }.item);
 }

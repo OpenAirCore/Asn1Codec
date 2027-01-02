@@ -3,35 +3,57 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
+
+pub const PUSCH_ServingCellConfig_RateMatching = enum(i64) { limited_buffer_rm = 0, };
+pub const PUSCH_ServingCellConfig_XOverhead = enum(i64) { xoh6 = 0, xoh12 = 1, xoh18 = 2, };
+pub const PUSCH_ServingCellConfig_NrofHARQ_ProcessesForPUSCH_r17 = enum(i64) { n32 = 0, };
 
 // PUSCH_ServingCellConfig is a SEQUENCE type
 pub const PUSCH_ServingCellConfig = struct {
     code_block_group_transmission: ?root.SetupRelease = null,
-    rate_matching: ?i64 = null,
-    x_overhead: ?i64 = null,
+    rate_matching: ?PUSCH_ServingCellConfig_RateMatching = null,
+    x_overhead: ?PUSCH_ServingCellConfig_XOverhead = null,
     max_mimo_layers: ?i64 = null,
     processing_type2_enabled: ?bool = null,
     max_mimo_layers_dci_0_2_r16: ?root.SetupRelease = null,
-    nrof_harq_processes_for_pusch_r17: ?i64 = null,
+    nrof_harq_processes_for_pusch_r17: ?PUSCH_ServingCellConfig_NrofHARQ_ProcessesForPUSCH_r17 = null,
     uplink_harq_mode_r17: ?root.SetupRelease = null,
     unknown_extension_payloads: []?[]u8 = &.{},
     unknown_extension_raw: runtime.BitString = .{},
     pub fn useTypedExtensions(self: *@This()) void { self.unknown_extension_raw = .{}; }
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
@@ -51,21 +73,23 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const PUSCH_ServingCellConfig) runtim
         b.setPath("PUSCH_ServingCellConfig.codeBlockGroupTransmission");
         if (v.code_block_group_transmission) |*val| {
             runtime.ignore(val);
-            try root.encode_SetupRelease(b, &val.*);
+            try internal.encode_SetupRelease(b, &val.*);
         }
     }
     if (v.rate_matching != null) {
         b.setPath("PUSCH_ServingCellConfig.rateMatching");
         if (v.rate_matching) |*val| {
             runtime.ignore(val);
-            try b.encodeEnumerated(@as(i64, val.*), 1);
+            const _enum_int_520: i64 = @intFromEnum(val.*);
+            try b.encodeEnumerated(_enum_int_520, 1);
         }
     }
     if (v.x_overhead != null) {
         b.setPath("PUSCH_ServingCellConfig.xOverhead");
         if (v.x_overhead) |*val| {
             runtime.ignore(val);
-            try b.encodeEnumerated(@as(i64, val.*), 3);
+            const _enum_int_521: i64 = @intFromEnum(val.*);
+            try b.encodeEnumerated(_enum_int_521, 3);
         }
     }
     if (has_extensions) {
@@ -124,7 +148,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const PUSCH_ServingCellConfig) runtim
                 group_payload_1.setPath("PUSCH_ServingCellConfig.maxMIMO-LayersDCI-0-2-r16");
                 if (v.max_mimo_layers_dci_0_2_r16) |*val| {
                     runtime.ignore(val);
-                    try root.encode_SetupRelease(group_payload_1, &val.*);
+                    try internal.encode_SetupRelease(group_payload_1, &val.*);
                 }
             }
             const _group_bytes = group_payload_1.bytes();
@@ -146,14 +170,15 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const PUSCH_ServingCellConfig) runtim
                 group_payload_2.setPath("PUSCH_ServingCellConfig.nrofHARQ-ProcessesForPUSCH-r17");
                 if (v.nrof_harq_processes_for_pusch_r17) |*val| {
                     runtime.ignore(val);
-                    try group_payload_2.encodeEnumerated(@as(i64, val.*), 1);
+                    const _enum_int_522: i64 = @intFromEnum(val.*);
+                    try group_payload_2.encodeEnumerated(_enum_int_522, 1);
                 }
             }
             if (v.uplink_harq_mode_r17 != null) {
                 group_payload_2.setPath("PUSCH_ServingCellConfig.uplinkHARQ-mode-r17");
                 if (v.uplink_harq_mode_r17) |*val| {
                     runtime.ignore(val);
-                    try root.encode_SetupRelease(group_payload_2, &val.*);
+                    try internal.encode_SetupRelease(group_payload_2, &val.*);
                 }
             }
             const _group_bytes = group_payload_2.bytes();
@@ -186,19 +211,19 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!PUSCH_ServingCellConfig {
     const _p_2 = try b.decodeBoolean();
     if (_p_0) {
         b.setPath("PUSCH_ServingCellConfig.codeBlockGroupTransmission");
-        v.code_block_group_transmission = try root.decode_SetupRelease(b);
+        v.code_block_group_transmission = try internal.decode_SetupRelease(b);
     } else {
         v.code_block_group_transmission = null;
     }
     if (_p_1) {
         b.setPath("PUSCH_ServingCellConfig.rateMatching");
-        v.rate_matching = try b.decodeEnumerated(1);
+        v.rate_matching = @enumFromInt(try b.decodeEnumerated(1));
     } else {
         v.rate_matching = null;
     }
     if (_p_2) {
         b.setPath("PUSCH_ServingCellConfig.xOverhead");
-        v.x_overhead = try b.decodeEnumerated(3);
+        v.x_overhead = @enumFromInt(try b.decodeEnumerated(3));
     } else {
         v.x_overhead = null;
     }
@@ -249,7 +274,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!PUSCH_ServingCellConfig {
                     const p_0 = try payload.decodeBoolean();
                     if (p_0) {
                         payload.setPath("PUSCH_ServingCellConfig.maxMIMO-LayersDCI-0-2-r16");
-                        v.max_mimo_layers_dci_0_2_r16 = try root.decode_SetupRelease(payload);
+                        v.max_mimo_layers_dci_0_2_r16 = try internal.decode_SetupRelease(payload);
                     } else {
                         v.max_mimo_layers_dci_0_2_r16 = null;
                     }
@@ -259,13 +284,13 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!PUSCH_ServingCellConfig {
                     const p_1 = try payload.decodeBoolean();
                     if (p_0) {
                         payload.setPath("PUSCH_ServingCellConfig.nrofHARQ-ProcessesForPUSCH-r17");
-                        v.nrof_harq_processes_for_pusch_r17 = try payload.decodeEnumerated(1);
+                        v.nrof_harq_processes_for_pusch_r17 = @enumFromInt(try payload.decodeEnumerated(1));
                     } else {
                         v.nrof_harq_processes_for_pusch_r17 = null;
                     }
                     if (p_1) {
                         payload.setPath("PUSCH_ServingCellConfig.uplinkHARQ-mode-r17");
-                        v.uplink_harq_mode_r17 = try root.decode_SetupRelease(payload);
+                        v.uplink_harq_mode_r17 = try internal.decode_SetupRelease(payload);
                     } else {
                         v.uplink_harq_mode_r17 = null;
                     }

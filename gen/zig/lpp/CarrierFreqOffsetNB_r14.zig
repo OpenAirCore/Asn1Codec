@@ -3,20 +3,68 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // CarrierFreqOffsetNB_r14 is an ENUMERATED type
-pub const CarrierFreqOffsetNB_r14 = i64;
+pub const CarrierFreqOffsetNB_r14 = enum(i64) {
+    v_10 = 0,
+    v_9 = 1,
+    v_8 = 2,
+    v_7 = 3,
+    v_6 = 4,
+    v_5 = 5,
+    v_4 = 6,
+    v_3 = 7,
+    v_2 = 8,
+    v_1 = 9,
+    v_0dot5 = 10,
+    v0 = 11,
+    v1 = 12,
+    v2 = 13,
+    v3 = 14,
+    v4 = 15,
+    v5 = 16,
+    v6 = 17,
+    v7 = 18,
+    v8 = 19,
+    v9 = 20,
+};
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const CarrierFreqOffsetNB_r14) runtime.Error!void {
     b.setPath("CarrierFreqOffsetNB_r14");
-    try b.encodeEnumerated(v.*, 21);
+    const _int: i64 = @intFromEnum(v.*);
+    try b.encodeEnumerated(_int, 21);
 }
 
 pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!CarrierFreqOffsetNB_r14 {
     try b.enter();
     defer b.leave();
     b.setPath("CarrierFreqOffsetNB_r14");
-    return try b.decodeEnumerated(21);
+    const _raw = try b.decodeEnumerated(21);
+    return switch (_raw) {
+        0 => .v_10,
+        1 => .v_9,
+        2 => .v_8,
+        3 => .v_7,
+        4 => .v_6,
+        5 => .v_5,
+        6 => .v_4,
+        7 => .v_3,
+        8 => .v_2,
+        9 => .v_1,
+        10 => .v_0dot5,
+        11 => .v0,
+        12 => .v1,
+        13 => .v2,
+        14 => .v3,
+        15 => .v4,
+        16 => .v5,
+        17 => .v6,
+        18 => .v7,
+        19 => .v8,
+        20 => .v9,
+        else => return b.fail(error.InvalidEnum),
+    };
 }
 
 pub fn validateImpl(v: *const CarrierFreqOffsetNB_r14) runtime.Error!void { _ = v; }

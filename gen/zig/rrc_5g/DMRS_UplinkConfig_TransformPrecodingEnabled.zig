@@ -3,31 +3,52 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
+
+pub const DMRS_UplinkConfig_TransformPrecodingEnabled_SequenceGroupHopping = enum(i64) { disabled = 0, };
+pub const DMRS_UplinkConfig_TransformPrecodingEnabled_SequenceHopping = enum(i64) { enabled = 0, };
 
 // DMRS_UplinkConfig_TransformPrecodingEnabled is a SEQUENCE type
 pub const DMRS_UplinkConfig_TransformPrecodingEnabled = struct {
     npusch_identity: ?i64 = null,
-    sequence_group_hopping: ?i64 = null,
-    sequence_hopping: ?i64 = null,
+    sequence_group_hopping: ?DMRS_UplinkConfig_TransformPrecodingEnabled_SequenceGroupHopping = null,
+    sequence_hopping: ?DMRS_UplinkConfig_TransformPrecodingEnabled_SequenceHopping = null,
     dmrs_uplink_transform_precoding_r16: ?root.SetupRelease = null,
     unknown_extension_payloads: []?[]u8 = &.{},
     unknown_extension_raw: runtime.BitString = .{},
     pub fn useTypedExtensions(self: *@This()) void { self.unknown_extension_raw = .{}; }
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
@@ -50,14 +71,16 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const DMRS_UplinkConfig_TransformPrec
         b.setPath("DMRS_UplinkConfig_TransformPrecodingEnabled.sequenceGroupHopping");
         if (v.sequence_group_hopping) |*val| {
             runtime.ignore(val);
-            try b.encodeEnumerated(@as(i64, val.*), 1);
+            const _enum_int_1985: i64 = @intFromEnum(val.*);
+            try b.encodeEnumerated(_enum_int_1985, 1);
         }
     }
     if (v.sequence_hopping != null) {
         b.setPath("DMRS_UplinkConfig_TransformPrecodingEnabled.sequenceHopping");
         if (v.sequence_hopping) |*val| {
             runtime.ignore(val);
-            try b.encodeEnumerated(@as(i64, val.*), 1);
+            const _enum_int_1986: i64 = @intFromEnum(val.*);
+            try b.encodeEnumerated(_enum_int_1986, 1);
         }
     }
     if (has_extensions) {
@@ -87,7 +110,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const DMRS_UplinkConfig_TransformPrec
                 group_payload_0.setPath("DMRS_UplinkConfig_TransformPrecodingEnabled.dmrs-UplinkTransformPrecoding-r16");
                 if (v.dmrs_uplink_transform_precoding_r16) |*val| {
                     runtime.ignore(val);
-                    try root.encode_SetupRelease(group_payload_0, &val.*);
+                    try internal.encode_SetupRelease(group_payload_0, &val.*);
                 }
             }
             const _group_bytes = group_payload_0.bytes();
@@ -126,13 +149,13 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!DMRS_UplinkConfig_Transform
     }
     if (_p_1) {
         b.setPath("DMRS_UplinkConfig_TransformPrecodingEnabled.sequenceGroupHopping");
-        v.sequence_group_hopping = try b.decodeEnumerated(1);
+        v.sequence_group_hopping = @enumFromInt(try b.decodeEnumerated(1));
     } else {
         v.sequence_group_hopping = null;
     }
     if (_p_2) {
         b.setPath("DMRS_UplinkConfig_TransformPrecodingEnabled.sequenceHopping");
-        v.sequence_hopping = try b.decodeEnumerated(1);
+        v.sequence_hopping = @enumFromInt(try b.decodeEnumerated(1));
     } else {
         v.sequence_hopping = null;
     }
@@ -163,7 +186,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!DMRS_UplinkConfig_Transform
                     const p_0 = try payload.decodeBoolean();
                     if (p_0) {
                         payload.setPath("DMRS_UplinkConfig_TransformPrecodingEnabled.dmrs-UplinkTransformPrecoding-r16");
-                        v.dmrs_uplink_transform_precoding_r16 = try root.decode_SetupRelease(payload);
+                        v.dmrs_uplink_transform_precoding_r16 = try internal.decode_SetupRelease(payload);
                     } else {
                         v.dmrs_uplink_transform_precoding_r16 = null;
                     }

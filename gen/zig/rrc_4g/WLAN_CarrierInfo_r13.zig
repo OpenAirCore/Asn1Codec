@@ -3,30 +3,50 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
+
+pub const WLAN_CarrierInfo_r13_CountryCode_r13 = enum(i64) { united_states = 0, europe = 1, japan = 2, global = 3, _, };
 
 // WLAN_CarrierInfo_r13 is a SEQUENCE type
 pub const WLAN_CarrierInfo_r13 = struct {
     operating_class_r13: ?i64 = null,
-    country_code_r13: ?i64 = null,
+    country_code_r13: ?WLAN_CarrierInfo_r13_CountryCode_r13 = null,
     channel_numbers_r13: ?root.WLAN_ChannelList_r13 = null,
     unknown_extension_payloads: []?[]u8 = &.{},
     unknown_extension_raw: runtime.BitString = .{},
     pub fn useTypedExtensions(self: *@This()) void { self.unknown_extension_raw = .{}; }
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
@@ -48,12 +68,13 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const WLAN_CarrierInfo_r13) runtime.E
         b.setPath("WLAN_CarrierInfo_r13.countryCode-r13");
         if (v.country_code_r13) |*val| {
             runtime.ignore(val);
-            if (val.* < 4) {
+            const _enum_int_622: i64 = @intFromEnum(val.*);
+            if (_enum_int_622 < 4) {
                 try b.encodeBoolean(false);
-                try b.encodeConstrainedInt(@as(i64, val.*), 0, 3);
+                try b.encodeConstrainedInt(_enum_int_622, 0, 3);
             } else {
                 try b.encodeBoolean(true);
-                try b.encodeNormallySmallLength(@as(i64, val.*) - 4);
+                try b.encodeNormallySmallLength(_enum_int_622 - 4);
             }
         }
     }
@@ -61,7 +82,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const WLAN_CarrierInfo_r13) runtime.E
         b.setPath("WLAN_CarrierInfo_r13.channelNumbers-r13");
         if (v.channel_numbers_r13) |*val| {
             runtime.ignore(val);
-            try root.encode_WLAN_ChannelList_r13(b, &val.*);
+            try internal.encode_WLAN_ChannelList_r13(b, &val.*);
         }
     }
     if (has_extensions) {
@@ -106,19 +127,20 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!WLAN_CarrierInfo_r13 {
     }
     if (_p_1) {
         b.setPath("WLAN_CarrierInfo_r13.countryCode-r13");
-        const _ext_val_7 = try b.decodeBoolean();
-        if (_ext_val_7) {
-            const _ns_val_8 = try b.decodeNormallySmallLength();
-            v.country_code_r13 = 4 + _ns_val_8;
+        const _ext_val_623 = try b.decodeBoolean();
+        if (_ext_val_623) {
+            const _ns_val_624 = try b.decodeNormallySmallLength();
+            const _enum_raw_625 = std.math.add(i64, 4, _ns_val_624) catch return b.fail(error.ConstraintViolation);
+            v.country_code_r13 = @enumFromInt(_enum_raw_625);
         } else {
-            v.country_code_r13 = try b.decodeConstrainedInt(0, 3);
+            v.country_code_r13 = @enumFromInt(try b.decodeConstrainedInt(0, 3));
         }
     } else {
         v.country_code_r13 = null;
     }
     if (_p_2) {
         b.setPath("WLAN_CarrierInfo_r13.channelNumbers-r13");
-        v.channel_numbers_r13 = try root.decode_WLAN_ChannelList_r13(b);
+        v.channel_numbers_r13 = try internal.decode_WLAN_ChannelList_r13(b);
     } else {
         v.channel_numbers_r13 = null;
     }

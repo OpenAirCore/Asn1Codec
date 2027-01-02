@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // ReportingGranularitykminus6 is an INTEGER type
 pub const ReportingGranularitykminus6 = i64;

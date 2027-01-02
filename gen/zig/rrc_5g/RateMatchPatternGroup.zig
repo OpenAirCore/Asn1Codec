@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // RateMatchPatternGroup is a SEQUENCE OF type
 pub const RateMatchPatternGroup = []root.RateMatchPatternGroup_Item;
@@ -11,7 +12,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const RateMatchPatternGroup) runtime.
     b.setPath("RateMatchPatternGroup");
     try runtime.encodeList(b, root.RateMatchPatternGroup_Item, v.*, 1, root.maxNrofRateMatchPatternsPerGroup, false, struct {
         fn item(enc: *runtime.Encoder, item_val: *const root.RateMatchPatternGroup_Item) runtime.Error!void {
-            try root.encode_RateMatchPatternGroup_Item(enc, &item_val.*);
+            try internal.encode_RateMatchPatternGroup_Item(enc, &item_val.*);
         }
     }.item);
 }
@@ -22,7 +23,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!RateMatchPatternGroup {
     b.setPath("RateMatchPatternGroup");
     return try runtime.decodeList(b, root.RateMatchPatternGroup_Item, 1, root.maxNrofRateMatchPatternsPerGroup, false, struct {
         fn item(dec: *runtime.Decoder) runtime.Error!root.RateMatchPatternGroup_Item {
-            return try root.decode_RateMatchPatternGroup_Item(dec);
+            return try internal.decode_RateMatchPatternGroup_Item(dec);
         }
     }.item);
 }

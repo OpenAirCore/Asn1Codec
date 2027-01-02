@@ -73,6 +73,7 @@ func (z *zigGen) choiceBranchFor(zi zigFieldInfo) choiceBranch {
 
 func (z *zigGen) emitZigChoice(b *zbuf, a *ast.Assignment, tname string) {
 	infos := z.buildFieldInfos(a.Name, a.Type)
+	z.emitInlineEnumDecls(b, a.Name)
 	rootCount := len(a.Type.Fields)
 	if a.Type.Extensible && a.Type.RootFieldCount > 0 && a.Type.RootFieldCount <= len(a.Type.Fields) {
 		rootCount = a.Type.RootFieldCount
@@ -133,13 +134,13 @@ func (z *zigGen) emitChoiceBranchEncode(b *zbuf, ownerName string, zi zigFieldIn
 
 func (z *zigGen) emitChoiceValueEncode(b *zbuf, ownerName string, zi zigFieldInfo, expr, indent, bvar string, inPayload bool) {
 	if zi.isContaining {
-		b.add("%stry root.encode_%s(%s, %s);", indent, zi.containingTyp, bvar, expr)
+		b.add("%stry internal.encode_%s(%s, %s);", indent, zi.containingTyp, bvar, expr)
 		return
 	}
 	if zi.tableIESet != "" || zi.inlineSynth != "" || zi.isSeqOf {
 		// expression is a value (slice or synth value pointer handled below)
 		if zi.inlineSynth != "" {
-			b.add("%stry root.encode_%s(%s, %s);", indent, zi.inlineSynth, bvar, expr)
+			b.add("%stry internal.encode_%s(%s, %s);", indent, zi.inlineSynth, bvar, expr)
 			return
 		}
 		z.emitFieldValueEncode(b, ownerName, zi, expr, indent, bvar)
@@ -192,10 +193,10 @@ func (z *zigGen) emitChoiceEncode(b *zbuf, a *ast.Assignment, tname string, info
 				b.add("%svar contain_storage = b.newChild();", in2)
 				b.add("%sdefer contain_storage.deinit();", in2)
 				b.add("%sconst contain_enc = &contain_storage;", in2)
-				b.add("%stry root.encode_%s(contain_enc, payload);", in2, zi.containingTyp)
+				b.add("%stry internal.encode_%s(contain_enc, payload);", in2, zi.containingTyp)
 				b.add("%stry b.encodeOctetString(contain_enc.bytes(), 0, -1);", in2)
 			} else if zi.inlineSynth != "" {
-				b.add("%stry root.encode_%s(b, payload);", in2, zi.inlineSynth)
+				b.add("%stry internal.encode_%s(b, payload);", in2, zi.inlineSynth)
 			} else {
 				z.emitChoiceValueEncode(b, a.Name, zi, "payload.*", in2, "b", false)
 			}
@@ -229,9 +230,9 @@ func (z *zigGen) emitChoiceEncode(b *zbuf, a *ast.Assignment, tname string, info
 			b.add("%stry child.encodeNull();", in2)
 		} else if cb.isPointer {
 			if zi.isContaining {
-				b.add("%stry root.encode_%s(child, payload);", in2, zi.containingTyp)
+				b.add("%stry internal.encode_%s(child, payload);", in2, zi.containingTyp)
 			} else if zi.inlineSynth != "" {
-				b.add("%stry root.encode_%s(child, payload);", in2, zi.inlineSynth)
+				b.add("%stry internal.encode_%s(child, payload);", in2, zi.inlineSynth)
 			} else {
 				z.emitChoiceExtValueEncode(b, a.Name, zi, "payload.*", in2, "child")
 			}
@@ -250,7 +251,7 @@ func (z *zigGen) emitChoiceEncode(b *zbuf, a *ast.Assignment, tname string, info
 
 func (z *zigGen) emitChoiceExtValueEncode(b *zbuf, ownerName string, zi zigFieldInfo, expr, indent, bvar string) {
 	if zi.isContaining {
-		b.add("%stry root.encode_%s(%s, %s);", indent, zi.containingTyp, bvar, expr)
+		b.add("%stry internal.encode_%s(%s, %s);", indent, zi.containingTyp, bvar, expr)
 		return
 	}
 	z.emitEncodeValueWithBuf(b, zi.f.Type, expr, indent, ownerName, "", bvar)
@@ -267,12 +268,12 @@ func (z *zigGen) emitChoiceDecode(b *zbuf, a *ast.Assignment, tname string, info
 		}
 		if zi.isContaining {
 			if inExt {
-				b.add("%sconst _val = try root.decode_%s(%s);", indent, zi.containingTyp, decoderVar)
+				b.add("%sconst _val = try internal.decode_%s(%s);", indent, zi.containingTyp, decoderVar)
 			} else {
 				b.add("%sconst _data = try %s.decodeOctetString(0, -1);", indent, decoderVar)
 				b.add("%svar _child_storage = %s.child(_data);", indent, decoderVar)
 				b.add("%sconst _child = &_child_storage;", indent)
-				b.add("%sconst _val = try root.decode_%s(_child);", indent, zi.containingTyp)
+				b.add("%sconst _val = try internal.decode_%s(_child);", indent, zi.containingTyp)
 			}
 			b.add("%sconst _ptr = try %s.create(%s);", indent, decoderVar, zigTypeRefQ(zi.containingTyp))
 			b.add("%s_ptr.* = _val;", indent)
@@ -283,7 +284,7 @@ func (z *zigGen) emitChoiceDecode(b *zbuf, a *ast.Assignment, tname string, info
 			base := cb.baseType
 			b.add("%svar _val: %s = undefined;", indent, base)
 			if zi.inlineSynth != "" {
-				b.add("%s_val = try root.decode_%s(%s);", indent, zi.inlineSynth, decoderVar)
+				b.add("%s_val = try internal.decode_%s(%s);", indent, zi.inlineSynth, decoderVar)
 			} else {
 				// For REF/CLASSREF the base type is a named root type; use its
 				// decode function, or the generic decoder for intrinsic types.
@@ -295,7 +296,7 @@ func (z *zigGen) emitChoiceDecode(b *zbuf, a *ast.Assignment, tname string, info
 						b.add("%stry runtime.unsupported();", indent)
 						b.add("%s_val = undefined;", indent)
 					} else {
-						b.add("%s_val = try root.decode_%s(%s);", indent, safe, decoderVar)
+						b.add("%s_val = try internal.decode_%s(%s);", indent, safe, decoderVar)
 					}
 				} else if t.Kind == ast.KindClassRef {
 					rt := z.sem.ResolveClassRefType(t.Name)
@@ -306,7 +307,7 @@ func (z *zigGen) emitChoiceDecode(b *zbuf, a *ast.Assignment, tname string, info
 					} else if rt == "int64" {
 						b.add("%s_val = try %s.decodeSemiConstrainedInt(0);", indent, decoderVar)
 					} else {
-						b.add("%s_val = try root.decode_%s(%s);", indent, semantic.SanitizeGoIdent(rt), decoderVar)
+						b.add("%s_val = try internal.decode_%s(%s);", indent, semantic.SanitizeGoIdent(rt), decoderVar)
 					}
 				} else {
 					b.add("%stry runtime.unsupported();", indent)

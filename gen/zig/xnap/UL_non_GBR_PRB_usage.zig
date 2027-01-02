@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // UL_non_GBR_PRB_usage is an INTEGER type
 pub const UL_non_GBR_PRB_usage = i64;

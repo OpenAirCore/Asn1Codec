@@ -3,35 +3,53 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // CarrierFreqEUTRA_ThreshX_Q is a SEQUENCE type
 pub const CarrierFreqEUTRA_ThreshX_Q = struct {
     thresh_x_high_q: root.ReselectionThresholdQ = 0,
     thresh_x_low_q: root.ReselectionThresholdQ = 0,
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const CarrierFreqEUTRA_ThreshX_Q) runtime.Error!void {
     b.setPath("CarrierFreqEUTRA_ThreshX_Q");
     b.setPath("CarrierFreqEUTRA_ThreshX_Q.threshX-HighQ");
-    try root.encode_ReselectionThresholdQ(b, &v.thresh_x_high_q);
+    try internal.encode_ReselectionThresholdQ(b, &v.thresh_x_high_q);
     b.setPath("CarrierFreqEUTRA_ThreshX_Q.threshX-LowQ");
-    try root.encode_ReselectionThresholdQ(b, &v.thresh_x_low_q);
+    try internal.encode_ReselectionThresholdQ(b, &v.thresh_x_low_q);
 }
 
 pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!CarrierFreqEUTRA_ThreshX_Q {
@@ -40,9 +58,9 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!CarrierFreqEUTRA_ThreshX_Q 
     b.setPath("CarrierFreqEUTRA_ThreshX_Q");
     var v: CarrierFreqEUTRA_ThreshX_Q = .{};
     b.setPath("CarrierFreqEUTRA_ThreshX_Q.threshX-HighQ");
-    v.thresh_x_high_q = try root.decode_ReselectionThresholdQ(b);
+    v.thresh_x_high_q = try internal.decode_ReselectionThresholdQ(b);
     b.setPath("CarrierFreqEUTRA_ThreshX_Q.threshX-LowQ");
-    v.thresh_x_low_q = try root.decode_ReselectionThresholdQ(b);
+    v.thresh_x_low_q = try internal.decode_ReselectionThresholdQ(b);
     return v;
 }
 

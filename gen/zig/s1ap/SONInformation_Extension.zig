@@ -3,22 +3,23 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // SONInformation_Extension is a reference to ProtocolIE_SingleContainer
 pub const SONInformation_Extension = root.ProtocolIE_SingleContainer;
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const SONInformation_Extension) runtime.Error!void {
     b.setPath("SONInformation_Extension");
-    return root.encode_ProtocolIE_SingleContainer(b, v);
+    return internal.encode_ProtocolIE_SingleContainer(b, v);
 }
 
 pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SONInformation_Extension {
     try b.enter();
     defer b.leave();
     b.setPath("SONInformation_Extension");
-    return root.decode_ProtocolIE_SingleContainer(b);
+    return internal.decode_ProtocolIE_SingleContainer(b);
 }
 
 pub fn validateImpl(v: *const SONInformation_Extension) runtime.Error!void {
-    return root.validate_ProtocolIE_SingleContainer(v);
+    return internal.validate_ProtocolIE_SingleContainer(v);
 }

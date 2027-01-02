@@ -3,38 +3,61 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
+
+pub const NPRACH_ConfigSIB_NB_v1530_Tdd_Parameters_r15_Nprach_PreambleFormat_r15 = enum(i64) { fmt0 = 0, fmt1 = 1, fmt2 = 2, fmt0_a = 3, fmt1_a = 4, };
+pub const NPRACH_ConfigSIB_NB_v1530_Tdd_Parameters_r15_Dummy = enum(i64) { n1 = 0, n2 = 1, n4 = 2, n8 = 3, n16 = 4, n32 = 5, n64 = 6, n128 = 7, n256 = 8, n512 = 9, n1024 = 10, };
 
 // NPRACH_ConfigSIB_NB_v1530_Tdd_Parameters_r15 is a SEQUENCE type
 pub const NPRACH_ConfigSIB_NB_v1530_Tdd_Parameters_r15 = struct {
-    nprach_preamble_format_r15: i64 = 0,
-    dummy: i64 = 0,
+    nprach_preamble_format_r15: NPRACH_ConfigSIB_NB_v1530_Tdd_Parameters_r15_Nprach_PreambleFormat_r15 = @as(NPRACH_ConfigSIB_NB_v1530_Tdd_Parameters_r15_Nprach_PreambleFormat_r15, .fmt0),
+    dummy: NPRACH_ConfigSIB_NB_v1530_Tdd_Parameters_r15_Dummy = @as(NPRACH_ConfigSIB_NB_v1530_Tdd_Parameters_r15_Dummy, .n1),
     nprach_parameters_list_tdd_r15: root.NPRACH_ParametersListTDD_NB_r15 = &.{},
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const NPRACH_ConfigSIB_NB_v1530_Tdd_Parameters_r15) runtime.Error!void {
     b.setPath("NPRACH_ConfigSIB_NB_v1530_Tdd_Parameters_r15");
     b.setPath("NPRACH_ConfigSIB_NB_v1530_Tdd_Parameters_r15.nprach-PreambleFormat-r15");
-    try b.encodeEnumerated(@as(i64, v.nprach_preamble_format_r15), 5);
+    const _enum_int_1975: i64 = @intFromEnum(v.nprach_preamble_format_r15);
+    try b.encodeEnumerated(_enum_int_1975, 5);
     b.setPath("NPRACH_ConfigSIB_NB_v1530_Tdd_Parameters_r15.dummy");
-    try b.encodeEnumerated(@as(i64, v.dummy), 11);
+    const _enum_int_1976: i64 = @intFromEnum(v.dummy);
+    try b.encodeEnumerated(_enum_int_1976, 11);
     b.setPath("NPRACH_ConfigSIB_NB_v1530_Tdd_Parameters_r15.nprach-ParametersListTDD-r15");
-    try root.encode_NPRACH_ParametersListTDD_NB_r15(b, &v.nprach_parameters_list_tdd_r15);
+    try internal.encode_NPRACH_ParametersListTDD_NB_r15(b, &v.nprach_parameters_list_tdd_r15);
 }
 
 pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!NPRACH_ConfigSIB_NB_v1530_Tdd_Parameters_r15 {
@@ -43,11 +66,11 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!NPRACH_ConfigSIB_NB_v1530_T
     b.setPath("NPRACH_ConfigSIB_NB_v1530_Tdd_Parameters_r15");
     var v: NPRACH_ConfigSIB_NB_v1530_Tdd_Parameters_r15 = .{};
     b.setPath("NPRACH_ConfigSIB_NB_v1530_Tdd_Parameters_r15.nprach-PreambleFormat-r15");
-    v.nprach_preamble_format_r15 = try b.decodeEnumerated(5);
+    v.nprach_preamble_format_r15 = @enumFromInt(try b.decodeEnumerated(5));
     b.setPath("NPRACH_ConfigSIB_NB_v1530_Tdd_Parameters_r15.dummy");
-    v.dummy = try b.decodeEnumerated(11);
+    v.dummy = @enumFromInt(try b.decodeEnumerated(11));
     b.setPath("NPRACH_ConfigSIB_NB_v1530_Tdd_Parameters_r15.nprach-ParametersListTDD-r15");
-    v.nprach_parameters_list_tdd_r15 = try root.decode_NPRACH_ParametersListTDD_NB_r15(b);
+    v.nprach_parameters_list_tdd_r15 = try internal.decode_NPRACH_ParametersListTDD_NB_r15(b);
     return v;
 }
 

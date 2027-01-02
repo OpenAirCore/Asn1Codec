@@ -3,31 +3,56 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
+
+pub const BandParameters_v1530_Ue_TxAntennaSelection_SRS_1T4R_r15 = enum(i64) { supported = 0, };
+pub const BandParameters_v1530_Ue_TxAntennaSelection_SRS_2T4R_2Pairs_r15 = enum(i64) { supported = 0, };
+pub const BandParameters_v1530_Ue_TxAntennaSelection_SRS_2T4R_3Pairs_r15 = enum(i64) { supported = 0, };
+pub const BandParameters_v1530_Dl_1024QAM_r15 = enum(i64) { supported = 0, };
+pub const BandParameters_v1530_Qcl_TypeC_Operation_r15 = enum(i64) { supported = 0, };
+pub const BandParameters_v1530_Qcl_CRI_BasedCSI_Reporting_r15 = enum(i64) { supported = 0, };
 
 // BandParameters_v1530 is a SEQUENCE type
 pub const BandParameters_v1530 = struct {
-    ue_tx_antenna_selection_srs_1_t4_r_r15: ?i64 = null,
-    ue_tx_antenna_selection_srs_2_t4_r_2_pairs_r15: ?i64 = null,
-    ue_tx_antenna_selection_srs_2_t4_r_3_pairs_r15: ?i64 = null,
-    dl_1024_qam_r15: ?i64 = null,
-    qcl_type_c_operation_r15: ?i64 = null,
-    qcl_cri_based_csi_reporting_r15: ?i64 = null,
+    ue_tx_antenna_selection_srs_1_t4_r_r15: ?BandParameters_v1530_Ue_TxAntennaSelection_SRS_1T4R_r15 = null,
+    ue_tx_antenna_selection_srs_2_t4_r_2_pairs_r15: ?BandParameters_v1530_Ue_TxAntennaSelection_SRS_2T4R_2Pairs_r15 = null,
+    ue_tx_antenna_selection_srs_2_t4_r_3_pairs_r15: ?BandParameters_v1530_Ue_TxAntennaSelection_SRS_2T4R_3Pairs_r15 = null,
+    dl_1024_qam_r15: ?BandParameters_v1530_Dl_1024QAM_r15 = null,
+    qcl_type_c_operation_r15: ?BandParameters_v1530_Qcl_TypeC_Operation_r15 = null,
+    qcl_cri_based_csi_reporting_r15: ?BandParameters_v1530_Qcl_CRI_BasedCSI_Reporting_r15 = null,
     stti_spt_band_parameters_r15: ?root.STTI_SPT_BandParameters_r15 = null,
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
@@ -44,49 +69,55 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const BandParameters_v1530) runtime.E
         b.setPath("BandParameters_v1530.ue-TxAntennaSelection-SRS-1T4R-r15");
         if (v.ue_tx_antenna_selection_srs_1_t4_r_r15) |*val| {
             runtime.ignore(val);
-            try b.encodeEnumerated(@as(i64, val.*), 1);
+            const _enum_int_885: i64 = @intFromEnum(val.*);
+            try b.encodeEnumerated(_enum_int_885, 1);
         }
     }
     if (v.ue_tx_antenna_selection_srs_2_t4_r_2_pairs_r15 != null) {
         b.setPath("BandParameters_v1530.ue-TxAntennaSelection-SRS-2T4R-2Pairs-r15");
         if (v.ue_tx_antenna_selection_srs_2_t4_r_2_pairs_r15) |*val| {
             runtime.ignore(val);
-            try b.encodeEnumerated(@as(i64, val.*), 1);
+            const _enum_int_886: i64 = @intFromEnum(val.*);
+            try b.encodeEnumerated(_enum_int_886, 1);
         }
     }
     if (v.ue_tx_antenna_selection_srs_2_t4_r_3_pairs_r15 != null) {
         b.setPath("BandParameters_v1530.ue-TxAntennaSelection-SRS-2T4R-3Pairs-r15");
         if (v.ue_tx_antenna_selection_srs_2_t4_r_3_pairs_r15) |*val| {
             runtime.ignore(val);
-            try b.encodeEnumerated(@as(i64, val.*), 1);
+            const _enum_int_887: i64 = @intFromEnum(val.*);
+            try b.encodeEnumerated(_enum_int_887, 1);
         }
     }
     if (v.dl_1024_qam_r15 != null) {
         b.setPath("BandParameters_v1530.dl-1024QAM-r15");
         if (v.dl_1024_qam_r15) |*val| {
             runtime.ignore(val);
-            try b.encodeEnumerated(@as(i64, val.*), 1);
+            const _enum_int_888: i64 = @intFromEnum(val.*);
+            try b.encodeEnumerated(_enum_int_888, 1);
         }
     }
     if (v.qcl_type_c_operation_r15 != null) {
         b.setPath("BandParameters_v1530.qcl-TypeC-Operation-r15");
         if (v.qcl_type_c_operation_r15) |*val| {
             runtime.ignore(val);
-            try b.encodeEnumerated(@as(i64, val.*), 1);
+            const _enum_int_889: i64 = @intFromEnum(val.*);
+            try b.encodeEnumerated(_enum_int_889, 1);
         }
     }
     if (v.qcl_cri_based_csi_reporting_r15 != null) {
         b.setPath("BandParameters_v1530.qcl-CRI-BasedCSI-Reporting-r15");
         if (v.qcl_cri_based_csi_reporting_r15) |*val| {
             runtime.ignore(val);
-            try b.encodeEnumerated(@as(i64, val.*), 1);
+            const _enum_int_890: i64 = @intFromEnum(val.*);
+            try b.encodeEnumerated(_enum_int_890, 1);
         }
     }
     if (v.stti_spt_band_parameters_r15 != null) {
         b.setPath("BandParameters_v1530.stti-SPT-BandParameters-r15");
         if (v.stti_spt_band_parameters_r15) |*val| {
             runtime.ignore(val);
-            try root.encode_STTI_SPT_BandParameters_r15(b, &val.*);
+            try internal.encode_STTI_SPT_BandParameters_r15(b, &val.*);
         }
     }
 }
@@ -105,43 +136,43 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!BandParameters_v1530 {
     const _p_6 = try b.decodeBoolean();
     if (_p_0) {
         b.setPath("BandParameters_v1530.ue-TxAntennaSelection-SRS-1T4R-r15");
-        v.ue_tx_antenna_selection_srs_1_t4_r_r15 = try b.decodeEnumerated(1);
+        v.ue_tx_antenna_selection_srs_1_t4_r_r15 = @enumFromInt(try b.decodeEnumerated(1));
     } else {
         v.ue_tx_antenna_selection_srs_1_t4_r_r15 = null;
     }
     if (_p_1) {
         b.setPath("BandParameters_v1530.ue-TxAntennaSelection-SRS-2T4R-2Pairs-r15");
-        v.ue_tx_antenna_selection_srs_2_t4_r_2_pairs_r15 = try b.decodeEnumerated(1);
+        v.ue_tx_antenna_selection_srs_2_t4_r_2_pairs_r15 = @enumFromInt(try b.decodeEnumerated(1));
     } else {
         v.ue_tx_antenna_selection_srs_2_t4_r_2_pairs_r15 = null;
     }
     if (_p_2) {
         b.setPath("BandParameters_v1530.ue-TxAntennaSelection-SRS-2T4R-3Pairs-r15");
-        v.ue_tx_antenna_selection_srs_2_t4_r_3_pairs_r15 = try b.decodeEnumerated(1);
+        v.ue_tx_antenna_selection_srs_2_t4_r_3_pairs_r15 = @enumFromInt(try b.decodeEnumerated(1));
     } else {
         v.ue_tx_antenna_selection_srs_2_t4_r_3_pairs_r15 = null;
     }
     if (_p_3) {
         b.setPath("BandParameters_v1530.dl-1024QAM-r15");
-        v.dl_1024_qam_r15 = try b.decodeEnumerated(1);
+        v.dl_1024_qam_r15 = @enumFromInt(try b.decodeEnumerated(1));
     } else {
         v.dl_1024_qam_r15 = null;
     }
     if (_p_4) {
         b.setPath("BandParameters_v1530.qcl-TypeC-Operation-r15");
-        v.qcl_type_c_operation_r15 = try b.decodeEnumerated(1);
+        v.qcl_type_c_operation_r15 = @enumFromInt(try b.decodeEnumerated(1));
     } else {
         v.qcl_type_c_operation_r15 = null;
     }
     if (_p_5) {
         b.setPath("BandParameters_v1530.qcl-CRI-BasedCSI-Reporting-r15");
-        v.qcl_cri_based_csi_reporting_r15 = try b.decodeEnumerated(1);
+        v.qcl_cri_based_csi_reporting_r15 = @enumFromInt(try b.decodeEnumerated(1));
     } else {
         v.qcl_cri_based_csi_reporting_r15 = null;
     }
     if (_p_6) {
         b.setPath("BandParameters_v1530.stti-SPT-BandParameters-r15");
-        v.stti_spt_band_parameters_r15 = try root.decode_STTI_SPT_BandParameters_r15(b);
+        v.stti_spt_band_parameters_r15 = try internal.decode_STTI_SPT_BandParameters_r15(b);
     } else {
         v.stti_spt_band_parameters_r15 = null;
     }

@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // SRBs_ToBeSetupMod_ItemExtIEsValue is a CHOICE type for SRBs_ToBeSetupMod_ItemExtIEs values
 pub const SRBs_ToBeSetupMod_ItemExtIEsValue = union(enum) {
@@ -11,20 +12,37 @@ pub const SRBs_ToBeSetupMod_ItemExtIEsValue = union(enum) {
     uu_rlc_channel_id: *root.UuRLCChannelID,
     cg_sd_tindicator_setup: *root.CG_SDTindicatorSetup,
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
@@ -40,13 +58,13 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const SRBs_ToBeSetupMod_ItemExtIEsVal
     switch (v.*) {
         .none => {},
         .additional_duplication_indication => |payload| {
-            try root.encode_AdditionalDuplicationIndication(b, payload);
+            try internal.encode_AdditionalDuplicationIndication(b, payload);
         },
         .uu_rlc_channel_id => |payload| {
-            try root.encode_UuRLCChannelID(b, payload);
+            try internal.encode_UuRLCChannelID(b, payload);
         },
         .cg_sd_tindicator_setup => |payload| {
-            try root.encode_CG_SDTindicatorSetup(b, payload);
+            try internal.encode_CG_SDTindicatorSetup(b, payload);
         },
     }
 }
@@ -60,7 +78,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SRBs_ToBeSetupMod_ItemExtIE
         0 => {
             if (b.encoding == .aper) b.alignToByte();
             var val_tmp: root.AdditionalDuplicationIndication = undefined;
-            val_tmp = try root.decode_AdditionalDuplicationIndication(b);
+            val_tmp = try internal.decode_AdditionalDuplicationIndication(b);
             const ptr = try b.create(root.AdditionalDuplicationIndication);
             ptr.* = val_tmp;
             return .{ .additional_duplication_indication = ptr };
@@ -68,7 +86,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SRBs_ToBeSetupMod_ItemExtIE
         1 => {
             if (b.encoding == .aper) b.alignToByte();
             var val_tmp: root.UuRLCChannelID = undefined;
-            val_tmp = try root.decode_UuRLCChannelID(b);
+            val_tmp = try internal.decode_UuRLCChannelID(b);
             const ptr = try b.create(root.UuRLCChannelID);
             ptr.* = val_tmp;
             return .{ .uu_rlc_channel_id = ptr };
@@ -76,7 +94,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SRBs_ToBeSetupMod_ItemExtIE
         2 => {
             if (b.encoding == .aper) b.alignToByte();
             var val_tmp: root.CG_SDTindicatorSetup = undefined;
-            val_tmp = try root.decode_CG_SDTindicatorSetup(b);
+            val_tmp = try internal.decode_CG_SDTindicatorSetup(b);
             const ptr = try b.create(root.CG_SDTindicatorSetup);
             ptr.* = val_tmp;
             return .{ .cg_sd_tindicator_setup = ptr };

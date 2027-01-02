@@ -3,34 +3,55 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
+
+pub const CSI_RS_ResourceMapping_NrofPorts = enum(i64) { p1 = 0, p2 = 1, p4 = 2, p8 = 3, p12 = 4, p16 = 5, p24 = 6, p32 = 7, };
+pub const CSI_RS_ResourceMapping_Cdm_Type = enum(i64) { no_cdm = 0, fd_cdm2 = 1, cdm4_fd2_td2 = 2, cdm8_fd2_td4 = 3, };
 
 // CSI_RS_ResourceMapping is a SEQUENCE type
 pub const CSI_RS_ResourceMapping = struct {
     frequency_domain_allocation: root.CSI_RS_ResourceMapping_FrequencyDomainAllocation = .{ .none = {} },
-    nrof_ports: i64 = 0,
+    nrof_ports: CSI_RS_ResourceMapping_NrofPorts = @as(CSI_RS_ResourceMapping_NrofPorts, .p1),
     first_ofdm_symbol_in_time_domain: i64 = 0,
     first_ofdm_symbol_in_time_domain2: ?i64 = null,
-    cdm_type: i64 = 0,
+    cdm_type: CSI_RS_ResourceMapping_Cdm_Type = @as(CSI_RS_ResourceMapping_Cdm_Type, .no_cdm),
     density: root.CSI_RS_ResourceMapping_Density = .{ .none = {} },
     freq_band: root.CSI_FrequencyOccupation = .{},
     unknown_extension_payloads: []?[]u8 = &.{},
     unknown_extension_raw: runtime.BitString = .{},
     pub fn useTypedExtensions(self: *@This()) void { self.unknown_extension_raw = .{}; }
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
@@ -40,9 +61,10 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const CSI_RS_ResourceMapping) runtime
     try b.encodeBoolean(has_extensions);
     try b.encodeBoolean(v.first_ofdm_symbol_in_time_domain2 != null);
     b.setPath("CSI_RS_ResourceMapping.frequencyDomainAllocation");
-    try root.encode_CSI_RS_ResourceMapping_FrequencyDomainAllocation(b, &v.frequency_domain_allocation);
+    try internal.encode_CSI_RS_ResourceMapping_FrequencyDomainAllocation(b, &v.frequency_domain_allocation);
     b.setPath("CSI_RS_ResourceMapping.nrofPorts");
-    try b.encodeEnumerated(@as(i64, v.nrof_ports), 8);
+    const _enum_int_244: i64 = @intFromEnum(v.nrof_ports);
+    try b.encodeEnumerated(_enum_int_244, 8);
     b.setPath("CSI_RS_ResourceMapping.firstOFDMSymbolInTimeDomain");
     try b.encodeConstrainedInt(@as(i64, v.first_ofdm_symbol_in_time_domain), 0, 13);
     if (v.first_ofdm_symbol_in_time_domain2 != null) {
@@ -53,11 +75,12 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const CSI_RS_ResourceMapping) runtime
         }
     }
     b.setPath("CSI_RS_ResourceMapping.cdm-Type");
-    try b.encodeEnumerated(@as(i64, v.cdm_type), 4);
+    const _enum_int_245: i64 = @intFromEnum(v.cdm_type);
+    try b.encodeEnumerated(_enum_int_245, 4);
     b.setPath("CSI_RS_ResourceMapping.density");
-    try root.encode_CSI_RS_ResourceMapping_Density(b, &v.density);
+    try internal.encode_CSI_RS_ResourceMapping_Density(b, &v.density);
     b.setPath("CSI_RS_ResourceMapping.freqBand");
-    try root.encode_CSI_FrequencyOccupation(b, &v.freq_band);
+    try internal.encode_CSI_FrequencyOccupation(b, &v.freq_band);
     if (has_extensions) {
         if (v.unknown_extension_raw.bit_len > 0) {
             try b.writeBitStringRaw(v.unknown_extension_raw);
@@ -91,9 +114,9 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!CSI_RS_ResourceMapping {
     const has_extensions = try b.decodeBoolean();
     const _p_3 = try b.decodeBoolean();
     b.setPath("CSI_RS_ResourceMapping.frequencyDomainAllocation");
-    v.frequency_domain_allocation = try root.decode_CSI_RS_ResourceMapping_FrequencyDomainAllocation(b);
+    v.frequency_domain_allocation = try internal.decode_CSI_RS_ResourceMapping_FrequencyDomainAllocation(b);
     b.setPath("CSI_RS_ResourceMapping.nrofPorts");
-    v.nrof_ports = try b.decodeEnumerated(8);
+    v.nrof_ports = @enumFromInt(try b.decodeEnumerated(8));
     b.setPath("CSI_RS_ResourceMapping.firstOFDMSymbolInTimeDomain");
     v.first_ofdm_symbol_in_time_domain = try b.decodeConstrainedInt(0, 13);
     if (_p_3) {
@@ -103,11 +126,11 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!CSI_RS_ResourceMapping {
         v.first_ofdm_symbol_in_time_domain2 = null;
     }
     b.setPath("CSI_RS_ResourceMapping.cdm-Type");
-    v.cdm_type = try b.decodeEnumerated(4);
+    v.cdm_type = @enumFromInt(try b.decodeEnumerated(4));
     b.setPath("CSI_RS_ResourceMapping.density");
-    v.density = try root.decode_CSI_RS_ResourceMapping_Density(b);
+    v.density = try internal.decode_CSI_RS_ResourceMapping_Density(b);
     b.setPath("CSI_RS_ResourceMapping.freqBand");
-    v.freq_band = try root.decode_CSI_FrequencyOccupation(b);
+    v.freq_band = try internal.decode_CSI_FrequencyOccupation(b);
     v.unknown_extension_payloads = &.{};
     v.unknown_extension_raw = .{};
     if (has_extensions) {

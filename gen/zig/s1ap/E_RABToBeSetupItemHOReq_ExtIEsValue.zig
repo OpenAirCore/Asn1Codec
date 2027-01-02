@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // E_RABToBeSetupItemHOReq_ExtIEsValue is a CHOICE type for E_RABToBeSetupItemHOReq_ExtIEs values
 pub const E_RABToBeSetupItemHOReq_ExtIEsValue = union(enum) {
@@ -12,20 +13,37 @@ pub const E_RABToBeSetupItemHOReq_ExtIEsValue = union(enum) {
     ethernet_type: *root.Ethernet_Type,
     security_indication: *root.SecurityIndication,
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
@@ -42,16 +60,16 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const E_RABToBeSetupItemHOReq_ExtIEsV
     switch (v.*) {
         .none => {},
         .data_forwarding_not_possible => |payload| {
-            try root.encode_Data_Forwarding_Not_Possible(b, payload);
+            try internal.encode_Data_Forwarding_Not_Possible(b, payload);
         },
         .bearer_type => |payload| {
-            try root.encode_BearerType(b, payload);
+            try internal.encode_BearerType(b, payload);
         },
         .ethernet_type => |payload| {
-            try root.encode_Ethernet_Type(b, payload);
+            try internal.encode_Ethernet_Type(b, payload);
         },
         .security_indication => |payload| {
-            try root.encode_SecurityIndication(b, payload);
+            try internal.encode_SecurityIndication(b, payload);
         },
     }
 }
@@ -65,7 +83,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!E_RABToBeSetupItemHOReq_Ext
         0 => {
             if (b.encoding == .aper) b.alignToByte();
             var val_tmp: root.Data_Forwarding_Not_Possible = undefined;
-            val_tmp = try root.decode_Data_Forwarding_Not_Possible(b);
+            val_tmp = try internal.decode_Data_Forwarding_Not_Possible(b);
             const ptr = try b.create(root.Data_Forwarding_Not_Possible);
             ptr.* = val_tmp;
             return .{ .data_forwarding_not_possible = ptr };
@@ -73,7 +91,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!E_RABToBeSetupItemHOReq_Ext
         1 => {
             if (b.encoding == .aper) b.alignToByte();
             var val_tmp: root.BearerType = undefined;
-            val_tmp = try root.decode_BearerType(b);
+            val_tmp = try internal.decode_BearerType(b);
             const ptr = try b.create(root.BearerType);
             ptr.* = val_tmp;
             return .{ .bearer_type = ptr };
@@ -81,7 +99,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!E_RABToBeSetupItemHOReq_Ext
         2 => {
             if (b.encoding == .aper) b.alignToByte();
             var val_tmp: root.Ethernet_Type = undefined;
-            val_tmp = try root.decode_Ethernet_Type(b);
+            val_tmp = try internal.decode_Ethernet_Type(b);
             const ptr = try b.create(root.Ethernet_Type);
             ptr.* = val_tmp;
             return .{ .ethernet_type = ptr };
@@ -89,7 +107,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!E_RABToBeSetupItemHOReq_Ext
         3 => {
             if (b.encoding == .aper) b.alignToByte();
             var val_tmp: root.SecurityIndication = undefined;
-            val_tmp = try root.decode_SecurityIndication(b);
+            val_tmp = try internal.decode_SecurityIndication(b);
             const ptr = try b.create(root.SecurityIndication);
             ptr.* = val_tmp;
             return .{ .security_indication = ptr };

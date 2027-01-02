@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // GNSS_Link_CombinationsList_r15 is a SEQUENCE OF type
 pub const GNSS_Link_CombinationsList_r15 = []root.GNSS_Link_Combinations_r15;
@@ -11,7 +12,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const GNSS_Link_CombinationsList_r15)
     b.setPath("GNSS_Link_CombinationsList_r15");
     try runtime.encodeList(b, root.GNSS_Link_Combinations_r15, v.*, 1, 8, false, struct {
         fn item(enc: *runtime.Encoder, item_val: *const root.GNSS_Link_Combinations_r15) runtime.Error!void {
-            try root.encode_GNSS_Link_Combinations_r15(enc, &item_val.*);
+            try internal.encode_GNSS_Link_Combinations_r15(enc, &item_val.*);
         }
     }.item);
 }
@@ -22,7 +23,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!GNSS_Link_CombinationsList_
     b.setPath("GNSS_Link_CombinationsList_r15");
     return try runtime.decodeList(b, root.GNSS_Link_Combinations_r15, 1, 8, false, struct {
         fn item(dec: *runtime.Decoder) runtime.Error!root.GNSS_Link_Combinations_r15 {
-            return try root.decode_GNSS_Link_Combinations_r15(dec);
+            return try internal.decode_GNSS_Link_Combinations_r15(dec);
         }
     }.item);
 }

@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // SupportedUETypeList is a SEQUENCE OF type
 pub const SupportedUETypeList = []root.SupportedUETypeList_Item;
@@ -11,7 +12,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const SupportedUETypeList) runtime.Er
     b.setPath("SupportedUETypeList");
     try runtime.encodeList(b, root.SupportedUETypeList_Item, v.*, 1, root.maxnoofUETypes, false, struct {
         fn item(enc: *runtime.Encoder, item_val: *const root.SupportedUETypeList_Item) runtime.Error!void {
-            try root.encode_SupportedUETypeList_Item(enc, &item_val.*);
+            try internal.encode_SupportedUETypeList_Item(enc, &item_val.*);
         }
     }.item);
 }
@@ -22,7 +23,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SupportedUETypeList {
     b.setPath("SupportedUETypeList");
     return try runtime.decodeList(b, root.SupportedUETypeList_Item, 1, root.maxnoofUETypes, false, struct {
         fn item(dec: *runtime.Decoder) runtime.Error!root.SupportedUETypeList_Item {
-            return try root.decode_SupportedUETypeList_Item(dec);
+            return try internal.decode_SupportedUETypeList_Item(dec);
         }
     }.item);
 }

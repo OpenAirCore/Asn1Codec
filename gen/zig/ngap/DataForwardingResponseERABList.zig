@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // DataForwardingResponseERABList is a SEQUENCE OF type
 pub const DataForwardingResponseERABList = []root.DataForwardingResponseERABListItem;
@@ -11,7 +12,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const DataForwardingResponseERABList)
     b.setPath("DataForwardingResponseERABList");
     try runtime.encodeList(b, root.DataForwardingResponseERABListItem, v.*, 1, 256, false, struct {
         fn item(enc: *runtime.Encoder, item_val: *const root.DataForwardingResponseERABListItem) runtime.Error!void {
-            try root.encode_DataForwardingResponseERABListItem(enc, &item_val.*);
+            try internal.encode_DataForwardingResponseERABListItem(enc, &item_val.*);
         }
     }.item);
 }
@@ -22,7 +23,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!DataForwardingResponseERABL
     b.setPath("DataForwardingResponseERABList");
     return try runtime.decodeList(b, root.DataForwardingResponseERABListItem, 1, 256, false, struct {
         fn item(dec: *runtime.Decoder) runtime.Error!root.DataForwardingResponseERABListItem {
-            return try root.decode_DataForwardingResponseERABListItem(dec);
+            return try internal.decode_DataForwardingResponseERABListItem(dec);
         }
     }.item);
 }

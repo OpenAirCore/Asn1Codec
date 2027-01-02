@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // MN_to_SN_QMCCoordRequestList is a SEQUENCE OF type
 pub const MN_to_SN_QMCCoordRequestList = []root.MN_to_SN_QMCCoordRequestList_Item;
@@ -11,7 +12,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const MN_to_SN_QMCCoordRequestList) r
     b.setPath("MN_to_SN_QMCCoordRequestList");
     try runtime.encodeList(b, root.MN_to_SN_QMCCoordRequestList_Item, v.*, 1, root.maxnoofUEAppLayerMeas, false, struct {
         fn item(enc: *runtime.Encoder, item_val: *const root.MN_to_SN_QMCCoordRequestList_Item) runtime.Error!void {
-            try root.encode_MN_to_SN_QMCCoordRequestList_Item(enc, &item_val.*);
+            try internal.encode_MN_to_SN_QMCCoordRequestList_Item(enc, &item_val.*);
         }
     }.item);
 }
@@ -22,7 +23,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!MN_to_SN_QMCCoordRequestLis
     b.setPath("MN_to_SN_QMCCoordRequestList");
     return try runtime.decodeList(b, root.MN_to_SN_QMCCoordRequestList_Item, 1, root.maxnoofUEAppLayerMeas, false, struct {
         fn item(dec: *runtime.Decoder) runtime.Error!root.MN_to_SN_QMCCoordRequestList_Item {
-            return try root.decode_MN_to_SN_QMCCoordRequestList_Item(dec);
+            return try internal.decode_MN_to_SN_QMCCoordRequestList_Item(dec);
         }
     }.item);
 }

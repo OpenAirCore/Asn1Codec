@@ -3,31 +3,49 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // LoggedMBSFNMDT is a SEQUENCE type
 pub const LoggedMBSFNMDT = struct {
-    logging_interval: root.LoggingInterval = 0,
-    logging_duration: root.LoggingDuration = 0,
+    logging_interval: root.LoggingInterval = @as(root.LoggingInterval, .ms1280),
+    logging_duration: root.LoggingDuration = @as(root.LoggingDuration, .m10),
     mbsfn_result_to_log: ?root.MBSFN_ResultToLog = null,
     ie_extensions: ?[]root.LoggedMBSFNMDT_ExtIEs = null,
     unknown_extension_payloads: []?[]u8 = &.{},
     unknown_extension_raw: runtime.BitString = .{},
     pub fn useTypedExtensions(self: *@This()) void { self.unknown_extension_raw = .{}; }
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
@@ -38,21 +56,21 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const LoggedMBSFNMDT) runtime.Error!v
     try b.encodeBoolean(v.mbsfn_result_to_log != null);
     try b.encodeBoolean(v.ie_extensions != null);
     b.setPath("LoggedMBSFNMDT.loggingInterval");
-    try root.encode_LoggingInterval(b, &v.logging_interval);
+    try internal.encode_LoggingInterval(b, &v.logging_interval);
     b.setPath("LoggedMBSFNMDT.loggingDuration");
-    try root.encode_LoggingDuration(b, &v.logging_duration);
+    try internal.encode_LoggingDuration(b, &v.logging_duration);
     if (v.mbsfn_result_to_log != null) {
         b.setPath("LoggedMBSFNMDT.mBSFN-ResultToLog");
         if (v.mbsfn_result_to_log) |*val| {
             runtime.ignore(val);
-            try root.encode_MBSFN_ResultToLog(b, &val.*);
+            try internal.encode_MBSFN_ResultToLog(b, &val.*);
         }
     }
     if (v.ie_extensions != null) {
         b.setPath("LoggedMBSFNMDT.iE-Extensions");
         if (v.ie_extensions) |*val| {
             runtime.ignore(val);
-            try runtime.encodeList(b, root.LoggedMBSFNMDT_ExtIEs, val.*, 1, root.maxProtocolExtensions, false, root.encode_LoggedMBSFNMDT_ExtIEs);
+            try runtime.encodeList(b, root.LoggedMBSFNMDT_ExtIEs, val.*, 1, root.maxProtocolExtensions, false, internal.encode_LoggedMBSFNMDT_ExtIEs);
         }
     }
     if (has_extensions) {
@@ -89,18 +107,18 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!LoggedMBSFNMDT {
     const _p_2 = try b.decodeBoolean();
     const _p_3 = try b.decodeBoolean();
     b.setPath("LoggedMBSFNMDT.loggingInterval");
-    v.logging_interval = try root.decode_LoggingInterval(b);
+    v.logging_interval = try internal.decode_LoggingInterval(b);
     b.setPath("LoggedMBSFNMDT.loggingDuration");
-    v.logging_duration = try root.decode_LoggingDuration(b);
+    v.logging_duration = try internal.decode_LoggingDuration(b);
     if (_p_2) {
         b.setPath("LoggedMBSFNMDT.mBSFN-ResultToLog");
-        v.mbsfn_result_to_log = try root.decode_MBSFN_ResultToLog(b);
+        v.mbsfn_result_to_log = try internal.decode_MBSFN_ResultToLog(b);
     } else {
         v.mbsfn_result_to_log = null;
     }
     if (_p_3) {
         b.setPath("LoggedMBSFNMDT.iE-Extensions");
-        v.ie_extensions = try runtime.decodeList(b, root.LoggedMBSFNMDT_ExtIEs, 1, root.maxProtocolExtensions, false, root.decode_LoggedMBSFNMDT_ExtIEs);
+        v.ie_extensions = try runtime.decodeList(b, root.LoggedMBSFNMDT_ExtIEs, 1, root.maxProtocolExtensions, false, internal.decode_LoggedMBSFNMDT_ExtIEs);
     } else {
         v.ie_extensions = null;
     }

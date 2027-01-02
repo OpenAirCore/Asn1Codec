@@ -3,30 +3,55 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
+
+pub const LAA_Parameters_v1430_CrossCarrierSchedulingLAA_UL_r14 = enum(i64) { supported = 0, };
+pub const LAA_Parameters_v1430_UplinkLAA_r14 = enum(i64) { supported = 0, };
+pub const LAA_Parameters_v1430_TwoStepSchedulingTimingInfo_r14 = enum(i64) { n_plus1 = 0, n_plus2 = 1, n_plus3 = 2, };
+pub const LAA_Parameters_v1430_Uss_BlindDecodingAdjustment_r14 = enum(i64) { supported = 0, };
+pub const LAA_Parameters_v1430_Uss_BlindDecodingReduction_r14 = enum(i64) { supported = 0, };
+pub const LAA_Parameters_v1430_OutOfSequenceGrantHandling_r14 = enum(i64) { supported = 0, };
 
 // LAA_Parameters_v1430 is a SEQUENCE type
 pub const LAA_Parameters_v1430 = struct {
-    cross_carrier_scheduling_laa_ul_r14: ?i64 = null,
-    uplink_laa_r14: ?i64 = null,
-    two_step_scheduling_timing_info_r14: ?i64 = null,
-    uss_blind_decoding_adjustment_r14: ?i64 = null,
-    uss_blind_decoding_reduction_r14: ?i64 = null,
-    out_of_sequence_grant_handling_r14: ?i64 = null,
+    cross_carrier_scheduling_laa_ul_r14: ?LAA_Parameters_v1430_CrossCarrierSchedulingLAA_UL_r14 = null,
+    uplink_laa_r14: ?LAA_Parameters_v1430_UplinkLAA_r14 = null,
+    two_step_scheduling_timing_info_r14: ?LAA_Parameters_v1430_TwoStepSchedulingTimingInfo_r14 = null,
+    uss_blind_decoding_adjustment_r14: ?LAA_Parameters_v1430_Uss_BlindDecodingAdjustment_r14 = null,
+    uss_blind_decoding_reduction_r14: ?LAA_Parameters_v1430_Uss_BlindDecodingReduction_r14 = null,
+    out_of_sequence_grant_handling_r14: ?LAA_Parameters_v1430_OutOfSequenceGrantHandling_r14 = null,
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
@@ -42,42 +67,48 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const LAA_Parameters_v1430) runtime.E
         b.setPath("LAA_Parameters_v1430.crossCarrierSchedulingLAA-UL-r14");
         if (v.cross_carrier_scheduling_laa_ul_r14) |*val| {
             runtime.ignore(val);
-            try b.encodeEnumerated(@as(i64, val.*), 1);
+            const _enum_int_1169: i64 = @intFromEnum(val.*);
+            try b.encodeEnumerated(_enum_int_1169, 1);
         }
     }
     if (v.uplink_laa_r14 != null) {
         b.setPath("LAA_Parameters_v1430.uplinkLAA-r14");
         if (v.uplink_laa_r14) |*val| {
             runtime.ignore(val);
-            try b.encodeEnumerated(@as(i64, val.*), 1);
+            const _enum_int_1170: i64 = @intFromEnum(val.*);
+            try b.encodeEnumerated(_enum_int_1170, 1);
         }
     }
     if (v.two_step_scheduling_timing_info_r14 != null) {
         b.setPath("LAA_Parameters_v1430.twoStepSchedulingTimingInfo-r14");
         if (v.two_step_scheduling_timing_info_r14) |*val| {
             runtime.ignore(val);
-            try b.encodeEnumerated(@as(i64, val.*), 3);
+            const _enum_int_1171: i64 = @intFromEnum(val.*);
+            try b.encodeEnumerated(_enum_int_1171, 3);
         }
     }
     if (v.uss_blind_decoding_adjustment_r14 != null) {
         b.setPath("LAA_Parameters_v1430.uss-BlindDecodingAdjustment-r14");
         if (v.uss_blind_decoding_adjustment_r14) |*val| {
             runtime.ignore(val);
-            try b.encodeEnumerated(@as(i64, val.*), 1);
+            const _enum_int_1172: i64 = @intFromEnum(val.*);
+            try b.encodeEnumerated(_enum_int_1172, 1);
         }
     }
     if (v.uss_blind_decoding_reduction_r14 != null) {
         b.setPath("LAA_Parameters_v1430.uss-BlindDecodingReduction-r14");
         if (v.uss_blind_decoding_reduction_r14) |*val| {
             runtime.ignore(val);
-            try b.encodeEnumerated(@as(i64, val.*), 1);
+            const _enum_int_1173: i64 = @intFromEnum(val.*);
+            try b.encodeEnumerated(_enum_int_1173, 1);
         }
     }
     if (v.out_of_sequence_grant_handling_r14 != null) {
         b.setPath("LAA_Parameters_v1430.outOfSequenceGrantHandling-r14");
         if (v.out_of_sequence_grant_handling_r14) |*val| {
             runtime.ignore(val);
-            try b.encodeEnumerated(@as(i64, val.*), 1);
+            const _enum_int_1174: i64 = @intFromEnum(val.*);
+            try b.encodeEnumerated(_enum_int_1174, 1);
         }
     }
 }
@@ -95,37 +126,37 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!LAA_Parameters_v1430 {
     const _p_5 = try b.decodeBoolean();
     if (_p_0) {
         b.setPath("LAA_Parameters_v1430.crossCarrierSchedulingLAA-UL-r14");
-        v.cross_carrier_scheduling_laa_ul_r14 = try b.decodeEnumerated(1);
+        v.cross_carrier_scheduling_laa_ul_r14 = @enumFromInt(try b.decodeEnumerated(1));
     } else {
         v.cross_carrier_scheduling_laa_ul_r14 = null;
     }
     if (_p_1) {
         b.setPath("LAA_Parameters_v1430.uplinkLAA-r14");
-        v.uplink_laa_r14 = try b.decodeEnumerated(1);
+        v.uplink_laa_r14 = @enumFromInt(try b.decodeEnumerated(1));
     } else {
         v.uplink_laa_r14 = null;
     }
     if (_p_2) {
         b.setPath("LAA_Parameters_v1430.twoStepSchedulingTimingInfo-r14");
-        v.two_step_scheduling_timing_info_r14 = try b.decodeEnumerated(3);
+        v.two_step_scheduling_timing_info_r14 = @enumFromInt(try b.decodeEnumerated(3));
     } else {
         v.two_step_scheduling_timing_info_r14 = null;
     }
     if (_p_3) {
         b.setPath("LAA_Parameters_v1430.uss-BlindDecodingAdjustment-r14");
-        v.uss_blind_decoding_adjustment_r14 = try b.decodeEnumerated(1);
+        v.uss_blind_decoding_adjustment_r14 = @enumFromInt(try b.decodeEnumerated(1));
     } else {
         v.uss_blind_decoding_adjustment_r14 = null;
     }
     if (_p_4) {
         b.setPath("LAA_Parameters_v1430.uss-BlindDecodingReduction-r14");
-        v.uss_blind_decoding_reduction_r14 = try b.decodeEnumerated(1);
+        v.uss_blind_decoding_reduction_r14 = @enumFromInt(try b.decodeEnumerated(1));
     } else {
         v.uss_blind_decoding_reduction_r14 = null;
     }
     if (_p_5) {
         b.setPath("LAA_Parameters_v1430.outOfSequenceGrantHandling-r14");
-        v.out_of_sequence_grant_handling_r14 = try b.decodeEnumerated(1);
+        v.out_of_sequence_grant_handling_r14 = @enumFromInt(try b.decodeEnumerated(1));
     } else {
         v.out_of_sequence_grant_handling_r14 = null;
     }

@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // RelativePathDelay_ExtIEsValue is a CHOICE type for RelativePathDelay_ExtIEs values
 pub const RelativePathDelay_ExtIEsValue = union(enum) {
@@ -14,20 +15,37 @@ pub const RelativePathDelay_ExtIEsValue = union(enum) {
     reporting_granularitykminus5_additional_path: *root.ReportingGranularitykminus5AdditionalPath,
     reporting_granularitykminus6_additional_path: *root.ReportingGranularitykminus6AdditionalPath,
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
@@ -46,22 +64,22 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const RelativePathDelay_ExtIEsValue) 
     switch (v.*) {
         .none => {},
         .reporting_granularitykminus1_additional_path => |payload| {
-            try root.encode_ReportingGranularitykminus1AdditionalPath(b, payload);
+            try internal.encode_ReportingGranularitykminus1AdditionalPath(b, payload);
         },
         .reporting_granularitykminus2_additional_path => |payload| {
-            try root.encode_ReportingGranularitykminus2AdditionalPath(b, payload);
+            try internal.encode_ReportingGranularitykminus2AdditionalPath(b, payload);
         },
         .reporting_granularitykminus3_additional_path => |payload| {
-            try root.encode_ReportingGranularitykminus3AdditionalPath(b, payload);
+            try internal.encode_ReportingGranularitykminus3AdditionalPath(b, payload);
         },
         .reporting_granularitykminus4_additional_path => |payload| {
-            try root.encode_ReportingGranularitykminus4AdditionalPath(b, payload);
+            try internal.encode_ReportingGranularitykminus4AdditionalPath(b, payload);
         },
         .reporting_granularitykminus5_additional_path => |payload| {
-            try root.encode_ReportingGranularitykminus5AdditionalPath(b, payload);
+            try internal.encode_ReportingGranularitykminus5AdditionalPath(b, payload);
         },
         .reporting_granularitykminus6_additional_path => |payload| {
-            try root.encode_ReportingGranularitykminus6AdditionalPath(b, payload);
+            try internal.encode_ReportingGranularitykminus6AdditionalPath(b, payload);
         },
     }
 }
@@ -75,7 +93,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!RelativePathDelay_ExtIEsVal
         0 => {
             if (b.encoding == .aper) b.alignToByte();
             var val_tmp: root.ReportingGranularitykminus1AdditionalPath = undefined;
-            val_tmp = try root.decode_ReportingGranularitykminus1AdditionalPath(b);
+            val_tmp = try internal.decode_ReportingGranularitykminus1AdditionalPath(b);
             const ptr = try b.create(root.ReportingGranularitykminus1AdditionalPath);
             ptr.* = val_tmp;
             return .{ .reporting_granularitykminus1_additional_path = ptr };
@@ -83,7 +101,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!RelativePathDelay_ExtIEsVal
         1 => {
             if (b.encoding == .aper) b.alignToByte();
             var val_tmp: root.ReportingGranularitykminus2AdditionalPath = undefined;
-            val_tmp = try root.decode_ReportingGranularitykminus2AdditionalPath(b);
+            val_tmp = try internal.decode_ReportingGranularitykminus2AdditionalPath(b);
             const ptr = try b.create(root.ReportingGranularitykminus2AdditionalPath);
             ptr.* = val_tmp;
             return .{ .reporting_granularitykminus2_additional_path = ptr };
@@ -91,7 +109,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!RelativePathDelay_ExtIEsVal
         2 => {
             if (b.encoding == .aper) b.alignToByte();
             var val_tmp: root.ReportingGranularitykminus3AdditionalPath = undefined;
-            val_tmp = try root.decode_ReportingGranularitykminus3AdditionalPath(b);
+            val_tmp = try internal.decode_ReportingGranularitykminus3AdditionalPath(b);
             const ptr = try b.create(root.ReportingGranularitykminus3AdditionalPath);
             ptr.* = val_tmp;
             return .{ .reporting_granularitykminus3_additional_path = ptr };
@@ -99,7 +117,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!RelativePathDelay_ExtIEsVal
         3 => {
             if (b.encoding == .aper) b.alignToByte();
             var val_tmp: root.ReportingGranularitykminus4AdditionalPath = undefined;
-            val_tmp = try root.decode_ReportingGranularitykminus4AdditionalPath(b);
+            val_tmp = try internal.decode_ReportingGranularitykminus4AdditionalPath(b);
             const ptr = try b.create(root.ReportingGranularitykminus4AdditionalPath);
             ptr.* = val_tmp;
             return .{ .reporting_granularitykminus4_additional_path = ptr };
@@ -107,7 +125,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!RelativePathDelay_ExtIEsVal
         4 => {
             if (b.encoding == .aper) b.alignToByte();
             var val_tmp: root.ReportingGranularitykminus5AdditionalPath = undefined;
-            val_tmp = try root.decode_ReportingGranularitykminus5AdditionalPath(b);
+            val_tmp = try internal.decode_ReportingGranularitykminus5AdditionalPath(b);
             const ptr = try b.create(root.ReportingGranularitykminus5AdditionalPath);
             ptr.* = val_tmp;
             return .{ .reporting_granularitykminus5_additional_path = ptr };
@@ -115,7 +133,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!RelativePathDelay_ExtIEsVal
         5 => {
             if (b.encoding == .aper) b.alignToByte();
             var val_tmp: root.ReportingGranularitykminus6AdditionalPath = undefined;
-            val_tmp = try root.decode_ReportingGranularitykminus6AdditionalPath(b);
+            val_tmp = try internal.decode_ReportingGranularitykminus6AdditionalPath(b);
             const ptr = try b.create(root.ReportingGranularitykminus6AdditionalPath);
             ptr.* = val_tmp;
             return .{ .reporting_granularitykminus6_additional_path = ptr };

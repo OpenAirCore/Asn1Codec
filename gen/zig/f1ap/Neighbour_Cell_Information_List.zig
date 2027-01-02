@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // Neighbour_Cell_Information_List is a SEQUENCE OF type
 pub const Neighbour_Cell_Information_List = []root.Neighbour_Cell_Information_ItemIEs;
@@ -11,7 +12,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const Neighbour_Cell_Information_List
     b.setPath("Neighbour_Cell_Information_List");
     try runtime.encodeList(b, root.Neighbour_Cell_Information_ItemIEs, v.*, 1, root.maxCellingNBDU, false, struct {
         fn item(enc: *runtime.Encoder, item_val: *const root.Neighbour_Cell_Information_ItemIEs) runtime.Error!void {
-            try root.encode_Neighbour_Cell_Information_ItemIEs(enc, &item_val.*);
+            try internal.encode_Neighbour_Cell_Information_ItemIEs(enc, &item_val.*);
         }
     }.item);
 }
@@ -22,7 +23,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!Neighbour_Cell_Information_
     b.setPath("Neighbour_Cell_Information_List");
     return try runtime.decodeList(b, root.Neighbour_Cell_Information_ItemIEs, 1, root.maxCellingNBDU, false, struct {
         fn item(dec: *runtime.Decoder) runtime.Error!root.Neighbour_Cell_Information_ItemIEs {
-            return try root.decode_Neighbour_Cell_Information_ItemIEs(dec);
+            return try internal.decode_Neighbour_Cell_Information_ItemIEs(dec);
         }
     }.item);
 }

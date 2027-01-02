@@ -3,38 +3,61 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
+
+pub const IRAT_ParametersCDMA2000_1XRTT_Tx_Config1XRTT = enum(i64) { single = 0, dual = 1, };
+pub const IRAT_ParametersCDMA2000_1XRTT_Rx_Config1XRTT = enum(i64) { single = 0, dual = 1, };
 
 // IRAT_ParametersCDMA2000_1XRTT is a SEQUENCE type
 pub const IRAT_ParametersCDMA2000_1XRTT = struct {
     supported_band_list1_xrtt: root.SupportedBandList1XRTT = &.{},
-    tx_config1_xrtt: i64 = 0,
-    rx_config1_xrtt: i64 = 0,
+    tx_config1_xrtt: IRAT_ParametersCDMA2000_1XRTT_Tx_Config1XRTT = @as(IRAT_ParametersCDMA2000_1XRTT_Tx_Config1XRTT, .single),
+    rx_config1_xrtt: IRAT_ParametersCDMA2000_1XRTT_Rx_Config1XRTT = @as(IRAT_ParametersCDMA2000_1XRTT_Rx_Config1XRTT, .single),
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const IRAT_ParametersCDMA2000_1XRTT) runtime.Error!void {
     b.setPath("IRAT_ParametersCDMA2000_1XRTT");
     b.setPath("IRAT_ParametersCDMA2000_1XRTT.supportedBandList1XRTT");
-    try root.encode_SupportedBandList1XRTT(b, &v.supported_band_list1_xrtt);
+    try internal.encode_SupportedBandList1XRTT(b, &v.supported_band_list1_xrtt);
     b.setPath("IRAT_ParametersCDMA2000_1XRTT.tx-Config1XRTT");
-    try b.encodeEnumerated(@as(i64, v.tx_config1_xrtt), 2);
+    const _enum_int_1025: i64 = @intFromEnum(v.tx_config1_xrtt);
+    try b.encodeEnumerated(_enum_int_1025, 2);
     b.setPath("IRAT_ParametersCDMA2000_1XRTT.rx-Config1XRTT");
-    try b.encodeEnumerated(@as(i64, v.rx_config1_xrtt), 2);
+    const _enum_int_1026: i64 = @intFromEnum(v.rx_config1_xrtt);
+    try b.encodeEnumerated(_enum_int_1026, 2);
 }
 
 pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!IRAT_ParametersCDMA2000_1XRTT {
@@ -43,11 +66,11 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!IRAT_ParametersCDMA2000_1XR
     b.setPath("IRAT_ParametersCDMA2000_1XRTT");
     var v: IRAT_ParametersCDMA2000_1XRTT = .{};
     b.setPath("IRAT_ParametersCDMA2000_1XRTT.supportedBandList1XRTT");
-    v.supported_band_list1_xrtt = try root.decode_SupportedBandList1XRTT(b);
+    v.supported_band_list1_xrtt = try internal.decode_SupportedBandList1XRTT(b);
     b.setPath("IRAT_ParametersCDMA2000_1XRTT.tx-Config1XRTT");
-    v.tx_config1_xrtt = try b.decodeEnumerated(2);
+    v.tx_config1_xrtt = @enumFromInt(try b.decodeEnumerated(2));
     b.setPath("IRAT_ParametersCDMA2000_1XRTT.rx-Config1XRTT");
-    v.rx_config1_xrtt = try b.decodeEnumerated(2);
+    v.rx_config1_xrtt = @enumFromInt(try b.decodeEnumerated(2));
     return v;
 }
 

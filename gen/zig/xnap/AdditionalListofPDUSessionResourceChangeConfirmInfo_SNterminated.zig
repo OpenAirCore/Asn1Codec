@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // AdditionalListofPDUSessionResourceChangeConfirmInfo_SNterminated is a SEQUENCE OF type
 pub const AdditionalListofPDUSessionResourceChangeConfirmInfo_SNterminated = []root.AdditionalListofPDUSessionResourceChangeConfirmInfo_SNterminated_Item;
@@ -11,7 +12,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const AdditionalListofPDUSessionResou
     b.setPath("AdditionalListofPDUSessionResourceChangeConfirmInfo_SNterminated");
     try runtime.encodeList(b, root.AdditionalListofPDUSessionResourceChangeConfirmInfo_SNterminated_Item, v.*, 1, root.maxnoofTargetSNsMinusOne, false, struct {
         fn item(enc: *runtime.Encoder, item_val: *const root.AdditionalListofPDUSessionResourceChangeConfirmInfo_SNterminated_Item) runtime.Error!void {
-            try root.encode_AdditionalListofPDUSessionResourceChangeConfirmInfo_SNterminated_Item(enc, &item_val.*);
+            try internal.encode_AdditionalListofPDUSessionResourceChangeConfirmInfo_SNterminated_Item(enc, &item_val.*);
         }
     }.item);
 }
@@ -22,7 +23,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!AdditionalListofPDUSessionR
     b.setPath("AdditionalListofPDUSessionResourceChangeConfirmInfo_SNterminated");
     return try runtime.decodeList(b, root.AdditionalListofPDUSessionResourceChangeConfirmInfo_SNterminated_Item, 1, root.maxnoofTargetSNsMinusOne, false, struct {
         fn item(dec: *runtime.Decoder) runtime.Error!root.AdditionalListofPDUSessionResourceChangeConfirmInfo_SNterminated_Item {
-            return try root.decode_AdditionalListofPDUSessionResourceChangeConfirmInfo_SNterminated_Item(dec);
+            return try internal.decode_AdditionalListofPDUSessionResourceChangeConfirmInfo_SNterminated_Item(dec);
         }
     }.item);
 }

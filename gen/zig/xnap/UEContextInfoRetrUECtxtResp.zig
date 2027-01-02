@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // UEContextInfoRetrUECtxtResp is a SEQUENCE type
 pub const UEContextInfoRetrUECtxtResp = struct {
@@ -20,20 +21,37 @@ pub const UEContextInfoRetrUECtxtResp = struct {
     unknown_extension_raw: runtime.BitString = .{},
     pub fn useTypedExtensions(self: *@This()) void { self.unknown_extension_raw = .{}; }
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
@@ -45,38 +63,38 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const UEContextInfoRetrUECtxtResp) ru
     try b.encodeBoolean(v.index_to_rat_frequency_selection_priority != null);
     try b.encodeBoolean(v.ie_extension != null);
     b.setPath("UEContextInfoRetrUECtxtResp.ng-c-UE-signalling-ref");
-    try root.encode_AMF_UE_NGAP_ID(b, &v.ng_c_ue_signalling_ref);
+    try internal.encode_AMF_UE_NGAP_ID(b, &v.ng_c_ue_signalling_ref);
     b.setPath("UEContextInfoRetrUECtxtResp.signalling-TNL-at-source");
-    try root.encode_CPTransportLayerInformation(b, &v.signalling_tnl_at_source);
+    try internal.encode_CPTransportLayerInformation(b, &v.signalling_tnl_at_source);
     b.setPath("UEContextInfoRetrUECtxtResp.ueSecurityCapabilities");
-    try root.encode_UESecurityCapabilities(b, &v.ue_security_capabilities);
+    try internal.encode_UESecurityCapabilities(b, &v.ue_security_capabilities);
     b.setPath("UEContextInfoRetrUECtxtResp.securityInformation");
-    try root.encode_AS_SecurityInformation(b, &v.security_information);
+    try internal.encode_AS_SecurityInformation(b, &v.security_information);
     b.setPath("UEContextInfoRetrUECtxtResp.ue-AMBR");
-    try root.encode_UEAggregateMaximumBitRate(b, &v.ue_ambr);
+    try internal.encode_UEAggregateMaximumBitRate(b, &v.ue_ambr);
     b.setPath("UEContextInfoRetrUECtxtResp.pduSessionResourcesToBeSetup-List");
-    try root.encode_PDUSessionResourcesToBeSetup_List(b, &v.pdu_session_resources_to_be_setup_list);
+    try internal.encode_PDUSessionResourcesToBeSetup_List(b, &v.pdu_session_resources_to_be_setup_list);
     b.setPath("UEContextInfoRetrUECtxtResp.rrc-Context");
     try b.encodeOctetString(v.rrc_context, 0, -1);
     if (v.mobility_restriction_list != null) {
         b.setPath("UEContextInfoRetrUECtxtResp.mobilityRestrictionList");
         if (v.mobility_restriction_list) |*val| {
             runtime.ignore(val);
-            try root.encode_MobilityRestrictionList(b, &val.*);
+            try internal.encode_MobilityRestrictionList(b, &val.*);
         }
     }
     if (v.index_to_rat_frequency_selection_priority != null) {
         b.setPath("UEContextInfoRetrUECtxtResp.indexToRatFrequencySelectionPriority");
         if (v.index_to_rat_frequency_selection_priority) |*val| {
             runtime.ignore(val);
-            try root.encode_RFSP_Index(b, &val.*);
+            try internal.encode_RFSP_Index(b, &val.*);
         }
     }
     if (v.ie_extension != null) {
         b.setPath("UEContextInfoRetrUECtxtResp.iE-Extension");
         if (v.ie_extension) |*val| {
             runtime.ignore(val);
-            try runtime.encodeList(b, root.UEContextInfoRetrUECtxtResp_ExtIEs, val.*, 1, root.maxProtocolExtensions, false, root.encode_UEContextInfoRetrUECtxtResp_ExtIEs);
+            try runtime.encodeList(b, root.UEContextInfoRetrUECtxtResp_ExtIEs, val.*, 1, root.maxProtocolExtensions, false, internal.encode_UEContextInfoRetrUECtxtResp_ExtIEs);
         }
     }
     if (has_extensions) {
@@ -114,34 +132,34 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!UEContextInfoRetrUECtxtResp
     const _p_8 = try b.decodeBoolean();
     const _p_9 = try b.decodeBoolean();
     b.setPath("UEContextInfoRetrUECtxtResp.ng-c-UE-signalling-ref");
-    v.ng_c_ue_signalling_ref = try root.decode_AMF_UE_NGAP_ID(b);
+    v.ng_c_ue_signalling_ref = try internal.decode_AMF_UE_NGAP_ID(b);
     b.setPath("UEContextInfoRetrUECtxtResp.signalling-TNL-at-source");
-    v.signalling_tnl_at_source = try root.decode_CPTransportLayerInformation(b);
+    v.signalling_tnl_at_source = try internal.decode_CPTransportLayerInformation(b);
     b.setPath("UEContextInfoRetrUECtxtResp.ueSecurityCapabilities");
-    v.ue_security_capabilities = try root.decode_UESecurityCapabilities(b);
+    v.ue_security_capabilities = try internal.decode_UESecurityCapabilities(b);
     b.setPath("UEContextInfoRetrUECtxtResp.securityInformation");
-    v.security_information = try root.decode_AS_SecurityInformation(b);
+    v.security_information = try internal.decode_AS_SecurityInformation(b);
     b.setPath("UEContextInfoRetrUECtxtResp.ue-AMBR");
-    v.ue_ambr = try root.decode_UEAggregateMaximumBitRate(b);
+    v.ue_ambr = try internal.decode_UEAggregateMaximumBitRate(b);
     b.setPath("UEContextInfoRetrUECtxtResp.pduSessionResourcesToBeSetup-List");
-    v.pdu_session_resources_to_be_setup_list = try root.decode_PDUSessionResourcesToBeSetup_List(b);
+    v.pdu_session_resources_to_be_setup_list = try internal.decode_PDUSessionResourcesToBeSetup_List(b);
     b.setPath("UEContextInfoRetrUECtxtResp.rrc-Context");
     v.rrc_context = try b.decodeOctetString(0, -1);
     if (_p_7) {
         b.setPath("UEContextInfoRetrUECtxtResp.mobilityRestrictionList");
-        v.mobility_restriction_list = try root.decode_MobilityRestrictionList(b);
+        v.mobility_restriction_list = try internal.decode_MobilityRestrictionList(b);
     } else {
         v.mobility_restriction_list = null;
     }
     if (_p_8) {
         b.setPath("UEContextInfoRetrUECtxtResp.indexToRatFrequencySelectionPriority");
-        v.index_to_rat_frequency_selection_priority = try root.decode_RFSP_Index(b);
+        v.index_to_rat_frequency_selection_priority = try internal.decode_RFSP_Index(b);
     } else {
         v.index_to_rat_frequency_selection_priority = null;
     }
     if (_p_9) {
         b.setPath("UEContextInfoRetrUECtxtResp.iE-Extension");
-        v.ie_extension = try runtime.decodeList(b, root.UEContextInfoRetrUECtxtResp_ExtIEs, 1, root.maxProtocolExtensions, false, root.decode_UEContextInfoRetrUECtxtResp_ExtIEs);
+        v.ie_extension = try runtime.decodeList(b, root.UEContextInfoRetrUECtxtResp_ExtIEs, 1, root.maxProtocolExtensions, false, internal.decode_UEContextInfoRetrUECtxtResp_ExtIEs);
     } else {
         v.ie_extension = null;
     }
@@ -182,7 +200,7 @@ pub fn validateImpl(v: *const UEContextInfoRetrUECtxtResp) runtime.Error!void {
             for (items[0..item_i]) |prev| {
                 if (prev.id == item.id) return error.ConstraintViolation;
             }
-            root.validate_UEContextInfoRetrUECtxtResp_ExtIEs(&item) catch return error.ConstraintViolation;
+            internal.validate_UEContextInfoRetrUECtxtResp_ExtIEs(&item) catch return error.ConstraintViolation;
         }
     }
     return;

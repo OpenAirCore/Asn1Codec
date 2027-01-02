@@ -3,6 +3,9 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
+
+pub const CGI_InfoNR_CellReservedForOtherUse_r16 = enum(i64) { true = 0, };
 
 // CGI_InfoNR is a SEQUENCE type
 pub const CGI_InfoNR = struct {
@@ -10,25 +13,42 @@ pub const CGI_InfoNR = struct {
     frequency_band_list: ?root.MultiFrequencyBandListNR = null,
     no_sib1: ?root.CGI_InfoNR_NoSIB1 = null,
     npn_identity_info_list_r16: ?root.NPN_IdentityInfoList_r16 = null,
-    cell_reserved_for_other_use_r16: ?i64 = null,
+    cell_reserved_for_other_use_r16: ?CGI_InfoNR_CellReservedForOtherUse_r16 = null,
     unknown_extension_payloads: []?[]u8 = &.{},
     unknown_extension_raw: runtime.BitString = .{},
     pub fn useTypedExtensions(self: *@This()) void { self.unknown_extension_raw = .{}; }
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
@@ -45,21 +65,21 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const CGI_InfoNR) runtime.Error!void 
         b.setPath("CGI_InfoNR.plmn-IdentityInfoList");
         if (v.plmn_identity_info_list) |*val| {
             runtime.ignore(val);
-            try root.encode_PLMN_IdentityInfoList(b, &val.*);
+            try internal.encode_PLMN_IdentityInfoList(b, &val.*);
         }
     }
     if (v.frequency_band_list != null) {
         b.setPath("CGI_InfoNR.frequencyBandList");
         if (v.frequency_band_list) |*val| {
             runtime.ignore(val);
-            try root.encode_MultiFrequencyBandListNR(b, &val.*);
+            try internal.encode_MultiFrequencyBandListNR(b, &val.*);
         }
     }
     if (v.no_sib1 != null) {
         b.setPath("CGI_InfoNR.noSIB1");
         if (v.no_sib1) |*val| {
             runtime.ignore(val);
-            try root.encode_CGI_InfoNR_NoSIB1(b, &val.*);
+            try internal.encode_CGI_InfoNR_NoSIB1(b, &val.*);
         }
     }
     if (has_extensions) {
@@ -89,7 +109,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const CGI_InfoNR) runtime.Error!void 
                 group_payload_0.setPath("CGI_InfoNR.npn-IdentityInfoList-r16");
                 if (v.npn_identity_info_list_r16) |*val| {
                     runtime.ignore(val);
-                    try root.encode_NPN_IdentityInfoList_r16(group_payload_0, &val.*);
+                    try internal.encode_NPN_IdentityInfoList_r16(group_payload_0, &val.*);
                 }
             }
             const _group_bytes = group_payload_0.bytes();
@@ -110,7 +130,8 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const CGI_InfoNR) runtime.Error!void 
                 group_payload_1.setPath("CGI_InfoNR.cellReservedForOtherUse-r16");
                 if (v.cell_reserved_for_other_use_r16) |*val| {
                     runtime.ignore(val);
-                    try group_payload_1.encodeEnumerated(@as(i64, val.*), 1);
+                    const _enum_int_203: i64 = @intFromEnum(val.*);
+                    try group_payload_1.encodeEnumerated(_enum_int_203, 1);
                 }
             }
             const _group_bytes = group_payload_1.bytes();
@@ -143,19 +164,19 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!CGI_InfoNR {
     const _p_2 = try b.decodeBoolean();
     if (_p_0) {
         b.setPath("CGI_InfoNR.plmn-IdentityInfoList");
-        v.plmn_identity_info_list = try root.decode_PLMN_IdentityInfoList(b);
+        v.plmn_identity_info_list = try internal.decode_PLMN_IdentityInfoList(b);
     } else {
         v.plmn_identity_info_list = null;
     }
     if (_p_1) {
         b.setPath("CGI_InfoNR.frequencyBandList");
-        v.frequency_band_list = try root.decode_MultiFrequencyBandListNR(b);
+        v.frequency_band_list = try internal.decode_MultiFrequencyBandListNR(b);
     } else {
         v.frequency_band_list = null;
     }
     if (_p_2) {
         b.setPath("CGI_InfoNR.noSIB1");
-        v.no_sib1 = try root.decode_CGI_InfoNR_NoSIB1(b);
+        v.no_sib1 = try internal.decode_CGI_InfoNR_NoSIB1(b);
     } else {
         v.no_sib1 = null;
     }
@@ -187,7 +208,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!CGI_InfoNR {
                     const p_0 = try payload.decodeBoolean();
                     if (p_0) {
                         payload.setPath("CGI_InfoNR.npn-IdentityInfoList-r16");
-                        v.npn_identity_info_list_r16 = try root.decode_NPN_IdentityInfoList_r16(payload);
+                        v.npn_identity_info_list_r16 = try internal.decode_NPN_IdentityInfoList_r16(payload);
                     } else {
                         v.npn_identity_info_list_r16 = null;
                     }
@@ -196,7 +217,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!CGI_InfoNR {
                     const p_0 = try payload.decodeBoolean();
                     if (p_0) {
                         payload.setPath("CGI_InfoNR.cellReservedForOtherUse-r16");
-                        v.cell_reserved_for_other_use_r16 = try payload.decodeEnumerated(1);
+                        v.cell_reserved_for_other_use_r16 = @enumFromInt(try payload.decodeEnumerated(1));
                     } else {
                         v.cell_reserved_for_other_use_r16 = null;
                     }

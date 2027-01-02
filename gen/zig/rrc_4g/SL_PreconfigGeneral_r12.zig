@@ -3,6 +3,9 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
+
+pub const SL_PreconfigGeneral_r12_Sl_bandwidth_r12 = enum(i64) { n6 = 0, n15 = 1, n25 = 2, n50 = 3, n75 = 4, n100 = 5, };
 
 // SL_PreconfigGeneral_r12 is a SEQUENCE type
 pub const SL_PreconfigGeneral_r12 = struct {
@@ -10,7 +13,7 @@ pub const SL_PreconfigGeneral_r12 = struct {
     carrier_freq_r12: root.ARFCN_ValueEUTRA_r9 = 0,
     max_tx_power_r12: root.P_Max = 0,
     additional_spectrum_emission_r12: root.AdditionalSpectrumEmission = 0,
-    sl_bandwidth_r12: i64 = 0,
+    sl_bandwidth_r12: SL_PreconfigGeneral_r12_Sl_bandwidth_r12 = @as(SL_PreconfigGeneral_r12_Sl_bandwidth_r12, .n6),
     tdd_config_sl_r12: root.TDD_ConfigSL_r12 = .{},
     reserved_r12: runtime.BitString = .{},
     additional_spectrum_emission_v1440: ?root.AdditionalSpectrumEmission_v10l0 = null,
@@ -18,20 +21,37 @@ pub const SL_PreconfigGeneral_r12 = struct {
     unknown_extension_raw: runtime.BitString = .{},
     pub fn useTypedExtensions(self: *@This()) void { self.unknown_extension_raw = .{}; }
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
@@ -41,17 +61,18 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const SL_PreconfigGeneral_r12) runtim
     if (!has_extensions) has_extensions = v.additional_spectrum_emission_v1440 != null;
     try b.encodeBoolean(has_extensions);
     b.setPath("SL_PreconfigGeneral_r12.rohc-Profiles-r12");
-    try root.encode_SL_PreconfigGeneral_r12_Rohc_Profiles_r12(b, &v.rohc_profiles_r12);
+    try internal.encode_SL_PreconfigGeneral_r12_Rohc_Profiles_r12(b, &v.rohc_profiles_r12);
     b.setPath("SL_PreconfigGeneral_r12.carrierFreq-r12");
-    try root.encode_ARFCN_ValueEUTRA_r9(b, &v.carrier_freq_r12);
+    try internal.encode_ARFCN_ValueEUTRA_r9(b, &v.carrier_freq_r12);
     b.setPath("SL_PreconfigGeneral_r12.maxTxPower-r12");
-    try root.encode_P_Max(b, &v.max_tx_power_r12);
+    try internal.encode_P_Max(b, &v.max_tx_power_r12);
     b.setPath("SL_PreconfigGeneral_r12.additionalSpectrumEmission-r12");
-    try root.encode_AdditionalSpectrumEmission(b, &v.additional_spectrum_emission_r12);
+    try internal.encode_AdditionalSpectrumEmission(b, &v.additional_spectrum_emission_r12);
     b.setPath("SL_PreconfigGeneral_r12.sl-bandwidth-r12");
-    try b.encodeEnumerated(@as(i64, v.sl_bandwidth_r12), 6);
+    const _enum_int_1623: i64 = @intFromEnum(v.sl_bandwidth_r12);
+    try b.encodeEnumerated(_enum_int_1623, 6);
     b.setPath("SL_PreconfigGeneral_r12.tdd-ConfigSL-r12");
-    try root.encode_TDD_ConfigSL_r12(b, &v.tdd_config_sl_r12);
+    try internal.encode_TDD_ConfigSL_r12(b, &v.tdd_config_sl_r12);
     b.setPath("SL_PreconfigGeneral_r12.reserved-r12");
     try b.encodeBitString((v.reserved_r12).data, 19, 19, 19);
     if (has_extensions) {
@@ -81,7 +102,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const SL_PreconfigGeneral_r12) runtim
                 group_payload_0.setPath("SL_PreconfigGeneral_r12.additionalSpectrumEmission-v1440");
                 if (v.additional_spectrum_emission_v1440) |*val| {
                     runtime.ignore(val);
-                    try root.encode_AdditionalSpectrumEmission_v10l0(group_payload_0, &val.*);
+                    try internal.encode_AdditionalSpectrumEmission_v10l0(group_payload_0, &val.*);
                 }
             }
             const _group_bytes = group_payload_0.bytes();
@@ -110,17 +131,17 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SL_PreconfigGeneral_r12 {
     var v: SL_PreconfigGeneral_r12 = .{};
     const has_extensions = try b.decodeBoolean();
     b.setPath("SL_PreconfigGeneral_r12.rohc-Profiles-r12");
-    v.rohc_profiles_r12 = try root.decode_SL_PreconfigGeneral_r12_Rohc_Profiles_r12(b);
+    v.rohc_profiles_r12 = try internal.decode_SL_PreconfigGeneral_r12_Rohc_Profiles_r12(b);
     b.setPath("SL_PreconfigGeneral_r12.carrierFreq-r12");
-    v.carrier_freq_r12 = try root.decode_ARFCN_ValueEUTRA_r9(b);
+    v.carrier_freq_r12 = try internal.decode_ARFCN_ValueEUTRA_r9(b);
     b.setPath("SL_PreconfigGeneral_r12.maxTxPower-r12");
-    v.max_tx_power_r12 = try root.decode_P_Max(b);
+    v.max_tx_power_r12 = try internal.decode_P_Max(b);
     b.setPath("SL_PreconfigGeneral_r12.additionalSpectrumEmission-r12");
-    v.additional_spectrum_emission_r12 = try root.decode_AdditionalSpectrumEmission(b);
+    v.additional_spectrum_emission_r12 = try internal.decode_AdditionalSpectrumEmission(b);
     b.setPath("SL_PreconfigGeneral_r12.sl-bandwidth-r12");
-    v.sl_bandwidth_r12 = try b.decodeEnumerated(6);
+    v.sl_bandwidth_r12 = @enumFromInt(try b.decodeEnumerated(6));
     b.setPath("SL_PreconfigGeneral_r12.tdd-ConfigSL-r12");
-    v.tdd_config_sl_r12 = try root.decode_TDD_ConfigSL_r12(b);
+    v.tdd_config_sl_r12 = try internal.decode_TDD_ConfigSL_r12(b);
     b.setPath("SL_PreconfigGeneral_r12.reserved-r12");
     v.reserved_r12 = try b.decodeBitString(19, 19);
     v.unknown_extension_payloads = &.{};
@@ -150,7 +171,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SL_PreconfigGeneral_r12 {
                     const p_0 = try payload.decodeBoolean();
                     if (p_0) {
                         payload.setPath("SL_PreconfigGeneral_r12.additionalSpectrumEmission-v1440");
-                        v.additional_spectrum_emission_v1440 = try root.decode_AdditionalSpectrumEmission_v10l0(payload);
+                        v.additional_spectrum_emission_v1440 = try internal.decode_AdditionalSpectrumEmission_v10l0(payload);
                     } else {
                         v.additional_spectrum_emission_v1440 = null;
                     }

@@ -3,18 +3,34 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // AccessStratumRelease is an ENUMERATED type
-pub const AccessStratumRelease = i64;
+pub const AccessStratumRelease = enum(i64) {
+    rel8 = 0,
+    rel9 = 1,
+    rel10 = 2,
+    rel11 = 3,
+    rel12 = 4,
+    rel13 = 5,
+    rel14 = 6,
+    rel15 = 7,
+    rel16 = 8,
+    rel17 = 9,
+    rel18 = 10,
+    rel19 = 11,
+    _,
+};
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const AccessStratumRelease) runtime.Error!void {
     b.setPath("AccessStratumRelease");
-    if (v.* < 8) {
+    const _int: i64 = @intFromEnum(v.*);
+    if (_int < 8) {
         try b.encodeBoolean(false);
-        try b.encodeConstrainedInt(v.*, 0, 7);
+        try b.encodeConstrainedInt(_int, 0, 7);
     } else {
         try b.encodeBoolean(true);
-        try b.encodeNormallySmallLength(v.* - 8);
+        try b.encodeNormallySmallLength(_int - 8);
     }
 }
 
@@ -25,9 +41,21 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!AccessStratumRelease {
     const ext = try b.decodeBoolean();
     if (ext) {
         const ns = try b.decodeNormallySmallLength();
-        return 8 + ns;
+        const _raw = std.math.add(i64, 8, ns) catch return b.fail(error.ConstraintViolation);
+        return @enumFromInt(_raw);
     }
-    return try b.decodeConstrainedInt(0, 7);
+    const _raw = try b.decodeConstrainedInt(0, 7);
+    return switch (_raw) {
+        0 => .rel8,
+        1 => .rel9,
+        2 => .rel10,
+        3 => .rel11,
+        4 => .rel12,
+        5 => .rel13,
+        6 => .rel14,
+        7 => .rel15,
+        else => return b.fail(error.InvalidEnum),
+    };
 }
 
 pub fn validateImpl(v: *const AccessStratumRelease) runtime.Error!void { _ = v; }

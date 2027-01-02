@@ -3,20 +3,58 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // GNSS_ValidityDuration_r17 is an ENUMERATED type
-pub const GNSS_ValidityDuration_r17 = i64;
+pub const GNSS_ValidityDuration_r17 = enum(i64) {
+    s10 = 0,
+    s20 = 1,
+    s30 = 2,
+    s40 = 3,
+    s50 = 4,
+    s60 = 5,
+    min5 = 6,
+    min10 = 7,
+    min15 = 8,
+    min20 = 9,
+    min25 = 10,
+    min30 = 11,
+    min50 = 12,
+    min90 = 13,
+    min120 = 14,
+    infinity = 15,
+};
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const GNSS_ValidityDuration_r17) runtime.Error!void {
     b.setPath("GNSS_ValidityDuration_r17");
-    try b.encodeEnumerated(v.*, 16);
+    const _int: i64 = @intFromEnum(v.*);
+    try b.encodeEnumerated(_int, 16);
 }
 
 pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!GNSS_ValidityDuration_r17 {
     try b.enter();
     defer b.leave();
     b.setPath("GNSS_ValidityDuration_r17");
-    return try b.decodeEnumerated(16);
+    const _raw = try b.decodeEnumerated(16);
+    return switch (_raw) {
+        0 => .s10,
+        1 => .s20,
+        2 => .s30,
+        3 => .s40,
+        4 => .s50,
+        5 => .s60,
+        6 => .min5,
+        7 => .min10,
+        8 => .min15,
+        9 => .min20,
+        10 => .min25,
+        11 => .min30,
+        12 => .min50,
+        13 => .min90,
+        14 => .min120,
+        15 => .infinity,
+        else => return b.fail(error.InvalidEnum),
+    };
 }
 
 pub fn validateImpl(v: *const GNSS_ValidityDuration_r17) runtime.Error!void { _ = v; }

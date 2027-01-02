@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // Remaining_time_based_rLC_threshold is an INTEGER type
 pub const Remaining_time_based_rLC_threshold = i64;

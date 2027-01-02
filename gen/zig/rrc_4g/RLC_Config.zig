@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // RLC_Config is a CHOICE type
 pub const RLC_ConfigUnknownExtension = struct {
@@ -18,20 +19,37 @@ pub const RLC_Config = union(enum) {
     um_uni_directional_dl: *root.RLC_Config_Um_Uni_Directional_DL,
     unknown_extension: RLC_ConfigUnknownExtension,
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
@@ -61,7 +79,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const RLC_Config) runtime.Error!void 
             try b.encodeBoolean(false);
             try b.encodeEnumerated(0, 4);
             b.setPath("RLC_Config.am");
-            try root.encode_RLC_Config_Am(b, payload);
+            try internal.encode_RLC_Config_Am(b, payload);
             return;
         },
         .um_bi_directional => |payload| {
@@ -69,7 +87,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const RLC_Config) runtime.Error!void 
             try b.encodeBoolean(false);
             try b.encodeEnumerated(1, 4);
             b.setPath("RLC_Config.um-Bi-Directional");
-            try root.encode_RLC_Config_Um_Bi_Directional(b, payload);
+            try internal.encode_RLC_Config_Um_Bi_Directional(b, payload);
             return;
         },
         .um_uni_directional_ul => |payload| {
@@ -77,7 +95,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const RLC_Config) runtime.Error!void 
             try b.encodeBoolean(false);
             try b.encodeEnumerated(2, 4);
             b.setPath("RLC_Config.um-Uni-Directional-UL");
-            try root.encode_RLC_Config_Um_Uni_Directional_UL(b, payload);
+            try internal.encode_RLC_Config_Um_Uni_Directional_UL(b, payload);
             return;
         },
         .um_uni_directional_dl => |payload| {
@@ -85,7 +103,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const RLC_Config) runtime.Error!void 
             try b.encodeBoolean(false);
             try b.encodeEnumerated(3, 4);
             b.setPath("RLC_Config.um-Uni-Directional-DL");
-            try root.encode_RLC_Config_Um_Uni_Directional_DL(b, payload);
+            try internal.encode_RLC_Config_Um_Uni_Directional_DL(b, payload);
             return;
         },
     }
@@ -106,7 +124,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!RLC_Config {
         0 => {
             b.setPath("RLC_Config.am");
             var _val: root.RLC_Config_Am = undefined;
-            _val = try root.decode_RLC_Config_Am(b);
+            _val = try internal.decode_RLC_Config_Am(b);
             const _ptr = try b.create(root.RLC_Config_Am);
             _ptr.* = _val;
             return .{ .am = _ptr };
@@ -114,7 +132,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!RLC_Config {
         1 => {
             b.setPath("RLC_Config.um-Bi-Directional");
             var _val: root.RLC_Config_Um_Bi_Directional = undefined;
-            _val = try root.decode_RLC_Config_Um_Bi_Directional(b);
+            _val = try internal.decode_RLC_Config_Um_Bi_Directional(b);
             const _ptr = try b.create(root.RLC_Config_Um_Bi_Directional);
             _ptr.* = _val;
             return .{ .um_bi_directional = _ptr };
@@ -122,7 +140,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!RLC_Config {
         2 => {
             b.setPath("RLC_Config.um-Uni-Directional-UL");
             var _val: root.RLC_Config_Um_Uni_Directional_UL = undefined;
-            _val = try root.decode_RLC_Config_Um_Uni_Directional_UL(b);
+            _val = try internal.decode_RLC_Config_Um_Uni_Directional_UL(b);
             const _ptr = try b.create(root.RLC_Config_Um_Uni_Directional_UL);
             _ptr.* = _val;
             return .{ .um_uni_directional_ul = _ptr };
@@ -130,7 +148,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!RLC_Config {
         3 => {
             b.setPath("RLC_Config.um-Uni-Directional-DL");
             var _val: root.RLC_Config_Um_Uni_Directional_DL = undefined;
-            _val = try root.decode_RLC_Config_Um_Uni_Directional_DL(b);
+            _val = try internal.decode_RLC_Config_Um_Uni_Directional_DL(b);
             const _ptr = try b.create(root.RLC_Config_Um_Uni_Directional_DL);
             _ptr.* = _val;
             return .{ .um_uni_directional_dl = _ptr };

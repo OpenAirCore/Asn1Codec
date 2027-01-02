@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // Q_OffsetRangeInterRAT is an INTEGER type
 pub const Q_OffsetRangeInterRAT = i64;

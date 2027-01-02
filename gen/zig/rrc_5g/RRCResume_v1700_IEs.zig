@@ -3,6 +3,9 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
+
+pub const RRCResume_v1700_IEs_Scg_State_r17 = enum(i64) { deactivated = 0, };
 
 // RRCResume_v1700_IEs is a SEQUENCE type
 pub const RRCResume_v1700_IEs = struct {
@@ -10,25 +13,42 @@ pub const RRCResume_v1700_IEs = struct {
     sl_l2_remote_ue_config_r17: ?root.SetupRelease = null,
     need_for_gap_ncsg_config_nr_r17: ?root.SetupRelease = null,
     need_for_gap_ncsg_config_eutra_r17: ?root.SetupRelease = null,
-    scg_state_r17: ?i64 = null,
+    scg_state_r17: ?RRCResume_v1700_IEs_Scg_State_r17 = null,
     app_layer_meas_config_r17: ?root.AppLayerMeasConfig_r17 = null,
     non_critical_extension: ?void = null,
     non_critical_extension_trailing_raw: ?runtime.BitString = null,
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
@@ -45,42 +65,43 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const RRCResume_v1700_IEs) runtime.Er
         b.setPath("RRCResume_v1700_IEs.sl-ConfigDedicatedNR-r17");
         if (v.sl_config_dedicated_nr_r17) |*val| {
             runtime.ignore(val);
-            try root.encode_SetupRelease(b, &val.*);
+            try internal.encode_SetupRelease(b, &val.*);
         }
     }
     if (v.sl_l2_remote_ue_config_r17 != null) {
         b.setPath("RRCResume_v1700_IEs.sl-L2RemoteUE-Config-r17");
         if (v.sl_l2_remote_ue_config_r17) |*val| {
             runtime.ignore(val);
-            try root.encode_SetupRelease(b, &val.*);
+            try internal.encode_SetupRelease(b, &val.*);
         }
     }
     if (v.need_for_gap_ncsg_config_nr_r17 != null) {
         b.setPath("RRCResume_v1700_IEs.needForGapNCSG-ConfigNR-r17");
         if (v.need_for_gap_ncsg_config_nr_r17) |*val| {
             runtime.ignore(val);
-            try root.encode_SetupRelease(b, &val.*);
+            try internal.encode_SetupRelease(b, &val.*);
         }
     }
     if (v.need_for_gap_ncsg_config_eutra_r17 != null) {
         b.setPath("RRCResume_v1700_IEs.needForGapNCSG-ConfigEUTRA-r17");
         if (v.need_for_gap_ncsg_config_eutra_r17) |*val| {
             runtime.ignore(val);
-            try root.encode_SetupRelease(b, &val.*);
+            try internal.encode_SetupRelease(b, &val.*);
         }
     }
     if (v.scg_state_r17 != null) {
         b.setPath("RRCResume_v1700_IEs.scg-State-r17");
         if (v.scg_state_r17) |*val| {
             runtime.ignore(val);
-            try b.encodeEnumerated(@as(i64, val.*), 1);
+            const _enum_int_50: i64 = @intFromEnum(val.*);
+            try b.encodeEnumerated(_enum_int_50, 1);
         }
     }
     if (v.app_layer_meas_config_r17 != null) {
         b.setPath("RRCResume_v1700_IEs.appLayerMeasConfig-r17");
         if (v.app_layer_meas_config_r17) |*val| {
             runtime.ignore(val);
-            try root.encode_AppLayerMeasConfig_r17(b, &val.*);
+            try internal.encode_AppLayerMeasConfig_r17(b, &val.*);
         }
     }
     if (v.non_critical_extension_trailing_raw != null) {
@@ -105,37 +126,37 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!RRCResume_v1700_IEs {
     const _p_6 = try b.decodeBoolean();
     if (_p_0) {
         b.setPath("RRCResume_v1700_IEs.sl-ConfigDedicatedNR-r17");
-        v.sl_config_dedicated_nr_r17 = try root.decode_SetupRelease(b);
+        v.sl_config_dedicated_nr_r17 = try internal.decode_SetupRelease(b);
     } else {
         v.sl_config_dedicated_nr_r17 = null;
     }
     if (_p_1) {
         b.setPath("RRCResume_v1700_IEs.sl-L2RemoteUE-Config-r17");
-        v.sl_l2_remote_ue_config_r17 = try root.decode_SetupRelease(b);
+        v.sl_l2_remote_ue_config_r17 = try internal.decode_SetupRelease(b);
     } else {
         v.sl_l2_remote_ue_config_r17 = null;
     }
     if (_p_2) {
         b.setPath("RRCResume_v1700_IEs.needForGapNCSG-ConfigNR-r17");
-        v.need_for_gap_ncsg_config_nr_r17 = try root.decode_SetupRelease(b);
+        v.need_for_gap_ncsg_config_nr_r17 = try internal.decode_SetupRelease(b);
     } else {
         v.need_for_gap_ncsg_config_nr_r17 = null;
     }
     if (_p_3) {
         b.setPath("RRCResume_v1700_IEs.needForGapNCSG-ConfigEUTRA-r17");
-        v.need_for_gap_ncsg_config_eutra_r17 = try root.decode_SetupRelease(b);
+        v.need_for_gap_ncsg_config_eutra_r17 = try internal.decode_SetupRelease(b);
     } else {
         v.need_for_gap_ncsg_config_eutra_r17 = null;
     }
     if (_p_4) {
         b.setPath("RRCResume_v1700_IEs.scg-State-r17");
-        v.scg_state_r17 = try b.decodeEnumerated(1);
+        v.scg_state_r17 = @enumFromInt(try b.decodeEnumerated(1));
     } else {
         v.scg_state_r17 = null;
     }
     if (_p_5) {
         b.setPath("RRCResume_v1700_IEs.appLayerMeasConfig-r17");
-        v.app_layer_meas_config_r17 = try root.decode_AppLayerMeasConfig_r17(b);
+        v.app_layer_meas_config_r17 = try internal.decode_AppLayerMeasConfig_r17(b);
     } else {
         v.app_layer_meas_config_r17 = null;
     }

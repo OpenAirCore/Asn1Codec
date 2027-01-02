@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // PLMN_RAN_AreaCellList is a SEQUENCE OF type
 pub const PLMN_RAN_AreaCellList = []root.PLMN_RAN_AreaCell;
@@ -11,7 +12,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const PLMN_RAN_AreaCellList) runtime.
     b.setPath("PLMN_RAN_AreaCellList");
     try runtime.encodeList(b, root.PLMN_RAN_AreaCell, v.*, 1, root.maxPLMNIdentities, false, struct {
         fn item(enc: *runtime.Encoder, item_val: *const root.PLMN_RAN_AreaCell) runtime.Error!void {
-            try root.encode_PLMN_RAN_AreaCell(enc, &item_val.*);
+            try internal.encode_PLMN_RAN_AreaCell(enc, &item_val.*);
         }
     }.item);
 }
@@ -22,7 +23,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!PLMN_RAN_AreaCellList {
     b.setPath("PLMN_RAN_AreaCellList");
     return try runtime.decodeList(b, root.PLMN_RAN_AreaCell, 1, root.maxPLMNIdentities, false, struct {
         fn item(dec: *runtime.Decoder) runtime.Error!root.PLMN_RAN_AreaCell {
-            return try root.decode_PLMN_RAN_AreaCell(dec);
+            return try internal.decode_PLMN_RAN_AreaCell(dec);
         }
     }.item);
 }

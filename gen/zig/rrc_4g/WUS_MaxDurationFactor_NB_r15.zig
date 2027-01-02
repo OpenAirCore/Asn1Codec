@@ -3,20 +3,40 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // WUS_MaxDurationFactor_NB_r15 is an ENUMERATED type
-pub const WUS_MaxDurationFactor_NB_r15 = i64;
+pub const WUS_MaxDurationFactor_NB_r15 = enum(i64) {
+    one128th = 0,
+    one64th = 1,
+    one32th = 2,
+    one16th = 3,
+    one_eighth = 4,
+    one_quarter = 5,
+    one_half = 6,
+};
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const WUS_MaxDurationFactor_NB_r15) runtime.Error!void {
     b.setPath("WUS_MaxDurationFactor_NB_r15");
-    try b.encodeEnumerated(v.*, 7);
+    const _int: i64 = @intFromEnum(v.*);
+    try b.encodeEnumerated(_int, 7);
 }
 
 pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!WUS_MaxDurationFactor_NB_r15 {
     try b.enter();
     defer b.leave();
     b.setPath("WUS_MaxDurationFactor_NB_r15");
-    return try b.decodeEnumerated(7);
+    const _raw = try b.decodeEnumerated(7);
+    return switch (_raw) {
+        0 => .one128th,
+        1 => .one64th,
+        2 => .one32th,
+        3 => .one16th,
+        4 => .one_eighth,
+        5 => .one_quarter,
+        6 => .one_half,
+        else => return b.fail(error.InvalidEnum),
+    };
 }
 
 pub fn validateImpl(v: *const WUS_MaxDurationFactor_NB_r15) runtime.Error!void { _ = v; }

@@ -3,29 +3,50 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
+
+pub const NR_On_Demand_DL_PRS_Support_r17_Nr_on_demand_DL_PRS_InformationSup_r17 = enum(i64) { supported = 0, };
+pub const NR_On_Demand_DL_PRS_Support_r17_Nr_on_demand_DL_PRS_ConfigurationsSup_r17 = enum(i64) { supported = 0, };
 
 // NR_On_Demand_DL_PRS_Support_r17 is a SEQUENCE type
 pub const NR_On_Demand_DL_PRS_Support_r17 = struct {
-    nr_on_demand_dl_prs_information_sup_r17: ?i64 = null,
-    nr_on_demand_dl_prs_configurations_sup_r17: ?i64 = null,
+    nr_on_demand_dl_prs_information_sup_r17: ?NR_On_Demand_DL_PRS_Support_r17_Nr_on_demand_DL_PRS_InformationSup_r17 = null,
+    nr_on_demand_dl_prs_configurations_sup_r17: ?NR_On_Demand_DL_PRS_Support_r17_Nr_on_demand_DL_PRS_ConfigurationsSup_r17 = null,
     unknown_extension_payloads: []?[]u8 = &.{},
     unknown_extension_raw: runtime.BitString = .{},
     pub fn useTypedExtensions(self: *@This()) void { self.unknown_extension_raw = .{}; }
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
@@ -39,14 +60,16 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const NR_On_Demand_DL_PRS_Support_r17
         b.setPath("NR_On_Demand_DL_PRS_Support_r17.nr-on-demand-DL-PRS-InformationSup-r17");
         if (v.nr_on_demand_dl_prs_information_sup_r17) |*val| {
             runtime.ignore(val);
-            try b.encodeEnumerated(@as(i64, val.*), 1);
+            const _enum_int_168: i64 = @intFromEnum(val.*);
+            try b.encodeEnumerated(_enum_int_168, 1);
         }
     }
     if (v.nr_on_demand_dl_prs_configurations_sup_r17 != null) {
         b.setPath("NR_On_Demand_DL_PRS_Support_r17.nr-on-demand-DL-PRS-ConfigurationsSup-r17");
         if (v.nr_on_demand_dl_prs_configurations_sup_r17) |*val| {
             runtime.ignore(val);
-            try b.encodeEnumerated(@as(i64, val.*), 1);
+            const _enum_int_169: i64 = @intFromEnum(val.*);
+            try b.encodeEnumerated(_enum_int_169, 1);
         }
     }
     if (has_extensions) {
@@ -84,13 +107,13 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!NR_On_Demand_DL_PRS_Support
     const _p_1 = try b.decodeBoolean();
     if (_p_0) {
         b.setPath("NR_On_Demand_DL_PRS_Support_r17.nr-on-demand-DL-PRS-InformationSup-r17");
-        v.nr_on_demand_dl_prs_information_sup_r17 = try b.decodeEnumerated(1);
+        v.nr_on_demand_dl_prs_information_sup_r17 = @enumFromInt(try b.decodeEnumerated(1));
     } else {
         v.nr_on_demand_dl_prs_information_sup_r17 = null;
     }
     if (_p_1) {
         b.setPath("NR_On_Demand_DL_PRS_Support_r17.nr-on-demand-DL-PRS-ConfigurationsSup-r17");
-        v.nr_on_demand_dl_prs_configurations_sup_r17 = try b.decodeEnumerated(1);
+        v.nr_on_demand_dl_prs_configurations_sup_r17 = @enumFromInt(try b.decodeEnumerated(1));
     } else {
         v.nr_on_demand_dl_prs_configurations_sup_r17 = null;
     }

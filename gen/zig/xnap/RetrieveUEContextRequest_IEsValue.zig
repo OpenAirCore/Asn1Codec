@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // RetrieveUEContextRequest_IEsValue is a CHOICE type for RetrieveUEContextRequest_IEs values
 pub const RetrieveUEContextRequest_IEsValue = union(enum) {
@@ -15,20 +16,37 @@ pub const RetrieveUEContextRequest_IEsValue = union(enum) {
     sdt_support_request: *root.SDTSupportRequest,
     srs_positioning_config_or_activation_request: *root.SRSPositioningConfigOrActivationRequest,
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
@@ -48,25 +66,25 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const RetrieveUEContextRequest_IEsVal
     switch (v.*) {
         .none => {},
         .ng_ra_nnode_ue_xn_apid => |payload| {
-            try root.encode_NG_RANnodeUEXnAPID(b, payload);
+            try internal.encode_NG_RANnodeUEXnAPID(b, payload);
         },
         .ue_context_id => |payload| {
-            try root.encode_UEContextID(b, payload);
+            try internal.encode_UEContextID(b, payload);
         },
         .mac_i => |payload| {
-            try root.encode_MAC_I(b, payload);
+            try internal.encode_MAC_I(b, payload);
         },
         .ng_ran_cell_identity => |payload| {
-            try root.encode_NG_RAN_Cell_Identity(b, payload);
+            try internal.encode_NG_RAN_Cell_Identity(b, payload);
         },
         .rrc_resume_cause => |payload| {
-            try root.encode_RRCResumeCause(b, payload);
+            try internal.encode_RRCResumeCause(b, payload);
         },
         .sdt_support_request => |payload| {
-            try root.encode_SDTSupportRequest(b, payload);
+            try internal.encode_SDTSupportRequest(b, payload);
         },
         .srs_positioning_config_or_activation_request => |payload| {
-            try root.encode_SRSPositioningConfigOrActivationRequest(b, payload);
+            try internal.encode_SRSPositioningConfigOrActivationRequest(b, payload);
         },
     }
 }
@@ -80,7 +98,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!RetrieveUEContextRequest_IE
         0 => {
             if (b.encoding == .aper) b.alignToByte();
             var val_tmp: root.NG_RANnodeUEXnAPID = undefined;
-            val_tmp = try root.decode_NG_RANnodeUEXnAPID(b);
+            val_tmp = try internal.decode_NG_RANnodeUEXnAPID(b);
             const ptr = try b.create(root.NG_RANnodeUEXnAPID);
             ptr.* = val_tmp;
             return .{ .ng_ra_nnode_ue_xn_apid = ptr };
@@ -88,7 +106,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!RetrieveUEContextRequest_IE
         1 => {
             if (b.encoding == .aper) b.alignToByte();
             var val_tmp: root.UEContextID = undefined;
-            val_tmp = try root.decode_UEContextID(b);
+            val_tmp = try internal.decode_UEContextID(b);
             const ptr = try b.create(root.UEContextID);
             ptr.* = val_tmp;
             return .{ .ue_context_id = ptr };
@@ -96,7 +114,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!RetrieveUEContextRequest_IE
         2 => {
             if (b.encoding == .aper) b.alignToByte();
             var val_tmp: root.MAC_I = undefined;
-            val_tmp = try root.decode_MAC_I(b);
+            val_tmp = try internal.decode_MAC_I(b);
             const ptr = try b.create(root.MAC_I);
             ptr.* = val_tmp;
             return .{ .mac_i = ptr };
@@ -104,7 +122,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!RetrieveUEContextRequest_IE
         3 => {
             if (b.encoding == .aper) b.alignToByte();
             var val_tmp: root.NG_RAN_Cell_Identity = undefined;
-            val_tmp = try root.decode_NG_RAN_Cell_Identity(b);
+            val_tmp = try internal.decode_NG_RAN_Cell_Identity(b);
             const ptr = try b.create(root.NG_RAN_Cell_Identity);
             ptr.* = val_tmp;
             return .{ .ng_ran_cell_identity = ptr };
@@ -112,7 +130,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!RetrieveUEContextRequest_IE
         4 => {
             if (b.encoding == .aper) b.alignToByte();
             var val_tmp: root.RRCResumeCause = undefined;
-            val_tmp = try root.decode_RRCResumeCause(b);
+            val_tmp = try internal.decode_RRCResumeCause(b);
             const ptr = try b.create(root.RRCResumeCause);
             ptr.* = val_tmp;
             return .{ .rrc_resume_cause = ptr };
@@ -120,7 +138,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!RetrieveUEContextRequest_IE
         5 => {
             if (b.encoding == .aper) b.alignToByte();
             var val_tmp: root.SDTSupportRequest = undefined;
-            val_tmp = try root.decode_SDTSupportRequest(b);
+            val_tmp = try internal.decode_SDTSupportRequest(b);
             const ptr = try b.create(root.SDTSupportRequest);
             ptr.* = val_tmp;
             return .{ .sdt_support_request = ptr };
@@ -128,7 +146,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!RetrieveUEContextRequest_IE
         6 => {
             if (b.encoding == .aper) b.alignToByte();
             var val_tmp: root.SRSPositioningConfigOrActivationRequest = undefined;
-            val_tmp = try root.decode_SRSPositioningConfigOrActivationRequest(b);
+            val_tmp = try internal.decode_SRSPositioningConfigOrActivationRequest(b);
             const ptr = try b.create(root.SRSPositioningConfigOrActivationRequest);
             ptr.* = val_tmp;
             return .{ .srs_positioning_config_or_activation_request = ptr };

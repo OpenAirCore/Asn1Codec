@@ -3,27 +3,48 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
+
+pub const SupportedBandwidth_v1700_Fr1_r17 = enum(i64) { mhz5 = 0, mhz10 = 1, mhz15 = 2, mhz20 = 3, mhz25 = 4, mhz30 = 5, mhz35 = 6, mhz40 = 7, mhz45 = 8, mhz50 = 9, mhz60 = 10, mhz70 = 11, mhz80 = 12, mhz90 = 13, mhz100 = 14, };
+pub const SupportedBandwidth_v1700_Fr2_r17 = enum(i64) { mhz50 = 0, mhz100 = 1, mhz200 = 2, mhz400 = 3, mhz800 = 4, mhz1600 = 5, mhz2000 = 6, };
 
 // SupportedBandwidth_v1700 is a CHOICE type
 pub const SupportedBandwidth_v1700 = union(enum) {
     none: void,
-    fr1_r17: i64,
-    fr2_r17: i64,
+    fr1_r17: SupportedBandwidth_v1700_Fr1_r17,
+    fr2_r17: SupportedBandwidth_v1700_Fr2_r17,
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
@@ -43,14 +64,16 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const SupportedBandwidth_v1700) runti
             runtime.ignore(payload);
             try b.encodeEnumerated(0, 2);
             b.setPath("SupportedBandwidth_v1700.fr1-r17");
-            try b.encodeEnumerated(@as(i64, payload), 15);
+            const _enum_int_1644: i64 = @intFromEnum(payload);
+            try b.encodeEnumerated(_enum_int_1644, 15);
             return;
         },
         .fr2_r17 => |payload| {
             runtime.ignore(payload);
             try b.encodeEnumerated(1, 2);
             b.setPath("SupportedBandwidth_v1700.fr2-r17");
-            try b.encodeEnumerated(@as(i64, payload), 7);
+            const _enum_int_1645: i64 = @intFromEnum(payload);
+            try b.encodeEnumerated(_enum_int_1645, 7);
             return;
         },
     }
@@ -64,14 +87,14 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SupportedBandwidth_v1700 {
     switch (idx) {
         0 => {
             b.setPath("SupportedBandwidth_v1700.fr1-r17");
-            var _val: i64 = undefined;
-            _val = try b.decodeEnumerated(15);
+            var _val: SupportedBandwidth_v1700_Fr1_r17 = undefined;
+            _val = @enumFromInt(try b.decodeEnumerated(15));
             return .{ .fr1_r17 = _val };
         },
         1 => {
             b.setPath("SupportedBandwidth_v1700.fr2-r17");
-            var _val: i64 = undefined;
-            _val = try b.decodeEnumerated(7);
+            var _val: SupportedBandwidth_v1700_Fr2_r17 = undefined;
+            _val = @enumFromInt(try b.decodeEnumerated(7));
             return .{ .fr2_r17 = _val };
         },
         else => return b.fail(error.ConstraintViolation),

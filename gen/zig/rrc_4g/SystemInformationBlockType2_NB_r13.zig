@@ -3,51 +3,87 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
+
+pub const SystemInformationBlockType2_NB_r13_Cp_Reestablishment_r14 = enum(i64) { true = 0, };
+pub const SystemInformationBlockType2_NB_r13_ServingCellMeasInfo_r14 = enum(i64) { true = 0, };
+pub const SystemInformationBlockType2_NB_r13_Cqi_Reporting_r14 = enum(i64) { true = 0, };
+pub const SystemInformationBlockType2_NB_r13_EnhancedPHR_r15 = enum(i64) { true = 0, };
+pub const SystemInformationBlockType2_NB_r13_Cp_EDT_r15 = enum(i64) { true = 0, };
+pub const SystemInformationBlockType2_NB_r13_Up_EDT_r15 = enum(i64) { true = 0, };
+pub const SystemInformationBlockType2_NB_r13_EarlySecurityReactivation_r16 = enum(i64) { true = 0, };
+pub const SystemInformationBlockType2_NB_r13_Cp_EDT_5GC_r16 = enum(i64) { true = 0, };
+pub const SystemInformationBlockType2_NB_r13_Up_EDT_5GC_r16 = enum(i64) { true = 0, };
+pub const SystemInformationBlockType2_NB_r13_Cp_PUR_EPC_r16 = enum(i64) { true = 0, };
+pub const SystemInformationBlockType2_NB_r13_Up_PUR_EPC_r16 = enum(i64) { true = 0, };
+pub const SystemInformationBlockType2_NB_r13_Cp_PUR_5GC_r16 = enum(i64) { true = 0, };
+pub const SystemInformationBlockType2_NB_r13_Up_PUR_5GC_r16 = enum(i64) { true = 0, };
+pub const SystemInformationBlockType2_NB_r13_Rai_ActivationEnh_r16 = enum(i64) { true = 0, };
+pub const SystemInformationBlockType2_NB_r13_Gnss_PositionFixDurationReporting_r18 = enum(i64) { true = 0, };
+pub const SystemInformationBlockType2_NB_r13_Cp_CB_Msg3_EDT_r19 = enum(i64) { true = 0, };
+pub const SystemInformationBlockType2_NB_r13_Up_CB_Msg3_EDT_r19 = enum(i64) { true = 0, };
 
 // SystemInformationBlockType2_NB_r13 is a SEQUENCE type
 pub const SystemInformationBlockType2_NB_r13 = struct {
     radio_resource_config_common_r13: root.RadioResourceConfigCommonSIB_NB_r13 = .{},
     ue_timers_and_constants_r13: root.UE_TimersAndConstants_NB_r13 = .{},
     freq_info_r13: root.SystemInformationBlockType2_NB_r13_FreqInfo_r13 = .{},
-    time_alignment_timer_common_r13: root.TimeAlignmentTimer = 0,
+    time_alignment_timer_common_r13: root.TimeAlignmentTimer = @as(root.TimeAlignmentTimer, .sf500),
     multi_band_info_list_r13: ?[]root.AdditionalSpectrumEmission = null,
     late_non_critical_extension: ?[]u8 = null,
-    cp_reestablishment_r14: ?i64 = null,
-    serving_cell_meas_info_r14: ?i64 = null,
-    cqi_reporting_r14: ?i64 = null,
-    enhanced_phr_r15: ?i64 = null,
+    cp_reestablishment_r14: ?SystemInformationBlockType2_NB_r13_Cp_Reestablishment_r14 = null,
+    serving_cell_meas_info_r14: ?SystemInformationBlockType2_NB_r13_ServingCellMeasInfo_r14 = null,
+    cqi_reporting_r14: ?SystemInformationBlockType2_NB_r13_Cqi_Reporting_r14 = null,
+    enhanced_phr_r15: ?SystemInformationBlockType2_NB_r13_EnhancedPHR_r15 = null,
     freq_info_v1530: ?root.SystemInformationBlockType2_NB_r13_FreqInfo_v1530 = null,
-    cp_edt_r15: ?i64 = null,
-    up_edt_r15: ?i64 = null,
-    early_security_reactivation_r16: ?i64 = null,
-    cp_edt_5_gc_r16: ?i64 = null,
-    up_edt_5_gc_r16: ?i64 = null,
-    cp_pur_epc_r16: ?i64 = null,
-    up_pur_epc_r16: ?i64 = null,
-    cp_pur_5_gc_r16: ?i64 = null,
-    up_pur_5_gc_r16: ?i64 = null,
-    rai_activation_enh_r16: ?i64 = null,
-    gnss_position_fix_duration_reporting_r18: ?i64 = null,
-    cp_cb_msg3_edt_r19: ?i64 = null,
-    up_cb_msg3_edt_r19: ?i64 = null,
+    cp_edt_r15: ?SystemInformationBlockType2_NB_r13_Cp_EDT_r15 = null,
+    up_edt_r15: ?SystemInformationBlockType2_NB_r13_Up_EDT_r15 = null,
+    early_security_reactivation_r16: ?SystemInformationBlockType2_NB_r13_EarlySecurityReactivation_r16 = null,
+    cp_edt_5_gc_r16: ?SystemInformationBlockType2_NB_r13_Cp_EDT_5GC_r16 = null,
+    up_edt_5_gc_r16: ?SystemInformationBlockType2_NB_r13_Up_EDT_5GC_r16 = null,
+    cp_pur_epc_r16: ?SystemInformationBlockType2_NB_r13_Cp_PUR_EPC_r16 = null,
+    up_pur_epc_r16: ?SystemInformationBlockType2_NB_r13_Up_PUR_EPC_r16 = null,
+    cp_pur_5_gc_r16: ?SystemInformationBlockType2_NB_r13_Cp_PUR_5GC_r16 = null,
+    up_pur_5_gc_r16: ?SystemInformationBlockType2_NB_r13_Up_PUR_5GC_r16 = null,
+    rai_activation_enh_r16: ?SystemInformationBlockType2_NB_r13_Rai_ActivationEnh_r16 = null,
+    gnss_position_fix_duration_reporting_r18: ?SystemInformationBlockType2_NB_r13_Gnss_PositionFixDurationReporting_r18 = null,
+    cp_cb_msg3_edt_r19: ?SystemInformationBlockType2_NB_r13_Cp_CB_Msg3_EDT_r19 = null,
+    up_cb_msg3_edt_r19: ?SystemInformationBlockType2_NB_r13_Up_CB_Msg3_EDT_r19 = null,
     unknown_extension_payloads: []?[]u8 = &.{},
     unknown_extension_raw: runtime.BitString = .{},
     pub fn useTypedExtensions(self: *@This()) void { self.unknown_extension_raw = .{}; }
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
@@ -76,18 +112,18 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const SystemInformationBlockType2_NB_
     try b.encodeBoolean(v.multi_band_info_list_r13 != null);
     try b.encodeBoolean(v.late_non_critical_extension != null);
     b.setPath("SystemInformationBlockType2_NB_r13.radioResourceConfigCommon-r13");
-    try root.encode_RadioResourceConfigCommonSIB_NB_r13(b, &v.radio_resource_config_common_r13);
+    try internal.encode_RadioResourceConfigCommonSIB_NB_r13(b, &v.radio_resource_config_common_r13);
     b.setPath("SystemInformationBlockType2_NB_r13.ue-TimersAndConstants-r13");
-    try root.encode_UE_TimersAndConstants_NB_r13(b, &v.ue_timers_and_constants_r13);
+    try internal.encode_UE_TimersAndConstants_NB_r13(b, &v.ue_timers_and_constants_r13);
     b.setPath("SystemInformationBlockType2_NB_r13.freqInfo-r13");
-    try root.encode_SystemInformationBlockType2_NB_r13_FreqInfo_r13(b, &v.freq_info_r13);
+    try internal.encode_SystemInformationBlockType2_NB_r13_FreqInfo_r13(b, &v.freq_info_r13);
     b.setPath("SystemInformationBlockType2_NB_r13.timeAlignmentTimerCommon-r13");
-    try root.encode_TimeAlignmentTimer(b, &v.time_alignment_timer_common_r13);
+    try internal.encode_TimeAlignmentTimer(b, &v.time_alignment_timer_common_r13);
     if (v.multi_band_info_list_r13 != null) {
         b.setPath("SystemInformationBlockType2_NB_r13.multiBandInfoList-r13");
         if (v.multi_band_info_list_r13) |*val| {
             runtime.ignore(val);
-            try runtime.encodeList(b, root.AdditionalSpectrumEmission, val.*, 1, root.maxMultiBands, false, root.encode_AdditionalSpectrumEmission);
+            try runtime.encodeList(b, root.AdditionalSpectrumEmission, val.*, 1, root.maxMultiBands, false, internal.encode_AdditionalSpectrumEmission);
         }
     }
     if (v.late_non_critical_extension != null) {
@@ -124,7 +160,8 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const SystemInformationBlockType2_NB_
                 group_payload_0.setPath("SystemInformationBlockType2_NB_r13.cp-Reestablishment-r14");
                 if (v.cp_reestablishment_r14) |*val| {
                     runtime.ignore(val);
-                    try group_payload_0.encodeEnumerated(@as(i64, val.*), 1);
+                    const _enum_int_1368: i64 = @intFromEnum(val.*);
+                    try group_payload_0.encodeEnumerated(_enum_int_1368, 1);
                 }
             }
             const _group_bytes = group_payload_0.bytes();
@@ -146,14 +183,16 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const SystemInformationBlockType2_NB_
                 group_payload_1.setPath("SystemInformationBlockType2_NB_r13.servingCellMeasInfo-r14");
                 if (v.serving_cell_meas_info_r14) |*val| {
                     runtime.ignore(val);
-                    try group_payload_1.encodeEnumerated(@as(i64, val.*), 1);
+                    const _enum_int_1369: i64 = @intFromEnum(val.*);
+                    try group_payload_1.encodeEnumerated(_enum_int_1369, 1);
                 }
             }
             if (v.cqi_reporting_r14 != null) {
                 group_payload_1.setPath("SystemInformationBlockType2_NB_r13.cqi-Reporting-r14");
                 if (v.cqi_reporting_r14) |*val| {
                     runtime.ignore(val);
-                    try group_payload_1.encodeEnumerated(@as(i64, val.*), 1);
+                    const _enum_int_1370: i64 = @intFromEnum(val.*);
+                    try group_payload_1.encodeEnumerated(_enum_int_1370, 1);
                 }
             }
             const _group_bytes = group_payload_1.bytes();
@@ -177,28 +216,31 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const SystemInformationBlockType2_NB_
                 group_payload_2.setPath("SystemInformationBlockType2_NB_r13.enhancedPHR-r15");
                 if (v.enhanced_phr_r15) |*val| {
                     runtime.ignore(val);
-                    try group_payload_2.encodeEnumerated(@as(i64, val.*), 1);
+                    const _enum_int_1371: i64 = @intFromEnum(val.*);
+                    try group_payload_2.encodeEnumerated(_enum_int_1371, 1);
                 }
             }
             if (v.freq_info_v1530 != null) {
                 group_payload_2.setPath("SystemInformationBlockType2_NB_r13.freqInfo-v1530");
                 if (v.freq_info_v1530) |*val| {
                     runtime.ignore(val);
-                    try root.encode_SystemInformationBlockType2_NB_r13_FreqInfo_v1530(group_payload_2, &val.*);
+                    try internal.encode_SystemInformationBlockType2_NB_r13_FreqInfo_v1530(group_payload_2, &val.*);
                 }
             }
             if (v.cp_edt_r15 != null) {
                 group_payload_2.setPath("SystemInformationBlockType2_NB_r13.cp-EDT-r15");
                 if (v.cp_edt_r15) |*val| {
                     runtime.ignore(val);
-                    try group_payload_2.encodeEnumerated(@as(i64, val.*), 1);
+                    const _enum_int_1372: i64 = @intFromEnum(val.*);
+                    try group_payload_2.encodeEnumerated(_enum_int_1372, 1);
                 }
             }
             if (v.up_edt_r15 != null) {
                 group_payload_2.setPath("SystemInformationBlockType2_NB_r13.up-EDT-r15");
                 if (v.up_edt_r15) |*val| {
                     runtime.ignore(val);
-                    try group_payload_2.encodeEnumerated(@as(i64, val.*), 1);
+                    const _enum_int_1373: i64 = @intFromEnum(val.*);
+                    try group_payload_2.encodeEnumerated(_enum_int_1373, 1);
                 }
             }
             const _group_bytes = group_payload_2.bytes();
@@ -226,56 +268,64 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const SystemInformationBlockType2_NB_
                 group_payload_3.setPath("SystemInformationBlockType2_NB_r13.earlySecurityReactivation-r16");
                 if (v.early_security_reactivation_r16) |*val| {
                     runtime.ignore(val);
-                    try group_payload_3.encodeEnumerated(@as(i64, val.*), 1);
+                    const _enum_int_1374: i64 = @intFromEnum(val.*);
+                    try group_payload_3.encodeEnumerated(_enum_int_1374, 1);
                 }
             }
             if (v.cp_edt_5_gc_r16 != null) {
                 group_payload_3.setPath("SystemInformationBlockType2_NB_r13.cp-EDT-5GC-r16");
                 if (v.cp_edt_5_gc_r16) |*val| {
                     runtime.ignore(val);
-                    try group_payload_3.encodeEnumerated(@as(i64, val.*), 1);
+                    const _enum_int_1375: i64 = @intFromEnum(val.*);
+                    try group_payload_3.encodeEnumerated(_enum_int_1375, 1);
                 }
             }
             if (v.up_edt_5_gc_r16 != null) {
                 group_payload_3.setPath("SystemInformationBlockType2_NB_r13.up-EDT-5GC-r16");
                 if (v.up_edt_5_gc_r16) |*val| {
                     runtime.ignore(val);
-                    try group_payload_3.encodeEnumerated(@as(i64, val.*), 1);
+                    const _enum_int_1376: i64 = @intFromEnum(val.*);
+                    try group_payload_3.encodeEnumerated(_enum_int_1376, 1);
                 }
             }
             if (v.cp_pur_epc_r16 != null) {
                 group_payload_3.setPath("SystemInformationBlockType2_NB_r13.cp-PUR-EPC-r16");
                 if (v.cp_pur_epc_r16) |*val| {
                     runtime.ignore(val);
-                    try group_payload_3.encodeEnumerated(@as(i64, val.*), 1);
+                    const _enum_int_1377: i64 = @intFromEnum(val.*);
+                    try group_payload_3.encodeEnumerated(_enum_int_1377, 1);
                 }
             }
             if (v.up_pur_epc_r16 != null) {
                 group_payload_3.setPath("SystemInformationBlockType2_NB_r13.up-PUR-EPC-r16");
                 if (v.up_pur_epc_r16) |*val| {
                     runtime.ignore(val);
-                    try group_payload_3.encodeEnumerated(@as(i64, val.*), 1);
+                    const _enum_int_1378: i64 = @intFromEnum(val.*);
+                    try group_payload_3.encodeEnumerated(_enum_int_1378, 1);
                 }
             }
             if (v.cp_pur_5_gc_r16 != null) {
                 group_payload_3.setPath("SystemInformationBlockType2_NB_r13.cp-PUR-5GC-r16");
                 if (v.cp_pur_5_gc_r16) |*val| {
                     runtime.ignore(val);
-                    try group_payload_3.encodeEnumerated(@as(i64, val.*), 1);
+                    const _enum_int_1379: i64 = @intFromEnum(val.*);
+                    try group_payload_3.encodeEnumerated(_enum_int_1379, 1);
                 }
             }
             if (v.up_pur_5_gc_r16 != null) {
                 group_payload_3.setPath("SystemInformationBlockType2_NB_r13.up-PUR-5GC-r16");
                 if (v.up_pur_5_gc_r16) |*val| {
                     runtime.ignore(val);
-                    try group_payload_3.encodeEnumerated(@as(i64, val.*), 1);
+                    const _enum_int_1380: i64 = @intFromEnum(val.*);
+                    try group_payload_3.encodeEnumerated(_enum_int_1380, 1);
                 }
             }
             if (v.rai_activation_enh_r16 != null) {
                 group_payload_3.setPath("SystemInformationBlockType2_NB_r13.rai-ActivationEnh-r16");
                 if (v.rai_activation_enh_r16) |*val| {
                     runtime.ignore(val);
-                    try group_payload_3.encodeEnumerated(@as(i64, val.*), 1);
+                    const _enum_int_1381: i64 = @intFromEnum(val.*);
+                    try group_payload_3.encodeEnumerated(_enum_int_1381, 1);
                 }
             }
             const _group_bytes = group_payload_3.bytes();
@@ -296,7 +346,8 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const SystemInformationBlockType2_NB_
                 group_payload_4.setPath("SystemInformationBlockType2_NB_r13.gnss-PositionFixDurationReporting-r18");
                 if (v.gnss_position_fix_duration_reporting_r18) |*val| {
                     runtime.ignore(val);
-                    try group_payload_4.encodeEnumerated(@as(i64, val.*), 1);
+                    const _enum_int_1382: i64 = @intFromEnum(val.*);
+                    try group_payload_4.encodeEnumerated(_enum_int_1382, 1);
                 }
             }
             const _group_bytes = group_payload_4.bytes();
@@ -318,14 +369,16 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const SystemInformationBlockType2_NB_
                 group_payload_5.setPath("SystemInformationBlockType2_NB_r13.cp-CB-Msg3-EDT-r19");
                 if (v.cp_cb_msg3_edt_r19) |*val| {
                     runtime.ignore(val);
-                    try group_payload_5.encodeEnumerated(@as(i64, val.*), 1);
+                    const _enum_int_1383: i64 = @intFromEnum(val.*);
+                    try group_payload_5.encodeEnumerated(_enum_int_1383, 1);
                 }
             }
             if (v.up_cb_msg3_edt_r19 != null) {
                 group_payload_5.setPath("SystemInformationBlockType2_NB_r13.up-CB-Msg3-EDT-r19");
                 if (v.up_cb_msg3_edt_r19) |*val| {
                     runtime.ignore(val);
-                    try group_payload_5.encodeEnumerated(@as(i64, val.*), 1);
+                    const _enum_int_1384: i64 = @intFromEnum(val.*);
+                    try group_payload_5.encodeEnumerated(_enum_int_1384, 1);
                 }
             }
             const _group_bytes = group_payload_5.bytes();
@@ -356,16 +409,16 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SystemInformationBlockType2
     const _p_4 = try b.decodeBoolean();
     const _p_5 = try b.decodeBoolean();
     b.setPath("SystemInformationBlockType2_NB_r13.radioResourceConfigCommon-r13");
-    v.radio_resource_config_common_r13 = try root.decode_RadioResourceConfigCommonSIB_NB_r13(b);
+    v.radio_resource_config_common_r13 = try internal.decode_RadioResourceConfigCommonSIB_NB_r13(b);
     b.setPath("SystemInformationBlockType2_NB_r13.ue-TimersAndConstants-r13");
-    v.ue_timers_and_constants_r13 = try root.decode_UE_TimersAndConstants_NB_r13(b);
+    v.ue_timers_and_constants_r13 = try internal.decode_UE_TimersAndConstants_NB_r13(b);
     b.setPath("SystemInformationBlockType2_NB_r13.freqInfo-r13");
-    v.freq_info_r13 = try root.decode_SystemInformationBlockType2_NB_r13_FreqInfo_r13(b);
+    v.freq_info_r13 = try internal.decode_SystemInformationBlockType2_NB_r13_FreqInfo_r13(b);
     b.setPath("SystemInformationBlockType2_NB_r13.timeAlignmentTimerCommon-r13");
-    v.time_alignment_timer_common_r13 = try root.decode_TimeAlignmentTimer(b);
+    v.time_alignment_timer_common_r13 = try internal.decode_TimeAlignmentTimer(b);
     if (_p_4) {
         b.setPath("SystemInformationBlockType2_NB_r13.multiBandInfoList-r13");
-        v.multi_band_info_list_r13 = try runtime.decodeList(b, root.AdditionalSpectrumEmission, 1, root.maxMultiBands, false, root.decode_AdditionalSpectrumEmission);
+        v.multi_band_info_list_r13 = try runtime.decodeList(b, root.AdditionalSpectrumEmission, 1, root.maxMultiBands, false, internal.decode_AdditionalSpectrumEmission);
     } else {
         v.multi_band_info_list_r13 = null;
     }
@@ -419,7 +472,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SystemInformationBlockType2
                     const p_0 = try payload.decodeBoolean();
                     if (p_0) {
                         payload.setPath("SystemInformationBlockType2_NB_r13.cp-Reestablishment-r14");
-                        v.cp_reestablishment_r14 = try payload.decodeEnumerated(1);
+                        v.cp_reestablishment_r14 = @enumFromInt(try payload.decodeEnumerated(1));
                     } else {
                         v.cp_reestablishment_r14 = null;
                     }
@@ -429,13 +482,13 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SystemInformationBlockType2
                     const p_1 = try payload.decodeBoolean();
                     if (p_0) {
                         payload.setPath("SystemInformationBlockType2_NB_r13.servingCellMeasInfo-r14");
-                        v.serving_cell_meas_info_r14 = try payload.decodeEnumerated(1);
+                        v.serving_cell_meas_info_r14 = @enumFromInt(try payload.decodeEnumerated(1));
                     } else {
                         v.serving_cell_meas_info_r14 = null;
                     }
                     if (p_1) {
                         payload.setPath("SystemInformationBlockType2_NB_r13.cqi-Reporting-r14");
-                        v.cqi_reporting_r14 = try payload.decodeEnumerated(1);
+                        v.cqi_reporting_r14 = @enumFromInt(try payload.decodeEnumerated(1));
                     } else {
                         v.cqi_reporting_r14 = null;
                     }
@@ -447,25 +500,25 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SystemInformationBlockType2
                     const p_3 = try payload.decodeBoolean();
                     if (p_0) {
                         payload.setPath("SystemInformationBlockType2_NB_r13.enhancedPHR-r15");
-                        v.enhanced_phr_r15 = try payload.decodeEnumerated(1);
+                        v.enhanced_phr_r15 = @enumFromInt(try payload.decodeEnumerated(1));
                     } else {
                         v.enhanced_phr_r15 = null;
                     }
                     if (p_1) {
                         payload.setPath("SystemInformationBlockType2_NB_r13.freqInfo-v1530");
-                        v.freq_info_v1530 = try root.decode_SystemInformationBlockType2_NB_r13_FreqInfo_v1530(payload);
+                        v.freq_info_v1530 = try internal.decode_SystemInformationBlockType2_NB_r13_FreqInfo_v1530(payload);
                     } else {
                         v.freq_info_v1530 = null;
                     }
                     if (p_2) {
                         payload.setPath("SystemInformationBlockType2_NB_r13.cp-EDT-r15");
-                        v.cp_edt_r15 = try payload.decodeEnumerated(1);
+                        v.cp_edt_r15 = @enumFromInt(try payload.decodeEnumerated(1));
                     } else {
                         v.cp_edt_r15 = null;
                     }
                     if (p_3) {
                         payload.setPath("SystemInformationBlockType2_NB_r13.up-EDT-r15");
-                        v.up_edt_r15 = try payload.decodeEnumerated(1);
+                        v.up_edt_r15 = @enumFromInt(try payload.decodeEnumerated(1));
                     } else {
                         v.up_edt_r15 = null;
                     }
@@ -481,49 +534,49 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SystemInformationBlockType2
                     const p_7 = try payload.decodeBoolean();
                     if (p_0) {
                         payload.setPath("SystemInformationBlockType2_NB_r13.earlySecurityReactivation-r16");
-                        v.early_security_reactivation_r16 = try payload.decodeEnumerated(1);
+                        v.early_security_reactivation_r16 = @enumFromInt(try payload.decodeEnumerated(1));
                     } else {
                         v.early_security_reactivation_r16 = null;
                     }
                     if (p_1) {
                         payload.setPath("SystemInformationBlockType2_NB_r13.cp-EDT-5GC-r16");
-                        v.cp_edt_5_gc_r16 = try payload.decodeEnumerated(1);
+                        v.cp_edt_5_gc_r16 = @enumFromInt(try payload.decodeEnumerated(1));
                     } else {
                         v.cp_edt_5_gc_r16 = null;
                     }
                     if (p_2) {
                         payload.setPath("SystemInformationBlockType2_NB_r13.up-EDT-5GC-r16");
-                        v.up_edt_5_gc_r16 = try payload.decodeEnumerated(1);
+                        v.up_edt_5_gc_r16 = @enumFromInt(try payload.decodeEnumerated(1));
                     } else {
                         v.up_edt_5_gc_r16 = null;
                     }
                     if (p_3) {
                         payload.setPath("SystemInformationBlockType2_NB_r13.cp-PUR-EPC-r16");
-                        v.cp_pur_epc_r16 = try payload.decodeEnumerated(1);
+                        v.cp_pur_epc_r16 = @enumFromInt(try payload.decodeEnumerated(1));
                     } else {
                         v.cp_pur_epc_r16 = null;
                     }
                     if (p_4) {
                         payload.setPath("SystemInformationBlockType2_NB_r13.up-PUR-EPC-r16");
-                        v.up_pur_epc_r16 = try payload.decodeEnumerated(1);
+                        v.up_pur_epc_r16 = @enumFromInt(try payload.decodeEnumerated(1));
                     } else {
                         v.up_pur_epc_r16 = null;
                     }
                     if (p_5) {
                         payload.setPath("SystemInformationBlockType2_NB_r13.cp-PUR-5GC-r16");
-                        v.cp_pur_5_gc_r16 = try payload.decodeEnumerated(1);
+                        v.cp_pur_5_gc_r16 = @enumFromInt(try payload.decodeEnumerated(1));
                     } else {
                         v.cp_pur_5_gc_r16 = null;
                     }
                     if (p_6) {
                         payload.setPath("SystemInformationBlockType2_NB_r13.up-PUR-5GC-r16");
-                        v.up_pur_5_gc_r16 = try payload.decodeEnumerated(1);
+                        v.up_pur_5_gc_r16 = @enumFromInt(try payload.decodeEnumerated(1));
                     } else {
                         v.up_pur_5_gc_r16 = null;
                     }
                     if (p_7) {
                         payload.setPath("SystemInformationBlockType2_NB_r13.rai-ActivationEnh-r16");
-                        v.rai_activation_enh_r16 = try payload.decodeEnumerated(1);
+                        v.rai_activation_enh_r16 = @enumFromInt(try payload.decodeEnumerated(1));
                     } else {
                         v.rai_activation_enh_r16 = null;
                     }
@@ -532,7 +585,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SystemInformationBlockType2
                     const p_0 = try payload.decodeBoolean();
                     if (p_0) {
                         payload.setPath("SystemInformationBlockType2_NB_r13.gnss-PositionFixDurationReporting-r18");
-                        v.gnss_position_fix_duration_reporting_r18 = try payload.decodeEnumerated(1);
+                        v.gnss_position_fix_duration_reporting_r18 = @enumFromInt(try payload.decodeEnumerated(1));
                     } else {
                         v.gnss_position_fix_duration_reporting_r18 = null;
                     }
@@ -542,13 +595,13 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SystemInformationBlockType2
                     const p_1 = try payload.decodeBoolean();
                     if (p_0) {
                         payload.setPath("SystemInformationBlockType2_NB_r13.cp-CB-Msg3-EDT-r19");
-                        v.cp_cb_msg3_edt_r19 = try payload.decodeEnumerated(1);
+                        v.cp_cb_msg3_edt_r19 = @enumFromInt(try payload.decodeEnumerated(1));
                     } else {
                         v.cp_cb_msg3_edt_r19 = null;
                     }
                     if (p_1) {
                         payload.setPath("SystemInformationBlockType2_NB_r13.up-CB-Msg3-EDT-r19");
-                        v.up_cb_msg3_edt_r19 = try payload.decodeEnumerated(1);
+                        v.up_cb_msg3_edt_r19 = @enumFromInt(try payload.decodeEnumerated(1));
                     } else {
                         v.up_cb_msg3_edt_r19 = null;
                     }

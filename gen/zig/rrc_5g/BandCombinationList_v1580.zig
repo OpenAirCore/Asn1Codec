@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // BandCombinationList_v1580 is a SEQUENCE OF type
 pub const BandCombinationList_v1580 = []root.BandCombination_v1580;
@@ -11,7 +12,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const BandCombinationList_v1580) runt
     b.setPath("BandCombinationList_v1580");
     try runtime.encodeList(b, root.BandCombination_v1580, v.*, 1, root.maxBandComb, false, struct {
         fn item(enc: *runtime.Encoder, item_val: *const root.BandCombination_v1580) runtime.Error!void {
-            try root.encode_BandCombination_v1580(enc, &item_val.*);
+            try internal.encode_BandCombination_v1580(enc, &item_val.*);
         }
     }.item);
 }
@@ -22,7 +23,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!BandCombinationList_v1580 {
     b.setPath("BandCombinationList_v1580");
     return try runtime.decodeList(b, root.BandCombination_v1580, 1, root.maxBandComb, false, struct {
         fn item(dec: *runtime.Decoder) runtime.Error!root.BandCombination_v1580 {
-            return try root.decode_BandCombination_v1580(dec);
+            return try internal.decode_BandCombination_v1580(dec);
         }
     }.item);
 }

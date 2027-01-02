@@ -3,18 +3,29 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // PRSOccasionGroup_EUTRA is an ENUMERATED type
-pub const PRSOccasionGroup_EUTRA = i64;
+pub const PRSOccasionGroup_EUTRA = enum(i64) {
+    og2 = 0,
+    og4 = 1,
+    og8 = 2,
+    og16 = 3,
+    og32 = 4,
+    og64 = 5,
+    og128 = 6,
+    _,
+};
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const PRSOccasionGroup_EUTRA) runtime.Error!void {
     b.setPath("PRSOccasionGroup_EUTRA");
-    if (v.* < 7) {
+    const _int: i64 = @intFromEnum(v.*);
+    if (_int < 7) {
         try b.encodeBoolean(false);
-        try b.encodeConstrainedInt(v.*, 0, 6);
+        try b.encodeConstrainedInt(_int, 0, 6);
     } else {
         try b.encodeBoolean(true);
-        try b.encodeNormallySmallLength(v.* - 7);
+        try b.encodeNormallySmallLength(_int - 7);
     }
 }
 
@@ -25,9 +36,20 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!PRSOccasionGroup_EUTRA {
     const ext = try b.decodeBoolean();
     if (ext) {
         const ns = try b.decodeNormallySmallLength();
-        return 7 + ns;
+        const _raw = std.math.add(i64, 7, ns) catch return b.fail(error.ConstraintViolation);
+        return @enumFromInt(_raw);
     }
-    return try b.decodeConstrainedInt(0, 6);
+    const _raw = try b.decodeConstrainedInt(0, 6);
+    return switch (_raw) {
+        0 => .og2,
+        1 => .og4,
+        2 => .og8,
+        3 => .og16,
+        4 => .og32,
+        5 => .og64,
+        6 => .og128,
+        else => return b.fail(error.InvalidEnum),
+    };
 }
 
 pub fn validateImpl(v: *const PRSOccasionGroup_EUTRA) runtime.Error!void { _ = v; }

@@ -3,32 +3,50 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // EUTRA_Coex_TDD_Info is a SEQUENCE type
 pub const EUTRA_Coex_TDD_Info = struct {
     earfcn: root.ExtendedEARFCN = 0,
-    transmission_bandwidth: root.EUTRA_Transmission_Bandwidth = 0,
-    subframe_assignment: root.EUTRA_SubframeAssignment = 0,
+    transmission_bandwidth: root.EUTRA_Transmission_Bandwidth = @as(root.EUTRA_Transmission_Bandwidth, .bw6),
+    subframe_assignment: root.EUTRA_SubframeAssignment = @as(root.EUTRA_SubframeAssignment, .sa0),
     special_subframe_info: root.EUTRA_SpecialSubframe_Info = .{},
     ie_extensions: ?[]root.EUTRA_Coex_TDD_Info_ExtIEs = null,
     unknown_extension_payloads: []?[]u8 = &.{},
     unknown_extension_raw: runtime.BitString = .{},
     pub fn useTypedExtensions(self: *@This()) void { self.unknown_extension_raw = .{}; }
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
@@ -38,18 +56,18 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const EUTRA_Coex_TDD_Info) runtime.Er
     try b.encodeBoolean(has_extensions);
     try b.encodeBoolean(v.ie_extensions != null);
     b.setPath("EUTRA_Coex_TDD_Info.eARFCN");
-    try root.encode_ExtendedEARFCN(b, &v.earfcn);
+    try internal.encode_ExtendedEARFCN(b, &v.earfcn);
     b.setPath("EUTRA_Coex_TDD_Info.transmission-Bandwidth");
-    try root.encode_EUTRA_Transmission_Bandwidth(b, &v.transmission_bandwidth);
+    try internal.encode_EUTRA_Transmission_Bandwidth(b, &v.transmission_bandwidth);
     b.setPath("EUTRA_Coex_TDD_Info.subframeAssignment");
-    try root.encode_EUTRA_SubframeAssignment(b, &v.subframe_assignment);
+    try internal.encode_EUTRA_SubframeAssignment(b, &v.subframe_assignment);
     b.setPath("EUTRA_Coex_TDD_Info.specialSubframe-Info");
-    try root.encode_EUTRA_SpecialSubframe_Info(b, &v.special_subframe_info);
+    try internal.encode_EUTRA_SpecialSubframe_Info(b, &v.special_subframe_info);
     if (v.ie_extensions != null) {
         b.setPath("EUTRA_Coex_TDD_Info.iE-Extensions");
         if (v.ie_extensions) |*val| {
             runtime.ignore(val);
-            try runtime.encodeList(b, root.EUTRA_Coex_TDD_Info_ExtIEs, val.*, 1, root.maxProtocolExtensions, false, root.encode_EUTRA_Coex_TDD_Info_ExtIEs);
+            try runtime.encodeList(b, root.EUTRA_Coex_TDD_Info_ExtIEs, val.*, 1, root.maxProtocolExtensions, false, internal.encode_EUTRA_Coex_TDD_Info_ExtIEs);
         }
     }
     if (has_extensions) {
@@ -85,16 +103,16 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!EUTRA_Coex_TDD_Info {
     const has_extensions = try b.decodeBoolean();
     const _p_4 = try b.decodeBoolean();
     b.setPath("EUTRA_Coex_TDD_Info.eARFCN");
-    v.earfcn = try root.decode_ExtendedEARFCN(b);
+    v.earfcn = try internal.decode_ExtendedEARFCN(b);
     b.setPath("EUTRA_Coex_TDD_Info.transmission-Bandwidth");
-    v.transmission_bandwidth = try root.decode_EUTRA_Transmission_Bandwidth(b);
+    v.transmission_bandwidth = try internal.decode_EUTRA_Transmission_Bandwidth(b);
     b.setPath("EUTRA_Coex_TDD_Info.subframeAssignment");
-    v.subframe_assignment = try root.decode_EUTRA_SubframeAssignment(b);
+    v.subframe_assignment = try internal.decode_EUTRA_SubframeAssignment(b);
     b.setPath("EUTRA_Coex_TDD_Info.specialSubframe-Info");
-    v.special_subframe_info = try root.decode_EUTRA_SpecialSubframe_Info(b);
+    v.special_subframe_info = try internal.decode_EUTRA_SpecialSubframe_Info(b);
     if (_p_4) {
         b.setPath("EUTRA_Coex_TDD_Info.iE-Extensions");
-        v.ie_extensions = try runtime.decodeList(b, root.EUTRA_Coex_TDD_Info_ExtIEs, 1, root.maxProtocolExtensions, false, root.decode_EUTRA_Coex_TDD_Info_ExtIEs);
+        v.ie_extensions = try runtime.decodeList(b, root.EUTRA_Coex_TDD_Info_ExtIEs, 1, root.maxProtocolExtensions, false, internal.decode_EUTRA_Coex_TDD_Info_ExtIEs);
     } else {
         v.ie_extensions = null;
     }

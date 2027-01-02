@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // AffectedCarrierFreqCombEUTRA is a SEQUENCE OF type
 pub const AffectedCarrierFreqCombEUTRA = []root.ARFCN_ValueEUTRA;
@@ -11,7 +12,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const AffectedCarrierFreqCombEUTRA) r
     b.setPath("AffectedCarrierFreqCombEUTRA");
     try runtime.encodeList(b, root.ARFCN_ValueEUTRA, v.*, 1, root.maxNrofServingCellsEUTRA, false, struct {
         fn item(enc: *runtime.Encoder, item_val: *const root.ARFCN_ValueEUTRA) runtime.Error!void {
-            try root.encode_ARFCN_ValueEUTRA(enc, &item_val.*);
+            try internal.encode_ARFCN_ValueEUTRA(enc, &item_val.*);
         }
     }.item);
 }
@@ -22,7 +23,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!AffectedCarrierFreqCombEUTR
     b.setPath("AffectedCarrierFreqCombEUTRA");
     return try runtime.decodeList(b, root.ARFCN_ValueEUTRA, 1, root.maxNrofServingCellsEUTRA, false, struct {
         fn item(dec: *runtime.Decoder) runtime.Error!root.ARFCN_ValueEUTRA {
-            return try root.decode_ARFCN_ValueEUTRA(dec);
+            return try internal.decode_ARFCN_ValueEUTRA(dec);
         }
     }.item);
 }

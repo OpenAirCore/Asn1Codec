@@ -3,18 +3,28 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // SIB_Type_MBMS_r14 is an ENUMERATED type
-pub const SIB_Type_MBMS_r14 = i64;
+pub const SIB_Type_MBMS_r14 = enum(i64) {
+    sib_type10 = 0,
+    sib_type11 = 1,
+    sib_type12_v920 = 2,
+    sib_type13_v920 = 3,
+    sib_type15_v1130 = 4,
+    sib_type16_v1130 = 5,
+    _,
+};
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const SIB_Type_MBMS_r14) runtime.Error!void {
     b.setPath("SIB_Type_MBMS_r14");
-    if (v.* < 6) {
+    const _int: i64 = @intFromEnum(v.*);
+    if (_int < 6) {
         try b.encodeBoolean(false);
-        try b.encodeConstrainedInt(v.*, 0, 5);
+        try b.encodeConstrainedInt(_int, 0, 5);
     } else {
         try b.encodeBoolean(true);
-        try b.encodeNormallySmallLength(v.* - 6);
+        try b.encodeNormallySmallLength(_int - 6);
     }
 }
 
@@ -25,9 +35,19 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SIB_Type_MBMS_r14 {
     const ext = try b.decodeBoolean();
     if (ext) {
         const ns = try b.decodeNormallySmallLength();
-        return 6 + ns;
+        const _raw = std.math.add(i64, 6, ns) catch return b.fail(error.ConstraintViolation);
+        return @enumFromInt(_raw);
     }
-    return try b.decodeConstrainedInt(0, 5);
+    const _raw = try b.decodeConstrainedInt(0, 5);
+    return switch (_raw) {
+        0 => .sib_type10,
+        1 => .sib_type11,
+        2 => .sib_type12_v920,
+        3 => .sib_type13_v920,
+        4 => .sib_type15_v1130,
+        5 => .sib_type16_v1130,
+        else => return b.fail(error.InvalidEnum),
+    };
 }
 
 pub fn validateImpl(v: *const SIB_Type_MBMS_r14) runtime.Error!void { _ = v; }

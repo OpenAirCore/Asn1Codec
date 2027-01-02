@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // Candidate_SpCell_List is a SEQUENCE OF type
 pub const Candidate_SpCell_List = []root.Candidate_SpCell_ItemIEs;
@@ -11,7 +12,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const Candidate_SpCell_List) runtime.
     b.setPath("Candidate_SpCell_List");
     try runtime.encodeList(b, root.Candidate_SpCell_ItemIEs, v.*, 1, root.maxnoofCandidateSpCells, false, struct {
         fn item(enc: *runtime.Encoder, item_val: *const root.Candidate_SpCell_ItemIEs) runtime.Error!void {
-            try root.encode_Candidate_SpCell_ItemIEs(enc, &item_val.*);
+            try internal.encode_Candidate_SpCell_ItemIEs(enc, &item_val.*);
         }
     }.item);
 }
@@ -22,7 +23,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!Candidate_SpCell_List {
     b.setPath("Candidate_SpCell_List");
     return try runtime.decodeList(b, root.Candidate_SpCell_ItemIEs, 1, root.maxnoofCandidateSpCells, false, struct {
         fn item(dec: *runtime.Decoder) runtime.Error!root.Candidate_SpCell_ItemIEs {
-            return try root.decode_Candidate_SpCell_ItemIEs(dec);
+            return try internal.decode_Candidate_SpCell_ItemIEs(dec);
         }
     }.item);
 }

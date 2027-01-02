@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // DL_PRS_ResourcesBandCombination_r16 is a SEQUENCE type
 pub const DL_PRS_ResourcesBandCombination_r16 = struct {
@@ -12,20 +13,37 @@ pub const DL_PRS_ResourcesBandCombination_r16 = struct {
     unknown_extension_raw: runtime.BitString = .{},
     pub fn useTypedExtensions(self: *@This()) void { self.unknown_extension_raw = .{}; }
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
@@ -34,9 +52,9 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const DL_PRS_ResourcesBandCombination
     const has_extensions: bool = v.unknown_extension_payloads.len > 0 or v.unknown_extension_raw.bit_len > 0;
     try b.encodeBoolean(has_extensions);
     b.setPath("DL_PRS_ResourcesBandCombination_r16.bandList-r16");
-    try runtime.encodeList(b, root.FreqBandIndicatorNR_r16, v.band_list_r16, 1, 4, false, root.encode_FreqBandIndicatorNR_r16);
+    try runtime.encodeList(b, root.FreqBandIndicatorNR_r16, v.band_list_r16, 1, 4, false, internal.encode_FreqBandIndicatorNR_r16);
     b.setPath("DL_PRS_ResourcesBandCombination_r16.maxNrOfDL-PRS-ResourcesAcrossAllFL-TRP-ResourceSet-r16");
-    try root.encode_DL_PRS_ResourcesBandCombination_r16_MaxNrOfDL_PRS_ResourcesAcrossAllFL_TRP_ResourceSet_r16(b, &v.max_nr_of_dl_prs_resources_across_all_fl_trp_resource_set_r16);
+    try internal.encode_DL_PRS_ResourcesBandCombination_r16_MaxNrOfDL_PRS_ResourcesAcrossAllFL_TRP_ResourceSet_r16(b, &v.max_nr_of_dl_prs_resources_across_all_fl_trp_resource_set_r16);
     if (has_extensions) {
         if (v.unknown_extension_raw.bit_len > 0) {
             try b.writeBitStringRaw(v.unknown_extension_raw);
@@ -69,9 +87,9 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!DL_PRS_ResourcesBandCombina
     var v: DL_PRS_ResourcesBandCombination_r16 = .{};
     const has_extensions = try b.decodeBoolean();
     b.setPath("DL_PRS_ResourcesBandCombination_r16.bandList-r16");
-    v.band_list_r16 = try runtime.decodeList(b, root.FreqBandIndicatorNR_r16, 1, 4, false, root.decode_FreqBandIndicatorNR_r16);
+    v.band_list_r16 = try runtime.decodeList(b, root.FreqBandIndicatorNR_r16, 1, 4, false, internal.decode_FreqBandIndicatorNR_r16);
     b.setPath("DL_PRS_ResourcesBandCombination_r16.maxNrOfDL-PRS-ResourcesAcrossAllFL-TRP-ResourceSet-r16");
-    v.max_nr_of_dl_prs_resources_across_all_fl_trp_resource_set_r16 = try root.decode_DL_PRS_ResourcesBandCombination_r16_MaxNrOfDL_PRS_ResourcesAcrossAllFL_TRP_ResourceSet_r16(b);
+    v.max_nr_of_dl_prs_resources_across_all_fl_trp_resource_set_r16 = try internal.decode_DL_PRS_ResourcesBandCombination_r16_MaxNrOfDL_PRS_ResourcesAcrossAllFL_TRP_ResourceSet_r16(b);
     v.unknown_extension_payloads = &.{};
     v.unknown_extension_raw = .{};
     if (has_extensions) {

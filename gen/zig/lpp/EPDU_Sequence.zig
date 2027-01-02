@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // EPDU_Sequence is a SEQUENCE OF type
 pub const EPDU_Sequence = []root.EPDU;
@@ -11,7 +12,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const EPDU_Sequence) runtime.Error!vo
     b.setPath("EPDU_Sequence");
     try runtime.encodeList(b, root.EPDU, v.*, 1, root.maxEPDU, false, struct {
         fn item(enc: *runtime.Encoder, item_val: *const root.EPDU) runtime.Error!void {
-            try root.encode_EPDU(enc, &item_val.*);
+            try internal.encode_EPDU(enc, &item_val.*);
         }
     }.item);
 }
@@ -22,7 +23,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!EPDU_Sequence {
     b.setPath("EPDU_Sequence");
     return try runtime.decodeList(b, root.EPDU, 1, root.maxEPDU, false, struct {
         fn item(dec: *runtime.Decoder) runtime.Error!root.EPDU {
-            return try root.decode_EPDU(dec);
+            return try internal.decode_EPDU(dec);
         }
     }.item);
 }

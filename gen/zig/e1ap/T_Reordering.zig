@@ -3,18 +3,58 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // T_Reordering is an ENUMERATED type
-pub const T_Reordering = i64;
+pub const T_Reordering = enum(i64) {
+    ms0 = 0,
+    ms1 = 1,
+    ms2 = 2,
+    ms4 = 3,
+    ms5 = 4,
+    ms8 = 5,
+    ms10 = 6,
+    ms15 = 7,
+    ms20 = 8,
+    ms30 = 9,
+    ms40 = 10,
+    ms50 = 11,
+    ms60 = 12,
+    ms80 = 13,
+    ms100 = 14,
+    ms120 = 15,
+    ms140 = 16,
+    ms160 = 17,
+    ms180 = 18,
+    ms200 = 19,
+    ms220 = 20,
+    ms240 = 21,
+    ms260 = 22,
+    ms280 = 23,
+    ms300 = 24,
+    ms500 = 25,
+    ms750 = 26,
+    ms1000 = 27,
+    ms1250 = 28,
+    ms1500 = 29,
+    ms1750 = 30,
+    ms2000 = 31,
+    ms2250 = 32,
+    ms2500 = 33,
+    ms2750 = 34,
+    ms3000 = 35,
+    _,
+};
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const T_Reordering) runtime.Error!void {
     b.setPath("T_Reordering");
-    if (v.* < 36) {
+    const _int: i64 = @intFromEnum(v.*);
+    if (_int < 36) {
         try b.encodeBoolean(false);
-        try b.encodeConstrainedInt(v.*, 0, 35);
+        try b.encodeConstrainedInt(_int, 0, 35);
     } else {
         try b.encodeBoolean(true);
-        try b.encodeNormallySmallLength(v.* - 36);
+        try b.encodeNormallySmallLength(_int - 36);
     }
 }
 
@@ -25,9 +65,49 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!T_Reordering {
     const ext = try b.decodeBoolean();
     if (ext) {
         const ns = try b.decodeNormallySmallLength();
-        return 36 + ns;
+        const _raw = std.math.add(i64, 36, ns) catch return b.fail(error.ConstraintViolation);
+        return @enumFromInt(_raw);
     }
-    return try b.decodeConstrainedInt(0, 35);
+    const _raw = try b.decodeConstrainedInt(0, 35);
+    return switch (_raw) {
+        0 => .ms0,
+        1 => .ms1,
+        2 => .ms2,
+        3 => .ms4,
+        4 => .ms5,
+        5 => .ms8,
+        6 => .ms10,
+        7 => .ms15,
+        8 => .ms20,
+        9 => .ms30,
+        10 => .ms40,
+        11 => .ms50,
+        12 => .ms60,
+        13 => .ms80,
+        14 => .ms100,
+        15 => .ms120,
+        16 => .ms140,
+        17 => .ms160,
+        18 => .ms180,
+        19 => .ms200,
+        20 => .ms220,
+        21 => .ms240,
+        22 => .ms260,
+        23 => .ms280,
+        24 => .ms300,
+        25 => .ms500,
+        26 => .ms750,
+        27 => .ms1000,
+        28 => .ms1250,
+        29 => .ms1500,
+        30 => .ms1750,
+        31 => .ms2000,
+        32 => .ms2250,
+        33 => .ms2500,
+        34 => .ms2750,
+        35 => .ms3000,
+        else => return b.fail(error.InvalidEnum),
+    };
 }
 
 pub fn validateImpl(v: *const T_Reordering) runtime.Error!void { _ = v; }

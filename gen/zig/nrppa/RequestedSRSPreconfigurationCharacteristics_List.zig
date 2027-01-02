@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // RequestedSRSPreconfigurationCharacteristics_List is a SEQUENCE OF type
 pub const RequestedSRSPreconfigurationCharacteristics_List = []root.RequestedSRSPreconfigurationCharacteristics_Item;
@@ -11,7 +12,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const RequestedSRSPreconfigurationCha
     b.setPath("RequestedSRSPreconfigurationCharacteristics_List");
     try runtime.encodeList(b, root.RequestedSRSPreconfigurationCharacteristics_Item, v.*, 1, root.maxnoPreconfiguredSRS, false, struct {
         fn item(enc: *runtime.Encoder, item_val: *const root.RequestedSRSPreconfigurationCharacteristics_Item) runtime.Error!void {
-            try root.encode_RequestedSRSPreconfigurationCharacteristics_Item(enc, &item_val.*);
+            try internal.encode_RequestedSRSPreconfigurationCharacteristics_Item(enc, &item_val.*);
         }
     }.item);
 }
@@ -22,7 +23,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!RequestedSRSPreconfiguratio
     b.setPath("RequestedSRSPreconfigurationCharacteristics_List");
     return try runtime.decodeList(b, root.RequestedSRSPreconfigurationCharacteristics_Item, 1, root.maxnoPreconfiguredSRS, false, struct {
         fn item(dec: *runtime.Decoder) runtime.Error!root.RequestedSRSPreconfigurationCharacteristics_Item {
-            return try root.decode_RequestedSRSPreconfigurationCharacteristics_Item(dec);
+            return try internal.decode_RequestedSRSPreconfigurationCharacteristics_Item(dec);
         }
     }.item);
 }

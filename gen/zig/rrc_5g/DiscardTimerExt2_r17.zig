@@ -3,20 +3,34 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // DiscardTimerExt2_r17 is an ENUMERATED type
-pub const DiscardTimerExt2_r17 = i64;
+pub const DiscardTimerExt2_r17 = enum(i64) {
+    ms2000 = 0,
+    spare3 = 1,
+    spare2 = 2,
+    spare1 = 3,
+};
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const DiscardTimerExt2_r17) runtime.Error!void {
     b.setPath("DiscardTimerExt2_r17");
-    try b.encodeEnumerated(v.*, 4);
+    const _int: i64 = @intFromEnum(v.*);
+    try b.encodeEnumerated(_int, 4);
 }
 
 pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!DiscardTimerExt2_r17 {
     try b.enter();
     defer b.leave();
     b.setPath("DiscardTimerExt2_r17");
-    return try b.decodeEnumerated(4);
+    const _raw = try b.decodeEnumerated(4);
+    return switch (_raw) {
+        0 => .ms2000,
+        1 => .spare3,
+        2 => .spare2,
+        3 => .spare1,
+        else => return b.fail(error.InvalidEnum),
+    };
 }
 
 pub fn validateImpl(v: *const DiscardTimerExt2_r17) runtime.Error!void { _ = v; }

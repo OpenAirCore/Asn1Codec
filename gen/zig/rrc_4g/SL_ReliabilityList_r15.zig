@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // SL_ReliabilityList_r15 is a SEQUENCE OF type
 pub const SL_ReliabilityList_r15 = []root.SL_Reliability_r15;
@@ -11,7 +12,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const SL_ReliabilityList_r15) runtime
     b.setPath("SL_ReliabilityList_r15");
     try runtime.encodeList(b, root.SL_Reliability_r15, v.*, 1, 8, false, struct {
         fn item(enc: *runtime.Encoder, item_val: *const root.SL_Reliability_r15) runtime.Error!void {
-            try root.encode_SL_Reliability_r15(enc, &item_val.*);
+            try internal.encode_SL_Reliability_r15(enc, &item_val.*);
         }
     }.item);
 }
@@ -22,7 +23,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SL_ReliabilityList_r15 {
     b.setPath("SL_ReliabilityList_r15");
     return try runtime.decodeList(b, root.SL_Reliability_r15, 1, 8, false, struct {
         fn item(dec: *runtime.Decoder) runtime.Error!root.SL_Reliability_r15 {
-            return try root.decode_SL_Reliability_r15(dec);
+            return try internal.decode_SL_Reliability_r15(dec);
         }
     }.item);
 }

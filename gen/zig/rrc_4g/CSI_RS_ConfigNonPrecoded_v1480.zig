@@ -3,28 +3,49 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
+
+pub const CSI_RS_ConfigNonPrecoded_v1480_CodebookConfigN1_v1480 = enum(i64) { n5 = 0, n6 = 1, n7 = 2, n10 = 3, n12 = 4, n14 = 5, n16 = 6, };
+pub const CSI_RS_ConfigNonPrecoded_v1480_CodebookConfigN2_r1480 = enum(i64) { n5 = 0, n6 = 1, n7 = 2, };
 
 // CSI_RS_ConfigNonPrecoded_v1480 is a SEQUENCE type
 pub const CSI_RS_ConfigNonPrecoded_v1480 = struct {
     csi_rs_config_nzp_emimo_v1480: ?root.CSI_RS_ConfigNZP_EMIMO_v1430 = null,
-    codebook_config_n1_v1480: ?i64 = null,
-    codebook_config_n2_r1480: ?i64 = null,
+    codebook_config_n1_v1480: ?CSI_RS_ConfigNonPrecoded_v1480_CodebookConfigN1_v1480 = null,
+    codebook_config_n2_r1480: ?CSI_RS_ConfigNonPrecoded_v1480_CodebookConfigN2_r1480 = null,
     nzp_resource_config_tm9_original_v1480: root.CSI_RS_Config_NZP_v1430 = .{},
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
@@ -37,25 +58,27 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const CSI_RS_ConfigNonPrecoded_v1480)
         b.setPath("CSI_RS_ConfigNonPrecoded_v1480.csi-RS-ConfigNZP-EMIMO-v1480");
         if (v.csi_rs_config_nzp_emimo_v1480) |*val| {
             runtime.ignore(val);
-            try root.encode_CSI_RS_ConfigNZP_EMIMO_v1430(b, &val.*);
+            try internal.encode_CSI_RS_ConfigNZP_EMIMO_v1430(b, &val.*);
         }
     }
     if (v.codebook_config_n1_v1480 != null) {
         b.setPath("CSI_RS_ConfigNonPrecoded_v1480.codebookConfigN1-v1480");
         if (v.codebook_config_n1_v1480) |*val| {
             runtime.ignore(val);
-            try b.encodeEnumerated(@as(i64, val.*), 7);
+            const _enum_int_330: i64 = @intFromEnum(val.*);
+            try b.encodeEnumerated(_enum_int_330, 7);
         }
     }
     if (v.codebook_config_n2_r1480 != null) {
         b.setPath("CSI_RS_ConfigNonPrecoded_v1480.codebookConfigN2-r1480");
         if (v.codebook_config_n2_r1480) |*val| {
             runtime.ignore(val);
-            try b.encodeEnumerated(@as(i64, val.*), 3);
+            const _enum_int_331: i64 = @intFromEnum(val.*);
+            try b.encodeEnumerated(_enum_int_331, 3);
         }
     }
     b.setPath("CSI_RS_ConfigNonPrecoded_v1480.nzp-ResourceConfigTM9-Original-v1480");
-    try root.encode_CSI_RS_Config_NZP_v1430(b, &v.nzp_resource_config_tm9_original_v1480);
+    try internal.encode_CSI_RS_Config_NZP_v1430(b, &v.nzp_resource_config_tm9_original_v1480);
 }
 
 pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!CSI_RS_ConfigNonPrecoded_v1480 {
@@ -68,24 +91,24 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!CSI_RS_ConfigNonPrecoded_v1
     const _p_2 = try b.decodeBoolean();
     if (_p_0) {
         b.setPath("CSI_RS_ConfigNonPrecoded_v1480.csi-RS-ConfigNZP-EMIMO-v1480");
-        v.csi_rs_config_nzp_emimo_v1480 = try root.decode_CSI_RS_ConfigNZP_EMIMO_v1430(b);
+        v.csi_rs_config_nzp_emimo_v1480 = try internal.decode_CSI_RS_ConfigNZP_EMIMO_v1430(b);
     } else {
         v.csi_rs_config_nzp_emimo_v1480 = null;
     }
     if (_p_1) {
         b.setPath("CSI_RS_ConfigNonPrecoded_v1480.codebookConfigN1-v1480");
-        v.codebook_config_n1_v1480 = try b.decodeEnumerated(7);
+        v.codebook_config_n1_v1480 = @enumFromInt(try b.decodeEnumerated(7));
     } else {
         v.codebook_config_n1_v1480 = null;
     }
     if (_p_2) {
         b.setPath("CSI_RS_ConfigNonPrecoded_v1480.codebookConfigN2-r1480");
-        v.codebook_config_n2_r1480 = try b.decodeEnumerated(3);
+        v.codebook_config_n2_r1480 = @enumFromInt(try b.decodeEnumerated(3));
     } else {
         v.codebook_config_n2_r1480 = null;
     }
     b.setPath("CSI_RS_ConfigNonPrecoded_v1480.nzp-ResourceConfigTM9-Original-v1480");
-    v.nzp_resource_config_tm9_original_v1480 = try root.decode_CSI_RS_Config_NZP_v1430(b);
+    v.nzp_resource_config_tm9_original_v1480 = try internal.decode_CSI_RS_Config_NZP_v1430(b);
     return v;
 }
 

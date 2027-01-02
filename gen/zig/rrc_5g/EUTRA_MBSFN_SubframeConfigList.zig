@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // EUTRA_MBSFN_SubframeConfigList is a SEQUENCE OF type
 pub const EUTRA_MBSFN_SubframeConfigList = []root.EUTRA_MBSFN_SubframeConfig;
@@ -11,7 +12,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const EUTRA_MBSFN_SubframeConfigList)
     b.setPath("EUTRA_MBSFN_SubframeConfigList");
     try runtime.encodeList(b, root.EUTRA_MBSFN_SubframeConfig, v.*, 1, 8, false, struct {
         fn item(enc: *runtime.Encoder, item_val: *const root.EUTRA_MBSFN_SubframeConfig) runtime.Error!void {
-            try root.encode_EUTRA_MBSFN_SubframeConfig(enc, &item_val.*);
+            try internal.encode_EUTRA_MBSFN_SubframeConfig(enc, &item_val.*);
         }
     }.item);
 }
@@ -22,7 +23,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!EUTRA_MBSFN_SubframeConfigL
     b.setPath("EUTRA_MBSFN_SubframeConfigList");
     return try runtime.decodeList(b, root.EUTRA_MBSFN_SubframeConfig, 1, 8, false, struct {
         fn item(dec: *runtime.Decoder) runtime.Error!root.EUTRA_MBSFN_SubframeConfig {
-            return try root.decode_EUTRA_MBSFN_SubframeConfig(dec);
+            return try internal.decode_EUTRA_MBSFN_SubframeConfig(dec);
         }
     }.item);
 }

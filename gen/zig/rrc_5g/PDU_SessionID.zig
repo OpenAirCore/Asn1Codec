@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // PDU_SessionID is an INTEGER type
 pub const PDU_SessionID = i64;

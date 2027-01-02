@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // SRB_ToReleaseList_r15 is a SEQUENCE OF type
 pub const SRB_ToReleaseList_r15 = []i64;

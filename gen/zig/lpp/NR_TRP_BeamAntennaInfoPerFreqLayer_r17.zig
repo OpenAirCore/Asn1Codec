@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // NR_TRP_BeamAntennaInfoPerFreqLayer_r17 is a SEQUENCE OF type
 pub const NR_TRP_BeamAntennaInfoPerFreqLayer_r17 = []root.NR_TRP_BeamAntennaInfoPerTRP_r17;
@@ -11,7 +12,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const NR_TRP_BeamAntennaInfoPerFreqLa
     b.setPath("NR_TRP_BeamAntennaInfoPerFreqLayer_r17");
     try runtime.encodeList(b, root.NR_TRP_BeamAntennaInfoPerTRP_r17, v.*, 1, 64, false, struct {
         fn item(enc: *runtime.Encoder, item_val: *const root.NR_TRP_BeamAntennaInfoPerTRP_r17) runtime.Error!void {
-            try root.encode_NR_TRP_BeamAntennaInfoPerTRP_r17(enc, &item_val.*);
+            try internal.encode_NR_TRP_BeamAntennaInfoPerTRP_r17(enc, &item_val.*);
         }
     }.item);
 }
@@ -22,7 +23,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!NR_TRP_BeamAntennaInfoPerFr
     b.setPath("NR_TRP_BeamAntennaInfoPerFreqLayer_r17");
     return try runtime.decodeList(b, root.NR_TRP_BeamAntennaInfoPerTRP_r17, 1, 64, false, struct {
         fn item(dec: *runtime.Decoder) runtime.Error!root.NR_TRP_BeamAntennaInfoPerTRP_r17 {
-            return try root.decode_NR_TRP_BeamAntennaInfoPerTRP_r17(dec);
+            return try internal.decode_NR_TRP_BeamAntennaInfoPerTRP_r17(dec);
         }
     }.item);
 }

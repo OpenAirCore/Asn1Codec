@@ -3,41 +3,62 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
+
+pub const SRI_PUSCH_PowerControl_Sri_PUSCH_ClosedLoopIndex = enum(i64) { i0 = 0, i1 = 1, };
 
 // SRI_PUSCH_PowerControl is a SEQUENCE type
 pub const SRI_PUSCH_PowerControl = struct {
     sri_pusch_power_control_id: root.SRI_PUSCH_PowerControlId = 0,
     sri_pusch_pathloss_reference_rs_id: root.PUSCH_PathlossReferenceRS_Id = 0,
     sri_p0_pusch_alpha_set_id: root.P0_PUSCH_AlphaSetId = 0,
-    sri_pusch_closed_loop_index: i64 = 0,
+    sri_pusch_closed_loop_index: SRI_PUSCH_PowerControl_Sri_PUSCH_ClosedLoopIndex = @as(SRI_PUSCH_PowerControl_Sri_PUSCH_ClosedLoopIndex, .i0),
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const SRI_PUSCH_PowerControl) runtime.Error!void {
     b.setPath("SRI_PUSCH_PowerControl");
     b.setPath("SRI_PUSCH_PowerControl.sri-PUSCH-PowerControlId");
-    try root.encode_SRI_PUSCH_PowerControlId(b, &v.sri_pusch_power_control_id);
+    try internal.encode_SRI_PUSCH_PowerControlId(b, &v.sri_pusch_power_control_id);
     b.setPath("SRI_PUSCH_PowerControl.sri-PUSCH-PathlossReferenceRS-Id");
-    try root.encode_PUSCH_PathlossReferenceRS_Id(b, &v.sri_pusch_pathloss_reference_rs_id);
+    try internal.encode_PUSCH_PathlossReferenceRS_Id(b, &v.sri_pusch_pathloss_reference_rs_id);
     b.setPath("SRI_PUSCH_PowerControl.sri-P0-PUSCH-AlphaSetId");
-    try root.encode_P0_PUSCH_AlphaSetId(b, &v.sri_p0_pusch_alpha_set_id);
+    try internal.encode_P0_PUSCH_AlphaSetId(b, &v.sri_p0_pusch_alpha_set_id);
     b.setPath("SRI_PUSCH_PowerControl.sri-PUSCH-ClosedLoopIndex");
-    try b.encodeEnumerated(@as(i64, v.sri_pusch_closed_loop_index), 2);
+    const _enum_int_519: i64 = @intFromEnum(v.sri_pusch_closed_loop_index);
+    try b.encodeEnumerated(_enum_int_519, 2);
 }
 
 pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SRI_PUSCH_PowerControl {
@@ -46,13 +67,13 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SRI_PUSCH_PowerControl {
     b.setPath("SRI_PUSCH_PowerControl");
     var v: SRI_PUSCH_PowerControl = .{};
     b.setPath("SRI_PUSCH_PowerControl.sri-PUSCH-PowerControlId");
-    v.sri_pusch_power_control_id = try root.decode_SRI_PUSCH_PowerControlId(b);
+    v.sri_pusch_power_control_id = try internal.decode_SRI_PUSCH_PowerControlId(b);
     b.setPath("SRI_PUSCH_PowerControl.sri-PUSCH-PathlossReferenceRS-Id");
-    v.sri_pusch_pathloss_reference_rs_id = try root.decode_PUSCH_PathlossReferenceRS_Id(b);
+    v.sri_pusch_pathloss_reference_rs_id = try internal.decode_PUSCH_PathlossReferenceRS_Id(b);
     b.setPath("SRI_PUSCH_PowerControl.sri-P0-PUSCH-AlphaSetId");
-    v.sri_p0_pusch_alpha_set_id = try root.decode_P0_PUSCH_AlphaSetId(b);
+    v.sri_p0_pusch_alpha_set_id = try internal.decode_P0_PUSCH_AlphaSetId(b);
     b.setPath("SRI_PUSCH_PowerControl.sri-PUSCH-ClosedLoopIndex");
-    v.sri_pusch_closed_loop_index = try b.decodeEnumerated(2);
+    v.sri_pusch_closed_loop_index = @enumFromInt(try b.decodeEnumerated(2));
     return v;
 }
 

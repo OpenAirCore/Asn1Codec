@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // Data_Usage_Report_List is a SEQUENCE OF type
 pub const Data_Usage_Report_List = []root.Data_Usage_Report_Item;
@@ -11,7 +12,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const Data_Usage_Report_List) runtime
     b.setPath("Data_Usage_Report_List");
     try runtime.encodeList(b, root.Data_Usage_Report_Item, v.*, 1, root.maxnoofDRBs, false, struct {
         fn item(enc: *runtime.Encoder, item_val: *const root.Data_Usage_Report_Item) runtime.Error!void {
-            try root.encode_Data_Usage_Report_Item(enc, &item_val.*);
+            try internal.encode_Data_Usage_Report_Item(enc, &item_val.*);
         }
     }.item);
 }
@@ -22,7 +23,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!Data_Usage_Report_List {
     b.setPath("Data_Usage_Report_List");
     return try runtime.decodeList(b, root.Data_Usage_Report_Item, 1, root.maxnoofDRBs, false, struct {
         fn item(dec: *runtime.Decoder) runtime.Error!root.Data_Usage_Report_Item {
-            return try root.decode_Data_Usage_Report_Item(dec);
+            return try internal.decode_Data_Usage_Report_Item(dec);
         }
     }.item);
 }

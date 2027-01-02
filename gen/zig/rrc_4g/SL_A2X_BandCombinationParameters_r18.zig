@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // SL_A2X_BandCombinationParameters_r18 is a SEQUENCE OF type
 pub const SL_A2X_BandCombinationParameters_r18 = []root.SL_A2X_BandParameters_r18;
@@ -11,7 +12,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const SL_A2X_BandCombinationParameter
     b.setPath("SL_A2X_BandCombinationParameters_r18");
     try runtime.encodeList(b, root.SL_A2X_BandParameters_r18, v.*, 1, 64, false, struct {
         fn item(enc: *runtime.Encoder, item_val: *const root.SL_A2X_BandParameters_r18) runtime.Error!void {
-            try root.encode_SL_A2X_BandParameters_r18(enc, &item_val.*);
+            try internal.encode_SL_A2X_BandParameters_r18(enc, &item_val.*);
         }
     }.item);
 }
@@ -22,7 +23,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SL_A2X_BandCombinationParam
     b.setPath("SL_A2X_BandCombinationParameters_r18");
     return try runtime.decodeList(b, root.SL_A2X_BandParameters_r18, 1, 64, false, struct {
         fn item(dec: *runtime.Decoder) runtime.Error!root.SL_A2X_BandParameters_r18 {
-            return try root.decode_SL_A2X_BandParameters_r18(dec);
+            return try internal.decode_SL_A2X_BandParameters_r18(dec);
         }
     }.item);
 }

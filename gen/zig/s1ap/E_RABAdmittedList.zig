@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // E_RABAdmittedList is a SEQUENCE OF type
 pub const E_RABAdmittedList = []root.E_RABAdmittedItemIEs;
@@ -11,7 +12,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const E_RABAdmittedList) runtime.Erro
     b.setPath("E_RABAdmittedList");
     try runtime.encodeList(b, root.E_RABAdmittedItemIEs, v.*, 1, 256, false, struct {
         fn item(enc: *runtime.Encoder, item_val: *const root.E_RABAdmittedItemIEs) runtime.Error!void {
-            try root.encode_E_RABAdmittedItemIEs(enc, &item_val.*);
+            try internal.encode_E_RABAdmittedItemIEs(enc, &item_val.*);
         }
     }.item);
 }
@@ -22,7 +23,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!E_RABAdmittedList {
     b.setPath("E_RABAdmittedList");
     return try runtime.decodeList(b, root.E_RABAdmittedItemIEs, 1, 256, false, struct {
         fn item(dec: *runtime.Decoder) runtime.Error!root.E_RABAdmittedItemIEs {
-            return try root.decode_E_RABAdmittedItemIEs(dec);
+            return try internal.decode_E_RABAdmittedItemIEs(dec);
         }
     }.item);
 }

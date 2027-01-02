@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // MBS_Support_Info_ToRemove_List is a SEQUENCE OF type
 pub const MBS_Support_Info_ToRemove_List = []root.MBS_Support_Info_ToRemove_Item;
@@ -11,7 +12,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const MBS_Support_Info_ToRemove_List)
     b.setPath("MBS_Support_Info_ToRemove_List");
     try runtime.encodeList(b, root.MBS_Support_Info_ToRemove_Item, v.*, 1, root.maxnoofMBSSessionIDs, false, struct {
         fn item(enc: *runtime.Encoder, item_val: *const root.MBS_Support_Info_ToRemove_Item) runtime.Error!void {
-            try root.encode_MBS_Support_Info_ToRemove_Item(enc, &item_val.*);
+            try internal.encode_MBS_Support_Info_ToRemove_Item(enc, &item_val.*);
         }
     }.item);
 }
@@ -22,7 +23,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!MBS_Support_Info_ToRemove_L
     b.setPath("MBS_Support_Info_ToRemove_List");
     return try runtime.decodeList(b, root.MBS_Support_Info_ToRemove_Item, 1, root.maxnoofMBSSessionIDs, false, struct {
         fn item(dec: *runtime.Decoder) runtime.Error!root.MBS_Support_Info_ToRemove_Item {
-            return try root.decode_MBS_Support_Info_ToRemove_Item(dec);
+            return try internal.decode_MBS_Support_Info_ToRemove_Item(dec);
         }
     }.item);
 }

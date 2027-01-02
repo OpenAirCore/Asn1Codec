@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // GNSS_ID_GPS is a SEQUENCE OF type
 pub const GNSS_ID_GPS = []root.GNSS_ID_GPS_SatElement;
@@ -11,7 +12,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const GNSS_ID_GPS) runtime.Error!void
     b.setPath("GNSS_ID_GPS");
     try runtime.encodeList(b, root.GNSS_ID_GPS_SatElement, v.*, 1, 64, false, struct {
         fn item(enc: *runtime.Encoder, item_val: *const root.GNSS_ID_GPS_SatElement) runtime.Error!void {
-            try root.encode_GNSS_ID_GPS_SatElement(enc, &item_val.*);
+            try internal.encode_GNSS_ID_GPS_SatElement(enc, &item_val.*);
         }
     }.item);
 }
@@ -22,7 +23,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!GNSS_ID_GPS {
     b.setPath("GNSS_ID_GPS");
     return try runtime.decodeList(b, root.GNSS_ID_GPS_SatElement, 1, 64, false, struct {
         fn item(dec: *runtime.Decoder) runtime.Error!root.GNSS_ID_GPS_SatElement {
-            return try root.decode_GNSS_ID_GPS_SatElement(dec);
+            return try internal.decode_GNSS_ID_GPS_SatElement(dec);
         }
     }.item);
 }

@@ -3,31 +3,54 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
+
+pub const SearchSpace_SearchSpaceType_Ue_Specific_Dci_Formats = enum(i64) { formats0_0_and_1_0 = 0, formats0_1_and_1_1 = 1, };
+pub const SearchSpace_SearchSpaceType_Ue_Specific_Dci_Formats_MT_r16 = enum(i64) { formats2_5 = 0, };
+pub const SearchSpace_SearchSpaceType_Ue_Specific_Dci_FormatsSL_r16 = enum(i64) { formats0_0_and_1_0 = 0, formats0_1_and_1_1 = 1, formats3_0 = 2, formats3_1 = 3, formats3_0_and_3_1 = 4, };
+pub const SearchSpace_SearchSpaceType_Ue_Specific_Dci_FormatsExt_r16 = enum(i64) { formats0_2_and_1_2 = 0, formats0_1_and_1_1_and_0_2_and_1_2 = 1, };
 
 // SearchSpace_SearchSpaceType_Ue_Specific is a SEQUENCE type
 pub const SearchSpace_SearchSpaceType_Ue_Specific = struct {
-    dci_formats: i64 = 0,
-    dci_formats_mt_r16: ?i64 = null,
-    dci_formats_sl_r16: ?i64 = null,
-    dci_formats_ext_r16: ?i64 = null,
+    dci_formats: SearchSpace_SearchSpaceType_Ue_Specific_Dci_Formats = @as(SearchSpace_SearchSpaceType_Ue_Specific_Dci_Formats, .formats0_0_and_1_0),
+    dci_formats_mt_r16: ?SearchSpace_SearchSpaceType_Ue_Specific_Dci_Formats_MT_r16 = null,
+    dci_formats_sl_r16: ?SearchSpace_SearchSpaceType_Ue_Specific_Dci_FormatsSL_r16 = null,
+    dci_formats_ext_r16: ?SearchSpace_SearchSpaceType_Ue_Specific_Dci_FormatsExt_r16 = null,
     unknown_extension_payloads: []?[]u8 = &.{},
     unknown_extension_raw: runtime.BitString = .{},
     pub fn useTypedExtensions(self: *@This()) void { self.unknown_extension_raw = .{}; }
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
@@ -39,7 +62,8 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const SearchSpace_SearchSpaceType_Ue_
     if (!has_extensions) has_extensions = v.dci_formats_ext_r16 != null;
     try b.encodeBoolean(has_extensions);
     b.setPath("SearchSpace_SearchSpaceType_Ue_Specific.dci-Formats");
-    try b.encodeEnumerated(@as(i64, v.dci_formats), 2);
+    const _enum_int_2380: i64 = @intFromEnum(v.dci_formats);
+    try b.encodeEnumerated(_enum_int_2380, 2);
     if (has_extensions) {
         var ext_count: usize = 1;
         if (v.unknown_extension_payloads.len > ext_count) ext_count = v.unknown_extension_payloads.len;
@@ -69,21 +93,24 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const SearchSpace_SearchSpaceType_Ue_
                 group_payload_0.setPath("SearchSpace_SearchSpaceType_Ue_Specific.dci-Formats-MT-r16");
                 if (v.dci_formats_mt_r16) |*val| {
                     runtime.ignore(val);
-                    try group_payload_0.encodeEnumerated(@as(i64, val.*), 1);
+                    const _enum_int_2381: i64 = @intFromEnum(val.*);
+                    try group_payload_0.encodeEnumerated(_enum_int_2381, 1);
                 }
             }
             if (v.dci_formats_sl_r16 != null) {
                 group_payload_0.setPath("SearchSpace_SearchSpaceType_Ue_Specific.dci-FormatsSL-r16");
                 if (v.dci_formats_sl_r16) |*val| {
                     runtime.ignore(val);
-                    try group_payload_0.encodeEnumerated(@as(i64, val.*), 5);
+                    const _enum_int_2382: i64 = @intFromEnum(val.*);
+                    try group_payload_0.encodeEnumerated(_enum_int_2382, 5);
                 }
             }
             if (v.dci_formats_ext_r16 != null) {
                 group_payload_0.setPath("SearchSpace_SearchSpaceType_Ue_Specific.dci-FormatsExt-r16");
                 if (v.dci_formats_ext_r16) |*val| {
                     runtime.ignore(val);
-                    try group_payload_0.encodeEnumerated(@as(i64, val.*), 2);
+                    const _enum_int_2383: i64 = @intFromEnum(val.*);
+                    try group_payload_0.encodeEnumerated(_enum_int_2383, 2);
                 }
             }
             const _group_bytes = group_payload_0.bytes();
@@ -112,7 +139,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SearchSpace_SearchSpaceType
     var v: SearchSpace_SearchSpaceType_Ue_Specific = .{};
     const has_extensions = try b.decodeBoolean();
     b.setPath("SearchSpace_SearchSpaceType_Ue_Specific.dci-Formats");
-    v.dci_formats = try b.decodeEnumerated(2);
+    v.dci_formats = @enumFromInt(try b.decodeEnumerated(2));
     v.unknown_extension_payloads = &.{};
     v.unknown_extension_raw = .{};
     v.dci_formats_mt_r16 = null;
@@ -144,19 +171,19 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SearchSpace_SearchSpaceType
                     const p_2 = try payload.decodeBoolean();
                     if (p_0) {
                         payload.setPath("SearchSpace_SearchSpaceType_Ue_Specific.dci-Formats-MT-r16");
-                        v.dci_formats_mt_r16 = try payload.decodeEnumerated(1);
+                        v.dci_formats_mt_r16 = @enumFromInt(try payload.decodeEnumerated(1));
                     } else {
                         v.dci_formats_mt_r16 = null;
                     }
                     if (p_1) {
                         payload.setPath("SearchSpace_SearchSpaceType_Ue_Specific.dci-FormatsSL-r16");
-                        v.dci_formats_sl_r16 = try payload.decodeEnumerated(5);
+                        v.dci_formats_sl_r16 = @enumFromInt(try payload.decodeEnumerated(5));
                     } else {
                         v.dci_formats_sl_r16 = null;
                     }
                     if (p_2) {
                         payload.setPath("SearchSpace_SearchSpaceType_Ue_Specific.dci-FormatsExt-r16");
-                        v.dci_formats_ext_r16 = try payload.decodeEnumerated(2);
+                        v.dci_formats_ext_r16 = @enumFromInt(try payload.decodeEnumerated(2));
                     } else {
                         v.dci_formats_ext_r16 = null;
                     }

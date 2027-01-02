@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // SRSResource_ExtIEsValue is a CHOICE type for SRSResource_ExtIEs values
 pub const SRSResource_ExtIEsValue = union(enum) {
@@ -12,20 +13,37 @@ pub const SRSResource_ExtIEsValue = union(enum) {
     start_rb_hopping: *root.StartRBHopping,
     start_rb_index: *root.StartRBIndex,
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
@@ -42,16 +60,16 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const SRSResource_ExtIEsValue) runtim
     switch (v.*) {
         .none => {},
         .nrof_symbols_extended => |payload| {
-            try root.encode_NrofSymbolsExtended(b, payload);
+            try internal.encode_NrofSymbolsExtended(b, payload);
         },
         .repetition_factor_extended => |payload| {
-            try root.encode_RepetitionFactorExtended(b, payload);
+            try internal.encode_RepetitionFactorExtended(b, payload);
         },
         .start_rb_hopping => |payload| {
-            try root.encode_StartRBHopping(b, payload);
+            try internal.encode_StartRBHopping(b, payload);
         },
         .start_rb_index => |payload| {
-            try root.encode_StartRBIndex(b, payload);
+            try internal.encode_StartRBIndex(b, payload);
         },
     }
 }
@@ -65,7 +83,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SRSResource_ExtIEsValue {
         0 => {
             if (b.encoding == .aper) b.alignToByte();
             var val_tmp: root.NrofSymbolsExtended = undefined;
-            val_tmp = try root.decode_NrofSymbolsExtended(b);
+            val_tmp = try internal.decode_NrofSymbolsExtended(b);
             const ptr = try b.create(root.NrofSymbolsExtended);
             ptr.* = val_tmp;
             return .{ .nrof_symbols_extended = ptr };
@@ -73,7 +91,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SRSResource_ExtIEsValue {
         1 => {
             if (b.encoding == .aper) b.alignToByte();
             var val_tmp: root.RepetitionFactorExtended = undefined;
-            val_tmp = try root.decode_RepetitionFactorExtended(b);
+            val_tmp = try internal.decode_RepetitionFactorExtended(b);
             const ptr = try b.create(root.RepetitionFactorExtended);
             ptr.* = val_tmp;
             return .{ .repetition_factor_extended = ptr };
@@ -81,7 +99,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SRSResource_ExtIEsValue {
         2 => {
             if (b.encoding == .aper) b.alignToByte();
             var val_tmp: root.StartRBHopping = undefined;
-            val_tmp = try root.decode_StartRBHopping(b);
+            val_tmp = try internal.decode_StartRBHopping(b);
             const ptr = try b.create(root.StartRBHopping);
             ptr.* = val_tmp;
             return .{ .start_rb_hopping = ptr };
@@ -89,7 +107,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SRSResource_ExtIEsValue {
         3 => {
             if (b.encoding == .aper) b.alignToByte();
             var val_tmp: root.StartRBIndex = undefined;
-            val_tmp = try root.decode_StartRBIndex(b);
+            val_tmp = try internal.decode_StartRBIndex(b);
             const ptr = try b.create(root.StartRBIndex);
             ptr.* = val_tmp;
             return .{ .start_rb_index = ptr };

@@ -3,41 +3,64 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
+
+pub const SchedulingInfo2_r17_Si_BroadcastStatus_r17 = enum(i64) { broadcasting = 0, not_broadcasting = 1, };
+pub const SchedulingInfo2_r17_Si_Periodicity_r17 = enum(i64) { rf8 = 0, rf16 = 1, rf32 = 2, rf64 = 3, rf128 = 4, rf256 = 5, rf512 = 6, };
 
 // SchedulingInfo2_r17 is a SEQUENCE type
 pub const SchedulingInfo2_r17 = struct {
-    si_broadcast_status_r17: i64 = 0,
+    si_broadcast_status_r17: SchedulingInfo2_r17_Si_BroadcastStatus_r17 = @as(SchedulingInfo2_r17_Si_BroadcastStatus_r17, .broadcasting),
     si_window_position_r17: i64 = 0,
-    si_periodicity_r17: i64 = 0,
+    si_periodicity_r17: SchedulingInfo2_r17_Si_Periodicity_r17 = @as(SchedulingInfo2_r17_Si_Periodicity_r17, .rf8),
     sib_mapping_info_r17: root.SIB_Mapping_v1700 = &.{},
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const SchedulingInfo2_r17) runtime.Error!void {
     b.setPath("SchedulingInfo2_r17");
     b.setPath("SchedulingInfo2_r17.si-BroadcastStatus-r17");
-    try b.encodeEnumerated(@as(i64, v.si_broadcast_status_r17), 2);
+    const _enum_int_657: i64 = @intFromEnum(v.si_broadcast_status_r17);
+    try b.encodeEnumerated(_enum_int_657, 2);
     b.setPath("SchedulingInfo2_r17.si-WindowPosition-r17");
     try b.encodeConstrainedInt(@as(i64, v.si_window_position_r17), 1, 256);
     b.setPath("SchedulingInfo2_r17.si-Periodicity-r17");
-    try b.encodeEnumerated(@as(i64, v.si_periodicity_r17), 7);
+    const _enum_int_658: i64 = @intFromEnum(v.si_periodicity_r17);
+    try b.encodeEnumerated(_enum_int_658, 7);
     b.setPath("SchedulingInfo2_r17.sib-MappingInfo-r17");
-    try root.encode_SIB_Mapping_v1700(b, &v.sib_mapping_info_r17);
+    try internal.encode_SIB_Mapping_v1700(b, &v.sib_mapping_info_r17);
 }
 
 pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SchedulingInfo2_r17 {
@@ -46,13 +69,13 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SchedulingInfo2_r17 {
     b.setPath("SchedulingInfo2_r17");
     var v: SchedulingInfo2_r17 = .{};
     b.setPath("SchedulingInfo2_r17.si-BroadcastStatus-r17");
-    v.si_broadcast_status_r17 = try b.decodeEnumerated(2);
+    v.si_broadcast_status_r17 = @enumFromInt(try b.decodeEnumerated(2));
     b.setPath("SchedulingInfo2_r17.si-WindowPosition-r17");
     v.si_window_position_r17 = try b.decodeConstrainedInt(1, 256);
     b.setPath("SchedulingInfo2_r17.si-Periodicity-r17");
-    v.si_periodicity_r17 = try b.decodeEnumerated(7);
+    v.si_periodicity_r17 = @enumFromInt(try b.decodeEnumerated(7));
     b.setPath("SchedulingInfo2_r17.sib-MappingInfo-r17");
-    v.sib_mapping_info_r17 = try root.decode_SIB_Mapping_v1700(b);
+    v.sib_mapping_info_r17 = try internal.decode_SIB_Mapping_v1700(b);
     return v;
 }
 

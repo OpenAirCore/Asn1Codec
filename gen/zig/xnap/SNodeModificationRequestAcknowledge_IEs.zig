@@ -3,36 +3,54 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // SNodeModificationRequestAcknowledge_IEs is an IE type of CLASS XNAP_PROTOCOL_IES
 pub const SNodeModificationRequestAcknowledge_IEs = struct {
     id: root.ProtocolIE_ID = 0,
-    criticality: root.Criticality = 0,
+    criticality: root.Criticality = @as(root.Criticality, .reject),
     value: root.SNodeModificationRequestAcknowledge_IEsValue = .{ .none = {} },
     unknown_value: ?[]u8 = null,
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const SNodeModificationRequestAcknowledge_IEs) runtime.Error!void {
     b.setPath("SNodeModificationRequestAcknowledge_IEs");
-    b.setIeContext(@as(i64, v.id), @as(i64, v.criticality));
-    try root.encode_ProtocolIE_ID(b, &v.id);
-    try root.encode_Criticality(b, &v.criticality);
+    b.setIeContext(@as(i64, v.id), @as(i64, @intFromEnum(v.criticality)));
+    try internal.encode_ProtocolIE_ID(b, &v.id);
+    try internal.encode_Criticality(b, &v.criticality);
     if (v.unknown_value) |data| {
         try b.encodeOctetString(data, 0, -1);
         return;
@@ -44,7 +62,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const SNodeModificationRequestAcknowl
             var child_storage = b.newChild();
             defer child_storage.deinit();
             const child = &child_storage;
-            try root.encode_NG_RANnodeUEXnAPID(child, payload);
+            try internal.encode_NG_RANnodeUEXnAPID(child, payload);
             if (b.encoding == .aper) b.alignToByte();
             try b.encodeOctetString(child.bytes(), 0, -1);
         },
@@ -53,7 +71,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const SNodeModificationRequestAcknowl
             var child_storage = b.newChild();
             defer child_storage.deinit();
             const child = &child_storage;
-            try root.encode_PDUSessionAdmitted_SNModResponse(child, payload);
+            try internal.encode_PDUSessionAdmitted_SNModResponse(child, payload);
             if (b.encoding == .aper) b.alignToByte();
             try b.encodeOctetString(child.bytes(), 0, -1);
         },
@@ -62,7 +80,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const SNodeModificationRequestAcknowl
             var child_storage = b.newChild();
             defer child_storage.deinit();
             const child = &child_storage;
-            try root.encode_PDUSessionNotAdmitted_SNModResponse(child, payload);
+            try internal.encode_PDUSessionNotAdmitted_SNModResponse(child, payload);
             if (b.encoding == .aper) b.alignToByte();
             try b.encodeOctetString(child.bytes(), 0, -1);
         },
@@ -76,7 +94,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const SNodeModificationRequestAcknowl
             var child_storage = b.newChild();
             defer child_storage.deinit();
             const child = &child_storage;
-            try root.encode_SplitSRBsTypes(child, payload);
+            try internal.encode_SplitSRBsTypes(child, payload);
             if (b.encoding == .aper) b.alignToByte();
             try b.encodeOctetString(child.bytes(), 0, -1);
         },
@@ -85,7 +103,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const SNodeModificationRequestAcknowl
             var child_storage = b.newChild();
             defer child_storage.deinit();
             const child = &child_storage;
-            try root.encode_CriticalityDiagnostics(child, payload);
+            try internal.encode_CriticalityDiagnostics(child, payload);
             if (b.encoding == .aper) b.alignToByte();
             try b.encodeOctetString(child.bytes(), 0, -1);
         },
@@ -94,7 +112,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const SNodeModificationRequestAcknowl
             var child_storage = b.newChild();
             defer child_storage.deinit();
             const child = &child_storage;
-            try root.encode_Target_CGI(child, payload);
+            try internal.encode_Target_CGI(child, payload);
             if (b.encoding == .aper) b.alignToByte();
             try b.encodeOctetString(child.bytes(), 0, -1);
         },
@@ -103,7 +121,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const SNodeModificationRequestAcknowl
             var child_storage = b.newChild();
             defer child_storage.deinit();
             const child = &child_storage;
-            try root.encode_MR_DC_ResourceCoordinationInfo(child, payload);
+            try internal.encode_MR_DC_ResourceCoordinationInfo(child, payload);
             if (b.encoding == .aper) b.alignToByte();
             try b.encodeOctetString(child.bytes(), 0, -1);
         },
@@ -112,7 +130,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const SNodeModificationRequestAcknowl
             var child_storage = b.newChild();
             defer child_storage.deinit();
             const child = &child_storage;
-            try root.encode_PDUSessionDataForwarding_SNModResponse(child, payload);
+            try internal.encode_PDUSessionDataForwarding_SNModResponse(child, payload);
             if (b.encoding == .aper) b.alignToByte();
             try b.encodeOctetString(child.bytes(), 0, -1);
         },
@@ -121,7 +139,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const SNodeModificationRequestAcknowl
             var child_storage = b.newChild();
             defer child_storage.deinit();
             const child = &child_storage;
-            try root.encode_RRCConfigIndication(child, payload);
+            try internal.encode_RRCConfigIndication(child, payload);
             if (b.encoding == .aper) b.alignToByte();
             try b.encodeOctetString(child.bytes(), 0, -1);
         },
@@ -130,7 +148,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const SNodeModificationRequestAcknowl
             var child_storage = b.newChild();
             defer child_storage.deinit();
             const child = &child_storage;
-            try root.encode_AvailableFastMCGRecoveryViaSRB3(child, payload);
+            try internal.encode_AvailableFastMCGRecoveryViaSRB3(child, payload);
             if (b.encoding == .aper) b.alignToByte();
             try b.encodeOctetString(child.bytes(), 0, -1);
         },
@@ -139,7 +157,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const SNodeModificationRequestAcknowl
             var child_storage = b.newChild();
             defer child_storage.deinit();
             const child = &child_storage;
-            try root.encode_ReleaseFastMCGRecoveryViaSRB3(child, payload);
+            try internal.encode_ReleaseFastMCGRecoveryViaSRB3(child, payload);
             if (b.encoding == .aper) b.alignToByte();
             try b.encodeOctetString(child.bytes(), 0, -1);
         },
@@ -148,7 +166,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const SNodeModificationRequestAcknowl
             var child_storage = b.newChild();
             defer child_storage.deinit();
             const child = &child_storage;
-            try root.encode_DirectForwardingPathAvailability(child, payload);
+            try internal.encode_DirectForwardingPathAvailability(child, payload);
             if (b.encoding == .aper) b.alignToByte();
             try b.encodeOctetString(child.bytes(), 0, -1);
         },
@@ -157,7 +175,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const SNodeModificationRequestAcknowl
             var child_storage = b.newChild();
             defer child_storage.deinit();
             const child = &child_storage;
-            try root.encode_SCGUEHistoryInformation(child, payload);
+            try internal.encode_SCGUEHistoryInformation(child, payload);
             if (b.encoding == .aper) b.alignToByte();
             try b.encodeOctetString(child.bytes(), 0, -1);
         },
@@ -166,7 +184,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const SNodeModificationRequestAcknowl
             var child_storage = b.newChild();
             defer child_storage.deinit();
             const child = &child_storage;
-            try root.encode_SCGActivationStatus(child, payload);
+            try internal.encode_SCGActivationStatus(child, payload);
             if (b.encoding == .aper) b.alignToByte();
             try b.encodeOctetString(child.bytes(), 0, -1);
         },
@@ -175,7 +193,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const SNodeModificationRequestAcknowl
             var child_storage = b.newChild();
             defer child_storage.deinit();
             const child = &child_storage;
-            try root.encode_CPAInformationModReqAck(child, payload);
+            try internal.encode_CPAInformationModReqAck(child, payload);
             if (b.encoding == .aper) b.alignToByte();
             try b.encodeOctetString(child.bytes(), 0, -1);
         },
@@ -184,7 +202,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const SNodeModificationRequestAcknowl
             var child_storage = b.newChild();
             defer child_storage.deinit();
             const child = &child_storage;
-            try root.encode_QMCCoordinationResponse(child, payload);
+            try internal.encode_QMCCoordinationResponse(child, payload);
             if (b.encoding == .aper) b.alignToByte();
             try b.encodeOctetString(child.bytes(), 0, -1);
         },
@@ -193,7 +211,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const SNodeModificationRequestAcknowl
             var child_storage = b.newChild();
             defer child_storage.deinit();
             const child = &child_storage;
-            try root.encode_QMCConfigInfo(child, payload);
+            try internal.encode_QMCConfigInfo(child, payload);
             if (b.encoding == .aper) b.alignToByte();
             try b.encodeOctetString(child.bytes(), 0, -1);
         },
@@ -202,7 +220,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const SNodeModificationRequestAcknowl
             var child_storage = b.newChild();
             defer child_storage.deinit();
             const child = &child_storage;
-            try root.encode_PDUSetbasedHandlingIndicator(child, payload);
+            try internal.encode_PDUSetbasedHandlingIndicator(child, payload);
             if (b.encoding == .aper) b.alignToByte();
             try b.encodeOctetString(child.bytes(), 0, -1);
         },
@@ -211,7 +229,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const SNodeModificationRequestAcknowl
             var child_storage = b.newChild();
             defer child_storage.deinit();
             const child = &child_storage;
-            try root.encode_LTMPSCellInformation_UpdateReqAck(child, payload);
+            try internal.encode_LTMPSCellInformation_UpdateReqAck(child, payload);
             if (b.encoding == .aper) b.alignToByte();
             try b.encodeOctetString(child.bytes(), 0, -1);
         },
@@ -223,10 +241,10 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SNodeModificationRequestAck
     defer b.leave();
     b.setPath("SNodeModificationRequestAcknowledge_IEs");
     var v: SNodeModificationRequestAcknowledge_IEs = .{};
-    v.id = try root.decode_ProtocolIE_ID(b);
-    v.criticality = try root.decode_Criticality(b);
-    b.setIeContext(@as(i64, v.id), @as(i64, v.criticality));
-    switch (@as(i64, v.id)) {
+    v.id = try internal.decode_ProtocolIE_ID(b);
+    v.criticality = try internal.decode_Criticality(b);
+    b.setIeContext(@as(i64, v.id), @as(i64, @intFromEnum(v.criticality)));
+    switch (v.id) {
         root.ProtocolIEID_id_M_NG_RANnodeUEXnAPID => {
             b.setPath("SNodeModificationRequestAcknowledge_IEs.value.NG_RANnodeUEXnAPID");
             if (b.encoding == .aper) b.alignToByte();
@@ -234,7 +252,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SNodeModificationRequestAck
             var child_storage = b.child(data);
             const child = &child_storage;
             var val_tmp: root.NG_RANnodeUEXnAPID = undefined;
-            val_tmp = try root.decode_NG_RANnodeUEXnAPID(child);
+            val_tmp = try internal.decode_NG_RANnodeUEXnAPID(child);
             const ptr = try b.create(root.NG_RANnodeUEXnAPID);
             ptr.* = val_tmp;
             v.value = .{ .ng_ra_nnode_ue_xn_apid = ptr };
@@ -246,7 +264,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SNodeModificationRequestAck
             var child_storage = b.child(data);
             const child = &child_storage;
             var val_tmp: root.NG_RANnodeUEXnAPID = undefined;
-            val_tmp = try root.decode_NG_RANnodeUEXnAPID(child);
+            val_tmp = try internal.decode_NG_RANnodeUEXnAPID(child);
             const ptr = try b.create(root.NG_RANnodeUEXnAPID);
             ptr.* = val_tmp;
             v.value = .{ .ng_ra_nnode_ue_xn_apid = ptr };
@@ -258,7 +276,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SNodeModificationRequestAck
             var child_storage = b.child(data);
             const child = &child_storage;
             var val_tmp: root.PDUSessionAdmitted_SNModResponse = undefined;
-            val_tmp = try root.decode_PDUSessionAdmitted_SNModResponse(child);
+            val_tmp = try internal.decode_PDUSessionAdmitted_SNModResponse(child);
             const ptr = try b.create(root.PDUSessionAdmitted_SNModResponse);
             ptr.* = val_tmp;
             v.value = .{ .pdu_session_admitted_sn_mod_response = ptr };
@@ -270,7 +288,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SNodeModificationRequestAck
             var child_storage = b.child(data);
             const child = &child_storage;
             var val_tmp: root.PDUSessionNotAdmitted_SNModResponse = undefined;
-            val_tmp = try root.decode_PDUSessionNotAdmitted_SNModResponse(child);
+            val_tmp = try internal.decode_PDUSessionNotAdmitted_SNModResponse(child);
             const ptr = try b.create(root.PDUSessionNotAdmitted_SNModResponse);
             ptr.* = val_tmp;
             v.value = .{ .pdu_session_not_admitted_sn_mod_response = ptr };
@@ -287,7 +305,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SNodeModificationRequestAck
             var child_storage = b.child(data);
             const child = &child_storage;
             var val_tmp: root.SplitSRBsTypes = undefined;
-            val_tmp = try root.decode_SplitSRBsTypes(child);
+            val_tmp = try internal.decode_SplitSRBsTypes(child);
             const ptr = try b.create(root.SplitSRBsTypes);
             ptr.* = val_tmp;
             v.value = .{ .split_sr_bs_types = ptr };
@@ -299,7 +317,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SNodeModificationRequestAck
             var child_storage = b.child(data);
             const child = &child_storage;
             var val_tmp: root.SplitSRBsTypes = undefined;
-            val_tmp = try root.decode_SplitSRBsTypes(child);
+            val_tmp = try internal.decode_SplitSRBsTypes(child);
             const ptr = try b.create(root.SplitSRBsTypes);
             ptr.* = val_tmp;
             v.value = .{ .split_sr_bs_types = ptr };
@@ -311,7 +329,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SNodeModificationRequestAck
             var child_storage = b.child(data);
             const child = &child_storage;
             var val_tmp: root.CriticalityDiagnostics = undefined;
-            val_tmp = try root.decode_CriticalityDiagnostics(child);
+            val_tmp = try internal.decode_CriticalityDiagnostics(child);
             const ptr = try b.create(root.CriticalityDiagnostics);
             ptr.* = val_tmp;
             v.value = .{ .criticality_diagnostics = ptr };
@@ -323,7 +341,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SNodeModificationRequestAck
             var child_storage = b.child(data);
             const child = &child_storage;
             var val_tmp: root.Target_CGI = undefined;
-            val_tmp = try root.decode_Target_CGI(child);
+            val_tmp = try internal.decode_Target_CGI(child);
             const ptr = try b.create(root.Target_CGI);
             ptr.* = val_tmp;
             v.value = .{ .target_cgi = ptr };
@@ -335,7 +353,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SNodeModificationRequestAck
             var child_storage = b.child(data);
             const child = &child_storage;
             var val_tmp: root.MR_DC_ResourceCoordinationInfo = undefined;
-            val_tmp = try root.decode_MR_DC_ResourceCoordinationInfo(child);
+            val_tmp = try internal.decode_MR_DC_ResourceCoordinationInfo(child);
             const ptr = try b.create(root.MR_DC_ResourceCoordinationInfo);
             ptr.* = val_tmp;
             v.value = .{ .mr_dc_resource_coordination_info = ptr };
@@ -347,7 +365,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SNodeModificationRequestAck
             var child_storage = b.child(data);
             const child = &child_storage;
             var val_tmp: root.PDUSessionDataForwarding_SNModResponse = undefined;
-            val_tmp = try root.decode_PDUSessionDataForwarding_SNModResponse(child);
+            val_tmp = try internal.decode_PDUSessionDataForwarding_SNModResponse(child);
             const ptr = try b.create(root.PDUSessionDataForwarding_SNModResponse);
             ptr.* = val_tmp;
             v.value = .{ .pdu_session_data_forwarding_sn_mod_response = ptr };
@@ -359,7 +377,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SNodeModificationRequestAck
             var child_storage = b.child(data);
             const child = &child_storage;
             var val_tmp: root.RRCConfigIndication = undefined;
-            val_tmp = try root.decode_RRCConfigIndication(child);
+            val_tmp = try internal.decode_RRCConfigIndication(child);
             const ptr = try b.create(root.RRCConfigIndication);
             ptr.* = val_tmp;
             v.value = .{ .rrc_config_indication = ptr };
@@ -371,7 +389,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SNodeModificationRequestAck
             var child_storage = b.child(data);
             const child = &child_storage;
             var val_tmp: root.AvailableFastMCGRecoveryViaSRB3 = undefined;
-            val_tmp = try root.decode_AvailableFastMCGRecoveryViaSRB3(child);
+            val_tmp = try internal.decode_AvailableFastMCGRecoveryViaSRB3(child);
             const ptr = try b.create(root.AvailableFastMCGRecoveryViaSRB3);
             ptr.* = val_tmp;
             v.value = .{ .available_fast_mcg_recovery_via_srb3 = ptr };
@@ -383,7 +401,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SNodeModificationRequestAck
             var child_storage = b.child(data);
             const child = &child_storage;
             var val_tmp: root.ReleaseFastMCGRecoveryViaSRB3 = undefined;
-            val_tmp = try root.decode_ReleaseFastMCGRecoveryViaSRB3(child);
+            val_tmp = try internal.decode_ReleaseFastMCGRecoveryViaSRB3(child);
             const ptr = try b.create(root.ReleaseFastMCGRecoveryViaSRB3);
             ptr.* = val_tmp;
             v.value = .{ .release_fast_mcg_recovery_via_srb3 = ptr };
@@ -395,7 +413,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SNodeModificationRequestAck
             var child_storage = b.child(data);
             const child = &child_storage;
             var val_tmp: root.DirectForwardingPathAvailability = undefined;
-            val_tmp = try root.decode_DirectForwardingPathAvailability(child);
+            val_tmp = try internal.decode_DirectForwardingPathAvailability(child);
             const ptr = try b.create(root.DirectForwardingPathAvailability);
             ptr.* = val_tmp;
             v.value = .{ .direct_forwarding_path_availability = ptr };
@@ -407,7 +425,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SNodeModificationRequestAck
             var child_storage = b.child(data);
             const child = &child_storage;
             var val_tmp: root.SCGUEHistoryInformation = undefined;
-            val_tmp = try root.decode_SCGUEHistoryInformation(child);
+            val_tmp = try internal.decode_SCGUEHistoryInformation(child);
             const ptr = try b.create(root.SCGUEHistoryInformation);
             ptr.* = val_tmp;
             v.value = .{ .scgue_history_information = ptr };
@@ -419,7 +437,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SNodeModificationRequestAck
             var child_storage = b.child(data);
             const child = &child_storage;
             var val_tmp: root.SCGActivationStatus = undefined;
-            val_tmp = try root.decode_SCGActivationStatus(child);
+            val_tmp = try internal.decode_SCGActivationStatus(child);
             const ptr = try b.create(root.SCGActivationStatus);
             ptr.* = val_tmp;
             v.value = .{ .scg_activation_status = ptr };
@@ -431,7 +449,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SNodeModificationRequestAck
             var child_storage = b.child(data);
             const child = &child_storage;
             var val_tmp: root.CPAInformationModReqAck = undefined;
-            val_tmp = try root.decode_CPAInformationModReqAck(child);
+            val_tmp = try internal.decode_CPAInformationModReqAck(child);
             const ptr = try b.create(root.CPAInformationModReqAck);
             ptr.* = val_tmp;
             v.value = .{ .cpa_information_mod_req_ack = ptr };
@@ -443,7 +461,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SNodeModificationRequestAck
             var child_storage = b.child(data);
             const child = &child_storage;
             var val_tmp: root.QMCCoordinationResponse = undefined;
-            val_tmp = try root.decode_QMCCoordinationResponse(child);
+            val_tmp = try internal.decode_QMCCoordinationResponse(child);
             const ptr = try b.create(root.QMCCoordinationResponse);
             ptr.* = val_tmp;
             v.value = .{ .qmc_coordination_response = ptr };
@@ -455,7 +473,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SNodeModificationRequestAck
             var child_storage = b.child(data);
             const child = &child_storage;
             var val_tmp: root.QMCConfigInfo = undefined;
-            val_tmp = try root.decode_QMCConfigInfo(child);
+            val_tmp = try internal.decode_QMCConfigInfo(child);
             const ptr = try b.create(root.QMCConfigInfo);
             ptr.* = val_tmp;
             v.value = .{ .qmc_config_info = ptr };
@@ -467,7 +485,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SNodeModificationRequestAck
             var child_storage = b.child(data);
             const child = &child_storage;
             var val_tmp: root.PDUSetbasedHandlingIndicator = undefined;
-            val_tmp = try root.decode_PDUSetbasedHandlingIndicator(child);
+            val_tmp = try internal.decode_PDUSetbasedHandlingIndicator(child);
             const ptr = try b.create(root.PDUSetbasedHandlingIndicator);
             ptr.* = val_tmp;
             v.value = .{ .pdu_setbased_handling_indicator = ptr };
@@ -479,7 +497,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SNodeModificationRequestAck
             var child_storage = b.child(data);
             const child = &child_storage;
             var val_tmp: root.LTMPSCellInformation_UpdateReqAck = undefined;
-            val_tmp = try root.decode_LTMPSCellInformation_UpdateReqAck(child);
+            val_tmp = try internal.decode_LTMPSCellInformation_UpdateReqAck(child);
             const ptr = try b.create(root.LTMPSCellInformation_UpdateReqAck);
             ptr.* = val_tmp;
             v.value = .{ .ltmps_cell_information_update_req_ack = ptr };
@@ -492,45 +510,45 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SNodeModificationRequestAck
 }
 
 pub fn validateImpl(v: *const SNodeModificationRequestAcknowledge_IEs) runtime.Error!void {
-    switch (@as(i64, v.id)) {
+    switch (v.id) {
         root.ProtocolIEID_id_M_NG_RANnodeUEXnAPID => {
             switch (v.value) {
                 .ng_ra_nnode_ue_xn_apid => |payload| {
-                    root.validate_NG_RANnodeUEXnAPID(payload) catch return error.ConstraintViolation;
+                    internal.validate_NG_RANnodeUEXnAPID(payload) catch return error.ConstraintViolation;
                 },
                 else => return error.ConstraintViolation,
             }
-            if (@as(i64, v.criticality) != root.CriticalityIgnore) return error.ConstraintViolation;
+            if (v.criticality != root.CriticalityIgnore) return error.ConstraintViolation;
             return;
         },
         root.ProtocolIEID_id_S_NG_RANnodeUEXnAPID => {
             switch (v.value) {
                 .ng_ra_nnode_ue_xn_apid => |payload| {
-                    root.validate_NG_RANnodeUEXnAPID(payload) catch return error.ConstraintViolation;
+                    internal.validate_NG_RANnodeUEXnAPID(payload) catch return error.ConstraintViolation;
                 },
                 else => return error.ConstraintViolation,
             }
-            if (@as(i64, v.criticality) != root.CriticalityIgnore) return error.ConstraintViolation;
+            if (v.criticality != root.CriticalityIgnore) return error.ConstraintViolation;
             return;
         },
         root.ProtocolIEID_id_PDUSessionAdmitted_SNModResponse => {
             switch (v.value) {
                 .pdu_session_admitted_sn_mod_response => |payload| {
-                    root.validate_PDUSessionAdmitted_SNModResponse(payload) catch return error.ConstraintViolation;
+                    internal.validate_PDUSessionAdmitted_SNModResponse(payload) catch return error.ConstraintViolation;
                 },
                 else => return error.ConstraintViolation,
             }
-            if (@as(i64, v.criticality) != root.CriticalityIgnore) return error.ConstraintViolation;
+            if (v.criticality != root.CriticalityIgnore) return error.ConstraintViolation;
             return;
         },
         root.ProtocolIEID_id_PDUSessionNotAdmitted_SNModResponse => {
             switch (v.value) {
                 .pdu_session_not_admitted_sn_mod_response => |payload| {
-                    root.validate_PDUSessionNotAdmitted_SNModResponse(payload) catch return error.ConstraintViolation;
+                    internal.validate_PDUSessionNotAdmitted_SNModResponse(payload) catch return error.ConstraintViolation;
                 },
                 else => return error.ConstraintViolation,
             }
-            if (@as(i64, v.criticality) != root.CriticalityIgnore) return error.ConstraintViolation;
+            if (v.criticality != root.CriticalityIgnore) return error.ConstraintViolation;
             return;
         },
         root.ProtocolIEID_id_SN_to_MN_Container => {
@@ -538,177 +556,177 @@ pub fn validateImpl(v: *const SNodeModificationRequestAcknowledge_IEs) runtime.E
                 .octet_string => {},
                 else => return error.ConstraintViolation,
             }
-            if (@as(i64, v.criticality) != root.CriticalityIgnore) return error.ConstraintViolation;
+            if (v.criticality != root.CriticalityIgnore) return error.ConstraintViolation;
             return;
         },
         root.ProtocolIEID_id_admittedSplitSRB => {
             switch (v.value) {
                 .split_sr_bs_types => |payload| {
-                    root.validate_SplitSRBsTypes(payload) catch return error.ConstraintViolation;
+                    internal.validate_SplitSRBsTypes(payload) catch return error.ConstraintViolation;
                 },
                 else => return error.ConstraintViolation,
             }
-            if (@as(i64, v.criticality) != root.CriticalityIgnore) return error.ConstraintViolation;
+            if (v.criticality != root.CriticalityIgnore) return error.ConstraintViolation;
             return;
         },
         root.ProtocolIEID_id_admittedSplitSRBrelease => {
             switch (v.value) {
                 .split_sr_bs_types => |payload| {
-                    root.validate_SplitSRBsTypes(payload) catch return error.ConstraintViolation;
+                    internal.validate_SplitSRBsTypes(payload) catch return error.ConstraintViolation;
                 },
                 else => return error.ConstraintViolation,
             }
-            if (@as(i64, v.criticality) != root.CriticalityIgnore) return error.ConstraintViolation;
+            if (v.criticality != root.CriticalityIgnore) return error.ConstraintViolation;
             return;
         },
         root.ProtocolIEID_id_CriticalityDiagnostics => {
             switch (v.value) {
                 .criticality_diagnostics => |payload| {
-                    root.validate_CriticalityDiagnostics(payload) catch return error.ConstraintViolation;
+                    internal.validate_CriticalityDiagnostics(payload) catch return error.ConstraintViolation;
                 },
                 else => return error.ConstraintViolation,
             }
-            if (@as(i64, v.criticality) != root.CriticalityIgnore) return error.ConstraintViolation;
+            if (v.criticality != root.CriticalityIgnore) return error.ConstraintViolation;
             return;
         },
         root.ProtocolIEID_id_LocationInformationSN => {
             switch (v.value) {
                 .target_cgi => |payload| {
-                    root.validate_Target_CGI(payload) catch return error.ConstraintViolation;
+                    internal.validate_Target_CGI(payload) catch return error.ConstraintViolation;
                 },
                 else => return error.ConstraintViolation,
             }
-            if (@as(i64, v.criticality) != root.CriticalityIgnore) return error.ConstraintViolation;
+            if (v.criticality != root.CriticalityIgnore) return error.ConstraintViolation;
             return;
         },
         root.ProtocolIEID_id_MR_DC_ResourceCoordinationInfo => {
             switch (v.value) {
                 .mr_dc_resource_coordination_info => |payload| {
-                    root.validate_MR_DC_ResourceCoordinationInfo(payload) catch return error.ConstraintViolation;
+                    internal.validate_MR_DC_ResourceCoordinationInfo(payload) catch return error.ConstraintViolation;
                 },
                 else => return error.ConstraintViolation,
             }
-            if (@as(i64, v.criticality) != root.CriticalityIgnore) return error.ConstraintViolation;
+            if (v.criticality != root.CriticalityIgnore) return error.ConstraintViolation;
             return;
         },
         root.ProtocolIEID_id_PDUSessionDataForwarding_SNModResponse => {
             switch (v.value) {
                 .pdu_session_data_forwarding_sn_mod_response => |payload| {
-                    root.validate_PDUSessionDataForwarding_SNModResponse(payload) catch return error.ConstraintViolation;
+                    internal.validate_PDUSessionDataForwarding_SNModResponse(payload) catch return error.ConstraintViolation;
                 },
                 else => return error.ConstraintViolation,
             }
-            if (@as(i64, v.criticality) != root.CriticalityIgnore) return error.ConstraintViolation;
+            if (v.criticality != root.CriticalityIgnore) return error.ConstraintViolation;
             return;
         },
         root.ProtocolIEID_id_RRCConfigIndication => {
             switch (v.value) {
                 .rrc_config_indication => |payload| {
-                    root.validate_RRCConfigIndication(payload) catch return error.ConstraintViolation;
+                    internal.validate_RRCConfigIndication(payload) catch return error.ConstraintViolation;
                 },
                 else => return error.ConstraintViolation,
             }
-            if (@as(i64, v.criticality) != root.CriticalityReject) return error.ConstraintViolation;
+            if (v.criticality != root.CriticalityReject) return error.ConstraintViolation;
             return;
         },
         root.ProtocolIEID_id_AvailableFastMCGRecoveryViaSRB3 => {
             switch (v.value) {
                 .available_fast_mcg_recovery_via_srb3 => |payload| {
-                    root.validate_AvailableFastMCGRecoveryViaSRB3(payload) catch return error.ConstraintViolation;
+                    internal.validate_AvailableFastMCGRecoveryViaSRB3(payload) catch return error.ConstraintViolation;
                 },
                 else => return error.ConstraintViolation,
             }
-            if (@as(i64, v.criticality) != root.CriticalityIgnore) return error.ConstraintViolation;
+            if (v.criticality != root.CriticalityIgnore) return error.ConstraintViolation;
             return;
         },
         root.ProtocolIEID_id_ReleaseFastMCGRecoveryViaSRB3 => {
             switch (v.value) {
                 .release_fast_mcg_recovery_via_srb3 => |payload| {
-                    root.validate_ReleaseFastMCGRecoveryViaSRB3(payload) catch return error.ConstraintViolation;
+                    internal.validate_ReleaseFastMCGRecoveryViaSRB3(payload) catch return error.ConstraintViolation;
                 },
                 else => return error.ConstraintViolation,
             }
-            if (@as(i64, v.criticality) != root.CriticalityIgnore) return error.ConstraintViolation;
+            if (v.criticality != root.CriticalityIgnore) return error.ConstraintViolation;
             return;
         },
         root.ProtocolIEID_id_DirectForwardingPathAvailability => {
             switch (v.value) {
                 .direct_forwarding_path_availability => |payload| {
-                    root.validate_DirectForwardingPathAvailability(payload) catch return error.ConstraintViolation;
+                    internal.validate_DirectForwardingPathAvailability(payload) catch return error.ConstraintViolation;
                 },
                 else => return error.ConstraintViolation,
             }
-            if (@as(i64, v.criticality) != root.CriticalityIgnore) return error.ConstraintViolation;
+            if (v.criticality != root.CriticalityIgnore) return error.ConstraintViolation;
             return;
         },
         root.ProtocolIEID_id_SCGUEHistoryInformation => {
             switch (v.value) {
                 .scgue_history_information => |payload| {
-                    root.validate_SCGUEHistoryInformation(payload) catch return error.ConstraintViolation;
+                    internal.validate_SCGUEHistoryInformation(payload) catch return error.ConstraintViolation;
                 },
                 else => return error.ConstraintViolation,
             }
-            if (@as(i64, v.criticality) != root.CriticalityIgnore) return error.ConstraintViolation;
+            if (v.criticality != root.CriticalityIgnore) return error.ConstraintViolation;
             return;
         },
         root.ProtocolIEID_id_SCGActivationStatus => {
             switch (v.value) {
                 .scg_activation_status => |payload| {
-                    root.validate_SCGActivationStatus(payload) catch return error.ConstraintViolation;
+                    internal.validate_SCGActivationStatus(payload) catch return error.ConstraintViolation;
                 },
                 else => return error.ConstraintViolation,
             }
-            if (@as(i64, v.criticality) != root.CriticalityIgnore) return error.ConstraintViolation;
+            if (v.criticality != root.CriticalityIgnore) return error.ConstraintViolation;
             return;
         },
         root.ProtocolIEID_id_CPAInformationModReqAck => {
             switch (v.value) {
                 .cpa_information_mod_req_ack => |payload| {
-                    root.validate_CPAInformationModReqAck(payload) catch return error.ConstraintViolation;
+                    internal.validate_CPAInformationModReqAck(payload) catch return error.ConstraintViolation;
                 },
                 else => return error.ConstraintViolation,
             }
-            if (@as(i64, v.criticality) != root.CriticalityIgnore) return error.ConstraintViolation;
+            if (v.criticality != root.CriticalityIgnore) return error.ConstraintViolation;
             return;
         },
         root.ProtocolIEID_id_QMCCoordinationResponse => {
             switch (v.value) {
                 .qmc_coordination_response => |payload| {
-                    root.validate_QMCCoordinationResponse(payload) catch return error.ConstraintViolation;
+                    internal.validate_QMCCoordinationResponse(payload) catch return error.ConstraintViolation;
                 },
                 else => return error.ConstraintViolation,
             }
-            if (@as(i64, v.criticality) != root.CriticalityIgnore) return error.ConstraintViolation;
+            if (v.criticality != root.CriticalityIgnore) return error.ConstraintViolation;
             return;
         },
         root.ProtocolIEID_id_SourceSN_to_TargetSN_QMCInfo => {
             switch (v.value) {
                 .qmc_config_info => |payload| {
-                    root.validate_QMCConfigInfo(payload) catch return error.ConstraintViolation;
+                    internal.validate_QMCConfigInfo(payload) catch return error.ConstraintViolation;
                 },
                 else => return error.ConstraintViolation,
             }
-            if (@as(i64, v.criticality) != root.CriticalityIgnore) return error.ConstraintViolation;
+            if (v.criticality != root.CriticalityIgnore) return error.ConstraintViolation;
             return;
         },
         root.ProtocolIEID_id_PDUSetbasedHandlingIndicator => {
             switch (v.value) {
                 .pdu_setbased_handling_indicator => |payload| {
-                    root.validate_PDUSetbasedHandlingIndicator(payload) catch return error.ConstraintViolation;
+                    internal.validate_PDUSetbasedHandlingIndicator(payload) catch return error.ConstraintViolation;
                 },
                 else => return error.ConstraintViolation,
             }
-            if (@as(i64, v.criticality) != root.CriticalityIgnore) return error.ConstraintViolation;
+            if (v.criticality != root.CriticalityIgnore) return error.ConstraintViolation;
             return;
         },
         root.ProtocolIEID_id_LTMPSCellInformation_UpdateReqAck => {
             switch (v.value) {
                 .ltmps_cell_information_update_req_ack => |payload| {
-                    root.validate_LTMPSCellInformation_UpdateReqAck(payload) catch return error.ConstraintViolation;
+                    internal.validate_LTMPSCellInformation_UpdateReqAck(payload) catch return error.ConstraintViolation;
                 },
                 else => return error.ConstraintViolation,
             }
-            if (@as(i64, v.criticality) != root.CriticalityIgnore) return error.ConstraintViolation;
+            if (v.criticality != root.CriticalityIgnore) return error.ConstraintViolation;
             return;
         },
         else => {

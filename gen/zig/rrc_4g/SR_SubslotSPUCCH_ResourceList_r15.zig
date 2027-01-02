@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // SR_SubslotSPUCCH_ResourceList_r15 is a SEQUENCE OF type
 pub const SR_SubslotSPUCCH_ResourceList_r15 = []i64;

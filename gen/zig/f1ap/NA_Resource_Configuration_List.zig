@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // NA_Resource_Configuration_List is a SEQUENCE OF type
 pub const NA_Resource_Configuration_List = []root.NA_Resource_Configuration_Item;
@@ -11,7 +12,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const NA_Resource_Configuration_List)
     b.setPath("NA_Resource_Configuration_List");
     try runtime.encodeList(b, root.NA_Resource_Configuration_Item, v.*, 1, root.maxnoofHSNASlots, false, struct {
         fn item(enc: *runtime.Encoder, item_val: *const root.NA_Resource_Configuration_Item) runtime.Error!void {
-            try root.encode_NA_Resource_Configuration_Item(enc, &item_val.*);
+            try internal.encode_NA_Resource_Configuration_Item(enc, &item_val.*);
         }
     }.item);
 }
@@ -22,7 +23,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!NA_Resource_Configuration_L
     b.setPath("NA_Resource_Configuration_List");
     return try runtime.decodeList(b, root.NA_Resource_Configuration_Item, 1, root.maxnoofHSNASlots, false, struct {
         fn item(dec: *runtime.Decoder) runtime.Error!root.NA_Resource_Configuration_Item {
-            return try root.decode_NA_Resource_Configuration_Item(dec);
+            return try internal.decode_NA_Resource_Configuration_Item(dec);
         }
     }.item);
 }

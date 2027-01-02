@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // InterFreqBandList is a SEQUENCE OF type
 pub const InterFreqBandList = []root.InterFreqBandInfo;
@@ -11,7 +12,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const InterFreqBandList) runtime.Erro
     b.setPath("InterFreqBandList");
     try runtime.encodeList(b, root.InterFreqBandInfo, v.*, 1, root.maxBands, false, struct {
         fn item(enc: *runtime.Encoder, item_val: *const root.InterFreqBandInfo) runtime.Error!void {
-            try root.encode_InterFreqBandInfo(enc, &item_val.*);
+            try internal.encode_InterFreqBandInfo(enc, &item_val.*);
         }
     }.item);
 }
@@ -22,7 +23,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!InterFreqBandList {
     b.setPath("InterFreqBandList");
     return try runtime.decodeList(b, root.InterFreqBandInfo, 1, root.maxBands, false, struct {
         fn item(dec: *runtime.Decoder) runtime.Error!root.InterFreqBandInfo {
-            return try root.decode_InterFreqBandInfo(dec);
+            return try internal.decode_InterFreqBandInfo(dec);
         }
     }.item);
 }

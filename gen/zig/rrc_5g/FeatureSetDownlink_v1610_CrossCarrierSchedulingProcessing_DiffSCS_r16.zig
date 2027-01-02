@@ -3,30 +3,55 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
+
+pub const FeatureSetDownlink_v1610_CrossCarrierSchedulingProcessing_DiffSCS_r16_Scs_15kHz_120kHz_r16 = enum(i64) { n1 = 0, n2 = 1, n4 = 2, };
+pub const FeatureSetDownlink_v1610_CrossCarrierSchedulingProcessing_DiffSCS_r16_Scs_15kHz_60kHz_r16 = enum(i64) { n1 = 0, n2 = 1, n4 = 2, };
+pub const FeatureSetDownlink_v1610_CrossCarrierSchedulingProcessing_DiffSCS_r16_Scs_30kHz_120kHz_r16 = enum(i64) { n1 = 0, n2 = 1, n4 = 2, };
+pub const FeatureSetDownlink_v1610_CrossCarrierSchedulingProcessing_DiffSCS_r16_Scs_15kHz_30kHz_r16 = enum(i64) { n2 = 0, };
+pub const FeatureSetDownlink_v1610_CrossCarrierSchedulingProcessing_DiffSCS_r16_Scs_30kHz_60kHz_r16 = enum(i64) { n2 = 0, };
+pub const FeatureSetDownlink_v1610_CrossCarrierSchedulingProcessing_DiffSCS_r16_Scs_60kHz_120kHz_r16 = enum(i64) { n2 = 0, };
 
 // FeatureSetDownlink_v1610_CrossCarrierSchedulingProcessing_DiffSCS_r16 is a SEQUENCE type
 pub const FeatureSetDownlink_v1610_CrossCarrierSchedulingProcessing_DiffSCS_r16 = struct {
-    scs_15k_hz_120k_hz_r16: ?i64 = null,
-    scs_15k_hz_60k_hz_r16: ?i64 = null,
-    scs_30k_hz_120k_hz_r16: ?i64 = null,
-    scs_15k_hz_30k_hz_r16: ?i64 = null,
-    scs_30k_hz_60k_hz_r16: ?i64 = null,
-    scs_60k_hz_120k_hz_r16: ?i64 = null,
+    scs_15k_hz_120k_hz_r16: ?FeatureSetDownlink_v1610_CrossCarrierSchedulingProcessing_DiffSCS_r16_Scs_15kHz_120kHz_r16 = null,
+    scs_15k_hz_60k_hz_r16: ?FeatureSetDownlink_v1610_CrossCarrierSchedulingProcessing_DiffSCS_r16_Scs_15kHz_60kHz_r16 = null,
+    scs_30k_hz_120k_hz_r16: ?FeatureSetDownlink_v1610_CrossCarrierSchedulingProcessing_DiffSCS_r16_Scs_30kHz_120kHz_r16 = null,
+    scs_15k_hz_30k_hz_r16: ?FeatureSetDownlink_v1610_CrossCarrierSchedulingProcessing_DiffSCS_r16_Scs_15kHz_30kHz_r16 = null,
+    scs_30k_hz_60k_hz_r16: ?FeatureSetDownlink_v1610_CrossCarrierSchedulingProcessing_DiffSCS_r16_Scs_30kHz_60kHz_r16 = null,
+    scs_60k_hz_120k_hz_r16: ?FeatureSetDownlink_v1610_CrossCarrierSchedulingProcessing_DiffSCS_r16_Scs_60kHz_120kHz_r16 = null,
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
@@ -42,42 +67,48 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const FeatureSetDownlink_v1610_CrossC
         b.setPath("FeatureSetDownlink_v1610_CrossCarrierSchedulingProcessing_DiffSCS_r16.scs-15kHz-120kHz-r16");
         if (v.scs_15k_hz_120k_hz_r16) |*val| {
             runtime.ignore(val);
-            try b.encodeEnumerated(@as(i64, val.*), 3);
+            const _enum_int_2111: i64 = @intFromEnum(val.*);
+            try b.encodeEnumerated(_enum_int_2111, 3);
         }
     }
     if (v.scs_15k_hz_60k_hz_r16 != null) {
         b.setPath("FeatureSetDownlink_v1610_CrossCarrierSchedulingProcessing_DiffSCS_r16.scs-15kHz-60kHz-r16");
         if (v.scs_15k_hz_60k_hz_r16) |*val| {
             runtime.ignore(val);
-            try b.encodeEnumerated(@as(i64, val.*), 3);
+            const _enum_int_2112: i64 = @intFromEnum(val.*);
+            try b.encodeEnumerated(_enum_int_2112, 3);
         }
     }
     if (v.scs_30k_hz_120k_hz_r16 != null) {
         b.setPath("FeatureSetDownlink_v1610_CrossCarrierSchedulingProcessing_DiffSCS_r16.scs-30kHz-120kHz-r16");
         if (v.scs_30k_hz_120k_hz_r16) |*val| {
             runtime.ignore(val);
-            try b.encodeEnumerated(@as(i64, val.*), 3);
+            const _enum_int_2113: i64 = @intFromEnum(val.*);
+            try b.encodeEnumerated(_enum_int_2113, 3);
         }
     }
     if (v.scs_15k_hz_30k_hz_r16 != null) {
         b.setPath("FeatureSetDownlink_v1610_CrossCarrierSchedulingProcessing_DiffSCS_r16.scs-15kHz-30kHz-r16");
         if (v.scs_15k_hz_30k_hz_r16) |*val| {
             runtime.ignore(val);
-            try b.encodeEnumerated(@as(i64, val.*), 1);
+            const _enum_int_2114: i64 = @intFromEnum(val.*);
+            try b.encodeEnumerated(_enum_int_2114, 1);
         }
     }
     if (v.scs_30k_hz_60k_hz_r16 != null) {
         b.setPath("FeatureSetDownlink_v1610_CrossCarrierSchedulingProcessing_DiffSCS_r16.scs-30kHz-60kHz-r16");
         if (v.scs_30k_hz_60k_hz_r16) |*val| {
             runtime.ignore(val);
-            try b.encodeEnumerated(@as(i64, val.*), 1);
+            const _enum_int_2115: i64 = @intFromEnum(val.*);
+            try b.encodeEnumerated(_enum_int_2115, 1);
         }
     }
     if (v.scs_60k_hz_120k_hz_r16 != null) {
         b.setPath("FeatureSetDownlink_v1610_CrossCarrierSchedulingProcessing_DiffSCS_r16.scs-60kHz-120kHz-r16");
         if (v.scs_60k_hz_120k_hz_r16) |*val| {
             runtime.ignore(val);
-            try b.encodeEnumerated(@as(i64, val.*), 1);
+            const _enum_int_2116: i64 = @intFromEnum(val.*);
+            try b.encodeEnumerated(_enum_int_2116, 1);
         }
     }
 }
@@ -95,37 +126,37 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!FeatureSetDownlink_v1610_Cr
     const _p_5 = try b.decodeBoolean();
     if (_p_0) {
         b.setPath("FeatureSetDownlink_v1610_CrossCarrierSchedulingProcessing_DiffSCS_r16.scs-15kHz-120kHz-r16");
-        v.scs_15k_hz_120k_hz_r16 = try b.decodeEnumerated(3);
+        v.scs_15k_hz_120k_hz_r16 = @enumFromInt(try b.decodeEnumerated(3));
     } else {
         v.scs_15k_hz_120k_hz_r16 = null;
     }
     if (_p_1) {
         b.setPath("FeatureSetDownlink_v1610_CrossCarrierSchedulingProcessing_DiffSCS_r16.scs-15kHz-60kHz-r16");
-        v.scs_15k_hz_60k_hz_r16 = try b.decodeEnumerated(3);
+        v.scs_15k_hz_60k_hz_r16 = @enumFromInt(try b.decodeEnumerated(3));
     } else {
         v.scs_15k_hz_60k_hz_r16 = null;
     }
     if (_p_2) {
         b.setPath("FeatureSetDownlink_v1610_CrossCarrierSchedulingProcessing_DiffSCS_r16.scs-30kHz-120kHz-r16");
-        v.scs_30k_hz_120k_hz_r16 = try b.decodeEnumerated(3);
+        v.scs_30k_hz_120k_hz_r16 = @enumFromInt(try b.decodeEnumerated(3));
     } else {
         v.scs_30k_hz_120k_hz_r16 = null;
     }
     if (_p_3) {
         b.setPath("FeatureSetDownlink_v1610_CrossCarrierSchedulingProcessing_DiffSCS_r16.scs-15kHz-30kHz-r16");
-        v.scs_15k_hz_30k_hz_r16 = try b.decodeEnumerated(1);
+        v.scs_15k_hz_30k_hz_r16 = @enumFromInt(try b.decodeEnumerated(1));
     } else {
         v.scs_15k_hz_30k_hz_r16 = null;
     }
     if (_p_4) {
         b.setPath("FeatureSetDownlink_v1610_CrossCarrierSchedulingProcessing_DiffSCS_r16.scs-30kHz-60kHz-r16");
-        v.scs_30k_hz_60k_hz_r16 = try b.decodeEnumerated(1);
+        v.scs_30k_hz_60k_hz_r16 = @enumFromInt(try b.decodeEnumerated(1));
     } else {
         v.scs_30k_hz_60k_hz_r16 = null;
     }
     if (_p_5) {
         b.setPath("FeatureSetDownlink_v1610_CrossCarrierSchedulingProcessing_DiffSCS_r16.scs-60kHz-120kHz-r16");
-        v.scs_60k_hz_120k_hz_r16 = try b.decodeEnumerated(1);
+        v.scs_60k_hz_120k_hz_r16 = @enumFromInt(try b.decodeEnumerated(1));
     } else {
         v.scs_60k_hz_120k_hz_r16 = null;
     }

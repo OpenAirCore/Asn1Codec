@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // CountingResponseList_r10 is a SEQUENCE OF type
 pub const CountingResponseList_r10 = []root.CountingResponseInfo_r10;
@@ -11,7 +12,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const CountingResponseList_r10) runti
     b.setPath("CountingResponseList_r10");
     try runtime.encodeList(b, root.CountingResponseInfo_r10, v.*, 1, root.maxServiceCount, false, struct {
         fn item(enc: *runtime.Encoder, item_val: *const root.CountingResponseInfo_r10) runtime.Error!void {
-            try root.encode_CountingResponseInfo_r10(enc, &item_val.*);
+            try internal.encode_CountingResponseInfo_r10(enc, &item_val.*);
         }
     }.item);
 }
@@ -22,7 +23,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!CountingResponseList_r10 {
     b.setPath("CountingResponseList_r10");
     return try runtime.decodeList(b, root.CountingResponseInfo_r10, 1, root.maxServiceCount, false, struct {
         fn item(dec: *runtime.Decoder) runtime.Error!root.CountingResponseInfo_r10 {
-            return try root.decode_CountingResponseInfo_r10(dec);
+            return try internal.decode_CountingResponseInfo_r10(dec);
         }
     }.item);
 }

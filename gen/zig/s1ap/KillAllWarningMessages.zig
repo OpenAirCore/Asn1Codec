@@ -3,20 +3,28 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // KillAllWarningMessages is an ENUMERATED type
-pub const KillAllWarningMessages = i64;
+pub const KillAllWarningMessages = enum(i64) {
+    true = 0,
+};
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const KillAllWarningMessages) runtime.Error!void {
     b.setPath("KillAllWarningMessages");
-    try b.encodeEnumerated(v.*, 1);
+    const _int: i64 = @intFromEnum(v.*);
+    try b.encodeEnumerated(_int, 1);
 }
 
 pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!KillAllWarningMessages {
     try b.enter();
     defer b.leave();
     b.setPath("KillAllWarningMessages");
-    return try b.decodeEnumerated(1);
+    const _raw = try b.decodeEnumerated(1);
+    return switch (_raw) {
+        0 => .true,
+        else => return b.fail(error.InvalidEnum),
+    };
 }
 
 pub fn validateImpl(v: *const KillAllWarningMessages) runtime.Error!void { _ = v; }

@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // NTNGeographicalArea is a SEQUENCE OF type
 pub const NTNGeographicalArea = []root.NTNGeographicalAreaItem;
@@ -11,7 +12,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const NTNGeographicalArea) runtime.Er
     b.setPath("NTNGeographicalArea");
     try runtime.encodeList(b, root.NTNGeographicalAreaItem, v.*, 1, root.maxnoofAreaNTNforMDT, false, struct {
         fn item(enc: *runtime.Encoder, item_val: *const root.NTNGeographicalAreaItem) runtime.Error!void {
-            try root.encode_NTNGeographicalAreaItem(enc, &item_val.*);
+            try internal.encode_NTNGeographicalAreaItem(enc, &item_val.*);
         }
     }.item);
 }
@@ -22,7 +23,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!NTNGeographicalArea {
     b.setPath("NTNGeographicalArea");
     return try runtime.decodeList(b, root.NTNGeographicalAreaItem, 1, root.maxnoofAreaNTNforMDT, false, struct {
         fn item(dec: *runtime.Decoder) runtime.Error!root.NTNGeographicalAreaItem {
-            return try root.decode_NTNGeographicalAreaItem(dec);
+            return try internal.decode_NTNGeographicalAreaItem(dec);
         }
     }.item);
 }

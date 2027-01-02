@@ -33,7 +33,7 @@ test "ngap NGSetupRequest field assertions and Validate" {
     switch (decoded.value) {
         .initiating_message => |im| {
             try std.testing.expectEqual(@as(i64, 21), im.procedure_code);
-            try std.testing.expectEqual(@as(i64, 0), im.criticality);
+            try std.testing.expectEqual(m.CriticalityReject, im.criticality);
             switch (im.value) {
                 .ng_setup_request => |req| {
                     try std.testing.expectEqual(@as(usize, 4), req.protocol_i_es.len);

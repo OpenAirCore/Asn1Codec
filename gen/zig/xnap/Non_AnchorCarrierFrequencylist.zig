@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // Non_AnchorCarrierFrequencylist is a SEQUENCE OF type
 pub const Non_AnchorCarrierFrequencylist = []root.Non_AnchorCarrierFrequencylist_Item;
@@ -11,7 +12,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const Non_AnchorCarrierFrequencylist)
     b.setPath("Non_AnchorCarrierFrequencylist");
     try runtime.encodeList(b, root.Non_AnchorCarrierFrequencylist_Item, v.*, 1, root.maxnoofNonAnchorCarrierFreqConfig, false, struct {
         fn item(enc: *runtime.Encoder, item_val: *const root.Non_AnchorCarrierFrequencylist_Item) runtime.Error!void {
-            try root.encode_Non_AnchorCarrierFrequencylist_Item(enc, &item_val.*);
+            try internal.encode_Non_AnchorCarrierFrequencylist_Item(enc, &item_val.*);
         }
     }.item);
 }
@@ -22,7 +23,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!Non_AnchorCarrierFrequencyl
     b.setPath("Non_AnchorCarrierFrequencylist");
     return try runtime.decodeList(b, root.Non_AnchorCarrierFrequencylist_Item, 1, root.maxnoofNonAnchorCarrierFreqConfig, false, struct {
         fn item(dec: *runtime.Decoder) runtime.Error!root.Non_AnchorCarrierFrequencylist_Item {
-            return try root.decode_Non_AnchorCarrierFrequencylist_Item(dec);
+            return try internal.decode_Non_AnchorCarrierFrequencylist_Item(dec);
         }
     }.item);
 }

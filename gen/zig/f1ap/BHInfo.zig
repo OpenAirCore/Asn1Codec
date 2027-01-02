@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // BHInfo is a SEQUENCE type
 pub const BHInfo = struct {
@@ -10,20 +11,37 @@ pub const BHInfo = struct {
     egress_bhrlcch_list: ?root.EgressBHRLCCHList = null,
     ie_extensions: ?[]root.BHInfo_ExtIEs = null,
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
@@ -36,21 +54,21 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const BHInfo) runtime.Error!void {
         b.setPath("BHInfo.bAProutingID");
         if (v.ba_prouting_id) |*val| {
             runtime.ignore(val);
-            try root.encode_BAPRoutingID(b, &val.*);
+            try internal.encode_BAPRoutingID(b, &val.*);
         }
     }
     if (v.egress_bhrlcch_list != null) {
         b.setPath("BHInfo.egressBHRLCCHList");
         if (v.egress_bhrlcch_list) |*val| {
             runtime.ignore(val);
-            try root.encode_EgressBHRLCCHList(b, &val.*);
+            try internal.encode_EgressBHRLCCHList(b, &val.*);
         }
     }
     if (v.ie_extensions != null) {
         b.setPath("BHInfo.iE-Extensions");
         if (v.ie_extensions) |*val| {
             runtime.ignore(val);
-            try runtime.encodeList(b, root.BHInfo_ExtIEs, val.*, 1, root.maxProtocolExtensions, false, root.encode_BHInfo_ExtIEs);
+            try runtime.encodeList(b, root.BHInfo_ExtIEs, val.*, 1, root.maxProtocolExtensions, false, internal.encode_BHInfo_ExtIEs);
         }
     }
 }
@@ -65,19 +83,19 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!BHInfo {
     const _p_2 = try b.decodeBoolean();
     if (_p_0) {
         b.setPath("BHInfo.bAProutingID");
-        v.ba_prouting_id = try root.decode_BAPRoutingID(b);
+        v.ba_prouting_id = try internal.decode_BAPRoutingID(b);
     } else {
         v.ba_prouting_id = null;
     }
     if (_p_1) {
         b.setPath("BHInfo.egressBHRLCCHList");
-        v.egress_bhrlcch_list = try root.decode_EgressBHRLCCHList(b);
+        v.egress_bhrlcch_list = try internal.decode_EgressBHRLCCHList(b);
     } else {
         v.egress_bhrlcch_list = null;
     }
     if (_p_2) {
         b.setPath("BHInfo.iE-Extensions");
-        v.ie_extensions = try runtime.decodeList(b, root.BHInfo_ExtIEs, 1, root.maxProtocolExtensions, false, root.decode_BHInfo_ExtIEs);
+        v.ie_extensions = try runtime.decodeList(b, root.BHInfo_ExtIEs, 1, root.maxProtocolExtensions, false, internal.decode_BHInfo_ExtIEs);
     } else {
         v.ie_extensions = null;
     }
@@ -91,7 +109,7 @@ pub fn validateImpl(v: *const BHInfo) runtime.Error!void {
             for (items[0..item_i]) |prev| {
                 if (prev.id == item.id) return error.ConstraintViolation;
             }
-            root.validate_BHInfo_ExtIEs(&item) catch return error.ConstraintViolation;
+            internal.validate_BHInfo_ExtIEs(&item) catch return error.ConstraintViolation;
         }
     }
     return;

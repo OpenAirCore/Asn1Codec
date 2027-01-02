@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // MeasGapConfig is a SEQUENCE type
 pub const MeasGapConfig = struct {
@@ -17,20 +18,37 @@ pub const MeasGapConfig = struct {
     unknown_extension_raw: runtime.BitString = .{},
     pub fn useTypedExtensions(self: *@This()) void { self.unknown_extension_raw = .{}; }
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
@@ -49,7 +67,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const MeasGapConfig) runtime.Error!vo
         b.setPath("MeasGapConfig.gapFR2");
         if (v.gap_fr2) |*val| {
             runtime.ignore(val);
-            try root.encode_SetupRelease(b, &val.*);
+            try internal.encode_SetupRelease(b, &val.*);
         }
     }
     if (has_extensions) {
@@ -80,14 +98,14 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const MeasGapConfig) runtime.Error!vo
                 group_payload_0.setPath("MeasGapConfig.gapFR1");
                 if (v.gap_fr1) |*val| {
                     runtime.ignore(val);
-                    try root.encode_SetupRelease(group_payload_0, &val.*);
+                    try internal.encode_SetupRelease(group_payload_0, &val.*);
                 }
             }
             if (v.gap_ue != null) {
                 group_payload_0.setPath("MeasGapConfig.gapUE");
                 if (v.gap_ue) |*val| {
                     runtime.ignore(val);
-                    try root.encode_SetupRelease(group_payload_0, &val.*);
+                    try internal.encode_SetupRelease(group_payload_0, &val.*);
                 }
             }
             const _group_bytes = group_payload_0.bytes();
@@ -111,28 +129,28 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const MeasGapConfig) runtime.Error!vo
                 group_payload_1.setPath("MeasGapConfig.gapToAddModList-r17");
                 if (v.gap_to_add_mod_list_r17) |*val| {
                     runtime.ignore(val);
-                    try runtime.encodeList(group_payload_1, root.GapConfig_r17, val.*, 1, 8, false, root.encode_GapConfig_r17);
+                    try runtime.encodeList(group_payload_1, root.GapConfig_r17, val.*, 1, 8, false, internal.encode_GapConfig_r17);
                 }
             }
             if (v.gap_to_release_list_r17 != null) {
                 group_payload_1.setPath("MeasGapConfig.gapToReleaseList-r17");
                 if (v.gap_to_release_list_r17) |*val| {
                     runtime.ignore(val);
-                    try runtime.encodeList(group_payload_1, root.MeasGapId_r17, val.*, 1, 8, false, root.encode_MeasGapId_r17);
+                    try runtime.encodeList(group_payload_1, root.MeasGapId_r17, val.*, 1, 8, false, internal.encode_MeasGapId_r17);
                 }
             }
             if (v.pos_meas_gap_pre_config_to_add_mod_list_r17 != null) {
                 group_payload_1.setPath("MeasGapConfig.posMeasGapPreConfigToAddModList-r17");
                 if (v.pos_meas_gap_pre_config_to_add_mod_list_r17) |*val| {
                     runtime.ignore(val);
-                    try root.encode_PosMeasGapPreConfigToAddModList_r17(group_payload_1, &val.*);
+                    try internal.encode_PosMeasGapPreConfigToAddModList_r17(group_payload_1, &val.*);
                 }
             }
             if (v.pos_meas_gap_pre_config_to_release_list_r17 != null) {
                 group_payload_1.setPath("MeasGapConfig.posMeasGapPreConfigToReleaseList-r17");
                 if (v.pos_meas_gap_pre_config_to_release_list_r17) |*val| {
                     runtime.ignore(val);
-                    try root.encode_PosMeasGapPreConfigToReleaseList_r17(group_payload_1, &val.*);
+                    try internal.encode_PosMeasGapPreConfigToReleaseList_r17(group_payload_1, &val.*);
                 }
             }
             const _group_bytes = group_payload_1.bytes();
@@ -163,7 +181,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!MeasGapConfig {
     const _p_0 = try b.decodeBoolean();
     if (_p_0) {
         b.setPath("MeasGapConfig.gapFR2");
-        v.gap_fr2 = try root.decode_SetupRelease(b);
+        v.gap_fr2 = try internal.decode_SetupRelease(b);
     } else {
         v.gap_fr2 = null;
     }
@@ -200,13 +218,13 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!MeasGapConfig {
                     const p_1 = try payload.decodeBoolean();
                     if (p_0) {
                         payload.setPath("MeasGapConfig.gapFR1");
-                        v.gap_fr1 = try root.decode_SetupRelease(payload);
+                        v.gap_fr1 = try internal.decode_SetupRelease(payload);
                     } else {
                         v.gap_fr1 = null;
                     }
                     if (p_1) {
                         payload.setPath("MeasGapConfig.gapUE");
-                        v.gap_ue = try root.decode_SetupRelease(payload);
+                        v.gap_ue = try internal.decode_SetupRelease(payload);
                     } else {
                         v.gap_ue = null;
                     }
@@ -218,25 +236,25 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!MeasGapConfig {
                     const p_3 = try payload.decodeBoolean();
                     if (p_0) {
                         payload.setPath("MeasGapConfig.gapToAddModList-r17");
-                        v.gap_to_add_mod_list_r17 = try runtime.decodeList(payload, root.GapConfig_r17, 1, 8, false, root.decode_GapConfig_r17);
+                        v.gap_to_add_mod_list_r17 = try runtime.decodeList(payload, root.GapConfig_r17, 1, 8, false, internal.decode_GapConfig_r17);
                     } else {
                         v.gap_to_add_mod_list_r17 = null;
                     }
                     if (p_1) {
                         payload.setPath("MeasGapConfig.gapToReleaseList-r17");
-                        v.gap_to_release_list_r17 = try runtime.decodeList(payload, root.MeasGapId_r17, 1, 8, false, root.decode_MeasGapId_r17);
+                        v.gap_to_release_list_r17 = try runtime.decodeList(payload, root.MeasGapId_r17, 1, 8, false, internal.decode_MeasGapId_r17);
                     } else {
                         v.gap_to_release_list_r17 = null;
                     }
                     if (p_2) {
                         payload.setPath("MeasGapConfig.posMeasGapPreConfigToAddModList-r17");
-                        v.pos_meas_gap_pre_config_to_add_mod_list_r17 = try root.decode_PosMeasGapPreConfigToAddModList_r17(payload);
+                        v.pos_meas_gap_pre_config_to_add_mod_list_r17 = try internal.decode_PosMeasGapPreConfigToAddModList_r17(payload);
                     } else {
                         v.pos_meas_gap_pre_config_to_add_mod_list_r17 = null;
                     }
                     if (p_3) {
                         payload.setPath("MeasGapConfig.posMeasGapPreConfigToReleaseList-r17");
-                        v.pos_meas_gap_pre_config_to_release_list_r17 = try root.decode_PosMeasGapPreConfigToReleaseList_r17(payload);
+                        v.pos_meas_gap_pre_config_to_release_list_r17 = try internal.decode_PosMeasGapPreConfigToReleaseList_r17(payload);
                     } else {
                         v.pos_meas_gap_pre_config_to_release_list_r17 = null;
                     }

@@ -3,29 +3,51 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
+
+pub const RateMatchPatternLTE_CRS_CarrierBandwidthDL = enum(i64) { n6 = 0, n15 = 1, n25 = 2, n50 = 3, n75 = 4, n100 = 5, spare2 = 6, spare1 = 7, };
+pub const RateMatchPatternLTE_CRS_NrofCRS_Ports = enum(i64) { n1 = 0, n2 = 1, n4 = 2, };
+pub const RateMatchPatternLTE_CRS_V_Shift = enum(i64) { n0 = 0, n1 = 1, n2 = 2, n3 = 3, n4 = 4, n5 = 5, };
 
 // RateMatchPatternLTE_CRS is a SEQUENCE type
 pub const RateMatchPatternLTE_CRS = struct {
     carrier_freq_dl: i64 = 0,
-    carrier_bandwidth_dl: i64 = 0,
+    carrier_bandwidth_dl: RateMatchPatternLTE_CRS_CarrierBandwidthDL = @as(RateMatchPatternLTE_CRS_CarrierBandwidthDL, .n6),
     mbsfn_subframe_config_list: ?root.EUTRA_MBSFN_SubframeConfigList = null,
-    nrof_crs_ports: i64 = 0,
-    v_shift: i64 = 0,
+    nrof_crs_ports: RateMatchPatternLTE_CRS_NrofCRS_Ports = @as(RateMatchPatternLTE_CRS_NrofCRS_Ports, .n1),
+    v_shift: RateMatchPatternLTE_CRS_V_Shift = @as(RateMatchPatternLTE_CRS_V_Shift, .n0),
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
@@ -35,18 +57,21 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const RateMatchPatternLTE_CRS) runtim
     b.setPath("RateMatchPatternLTE_CRS.carrierFreqDL");
     try b.encodeConstrainedInt(@as(i64, v.carrier_freq_dl), 0, 16383);
     b.setPath("RateMatchPatternLTE_CRS.carrierBandwidthDL");
-    try b.encodeEnumerated(@as(i64, v.carrier_bandwidth_dl), 8);
+    const _enum_int_568: i64 = @intFromEnum(v.carrier_bandwidth_dl);
+    try b.encodeEnumerated(_enum_int_568, 8);
     if (v.mbsfn_subframe_config_list != null) {
         b.setPath("RateMatchPatternLTE_CRS.mbsfn-SubframeConfigList");
         if (v.mbsfn_subframe_config_list) |*val| {
             runtime.ignore(val);
-            try root.encode_EUTRA_MBSFN_SubframeConfigList(b, &val.*);
+            try internal.encode_EUTRA_MBSFN_SubframeConfigList(b, &val.*);
         }
     }
     b.setPath("RateMatchPatternLTE_CRS.nrofCRS-Ports");
-    try b.encodeEnumerated(@as(i64, v.nrof_crs_ports), 3);
+    const _enum_int_569: i64 = @intFromEnum(v.nrof_crs_ports);
+    try b.encodeEnumerated(_enum_int_569, 3);
     b.setPath("RateMatchPatternLTE_CRS.v-Shift");
-    try b.encodeEnumerated(@as(i64, v.v_shift), 6);
+    const _enum_int_570: i64 = @intFromEnum(v.v_shift);
+    try b.encodeEnumerated(_enum_int_570, 6);
 }
 
 pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!RateMatchPatternLTE_CRS {
@@ -58,17 +83,17 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!RateMatchPatternLTE_CRS {
     b.setPath("RateMatchPatternLTE_CRS.carrierFreqDL");
     v.carrier_freq_dl = try b.decodeConstrainedInt(0, 16383);
     b.setPath("RateMatchPatternLTE_CRS.carrierBandwidthDL");
-    v.carrier_bandwidth_dl = try b.decodeEnumerated(8);
+    v.carrier_bandwidth_dl = @enumFromInt(try b.decodeEnumerated(8));
     if (_p_2) {
         b.setPath("RateMatchPatternLTE_CRS.mbsfn-SubframeConfigList");
-        v.mbsfn_subframe_config_list = try root.decode_EUTRA_MBSFN_SubframeConfigList(b);
+        v.mbsfn_subframe_config_list = try internal.decode_EUTRA_MBSFN_SubframeConfigList(b);
     } else {
         v.mbsfn_subframe_config_list = null;
     }
     b.setPath("RateMatchPatternLTE_CRS.nrofCRS-Ports");
-    v.nrof_crs_ports = try b.decodeEnumerated(3);
+    v.nrof_crs_ports = @enumFromInt(try b.decodeEnumerated(3));
     b.setPath("RateMatchPatternLTE_CRS.v-Shift");
-    v.v_shift = try b.decodeEnumerated(6);
+    v.v_shift = @enumFromInt(try b.decodeEnumerated(6));
     return v;
 }
 

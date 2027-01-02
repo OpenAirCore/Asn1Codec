@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // GWUS_GroupNarrowBandList_r16 is a SEQUENCE OF type
 pub const GWUS_GroupNarrowBandList_r16 = []bool;

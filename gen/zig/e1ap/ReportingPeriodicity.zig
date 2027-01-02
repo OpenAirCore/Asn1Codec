@@ -3,18 +3,38 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // ReportingPeriodicity is an ENUMERATED type
-pub const ReportingPeriodicity = i64;
+pub const ReportingPeriodicity = enum(i64) {
+    ms500 = 0,
+    ms1000 = 1,
+    ms2000 = 2,
+    ms5000 = 3,
+    ms10000 = 4,
+    ms20000 = 5,
+    ms30000 = 6,
+    ms40000 = 7,
+    ms50000 = 8,
+    ms60000 = 9,
+    ms70000 = 10,
+    ms80000 = 11,
+    ms90000 = 12,
+    ms100000 = 13,
+    ms110000 = 14,
+    ms120000 = 15,
+    _,
+};
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const ReportingPeriodicity) runtime.Error!void {
     b.setPath("ReportingPeriodicity");
-    if (v.* < 16) {
+    const _int: i64 = @intFromEnum(v.*);
+    if (_int < 16) {
         try b.encodeBoolean(false);
-        try b.encodeConstrainedInt(v.*, 0, 15);
+        try b.encodeConstrainedInt(_int, 0, 15);
     } else {
         try b.encodeBoolean(true);
-        try b.encodeNormallySmallLength(v.* - 16);
+        try b.encodeNormallySmallLength(_int - 16);
     }
 }
 
@@ -25,9 +45,29 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!ReportingPeriodicity {
     const ext = try b.decodeBoolean();
     if (ext) {
         const ns = try b.decodeNormallySmallLength();
-        return 16 + ns;
+        const _raw = std.math.add(i64, 16, ns) catch return b.fail(error.ConstraintViolation);
+        return @enumFromInt(_raw);
     }
-    return try b.decodeConstrainedInt(0, 15);
+    const _raw = try b.decodeConstrainedInt(0, 15);
+    return switch (_raw) {
+        0 => .ms500,
+        1 => .ms1000,
+        2 => .ms2000,
+        3 => .ms5000,
+        4 => .ms10000,
+        5 => .ms20000,
+        6 => .ms30000,
+        7 => .ms40000,
+        8 => .ms50000,
+        9 => .ms60000,
+        10 => .ms70000,
+        11 => .ms80000,
+        12 => .ms90000,
+        13 => .ms100000,
+        14 => .ms110000,
+        15 => .ms120000,
+        else => return b.fail(error.InvalidEnum),
+    };
 }
 
 pub fn validateImpl(v: *const ReportingPeriodicity) runtime.Error!void { _ = v; }

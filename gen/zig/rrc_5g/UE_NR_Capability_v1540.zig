@@ -3,31 +3,51 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
+
+pub const UE_NR_Capability_v1540_OverheatingInd = enum(i64) { supported = 0, };
 
 // UE_NR_Capability_v1540 is a SEQUENCE type
 pub const UE_NR_Capability_v1540 = struct {
     sdap_parameters: ?root.SDAP_Parameters = null,
-    overheating_ind: ?i64 = null,
+    overheating_ind: ?UE_NR_Capability_v1540_OverheatingInd = null,
     ims_parameters: ?root.IMS_Parameters = null,
     fr1_add_ue_nr_capabilities_v1540: ?root.UE_NR_CapabilityAddFRX_Mode_v1540 = null,
     fr2_add_ue_nr_capabilities_v1540: ?root.UE_NR_CapabilityAddFRX_Mode_v1540 = null,
     fr1_fr2_add_ue_nr_capabilities: ?root.UE_NR_CapabilityAddFRX_Mode = null,
     non_critical_extension: ?root.UE_NR_Capability_v1550 = null,
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
@@ -44,49 +64,50 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const UE_NR_Capability_v1540) runtime
         b.setPath("UE_NR_Capability_v1540.sdap-Parameters");
         if (v.sdap_parameters) |*val| {
             runtime.ignore(val);
-            try root.encode_SDAP_Parameters(b, &val.*);
+            try internal.encode_SDAP_Parameters(b, &val.*);
         }
     }
     if (v.overheating_ind != null) {
         b.setPath("UE_NR_Capability_v1540.overheatingInd");
         if (v.overheating_ind) |*val| {
             runtime.ignore(val);
-            try b.encodeEnumerated(@as(i64, val.*), 1);
+            const _enum_int_1672: i64 = @intFromEnum(val.*);
+            try b.encodeEnumerated(_enum_int_1672, 1);
         }
     }
     if (v.ims_parameters != null) {
         b.setPath("UE_NR_Capability_v1540.ims-Parameters");
         if (v.ims_parameters) |*val| {
             runtime.ignore(val);
-            try root.encode_IMS_Parameters(b, &val.*);
+            try internal.encode_IMS_Parameters(b, &val.*);
         }
     }
     if (v.fr1_add_ue_nr_capabilities_v1540 != null) {
         b.setPath("UE_NR_Capability_v1540.fr1-Add-UE-NR-Capabilities-v1540");
         if (v.fr1_add_ue_nr_capabilities_v1540) |*val| {
             runtime.ignore(val);
-            try root.encode_UE_NR_CapabilityAddFRX_Mode_v1540(b, &val.*);
+            try internal.encode_UE_NR_CapabilityAddFRX_Mode_v1540(b, &val.*);
         }
     }
     if (v.fr2_add_ue_nr_capabilities_v1540 != null) {
         b.setPath("UE_NR_Capability_v1540.fr2-Add-UE-NR-Capabilities-v1540");
         if (v.fr2_add_ue_nr_capabilities_v1540) |*val| {
             runtime.ignore(val);
-            try root.encode_UE_NR_CapabilityAddFRX_Mode_v1540(b, &val.*);
+            try internal.encode_UE_NR_CapabilityAddFRX_Mode_v1540(b, &val.*);
         }
     }
     if (v.fr1_fr2_add_ue_nr_capabilities != null) {
         b.setPath("UE_NR_Capability_v1540.fr1-fr2-Add-UE-NR-Capabilities");
         if (v.fr1_fr2_add_ue_nr_capabilities) |*val| {
             runtime.ignore(val);
-            try root.encode_UE_NR_CapabilityAddFRX_Mode(b, &val.*);
+            try internal.encode_UE_NR_CapabilityAddFRX_Mode(b, &val.*);
         }
     }
     if (v.non_critical_extension != null) {
         b.setPath("UE_NR_Capability_v1540.nonCriticalExtension");
         if (v.non_critical_extension) |*val| {
             runtime.ignore(val);
-            try root.encode_UE_NR_Capability_v1550(b, &val.*);
+            try internal.encode_UE_NR_Capability_v1550(b, &val.*);
         }
     }
 }
@@ -105,43 +126,43 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!UE_NR_Capability_v1540 {
     const _p_6 = try b.decodeBoolean();
     if (_p_0) {
         b.setPath("UE_NR_Capability_v1540.sdap-Parameters");
-        v.sdap_parameters = try root.decode_SDAP_Parameters(b);
+        v.sdap_parameters = try internal.decode_SDAP_Parameters(b);
     } else {
         v.sdap_parameters = null;
     }
     if (_p_1) {
         b.setPath("UE_NR_Capability_v1540.overheatingInd");
-        v.overheating_ind = try b.decodeEnumerated(1);
+        v.overheating_ind = @enumFromInt(try b.decodeEnumerated(1));
     } else {
         v.overheating_ind = null;
     }
     if (_p_2) {
         b.setPath("UE_NR_Capability_v1540.ims-Parameters");
-        v.ims_parameters = try root.decode_IMS_Parameters(b);
+        v.ims_parameters = try internal.decode_IMS_Parameters(b);
     } else {
         v.ims_parameters = null;
     }
     if (_p_3) {
         b.setPath("UE_NR_Capability_v1540.fr1-Add-UE-NR-Capabilities-v1540");
-        v.fr1_add_ue_nr_capabilities_v1540 = try root.decode_UE_NR_CapabilityAddFRX_Mode_v1540(b);
+        v.fr1_add_ue_nr_capabilities_v1540 = try internal.decode_UE_NR_CapabilityAddFRX_Mode_v1540(b);
     } else {
         v.fr1_add_ue_nr_capabilities_v1540 = null;
     }
     if (_p_4) {
         b.setPath("UE_NR_Capability_v1540.fr2-Add-UE-NR-Capabilities-v1540");
-        v.fr2_add_ue_nr_capabilities_v1540 = try root.decode_UE_NR_CapabilityAddFRX_Mode_v1540(b);
+        v.fr2_add_ue_nr_capabilities_v1540 = try internal.decode_UE_NR_CapabilityAddFRX_Mode_v1540(b);
     } else {
         v.fr2_add_ue_nr_capabilities_v1540 = null;
     }
     if (_p_5) {
         b.setPath("UE_NR_Capability_v1540.fr1-fr2-Add-UE-NR-Capabilities");
-        v.fr1_fr2_add_ue_nr_capabilities = try root.decode_UE_NR_CapabilityAddFRX_Mode(b);
+        v.fr1_fr2_add_ue_nr_capabilities = try internal.decode_UE_NR_CapabilityAddFRX_Mode(b);
     } else {
         v.fr1_fr2_add_ue_nr_capabilities = null;
     }
     if (_p_6) {
         b.setPath("UE_NR_Capability_v1540.nonCriticalExtension");
-        v.non_critical_extension = try root.decode_UE_NR_Capability_v1550(b);
+        v.non_critical_extension = try internal.decode_UE_NR_Capability_v1550(b);
     } else {
         v.non_critical_extension = null;
     }

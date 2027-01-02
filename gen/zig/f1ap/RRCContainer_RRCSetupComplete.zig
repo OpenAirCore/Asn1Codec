@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // RRCContainer_RRCSetupComplete is an OCTET STRING type
 pub const RRCContainer_RRCSetupComplete = []u8;

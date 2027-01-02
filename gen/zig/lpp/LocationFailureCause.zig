@@ -3,18 +3,26 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // LocationFailureCause is an ENUMERATED type
-pub const LocationFailureCause = i64;
+pub const LocationFailureCause = enum(i64) {
+    undefined = 0,
+    requested_method_not_supported = 1,
+    position_method_failure = 2,
+    periodic_location_measurements_not_available = 3,
+    _,
+};
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const LocationFailureCause) runtime.Error!void {
     b.setPath("LocationFailureCause");
-    if (v.* < 4) {
+    const _int: i64 = @intFromEnum(v.*);
+    if (_int < 4) {
         try b.encodeBoolean(false);
-        try b.encodeConstrainedInt(v.*, 0, 3);
+        try b.encodeConstrainedInt(_int, 0, 3);
     } else {
         try b.encodeBoolean(true);
-        try b.encodeNormallySmallLength(v.* - 4);
+        try b.encodeNormallySmallLength(_int - 4);
     }
 }
 
@@ -25,9 +33,17 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!LocationFailureCause {
     const ext = try b.decodeBoolean();
     if (ext) {
         const ns = try b.decodeNormallySmallLength();
-        return 4 + ns;
+        const _raw = std.math.add(i64, 4, ns) catch return b.fail(error.ConstraintViolation);
+        return @enumFromInt(_raw);
     }
-    return try b.decodeConstrainedInt(0, 3);
+    const _raw = try b.decodeConstrainedInt(0, 3);
+    return switch (_raw) {
+        0 => .undefined,
+        1 => .requested_method_not_supported,
+        2 => .position_method_failure,
+        3 => .periodic_location_measurements_not_available,
+        else => return b.fail(error.InvalidEnum),
+    };
 }
 
 pub fn validateImpl(v: *const LocationFailureCause) runtime.Error!void { _ = v; }

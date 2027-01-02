@@ -3,31 +3,51 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
+
+pub const MBS_Multicast_CU2DU_Cell_Item_MbsMulticastConfigurationRequest = enum(i64) { query = 0, _, };
 
 // MBS_Multicast_CU2DU_Cell_Item is a SEQUENCE type
 pub const MBS_Multicast_CU2DU_Cell_Item = struct {
     nrcgi: root.NRCGI = .{},
     mbs_multicast_rrc_inactive_reception_mode: ?root.MBSMulticastRRCINACTIVEReceptionMode = null,
-    mbs_multicast_configuration_request: ?i64 = null,
+    mbs_multicast_configuration_request: ?MBS_Multicast_CU2DU_Cell_Item_MbsMulticastConfigurationRequest = null,
     ie_extensions: ?[]root.MBS_Multicast_CU2DU_Cell_Item_ExtIEs = null,
     unknown_extension_payloads: []?[]u8 = &.{},
     unknown_extension_raw: runtime.BitString = .{},
     pub fn useTypedExtensions(self: *@This()) void { self.unknown_extension_raw = .{}; }
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
@@ -39,24 +59,25 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const MBS_Multicast_CU2DU_Cell_Item) 
     try b.encodeBoolean(v.mbs_multicast_configuration_request != null);
     try b.encodeBoolean(v.ie_extensions != null);
     b.setPath("MBS_Multicast_CU2DU_Cell_Item.nRCGI");
-    try root.encode_NRCGI(b, &v.nrcgi);
+    try internal.encode_NRCGI(b, &v.nrcgi);
     if (v.mbs_multicast_rrc_inactive_reception_mode != null) {
         b.setPath("MBS_Multicast_CU2DU_Cell_Item.mbsMulticastRRC-INACTIVEReceptionMode");
         if (v.mbs_multicast_rrc_inactive_reception_mode) |*val| {
             runtime.ignore(val);
-            try root.encode_MBSMulticastRRCINACTIVEReceptionMode(b, &val.*);
+            try internal.encode_MBSMulticastRRCINACTIVEReceptionMode(b, &val.*);
         }
     }
     if (v.mbs_multicast_configuration_request != null) {
         b.setPath("MBS_Multicast_CU2DU_Cell_Item.mbsMulticastConfigurationRequest");
         if (v.mbs_multicast_configuration_request) |*val| {
             runtime.ignore(val);
-            if (val.* < 1) {
+            const _enum_int_87: i64 = @intFromEnum(val.*);
+            if (_enum_int_87 < 1) {
                 try b.encodeBoolean(false);
-                try b.encodeConstrainedInt(@as(i64, val.*), 0, 0);
+                try b.encodeConstrainedInt(_enum_int_87, 0, 0);
             } else {
                 try b.encodeBoolean(true);
-                try b.encodeNormallySmallLength(@as(i64, val.*) - 1);
+                try b.encodeNormallySmallLength(_enum_int_87 - 1);
             }
         }
     }
@@ -64,7 +85,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const MBS_Multicast_CU2DU_Cell_Item) 
         b.setPath("MBS_Multicast_CU2DU_Cell_Item.iE-Extensions");
         if (v.ie_extensions) |*val| {
             runtime.ignore(val);
-            try runtime.encodeList(b, root.MBS_Multicast_CU2DU_Cell_Item_ExtIEs, val.*, 1, root.maxProtocolExtensions, false, root.encode_MBS_Multicast_CU2DU_Cell_Item_ExtIEs);
+            try runtime.encodeList(b, root.MBS_Multicast_CU2DU_Cell_Item_ExtIEs, val.*, 1, root.maxProtocolExtensions, false, internal.encode_MBS_Multicast_CU2DU_Cell_Item_ExtIEs);
         }
     }
     if (has_extensions) {
@@ -102,28 +123,29 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!MBS_Multicast_CU2DU_Cell_It
     const _p_2 = try b.decodeBoolean();
     const _p_3 = try b.decodeBoolean();
     b.setPath("MBS_Multicast_CU2DU_Cell_Item.nRCGI");
-    v.nrcgi = try root.decode_NRCGI(b);
+    v.nrcgi = try internal.decode_NRCGI(b);
     if (_p_1) {
         b.setPath("MBS_Multicast_CU2DU_Cell_Item.mbsMulticastRRC-INACTIVEReceptionMode");
-        v.mbs_multicast_rrc_inactive_reception_mode = try root.decode_MBSMulticastRRCINACTIVEReceptionMode(b);
+        v.mbs_multicast_rrc_inactive_reception_mode = try internal.decode_MBSMulticastRRCINACTIVEReceptionMode(b);
     } else {
         v.mbs_multicast_rrc_inactive_reception_mode = null;
     }
     if (_p_2) {
         b.setPath("MBS_Multicast_CU2DU_Cell_Item.mbsMulticastConfigurationRequest");
-        const _ext_val_41 = try b.decodeBoolean();
-        if (_ext_val_41) {
-            const _ns_val_42 = try b.decodeNormallySmallLength();
-            v.mbs_multicast_configuration_request = 1 + _ns_val_42;
+        const _ext_val_88 = try b.decodeBoolean();
+        if (_ext_val_88) {
+            const _ns_val_89 = try b.decodeNormallySmallLength();
+            const _enum_raw_90 = std.math.add(i64, 1, _ns_val_89) catch return b.fail(error.ConstraintViolation);
+            v.mbs_multicast_configuration_request = @enumFromInt(_enum_raw_90);
         } else {
-            v.mbs_multicast_configuration_request = try b.decodeConstrainedInt(0, 0);
+            v.mbs_multicast_configuration_request = @enumFromInt(try b.decodeConstrainedInt(0, 0));
         }
     } else {
         v.mbs_multicast_configuration_request = null;
     }
     if (_p_3) {
         b.setPath("MBS_Multicast_CU2DU_Cell_Item.iE-Extensions");
-        v.ie_extensions = try runtime.decodeList(b, root.MBS_Multicast_CU2DU_Cell_Item_ExtIEs, 1, root.maxProtocolExtensions, false, root.decode_MBS_Multicast_CU2DU_Cell_Item_ExtIEs);
+        v.ie_extensions = try runtime.decodeList(b, root.MBS_Multicast_CU2DU_Cell_Item_ExtIEs, 1, root.maxProtocolExtensions, false, internal.decode_MBS_Multicast_CU2DU_Cell_Item_ExtIEs);
     } else {
         v.ie_extensions = null;
     }

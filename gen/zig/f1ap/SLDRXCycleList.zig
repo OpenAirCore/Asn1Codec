@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // SLDRXCycleList is a SEQUENCE OF type
 pub const SLDRXCycleList = []root.SLDRXCycleItem;
@@ -11,7 +12,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const SLDRXCycleList) runtime.Error!v
     b.setPath("SLDRXCycleList");
     try runtime.encodeList(b, root.SLDRXCycleItem, v.*, 1, root.maxnoofSLdestinations, false, struct {
         fn item(enc: *runtime.Encoder, item_val: *const root.SLDRXCycleItem) runtime.Error!void {
-            try root.encode_SLDRXCycleItem(enc, &item_val.*);
+            try internal.encode_SLDRXCycleItem(enc, &item_val.*);
         }
     }.item);
 }
@@ -22,7 +23,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SLDRXCycleList {
     b.setPath("SLDRXCycleList");
     return try runtime.decodeList(b, root.SLDRXCycleItem, 1, root.maxnoofSLdestinations, false, struct {
         fn item(dec: *runtime.Decoder) runtime.Error!root.SLDRXCycleItem {
-            return try root.decode_SLDRXCycleItem(dec);
+            return try internal.decode_SLDRXCycleItem(dec);
         }
     }.item);
 }

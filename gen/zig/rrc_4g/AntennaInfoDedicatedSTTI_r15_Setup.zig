@@ -3,30 +3,52 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
+
+pub const AntennaInfoDedicatedSTTI_r15_Setup_TransmissionModeDL_MBSFN_r15 = enum(i64) { tm9 = 0, tm10 = 1, };
+pub const AntennaInfoDedicatedSTTI_r15_Setup_TransmissionModeDL_nonMBSFN_r15 = enum(i64) { tm1 = 0, tm2 = 1, tm3 = 2, tm4 = 3, tm6 = 4, tm8 = 5, tm9 = 6, tm10 = 7, };
+pub const AntennaInfoDedicatedSTTI_r15_Setup_MaxLayersMIMO_STTI_r15 = enum(i64) { two_layers = 0, four_layers = 1, };
 
 // AntennaInfoDedicatedSTTI_r15_Setup is a SEQUENCE type
 pub const AntennaInfoDedicatedSTTI_r15_Setup = struct {
-    transmission_mode_dl_mbsfn_r15: ?i64 = null,
-    transmission_mode_dl_non_mbsfn_r15: ?i64 = null,
+    transmission_mode_dl_mbsfn_r15: ?AntennaInfoDedicatedSTTI_r15_Setup_TransmissionModeDL_MBSFN_r15 = null,
+    transmission_mode_dl_non_mbsfn_r15: ?AntennaInfoDedicatedSTTI_r15_Setup_TransmissionModeDL_nonMBSFN_r15 = null,
     codebook_subset_restriction: ?root.AntennaInfoDedicatedSTTI_r15_Setup_CodebookSubsetRestriction = null,
-    max_layers_mimo_stti_r15: ?i64 = null,
+    max_layers_mimo_stti_r15: ?AntennaInfoDedicatedSTTI_r15_Setup_MaxLayersMIMO_STTI_r15 = null,
     slot_subslot_pdsch_tx_div_2_layer_r15: bool = false,
     slot_subslot_pdsch_tx_div_4_layer_r15: bool = false,
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
@@ -40,28 +62,31 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const AntennaInfoDedicatedSTTI_r15_Se
         b.setPath("AntennaInfoDedicatedSTTI_r15_Setup.transmissionModeDL-MBSFN-r15");
         if (v.transmission_mode_dl_mbsfn_r15) |*val| {
             runtime.ignore(val);
-            try b.encodeEnumerated(@as(i64, val.*), 2);
+            const _enum_int_1676: i64 = @intFromEnum(val.*);
+            try b.encodeEnumerated(_enum_int_1676, 2);
         }
     }
     if (v.transmission_mode_dl_non_mbsfn_r15 != null) {
         b.setPath("AntennaInfoDedicatedSTTI_r15_Setup.transmissionModeDL-nonMBSFN-r15");
         if (v.transmission_mode_dl_non_mbsfn_r15) |*val| {
             runtime.ignore(val);
-            try b.encodeEnumerated(@as(i64, val.*), 8);
+            const _enum_int_1677: i64 = @intFromEnum(val.*);
+            try b.encodeEnumerated(_enum_int_1677, 8);
         }
     }
     if (v.codebook_subset_restriction != null) {
         b.setPath("AntennaInfoDedicatedSTTI_r15_Setup.codebookSubsetRestriction");
         if (v.codebook_subset_restriction) |*val| {
             runtime.ignore(val);
-            try root.encode_AntennaInfoDedicatedSTTI_r15_Setup_CodebookSubsetRestriction(b, &val.*);
+            try internal.encode_AntennaInfoDedicatedSTTI_r15_Setup_CodebookSubsetRestriction(b, &val.*);
         }
     }
     if (v.max_layers_mimo_stti_r15 != null) {
         b.setPath("AntennaInfoDedicatedSTTI_r15_Setup.maxLayersMIMO-STTI-r15");
         if (v.max_layers_mimo_stti_r15) |*val| {
             runtime.ignore(val);
-            try b.encodeEnumerated(@as(i64, val.*), 2);
+            const _enum_int_1678: i64 = @intFromEnum(val.*);
+            try b.encodeEnumerated(_enum_int_1678, 2);
         }
     }
     b.setPath("AntennaInfoDedicatedSTTI_r15_Setup.slotSubslotPDSCH-TxDiv-2Layer-r15");
@@ -81,25 +106,25 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!AntennaInfoDedicatedSTTI_r1
     const _p_3 = try b.decodeBoolean();
     if (_p_0) {
         b.setPath("AntennaInfoDedicatedSTTI_r15_Setup.transmissionModeDL-MBSFN-r15");
-        v.transmission_mode_dl_mbsfn_r15 = try b.decodeEnumerated(2);
+        v.transmission_mode_dl_mbsfn_r15 = @enumFromInt(try b.decodeEnumerated(2));
     } else {
         v.transmission_mode_dl_mbsfn_r15 = null;
     }
     if (_p_1) {
         b.setPath("AntennaInfoDedicatedSTTI_r15_Setup.transmissionModeDL-nonMBSFN-r15");
-        v.transmission_mode_dl_non_mbsfn_r15 = try b.decodeEnumerated(8);
+        v.transmission_mode_dl_non_mbsfn_r15 = @enumFromInt(try b.decodeEnumerated(8));
     } else {
         v.transmission_mode_dl_non_mbsfn_r15 = null;
     }
     if (_p_2) {
         b.setPath("AntennaInfoDedicatedSTTI_r15_Setup.codebookSubsetRestriction");
-        v.codebook_subset_restriction = try root.decode_AntennaInfoDedicatedSTTI_r15_Setup_CodebookSubsetRestriction(b);
+        v.codebook_subset_restriction = try internal.decode_AntennaInfoDedicatedSTTI_r15_Setup_CodebookSubsetRestriction(b);
     } else {
         v.codebook_subset_restriction = null;
     }
     if (_p_3) {
         b.setPath("AntennaInfoDedicatedSTTI_r15_Setup.maxLayersMIMO-STTI-r15");
-        v.max_layers_mimo_stti_r15 = try b.decodeEnumerated(2);
+        v.max_layers_mimo_stti_r15 = @enumFromInt(try b.decodeEnumerated(2));
     } else {
         v.max_layers_mimo_stti_r15 = null;
     }

@@ -3,27 +3,47 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
+
+pub const ChannelAccessConfig_r16_AbsenceOfAnyOtherTechnology_r16 = enum(i64) { true = 0, };
 
 // ChannelAccessConfig_r16 is a SEQUENCE type
 pub const ChannelAccessConfig_r16 = struct {
     energy_detection_config_r16: ?root.ChannelAccessConfig_r16_EnergyDetectionConfig_r16 = null,
     ul_to_dl_cot_sharing_ed_threshold_r16: ?i64 = null,
-    absence_of_any_other_technology_r16: ?i64 = null,
+    absence_of_any_other_technology_r16: ?ChannelAccessConfig_r16_AbsenceOfAnyOtherTechnology_r16 = null,
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
@@ -36,7 +56,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const ChannelAccessConfig_r16) runtim
         b.setPath("ChannelAccessConfig_r16.energyDetectionConfig-r16");
         if (v.energy_detection_config_r16) |*val| {
             runtime.ignore(val);
-            try root.encode_ChannelAccessConfig_r16_EnergyDetectionConfig_r16(b, &val.*);
+            try internal.encode_ChannelAccessConfig_r16_EnergyDetectionConfig_r16(b, &val.*);
         }
     }
     if (v.ul_to_dl_cot_sharing_ed_threshold_r16 != null) {
@@ -50,7 +70,8 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const ChannelAccessConfig_r16) runtim
         b.setPath("ChannelAccessConfig_r16.absenceOfAnyOtherTechnology-r16");
         if (v.absence_of_any_other_technology_r16) |*val| {
             runtime.ignore(val);
-            try b.encodeEnumerated(@as(i64, val.*), 1);
+            const _enum_int_637: i64 = @intFromEnum(val.*);
+            try b.encodeEnumerated(_enum_int_637, 1);
         }
     }
 }
@@ -65,7 +86,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!ChannelAccessConfig_r16 {
     const _p_2 = try b.decodeBoolean();
     if (_p_0) {
         b.setPath("ChannelAccessConfig_r16.energyDetectionConfig-r16");
-        v.energy_detection_config_r16 = try root.decode_ChannelAccessConfig_r16_EnergyDetectionConfig_r16(b);
+        v.energy_detection_config_r16 = try internal.decode_ChannelAccessConfig_r16_EnergyDetectionConfig_r16(b);
     } else {
         v.energy_detection_config_r16 = null;
     }
@@ -77,7 +98,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!ChannelAccessConfig_r16 {
     }
     if (_p_2) {
         b.setPath("ChannelAccessConfig_r16.absenceOfAnyOtherTechnology-r16");
-        v.absence_of_any_other_technology_r16 = try b.decodeEnumerated(1);
+        v.absence_of_any_other_technology_r16 = @enumFromInt(try b.decodeEnumerated(1));
     } else {
         v.absence_of_any_other_technology_r16 = null;
     }

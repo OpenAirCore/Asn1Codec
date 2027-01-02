@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // PDUSessionResourceSetupRequestTransferIEsValue is a CHOICE type for PDUSessionResourceSetupRequestTransferIEs values
 pub const PDUSessionResourceSetupRequestTransferIEsValue = union(enum) {
@@ -20,20 +21,37 @@ pub const PDUSessionResourceSetupRequestTransferIEsValue = union(enum) {
     redundant_pdu_session_information: *root.RedundantPDUSessionInformation,
     mbs_session_setup_request_list: *root.MBSSessionSetupRequestList,
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
@@ -58,40 +76,40 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const PDUSessionResourceSetupRequestT
     switch (v.*) {
         .none => {},
         .pdu_session_aggregate_maximum_bit_rate => |payload| {
-            try root.encode_PDUSessionAggregateMaximumBitRate(b, payload);
+            try internal.encode_PDUSessionAggregateMaximumBitRate(b, payload);
         },
         .up_transport_layer_information => |payload| {
-            try root.encode_UPTransportLayerInformation(b, payload);
+            try internal.encode_UPTransportLayerInformation(b, payload);
         },
         .up_transport_layer_information_list => |payload| {
-            try root.encode_UPTransportLayerInformationList(b, payload);
+            try internal.encode_UPTransportLayerInformationList(b, payload);
         },
         .data_forwarding_not_possible => |payload| {
-            try root.encode_DataForwardingNotPossible(b, payload);
+            try internal.encode_DataForwardingNotPossible(b, payload);
         },
         .pdu_session_type => |payload| {
-            try root.encode_PDUSessionType(b, payload);
+            try internal.encode_PDUSessionType(b, payload);
         },
         .security_indication => |payload| {
-            try root.encode_SecurityIndication(b, payload);
+            try internal.encode_SecurityIndication(b, payload);
         },
         .network_instance => |payload| {
-            try root.encode_NetworkInstance(b, payload);
+            try internal.encode_NetworkInstance(b, payload);
         },
         .qos_flow_setup_request_list => |payload| {
-            try root.encode_QosFlowSetupRequestList(b, payload);
+            try internal.encode_QosFlowSetupRequestList(b, payload);
         },
         .common_network_instance => |payload| {
-            try root.encode_CommonNetworkInstance(b, payload);
+            try internal.encode_CommonNetworkInstance(b, payload);
         },
         .direct_forwarding_path_availability => |payload| {
-            try root.encode_DirectForwardingPathAvailability(b, payload);
+            try internal.encode_DirectForwardingPathAvailability(b, payload);
         },
         .redundant_pdu_session_information => |payload| {
-            try root.encode_RedundantPDUSessionInformation(b, payload);
+            try internal.encode_RedundantPDUSessionInformation(b, payload);
         },
         .mbs_session_setup_request_list => |payload| {
-            try root.encode_MBSSessionSetupRequestList(b, payload);
+            try internal.encode_MBSSessionSetupRequestList(b, payload);
         },
     }
 }
@@ -105,7 +123,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!PDUSessionResourceSetupRequ
         0 => {
             if (b.encoding == .aper) b.alignToByte();
             var val_tmp: root.PDUSessionAggregateMaximumBitRate = undefined;
-            val_tmp = try root.decode_PDUSessionAggregateMaximumBitRate(b);
+            val_tmp = try internal.decode_PDUSessionAggregateMaximumBitRate(b);
             const ptr = try b.create(root.PDUSessionAggregateMaximumBitRate);
             ptr.* = val_tmp;
             return .{ .pdu_session_aggregate_maximum_bit_rate = ptr };
@@ -113,7 +131,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!PDUSessionResourceSetupRequ
         1 => {
             if (b.encoding == .aper) b.alignToByte();
             var val_tmp: root.UPTransportLayerInformation = undefined;
-            val_tmp = try root.decode_UPTransportLayerInformation(b);
+            val_tmp = try internal.decode_UPTransportLayerInformation(b);
             const ptr = try b.create(root.UPTransportLayerInformation);
             ptr.* = val_tmp;
             return .{ .up_transport_layer_information = ptr };
@@ -121,7 +139,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!PDUSessionResourceSetupRequ
         2 => {
             if (b.encoding == .aper) b.alignToByte();
             var val_tmp: root.UPTransportLayerInformationList = undefined;
-            val_tmp = try root.decode_UPTransportLayerInformationList(b);
+            val_tmp = try internal.decode_UPTransportLayerInformationList(b);
             const ptr = try b.create(root.UPTransportLayerInformationList);
             ptr.* = val_tmp;
             return .{ .up_transport_layer_information_list = ptr };
@@ -129,7 +147,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!PDUSessionResourceSetupRequ
         3 => {
             if (b.encoding == .aper) b.alignToByte();
             var val_tmp: root.DataForwardingNotPossible = undefined;
-            val_tmp = try root.decode_DataForwardingNotPossible(b);
+            val_tmp = try internal.decode_DataForwardingNotPossible(b);
             const ptr = try b.create(root.DataForwardingNotPossible);
             ptr.* = val_tmp;
             return .{ .data_forwarding_not_possible = ptr };
@@ -137,7 +155,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!PDUSessionResourceSetupRequ
         4 => {
             if (b.encoding == .aper) b.alignToByte();
             var val_tmp: root.PDUSessionType = undefined;
-            val_tmp = try root.decode_PDUSessionType(b);
+            val_tmp = try internal.decode_PDUSessionType(b);
             const ptr = try b.create(root.PDUSessionType);
             ptr.* = val_tmp;
             return .{ .pdu_session_type = ptr };
@@ -145,7 +163,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!PDUSessionResourceSetupRequ
         5 => {
             if (b.encoding == .aper) b.alignToByte();
             var val_tmp: root.SecurityIndication = undefined;
-            val_tmp = try root.decode_SecurityIndication(b);
+            val_tmp = try internal.decode_SecurityIndication(b);
             const ptr = try b.create(root.SecurityIndication);
             ptr.* = val_tmp;
             return .{ .security_indication = ptr };
@@ -153,7 +171,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!PDUSessionResourceSetupRequ
         6 => {
             if (b.encoding == .aper) b.alignToByte();
             var val_tmp: root.NetworkInstance = undefined;
-            val_tmp = try root.decode_NetworkInstance(b);
+            val_tmp = try internal.decode_NetworkInstance(b);
             const ptr = try b.create(root.NetworkInstance);
             ptr.* = val_tmp;
             return .{ .network_instance = ptr };
@@ -161,7 +179,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!PDUSessionResourceSetupRequ
         7 => {
             if (b.encoding == .aper) b.alignToByte();
             var val_tmp: root.QosFlowSetupRequestList = undefined;
-            val_tmp = try root.decode_QosFlowSetupRequestList(b);
+            val_tmp = try internal.decode_QosFlowSetupRequestList(b);
             const ptr = try b.create(root.QosFlowSetupRequestList);
             ptr.* = val_tmp;
             return .{ .qos_flow_setup_request_list = ptr };
@@ -169,7 +187,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!PDUSessionResourceSetupRequ
         8 => {
             if (b.encoding == .aper) b.alignToByte();
             var val_tmp: root.CommonNetworkInstance = undefined;
-            val_tmp = try root.decode_CommonNetworkInstance(b);
+            val_tmp = try internal.decode_CommonNetworkInstance(b);
             const ptr = try b.create(root.CommonNetworkInstance);
             ptr.* = val_tmp;
             return .{ .common_network_instance = ptr };
@@ -177,7 +195,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!PDUSessionResourceSetupRequ
         9 => {
             if (b.encoding == .aper) b.alignToByte();
             var val_tmp: root.DirectForwardingPathAvailability = undefined;
-            val_tmp = try root.decode_DirectForwardingPathAvailability(b);
+            val_tmp = try internal.decode_DirectForwardingPathAvailability(b);
             const ptr = try b.create(root.DirectForwardingPathAvailability);
             ptr.* = val_tmp;
             return .{ .direct_forwarding_path_availability = ptr };
@@ -185,7 +203,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!PDUSessionResourceSetupRequ
         10 => {
             if (b.encoding == .aper) b.alignToByte();
             var val_tmp: root.RedundantPDUSessionInformation = undefined;
-            val_tmp = try root.decode_RedundantPDUSessionInformation(b);
+            val_tmp = try internal.decode_RedundantPDUSessionInformation(b);
             const ptr = try b.create(root.RedundantPDUSessionInformation);
             ptr.* = val_tmp;
             return .{ .redundant_pdu_session_information = ptr };
@@ -193,7 +211,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!PDUSessionResourceSetupRequ
         11 => {
             if (b.encoding == .aper) b.alignToByte();
             var val_tmp: root.MBSSessionSetupRequestList = undefined;
-            val_tmp = try root.decode_MBSSessionSetupRequestList(b);
+            val_tmp = try internal.decode_MBSSessionSetupRequestList(b);
             const ptr = try b.create(root.MBSSessionSetupRequestList);
             ptr.* = val_tmp;
             return .{ .mbs_session_setup_request_list = ptr };

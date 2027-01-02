@@ -3,18 +3,28 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // EventType is an ENUMERATED type
-pub const EventType = i64;
+pub const EventType = enum(i64) {
+    direct = 0,
+    change_of_serve_cell = 1,
+    ue_presence_in_area_of_interest = 2,
+    stop_change_of_serve_cell = 3,
+    stop_ue_presence_in_area_of_interest = 4,
+    cancel_location_reporting_for_the_ue = 5,
+    _,
+};
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const EventType) runtime.Error!void {
     b.setPath("EventType");
-    if (v.* < 6) {
+    const _int: i64 = @intFromEnum(v.*);
+    if (_int < 6) {
         try b.encodeBoolean(false);
-        try b.encodeConstrainedInt(v.*, 0, 5);
+        try b.encodeConstrainedInt(_int, 0, 5);
     } else {
         try b.encodeBoolean(true);
-        try b.encodeNormallySmallLength(v.* - 6);
+        try b.encodeNormallySmallLength(_int - 6);
     }
 }
 
@@ -25,9 +35,19 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!EventType {
     const ext = try b.decodeBoolean();
     if (ext) {
         const ns = try b.decodeNormallySmallLength();
-        return 6 + ns;
+        const _raw = std.math.add(i64, 6, ns) catch return b.fail(error.ConstraintViolation);
+        return @enumFromInt(_raw);
     }
-    return try b.decodeConstrainedInt(0, 5);
+    const _raw = try b.decodeConstrainedInt(0, 5);
+    return switch (_raw) {
+        0 => .direct,
+        1 => .change_of_serve_cell,
+        2 => .ue_presence_in_area_of_interest,
+        3 => .stop_change_of_serve_cell,
+        4 => .stop_ue_presence_in_area_of_interest,
+        5 => .cancel_location_reporting_for_the_ue,
+        else => return b.fail(error.InvalidEnum),
+    };
 }
 
 pub fn validateImpl(v: *const EventType) runtime.Error!void { _ = v; }

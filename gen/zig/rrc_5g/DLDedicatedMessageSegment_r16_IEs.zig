@@ -3,30 +3,50 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
+
+pub const DLDedicatedMessageSegment_r16_IEs_Rrc_MessageSegmentType_r16 = enum(i64) { not_last_segment = 0, last_segment = 1, };
 
 // DLDedicatedMessageSegment_r16_IEs is a SEQUENCE type
 pub const DLDedicatedMessageSegment_r16_IEs = struct {
     segment_number_r16: i64 = 0,
     rrc_message_segment_container_r16: []u8 = &.{},
-    rrc_message_segment_type_r16: i64 = 0,
+    rrc_message_segment_type_r16: DLDedicatedMessageSegment_r16_IEs_Rrc_MessageSegmentType_r16 = @as(DLDedicatedMessageSegment_r16_IEs_Rrc_MessageSegmentType_r16, .not_last_segment),
     late_non_critical_extension: ?[]u8 = null,
     non_critical_extension: ?void = null,
     non_critical_extension_trailing_raw: ?runtime.BitString = null,
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
@@ -39,7 +59,8 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const DLDedicatedMessageSegment_r16_I
     b.setPath("DLDedicatedMessageSegment_r16_IEs.rrc-MessageSegmentContainer-r16");
     try b.encodeOctetString(v.rrc_message_segment_container_r16, 0, -1);
     b.setPath("DLDedicatedMessageSegment_r16_IEs.rrc-MessageSegmentType-r16");
-    try b.encodeEnumerated(@as(i64, v.rrc_message_segment_type_r16), 2);
+    const _enum_int_5: i64 = @intFromEnum(v.rrc_message_segment_type_r16);
+    try b.encodeEnumerated(_enum_int_5, 2);
     if (v.late_non_critical_extension != null) {
         b.setPath("DLDedicatedMessageSegment_r16_IEs.lateNonCriticalExtension");
         if (v.late_non_critical_extension) |*val| {
@@ -67,7 +88,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!DLDedicatedMessageSegment_r
     b.setPath("DLDedicatedMessageSegment_r16_IEs.rrc-MessageSegmentContainer-r16");
     v.rrc_message_segment_container_r16 = try b.decodeOctetString(0, -1);
     b.setPath("DLDedicatedMessageSegment_r16_IEs.rrc-MessageSegmentType-r16");
-    v.rrc_message_segment_type_r16 = try b.decodeEnumerated(2);
+    v.rrc_message_segment_type_r16 = @enumFromInt(try b.decodeEnumerated(2));
     if (_p_3) {
         b.setPath("DLDedicatedMessageSegment_r16_IEs.lateNonCriticalExtension");
         v.late_non_critical_extension = try b.decodeOctetString(0, -1);

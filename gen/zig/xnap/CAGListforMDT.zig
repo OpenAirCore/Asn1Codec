@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // CAGListforMDT is a SEQUENCE OF type
 pub const CAGListforMDT = []root.CAGListforMDTItem;
@@ -11,7 +12,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const CAGListforMDT) runtime.Error!vo
     b.setPath("CAGListforMDT");
     try runtime.encodeList(b, root.CAGListforMDTItem, v.*, 1, root.maxnoofCAGforMDT, false, struct {
         fn item(enc: *runtime.Encoder, item_val: *const root.CAGListforMDTItem) runtime.Error!void {
-            try root.encode_CAGListforMDTItem(enc, &item_val.*);
+            try internal.encode_CAGListforMDTItem(enc, &item_val.*);
         }
     }.item);
 }
@@ -22,7 +23,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!CAGListforMDT {
     b.setPath("CAGListforMDT");
     return try runtime.decodeList(b, root.CAGListforMDTItem, 1, root.maxnoofCAGforMDT, false, struct {
         fn item(dec: *runtime.Decoder) runtime.Error!root.CAGListforMDTItem {
-            return try root.decode_CAGListforMDTItem(dec);
+            return try internal.decode_CAGListforMDTItem(dec);
         }
     }.item);
 }

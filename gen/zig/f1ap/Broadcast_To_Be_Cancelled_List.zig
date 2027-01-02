@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // Broadcast_To_Be_Cancelled_List is a SEQUENCE OF type
 pub const Broadcast_To_Be_Cancelled_List = []root.Broadcast_To_Be_Cancelled_List_ItemIEs;
@@ -11,7 +12,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const Broadcast_To_Be_Cancelled_List)
     b.setPath("Broadcast_To_Be_Cancelled_List");
     try runtime.encodeList(b, root.Broadcast_To_Be_Cancelled_List_ItemIEs, v.*, 1, root.maxCellingNBDU, false, struct {
         fn item(enc: *runtime.Encoder, item_val: *const root.Broadcast_To_Be_Cancelled_List_ItemIEs) runtime.Error!void {
-            try root.encode_Broadcast_To_Be_Cancelled_List_ItemIEs(enc, &item_val.*);
+            try internal.encode_Broadcast_To_Be_Cancelled_List_ItemIEs(enc, &item_val.*);
         }
     }.item);
 }
@@ -22,7 +23,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!Broadcast_To_Be_Cancelled_L
     b.setPath("Broadcast_To_Be_Cancelled_List");
     return try runtime.decodeList(b, root.Broadcast_To_Be_Cancelled_List_ItemIEs, 1, root.maxCellingNBDU, false, struct {
         fn item(dec: *runtime.Decoder) runtime.Error!root.Broadcast_To_Be_Cancelled_List_ItemIEs {
-            return try root.decode_Broadcast_To_Be_Cancelled_List_ItemIEs(dec);
+            return try internal.decode_Broadcast_To_Be_Cancelled_List_ItemIEs(dec);
         }
     }.item);
 }

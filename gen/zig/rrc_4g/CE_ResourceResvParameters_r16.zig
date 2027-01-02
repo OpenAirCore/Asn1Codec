@@ -3,34 +3,63 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
+
+pub const CE_ResourceResvParameters_r16_SubframeResourceResvDL_CE_ModeA_r16 = enum(i64) { supported = 0, };
+pub const CE_ResourceResvParameters_r16_SubframeResourceResvDL_CE_ModeB_r16 = enum(i64) { supported = 0, };
+pub const CE_ResourceResvParameters_r16_SubframeResourceResvUL_CE_ModeA_r16 = enum(i64) { supported = 0, };
+pub const CE_ResourceResvParameters_r16_SubframeResourceResvUL_CE_ModeB_r16 = enum(i64) { supported = 0, };
+pub const CE_ResourceResvParameters_r16_SlotSymbolResourceResvDL_CE_ModeA_r16 = enum(i64) { supported = 0, };
+pub const CE_ResourceResvParameters_r16_SlotSymbolResourceResvDL_CE_ModeB_r16 = enum(i64) { supported = 0, };
+pub const CE_ResourceResvParameters_r16_SlotSymbolResourceResvUL_CE_ModeA_r16 = enum(i64) { supported = 0, };
+pub const CE_ResourceResvParameters_r16_SlotSymbolResourceResvUL_CE_ModeB_r16 = enum(i64) { supported = 0, };
+pub const CE_ResourceResvParameters_r16_SubcarrierPuncturingCE_ModeA_r16 = enum(i64) { supported = 0, };
+pub const CE_ResourceResvParameters_r16_SubcarrierPuncturingCE_ModeB_r16 = enum(i64) { supported = 0, };
 
 // CE_ResourceResvParameters_r16 is a SEQUENCE type
 pub const CE_ResourceResvParameters_r16 = struct {
-    subframe_resource_resv_dl_ce_mode_a_r16: ?i64 = null,
-    subframe_resource_resv_dl_ce_mode_b_r16: ?i64 = null,
-    subframe_resource_resv_ul_ce_mode_a_r16: ?i64 = null,
-    subframe_resource_resv_ul_ce_mode_b_r16: ?i64 = null,
-    slot_symbol_resource_resv_dl_ce_mode_a_r16: ?i64 = null,
-    slot_symbol_resource_resv_dl_ce_mode_b_r16: ?i64 = null,
-    slot_symbol_resource_resv_ul_ce_mode_a_r16: ?i64 = null,
-    slot_symbol_resource_resv_ul_ce_mode_b_r16: ?i64 = null,
-    subcarrier_puncturing_ce_mode_a_r16: ?i64 = null,
-    subcarrier_puncturing_ce_mode_b_r16: ?i64 = null,
+    subframe_resource_resv_dl_ce_mode_a_r16: ?CE_ResourceResvParameters_r16_SubframeResourceResvDL_CE_ModeA_r16 = null,
+    subframe_resource_resv_dl_ce_mode_b_r16: ?CE_ResourceResvParameters_r16_SubframeResourceResvDL_CE_ModeB_r16 = null,
+    subframe_resource_resv_ul_ce_mode_a_r16: ?CE_ResourceResvParameters_r16_SubframeResourceResvUL_CE_ModeA_r16 = null,
+    subframe_resource_resv_ul_ce_mode_b_r16: ?CE_ResourceResvParameters_r16_SubframeResourceResvUL_CE_ModeB_r16 = null,
+    slot_symbol_resource_resv_dl_ce_mode_a_r16: ?CE_ResourceResvParameters_r16_SlotSymbolResourceResvDL_CE_ModeA_r16 = null,
+    slot_symbol_resource_resv_dl_ce_mode_b_r16: ?CE_ResourceResvParameters_r16_SlotSymbolResourceResvDL_CE_ModeB_r16 = null,
+    slot_symbol_resource_resv_ul_ce_mode_a_r16: ?CE_ResourceResvParameters_r16_SlotSymbolResourceResvUL_CE_ModeA_r16 = null,
+    slot_symbol_resource_resv_ul_ce_mode_b_r16: ?CE_ResourceResvParameters_r16_SlotSymbolResourceResvUL_CE_ModeB_r16 = null,
+    subcarrier_puncturing_ce_mode_a_r16: ?CE_ResourceResvParameters_r16_SubcarrierPuncturingCE_ModeA_r16 = null,
+    subcarrier_puncturing_ce_mode_b_r16: ?CE_ResourceResvParameters_r16_SubcarrierPuncturingCE_ModeB_r16 = null,
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
@@ -50,70 +79,80 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const CE_ResourceResvParameters_r16) 
         b.setPath("CE_ResourceResvParameters_r16.subframeResourceResvDL-CE-ModeA-r16");
         if (v.subframe_resource_resv_dl_ce_mode_a_r16) |*val| {
             runtime.ignore(val);
-            try b.encodeEnumerated(@as(i64, val.*), 1);
+            const _enum_int_1152: i64 = @intFromEnum(val.*);
+            try b.encodeEnumerated(_enum_int_1152, 1);
         }
     }
     if (v.subframe_resource_resv_dl_ce_mode_b_r16 != null) {
         b.setPath("CE_ResourceResvParameters_r16.subframeResourceResvDL-CE-ModeB-r16");
         if (v.subframe_resource_resv_dl_ce_mode_b_r16) |*val| {
             runtime.ignore(val);
-            try b.encodeEnumerated(@as(i64, val.*), 1);
+            const _enum_int_1153: i64 = @intFromEnum(val.*);
+            try b.encodeEnumerated(_enum_int_1153, 1);
         }
     }
     if (v.subframe_resource_resv_ul_ce_mode_a_r16 != null) {
         b.setPath("CE_ResourceResvParameters_r16.subframeResourceResvUL-CE-ModeA-r16");
         if (v.subframe_resource_resv_ul_ce_mode_a_r16) |*val| {
             runtime.ignore(val);
-            try b.encodeEnumerated(@as(i64, val.*), 1);
+            const _enum_int_1154: i64 = @intFromEnum(val.*);
+            try b.encodeEnumerated(_enum_int_1154, 1);
         }
     }
     if (v.subframe_resource_resv_ul_ce_mode_b_r16 != null) {
         b.setPath("CE_ResourceResvParameters_r16.subframeResourceResvUL-CE-ModeB-r16");
         if (v.subframe_resource_resv_ul_ce_mode_b_r16) |*val| {
             runtime.ignore(val);
-            try b.encodeEnumerated(@as(i64, val.*), 1);
+            const _enum_int_1155: i64 = @intFromEnum(val.*);
+            try b.encodeEnumerated(_enum_int_1155, 1);
         }
     }
     if (v.slot_symbol_resource_resv_dl_ce_mode_a_r16 != null) {
         b.setPath("CE_ResourceResvParameters_r16.slotSymbolResourceResvDL-CE-ModeA-r16");
         if (v.slot_symbol_resource_resv_dl_ce_mode_a_r16) |*val| {
             runtime.ignore(val);
-            try b.encodeEnumerated(@as(i64, val.*), 1);
+            const _enum_int_1156: i64 = @intFromEnum(val.*);
+            try b.encodeEnumerated(_enum_int_1156, 1);
         }
     }
     if (v.slot_symbol_resource_resv_dl_ce_mode_b_r16 != null) {
         b.setPath("CE_ResourceResvParameters_r16.slotSymbolResourceResvDL-CE-ModeB-r16");
         if (v.slot_symbol_resource_resv_dl_ce_mode_b_r16) |*val| {
             runtime.ignore(val);
-            try b.encodeEnumerated(@as(i64, val.*), 1);
+            const _enum_int_1157: i64 = @intFromEnum(val.*);
+            try b.encodeEnumerated(_enum_int_1157, 1);
         }
     }
     if (v.slot_symbol_resource_resv_ul_ce_mode_a_r16 != null) {
         b.setPath("CE_ResourceResvParameters_r16.slotSymbolResourceResvUL-CE-ModeA-r16");
         if (v.slot_symbol_resource_resv_ul_ce_mode_a_r16) |*val| {
             runtime.ignore(val);
-            try b.encodeEnumerated(@as(i64, val.*), 1);
+            const _enum_int_1158: i64 = @intFromEnum(val.*);
+            try b.encodeEnumerated(_enum_int_1158, 1);
         }
     }
     if (v.slot_symbol_resource_resv_ul_ce_mode_b_r16 != null) {
         b.setPath("CE_ResourceResvParameters_r16.slotSymbolResourceResvUL-CE-ModeB-r16");
         if (v.slot_symbol_resource_resv_ul_ce_mode_b_r16) |*val| {
             runtime.ignore(val);
-            try b.encodeEnumerated(@as(i64, val.*), 1);
+            const _enum_int_1159: i64 = @intFromEnum(val.*);
+            try b.encodeEnumerated(_enum_int_1159, 1);
         }
     }
     if (v.subcarrier_puncturing_ce_mode_a_r16 != null) {
         b.setPath("CE_ResourceResvParameters_r16.subcarrierPuncturingCE-ModeA-r16");
         if (v.subcarrier_puncturing_ce_mode_a_r16) |*val| {
             runtime.ignore(val);
-            try b.encodeEnumerated(@as(i64, val.*), 1);
+            const _enum_int_1160: i64 = @intFromEnum(val.*);
+            try b.encodeEnumerated(_enum_int_1160, 1);
         }
     }
     if (v.subcarrier_puncturing_ce_mode_b_r16 != null) {
         b.setPath("CE_ResourceResvParameters_r16.subcarrierPuncturingCE-ModeB-r16");
         if (v.subcarrier_puncturing_ce_mode_b_r16) |*val| {
             runtime.ignore(val);
-            try b.encodeEnumerated(@as(i64, val.*), 1);
+            const _enum_int_1161: i64 = @intFromEnum(val.*);
+            try b.encodeEnumerated(_enum_int_1161, 1);
         }
     }
 }
@@ -135,61 +174,61 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!CE_ResourceResvParameters_r
     const _p_9 = try b.decodeBoolean();
     if (_p_0) {
         b.setPath("CE_ResourceResvParameters_r16.subframeResourceResvDL-CE-ModeA-r16");
-        v.subframe_resource_resv_dl_ce_mode_a_r16 = try b.decodeEnumerated(1);
+        v.subframe_resource_resv_dl_ce_mode_a_r16 = @enumFromInt(try b.decodeEnumerated(1));
     } else {
         v.subframe_resource_resv_dl_ce_mode_a_r16 = null;
     }
     if (_p_1) {
         b.setPath("CE_ResourceResvParameters_r16.subframeResourceResvDL-CE-ModeB-r16");
-        v.subframe_resource_resv_dl_ce_mode_b_r16 = try b.decodeEnumerated(1);
+        v.subframe_resource_resv_dl_ce_mode_b_r16 = @enumFromInt(try b.decodeEnumerated(1));
     } else {
         v.subframe_resource_resv_dl_ce_mode_b_r16 = null;
     }
     if (_p_2) {
         b.setPath("CE_ResourceResvParameters_r16.subframeResourceResvUL-CE-ModeA-r16");
-        v.subframe_resource_resv_ul_ce_mode_a_r16 = try b.decodeEnumerated(1);
+        v.subframe_resource_resv_ul_ce_mode_a_r16 = @enumFromInt(try b.decodeEnumerated(1));
     } else {
         v.subframe_resource_resv_ul_ce_mode_a_r16 = null;
     }
     if (_p_3) {
         b.setPath("CE_ResourceResvParameters_r16.subframeResourceResvUL-CE-ModeB-r16");
-        v.subframe_resource_resv_ul_ce_mode_b_r16 = try b.decodeEnumerated(1);
+        v.subframe_resource_resv_ul_ce_mode_b_r16 = @enumFromInt(try b.decodeEnumerated(1));
     } else {
         v.subframe_resource_resv_ul_ce_mode_b_r16 = null;
     }
     if (_p_4) {
         b.setPath("CE_ResourceResvParameters_r16.slotSymbolResourceResvDL-CE-ModeA-r16");
-        v.slot_symbol_resource_resv_dl_ce_mode_a_r16 = try b.decodeEnumerated(1);
+        v.slot_symbol_resource_resv_dl_ce_mode_a_r16 = @enumFromInt(try b.decodeEnumerated(1));
     } else {
         v.slot_symbol_resource_resv_dl_ce_mode_a_r16 = null;
     }
     if (_p_5) {
         b.setPath("CE_ResourceResvParameters_r16.slotSymbolResourceResvDL-CE-ModeB-r16");
-        v.slot_symbol_resource_resv_dl_ce_mode_b_r16 = try b.decodeEnumerated(1);
+        v.slot_symbol_resource_resv_dl_ce_mode_b_r16 = @enumFromInt(try b.decodeEnumerated(1));
     } else {
         v.slot_symbol_resource_resv_dl_ce_mode_b_r16 = null;
     }
     if (_p_6) {
         b.setPath("CE_ResourceResvParameters_r16.slotSymbolResourceResvUL-CE-ModeA-r16");
-        v.slot_symbol_resource_resv_ul_ce_mode_a_r16 = try b.decodeEnumerated(1);
+        v.slot_symbol_resource_resv_ul_ce_mode_a_r16 = @enumFromInt(try b.decodeEnumerated(1));
     } else {
         v.slot_symbol_resource_resv_ul_ce_mode_a_r16 = null;
     }
     if (_p_7) {
         b.setPath("CE_ResourceResvParameters_r16.slotSymbolResourceResvUL-CE-ModeB-r16");
-        v.slot_symbol_resource_resv_ul_ce_mode_b_r16 = try b.decodeEnumerated(1);
+        v.slot_symbol_resource_resv_ul_ce_mode_b_r16 = @enumFromInt(try b.decodeEnumerated(1));
     } else {
         v.slot_symbol_resource_resv_ul_ce_mode_b_r16 = null;
     }
     if (_p_8) {
         b.setPath("CE_ResourceResvParameters_r16.subcarrierPuncturingCE-ModeA-r16");
-        v.subcarrier_puncturing_ce_mode_a_r16 = try b.decodeEnumerated(1);
+        v.subcarrier_puncturing_ce_mode_a_r16 = @enumFromInt(try b.decodeEnumerated(1));
     } else {
         v.subcarrier_puncturing_ce_mode_a_r16 = null;
     }
     if (_p_9) {
         b.setPath("CE_ResourceResvParameters_r16.subcarrierPuncturingCE-ModeB-r16");
-        v.subcarrier_puncturing_ce_mode_b_r16 = try b.decodeEnumerated(1);
+        v.subcarrier_puncturing_ce_mode_b_r16 = @enumFromInt(try b.decodeEnumerated(1));
     } else {
         v.subcarrier_puncturing_ce_mode_b_r16 = null;
     }

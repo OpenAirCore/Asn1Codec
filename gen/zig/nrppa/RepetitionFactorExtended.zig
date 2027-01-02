@@ -3,18 +3,30 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // RepetitionFactorExtended is an ENUMERATED type
-pub const RepetitionFactorExtended = i64;
+pub const RepetitionFactorExtended = enum(i64) {
+    n3 = 0,
+    n5 = 1,
+    n6 = 2,
+    n7 = 3,
+    n8 = 4,
+    n10 = 5,
+    n12 = 6,
+    n14 = 7,
+    _,
+};
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const RepetitionFactorExtended) runtime.Error!void {
     b.setPath("RepetitionFactorExtended");
-    if (v.* < 8) {
+    const _int: i64 = @intFromEnum(v.*);
+    if (_int < 8) {
         try b.encodeBoolean(false);
-        try b.encodeConstrainedInt(v.*, 0, 7);
+        try b.encodeConstrainedInt(_int, 0, 7);
     } else {
         try b.encodeBoolean(true);
-        try b.encodeNormallySmallLength(v.* - 8);
+        try b.encodeNormallySmallLength(_int - 8);
     }
 }
 
@@ -25,9 +37,21 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!RepetitionFactorExtended {
     const ext = try b.decodeBoolean();
     if (ext) {
         const ns = try b.decodeNormallySmallLength();
-        return 8 + ns;
+        const _raw = std.math.add(i64, 8, ns) catch return b.fail(error.ConstraintViolation);
+        return @enumFromInt(_raw);
     }
-    return try b.decodeConstrainedInt(0, 7);
+    const _raw = try b.decodeConstrainedInt(0, 7);
+    return switch (_raw) {
+        0 => .n3,
+        1 => .n5,
+        2 => .n6,
+        3 => .n7,
+        4 => .n8,
+        5 => .n10,
+        6 => .n12,
+        7 => .n14,
+        else => return b.fail(error.InvalidEnum),
+    };
 }
 
 pub fn validateImpl(v: *const RepetitionFactorExtended) runtime.Error!void { _ = v; }

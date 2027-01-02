@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // ReestablishmentInfo is a SEQUENCE type
 pub const ReestablishmentInfo = struct {
@@ -10,20 +11,37 @@ pub const ReestablishmentInfo = struct {
     target_cell_short_mac_i: root.ShortMAC_I = .{},
     additional_reestab_info_list: ?root.ReestabNCellInfoList = null,
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
@@ -31,14 +49,14 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const ReestablishmentInfo) runtime.Er
     b.setPath("ReestablishmentInfo");
     try b.encodeBoolean(v.additional_reestab_info_list != null);
     b.setPath("ReestablishmentInfo.sourcePhysCellId");
-    try root.encode_PhysCellId(b, &v.source_phys_cell_id);
+    try internal.encode_PhysCellId(b, &v.source_phys_cell_id);
     b.setPath("ReestablishmentInfo.targetCellShortMAC-I");
-    try root.encode_ShortMAC_I(b, &v.target_cell_short_mac_i);
+    try internal.encode_ShortMAC_I(b, &v.target_cell_short_mac_i);
     if (v.additional_reestab_info_list != null) {
         b.setPath("ReestablishmentInfo.additionalReestabInfoList");
         if (v.additional_reestab_info_list) |*val| {
             runtime.ignore(val);
-            try root.encode_ReestabNCellInfoList(b, &val.*);
+            try internal.encode_ReestabNCellInfoList(b, &val.*);
         }
     }
 }
@@ -50,12 +68,12 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!ReestablishmentInfo {
     var v: ReestablishmentInfo = .{};
     const _p_2 = try b.decodeBoolean();
     b.setPath("ReestablishmentInfo.sourcePhysCellId");
-    v.source_phys_cell_id = try root.decode_PhysCellId(b);
+    v.source_phys_cell_id = try internal.decode_PhysCellId(b);
     b.setPath("ReestablishmentInfo.targetCellShortMAC-I");
-    v.target_cell_short_mac_i = try root.decode_ShortMAC_I(b);
+    v.target_cell_short_mac_i = try internal.decode_ShortMAC_I(b);
     if (_p_2) {
         b.setPath("ReestablishmentInfo.additionalReestabInfoList");
-        v.additional_reestab_info_list = try root.decode_ReestabNCellInfoList(b);
+        v.additional_reestab_info_list = try internal.decode_ReestabNCellInfoList(b);
     } else {
         v.additional_reestab_info_list = null;
     }

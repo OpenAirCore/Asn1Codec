@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // QoEReferenceList is a SEQUENCE OF type
 pub const QoEReferenceList = []root.QoEReference;
@@ -11,7 +12,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const QoEReferenceList) runtime.Error
     b.setPath("QoEReferenceList");
     try runtime.encodeList(b, root.QoEReference, v.*, 1, root.maxnoofUEAppLayerMeas, false, struct {
         fn item(enc: *runtime.Encoder, item_val: *const root.QoEReference) runtime.Error!void {
-            try root.encode_QoEReference(enc, &item_val.*);
+            try internal.encode_QoEReference(enc, &item_val.*);
         }
     }.item);
 }
@@ -22,7 +23,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!QoEReferenceList {
     b.setPath("QoEReferenceList");
     return try runtime.decodeList(b, root.QoEReference, 1, root.maxnoofUEAppLayerMeas, false, struct {
         fn item(dec: *runtime.Decoder) runtime.Error!root.QoEReference {
-            return try root.decode_QoEReference(dec);
+            return try internal.decode_QoEReference(dec);
         }
     }.item);
 }

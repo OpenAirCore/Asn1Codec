@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // SliceSupportListQMC is a SEQUENCE OF type
 pub const SliceSupportListQMC = []root.SliceSupportQMC_Item;
@@ -11,7 +12,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const SliceSupportListQMC) runtime.Er
     b.setPath("SliceSupportListQMC");
     try runtime.encodeList(b, root.SliceSupportQMC_Item, v.*, 1, root.maxnoofSNSSAIforQMC, false, struct {
         fn item(enc: *runtime.Encoder, item_val: *const root.SliceSupportQMC_Item) runtime.Error!void {
-            try root.encode_SliceSupportQMC_Item(enc, &item_val.*);
+            try internal.encode_SliceSupportQMC_Item(enc, &item_val.*);
         }
     }.item);
 }
@@ -22,7 +23,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SliceSupportListQMC {
     b.setPath("SliceSupportListQMC");
     return try runtime.decodeList(b, root.SliceSupportQMC_Item, 1, root.maxnoofSNSSAIforQMC, false, struct {
         fn item(dec: *runtime.Decoder) runtime.Error!root.SliceSupportQMC_Item {
-            return try root.decode_SliceSupportQMC_Item(dec);
+            return try internal.decode_SliceSupportQMC_Item(dec);
         }
     }.item);
 }

@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // PDUSession_List_withCause is a SEQUENCE OF type
 pub const PDUSession_List_withCause = []root.PDUSession_List_withCause_Item;
@@ -11,7 +12,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const PDUSession_List_withCause) runt
     b.setPath("PDUSession_List_withCause");
     try runtime.encodeList(b, root.PDUSession_List_withCause_Item, v.*, 1, root.maxnoofPDUSessions, false, struct {
         fn item(enc: *runtime.Encoder, item_val: *const root.PDUSession_List_withCause_Item) runtime.Error!void {
-            try root.encode_PDUSession_List_withCause_Item(enc, &item_val.*);
+            try internal.encode_PDUSession_List_withCause_Item(enc, &item_val.*);
         }
     }.item);
 }
@@ -22,7 +23,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!PDUSession_List_withCause {
     b.setPath("PDUSession_List_withCause");
     return try runtime.decodeList(b, root.PDUSession_List_withCause_Item, 1, root.maxnoofPDUSessions, false, struct {
         fn item(dec: *runtime.Decoder) runtime.Error!root.PDUSession_List_withCause_Item {
-            return try root.decode_PDUSession_List_withCause_Item(dec);
+            return try internal.decode_PDUSession_List_withCause_Item(dec);
         }
     }.item);
 }

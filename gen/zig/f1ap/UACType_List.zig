@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // UACType_List is a SEQUENCE OF type
 pub const UACType_List = []root.UACType_Item;
@@ -11,7 +12,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const UACType_List) runtime.Error!voi
     b.setPath("UACType_List");
     try runtime.encodeList(b, root.UACType_Item, v.*, 1, root.maxnoofUACperPLMN, false, struct {
         fn item(enc: *runtime.Encoder, item_val: *const root.UACType_Item) runtime.Error!void {
-            try root.encode_UACType_Item(enc, &item_val.*);
+            try internal.encode_UACType_Item(enc, &item_val.*);
         }
     }.item);
 }
@@ -22,7 +23,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!UACType_List {
     b.setPath("UACType_List");
     return try runtime.decodeList(b, root.UACType_Item, 1, root.maxnoofUACperPLMN, false, struct {
         fn item(dec: *runtime.Decoder) runtime.Error!root.UACType_Item {
-            return try root.decode_UACType_Item(dec);
+            return try internal.decode_UACType_Item(dec);
         }
     }.item);
 }

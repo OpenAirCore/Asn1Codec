@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // ForbiddenLACs is a SEQUENCE OF type
 pub const ForbiddenLACs = []root.LAC;
@@ -11,7 +12,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const ForbiddenLACs) runtime.Error!vo
     b.setPath("ForbiddenLACs");
     try runtime.encodeList(b, root.LAC, v.*, 1, root.maxnoofForbLACs, false, struct {
         fn item(enc: *runtime.Encoder, item_val: *const root.LAC) runtime.Error!void {
-            try root.encode_LAC(enc, &item_val.*);
+            try internal.encode_LAC(enc, &item_val.*);
         }
     }.item);
 }
@@ -22,7 +23,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!ForbiddenLACs {
     b.setPath("ForbiddenLACs");
     return try runtime.decodeList(b, root.LAC, 1, root.maxnoofForbLACs, false, struct {
         fn item(dec: *runtime.Decoder) runtime.Error!root.LAC {
-            return try root.decode_LAC(dec);
+            return try internal.decode_LAC(dec);
         }
     }.item);
 }

@@ -3,26 +3,44 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // SCG_ConfigPartSCG_v12f0 is a SEQUENCE type
 pub const SCG_ConfigPartSCG_v12f0 = struct {
     ps_cell_to_add_mod_v12f0: ?root.PSCellToAddMod_v12f0 = null,
     s_cell_to_add_mod_list_scg_v12f0: ?root.SCellToAddModList_v10l0 = null,
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
@@ -34,14 +52,14 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const SCG_ConfigPartSCG_v12f0) runtim
         b.setPath("SCG_ConfigPartSCG_v12f0.pSCellToAddMod-v12f0");
         if (v.ps_cell_to_add_mod_v12f0) |*val| {
             runtime.ignore(val);
-            try root.encode_PSCellToAddMod_v12f0(b, &val.*);
+            try internal.encode_PSCellToAddMod_v12f0(b, &val.*);
         }
     }
     if (v.s_cell_to_add_mod_list_scg_v12f0 != null) {
         b.setPath("SCG_ConfigPartSCG_v12f0.sCellToAddModListSCG-v12f0");
         if (v.s_cell_to_add_mod_list_scg_v12f0) |*val| {
             runtime.ignore(val);
-            try root.encode_SCellToAddModList_v10l0(b, &val.*);
+            try internal.encode_SCellToAddModList_v10l0(b, &val.*);
         }
     }
 }
@@ -55,13 +73,13 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SCG_ConfigPartSCG_v12f0 {
     const _p_1 = try b.decodeBoolean();
     if (_p_0) {
         b.setPath("SCG_ConfigPartSCG_v12f0.pSCellToAddMod-v12f0");
-        v.ps_cell_to_add_mod_v12f0 = try root.decode_PSCellToAddMod_v12f0(b);
+        v.ps_cell_to_add_mod_v12f0 = try internal.decode_PSCellToAddMod_v12f0(b);
     } else {
         v.ps_cell_to_add_mod_v12f0 = null;
     }
     if (_p_1) {
         b.setPath("SCG_ConfigPartSCG_v12f0.sCellToAddModListSCG-v12f0");
-        v.s_cell_to_add_mod_list_scg_v12f0 = try root.decode_SCellToAddModList_v10l0(b);
+        v.s_cell_to_add_mod_list_scg_v12f0 = try internal.decode_SCellToAddModList_v10l0(b);
     } else {
         v.s_cell_to_add_mod_list_scg_v12f0 = null;
     }

@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // QosFlowAddOrModifyResponseList is a SEQUENCE OF type
 pub const QosFlowAddOrModifyResponseList = []root.QosFlowAddOrModifyResponseItem;
@@ -11,7 +12,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const QosFlowAddOrModifyResponseList)
     b.setPath("QosFlowAddOrModifyResponseList");
     try runtime.encodeList(b, root.QosFlowAddOrModifyResponseItem, v.*, 1, root.maxnoofQosFlows, false, struct {
         fn item(enc: *runtime.Encoder, item_val: *const root.QosFlowAddOrModifyResponseItem) runtime.Error!void {
-            try root.encode_QosFlowAddOrModifyResponseItem(enc, &item_val.*);
+            try internal.encode_QosFlowAddOrModifyResponseItem(enc, &item_val.*);
         }
     }.item);
 }
@@ -22,7 +23,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!QosFlowAddOrModifyResponseL
     b.setPath("QosFlowAddOrModifyResponseList");
     return try runtime.decodeList(b, root.QosFlowAddOrModifyResponseItem, 1, root.maxnoofQosFlows, false, struct {
         fn item(dec: *runtime.Decoder) runtime.Error!root.QosFlowAddOrModifyResponseItem {
-            return try root.decode_QosFlowAddOrModifyResponseItem(dec);
+            return try internal.decode_QosFlowAddOrModifyResponseItem(dec);
         }
     }.item);
 }

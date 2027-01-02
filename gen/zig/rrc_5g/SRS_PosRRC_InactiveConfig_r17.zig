@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // SRS_PosRRC_InactiveConfig_r17 is a SEQUENCE type
 pub const SRS_PosRRC_InactiveConfig_r17 = struct {
@@ -13,20 +14,37 @@ pub const SRS_PosRRC_InactiveConfig_r17 = struct {
     inactive_pos_srs_time_alignment_timer_r17: ?root.TimeAlignmentTimer = null,
     inactive_pos_srs_rsrp_change_threshold_r17: ?root.RSRP_ChangeThreshold_r17 = null,
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
@@ -42,42 +60,42 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const SRS_PosRRC_InactiveConfig_r17) 
         b.setPath("SRS_PosRRC_InactiveConfig_r17.srs-PosConfigNUL-r17");
         if (v.srs_pos_config_nul_r17) |*val| {
             runtime.ignore(val);
-            try root.encode_SRS_PosConfig_r17(b, &val.*);
+            try internal.encode_SRS_PosConfig_r17(b, &val.*);
         }
     }
     if (v.srs_pos_config_sul_r17 != null) {
         b.setPath("SRS_PosRRC_InactiveConfig_r17.srs-PosConfigSUL-r17");
         if (v.srs_pos_config_sul_r17) |*val| {
             runtime.ignore(val);
-            try root.encode_SRS_PosConfig_r17(b, &val.*);
+            try internal.encode_SRS_PosConfig_r17(b, &val.*);
         }
     }
     if (v.bwp_nul_r17 != null) {
         b.setPath("SRS_PosRRC_InactiveConfig_r17.bwp-NUL-r17");
         if (v.bwp_nul_r17) |*val| {
             runtime.ignore(val);
-            try root.encode_BWP(b, &val.*);
+            try internal.encode_BWP(b, &val.*);
         }
     }
     if (v.bwp_sul_r17 != null) {
         b.setPath("SRS_PosRRC_InactiveConfig_r17.bwp-SUL-r17");
         if (v.bwp_sul_r17) |*val| {
             runtime.ignore(val);
-            try root.encode_BWP(b, &val.*);
+            try internal.encode_BWP(b, &val.*);
         }
     }
     if (v.inactive_pos_srs_time_alignment_timer_r17 != null) {
         b.setPath("SRS_PosRRC_InactiveConfig_r17.inactivePosSRS-TimeAlignmentTimer-r17");
         if (v.inactive_pos_srs_time_alignment_timer_r17) |*val| {
             runtime.ignore(val);
-            try root.encode_TimeAlignmentTimer(b, &val.*);
+            try internal.encode_TimeAlignmentTimer(b, &val.*);
         }
     }
     if (v.inactive_pos_srs_rsrp_change_threshold_r17 != null) {
         b.setPath("SRS_PosRRC_InactiveConfig_r17.inactivePosSRS-RSRP-changeThreshold-r17");
         if (v.inactive_pos_srs_rsrp_change_threshold_r17) |*val| {
             runtime.ignore(val);
-            try root.encode_RSRP_ChangeThreshold_r17(b, &val.*);
+            try internal.encode_RSRP_ChangeThreshold_r17(b, &val.*);
         }
     }
 }
@@ -95,37 +113,37 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SRS_PosRRC_InactiveConfig_r
     const _p_5 = try b.decodeBoolean();
     if (_p_0) {
         b.setPath("SRS_PosRRC_InactiveConfig_r17.srs-PosConfigNUL-r17");
-        v.srs_pos_config_nul_r17 = try root.decode_SRS_PosConfig_r17(b);
+        v.srs_pos_config_nul_r17 = try internal.decode_SRS_PosConfig_r17(b);
     } else {
         v.srs_pos_config_nul_r17 = null;
     }
     if (_p_1) {
         b.setPath("SRS_PosRRC_InactiveConfig_r17.srs-PosConfigSUL-r17");
-        v.srs_pos_config_sul_r17 = try root.decode_SRS_PosConfig_r17(b);
+        v.srs_pos_config_sul_r17 = try internal.decode_SRS_PosConfig_r17(b);
     } else {
         v.srs_pos_config_sul_r17 = null;
     }
     if (_p_2) {
         b.setPath("SRS_PosRRC_InactiveConfig_r17.bwp-NUL-r17");
-        v.bwp_nul_r17 = try root.decode_BWP(b);
+        v.bwp_nul_r17 = try internal.decode_BWP(b);
     } else {
         v.bwp_nul_r17 = null;
     }
     if (_p_3) {
         b.setPath("SRS_PosRRC_InactiveConfig_r17.bwp-SUL-r17");
-        v.bwp_sul_r17 = try root.decode_BWP(b);
+        v.bwp_sul_r17 = try internal.decode_BWP(b);
     } else {
         v.bwp_sul_r17 = null;
     }
     if (_p_4) {
         b.setPath("SRS_PosRRC_InactiveConfig_r17.inactivePosSRS-TimeAlignmentTimer-r17");
-        v.inactive_pos_srs_time_alignment_timer_r17 = try root.decode_TimeAlignmentTimer(b);
+        v.inactive_pos_srs_time_alignment_timer_r17 = try internal.decode_TimeAlignmentTimer(b);
     } else {
         v.inactive_pos_srs_time_alignment_timer_r17 = null;
     }
     if (_p_5) {
         b.setPath("SRS_PosRRC_InactiveConfig_r17.inactivePosSRS-RSRP-changeThreshold-r17");
-        v.inactive_pos_srs_rsrp_change_threshold_r17 = try root.decode_RSRP_ChangeThreshold_r17(b);
+        v.inactive_pos_srs_rsrp_change_threshold_r17 = try internal.decode_RSRP_ChangeThreshold_r17(b);
     } else {
         v.inactive_pos_srs_rsrp_change_threshold_r17 = null;
     }

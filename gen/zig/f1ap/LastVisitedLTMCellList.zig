@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // LastVisitedLTMCellList is a SEQUENCE OF type
 pub const LastVisitedLTMCellList = []root.LastVisitedLTMCellItem;
@@ -11,7 +12,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const LastVisitedLTMCellList) runtime
     b.setPath("LastVisitedLTMCellList");
     try runtime.encodeList(b, root.LastVisitedLTMCellItem, v.*, 1, root.maxnoofCellsinUEHistoryInfo, false, struct {
         fn item(enc: *runtime.Encoder, item_val: *const root.LastVisitedLTMCellItem) runtime.Error!void {
-            try root.encode_LastVisitedLTMCellItem(enc, &item_val.*);
+            try internal.encode_LastVisitedLTMCellItem(enc, &item_val.*);
         }
     }.item);
 }
@@ -22,7 +23,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!LastVisitedLTMCellList {
     b.setPath("LastVisitedLTMCellList");
     return try runtime.decodeList(b, root.LastVisitedLTMCellItem, 1, root.maxnoofCellsinUEHistoryInfo, false, struct {
         fn item(dec: *runtime.Decoder) runtime.Error!root.LastVisitedLTMCellItem {
-            return try root.decode_LastVisitedLTMCellItem(dec);
+            return try internal.decode_LastVisitedLTMCellItem(dec);
         }
     }.item);
 }

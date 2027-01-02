@@ -3,18 +3,35 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // TRPInformationTypeItem is an ENUMERATED type
-pub const TRPInformationTypeItem = i64;
+pub const TRPInformationTypeItem = enum(i64) {
+    nr_pci = 0,
+    ng_ran_cgi = 1,
+    arfcn = 2,
+    prs_config = 3,
+    ssb_config = 4,
+    sfn_init_time = 5,
+    spatial_direct_info = 6,
+    geo_coord = 7,
+    trp_type = 8,
+    ondemand_prs = 9,
+    trp_tx_teg = 10,
+    beam_antenna_info = 11,
+    mobile_trp_location_info = 12,
+    _,
+};
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const TRPInformationTypeItem) runtime.Error!void {
     b.setPath("TRPInformationTypeItem");
-    if (v.* < 8) {
+    const _int: i64 = @intFromEnum(v.*);
+    if (_int < 8) {
         try b.encodeBoolean(false);
-        try b.encodeConstrainedInt(v.*, 0, 7);
+        try b.encodeConstrainedInt(_int, 0, 7);
     } else {
         try b.encodeBoolean(true);
-        try b.encodeNormallySmallLength(v.* - 8);
+        try b.encodeNormallySmallLength(_int - 8);
     }
 }
 
@@ -25,9 +42,21 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!TRPInformationTypeItem {
     const ext = try b.decodeBoolean();
     if (ext) {
         const ns = try b.decodeNormallySmallLength();
-        return 8 + ns;
+        const _raw = std.math.add(i64, 8, ns) catch return b.fail(error.ConstraintViolation);
+        return @enumFromInt(_raw);
     }
-    return try b.decodeConstrainedInt(0, 7);
+    const _raw = try b.decodeConstrainedInt(0, 7);
+    return switch (_raw) {
+        0 => .nr_pci,
+        1 => .ng_ran_cgi,
+        2 => .arfcn,
+        3 => .prs_config,
+        4 => .ssb_config,
+        5 => .sfn_init_time,
+        6 => .spatial_direct_info,
+        7 => .geo_coord,
+        else => return b.fail(error.InvalidEnum),
+    };
 }
 
 pub fn validateImpl(v: *const TRPInformationTypeItem) runtime.Error!void { _ = v; }

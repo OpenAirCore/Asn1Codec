@@ -3,33 +3,54 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
+
+pub const SSB_TF_Configuration_SSB_subcarrier_spacing = enum(i64) { k_hz15 = 0, k_hz30 = 1, k_hz60 = 2, k_hz120 = 3, k_hz240 = 4, k_hz480 = 5, k_hz960 = 6, _, };
+pub const SSB_TF_Configuration_SSB_periodicity = enum(i64) { ms5 = 0, ms10 = 1, ms20 = 2, ms40 = 3, ms80 = 4, ms160 = 5, _, };
 
 // SSB_TF_Configuration is a SEQUENCE type
 pub const SSB_TF_Configuration = struct {
     ssb_frequency: i64 = 0,
-    ssb_subcarrier_spacing: i64 = 0,
+    ssb_subcarrier_spacing: SSB_TF_Configuration_SSB_subcarrier_spacing = @as(SSB_TF_Configuration_SSB_subcarrier_spacing, .k_hz15),
     ssb_transmit_power: i64 = 0,
-    ssb_periodicity: i64 = 0,
+    ssb_periodicity: SSB_TF_Configuration_SSB_periodicity = @as(SSB_TF_Configuration_SSB_periodicity, .ms5),
     ssb_half_frame_offset: i64 = 0,
     ssb_sfn_offset: i64 = 0,
     ssb_position_in_burst: ?root.SSB_PositionsInBurst = null,
     sfn_initialisation_time: ?root.RelativeTime1900 = null,
     ie_extensions: ?[]root.SSB_TF_Configuration_ExtIEs = null,
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
@@ -41,22 +62,24 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const SSB_TF_Configuration) runtime.E
     b.setPath("SSB_TF_Configuration.sSB-frequency");
     try b.encodeConstrainedInt(@as(i64, v.ssb_frequency), 0, 3279165);
     b.setPath("SSB_TF_Configuration.sSB-subcarrier-spacing");
-    if (v.ssb_subcarrier_spacing < 5) {
+    const _enum_int_268: i64 = @intFromEnum(v.ssb_subcarrier_spacing);
+    if (_enum_int_268 < 5) {
         try b.encodeBoolean(false);
-        try b.encodeConstrainedInt(@as(i64, v.ssb_subcarrier_spacing), 0, 4);
+        try b.encodeConstrainedInt(_enum_int_268, 0, 4);
     } else {
         try b.encodeBoolean(true);
-        try b.encodeNormallySmallLength(@as(i64, v.ssb_subcarrier_spacing) - 5);
+        try b.encodeNormallySmallLength(_enum_int_268 - 5);
     }
     b.setPath("SSB_TF_Configuration.sSB-Transmit-power");
     try b.encodeConstrainedInt(@as(i64, v.ssb_transmit_power), -60, 50);
     b.setPath("SSB_TF_Configuration.sSB-periodicity");
-    if (v.ssb_periodicity < 6) {
+    const _enum_int_269: i64 = @intFromEnum(v.ssb_periodicity);
+    if (_enum_int_269 < 6) {
         try b.encodeBoolean(false);
-        try b.encodeConstrainedInt(@as(i64, v.ssb_periodicity), 0, 5);
+        try b.encodeConstrainedInt(_enum_int_269, 0, 5);
     } else {
         try b.encodeBoolean(true);
-        try b.encodeNormallySmallLength(@as(i64, v.ssb_periodicity) - 6);
+        try b.encodeNormallySmallLength(_enum_int_269 - 6);
     }
     b.setPath("SSB_TF_Configuration.sSB-half-frame-offset");
     try b.encodeConstrainedInt(@as(i64, v.ssb_half_frame_offset), 0, 1);
@@ -66,21 +89,21 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const SSB_TF_Configuration) runtime.E
         b.setPath("SSB_TF_Configuration.sSB-position-in-burst");
         if (v.ssb_position_in_burst) |*val| {
             runtime.ignore(val);
-            try root.encode_SSB_PositionsInBurst(b, &val.*);
+            try internal.encode_SSB_PositionsInBurst(b, &val.*);
         }
     }
     if (v.sfn_initialisation_time != null) {
         b.setPath("SSB_TF_Configuration.sFNInitialisationTime");
         if (v.sfn_initialisation_time) |*val| {
             runtime.ignore(val);
-            try root.encode_RelativeTime1900(b, &val.*);
+            try internal.encode_RelativeTime1900(b, &val.*);
         }
     }
     if (v.ie_extensions != null) {
         b.setPath("SSB_TF_Configuration.iE-Extensions");
         if (v.ie_extensions) |*val| {
             runtime.ignore(val);
-            try runtime.encodeList(b, root.SSB_TF_Configuration_ExtIEs, val.*, 1, root.maxProtocolExtensions, false, root.encode_SSB_TF_Configuration_ExtIEs);
+            try runtime.encodeList(b, root.SSB_TF_Configuration_ExtIEs, val.*, 1, root.maxProtocolExtensions, false, internal.encode_SSB_TF_Configuration_ExtIEs);
         }
     }
 }
@@ -96,22 +119,24 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SSB_TF_Configuration {
     b.setPath("SSB_TF_Configuration.sSB-frequency");
     v.ssb_frequency = try b.decodeConstrainedInt(0, 3279165);
     b.setPath("SSB_TF_Configuration.sSB-subcarrier-spacing");
-    const _ext_val_127 = try b.decodeBoolean();
-    if (_ext_val_127) {
-        const _ns_val_128 = try b.decodeNormallySmallLength();
-        v.ssb_subcarrier_spacing = 5 + _ns_val_128;
+    const _ext_val_270 = try b.decodeBoolean();
+    if (_ext_val_270) {
+        const _ns_val_271 = try b.decodeNormallySmallLength();
+        const _enum_raw_272 = std.math.add(i64, 5, _ns_val_271) catch return b.fail(error.ConstraintViolation);
+        v.ssb_subcarrier_spacing = @enumFromInt(_enum_raw_272);
     } else {
-        v.ssb_subcarrier_spacing = try b.decodeConstrainedInt(0, 4);
+        v.ssb_subcarrier_spacing = @enumFromInt(try b.decodeConstrainedInt(0, 4));
     }
     b.setPath("SSB_TF_Configuration.sSB-Transmit-power");
     v.ssb_transmit_power = try b.decodeConstrainedInt(-60, 50);
     b.setPath("SSB_TF_Configuration.sSB-periodicity");
-    const _ext_val_129 = try b.decodeBoolean();
-    if (_ext_val_129) {
-        const _ns_val_130 = try b.decodeNormallySmallLength();
-        v.ssb_periodicity = 6 + _ns_val_130;
+    const _ext_val_273 = try b.decodeBoolean();
+    if (_ext_val_273) {
+        const _ns_val_274 = try b.decodeNormallySmallLength();
+        const _enum_raw_275 = std.math.add(i64, 6, _ns_val_274) catch return b.fail(error.ConstraintViolation);
+        v.ssb_periodicity = @enumFromInt(_enum_raw_275);
     } else {
-        v.ssb_periodicity = try b.decodeConstrainedInt(0, 5);
+        v.ssb_periodicity = @enumFromInt(try b.decodeConstrainedInt(0, 5));
     }
     b.setPath("SSB_TF_Configuration.sSB-half-frame-offset");
     v.ssb_half_frame_offset = try b.decodeConstrainedInt(0, 1);
@@ -119,19 +144,19 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SSB_TF_Configuration {
     v.ssb_sfn_offset = try b.decodeConstrainedInt(0, 15);
     if (_p_6) {
         b.setPath("SSB_TF_Configuration.sSB-position-in-burst");
-        v.ssb_position_in_burst = try root.decode_SSB_PositionsInBurst(b);
+        v.ssb_position_in_burst = try internal.decode_SSB_PositionsInBurst(b);
     } else {
         v.ssb_position_in_burst = null;
     }
     if (_p_7) {
         b.setPath("SSB_TF_Configuration.sFNInitialisationTime");
-        v.sfn_initialisation_time = try root.decode_RelativeTime1900(b);
+        v.sfn_initialisation_time = try internal.decode_RelativeTime1900(b);
     } else {
         v.sfn_initialisation_time = null;
     }
     if (_p_8) {
         b.setPath("SSB_TF_Configuration.iE-Extensions");
-        v.ie_extensions = try runtime.decodeList(b, root.SSB_TF_Configuration_ExtIEs, 1, root.maxProtocolExtensions, false, root.decode_SSB_TF_Configuration_ExtIEs);
+        v.ie_extensions = try runtime.decodeList(b, root.SSB_TF_Configuration_ExtIEs, 1, root.maxProtocolExtensions, false, internal.decode_SSB_TF_Configuration_ExtIEs);
     } else {
         v.ie_extensions = null;
     }

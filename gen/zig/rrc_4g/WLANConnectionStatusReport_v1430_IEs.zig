@@ -3,27 +3,45 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // WLANConnectionStatusReport_v1430_IEs is a SEQUENCE type
 pub const WLANConnectionStatusReport_v1430_IEs = struct {
-    wlan_status_v1430: root.WLAN_Status_v1430 = 0,
+    wlan_status_v1430: root.WLAN_Status_v1430 = @as(root.WLAN_Status_v1430, .suspended),
     non_critical_extension: ?void = null,
     non_critical_extension_trailing_raw: ?runtime.BitString = null,
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
@@ -31,7 +49,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const WLANConnectionStatusReport_v143
     b.setPath("WLANConnectionStatusReport_v1430_IEs");
     try b.encodeBoolean(v.non_critical_extension_trailing_raw != null);
     b.setPath("WLANConnectionStatusReport_v1430_IEs.wlan-Status-v1430");
-    try root.encode_WLAN_Status_v1430(b, &v.wlan_status_v1430);
+    try internal.encode_WLAN_Status_v1430(b, &v.wlan_status_v1430);
     if (v.non_critical_extension_trailing_raw != null) {
         b.setPath("WLANConnectionStatusReport_v1430_IEs.nonCriticalExtension");
         if (v.non_critical_extension_trailing_raw) |bits| {
@@ -47,7 +65,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!WLANConnectionStatusReport_
     var v: WLANConnectionStatusReport_v1430_IEs = .{};
     const _p_1 = try b.decodeBoolean();
     b.setPath("WLANConnectionStatusReport_v1430_IEs.wlan-Status-v1430");
-    v.wlan_status_v1430 = try root.decode_WLAN_Status_v1430(b);
+    v.wlan_status_v1430 = try internal.decode_WLAN_Status_v1430(b);
     if (_p_1) {
         b.setPath("WLANConnectionStatusReport_v1430_IEs.nonCriticalExtension");
         v.non_critical_extension_trailing_raw = try b.decodeRemainingBits();

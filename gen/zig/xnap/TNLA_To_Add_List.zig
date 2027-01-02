@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // TNLA_To_Add_List is a SEQUENCE OF type
 pub const TNLA_To_Add_List = []root.TNLA_To_Add_Item;
@@ -11,7 +12,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const TNLA_To_Add_List) runtime.Error
     b.setPath("TNLA_To_Add_List");
     try runtime.encodeList(b, root.TNLA_To_Add_Item, v.*, 1, root.maxnoofTNLAssociations, false, struct {
         fn item(enc: *runtime.Encoder, item_val: *const root.TNLA_To_Add_Item) runtime.Error!void {
-            try root.encode_TNLA_To_Add_Item(enc, &item_val.*);
+            try internal.encode_TNLA_To_Add_Item(enc, &item_val.*);
         }
     }.item);
 }
@@ -22,7 +23,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!TNLA_To_Add_List {
     b.setPath("TNLA_To_Add_List");
     return try runtime.decodeList(b, root.TNLA_To_Add_Item, 1, root.maxnoofTNLAssociations, false, struct {
         fn item(dec: *runtime.Decoder) runtime.Error!root.TNLA_To_Add_Item {
-            return try root.decode_TNLA_To_Add_Item(dec);
+            return try internal.decode_TNLA_To_Add_Item(dec);
         }
     }.item);
 }

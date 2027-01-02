@@ -3,32 +3,50 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // PC5RLCChannelToBeSetupItem is a SEQUENCE type
 pub const PC5RLCChannelToBeSetupItem = struct {
     pc5_rlc_channel_id: root.PC5RLCChannelID = 0,
     remote_ue_local_id: ?root.RemoteUELocalID = null,
     pc5_rlc_channel_qo_s_information: root.PC5RLCChannelQoSInformation = .{ .none = {} },
-    rlc_mode: root.RLCMode = 0,
+    rlc_mode: root.RLCMode = @as(root.RLCMode, .rlc_am),
     ie_extensions: ?[]root.PC5RLCChannelToBeSetupItem_ExtIEs = null,
     unknown_extension_payloads: []?[]u8 = &.{},
     unknown_extension_raw: runtime.BitString = .{},
     pub fn useTypedExtensions(self: *@This()) void { self.unknown_extension_raw = .{}; }
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
@@ -39,23 +57,23 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const PC5RLCChannelToBeSetupItem) run
     try b.encodeBoolean(v.remote_ue_local_id != null);
     try b.encodeBoolean(v.ie_extensions != null);
     b.setPath("PC5RLCChannelToBeSetupItem.pC5RLCChannelID");
-    try root.encode_PC5RLCChannelID(b, &v.pc5_rlc_channel_id);
+    try internal.encode_PC5RLCChannelID(b, &v.pc5_rlc_channel_id);
     if (v.remote_ue_local_id != null) {
         b.setPath("PC5RLCChannelToBeSetupItem.remoteUELocalID");
         if (v.remote_ue_local_id) |*val| {
             runtime.ignore(val);
-            try root.encode_RemoteUELocalID(b, &val.*);
+            try internal.encode_RemoteUELocalID(b, &val.*);
         }
     }
     b.setPath("PC5RLCChannelToBeSetupItem.pC5RLCChannelQoSInformation");
-    try root.encode_PC5RLCChannelQoSInformation(b, &v.pc5_rlc_channel_qo_s_information);
+    try internal.encode_PC5RLCChannelQoSInformation(b, &v.pc5_rlc_channel_qo_s_information);
     b.setPath("PC5RLCChannelToBeSetupItem.rLCMode");
-    try root.encode_RLCMode(b, &v.rlc_mode);
+    try internal.encode_RLCMode(b, &v.rlc_mode);
     if (v.ie_extensions != null) {
         b.setPath("PC5RLCChannelToBeSetupItem.iE-Extensions");
         if (v.ie_extensions) |*val| {
             runtime.ignore(val);
-            try runtime.encodeList(b, root.PC5RLCChannelToBeSetupItem_ExtIEs, val.*, 1, root.maxProtocolExtensions, false, root.encode_PC5RLCChannelToBeSetupItem_ExtIEs);
+            try runtime.encodeList(b, root.PC5RLCChannelToBeSetupItem_ExtIEs, val.*, 1, root.maxProtocolExtensions, false, internal.encode_PC5RLCChannelToBeSetupItem_ExtIEs);
         }
     }
     if (has_extensions) {
@@ -92,20 +110,20 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!PC5RLCChannelToBeSetupItem 
     const _p_1 = try b.decodeBoolean();
     const _p_4 = try b.decodeBoolean();
     b.setPath("PC5RLCChannelToBeSetupItem.pC5RLCChannelID");
-    v.pc5_rlc_channel_id = try root.decode_PC5RLCChannelID(b);
+    v.pc5_rlc_channel_id = try internal.decode_PC5RLCChannelID(b);
     if (_p_1) {
         b.setPath("PC5RLCChannelToBeSetupItem.remoteUELocalID");
-        v.remote_ue_local_id = try root.decode_RemoteUELocalID(b);
+        v.remote_ue_local_id = try internal.decode_RemoteUELocalID(b);
     } else {
         v.remote_ue_local_id = null;
     }
     b.setPath("PC5RLCChannelToBeSetupItem.pC5RLCChannelQoSInformation");
-    v.pc5_rlc_channel_qo_s_information = try root.decode_PC5RLCChannelQoSInformation(b);
+    v.pc5_rlc_channel_qo_s_information = try internal.decode_PC5RLCChannelQoSInformation(b);
     b.setPath("PC5RLCChannelToBeSetupItem.rLCMode");
-    v.rlc_mode = try root.decode_RLCMode(b);
+    v.rlc_mode = try internal.decode_RLCMode(b);
     if (_p_4) {
         b.setPath("PC5RLCChannelToBeSetupItem.iE-Extensions");
-        v.ie_extensions = try runtime.decodeList(b, root.PC5RLCChannelToBeSetupItem_ExtIEs, 1, root.maxProtocolExtensions, false, root.decode_PC5RLCChannelToBeSetupItem_ExtIEs);
+        v.ie_extensions = try runtime.decodeList(b, root.PC5RLCChannelToBeSetupItem_ExtIEs, 1, root.maxProtocolExtensions, false, internal.decode_PC5RLCChannelToBeSetupItem_ExtIEs);
     } else {
         v.ie_extensions = null;
     }
@@ -146,7 +164,7 @@ pub fn validateImpl(v: *const PC5RLCChannelToBeSetupItem) runtime.Error!void {
             for (items[0..item_i]) |prev| {
                 if (prev.id == item.id) return error.ConstraintViolation;
             }
-            root.validate_PC5RLCChannelToBeSetupItem_ExtIEs(&item) catch return error.ConstraintViolation;
+            internal.validate_PC5RLCChannelToBeSetupItem_ExtIEs(&item) catch return error.ConstraintViolation;
         }
     }
     return;

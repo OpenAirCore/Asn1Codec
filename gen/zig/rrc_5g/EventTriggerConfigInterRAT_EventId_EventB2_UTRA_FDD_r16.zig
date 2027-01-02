@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // EventTriggerConfigInterRAT_EventId_EventB2_UTRA_FDD_r16 is a SEQUENCE type
 pub const EventTriggerConfigInterRAT_EventId_EventB2_UTRA_FDD_r16 = struct {
@@ -10,25 +11,42 @@ pub const EventTriggerConfigInterRAT_EventId_EventB2_UTRA_FDD_r16 = struct {
     b2_threshold2_utra_fdd_r16: root.MeasTriggerQuantityUTRA_FDD_r16 = .{ .none = {} },
     report_on_leave_r16: bool = false,
     hysteresis_r16: root.Hysteresis = 0,
-    time_to_trigger_r16: root.TimeToTrigger = 0,
+    time_to_trigger_r16: root.TimeToTrigger = @as(root.TimeToTrigger, .ms0),
     unknown_extension_payloads: []?[]u8 = &.{},
     unknown_extension_raw: runtime.BitString = .{},
     pub fn useTypedExtensions(self: *@This()) void { self.unknown_extension_raw = .{}; }
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
@@ -37,15 +55,15 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const EventTriggerConfigInterRAT_Even
     const has_extensions: bool = v.unknown_extension_payloads.len > 0 or v.unknown_extension_raw.bit_len > 0;
     try b.encodeBoolean(has_extensions);
     b.setPath("EventTriggerConfigInterRAT_EventId_EventB2_UTRA_FDD_r16.b2-Threshold1-r16");
-    try root.encode_MeasTriggerQuantity(b, &v.b2_threshold1_r16);
+    try internal.encode_MeasTriggerQuantity(b, &v.b2_threshold1_r16);
     b.setPath("EventTriggerConfigInterRAT_EventId_EventB2_UTRA_FDD_r16.b2-Threshold2UTRA-FDD-r16");
-    try root.encode_MeasTriggerQuantityUTRA_FDD_r16(b, &v.b2_threshold2_utra_fdd_r16);
+    try internal.encode_MeasTriggerQuantityUTRA_FDD_r16(b, &v.b2_threshold2_utra_fdd_r16);
     b.setPath("EventTriggerConfigInterRAT_EventId_EventB2_UTRA_FDD_r16.reportOnLeave-r16");
     try b.encodeBoolean(v.report_on_leave_r16);
     b.setPath("EventTriggerConfigInterRAT_EventId_EventB2_UTRA_FDD_r16.hysteresis-r16");
-    try root.encode_Hysteresis(b, &v.hysteresis_r16);
+    try internal.encode_Hysteresis(b, &v.hysteresis_r16);
     b.setPath("EventTriggerConfigInterRAT_EventId_EventB2_UTRA_FDD_r16.timeToTrigger-r16");
-    try root.encode_TimeToTrigger(b, &v.time_to_trigger_r16);
+    try internal.encode_TimeToTrigger(b, &v.time_to_trigger_r16);
     if (has_extensions) {
         if (v.unknown_extension_raw.bit_len > 0) {
             try b.writeBitStringRaw(v.unknown_extension_raw);
@@ -78,15 +96,15 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!EventTriggerConfigInterRAT_
     var v: EventTriggerConfigInterRAT_EventId_EventB2_UTRA_FDD_r16 = .{};
     const has_extensions = try b.decodeBoolean();
     b.setPath("EventTriggerConfigInterRAT_EventId_EventB2_UTRA_FDD_r16.b2-Threshold1-r16");
-    v.b2_threshold1_r16 = try root.decode_MeasTriggerQuantity(b);
+    v.b2_threshold1_r16 = try internal.decode_MeasTriggerQuantity(b);
     b.setPath("EventTriggerConfigInterRAT_EventId_EventB2_UTRA_FDD_r16.b2-Threshold2UTRA-FDD-r16");
-    v.b2_threshold2_utra_fdd_r16 = try root.decode_MeasTriggerQuantityUTRA_FDD_r16(b);
+    v.b2_threshold2_utra_fdd_r16 = try internal.decode_MeasTriggerQuantityUTRA_FDD_r16(b);
     b.setPath("EventTriggerConfigInterRAT_EventId_EventB2_UTRA_FDD_r16.reportOnLeave-r16");
     v.report_on_leave_r16 = try b.decodeBoolean();
     b.setPath("EventTriggerConfigInterRAT_EventId_EventB2_UTRA_FDD_r16.hysteresis-r16");
-    v.hysteresis_r16 = try root.decode_Hysteresis(b);
+    v.hysteresis_r16 = try internal.decode_Hysteresis(b);
     b.setPath("EventTriggerConfigInterRAT_EventId_EventB2_UTRA_FDD_r16.timeToTrigger-r16");
-    v.time_to_trigger_r16 = try root.decode_TimeToTrigger(b);
+    v.time_to_trigger_r16 = try internal.decode_TimeToTrigger(b);
     v.unknown_extension_payloads = &.{};
     v.unknown_extension_raw = .{};
     if (has_extensions) {

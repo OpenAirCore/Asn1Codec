@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // SCell_ToBeSetupMod_Item is a SEQUENCE type
 pub const SCell_ToBeSetupMod_Item = struct {
@@ -14,20 +15,37 @@ pub const SCell_ToBeSetupMod_Item = struct {
     unknown_extension_raw: runtime.BitString = .{},
     pub fn useTypedExtensions(self: *@This()) void { self.unknown_extension_raw = .{}; }
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
@@ -38,21 +56,21 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const SCell_ToBeSetupMod_Item) runtim
     try b.encodeBoolean(v.s_cell_ul_configured != null);
     try b.encodeBoolean(v.ie_extensions != null);
     b.setPath("SCell_ToBeSetupMod_Item.sCell-ID");
-    try root.encode_NRCGI(b, &v.s_cell_id);
+    try internal.encode_NRCGI(b, &v.s_cell_id);
     b.setPath("SCell_ToBeSetupMod_Item.sCellIndex");
-    try root.encode_SCellIndex(b, &v.s_cell_index);
+    try internal.encode_SCellIndex(b, &v.s_cell_index);
     if (v.s_cell_ul_configured != null) {
         b.setPath("SCell_ToBeSetupMod_Item.sCellULConfigured");
         if (v.s_cell_ul_configured) |*val| {
             runtime.ignore(val);
-            try root.encode_CellULConfigured(b, &val.*);
+            try internal.encode_CellULConfigured(b, &val.*);
         }
     }
     if (v.ie_extensions != null) {
         b.setPath("SCell_ToBeSetupMod_Item.iE-Extensions");
         if (v.ie_extensions) |*val| {
             runtime.ignore(val);
-            try runtime.encodeList(b, root.SCell_ToBeSetupMod_ItemExtIEs, val.*, 1, root.maxProtocolExtensions, false, root.encode_SCell_ToBeSetupMod_ItemExtIEs);
+            try runtime.encodeList(b, root.SCell_ToBeSetupMod_ItemExtIEs, val.*, 1, root.maxProtocolExtensions, false, internal.encode_SCell_ToBeSetupMod_ItemExtIEs);
         }
     }
     if (has_extensions) {
@@ -89,18 +107,18 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SCell_ToBeSetupMod_Item {
     const _p_2 = try b.decodeBoolean();
     const _p_3 = try b.decodeBoolean();
     b.setPath("SCell_ToBeSetupMod_Item.sCell-ID");
-    v.s_cell_id = try root.decode_NRCGI(b);
+    v.s_cell_id = try internal.decode_NRCGI(b);
     b.setPath("SCell_ToBeSetupMod_Item.sCellIndex");
-    v.s_cell_index = try root.decode_SCellIndex(b);
+    v.s_cell_index = try internal.decode_SCellIndex(b);
     if (_p_2) {
         b.setPath("SCell_ToBeSetupMod_Item.sCellULConfigured");
-        v.s_cell_ul_configured = try root.decode_CellULConfigured(b);
+        v.s_cell_ul_configured = try internal.decode_CellULConfigured(b);
     } else {
         v.s_cell_ul_configured = null;
     }
     if (_p_3) {
         b.setPath("SCell_ToBeSetupMod_Item.iE-Extensions");
-        v.ie_extensions = try runtime.decodeList(b, root.SCell_ToBeSetupMod_ItemExtIEs, 1, root.maxProtocolExtensions, false, root.decode_SCell_ToBeSetupMod_ItemExtIEs);
+        v.ie_extensions = try runtime.decodeList(b, root.SCell_ToBeSetupMod_ItemExtIEs, 1, root.maxProtocolExtensions, false, internal.decode_SCell_ToBeSetupMod_ItemExtIEs);
     } else {
         v.ie_extensions = null;
     }
@@ -141,7 +159,7 @@ pub fn validateImpl(v: *const SCell_ToBeSetupMod_Item) runtime.Error!void {
             for (items[0..item_i]) |prev| {
                 if (prev.id == item.id) return error.ConstraintViolation;
             }
-            root.validate_SCell_ToBeSetupMod_ItemExtIEs(&item) catch return error.ConstraintViolation;
+            internal.validate_SCell_ToBeSetupMod_ItemExtIEs(&item) catch return error.ConstraintViolation;
         }
     }
     return;

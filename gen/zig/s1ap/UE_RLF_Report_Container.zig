@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // UE_RLF_Report_Container is an OCTET STRING type
 pub const UE_RLF_Report_Container = []u8;

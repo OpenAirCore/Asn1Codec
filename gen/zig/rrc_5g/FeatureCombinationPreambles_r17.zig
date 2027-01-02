@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // FeatureCombinationPreambles_r17 is a SEQUENCE type
 pub const FeatureCombinationPreambles_r17 = struct {
@@ -19,20 +20,37 @@ pub const FeatureCombinationPreambles_r17 = struct {
     unknown_extension_raw: runtime.BitString = .{},
     pub fn useTypedExtensions(self: *@This()) void { self.unknown_extension_raw = .{}; }
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
@@ -47,7 +65,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const FeatureCombinationPreambles_r17
     try b.encodeBoolean(v.rsrp_threshold_ssb_r17 != null);
     try b.encodeBoolean(v.delta_preamble_r17 != null);
     b.setPath("FeatureCombinationPreambles_r17.featureCombination-r17");
-    try root.encode_FeatureCombination_r17(b, &v.feature_combination_r17);
+    try internal.encode_FeatureCombination_r17(b, &v.feature_combination_r17);
     b.setPath("FeatureCombinationPreambles_r17.startPreambleForThisPartition-r17");
     try b.encodeConstrainedInt(@as(i64, v.start_preamble_for_this_partition_r17), 0, 63);
     b.setPath("FeatureCombinationPreambles_r17.numberOfPreamblesPerSSB-ForThisPartition-r17");
@@ -63,28 +81,28 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const FeatureCombinationPreambles_r17
         b.setPath("FeatureCombinationPreambles_r17.groupBconfigured-r17");
         if (v.group_bconfigured_r17) |*val| {
             runtime.ignore(val);
-            try root.encode_FeatureCombinationPreambles_r17_GroupBconfigured_r17(b, &val.*);
+            try internal.encode_FeatureCombinationPreambles_r17_GroupBconfigured_r17(b, &val.*);
         }
     }
     if (v.separate_msg_a_pusch_config_r17 != null) {
         b.setPath("FeatureCombinationPreambles_r17.separateMsgA-PUSCH-Config-r17");
         if (v.separate_msg_a_pusch_config_r17) |*val| {
             runtime.ignore(val);
-            try root.encode_MsgA_PUSCH_Config_r16(b, &val.*);
+            try internal.encode_MsgA_PUSCH_Config_r16(b, &val.*);
         }
     }
     if (v.msg_a_rsrp_threshold_r17 != null) {
         b.setPath("FeatureCombinationPreambles_r17.msgA-RSRP-Threshold-r17");
         if (v.msg_a_rsrp_threshold_r17) |*val| {
             runtime.ignore(val);
-            try root.encode_RSRP_Range(b, &val.*);
+            try internal.encode_RSRP_Range(b, &val.*);
         }
     }
     if (v.rsrp_threshold_ssb_r17 != null) {
         b.setPath("FeatureCombinationPreambles_r17.rsrp-ThresholdSSB-r17");
         if (v.rsrp_threshold_ssb_r17) |*val| {
             runtime.ignore(val);
-            try root.encode_RSRP_Range(b, &val.*);
+            try internal.encode_RSRP_Range(b, &val.*);
         }
     }
     if (v.delta_preamble_r17 != null) {
@@ -132,7 +150,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!FeatureCombinationPreambles
     const _p_7 = try b.decodeBoolean();
     const _p_8 = try b.decodeBoolean();
     b.setPath("FeatureCombinationPreambles_r17.featureCombination-r17");
-    v.feature_combination_r17 = try root.decode_FeatureCombination_r17(b);
+    v.feature_combination_r17 = try internal.decode_FeatureCombination_r17(b);
     b.setPath("FeatureCombinationPreambles_r17.startPreambleForThisPartition-r17");
     v.start_preamble_for_this_partition_r17 = try b.decodeConstrainedInt(0, 63);
     b.setPath("FeatureCombinationPreambles_r17.numberOfPreamblesPerSSB-ForThisPartition-r17");
@@ -145,25 +163,25 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!FeatureCombinationPreambles
     }
     if (_p_4) {
         b.setPath("FeatureCombinationPreambles_r17.groupBconfigured-r17");
-        v.group_bconfigured_r17 = try root.decode_FeatureCombinationPreambles_r17_GroupBconfigured_r17(b);
+        v.group_bconfigured_r17 = try internal.decode_FeatureCombinationPreambles_r17_GroupBconfigured_r17(b);
     } else {
         v.group_bconfigured_r17 = null;
     }
     if (_p_5) {
         b.setPath("FeatureCombinationPreambles_r17.separateMsgA-PUSCH-Config-r17");
-        v.separate_msg_a_pusch_config_r17 = try root.decode_MsgA_PUSCH_Config_r16(b);
+        v.separate_msg_a_pusch_config_r17 = try internal.decode_MsgA_PUSCH_Config_r16(b);
     } else {
         v.separate_msg_a_pusch_config_r17 = null;
     }
     if (_p_6) {
         b.setPath("FeatureCombinationPreambles_r17.msgA-RSRP-Threshold-r17");
-        v.msg_a_rsrp_threshold_r17 = try root.decode_RSRP_Range(b);
+        v.msg_a_rsrp_threshold_r17 = try internal.decode_RSRP_Range(b);
     } else {
         v.msg_a_rsrp_threshold_r17 = null;
     }
     if (_p_7) {
         b.setPath("FeatureCombinationPreambles_r17.rsrp-ThresholdSSB-r17");
-        v.rsrp_threshold_ssb_r17 = try root.decode_RSRP_Range(b);
+        v.rsrp_threshold_ssb_r17 = try internal.decode_RSRP_Range(b);
     } else {
         v.rsrp_threshold_ssb_r17 = null;
     }

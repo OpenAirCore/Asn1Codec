@@ -3,36 +3,54 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // AccessAndMobilityIndicationIEs is an IE type of CLASS F1AP_PROTOCOL_IES
 pub const AccessAndMobilityIndicationIEs = struct {
     id: root.ProtocolIE_ID = 0,
-    criticality: root.Criticality = 0,
+    criticality: root.Criticality = @as(root.Criticality, .reject),
     value: root.AccessAndMobilityIndicationIEsValue = .{ .none = {} },
     unknown_value: ?[]u8 = null,
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const AccessAndMobilityIndicationIEs) runtime.Error!void {
     b.setPath("AccessAndMobilityIndicationIEs");
-    b.setIeContext(@as(i64, v.id), @as(i64, v.criticality));
-    try root.encode_ProtocolIE_ID(b, &v.id);
-    try root.encode_Criticality(b, &v.criticality);
+    b.setIeContext(@as(i64, v.id), @as(i64, @intFromEnum(v.criticality)));
+    try internal.encode_ProtocolIE_ID(b, &v.id);
+    try internal.encode_Criticality(b, &v.criticality);
     if (v.unknown_value) |data| {
         try b.encodeOctetString(data, 0, -1);
         return;
@@ -44,7 +62,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const AccessAndMobilityIndicationIEs)
             var child_storage = b.newChild();
             defer child_storage.deinit();
             const child = &child_storage;
-            try root.encode_TransactionID(child, payload);
+            try internal.encode_TransactionID(child, payload);
             if (b.encoding == .aper) b.alignToByte();
             try b.encodeOctetString(child.bytes(), 0, -1);
         },
@@ -53,7 +71,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const AccessAndMobilityIndicationIEs)
             var child_storage = b.newChild();
             defer child_storage.deinit();
             const child = &child_storage;
-            try root.encode_RAReportList(child, payload);
+            try internal.encode_RAReportList(child, payload);
             if (b.encoding == .aper) b.alignToByte();
             try b.encodeOctetString(child.bytes(), 0, -1);
         },
@@ -62,7 +80,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const AccessAndMobilityIndicationIEs)
             var child_storage = b.newChild();
             defer child_storage.deinit();
             const child = &child_storage;
-            try root.encode_RLFReportInformationList(child, payload);
+            try internal.encode_RLFReportInformationList(child, payload);
             if (b.encoding == .aper) b.alignToByte();
             try b.encodeOctetString(child.bytes(), 0, -1);
         },
@@ -71,7 +89,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const AccessAndMobilityIndicationIEs)
             var child_storage = b.newChild();
             defer child_storage.deinit();
             const child = &child_storage;
-            try root.encode_SuccessfulHOReportInformationList(child, payload);
+            try internal.encode_SuccessfulHOReportInformationList(child, payload);
             if (b.encoding == .aper) b.alignToByte();
             try b.encodeOctetString(child.bytes(), 0, -1);
         },
@@ -80,7 +98,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const AccessAndMobilityIndicationIEs)
             var child_storage = b.newChild();
             defer child_storage.deinit();
             const child = &child_storage;
-            try root.encode_SuccessfulPSCellChangeReportInformationList(child, payload);
+            try internal.encode_SuccessfulPSCellChangeReportInformationList(child, payload);
             if (b.encoding == .aper) b.alignToByte();
             try b.encodeOctetString(child.bytes(), 0, -1);
         },
@@ -89,7 +107,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const AccessAndMobilityIndicationIEs)
             var child_storage = b.newChild();
             defer child_storage.deinit();
             const child = &child_storage;
-            try root.encode_FailureReportingWithoutRLFReport(child, payload);
+            try internal.encode_FailureReportingWithoutRLFReport(child, payload);
             if (b.encoding == .aper) b.alignToByte();
             try b.encodeOctetString(child.bytes(), 0, -1);
         },
@@ -98,7 +116,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const AccessAndMobilityIndicationIEs)
             var child_storage = b.newChild();
             defer child_storage.deinit();
             const child = &child_storage;
-            try root.encode_MROForLTM_Information(child, payload);
+            try internal.encode_MROForLTM_Information(child, payload);
             if (b.encoding == .aper) b.alignToByte();
             try b.encodeOctetString(child.bytes(), 0, -1);
         },
@@ -110,10 +128,10 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!AccessAndMobilityIndication
     defer b.leave();
     b.setPath("AccessAndMobilityIndicationIEs");
     var v: AccessAndMobilityIndicationIEs = .{};
-    v.id = try root.decode_ProtocolIE_ID(b);
-    v.criticality = try root.decode_Criticality(b);
-    b.setIeContext(@as(i64, v.id), @as(i64, v.criticality));
-    switch (@as(i64, v.id)) {
+    v.id = try internal.decode_ProtocolIE_ID(b);
+    v.criticality = try internal.decode_Criticality(b);
+    b.setIeContext(@as(i64, v.id), @as(i64, @intFromEnum(v.criticality)));
+    switch (v.id) {
         root.ProtocolIEID_id_TransactionID => {
             b.setPath("AccessAndMobilityIndicationIEs.value.TransactionID");
             if (b.encoding == .aper) b.alignToByte();
@@ -121,7 +139,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!AccessAndMobilityIndication
             var child_storage = b.child(data);
             const child = &child_storage;
             var val_tmp: root.TransactionID = undefined;
-            val_tmp = try root.decode_TransactionID(child);
+            val_tmp = try internal.decode_TransactionID(child);
             const ptr = try b.create(root.TransactionID);
             ptr.* = val_tmp;
             v.value = .{ .transaction_id = ptr };
@@ -133,7 +151,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!AccessAndMobilityIndication
             var child_storage = b.child(data);
             const child = &child_storage;
             var val_tmp: root.RAReportList = undefined;
-            val_tmp = try root.decode_RAReportList(child);
+            val_tmp = try internal.decode_RAReportList(child);
             const ptr = try b.create(root.RAReportList);
             ptr.* = val_tmp;
             v.value = .{ .ra_report_list = ptr };
@@ -145,7 +163,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!AccessAndMobilityIndication
             var child_storage = b.child(data);
             const child = &child_storage;
             var val_tmp: root.RLFReportInformationList = undefined;
-            val_tmp = try root.decode_RLFReportInformationList(child);
+            val_tmp = try internal.decode_RLFReportInformationList(child);
             const ptr = try b.create(root.RLFReportInformationList);
             ptr.* = val_tmp;
             v.value = .{ .rlf_report_information_list = ptr };
@@ -157,7 +175,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!AccessAndMobilityIndication
             var child_storage = b.child(data);
             const child = &child_storage;
             var val_tmp: root.SuccessfulHOReportInformationList = undefined;
-            val_tmp = try root.decode_SuccessfulHOReportInformationList(child);
+            val_tmp = try internal.decode_SuccessfulHOReportInformationList(child);
             const ptr = try b.create(root.SuccessfulHOReportInformationList);
             ptr.* = val_tmp;
             v.value = .{ .successful_ho_report_information_list = ptr };
@@ -169,7 +187,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!AccessAndMobilityIndication
             var child_storage = b.child(data);
             const child = &child_storage;
             var val_tmp: root.SuccessfulPSCellChangeReportInformationList = undefined;
-            val_tmp = try root.decode_SuccessfulPSCellChangeReportInformationList(child);
+            val_tmp = try internal.decode_SuccessfulPSCellChangeReportInformationList(child);
             const ptr = try b.create(root.SuccessfulPSCellChangeReportInformationList);
             ptr.* = val_tmp;
             v.value = .{ .successful_ps_cell_change_report_information_list = ptr };
@@ -181,7 +199,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!AccessAndMobilityIndication
             var child_storage = b.child(data);
             const child = &child_storage;
             var val_tmp: root.FailureReportingWithoutRLFReport = undefined;
-            val_tmp = try root.decode_FailureReportingWithoutRLFReport(child);
+            val_tmp = try internal.decode_FailureReportingWithoutRLFReport(child);
             const ptr = try b.create(root.FailureReportingWithoutRLFReport);
             ptr.* = val_tmp;
             v.value = .{ .failure_reporting_without_rlf_report = ptr };
@@ -193,7 +211,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!AccessAndMobilityIndication
             var child_storage = b.child(data);
             const child = &child_storage;
             var val_tmp: root.MROForLTM_Information = undefined;
-            val_tmp = try root.decode_MROForLTM_Information(child);
+            val_tmp = try internal.decode_MROForLTM_Information(child);
             const ptr = try b.create(root.MROForLTM_Information);
             ptr.* = val_tmp;
             v.value = .{ .mro_for_ltm_information = ptr };
@@ -206,75 +224,75 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!AccessAndMobilityIndication
 }
 
 pub fn validateImpl(v: *const AccessAndMobilityIndicationIEs) runtime.Error!void {
-    switch (@as(i64, v.id)) {
+    switch (v.id) {
         root.ProtocolIEID_id_TransactionID => {
             switch (v.value) {
                 .transaction_id => |payload| {
-                    root.validate_TransactionID(payload) catch return error.ConstraintViolation;
+                    internal.validate_TransactionID(payload) catch return error.ConstraintViolation;
                 },
                 else => return error.ConstraintViolation,
             }
-            if (@as(i64, v.criticality) != root.CriticalityReject) return error.ConstraintViolation;
+            if (v.criticality != root.CriticalityReject) return error.ConstraintViolation;
             return;
         },
         root.ProtocolIEID_id_RAReportList => {
             switch (v.value) {
                 .ra_report_list => |payload| {
-                    root.validate_RAReportList(payload) catch return error.ConstraintViolation;
+                    internal.validate_RAReportList(payload) catch return error.ConstraintViolation;
                 },
                 else => return error.ConstraintViolation,
             }
-            if (@as(i64, v.criticality) != root.CriticalityIgnore) return error.ConstraintViolation;
+            if (v.criticality != root.CriticalityIgnore) return error.ConstraintViolation;
             return;
         },
         root.ProtocolIEID_id_RLFReportInformationList => {
             switch (v.value) {
                 .rlf_report_information_list => |payload| {
-                    root.validate_RLFReportInformationList(payload) catch return error.ConstraintViolation;
+                    internal.validate_RLFReportInformationList(payload) catch return error.ConstraintViolation;
                 },
                 else => return error.ConstraintViolation,
             }
-            if (@as(i64, v.criticality) != root.CriticalityIgnore) return error.ConstraintViolation;
+            if (v.criticality != root.CriticalityIgnore) return error.ConstraintViolation;
             return;
         },
         root.ProtocolIEID_id_SuccessfulHOReportInformationList => {
             switch (v.value) {
                 .successful_ho_report_information_list => |payload| {
-                    root.validate_SuccessfulHOReportInformationList(payload) catch return error.ConstraintViolation;
+                    internal.validate_SuccessfulHOReportInformationList(payload) catch return error.ConstraintViolation;
                 },
                 else => return error.ConstraintViolation,
             }
-            if (@as(i64, v.criticality) != root.CriticalityIgnore) return error.ConstraintViolation;
+            if (v.criticality != root.CriticalityIgnore) return error.ConstraintViolation;
             return;
         },
         root.ProtocolIEID_id_SuccessfulPSCellChangeReportInformationList => {
             switch (v.value) {
                 .successful_ps_cell_change_report_information_list => |payload| {
-                    root.validate_SuccessfulPSCellChangeReportInformationList(payload) catch return error.ConstraintViolation;
+                    internal.validate_SuccessfulPSCellChangeReportInformationList(payload) catch return error.ConstraintViolation;
                 },
                 else => return error.ConstraintViolation,
             }
-            if (@as(i64, v.criticality) != root.CriticalityIgnore) return error.ConstraintViolation;
+            if (v.criticality != root.CriticalityIgnore) return error.ConstraintViolation;
             return;
         },
         root.ProtocolIEID_id_FailureReportingWithoutRLFReport => {
             switch (v.value) {
                 .failure_reporting_without_rlf_report => |payload| {
-                    root.validate_FailureReportingWithoutRLFReport(payload) catch return error.ConstraintViolation;
+                    internal.validate_FailureReportingWithoutRLFReport(payload) catch return error.ConstraintViolation;
                 },
                 else => return error.ConstraintViolation,
             }
-            if (@as(i64, v.criticality) != root.CriticalityIgnore) return error.ConstraintViolation;
+            if (v.criticality != root.CriticalityIgnore) return error.ConstraintViolation;
             return;
         },
         root.ProtocolIEID_id_MROForLTM_Information => {
             switch (v.value) {
                 .mro_for_ltm_information => |payload| {
-                    root.validate_MROForLTM_Information(payload) catch return error.ConstraintViolation;
+                    internal.validate_MROForLTM_Information(payload) catch return error.ConstraintViolation;
                 },
                 else => return error.ConstraintViolation,
             }
-            if (@as(i64, v.criticality) != root.CriticalityIgnore) return error.ConstraintViolation;
+            if (v.criticality != root.CriticalityIgnore) return error.ConstraintViolation;
             return;
         },
         else => {

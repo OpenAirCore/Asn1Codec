@@ -3,31 +3,52 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
+
+pub const RRC_InactiveConfig_r15_Ran_PagingCycle_r15 = enum(i64) { rf32 = 0, rf64 = 1, rf128 = 2, rf256 = 3, };
+pub const RRC_InactiveConfig_r15_Periodic_RNAU_timer_r15 = enum(i64) { min5 = 0, min10 = 1, min20 = 2, min30 = 3, min60 = 4, min120 = 5, min360 = 6, min720 = 7, };
 
 // RRC_InactiveConfig_r15 is a SEQUENCE type
 pub const RRC_InactiveConfig_r15 = struct {
     full_i_rnti_r15: root.I_RNTI_r15 = .{},
     short_i_rnti_r15: root.ShortI_RNTI_r15 = .{},
-    ran_paging_cycle_r15: ?i64 = null,
+    ran_paging_cycle_r15: ?RRC_InactiveConfig_r15_Ran_PagingCycle_r15 = null,
     ran_notification_area_info_r15: ?root.RAN_NotificationAreaInfo_r15 = null,
-    periodic_rnau_timer_r15: ?i64 = null,
+    periodic_rnau_timer_r15: ?RRC_InactiveConfig_r15_Periodic_RNAU_timer_r15 = null,
     next_hop_chaining_count_r15: ?root.NextHopChainingCount = null,
     dummy: ?void = null,
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
@@ -39,35 +60,37 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const RRC_InactiveConfig_r15) runtime
     try b.encodeBoolean(v.next_hop_chaining_count_r15 != null);
     try b.encodeBoolean(v.dummy != null);
     b.setPath("RRC_InactiveConfig_r15.fullI-RNTI-r15");
-    try root.encode_I_RNTI_r15(b, &v.full_i_rnti_r15);
+    try internal.encode_I_RNTI_r15(b, &v.full_i_rnti_r15);
     b.setPath("RRC_InactiveConfig_r15.shortI-RNTI-r15");
-    try root.encode_ShortI_RNTI_r15(b, &v.short_i_rnti_r15);
+    try internal.encode_ShortI_RNTI_r15(b, &v.short_i_rnti_r15);
     if (v.ran_paging_cycle_r15 != null) {
         b.setPath("RRC_InactiveConfig_r15.ran-PagingCycle-r15");
         if (v.ran_paging_cycle_r15) |*val| {
             runtime.ignore(val);
-            try b.encodeEnumerated(@as(i64, val.*), 4);
+            const _enum_int_79: i64 = @intFromEnum(val.*);
+            try b.encodeEnumerated(_enum_int_79, 4);
         }
     }
     if (v.ran_notification_area_info_r15 != null) {
         b.setPath("RRC_InactiveConfig_r15.ran-NotificationAreaInfo-r15");
         if (v.ran_notification_area_info_r15) |*val| {
             runtime.ignore(val);
-            try root.encode_RAN_NotificationAreaInfo_r15(b, &val.*);
+            try internal.encode_RAN_NotificationAreaInfo_r15(b, &val.*);
         }
     }
     if (v.periodic_rnau_timer_r15 != null) {
         b.setPath("RRC_InactiveConfig_r15.periodic-RNAU-timer-r15");
         if (v.periodic_rnau_timer_r15) |*val| {
             runtime.ignore(val);
-            try b.encodeEnumerated(@as(i64, val.*), 8);
+            const _enum_int_80: i64 = @intFromEnum(val.*);
+            try b.encodeEnumerated(_enum_int_80, 8);
         }
     }
     if (v.next_hop_chaining_count_r15 != null) {
         b.setPath("RRC_InactiveConfig_r15.nextHopChainingCount-r15");
         if (v.next_hop_chaining_count_r15) |*val| {
             runtime.ignore(val);
-            try root.encode_NextHopChainingCount(b, &val.*);
+            try internal.encode_NextHopChainingCount(b, &val.*);
         }
     }
     if (v.dummy != null) {
@@ -90,30 +113,30 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!RRC_InactiveConfig_r15 {
     const _p_5 = try b.decodeBoolean();
     const _p_6 = try b.decodeBoolean();
     b.setPath("RRC_InactiveConfig_r15.fullI-RNTI-r15");
-    v.full_i_rnti_r15 = try root.decode_I_RNTI_r15(b);
+    v.full_i_rnti_r15 = try internal.decode_I_RNTI_r15(b);
     b.setPath("RRC_InactiveConfig_r15.shortI-RNTI-r15");
-    v.short_i_rnti_r15 = try root.decode_ShortI_RNTI_r15(b);
+    v.short_i_rnti_r15 = try internal.decode_ShortI_RNTI_r15(b);
     if (_p_2) {
         b.setPath("RRC_InactiveConfig_r15.ran-PagingCycle-r15");
-        v.ran_paging_cycle_r15 = try b.decodeEnumerated(4);
+        v.ran_paging_cycle_r15 = @enumFromInt(try b.decodeEnumerated(4));
     } else {
         v.ran_paging_cycle_r15 = null;
     }
     if (_p_3) {
         b.setPath("RRC_InactiveConfig_r15.ran-NotificationAreaInfo-r15");
-        v.ran_notification_area_info_r15 = try root.decode_RAN_NotificationAreaInfo_r15(b);
+        v.ran_notification_area_info_r15 = try internal.decode_RAN_NotificationAreaInfo_r15(b);
     } else {
         v.ran_notification_area_info_r15 = null;
     }
     if (_p_4) {
         b.setPath("RRC_InactiveConfig_r15.periodic-RNAU-timer-r15");
-        v.periodic_rnau_timer_r15 = try b.decodeEnumerated(8);
+        v.periodic_rnau_timer_r15 = @enumFromInt(try b.decodeEnumerated(8));
     } else {
         v.periodic_rnau_timer_r15 = null;
     }
     if (_p_5) {
         b.setPath("RRC_InactiveConfig_r15.nextHopChainingCount-r15");
-        v.next_hop_chaining_count_r15 = try root.decode_NextHopChainingCount(b);
+        v.next_hop_chaining_count_r15 = try internal.decode_NextHopChainingCount(b);
     } else {
         v.next_hop_chaining_count_r15 = null;
     }

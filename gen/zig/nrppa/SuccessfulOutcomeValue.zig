@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // SuccessfulOutcomeValue is a CHOICE type
 pub const SuccessfulOutcomeValue = union(enum) {
@@ -16,20 +17,37 @@ pub const SuccessfulOutcomeValue = union(enum) {
     prs_configuration_response: *root.PRSConfigurationResponse,
     measurement_preconfiguration_confirm: *root.MeasurementPreconfigurationConfirm,
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
@@ -54,28 +72,28 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const SuccessfulOutcomeValue) runtime
     switch (v.*) {
         .none => {},
         .e_cid_measurement_initiation_response => |payload| {
-            try root.encode_E_CIDMeasurementInitiationResponse(b, payload);
+            try internal.encode_E_CIDMeasurementInitiationResponse(b, payload);
         },
         .otdoa_information_response => |payload| {
-            try root.encode_OTDOAInformationResponse(b, payload);
+            try internal.encode_OTDOAInformationResponse(b, payload);
         },
         .positioning_information_response => |payload| {
-            try root.encode_PositioningInformationResponse(b, payload);
+            try internal.encode_PositioningInformationResponse(b, payload);
         },
         .measurement_response => |payload| {
-            try root.encode_MeasurementResponse(b, payload);
+            try internal.encode_MeasurementResponse(b, payload);
         },
         .trp_information_response => |payload| {
-            try root.encode_TRPInformationResponse(b, payload);
+            try internal.encode_TRPInformationResponse(b, payload);
         },
         .positioning_activation_response => |payload| {
-            try root.encode_PositioningActivationResponse(b, payload);
+            try internal.encode_PositioningActivationResponse(b, payload);
         },
         .prs_configuration_response => |payload| {
-            try root.encode_PRSConfigurationResponse(b, payload);
+            try internal.encode_PRSConfigurationResponse(b, payload);
         },
         .measurement_preconfiguration_confirm => |payload| {
-            try root.encode_MeasurementPreconfigurationConfirm(b, payload);
+            try internal.encode_MeasurementPreconfigurationConfirm(b, payload);
         },
     }
 }
@@ -88,56 +106,56 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SuccessfulOutcomeValue {
     switch (idx) {
         0 => {
             var val_tmp: root.E_CIDMeasurementInitiationResponse = undefined;
-            val_tmp = try root.decode_E_CIDMeasurementInitiationResponse(b);
+            val_tmp = try internal.decode_E_CIDMeasurementInitiationResponse(b);
             const ptr = try b.create(root.E_CIDMeasurementInitiationResponse);
             ptr.* = val_tmp;
             return .{ .e_cid_measurement_initiation_response = ptr };
         },
         1 => {
             var val_tmp: root.OTDOAInformationResponse = undefined;
-            val_tmp = try root.decode_OTDOAInformationResponse(b);
+            val_tmp = try internal.decode_OTDOAInformationResponse(b);
             const ptr = try b.create(root.OTDOAInformationResponse);
             ptr.* = val_tmp;
             return .{ .otdoa_information_response = ptr };
         },
         2 => {
             var val_tmp: root.PositioningInformationResponse = undefined;
-            val_tmp = try root.decode_PositioningInformationResponse(b);
+            val_tmp = try internal.decode_PositioningInformationResponse(b);
             const ptr = try b.create(root.PositioningInformationResponse);
             ptr.* = val_tmp;
             return .{ .positioning_information_response = ptr };
         },
         3 => {
             var val_tmp: root.MeasurementResponse = undefined;
-            val_tmp = try root.decode_MeasurementResponse(b);
+            val_tmp = try internal.decode_MeasurementResponse(b);
             const ptr = try b.create(root.MeasurementResponse);
             ptr.* = val_tmp;
             return .{ .measurement_response = ptr };
         },
         4 => {
             var val_tmp: root.TRPInformationResponse = undefined;
-            val_tmp = try root.decode_TRPInformationResponse(b);
+            val_tmp = try internal.decode_TRPInformationResponse(b);
             const ptr = try b.create(root.TRPInformationResponse);
             ptr.* = val_tmp;
             return .{ .trp_information_response = ptr };
         },
         5 => {
             var val_tmp: root.PositioningActivationResponse = undefined;
-            val_tmp = try root.decode_PositioningActivationResponse(b);
+            val_tmp = try internal.decode_PositioningActivationResponse(b);
             const ptr = try b.create(root.PositioningActivationResponse);
             ptr.* = val_tmp;
             return .{ .positioning_activation_response = ptr };
         },
         6 => {
             var val_tmp: root.PRSConfigurationResponse = undefined;
-            val_tmp = try root.decode_PRSConfigurationResponse(b);
+            val_tmp = try internal.decode_PRSConfigurationResponse(b);
             const ptr = try b.create(root.PRSConfigurationResponse);
             ptr.* = val_tmp;
             return .{ .prs_configuration_response = ptr };
         },
         7 => {
             var val_tmp: root.MeasurementPreconfigurationConfirm = undefined;
-            val_tmp = try root.decode_MeasurementPreconfigurationConfirm(b);
+            val_tmp = try internal.decode_MeasurementPreconfigurationConfirm(b);
             const ptr = try b.create(root.MeasurementPreconfigurationConfirm);
             ptr.* = val_tmp;
             return .{ .measurement_preconfiguration_confirm = ptr };

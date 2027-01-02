@@ -3,34 +3,56 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
+
+pub const NR_DL_TDOA_ReportConfig_r16_MeasureSameDL_PRS_ResourceWithDifferentRxTEGs_r17 = enum(i64) { n0 = 0, n2 = 1, n3 = 2, n4 = 3, n6 = 4, n8 = 5, _, };
+pub const NR_DL_TDOA_ReportConfig_r16_ReducedDL_PRS_ProcessingSamples_r17 = enum(i64) { requested = 0, _, };
+pub const NR_DL_TDOA_ReportConfig_r16_LowerRxBeamSweepingFactor_FR2_r17 = enum(i64) { requested = 0, };
 
 // NR_DL_TDOA_ReportConfig_r16 is a SEQUENCE type
 pub const NR_DL_TDOA_ReportConfig_r16 = struct {
     max_dl_prs_rstd_measurements_per_trp_pair_r16: ?i64 = null,
     timing_reporting_granularity_factor_r16: ?i64 = null,
-    measure_same_dl_prs_resource_with_different_rx_te_gs_r17: ?i64 = null,
-    reduced_dl_prs_processing_samples_r17: ?i64 = null,
-    lower_rx_beam_sweeping_factor_fr2_r17: ?i64 = null,
+    measure_same_dl_prs_resource_with_different_rx_te_gs_r17: ?NR_DL_TDOA_ReportConfig_r16_MeasureSameDL_PRS_ResourceWithDifferentRxTEGs_r17 = null,
+    reduced_dl_prs_processing_samples_r17: ?NR_DL_TDOA_ReportConfig_r16_ReducedDL_PRS_ProcessingSamples_r17 = null,
+    lower_rx_beam_sweeping_factor_fr2_r17: ?NR_DL_TDOA_ReportConfig_r16_LowerRxBeamSweepingFactor_FR2_r17 = null,
     timing_reporting_granularity_factor_ext_r18: ?i64 = null,
     nr_dl_prs_measurement_time_windows_config_r18: ?root.NR_DL_PRS_MeasurementTimeWindowsConfig_r18 = null,
     unknown_extension_payloads: []?[]u8 = &.{},
     unknown_extension_raw: runtime.BitString = .{},
     pub fn useTypedExtensions(self: *@This()) void { self.unknown_extension_raw = .{}; }
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
@@ -88,12 +110,13 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const NR_DL_TDOA_ReportConfig_r16) ru
                 group_payload_0.setPath("NR_DL_TDOA_ReportConfig_r16.measureSameDL-PRS-ResourceWithDifferentRxTEGs-r17");
                 if (v.measure_same_dl_prs_resource_with_different_rx_te_gs_r17) |*val| {
                     runtime.ignore(val);
-                    if (val.* < 6) {
+                    const _enum_int_596: i64 = @intFromEnum(val.*);
+                    if (_enum_int_596 < 6) {
                         try group_payload_0.encodeBoolean(false);
-                        try group_payload_0.encodeConstrainedInt(@as(i64, val.*), 0, 5);
+                        try group_payload_0.encodeConstrainedInt(_enum_int_596, 0, 5);
                     } else {
                         try group_payload_0.encodeBoolean(true);
-                        try group_payload_0.encodeNormallySmallLength(@as(i64, val.*) - 6);
+                        try group_payload_0.encodeNormallySmallLength(_enum_int_596 - 6);
                     }
                 }
             }
@@ -101,12 +124,13 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const NR_DL_TDOA_ReportConfig_r16) ru
                 group_payload_0.setPath("NR_DL_TDOA_ReportConfig_r16.reducedDL-PRS-ProcessingSamples-r17");
                 if (v.reduced_dl_prs_processing_samples_r17) |*val| {
                     runtime.ignore(val);
-                    if (val.* < 1) {
+                    const _enum_int_597: i64 = @intFromEnum(val.*);
+                    if (_enum_int_597 < 1) {
                         try group_payload_0.encodeBoolean(false);
-                        try group_payload_0.encodeConstrainedInt(@as(i64, val.*), 0, 0);
+                        try group_payload_0.encodeConstrainedInt(_enum_int_597, 0, 0);
                     } else {
                         try group_payload_0.encodeBoolean(true);
-                        try group_payload_0.encodeNormallySmallLength(@as(i64, val.*) - 1);
+                        try group_payload_0.encodeNormallySmallLength(_enum_int_597 - 1);
                     }
                 }
             }
@@ -114,7 +138,8 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const NR_DL_TDOA_ReportConfig_r16) ru
                 group_payload_0.setPath("NR_DL_TDOA_ReportConfig_r16.lowerRxBeamSweepingFactor-FR2-r17");
                 if (v.lower_rx_beam_sweeping_factor_fr2_r17) |*val| {
                     runtime.ignore(val);
-                    try group_payload_0.encodeEnumerated(@as(i64, val.*), 1);
+                    const _enum_int_598: i64 = @intFromEnum(val.*);
+                    try group_payload_0.encodeEnumerated(_enum_int_598, 1);
                 }
             }
             const _group_bytes = group_payload_0.bytes();
@@ -143,7 +168,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const NR_DL_TDOA_ReportConfig_r16) ru
                 group_payload_1.setPath("NR_DL_TDOA_ReportConfig_r16.nr-DL-PRS-MeasurementTimeWindowsConfig-r18");
                 if (v.nr_dl_prs_measurement_time_windows_config_r18) |*val| {
                     runtime.ignore(val);
-                    try root.encode_NR_DL_PRS_MeasurementTimeWindowsConfig_r18(group_payload_1, &val.*);
+                    try internal.encode_NR_DL_PRS_MeasurementTimeWindowsConfig_r18(group_payload_1, &val.*);
                 }
             }
             const _group_bytes = group_payload_1.bytes();
@@ -218,31 +243,33 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!NR_DL_TDOA_ReportConfig_r16
                     const p_2 = try payload.decodeBoolean();
                     if (p_0) {
                         payload.setPath("NR_DL_TDOA_ReportConfig_r16.measureSameDL-PRS-ResourceWithDifferentRxTEGs-r17");
-                        const _ext_val_161 = try payload.decodeBoolean();
-                        if (_ext_val_161) {
-                            const _ns_val_162 = try payload.decodeNormallySmallLength();
-                            v.measure_same_dl_prs_resource_with_different_rx_te_gs_r17 = 6 + _ns_val_162;
+                        const _ext_val_599 = try payload.decodeBoolean();
+                        if (_ext_val_599) {
+                            const _ns_val_600 = try payload.decodeNormallySmallLength();
+                            const _enum_raw_601 = std.math.add(i64, 6, _ns_val_600) catch return payload.fail(error.ConstraintViolation);
+                            v.measure_same_dl_prs_resource_with_different_rx_te_gs_r17 = @enumFromInt(_enum_raw_601);
                         } else {
-                            v.measure_same_dl_prs_resource_with_different_rx_te_gs_r17 = try payload.decodeConstrainedInt(0, 5);
+                            v.measure_same_dl_prs_resource_with_different_rx_te_gs_r17 = @enumFromInt(try payload.decodeConstrainedInt(0, 5));
                         }
                     } else {
                         v.measure_same_dl_prs_resource_with_different_rx_te_gs_r17 = null;
                     }
                     if (p_1) {
                         payload.setPath("NR_DL_TDOA_ReportConfig_r16.reducedDL-PRS-ProcessingSamples-r17");
-                        const _ext_val_163 = try payload.decodeBoolean();
-                        if (_ext_val_163) {
-                            const _ns_val_164 = try payload.decodeNormallySmallLength();
-                            v.reduced_dl_prs_processing_samples_r17 = 1 + _ns_val_164;
+                        const _ext_val_602 = try payload.decodeBoolean();
+                        if (_ext_val_602) {
+                            const _ns_val_603 = try payload.decodeNormallySmallLength();
+                            const _enum_raw_604 = std.math.add(i64, 1, _ns_val_603) catch return payload.fail(error.ConstraintViolation);
+                            v.reduced_dl_prs_processing_samples_r17 = @enumFromInt(_enum_raw_604);
                         } else {
-                            v.reduced_dl_prs_processing_samples_r17 = try payload.decodeConstrainedInt(0, 0);
+                            v.reduced_dl_prs_processing_samples_r17 = @enumFromInt(try payload.decodeConstrainedInt(0, 0));
                         }
                     } else {
                         v.reduced_dl_prs_processing_samples_r17 = null;
                     }
                     if (p_2) {
                         payload.setPath("NR_DL_TDOA_ReportConfig_r16.lowerRxBeamSweepingFactor-FR2-r17");
-                        v.lower_rx_beam_sweeping_factor_fr2_r17 = try payload.decodeEnumerated(1);
+                        v.lower_rx_beam_sweeping_factor_fr2_r17 = @enumFromInt(try payload.decodeEnumerated(1));
                     } else {
                         v.lower_rx_beam_sweeping_factor_fr2_r17 = null;
                     }
@@ -258,7 +285,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!NR_DL_TDOA_ReportConfig_r16
                     }
                     if (p_1) {
                         payload.setPath("NR_DL_TDOA_ReportConfig_r16.nr-DL-PRS-MeasurementTimeWindowsConfig-r18");
-                        v.nr_dl_prs_measurement_time_windows_config_r18 = try root.decode_NR_DL_PRS_MeasurementTimeWindowsConfig_r18(payload);
+                        v.nr_dl_prs_measurement_time_windows_config_r18 = try internal.decode_NR_DL_PRS_MeasurementTimeWindowsConfig_r18(payload);
                     } else {
                         v.nr_dl_prs_measurement_time_windows_config_r18 = null;
                     }

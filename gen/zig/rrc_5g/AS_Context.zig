@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // AS_Context is a SEQUENCE type
 pub const AS_Context = struct {
@@ -29,34 +30,51 @@ pub const AS_Context = struct {
     mbs_interest_indication_r17_raw_decode_error: ?runtime.Error = null,
     unknown_extension_payloads: []?[]u8 = &.{},
     unknown_extension_raw: runtime.BitString = .{},
-    pub fn setUeAssistanceInformationRaw(self: *@This(), data: []const u8) runtime.Error!void { self.ue_assistance_information_raw = data; self.ue_assistance_information = null; }
+    pub fn setUeAssistanceInformationRaw(self: *@This(), data: []const u8) void { self.ue_assistance_information_raw = data; self.ue_assistance_information = null; }
     pub fn getUeAssistanceInformationRaw(self: *const @This()) ?[]const u8 { return self.ue_assistance_information_raw; }
     pub fn useUeAssistanceInformationTyped(self: *@This()) void { self.ue_assistance_information_raw = null; self.ue_assistance_information_raw_decode_error = null; }
     pub fn UeAssistanceInformationDecodeError(self: *const @This()) ?runtime.Error { return self.ue_assistance_information_raw_decode_error; }
-    pub fn setUeAssistanceInformationSCG_r16Raw(self: *@This(), data: []const u8) runtime.Error!void { self.ue_assistance_information_scg_r16_raw = data; self.ue_assistance_information_scg_r16 = null; }
+    pub fn setUeAssistanceInformationSCG_r16Raw(self: *@This(), data: []const u8) void { self.ue_assistance_information_scg_r16_raw = data; self.ue_assistance_information_scg_r16 = null; }
     pub fn getUeAssistanceInformationSCG_r16Raw(self: *const @This()) ?[]const u8 { return self.ue_assistance_information_scg_r16_raw; }
     pub fn useUeAssistanceInformationSCG_r16Typed(self: *@This()) void { self.ue_assistance_information_scg_r16_raw = null; self.ue_assistance_information_scg_r16_raw_decode_error = null; }
     pub fn UeAssistanceInformationSCG_r16DecodeError(self: *const @This()) ?runtime.Error { return self.ue_assistance_information_scg_r16_raw_decode_error; }
-    pub fn setMbsInterestIndication_r17Raw(self: *@This(), data: []const u8) runtime.Error!void { self.mbs_interest_indication_r17_raw = data; self.mbs_interest_indication_r17 = null; }
+    pub fn setMbsInterestIndication_r17Raw(self: *@This(), data: []const u8) void { self.mbs_interest_indication_r17_raw = data; self.mbs_interest_indication_r17 = null; }
     pub fn getMbsInterestIndication_r17Raw(self: *const @This()) ?[]const u8 { return self.mbs_interest_indication_r17_raw; }
     pub fn useMbsInterestIndication_r17Typed(self: *@This()) void { self.mbs_interest_indication_r17_raw = null; self.mbs_interest_indication_r17_raw_decode_error = null; }
     pub fn MbsInterestIndication_r17DecodeError(self: *const @This()) ?runtime.Error { return self.mbs_interest_indication_r17_raw_decode_error; }
     pub fn useTypedExtensions(self: *@This()) void { self.unknown_extension_raw = .{}; }
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
@@ -83,14 +101,14 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const AS_Context) runtime.Error!void 
         b.setPath("AS_Context.reestablishmentInfo");
         if (v.reestablishment_info) |*val| {
             runtime.ignore(val);
-            try root.encode_ReestablishmentInfo(b, &val.*);
+            try internal.encode_ReestablishmentInfo(b, &val.*);
         }
     }
     if (v.config_restrict_info != null) {
         b.setPath("AS_Context.configRestrictInfo");
         if (v.config_restrict_info) |*val| {
             runtime.ignore(val);
-            try root.encode_ConfigRestrictInfoSCG(b, &val.*);
+            try internal.encode_ConfigRestrictInfoSCG(b, &val.*);
         }
     }
     if (has_extensions) {
@@ -120,7 +138,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const AS_Context) runtime.Error!void 
                 group_payload_0.setPath("AS_Context.ran-NotificationAreaInfo");
                 if (v.ran_notification_area_info) |*val| {
                     runtime.ignore(val);
-                    try root.encode_RAN_NotificationAreaInfo(group_payload_0, &val.*);
+                    try internal.encode_RAN_NotificationAreaInfo(group_payload_0, &val.*);
                 }
             }
             const _group_bytes = group_payload_0.bytes();
@@ -140,7 +158,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const AS_Context) runtime.Error!void 
             if ((v.ue_assistance_information != null or v.ue_assistance_information_raw != null)) {
                 group_payload_1.setPath("AS_Context.ueAssistanceInformation");
                 if (v.ue_assistance_information != null) {
-                    try root.encode_UEAssistanceInformation(group_payload_1, v.ue_assistance_information.?);
+                    try internal.encode_UEAssistanceInformation(group_payload_1, v.ue_assistance_information.?);
                 } else if (v.ue_assistance_information_raw) |raw_data| {
                     try group_payload_1.encodeOctetString(raw_data, 0, -1);
                 } else {
@@ -165,7 +183,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const AS_Context) runtime.Error!void 
                 group_payload_2.setPath("AS_Context.selectedBandCombinationSN");
                 if (v.selected_band_combination_sn) |*val| {
                     runtime.ignore(val);
-                    try root.encode_BandCombinationInfoSN(group_payload_2, &val.*);
+                    try internal.encode_BandCombinationInfoSN(group_payload_2, &val.*);
                 }
             }
             const _group_bytes = group_payload_2.bytes();
@@ -191,7 +209,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const AS_Context) runtime.Error!void 
                 group_payload_3.setPath("AS_Context.configRestrictInfoDAPS-r16");
                 if (v.config_restrict_info_daps_r16) |*val| {
                     runtime.ignore(val);
-                    try root.encode_ConfigRestrictInfoDAPS_r16(group_payload_3, &val.*);
+                    try internal.encode_ConfigRestrictInfoDAPS_r16(group_payload_3, &val.*);
                 }
             }
             if (v.sidelink_ue_information_nr_r16 != null) {
@@ -218,7 +236,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const AS_Context) runtime.Error!void 
             if ((v.ue_assistance_information_scg_r16 != null or v.ue_assistance_information_scg_r16_raw != null)) {
                 group_payload_3.setPath("AS_Context.ueAssistanceInformationSCG-r16");
                 if (v.ue_assistance_information_scg_r16 != null) {
-                    try root.encode_UEAssistanceInformation(group_payload_3, v.ue_assistance_information_scg_r16.?);
+                    try internal.encode_UEAssistanceInformation(group_payload_3, v.ue_assistance_information_scg_r16.?);
                 } else if (v.ue_assistance_information_scg_r16_raw) |raw_data| {
                     try group_payload_3.encodeOctetString(raw_data, 0, -1);
                 } else {
@@ -229,7 +247,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const AS_Context) runtime.Error!void 
                 group_payload_3.setPath("AS_Context.needForGapsInfoNR-r16");
                 if (v.need_for_gaps_info_nr_r16) |*val| {
                     runtime.ignore(val);
-                    try root.encode_NeedForGapsInfoNR_r16(group_payload_3, &val.*);
+                    try internal.encode_NeedForGapsInfoNR_r16(group_payload_3, &val.*);
                 }
             }
             const _group_bytes = group_payload_3.bytes();
@@ -250,7 +268,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const AS_Context) runtime.Error!void 
                 group_payload_4.setPath("AS_Context.configRestrictInfoDAPS-v1640");
                 if (v.config_restrict_info_daps_v1640) |*val| {
                     runtime.ignore(val);
-                    try root.encode_ConfigRestrictInfoDAPS_v1640(group_payload_4, &val.*);
+                    try internal.encode_ConfigRestrictInfoDAPS_v1640(group_payload_4, &val.*);
                 }
             }
             const _group_bytes = group_payload_4.bytes();
@@ -273,20 +291,20 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const AS_Context) runtime.Error!void 
                 group_payload_5.setPath("AS_Context.needForGapNCSG-InfoNR-r17");
                 if (v.need_for_gap_ncsg_info_nr_r17) |*val| {
                     runtime.ignore(val);
-                    try root.encode_NeedForGapNCSG_InfoNR_r17(group_payload_5, &val.*);
+                    try internal.encode_NeedForGapNCSG_InfoNR_r17(group_payload_5, &val.*);
                 }
             }
             if (v.need_for_gap_ncsg_info_eutra_r17 != null) {
                 group_payload_5.setPath("AS_Context.needForGapNCSG-InfoEUTRA-r17");
                 if (v.need_for_gap_ncsg_info_eutra_r17) |*val| {
                     runtime.ignore(val);
-                    try root.encode_NeedForGapNCSG_InfoEUTRA_r17(group_payload_5, &val.*);
+                    try internal.encode_NeedForGapNCSG_InfoEUTRA_r17(group_payload_5, &val.*);
                 }
             }
             if ((v.mbs_interest_indication_r17 != null or v.mbs_interest_indication_r17_raw != null)) {
                 group_payload_5.setPath("AS_Context.mbsInterestIndication-r17");
                 if (v.mbs_interest_indication_r17 != null) {
-                    try root.encode_MBSInterestIndication_r17(group_payload_5, v.mbs_interest_indication_r17.?);
+                    try internal.encode_MBSInterestIndication_r17(group_payload_5, v.mbs_interest_indication_r17.?);
                 } else if (v.mbs_interest_indication_r17_raw) |raw_data| {
                     try group_payload_5.encodeOctetString(raw_data, 0, -1);
                 } else {
@@ -322,13 +340,13 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!AS_Context {
     const _p_1 = try b.decodeBoolean();
     if (_p_0) {
         b.setPath("AS_Context.reestablishmentInfo");
-        v.reestablishment_info = try root.decode_ReestablishmentInfo(b);
+        v.reestablishment_info = try internal.decode_ReestablishmentInfo(b);
     } else {
         v.reestablishment_info = null;
     }
     if (_p_1) {
         b.setPath("AS_Context.configRestrictInfo");
-        v.config_restrict_info = try root.decode_ConfigRestrictInfoSCG(b);
+        v.config_restrict_info = try internal.decode_ConfigRestrictInfoSCG(b);
     } else {
         v.config_restrict_info = null;
     }
@@ -377,7 +395,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!AS_Context {
                     const p_0 = try payload.decodeBoolean();
                     if (p_0) {
                         payload.setPath("AS_Context.ran-NotificationAreaInfo");
-                        v.ran_notification_area_info = try root.decode_RAN_NotificationAreaInfo(payload);
+                        v.ran_notification_area_info = try internal.decode_RAN_NotificationAreaInfo(payload);
                     } else {
                         v.ran_notification_area_info = null;
                     }
@@ -387,7 +405,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!AS_Context {
                     if (p_0) {
                         payload.setPath("AS_Context.ueAssistanceInformation");
                         payload.setPath("AS_Context.ueAssistanceInformation");
-                        const const_val_ue_assistance_information = try root.decode_UEAssistanceInformation(payload);
+                        const const_val_ue_assistance_information = try internal.decode_UEAssistanceInformation(payload);
                         const const_val_ue_assistance_information_ptr = try payload.create(root.UEAssistanceInformation);
                         const_val_ue_assistance_information_ptr.* = const_val_ue_assistance_information;
                         v.ue_assistance_information = const_val_ue_assistance_information_ptr;
@@ -400,7 +418,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!AS_Context {
                     const p_0 = try payload.decodeBoolean();
                     if (p_0) {
                         payload.setPath("AS_Context.selectedBandCombinationSN");
-                        v.selected_band_combination_sn = try root.decode_BandCombinationInfoSN(payload);
+                        v.selected_band_combination_sn = try internal.decode_BandCombinationInfoSN(payload);
                     } else {
                         v.selected_band_combination_sn = null;
                     }
@@ -414,7 +432,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!AS_Context {
                     const p_5 = try payload.decodeBoolean();
                     if (p_0) {
                         payload.setPath("AS_Context.configRestrictInfoDAPS-r16");
-                        v.config_restrict_info_daps_r16 = try root.decode_ConfigRestrictInfoDAPS_r16(payload);
+                        v.config_restrict_info_daps_r16 = try internal.decode_ConfigRestrictInfoDAPS_r16(payload);
                     } else {
                         v.config_restrict_info_daps_r16 = null;
                     }
@@ -439,7 +457,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!AS_Context {
                     if (p_4) {
                         payload.setPath("AS_Context.ueAssistanceInformationSCG-r16");
                         payload.setPath("AS_Context.ueAssistanceInformationSCG-r16");
-                        const const_val_ue_assistance_information_scg_r16 = try root.decode_UEAssistanceInformation(payload);
+                        const const_val_ue_assistance_information_scg_r16 = try internal.decode_UEAssistanceInformation(payload);
                         const const_val_ue_assistance_information_scg_r16_ptr = try payload.create(root.UEAssistanceInformation);
                         const_val_ue_assistance_information_scg_r16_ptr.* = const_val_ue_assistance_information_scg_r16;
                         v.ue_assistance_information_scg_r16 = const_val_ue_assistance_information_scg_r16_ptr;
@@ -449,7 +467,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!AS_Context {
                     }
                     if (p_5) {
                         payload.setPath("AS_Context.needForGapsInfoNR-r16");
-                        v.need_for_gaps_info_nr_r16 = try root.decode_NeedForGapsInfoNR_r16(payload);
+                        v.need_for_gaps_info_nr_r16 = try internal.decode_NeedForGapsInfoNR_r16(payload);
                     } else {
                         v.need_for_gaps_info_nr_r16 = null;
                     }
@@ -458,7 +476,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!AS_Context {
                     const p_0 = try payload.decodeBoolean();
                     if (p_0) {
                         payload.setPath("AS_Context.configRestrictInfoDAPS-v1640");
-                        v.config_restrict_info_daps_v1640 = try root.decode_ConfigRestrictInfoDAPS_v1640(payload);
+                        v.config_restrict_info_daps_v1640 = try internal.decode_ConfigRestrictInfoDAPS_v1640(payload);
                     } else {
                         v.config_restrict_info_daps_v1640 = null;
                     }
@@ -469,20 +487,20 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!AS_Context {
                     const p_2 = try payload.decodeBoolean();
                     if (p_0) {
                         payload.setPath("AS_Context.needForGapNCSG-InfoNR-r17");
-                        v.need_for_gap_ncsg_info_nr_r17 = try root.decode_NeedForGapNCSG_InfoNR_r17(payload);
+                        v.need_for_gap_ncsg_info_nr_r17 = try internal.decode_NeedForGapNCSG_InfoNR_r17(payload);
                     } else {
                         v.need_for_gap_ncsg_info_nr_r17 = null;
                     }
                     if (p_1) {
                         payload.setPath("AS_Context.needForGapNCSG-InfoEUTRA-r17");
-                        v.need_for_gap_ncsg_info_eutra_r17 = try root.decode_NeedForGapNCSG_InfoEUTRA_r17(payload);
+                        v.need_for_gap_ncsg_info_eutra_r17 = try internal.decode_NeedForGapNCSG_InfoEUTRA_r17(payload);
                     } else {
                         v.need_for_gap_ncsg_info_eutra_r17 = null;
                     }
                     if (p_2) {
                         payload.setPath("AS_Context.mbsInterestIndication-r17");
                         payload.setPath("AS_Context.mbsInterestIndication-r17");
-                        const const_val_mbs_interest_indication_r17 = try root.decode_MBSInterestIndication_r17(payload);
+                        const const_val_mbs_interest_indication_r17 = try internal.decode_MBSInterestIndication_r17(payload);
                         const const_val_mbs_interest_indication_r17_ptr = try payload.create(root.MBSInterestIndication_r17);
                         const_val_mbs_interest_indication_r17_ptr.* = const_val_mbs_interest_indication_r17;
                         v.mbs_interest_indication_r17 = const_val_mbs_interest_indication_r17_ptr;

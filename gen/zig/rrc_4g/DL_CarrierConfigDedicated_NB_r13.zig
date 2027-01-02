@@ -3,6 +3,9 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
+
+pub const DL_CarrierConfigDedicated_NB_r13_Nrs_PowerOffsetNonAnchor_v1330 = enum(i64) { db_12 = 0, db_10 = 1, db_8 = 2, db_6 = 3, db_4 = 4, db_2 = 5, db0 = 6, db3 = 7, };
 
 // DL_CarrierConfigDedicated_NB_r13 is a SEQUENCE type
 pub const DL_CarrierConfigDedicated_NB_r13 = struct {
@@ -10,27 +13,44 @@ pub const DL_CarrierConfigDedicated_NB_r13 = struct {
     downlink_bitmap_non_anchor_r13: ?root.DL_CarrierConfigDedicated_NB_r13_DownlinkBitmapNonAnchor_r13 = null,
     dl_gap_non_anchor_r13: ?root.DL_CarrierConfigDedicated_NB_r13_Dl_GapNonAnchor_r13 = null,
     inband_carrier_info_r13: ?root.DL_CarrierConfigDedicated_NB_r13_InbandCarrierInfo_r13 = null,
-    nrs_power_offset_non_anchor_v1330: ?i64 = null,
+    nrs_power_offset_non_anchor_v1330: ?DL_CarrierConfigDedicated_NB_r13_Nrs_PowerOffsetNonAnchor_v1330 = null,
     dl_gap_non_anchor_v1530: ?root.DL_GapConfig_NB_v1530 = null,
     dl_carrier_freq_v1550: ?root.CarrierFreq_NB_v1550 = null,
     unknown_extension_payloads: []?[]u8 = &.{},
     unknown_extension_raw: runtime.BitString = .{},
     pub fn useTypedExtensions(self: *@This()) void { self.unknown_extension_raw = .{}; }
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
@@ -45,26 +65,26 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const DL_CarrierConfigDedicated_NB_r1
     try b.encodeBoolean(v.dl_gap_non_anchor_r13 != null);
     try b.encodeBoolean(v.inband_carrier_info_r13 != null);
     b.setPath("DL_CarrierConfigDedicated_NB_r13.dl-CarrierFreq-r13");
-    try root.encode_CarrierFreq_NB_r13(b, &v.dl_carrier_freq_r13);
+    try internal.encode_CarrierFreq_NB_r13(b, &v.dl_carrier_freq_r13);
     if (v.downlink_bitmap_non_anchor_r13 != null) {
         b.setPath("DL_CarrierConfigDedicated_NB_r13.downlinkBitmapNonAnchor-r13");
         if (v.downlink_bitmap_non_anchor_r13) |*val| {
             runtime.ignore(val);
-            try root.encode_DL_CarrierConfigDedicated_NB_r13_DownlinkBitmapNonAnchor_r13(b, &val.*);
+            try internal.encode_DL_CarrierConfigDedicated_NB_r13_DownlinkBitmapNonAnchor_r13(b, &val.*);
         }
     }
     if (v.dl_gap_non_anchor_r13 != null) {
         b.setPath("DL_CarrierConfigDedicated_NB_r13.dl-GapNonAnchor-r13");
         if (v.dl_gap_non_anchor_r13) |*val| {
             runtime.ignore(val);
-            try root.encode_DL_CarrierConfigDedicated_NB_r13_Dl_GapNonAnchor_r13(b, &val.*);
+            try internal.encode_DL_CarrierConfigDedicated_NB_r13_Dl_GapNonAnchor_r13(b, &val.*);
         }
     }
     if (v.inband_carrier_info_r13 != null) {
         b.setPath("DL_CarrierConfigDedicated_NB_r13.inbandCarrierInfo-r13");
         if (v.inband_carrier_info_r13) |*val| {
             runtime.ignore(val);
-            try root.encode_DL_CarrierConfigDedicated_NB_r13_InbandCarrierInfo_r13(b, &val.*);
+            try internal.encode_DL_CarrierConfigDedicated_NB_r13_InbandCarrierInfo_r13(b, &val.*);
         }
     }
     if (has_extensions) {
@@ -94,7 +114,8 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const DL_CarrierConfigDedicated_NB_r1
                 group_payload_0.setPath("DL_CarrierConfigDedicated_NB_r13.nrs-PowerOffsetNonAnchor-v1330");
                 if (v.nrs_power_offset_non_anchor_v1330) |*val| {
                     runtime.ignore(val);
-                    try group_payload_0.encodeEnumerated(@as(i64, val.*), 8);
+                    const _enum_int_1417: i64 = @intFromEnum(val.*);
+                    try group_payload_0.encodeEnumerated(_enum_int_1417, 8);
                 }
             }
             const _group_bytes = group_payload_0.bytes();
@@ -115,7 +136,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const DL_CarrierConfigDedicated_NB_r1
                 group_payload_1.setPath("DL_CarrierConfigDedicated_NB_r13.dl-GapNonAnchor-v1530");
                 if (v.dl_gap_non_anchor_v1530) |*val| {
                     runtime.ignore(val);
-                    try root.encode_DL_GapConfig_NB_v1530(group_payload_1, &val.*);
+                    try internal.encode_DL_GapConfig_NB_v1530(group_payload_1, &val.*);
                 }
             }
             const _group_bytes = group_payload_1.bytes();
@@ -136,7 +157,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const DL_CarrierConfigDedicated_NB_r1
                 group_payload_2.setPath("DL_CarrierConfigDedicated_NB_r13.dl-CarrierFreq-v1550");
                 if (v.dl_carrier_freq_v1550) |*val| {
                     runtime.ignore(val);
-                    try root.encode_CarrierFreq_NB_v1550(group_payload_2, &val.*);
+                    try internal.encode_CarrierFreq_NB_v1550(group_payload_2, &val.*);
                 }
             }
             const _group_bytes = group_payload_2.bytes();
@@ -168,22 +189,22 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!DL_CarrierConfigDedicated_N
     const _p_2 = try b.decodeBoolean();
     const _p_3 = try b.decodeBoolean();
     b.setPath("DL_CarrierConfigDedicated_NB_r13.dl-CarrierFreq-r13");
-    v.dl_carrier_freq_r13 = try root.decode_CarrierFreq_NB_r13(b);
+    v.dl_carrier_freq_r13 = try internal.decode_CarrierFreq_NB_r13(b);
     if (_p_1) {
         b.setPath("DL_CarrierConfigDedicated_NB_r13.downlinkBitmapNonAnchor-r13");
-        v.downlink_bitmap_non_anchor_r13 = try root.decode_DL_CarrierConfigDedicated_NB_r13_DownlinkBitmapNonAnchor_r13(b);
+        v.downlink_bitmap_non_anchor_r13 = try internal.decode_DL_CarrierConfigDedicated_NB_r13_DownlinkBitmapNonAnchor_r13(b);
     } else {
         v.downlink_bitmap_non_anchor_r13 = null;
     }
     if (_p_2) {
         b.setPath("DL_CarrierConfigDedicated_NB_r13.dl-GapNonAnchor-r13");
-        v.dl_gap_non_anchor_r13 = try root.decode_DL_CarrierConfigDedicated_NB_r13_Dl_GapNonAnchor_r13(b);
+        v.dl_gap_non_anchor_r13 = try internal.decode_DL_CarrierConfigDedicated_NB_r13_Dl_GapNonAnchor_r13(b);
     } else {
         v.dl_gap_non_anchor_r13 = null;
     }
     if (_p_3) {
         b.setPath("DL_CarrierConfigDedicated_NB_r13.inbandCarrierInfo-r13");
-        v.inband_carrier_info_r13 = try root.decode_DL_CarrierConfigDedicated_NB_r13_InbandCarrierInfo_r13(b);
+        v.inband_carrier_info_r13 = try internal.decode_DL_CarrierConfigDedicated_NB_r13_InbandCarrierInfo_r13(b);
     } else {
         v.inband_carrier_info_r13 = null;
     }
@@ -216,7 +237,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!DL_CarrierConfigDedicated_N
                     const p_0 = try payload.decodeBoolean();
                     if (p_0) {
                         payload.setPath("DL_CarrierConfigDedicated_NB_r13.nrs-PowerOffsetNonAnchor-v1330");
-                        v.nrs_power_offset_non_anchor_v1330 = try payload.decodeEnumerated(8);
+                        v.nrs_power_offset_non_anchor_v1330 = @enumFromInt(try payload.decodeEnumerated(8));
                     } else {
                         v.nrs_power_offset_non_anchor_v1330 = null;
                     }
@@ -225,7 +246,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!DL_CarrierConfigDedicated_N
                     const p_0 = try payload.decodeBoolean();
                     if (p_0) {
                         payload.setPath("DL_CarrierConfigDedicated_NB_r13.dl-GapNonAnchor-v1530");
-                        v.dl_gap_non_anchor_v1530 = try root.decode_DL_GapConfig_NB_v1530(payload);
+                        v.dl_gap_non_anchor_v1530 = try internal.decode_DL_GapConfig_NB_v1530(payload);
                     } else {
                         v.dl_gap_non_anchor_v1530 = null;
                     }
@@ -234,7 +255,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!DL_CarrierConfigDedicated_N
                     const p_0 = try payload.decodeBoolean();
                     if (p_0) {
                         payload.setPath("DL_CarrierConfigDedicated_NB_r13.dl-CarrierFreq-v1550");
-                        v.dl_carrier_freq_v1550 = try root.decode_CarrierFreq_NB_v1550(payload);
+                        v.dl_carrier_freq_v1550 = try internal.decode_CarrierFreq_NB_v1550(payload);
                     } else {
                         v.dl_carrier_freq_v1550 = null;
                     }

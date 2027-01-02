@@ -3,18 +3,65 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // CauseRadioNetwork is an ENUMERATED type
-pub const CauseRadioNetwork = i64;
+pub const CauseRadioNetwork = enum(i64) {
+    unspecified = 0,
+    rl_failure_rlc = 1,
+    unknown_or_already_allocated_gnb_cu_ue_f1ap_id = 2,
+    unknown_or_already_allocated_gnb_du_ue_f1ap_id = 3,
+    unknown_or_inconsistent_pair_of_ue_f1ap_id = 4,
+    interaction_with_other_procedure = 5,
+    not_supported_qci_value = 6,
+    action_desirable_for_radio_reasons = 7,
+    no_radio_resources_available = 8,
+    procedure_cancelled = 9,
+    normal_release = 10,
+    cell_not_available = 11,
+    rl_failure_others = 12,
+    ue_rejection = 13,
+    resources_not_available_for_the_slice = 14,
+    amf_initiated_abnormal_release = 15,
+    release_due_to_pre_emption = 16,
+    plmn_not_served_by_the_g_nb_cu = 17,
+    multiple_drb_id_instances = 18,
+    unknown_drb_id = 19,
+    multiple_bh_rlc_ch_id_instances = 20,
+    unknown_bh_rlc_ch_id = 21,
+    cho_cpc_resources_tobechanged = 22,
+    npn_not_supported = 23,
+    npn_access_denied = 24,
+    gnb_cu_cell_capacity_exceeded = 25,
+    report_characteristics_empty = 26,
+    existing_measurement_id = 27,
+    measurement_temporarily_not_available = 28,
+    measurement_not_supported_for_the_object = 29,
+    unknown_bh_address = 30,
+    unknown_bap_routing_id = 31,
+    insufficient_ue_capabilities = 32,
+    scg_activation_deactivation_failure = 33,
+    scg_deactivation_failure_due_to_data_transmission = 34,
+    requested_item_not_supported_on_time = 35,
+    unknown_or_already_allocated_g_nb_cu_mbs_f1_ap_id = 36,
+    unknown_or_already_allocated_g_nb_du_mbs_f1_ap_id = 37,
+    unknown_or_inconsistent_pair_of_mbs_f1_ap_id = 38,
+    unknown_or_inconsistent_mrb_id = 39,
+    tat_sdt_expiry = 40,
+    ltm_command_triggered = 41,
+    ssb_not_available = 42,
+    _,
+};
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const CauseRadioNetwork) runtime.Error!void {
     b.setPath("CauseRadioNetwork");
-    if (v.* < 11) {
+    const _int: i64 = @intFromEnum(v.*);
+    if (_int < 11) {
         try b.encodeBoolean(false);
-        try b.encodeConstrainedInt(v.*, 0, 10);
+        try b.encodeConstrainedInt(_int, 0, 10);
     } else {
         try b.encodeBoolean(true);
-        try b.encodeNormallySmallLength(v.* - 11);
+        try b.encodeNormallySmallLength(_int - 11);
     }
 }
 
@@ -25,9 +72,24 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!CauseRadioNetwork {
     const ext = try b.decodeBoolean();
     if (ext) {
         const ns = try b.decodeNormallySmallLength();
-        return 11 + ns;
+        const _raw = std.math.add(i64, 11, ns) catch return b.fail(error.ConstraintViolation);
+        return @enumFromInt(_raw);
     }
-    return try b.decodeConstrainedInt(0, 10);
+    const _raw = try b.decodeConstrainedInt(0, 10);
+    return switch (_raw) {
+        0 => .unspecified,
+        1 => .rl_failure_rlc,
+        2 => .unknown_or_already_allocated_gnb_cu_ue_f1ap_id,
+        3 => .unknown_or_already_allocated_gnb_du_ue_f1ap_id,
+        4 => .unknown_or_inconsistent_pair_of_ue_f1ap_id,
+        5 => .interaction_with_other_procedure,
+        6 => .not_supported_qci_value,
+        7 => .action_desirable_for_radio_reasons,
+        8 => .no_radio_resources_available,
+        9 => .procedure_cancelled,
+        10 => .normal_release,
+        else => return b.fail(error.InvalidEnum),
+    };
 }
 
 pub fn validateImpl(v: *const CauseRadioNetwork) runtime.Error!void { _ = v; }

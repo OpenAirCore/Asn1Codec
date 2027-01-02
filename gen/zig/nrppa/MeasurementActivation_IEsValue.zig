@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // MeasurementActivation_IEsValue is a CHOICE type for MeasurementActivation_IEs values
 pub const MeasurementActivation_IEsValue = union(enum) {
@@ -10,20 +11,37 @@ pub const MeasurementActivation_IEsValue = union(enum) {
     request_type: *root.RequestType,
     prs_measurements_info_list: *root.PRS_Measurements_Info_List,
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
@@ -38,10 +56,10 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const MeasurementActivation_IEsValue)
     switch (v.*) {
         .none => {},
         .request_type => |payload| {
-            try root.encode_RequestType(b, payload);
+            try internal.encode_RequestType(b, payload);
         },
         .prs_measurements_info_list => |payload| {
-            try root.encode_PRS_Measurements_Info_List(b, payload);
+            try internal.encode_PRS_Measurements_Info_List(b, payload);
         },
     }
 }
@@ -55,7 +73,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!MeasurementActivation_IEsVa
         0 => {
             if (b.encoding == .aper) b.alignToByte();
             var val_tmp: root.RequestType = undefined;
-            val_tmp = try root.decode_RequestType(b);
+            val_tmp = try internal.decode_RequestType(b);
             const ptr = try b.create(root.RequestType);
             ptr.* = val_tmp;
             return .{ .request_type = ptr };
@@ -63,7 +81,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!MeasurementActivation_IEsVa
         1 => {
             if (b.encoding == .aper) b.alignToByte();
             var val_tmp: root.PRS_Measurements_Info_List = undefined;
-            val_tmp = try root.decode_PRS_Measurements_Info_List(b);
+            val_tmp = try internal.decode_PRS_Measurements_Info_List(b);
             const ptr = try b.create(root.PRS_Measurements_Info_List);
             ptr.* = val_tmp;
             return .{ .prs_measurements_info_list = ptr };

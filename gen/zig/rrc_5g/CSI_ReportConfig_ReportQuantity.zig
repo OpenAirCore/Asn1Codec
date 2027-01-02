@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // CSI_ReportConfig_ReportQuantity is a CHOICE type
 pub const CSI_ReportConfig_ReportQuantity = union(enum) {
@@ -16,20 +17,37 @@ pub const CSI_ReportConfig_ReportQuantity = union(enum) {
     ssb_index_rsrp: void,
     cri_ri_li_pmi_cqi: void,
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
@@ -73,7 +91,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const CSI_ReportConfig_ReportQuantity
             runtime.ignore(payload);
             try b.encodeEnumerated(3, 8);
             b.setPath("CSI_ReportConfig_ReportQuantity.cri-RI-i1-CQI");
-            try root.encode_CSI_ReportConfig_ReportQuantity_Cri_RI_i1_CQI(b, payload);
+            try internal.encode_CSI_ReportConfig_ReportQuantity_Cri_RI_i1_CQI(b, payload);
             return;
         },
         .cri_ri_cqi => {
@@ -127,7 +145,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!CSI_ReportConfig_ReportQuan
         3 => {
             b.setPath("CSI_ReportConfig_ReportQuantity.cri-RI-i1-CQI");
             var _val: root.CSI_ReportConfig_ReportQuantity_Cri_RI_i1_CQI = undefined;
-            _val = try root.decode_CSI_ReportConfig_ReportQuantity_Cri_RI_i1_CQI(b);
+            _val = try internal.decode_CSI_ReportConfig_ReportQuantity_Cri_RI_i1_CQI(b);
             const _ptr = try b.create(root.CSI_ReportConfig_ReportQuantity_Cri_RI_i1_CQI);
             _ptr.* = _val;
             return .{ .cri_ri_i1_cqi = _ptr };

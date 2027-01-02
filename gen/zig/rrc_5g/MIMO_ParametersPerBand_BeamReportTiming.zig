@@ -3,28 +3,51 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
+
+pub const MIMO_ParametersPerBand_BeamReportTiming_Scs_15kHz = enum(i64) { sym2 = 0, sym4 = 1, sym8 = 2, };
+pub const MIMO_ParametersPerBand_BeamReportTiming_Scs_30kHz = enum(i64) { sym4 = 0, sym8 = 1, sym14 = 2, sym28 = 3, };
+pub const MIMO_ParametersPerBand_BeamReportTiming_Scs_60kHz = enum(i64) { sym8 = 0, sym14 = 1, sym28 = 2, };
+pub const MIMO_ParametersPerBand_BeamReportTiming_Scs_120kHz = enum(i64) { sym14 = 0, sym28 = 1, sym56 = 2, };
 
 // MIMO_ParametersPerBand_BeamReportTiming is a SEQUENCE type
 pub const MIMO_ParametersPerBand_BeamReportTiming = struct {
-    scs_15k_hz: ?i64 = null,
-    scs_30k_hz: ?i64 = null,
-    scs_60k_hz: ?i64 = null,
-    scs_120k_hz: ?i64 = null,
+    scs_15k_hz: ?MIMO_ParametersPerBand_BeamReportTiming_Scs_15kHz = null,
+    scs_30k_hz: ?MIMO_ParametersPerBand_BeamReportTiming_Scs_30kHz = null,
+    scs_60k_hz: ?MIMO_ParametersPerBand_BeamReportTiming_Scs_60kHz = null,
+    scs_120k_hz: ?MIMO_ParametersPerBand_BeamReportTiming_Scs_120kHz = null,
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
@@ -38,28 +61,32 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const MIMO_ParametersPerBand_BeamRepo
         b.setPath("MIMO_ParametersPerBand_BeamReportTiming.scs-15kHz");
         if (v.scs_15k_hz) |*val| {
             runtime.ignore(val);
-            try b.encodeEnumerated(@as(i64, val.*), 3);
+            const _enum_int_2189: i64 = @intFromEnum(val.*);
+            try b.encodeEnumerated(_enum_int_2189, 3);
         }
     }
     if (v.scs_30k_hz != null) {
         b.setPath("MIMO_ParametersPerBand_BeamReportTiming.scs-30kHz");
         if (v.scs_30k_hz) |*val| {
             runtime.ignore(val);
-            try b.encodeEnumerated(@as(i64, val.*), 4);
+            const _enum_int_2190: i64 = @intFromEnum(val.*);
+            try b.encodeEnumerated(_enum_int_2190, 4);
         }
     }
     if (v.scs_60k_hz != null) {
         b.setPath("MIMO_ParametersPerBand_BeamReportTiming.scs-60kHz");
         if (v.scs_60k_hz) |*val| {
             runtime.ignore(val);
-            try b.encodeEnumerated(@as(i64, val.*), 3);
+            const _enum_int_2191: i64 = @intFromEnum(val.*);
+            try b.encodeEnumerated(_enum_int_2191, 3);
         }
     }
     if (v.scs_120k_hz != null) {
         b.setPath("MIMO_ParametersPerBand_BeamReportTiming.scs-120kHz");
         if (v.scs_120k_hz) |*val| {
             runtime.ignore(val);
-            try b.encodeEnumerated(@as(i64, val.*), 3);
+            const _enum_int_2192: i64 = @intFromEnum(val.*);
+            try b.encodeEnumerated(_enum_int_2192, 3);
         }
     }
 }
@@ -75,25 +102,25 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!MIMO_ParametersPerBand_Beam
     const _p_3 = try b.decodeBoolean();
     if (_p_0) {
         b.setPath("MIMO_ParametersPerBand_BeamReportTiming.scs-15kHz");
-        v.scs_15k_hz = try b.decodeEnumerated(3);
+        v.scs_15k_hz = @enumFromInt(try b.decodeEnumerated(3));
     } else {
         v.scs_15k_hz = null;
     }
     if (_p_1) {
         b.setPath("MIMO_ParametersPerBand_BeamReportTiming.scs-30kHz");
-        v.scs_30k_hz = try b.decodeEnumerated(4);
+        v.scs_30k_hz = @enumFromInt(try b.decodeEnumerated(4));
     } else {
         v.scs_30k_hz = null;
     }
     if (_p_2) {
         b.setPath("MIMO_ParametersPerBand_BeamReportTiming.scs-60kHz");
-        v.scs_60k_hz = try b.decodeEnumerated(3);
+        v.scs_60k_hz = @enumFromInt(try b.decodeEnumerated(3));
     } else {
         v.scs_60k_hz = null;
     }
     if (_p_3) {
         b.setPath("MIMO_ParametersPerBand_BeamReportTiming.scs-120kHz");
-        v.scs_120k_hz = try b.decodeEnumerated(3);
+        v.scs_120k_hz = @enumFromInt(try b.decodeEnumerated(3));
     } else {
         v.scs_120k_hz = null;
     }

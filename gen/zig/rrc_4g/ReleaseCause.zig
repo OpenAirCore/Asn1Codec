@@ -3,20 +3,34 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // ReleaseCause is an ENUMERATED type
-pub const ReleaseCause = i64;
+pub const ReleaseCause = enum(i64) {
+    load_balancing_ta_urequired = 0,
+    other = 1,
+    cs_fallback_high_priority_v1020 = 2,
+    rrc_suspend_v1320 = 3,
+};
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const ReleaseCause) runtime.Error!void {
     b.setPath("ReleaseCause");
-    try b.encodeEnumerated(v.*, 4);
+    const _int: i64 = @intFromEnum(v.*);
+    try b.encodeEnumerated(_int, 4);
 }
 
 pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!ReleaseCause {
     try b.enter();
     defer b.leave();
     b.setPath("ReleaseCause");
-    return try b.decodeEnumerated(4);
+    const _raw = try b.decodeEnumerated(4);
+    return switch (_raw) {
+        0 => .load_balancing_ta_urequired,
+        1 => .other,
+        2 => .cs_fallback_high_priority_v1020,
+        3 => .rrc_suspend_v1320,
+        else => return b.fail(error.InvalidEnum),
+    };
 }
 
 pub fn validateImpl(v: *const ReleaseCause) runtime.Error!void { _ = v; }

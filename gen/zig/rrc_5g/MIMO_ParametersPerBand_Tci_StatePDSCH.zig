@@ -3,26 +3,47 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
+
+pub const MIMO_ParametersPerBand_Tci_StatePDSCH_MaxNumberConfiguredTCIstatesPerCC = enum(i64) { n4 = 0, n8 = 1, n16 = 2, n32 = 3, n64 = 4, n128 = 5, };
+pub const MIMO_ParametersPerBand_Tci_StatePDSCH_MaxNumberActiveTCI_PerBWP = enum(i64) { n1 = 0, n2 = 1, n4 = 2, n8 = 3, };
 
 // MIMO_ParametersPerBand_Tci_StatePDSCH is a SEQUENCE type
 pub const MIMO_ParametersPerBand_Tci_StatePDSCH = struct {
-    max_number_configured_tc_istates_per_cc: ?i64 = null,
-    max_number_active_tci_per_bwp: ?i64 = null,
+    max_number_configured_tc_istates_per_cc: ?MIMO_ParametersPerBand_Tci_StatePDSCH_MaxNumberConfiguredTCIstatesPerCC = null,
+    max_number_active_tci_per_bwp: ?MIMO_ParametersPerBand_Tci_StatePDSCH_MaxNumberActiveTCI_PerBWP = null,
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
@@ -34,14 +55,16 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const MIMO_ParametersPerBand_Tci_Stat
         b.setPath("MIMO_ParametersPerBand_Tci_StatePDSCH.maxNumberConfiguredTCIstatesPerCC");
         if (v.max_number_configured_tc_istates_per_cc) |*val| {
             runtime.ignore(val);
-            try b.encodeEnumerated(@as(i64, val.*), 6);
+            const _enum_int_2181: i64 = @intFromEnum(val.*);
+            try b.encodeEnumerated(_enum_int_2181, 6);
         }
     }
     if (v.max_number_active_tci_per_bwp != null) {
         b.setPath("MIMO_ParametersPerBand_Tci_StatePDSCH.maxNumberActiveTCI-PerBWP");
         if (v.max_number_active_tci_per_bwp) |*val| {
             runtime.ignore(val);
-            try b.encodeEnumerated(@as(i64, val.*), 4);
+            const _enum_int_2182: i64 = @intFromEnum(val.*);
+            try b.encodeEnumerated(_enum_int_2182, 4);
         }
     }
 }
@@ -55,13 +78,13 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!MIMO_ParametersPerBand_Tci_
     const _p_1 = try b.decodeBoolean();
     if (_p_0) {
         b.setPath("MIMO_ParametersPerBand_Tci_StatePDSCH.maxNumberConfiguredTCIstatesPerCC");
-        v.max_number_configured_tc_istates_per_cc = try b.decodeEnumerated(6);
+        v.max_number_configured_tc_istates_per_cc = @enumFromInt(try b.decodeEnumerated(6));
     } else {
         v.max_number_configured_tc_istates_per_cc = null;
     }
     if (_p_1) {
         b.setPath("MIMO_ParametersPerBand_Tci_StatePDSCH.maxNumberActiveTCI-PerBWP");
-        v.max_number_active_tci_per_bwp = try b.decodeEnumerated(4);
+        v.max_number_active_tci_per_bwp = @enumFromInt(try b.decodeEnumerated(4));
     } else {
         v.max_number_active_tci_per_bwp = null;
     }

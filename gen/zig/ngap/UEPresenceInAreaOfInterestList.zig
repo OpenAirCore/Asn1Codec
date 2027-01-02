@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // UEPresenceInAreaOfInterestList is a SEQUENCE OF type
 pub const UEPresenceInAreaOfInterestList = []root.UEPresenceInAreaOfInterestItem;
@@ -11,7 +12,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const UEPresenceInAreaOfInterestList)
     b.setPath("UEPresenceInAreaOfInterestList");
     try runtime.encodeList(b, root.UEPresenceInAreaOfInterestItem, v.*, 1, root.maxnoofAoI, false, struct {
         fn item(enc: *runtime.Encoder, item_val: *const root.UEPresenceInAreaOfInterestItem) runtime.Error!void {
-            try root.encode_UEPresenceInAreaOfInterestItem(enc, &item_val.*);
+            try internal.encode_UEPresenceInAreaOfInterestItem(enc, &item_val.*);
         }
     }.item);
 }
@@ -22,7 +23,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!UEPresenceInAreaOfInterestL
     b.setPath("UEPresenceInAreaOfInterestList");
     return try runtime.decodeList(b, root.UEPresenceInAreaOfInterestItem, 1, root.maxnoofAoI, false, struct {
         fn item(dec: *runtime.Decoder) runtime.Error!root.UEPresenceInAreaOfInterestItem {
-            return try root.decode_UEPresenceInAreaOfInterestItem(dec);
+            return try internal.decode_UEPresenceInAreaOfInterestItem(dec);
         }
     }.item);
 }

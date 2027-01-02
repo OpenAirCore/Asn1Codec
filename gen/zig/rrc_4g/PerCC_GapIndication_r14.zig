@@ -3,35 +3,56 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
+
+pub const PerCC_GapIndication_r14_GapIndication_r14 = enum(i64) { gap = 0, ncsg = 1, nogap_no_ncsg = 2, };
 
 // PerCC_GapIndication_r14 is a SEQUENCE type
 pub const PerCC_GapIndication_r14 = struct {
     serv_cell_id_r14: root.ServCellIndex_r13 = 0,
-    gap_indication_r14: i64 = 0,
+    gap_indication_r14: PerCC_GapIndication_r14_GapIndication_r14 = @as(PerCC_GapIndication_r14_GapIndication_r14, .gap),
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const PerCC_GapIndication_r14) runtime.Error!void {
     b.setPath("PerCC_GapIndication_r14");
     b.setPath("PerCC_GapIndication_r14.servCellId-r14");
-    try root.encode_ServCellIndex_r13(b, &v.serv_cell_id_r14);
+    try internal.encode_ServCellIndex_r13(b, &v.serv_cell_id_r14);
     b.setPath("PerCC_GapIndication_r14.gapIndication-r14");
-    try b.encodeEnumerated(@as(i64, v.gap_indication_r14), 3);
+    const _enum_int_390: i64 = @intFromEnum(v.gap_indication_r14);
+    try b.encodeEnumerated(_enum_int_390, 3);
 }
 
 pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!PerCC_GapIndication_r14 {
@@ -40,9 +61,9 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!PerCC_GapIndication_r14 {
     b.setPath("PerCC_GapIndication_r14");
     var v: PerCC_GapIndication_r14 = .{};
     b.setPath("PerCC_GapIndication_r14.servCellId-r14");
-    v.serv_cell_id_r14 = try root.decode_ServCellIndex_r13(b);
+    v.serv_cell_id_r14 = try internal.decode_ServCellIndex_r13(b);
     b.setPath("PerCC_GapIndication_r14.gapIndication-r14");
-    v.gap_indication_r14 = try b.decodeEnumerated(3);
+    v.gap_indication_r14 = @enumFromInt(try b.decodeEnumerated(3));
     return v;
 }
 

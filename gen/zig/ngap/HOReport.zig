@@ -3,10 +3,13 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
+
+pub const HOReport_HandoverReportType = enum(i64) { ho_too_early = 0, ho_to_wrong_cell = 1, intersystem_ping_pong = 2, _, };
 
 // HOReport is a SEQUENCE type
 pub const HOReport = struct {
-    handover_report_type: i64 = 0,
+    handover_report_type: HOReport_HandoverReportType = @as(HOReport_HandoverReportType, .ho_too_early),
     handover_cause: root.Cause = .{ .none = {} },
     sourcecell_cgi: root.NGRAN_CGI = .{ .none = {} },
     targetcell_cgi: root.NGRAN_CGI = .{ .none = {} },
@@ -20,20 +23,37 @@ pub const HOReport = struct {
     unknown_extension_raw: runtime.BitString = .{},
     pub fn useTypedExtensions(self: *@This()) void { self.unknown_extension_raw = .{}; }
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
@@ -48,24 +68,25 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const HOReport) runtime.Error!void {
     try b.encodeBoolean(v.uerlf_report_container != null);
     try b.encodeBoolean(v.ie_extensions != null);
     b.setPath("HOReport.handoverReportType");
-    if (v.handover_report_type < 3) {
+    const _enum_int_49: i64 = @intFromEnum(v.handover_report_type);
+    if (_enum_int_49 < 3) {
         try b.encodeBoolean(false);
-        try b.encodeConstrainedInt(@as(i64, v.handover_report_type), 0, 2);
+        try b.encodeConstrainedInt(_enum_int_49, 0, 2);
     } else {
         try b.encodeBoolean(true);
-        try b.encodeNormallySmallLength(@as(i64, v.handover_report_type) - 3);
+        try b.encodeNormallySmallLength(_enum_int_49 - 3);
     }
     b.setPath("HOReport.handoverCause");
-    try root.encode_Cause(b, &v.handover_cause);
+    try internal.encode_Cause(b, &v.handover_cause);
     b.setPath("HOReport.sourcecellCGI");
-    try root.encode_NGRAN_CGI(b, &v.sourcecell_cgi);
+    try internal.encode_NGRAN_CGI(b, &v.sourcecell_cgi);
     b.setPath("HOReport.targetcellCGI");
-    try root.encode_NGRAN_CGI(b, &v.targetcell_cgi);
+    try internal.encode_NGRAN_CGI(b, &v.targetcell_cgi);
     if (v.reestablishmentcell_cgi != null) {
         b.setPath("HOReport.reestablishmentcellCGI");
         if (v.reestablishmentcell_cgi) |*val| {
             runtime.ignore(val);
-            try root.encode_NGRAN_CGI(b, &val.*);
+            try internal.encode_NGRAN_CGI(b, &val.*);
         }
     }
     if (v.sourcecell_c_rnti != null) {
@@ -79,28 +100,28 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const HOReport) runtime.Error!void {
         b.setPath("HOReport.targetcellinE-UTRAN");
         if (v.targetcellin_e_utran) |*val| {
             runtime.ignore(val);
-            try root.encode_EUTRA_CGI(b, &val.*);
+            try internal.encode_EUTRA_CGI(b, &val.*);
         }
     }
     if (v.mobility_information != null) {
         b.setPath("HOReport.mobilityInformation");
         if (v.mobility_information) |*val| {
             runtime.ignore(val);
-            try root.encode_MobilityInformation(b, &val.*);
+            try internal.encode_MobilityInformation(b, &val.*);
         }
     }
     if (v.uerlf_report_container != null) {
         b.setPath("HOReport.uERLFReportContainer");
         if (v.uerlf_report_container) |*val| {
             runtime.ignore(val);
-            try root.encode_UERLFReportContainer(b, &val.*);
+            try internal.encode_UERLFReportContainer(b, &val.*);
         }
     }
     if (v.ie_extensions != null) {
         b.setPath("HOReport.iE-Extensions");
         if (v.ie_extensions) |*val| {
             runtime.ignore(val);
-            try runtime.encodeList(b, root.HOReport_ExtIEs, val.*, 1, root.maxProtocolExtensions, false, root.encode_HOReport_ExtIEs);
+            try runtime.encodeList(b, root.HOReport_ExtIEs, val.*, 1, root.maxProtocolExtensions, false, internal.encode_HOReport_ExtIEs);
         }
     }
     if (has_extensions) {
@@ -141,22 +162,23 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!HOReport {
     const _p_8 = try b.decodeBoolean();
     const _p_9 = try b.decodeBoolean();
     b.setPath("HOReport.handoverReportType");
-    const _ext_val_25 = try b.decodeBoolean();
-    if (_ext_val_25) {
-        const _ns_val_26 = try b.decodeNormallySmallLength();
-        v.handover_report_type = 3 + _ns_val_26;
+    const _ext_val_50 = try b.decodeBoolean();
+    if (_ext_val_50) {
+        const _ns_val_51 = try b.decodeNormallySmallLength();
+        const _enum_raw_52 = std.math.add(i64, 3, _ns_val_51) catch return b.fail(error.ConstraintViolation);
+        v.handover_report_type = @enumFromInt(_enum_raw_52);
     } else {
-        v.handover_report_type = try b.decodeConstrainedInt(0, 2);
+        v.handover_report_type = @enumFromInt(try b.decodeConstrainedInt(0, 2));
     }
     b.setPath("HOReport.handoverCause");
-    v.handover_cause = try root.decode_Cause(b);
+    v.handover_cause = try internal.decode_Cause(b);
     b.setPath("HOReport.sourcecellCGI");
-    v.sourcecell_cgi = try root.decode_NGRAN_CGI(b);
+    v.sourcecell_cgi = try internal.decode_NGRAN_CGI(b);
     b.setPath("HOReport.targetcellCGI");
-    v.targetcell_cgi = try root.decode_NGRAN_CGI(b);
+    v.targetcell_cgi = try internal.decode_NGRAN_CGI(b);
     if (_p_4) {
         b.setPath("HOReport.reestablishmentcellCGI");
-        v.reestablishmentcell_cgi = try root.decode_NGRAN_CGI(b);
+        v.reestablishmentcell_cgi = try internal.decode_NGRAN_CGI(b);
     } else {
         v.reestablishmentcell_cgi = null;
     }
@@ -168,25 +190,25 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!HOReport {
     }
     if (_p_6) {
         b.setPath("HOReport.targetcellinE-UTRAN");
-        v.targetcellin_e_utran = try root.decode_EUTRA_CGI(b);
+        v.targetcellin_e_utran = try internal.decode_EUTRA_CGI(b);
     } else {
         v.targetcellin_e_utran = null;
     }
     if (_p_7) {
         b.setPath("HOReport.mobilityInformation");
-        v.mobility_information = try root.decode_MobilityInformation(b);
+        v.mobility_information = try internal.decode_MobilityInformation(b);
     } else {
         v.mobility_information = null;
     }
     if (_p_8) {
         b.setPath("HOReport.uERLFReportContainer");
-        v.uerlf_report_container = try root.decode_UERLFReportContainer(b);
+        v.uerlf_report_container = try internal.decode_UERLFReportContainer(b);
     } else {
         v.uerlf_report_container = null;
     }
     if (_p_9) {
         b.setPath("HOReport.iE-Extensions");
-        v.ie_extensions = try runtime.decodeList(b, root.HOReport_ExtIEs, 1, root.maxProtocolExtensions, false, root.decode_HOReport_ExtIEs);
+        v.ie_extensions = try runtime.decodeList(b, root.HOReport_ExtIEs, 1, root.maxProtocolExtensions, false, internal.decode_HOReport_ExtIEs);
     } else {
         v.ie_extensions = null;
     }

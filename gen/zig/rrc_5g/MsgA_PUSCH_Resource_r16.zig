@@ -3,46 +3,70 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
+
+pub const MsgA_PUSCH_Resource_r16_NrofMsgA_PO_PerSlot_r16 = enum(i64) { one = 0, two = 1, three = 2, six = 3, };
+pub const MsgA_PUSCH_Resource_r16_MappingTypeMsgA_PUSCH_r16 = enum(i64) { type_a = 0, type_b = 1, };
+pub const MsgA_PUSCH_Resource_r16_NrofMsgA_PO_FDM_r16 = enum(i64) { one = 0, two = 1, four = 2, eight = 3, };
+pub const MsgA_PUSCH_Resource_r16_MsgA_IntraSlotFrequencyHopping_r16 = enum(i64) { enabled = 0, };
+pub const MsgA_PUSCH_Resource_r16_MsgA_Alpha_r16 = enum(i64) { alpha0 = 0, alpha04 = 1, alpha05 = 2, alpha06 = 3, alpha07 = 4, alpha08 = 5, alpha09 = 6, alpha1 = 7, };
 
 // MsgA_PUSCH_Resource_r16 is a SEQUENCE type
 pub const MsgA_PUSCH_Resource_r16 = struct {
     msg_a_mcs_r16: i64 = 0,
     nrof_slots_msg_a_pusch_r16: i64 = 0,
-    nrof_msg_a_po_per_slot_r16: i64 = 0,
+    nrof_msg_a_po_per_slot_r16: MsgA_PUSCH_Resource_r16_NrofMsgA_PO_PerSlot_r16 = @as(MsgA_PUSCH_Resource_r16_NrofMsgA_PO_PerSlot_r16, .one),
     msg_a_pusch_time_domain_offset_r16: i64 = 0,
     msg_a_pusch_time_domain_allocation_r16: ?i64 = null,
     start_symbol_and_length_msg_a_po_r16: ?i64 = null,
-    mapping_type_msg_a_pusch_r16: ?i64 = null,
+    mapping_type_msg_a_pusch_r16: ?MsgA_PUSCH_Resource_r16_MappingTypeMsgA_PUSCH_r16 = null,
     guard_period_msg_a_pusch_r16: ?i64 = null,
     guard_band_msg_a_pusch_r16: i64 = 0,
     frequency_start_msg_a_pusch_r16: i64 = 0,
     nrof_pr_bs_per_msg_a_po_r16: i64 = 0,
-    nrof_msg_a_po_fdm_r16: i64 = 0,
-    msg_a_intra_slot_frequency_hopping_r16: ?i64 = null,
+    nrof_msg_a_po_fdm_r16: MsgA_PUSCH_Resource_r16_NrofMsgA_PO_FDM_r16 = @as(MsgA_PUSCH_Resource_r16_NrofMsgA_PO_FDM_r16, .one),
+    msg_a_intra_slot_frequency_hopping_r16: ?MsgA_PUSCH_Resource_r16_MsgA_IntraSlotFrequencyHopping_r16 = null,
     msg_a_hopping_bits_r16: ?runtime.BitString = null,
     msg_a_dmrs_config_r16: root.MsgA_DMRS_Config_r16 = .{},
     nrof_dmrs_sequences_r16: i64 = 0,
-    msg_a_alpha_r16: ?i64 = null,
+    msg_a_alpha_r16: ?MsgA_PUSCH_Resource_r16_MsgA_Alpha_r16 = null,
     interlace_index_first_po_msg_a_pusch_r16: ?i64 = null,
     nrof_interlaces_per_msg_a_po_r16: ?i64 = null,
     unknown_extension_payloads: []?[]u8 = &.{},
     unknown_extension_raw: runtime.BitString = .{},
     pub fn useTypedExtensions(self: *@This()) void { self.unknown_extension_raw = .{}; }
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
@@ -64,7 +88,8 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const MsgA_PUSCH_Resource_r16) runtim
     b.setPath("MsgA_PUSCH_Resource_r16.nrofSlotsMsgA-PUSCH-r16");
     try b.encodeConstrainedInt(@as(i64, v.nrof_slots_msg_a_pusch_r16), 1, 4);
     b.setPath("MsgA_PUSCH_Resource_r16.nrofMsgA-PO-PerSlot-r16");
-    try b.encodeEnumerated(@as(i64, v.nrof_msg_a_po_per_slot_r16), 4);
+    const _enum_int_343: i64 = @intFromEnum(v.nrof_msg_a_po_per_slot_r16);
+    try b.encodeEnumerated(_enum_int_343, 4);
     b.setPath("MsgA_PUSCH_Resource_r16.msgA-PUSCH-TimeDomainOffset-r16");
     try b.encodeConstrainedInt(@as(i64, v.msg_a_pusch_time_domain_offset_r16), 1, 32);
     if (v.msg_a_pusch_time_domain_allocation_r16 != null) {
@@ -85,7 +110,8 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const MsgA_PUSCH_Resource_r16) runtim
         b.setPath("MsgA_PUSCH_Resource_r16.mappingTypeMsgA-PUSCH-r16");
         if (v.mapping_type_msg_a_pusch_r16) |*val| {
             runtime.ignore(val);
-            try b.encodeEnumerated(@as(i64, val.*), 2);
+            const _enum_int_344: i64 = @intFromEnum(val.*);
+            try b.encodeEnumerated(_enum_int_344, 2);
         }
     }
     if (v.guard_period_msg_a_pusch_r16 != null) {
@@ -102,12 +128,14 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const MsgA_PUSCH_Resource_r16) runtim
     b.setPath("MsgA_PUSCH_Resource_r16.nrofPRBs-PerMsgA-PO-r16");
     try b.encodeConstrainedInt(@as(i64, v.nrof_pr_bs_per_msg_a_po_r16), 1, 32);
     b.setPath("MsgA_PUSCH_Resource_r16.nrofMsgA-PO-FDM-r16");
-    try b.encodeEnumerated(@as(i64, v.nrof_msg_a_po_fdm_r16), 4);
+    const _enum_int_345: i64 = @intFromEnum(v.nrof_msg_a_po_fdm_r16);
+    try b.encodeEnumerated(_enum_int_345, 4);
     if (v.msg_a_intra_slot_frequency_hopping_r16 != null) {
         b.setPath("MsgA_PUSCH_Resource_r16.msgA-IntraSlotFrequencyHopping-r16");
         if (v.msg_a_intra_slot_frequency_hopping_r16) |*val| {
             runtime.ignore(val);
-            try b.encodeEnumerated(@as(i64, val.*), 1);
+            const _enum_int_346: i64 = @intFromEnum(val.*);
+            try b.encodeEnumerated(_enum_int_346, 1);
         }
     }
     if (v.msg_a_hopping_bits_r16 != null) {
@@ -118,14 +146,15 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const MsgA_PUSCH_Resource_r16) runtim
         }
     }
     b.setPath("MsgA_PUSCH_Resource_r16.msgA-DMRS-Config-r16");
-    try root.encode_MsgA_DMRS_Config_r16(b, &v.msg_a_dmrs_config_r16);
+    try internal.encode_MsgA_DMRS_Config_r16(b, &v.msg_a_dmrs_config_r16);
     b.setPath("MsgA_PUSCH_Resource_r16.nrofDMRS-Sequences-r16");
     try b.encodeConstrainedInt(@as(i64, v.nrof_dmrs_sequences_r16), 1, 2);
     if (v.msg_a_alpha_r16 != null) {
         b.setPath("MsgA_PUSCH_Resource_r16.msgA-Alpha-r16");
         if (v.msg_a_alpha_r16) |*val| {
             runtime.ignore(val);
-            try b.encodeEnumerated(@as(i64, val.*), 8);
+            const _enum_int_347: i64 = @intFromEnum(val.*);
+            try b.encodeEnumerated(_enum_int_347, 8);
         }
     }
     if (v.interlace_index_first_po_msg_a_pusch_r16 != null) {
@@ -187,7 +216,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!MsgA_PUSCH_Resource_r16 {
     b.setPath("MsgA_PUSCH_Resource_r16.nrofSlotsMsgA-PUSCH-r16");
     v.nrof_slots_msg_a_pusch_r16 = try b.decodeConstrainedInt(1, 4);
     b.setPath("MsgA_PUSCH_Resource_r16.nrofMsgA-PO-PerSlot-r16");
-    v.nrof_msg_a_po_per_slot_r16 = try b.decodeEnumerated(4);
+    v.nrof_msg_a_po_per_slot_r16 = @enumFromInt(try b.decodeEnumerated(4));
     b.setPath("MsgA_PUSCH_Resource_r16.msgA-PUSCH-TimeDomainOffset-r16");
     v.msg_a_pusch_time_domain_offset_r16 = try b.decodeConstrainedInt(1, 32);
     if (_p_4) {
@@ -204,7 +233,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!MsgA_PUSCH_Resource_r16 {
     }
     if (_p_6) {
         b.setPath("MsgA_PUSCH_Resource_r16.mappingTypeMsgA-PUSCH-r16");
-        v.mapping_type_msg_a_pusch_r16 = try b.decodeEnumerated(2);
+        v.mapping_type_msg_a_pusch_r16 = @enumFromInt(try b.decodeEnumerated(2));
     } else {
         v.mapping_type_msg_a_pusch_r16 = null;
     }
@@ -221,10 +250,10 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!MsgA_PUSCH_Resource_r16 {
     b.setPath("MsgA_PUSCH_Resource_r16.nrofPRBs-PerMsgA-PO-r16");
     v.nrof_pr_bs_per_msg_a_po_r16 = try b.decodeConstrainedInt(1, 32);
     b.setPath("MsgA_PUSCH_Resource_r16.nrofMsgA-PO-FDM-r16");
-    v.nrof_msg_a_po_fdm_r16 = try b.decodeEnumerated(4);
+    v.nrof_msg_a_po_fdm_r16 = @enumFromInt(try b.decodeEnumerated(4));
     if (_p_12) {
         b.setPath("MsgA_PUSCH_Resource_r16.msgA-IntraSlotFrequencyHopping-r16");
-        v.msg_a_intra_slot_frequency_hopping_r16 = try b.decodeEnumerated(1);
+        v.msg_a_intra_slot_frequency_hopping_r16 = @enumFromInt(try b.decodeEnumerated(1));
     } else {
         v.msg_a_intra_slot_frequency_hopping_r16 = null;
     }
@@ -235,12 +264,12 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!MsgA_PUSCH_Resource_r16 {
         v.msg_a_hopping_bits_r16 = null;
     }
     b.setPath("MsgA_PUSCH_Resource_r16.msgA-DMRS-Config-r16");
-    v.msg_a_dmrs_config_r16 = try root.decode_MsgA_DMRS_Config_r16(b);
+    v.msg_a_dmrs_config_r16 = try internal.decode_MsgA_DMRS_Config_r16(b);
     b.setPath("MsgA_PUSCH_Resource_r16.nrofDMRS-Sequences-r16");
     v.nrof_dmrs_sequences_r16 = try b.decodeConstrainedInt(1, 2);
     if (_p_16) {
         b.setPath("MsgA_PUSCH_Resource_r16.msgA-Alpha-r16");
-        v.msg_a_alpha_r16 = try b.decodeEnumerated(8);
+        v.msg_a_alpha_r16 = @enumFromInt(try b.decodeEnumerated(8));
     } else {
         v.msg_a_alpha_r16 = null;
     }

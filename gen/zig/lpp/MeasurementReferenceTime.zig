@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // MeasurementReferenceTime is a SEQUENCE type
 pub const MeasurementReferenceTime = struct {
@@ -15,20 +16,37 @@ pub const MeasurementReferenceTime = struct {
     unknown_extension_raw: runtime.BitString = .{},
     pub fn useTypedExtensions(self: *@This()) void { self.unknown_extension_raw = .{}; }
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
@@ -40,7 +58,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const MeasurementReferenceTime) runti
     try b.encodeBoolean(v.gnss_tod_unc != null);
     try b.encodeBoolean(v.network_time != null);
     b.setPath("MeasurementReferenceTime.gnss-TOD-msec");
-    try root.encode_GNSS_TOD_msec_r16(b, &v.gnss_tod_msec);
+    try internal.encode_GNSS_TOD_msec_r16(b, &v.gnss_tod_msec);
     if (v.gnss_tod_frac != null) {
         b.setPath("MeasurementReferenceTime.gnss-TOD-frac");
         if (v.gnss_tod_frac) |*val| {
@@ -56,12 +74,12 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const MeasurementReferenceTime) runti
         }
     }
     b.setPath("MeasurementReferenceTime.gnss-TimeID");
-    try root.encode_GNSS_ID(b, &v.gnss_time_id);
+    try internal.encode_GNSS_ID(b, &v.gnss_time_id);
     if (v.network_time != null) {
         b.setPath("MeasurementReferenceTime.networkTime");
         if (v.network_time) |*val| {
             runtime.ignore(val);
-            try root.encode_MeasurementReferenceTime_NetworkTime(b, &val.*);
+            try internal.encode_MeasurementReferenceTime_NetworkTime(b, &val.*);
         }
     }
     if (has_extensions) {
@@ -99,7 +117,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!MeasurementReferenceTime {
     const _p_2 = try b.decodeBoolean();
     const _p_4 = try b.decodeBoolean();
     b.setPath("MeasurementReferenceTime.gnss-TOD-msec");
-    v.gnss_tod_msec = try root.decode_GNSS_TOD_msec_r16(b);
+    v.gnss_tod_msec = try internal.decode_GNSS_TOD_msec_r16(b);
     if (_p_1) {
         b.setPath("MeasurementReferenceTime.gnss-TOD-frac");
         v.gnss_tod_frac = try b.decodeConstrainedInt(0, 3999);
@@ -113,10 +131,10 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!MeasurementReferenceTime {
         v.gnss_tod_unc = null;
     }
     b.setPath("MeasurementReferenceTime.gnss-TimeID");
-    v.gnss_time_id = try root.decode_GNSS_ID(b);
+    v.gnss_time_id = try internal.decode_GNSS_ID(b);
     if (_p_4) {
         b.setPath("MeasurementReferenceTime.networkTime");
-        v.network_time = try root.decode_MeasurementReferenceTime_NetworkTime(b);
+        v.network_time = try internal.decode_MeasurementReferenceTime_NetworkTime(b);
     } else {
         v.network_time = null;
     }

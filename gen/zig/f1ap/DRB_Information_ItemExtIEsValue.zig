@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // DRB_Information_ItemExtIEsValue is a CHOICE type for DRB_Information_ItemExtIEs values
 pub const DRB_Information_ItemExtIEsValue = union(enum) {
@@ -12,20 +13,37 @@ pub const DRB_Information_ItemExtIEsValue = union(enum) {
     ps_ibased_sd_udiscard_dl: *root.PSIbasedSDUdiscardDL,
     ue_performance_delay_monitoring: *root.UEPerformanceDelayMonitoring,
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
@@ -42,16 +60,16 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const DRB_Information_ItemExtIEsValue
     switch (v.*) {
         .none => {},
         .ecn_markingor_congestion_information_reporting_request => |payload| {
-            try root.encode_ECNMarkingorCongestionInformationReportingRequest(b, payload);
+            try internal.encode_ECNMarkingorCongestionInformationReportingRequest(b, payload);
         },
         .ps_ibased_sd_udiscard_ul => |payload| {
-            try root.encode_PSIbasedSDUdiscardUL(b, payload);
+            try internal.encode_PSIbasedSDUdiscardUL(b, payload);
         },
         .ps_ibased_sd_udiscard_dl => |payload| {
-            try root.encode_PSIbasedSDUdiscardDL(b, payload);
+            try internal.encode_PSIbasedSDUdiscardDL(b, payload);
         },
         .ue_performance_delay_monitoring => |payload| {
-            try root.encode_UEPerformanceDelayMonitoring(b, payload);
+            try internal.encode_UEPerformanceDelayMonitoring(b, payload);
         },
     }
 }
@@ -65,7 +83,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!DRB_Information_ItemExtIEsV
         0 => {
             if (b.encoding == .aper) b.alignToByte();
             var val_tmp: root.ECNMarkingorCongestionInformationReportingRequest = undefined;
-            val_tmp = try root.decode_ECNMarkingorCongestionInformationReportingRequest(b);
+            val_tmp = try internal.decode_ECNMarkingorCongestionInformationReportingRequest(b);
             const ptr = try b.create(root.ECNMarkingorCongestionInformationReportingRequest);
             ptr.* = val_tmp;
             return .{ .ecn_markingor_congestion_information_reporting_request = ptr };
@@ -73,7 +91,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!DRB_Information_ItemExtIEsV
         1 => {
             if (b.encoding == .aper) b.alignToByte();
             var val_tmp: root.PSIbasedSDUdiscardUL = undefined;
-            val_tmp = try root.decode_PSIbasedSDUdiscardUL(b);
+            val_tmp = try internal.decode_PSIbasedSDUdiscardUL(b);
             const ptr = try b.create(root.PSIbasedSDUdiscardUL);
             ptr.* = val_tmp;
             return .{ .ps_ibased_sd_udiscard_ul = ptr };
@@ -81,7 +99,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!DRB_Information_ItemExtIEsV
         2 => {
             if (b.encoding == .aper) b.alignToByte();
             var val_tmp: root.PSIbasedSDUdiscardDL = undefined;
-            val_tmp = try root.decode_PSIbasedSDUdiscardDL(b);
+            val_tmp = try internal.decode_PSIbasedSDUdiscardDL(b);
             const ptr = try b.create(root.PSIbasedSDUdiscardDL);
             ptr.* = val_tmp;
             return .{ .ps_ibased_sd_udiscard_dl = ptr };
@@ -89,7 +107,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!DRB_Information_ItemExtIEsV
         3 => {
             if (b.encoding == .aper) b.alignToByte();
             var val_tmp: root.UEPerformanceDelayMonitoring = undefined;
-            val_tmp = try root.decode_UEPerformanceDelayMonitoring(b);
+            val_tmp = try internal.decode_UEPerformanceDelayMonitoring(b);
             const ptr = try b.create(root.UEPerformanceDelayMonitoring);
             ptr.* = val_tmp;
             return .{ .ue_performance_delay_monitoring = ptr };

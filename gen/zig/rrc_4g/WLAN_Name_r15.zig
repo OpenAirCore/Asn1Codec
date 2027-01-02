@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // WLAN_Name_r15 is an OCTET STRING type
 pub const WLAN_Name_r15 = []u8;

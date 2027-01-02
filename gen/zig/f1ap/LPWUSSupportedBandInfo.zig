@@ -3,32 +3,55 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
+
+pub const LPWUSSupportedBandInfo_MinimumTimeGapIndication = enum(i64) { cap1 = 0, cap2 = 1, cap3 = 2, _, };
+pub const LPWUSSupportedBandInfo_OOKIndication = enum(i64) { supported = 0, _, };
+pub const LPWUSSupportedBandInfo_OFDMIndication = enum(i64) { supported = 0, _, };
+pub const LPWUSSupportedBandInfo_LP_SSIndication = enum(i64) { supported = 0, _, };
 
 // LPWUSSupportedBandInfo is a SEQUENCE type
 pub const LPWUSSupportedBandInfo = struct {
-    minimum_time_gap_indication: i64 = 0,
-    ook_indication: ?i64 = null,
-    ofdm_indication: ?i64 = null,
-    lp_ss_indication: ?i64 = null,
+    minimum_time_gap_indication: LPWUSSupportedBandInfo_MinimumTimeGapIndication = @as(LPWUSSupportedBandInfo_MinimumTimeGapIndication, .cap1),
+    ook_indication: ?LPWUSSupportedBandInfo_OOKIndication = null,
+    ofdm_indication: ?LPWUSSupportedBandInfo_OFDMIndication = null,
+    lp_ss_indication: ?LPWUSSupportedBandInfo_LP_SSIndication = null,
     ie_extension: ?[]root.LPWUSSupportedBandInfo_ExtIEs = null,
     unknown_extension_payloads: []?[]u8 = &.{},
     unknown_extension_raw: runtime.BitString = .{},
     pub fn useTypedExtensions(self: *@This()) void { self.unknown_extension_raw = .{}; }
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
@@ -41,23 +64,25 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const LPWUSSupportedBandInfo) runtime
     try b.encodeBoolean(v.lp_ss_indication != null);
     try b.encodeBoolean(v.ie_extension != null);
     b.setPath("LPWUSSupportedBandInfo.minimumTimeGapIndication");
-    if (v.minimum_time_gap_indication < 3) {
+    const _enum_int_67: i64 = @intFromEnum(v.minimum_time_gap_indication);
+    if (_enum_int_67 < 3) {
         try b.encodeBoolean(false);
-        try b.encodeConstrainedInt(@as(i64, v.minimum_time_gap_indication), 0, 2);
+        try b.encodeConstrainedInt(_enum_int_67, 0, 2);
     } else {
         try b.encodeBoolean(true);
-        try b.encodeNormallySmallLength(@as(i64, v.minimum_time_gap_indication) - 3);
+        try b.encodeNormallySmallLength(_enum_int_67 - 3);
     }
     if (v.ook_indication != null) {
         b.setPath("LPWUSSupportedBandInfo.oOKIndication");
         if (v.ook_indication) |*val| {
             runtime.ignore(val);
-            if (val.* < 1) {
+            const _enum_int_68: i64 = @intFromEnum(val.*);
+            if (_enum_int_68 < 1) {
                 try b.encodeBoolean(false);
-                try b.encodeConstrainedInt(@as(i64, val.*), 0, 0);
+                try b.encodeConstrainedInt(_enum_int_68, 0, 0);
             } else {
                 try b.encodeBoolean(true);
-                try b.encodeNormallySmallLength(@as(i64, val.*) - 1);
+                try b.encodeNormallySmallLength(_enum_int_68 - 1);
             }
         }
     }
@@ -65,12 +90,13 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const LPWUSSupportedBandInfo) runtime
         b.setPath("LPWUSSupportedBandInfo.oFDMIndication");
         if (v.ofdm_indication) |*val| {
             runtime.ignore(val);
-            if (val.* < 1) {
+            const _enum_int_69: i64 = @intFromEnum(val.*);
+            if (_enum_int_69 < 1) {
                 try b.encodeBoolean(false);
-                try b.encodeConstrainedInt(@as(i64, val.*), 0, 0);
+                try b.encodeConstrainedInt(_enum_int_69, 0, 0);
             } else {
                 try b.encodeBoolean(true);
-                try b.encodeNormallySmallLength(@as(i64, val.*) - 1);
+                try b.encodeNormallySmallLength(_enum_int_69 - 1);
             }
         }
     }
@@ -78,12 +104,13 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const LPWUSSupportedBandInfo) runtime
         b.setPath("LPWUSSupportedBandInfo.lP-SSIndication");
         if (v.lp_ss_indication) |*val| {
             runtime.ignore(val);
-            if (val.* < 1) {
+            const _enum_int_70: i64 = @intFromEnum(val.*);
+            if (_enum_int_70 < 1) {
                 try b.encodeBoolean(false);
-                try b.encodeConstrainedInt(@as(i64, val.*), 0, 0);
+                try b.encodeConstrainedInt(_enum_int_70, 0, 0);
             } else {
                 try b.encodeBoolean(true);
-                try b.encodeNormallySmallLength(@as(i64, val.*) - 1);
+                try b.encodeNormallySmallLength(_enum_int_70 - 1);
             }
         }
     }
@@ -91,7 +118,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const LPWUSSupportedBandInfo) runtime
         b.setPath("LPWUSSupportedBandInfo.iE-Extension");
         if (v.ie_extension) |*val| {
             runtime.ignore(val);
-            try runtime.encodeList(b, root.LPWUSSupportedBandInfo_ExtIEs, val.*, 1, root.maxProtocolExtensions, false, root.encode_LPWUSSupportedBandInfo_ExtIEs);
+            try runtime.encodeList(b, root.LPWUSSupportedBandInfo_ExtIEs, val.*, 1, root.maxProtocolExtensions, false, internal.encode_LPWUSSupportedBandInfo_ExtIEs);
         }
     }
     if (has_extensions) {
@@ -130,52 +157,56 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!LPWUSSupportedBandInfo {
     const _p_3 = try b.decodeBoolean();
     const _p_4 = try b.decodeBoolean();
     b.setPath("LPWUSSupportedBandInfo.minimumTimeGapIndication");
-    const _ext_val_31 = try b.decodeBoolean();
-    if (_ext_val_31) {
-        const _ns_val_32 = try b.decodeNormallySmallLength();
-        v.minimum_time_gap_indication = 3 + _ns_val_32;
+    const _ext_val_71 = try b.decodeBoolean();
+    if (_ext_val_71) {
+        const _ns_val_72 = try b.decodeNormallySmallLength();
+        const _enum_raw_73 = std.math.add(i64, 3, _ns_val_72) catch return b.fail(error.ConstraintViolation);
+        v.minimum_time_gap_indication = @enumFromInt(_enum_raw_73);
     } else {
-        v.minimum_time_gap_indication = try b.decodeConstrainedInt(0, 2);
+        v.minimum_time_gap_indication = @enumFromInt(try b.decodeConstrainedInt(0, 2));
     }
     if (_p_1) {
         b.setPath("LPWUSSupportedBandInfo.oOKIndication");
-        const _ext_val_33 = try b.decodeBoolean();
-        if (_ext_val_33) {
-            const _ns_val_34 = try b.decodeNormallySmallLength();
-            v.ook_indication = 1 + _ns_val_34;
+        const _ext_val_74 = try b.decodeBoolean();
+        if (_ext_val_74) {
+            const _ns_val_75 = try b.decodeNormallySmallLength();
+            const _enum_raw_76 = std.math.add(i64, 1, _ns_val_75) catch return b.fail(error.ConstraintViolation);
+            v.ook_indication = @enumFromInt(_enum_raw_76);
         } else {
-            v.ook_indication = try b.decodeConstrainedInt(0, 0);
+            v.ook_indication = @enumFromInt(try b.decodeConstrainedInt(0, 0));
         }
     } else {
         v.ook_indication = null;
     }
     if (_p_2) {
         b.setPath("LPWUSSupportedBandInfo.oFDMIndication");
-        const _ext_val_35 = try b.decodeBoolean();
-        if (_ext_val_35) {
-            const _ns_val_36 = try b.decodeNormallySmallLength();
-            v.ofdm_indication = 1 + _ns_val_36;
+        const _ext_val_77 = try b.decodeBoolean();
+        if (_ext_val_77) {
+            const _ns_val_78 = try b.decodeNormallySmallLength();
+            const _enum_raw_79 = std.math.add(i64, 1, _ns_val_78) catch return b.fail(error.ConstraintViolation);
+            v.ofdm_indication = @enumFromInt(_enum_raw_79);
         } else {
-            v.ofdm_indication = try b.decodeConstrainedInt(0, 0);
+            v.ofdm_indication = @enumFromInt(try b.decodeConstrainedInt(0, 0));
         }
     } else {
         v.ofdm_indication = null;
     }
     if (_p_3) {
         b.setPath("LPWUSSupportedBandInfo.lP-SSIndication");
-        const _ext_val_37 = try b.decodeBoolean();
-        if (_ext_val_37) {
-            const _ns_val_38 = try b.decodeNormallySmallLength();
-            v.lp_ss_indication = 1 + _ns_val_38;
+        const _ext_val_80 = try b.decodeBoolean();
+        if (_ext_val_80) {
+            const _ns_val_81 = try b.decodeNormallySmallLength();
+            const _enum_raw_82 = std.math.add(i64, 1, _ns_val_81) catch return b.fail(error.ConstraintViolation);
+            v.lp_ss_indication = @enumFromInt(_enum_raw_82);
         } else {
-            v.lp_ss_indication = try b.decodeConstrainedInt(0, 0);
+            v.lp_ss_indication = @enumFromInt(try b.decodeConstrainedInt(0, 0));
         }
     } else {
         v.lp_ss_indication = null;
     }
     if (_p_4) {
         b.setPath("LPWUSSupportedBandInfo.iE-Extension");
-        v.ie_extension = try runtime.decodeList(b, root.LPWUSSupportedBandInfo_ExtIEs, 1, root.maxProtocolExtensions, false, root.decode_LPWUSSupportedBandInfo_ExtIEs);
+        v.ie_extension = try runtime.decodeList(b, root.LPWUSSupportedBandInfo_ExtIEs, 1, root.maxProtocolExtensions, false, internal.decode_LPWUSSupportedBandInfo_ExtIEs);
     } else {
         v.ie_extension = null;
     }

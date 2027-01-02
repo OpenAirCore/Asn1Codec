@@ -3,26 +3,47 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
+
+pub const DRX_Config_r15_Drx_RetransmissionTimerShortTTI_r15 = enum(i64) { tti10 = 0, tti20 = 1, tti40 = 2, tti64 = 3, tti80 = 4, tti96 = 5, tti112 = 6, tti128 = 7, tti160 = 8, tti320 = 9, };
+pub const DRX_Config_r15_Drx_UL_RetransmissionTimerShortTTI_r15 = enum(i64) { tti0 = 0, tti1 = 1, tti2 = 2, tti4 = 3, tti6 = 4, tti8 = 5, tti16 = 6, tti24 = 7, tti33 = 8, tti40 = 9, tti64 = 10, tti80 = 11, tti96 = 12, tti112 = 13, tti128 = 14, tti160 = 15, tti320 = 16, };
 
 // DRX_Config_r15 is a SEQUENCE type
 pub const DRX_Config_r15 = struct {
-    drx_retransmission_timer_short_tti_r15: ?i64 = null,
-    drx_ul_retransmission_timer_short_tti_r15: ?i64 = null,
+    drx_retransmission_timer_short_tti_r15: ?DRX_Config_r15_Drx_RetransmissionTimerShortTTI_r15 = null,
+    drx_ul_retransmission_timer_short_tti_r15: ?DRX_Config_r15_Drx_UL_RetransmissionTimerShortTTI_r15 = null,
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
@@ -34,14 +55,16 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const DRX_Config_r15) runtime.Error!v
         b.setPath("DRX_Config_r15.drx-RetransmissionTimerShortTTI-r15");
         if (v.drx_retransmission_timer_short_tti_r15) |*val| {
             runtime.ignore(val);
-            try b.encodeEnumerated(@as(i64, val.*), 10);
+            const _enum_int_356: i64 = @intFromEnum(val.*);
+            try b.encodeEnumerated(_enum_int_356, 10);
         }
     }
     if (v.drx_ul_retransmission_timer_short_tti_r15 != null) {
         b.setPath("DRX_Config_r15.drx-UL-RetransmissionTimerShortTTI-r15");
         if (v.drx_ul_retransmission_timer_short_tti_r15) |*val| {
             runtime.ignore(val);
-            try b.encodeEnumerated(@as(i64, val.*), 17);
+            const _enum_int_357: i64 = @intFromEnum(val.*);
+            try b.encodeEnumerated(_enum_int_357, 17);
         }
     }
 }
@@ -55,13 +78,13 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!DRX_Config_r15 {
     const _p_1 = try b.decodeBoolean();
     if (_p_0) {
         b.setPath("DRX_Config_r15.drx-RetransmissionTimerShortTTI-r15");
-        v.drx_retransmission_timer_short_tti_r15 = try b.decodeEnumerated(10);
+        v.drx_retransmission_timer_short_tti_r15 = @enumFromInt(try b.decodeEnumerated(10));
     } else {
         v.drx_retransmission_timer_short_tti_r15 = null;
     }
     if (_p_1) {
         b.setPath("DRX_Config_r15.drx-UL-RetransmissionTimerShortTTI-r15");
-        v.drx_ul_retransmission_timer_short_tti_r15 = try b.decodeEnumerated(17);
+        v.drx_ul_retransmission_timer_short_tti_r15 = @enumFromInt(try b.decodeEnumerated(17));
     } else {
         v.drx_ul_retransmission_timer_short_tti_r15 = null;
     }

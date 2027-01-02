@@ -3,31 +3,51 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
+
+pub const PH_InfoMCG_TwoSRS_PUSCH_Repetition_r17 = enum(i64) { enabled = 0, };
 
 // PH_InfoMCG is a SEQUENCE type
 pub const PH_InfoMCG = struct {
     serv_cell_index: root.ServCellIndex = 0,
     ph_uplink: root.PH_UplinkCarrierMCG = .{},
     ph_supplementary_uplink: ?root.PH_UplinkCarrierMCG = null,
-    two_srs_pusch_repetition_r17: ?i64 = null,
+    two_srs_pusch_repetition_r17: ?PH_InfoMCG_TwoSRS_PUSCH_Repetition_r17 = null,
     unknown_extension_payloads: []?[]u8 = &.{},
     unknown_extension_raw: runtime.BitString = .{},
     pub fn useTypedExtensions(self: *@This()) void { self.unknown_extension_raw = .{}; }
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
@@ -38,14 +58,14 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const PH_InfoMCG) runtime.Error!void 
     try b.encodeBoolean(has_extensions);
     try b.encodeBoolean(v.ph_supplementary_uplink != null);
     b.setPath("PH_InfoMCG.servCellIndex");
-    try root.encode_ServCellIndex(b, &v.serv_cell_index);
+    try internal.encode_ServCellIndex(b, &v.serv_cell_index);
     b.setPath("PH_InfoMCG.ph-Uplink");
-    try root.encode_PH_UplinkCarrierMCG(b, &v.ph_uplink);
+    try internal.encode_PH_UplinkCarrierMCG(b, &v.ph_uplink);
     if (v.ph_supplementary_uplink != null) {
         b.setPath("PH_InfoMCG.ph-SupplementaryUplink");
         if (v.ph_supplementary_uplink) |*val| {
             runtime.ignore(val);
-            try root.encode_PH_UplinkCarrierMCG(b, &val.*);
+            try internal.encode_PH_UplinkCarrierMCG(b, &val.*);
         }
     }
     if (has_extensions) {
@@ -75,7 +95,8 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const PH_InfoMCG) runtime.Error!void 
                 group_payload_0.setPath("PH_InfoMCG.twoSRS-PUSCH-Repetition-r17");
                 if (v.two_srs_pusch_repetition_r17) |*val| {
                     runtime.ignore(val);
-                    try group_payload_0.encodeEnumerated(@as(i64, val.*), 1);
+                    const _enum_int_1930: i64 = @intFromEnum(val.*);
+                    try group_payload_0.encodeEnumerated(_enum_int_1930, 1);
                 }
             }
             const _group_bytes = group_payload_0.bytes();
@@ -105,12 +126,12 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!PH_InfoMCG {
     const has_extensions = try b.decodeBoolean();
     const _p_2 = try b.decodeBoolean();
     b.setPath("PH_InfoMCG.servCellIndex");
-    v.serv_cell_index = try root.decode_ServCellIndex(b);
+    v.serv_cell_index = try internal.decode_ServCellIndex(b);
     b.setPath("PH_InfoMCG.ph-Uplink");
-    v.ph_uplink = try root.decode_PH_UplinkCarrierMCG(b);
+    v.ph_uplink = try internal.decode_PH_UplinkCarrierMCG(b);
     if (_p_2) {
         b.setPath("PH_InfoMCG.ph-SupplementaryUplink");
-        v.ph_supplementary_uplink = try root.decode_PH_UplinkCarrierMCG(b);
+        v.ph_supplementary_uplink = try internal.decode_PH_UplinkCarrierMCG(b);
     } else {
         v.ph_supplementary_uplink = null;
     }
@@ -141,7 +162,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!PH_InfoMCG {
                     const p_0 = try payload.decodeBoolean();
                     if (p_0) {
                         payload.setPath("PH_InfoMCG.twoSRS-PUSCH-Repetition-r17");
-                        v.two_srs_pusch_repetition_r17 = try payload.decodeEnumerated(1);
+                        v.two_srs_pusch_repetition_r17 = @enumFromInt(try payload.decodeEnumerated(1));
                     } else {
                         v.two_srs_pusch_repetition_r17 = null;
                     }

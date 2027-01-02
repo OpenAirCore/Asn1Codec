@@ -3,13 +3,17 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
+
+pub const AccessPointPosition_LatitudeSign = enum(i64) { north = 0, south = 1, };
+pub const AccessPointPosition_DirectionOfAltitude = enum(i64) { height = 0, depth = 1, };
 
 // AccessPointPosition is a SEQUENCE type
 pub const AccessPointPosition = struct {
-    latitude_sign: i64 = 0,
+    latitude_sign: AccessPointPosition_LatitudeSign = @as(AccessPointPosition_LatitudeSign, .north),
     latitude: i64 = 0,
     longitude: i64 = 0,
-    direction_of_altitude: i64 = 0,
+    direction_of_altitude: AccessPointPosition_DirectionOfAltitude = @as(AccessPointPosition_DirectionOfAltitude, .height),
     altitude: i64 = 0,
     uncertainty_semi_major: i64 = 0,
     uncertainty_semi_minor: i64 = 0,
@@ -18,20 +22,37 @@ pub const AccessPointPosition = struct {
     confidence: i64 = 0,
     ie_extensions: ?[]root.AccessPointPosition_ExtIEs = null,
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
@@ -39,13 +60,15 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const AccessPointPosition) runtime.Er
     b.setPath("AccessPointPosition");
     try b.encodeBoolean(v.ie_extensions != null);
     b.setPath("AccessPointPosition.latitudeSign");
-    try b.encodeEnumerated(@as(i64, v.latitude_sign), 2);
+    const _enum_int_5: i64 = @intFromEnum(v.latitude_sign);
+    try b.encodeEnumerated(_enum_int_5, 2);
     b.setPath("AccessPointPosition.latitude");
     try b.encodeConstrainedInt(@as(i64, v.latitude), 0, 8388607);
     b.setPath("AccessPointPosition.longitude");
     try b.encodeConstrainedInt(@as(i64, v.longitude), -8388608, 8388607);
     b.setPath("AccessPointPosition.directionOfAltitude");
-    try b.encodeEnumerated(@as(i64, v.direction_of_altitude), 2);
+    const _enum_int_6: i64 = @intFromEnum(v.direction_of_altitude);
+    try b.encodeEnumerated(_enum_int_6, 2);
     b.setPath("AccessPointPosition.altitude");
     try b.encodeConstrainedInt(@as(i64, v.altitude), 0, 32767);
     b.setPath("AccessPointPosition.uncertaintySemi-major");
@@ -62,7 +85,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const AccessPointPosition) runtime.Er
         b.setPath("AccessPointPosition.iE-Extensions");
         if (v.ie_extensions) |*val| {
             runtime.ignore(val);
-            try runtime.encodeList(b, root.AccessPointPosition_ExtIEs, val.*, 1, root.maxProtocolExtensions, false, root.encode_AccessPointPosition_ExtIEs);
+            try runtime.encodeList(b, root.AccessPointPosition_ExtIEs, val.*, 1, root.maxProtocolExtensions, false, internal.encode_AccessPointPosition_ExtIEs);
         }
     }
 }
@@ -74,13 +97,13 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!AccessPointPosition {
     var v: AccessPointPosition = .{};
     const _p_10 = try b.decodeBoolean();
     b.setPath("AccessPointPosition.latitudeSign");
-    v.latitude_sign = try b.decodeEnumerated(2);
+    v.latitude_sign = @enumFromInt(try b.decodeEnumerated(2));
     b.setPath("AccessPointPosition.latitude");
     v.latitude = try b.decodeConstrainedInt(0, 8388607);
     b.setPath("AccessPointPosition.longitude");
     v.longitude = try b.decodeConstrainedInt(-8388608, 8388607);
     b.setPath("AccessPointPosition.directionOfAltitude");
-    v.direction_of_altitude = try b.decodeEnumerated(2);
+    v.direction_of_altitude = @enumFromInt(try b.decodeEnumerated(2));
     b.setPath("AccessPointPosition.altitude");
     v.altitude = try b.decodeConstrainedInt(0, 32767);
     b.setPath("AccessPointPosition.uncertaintySemi-major");
@@ -95,7 +118,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!AccessPointPosition {
     v.confidence = try b.decodeConstrainedInt(0, 100);
     if (_p_10) {
         b.setPath("AccessPointPosition.iE-Extensions");
-        v.ie_extensions = try runtime.decodeList(b, root.AccessPointPosition_ExtIEs, 1, root.maxProtocolExtensions, false, root.decode_AccessPointPosition_ExtIEs);
+        v.ie_extensions = try runtime.decodeList(b, root.AccessPointPosition_ExtIEs, 1, root.maxProtocolExtensions, false, internal.decode_AccessPointPosition_ExtIEs);
     } else {
         v.ie_extensions = null;
     }

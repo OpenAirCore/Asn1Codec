@@ -3,18 +3,26 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // NumberOfDlFrames_EUTRA is an ENUMERATED type
-pub const NumberOfDlFrames_EUTRA = i64;
+pub const NumberOfDlFrames_EUTRA = enum(i64) {
+    sf1 = 0,
+    sf2 = 1,
+    sf4 = 2,
+    sf6 = 3,
+    _,
+};
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const NumberOfDlFrames_EUTRA) runtime.Error!void {
     b.setPath("NumberOfDlFrames_EUTRA");
-    if (v.* < 4) {
+    const _int: i64 = @intFromEnum(v.*);
+    if (_int < 4) {
         try b.encodeBoolean(false);
-        try b.encodeConstrainedInt(v.*, 0, 3);
+        try b.encodeConstrainedInt(_int, 0, 3);
     } else {
         try b.encodeBoolean(true);
-        try b.encodeNormallySmallLength(v.* - 4);
+        try b.encodeNormallySmallLength(_int - 4);
     }
 }
 
@@ -25,9 +33,17 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!NumberOfDlFrames_EUTRA {
     const ext = try b.decodeBoolean();
     if (ext) {
         const ns = try b.decodeNormallySmallLength();
-        return 4 + ns;
+        const _raw = std.math.add(i64, 4, ns) catch return b.fail(error.ConstraintViolation);
+        return @enumFromInt(_raw);
     }
-    return try b.decodeConstrainedInt(0, 3);
+    const _raw = try b.decodeConstrainedInt(0, 3);
+    return switch (_raw) {
+        0 => .sf1,
+        1 => .sf2,
+        2 => .sf4,
+        3 => .sf6,
+        else => return b.fail(error.InvalidEnum),
+    };
 }
 
 pub fn validateImpl(v: *const NumberOfDlFrames_EUTRA) runtime.Error!void { _ = v; }

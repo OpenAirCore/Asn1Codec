@@ -3,10 +3,13 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
+
+pub const SPS_ConfigDL_STTI_r15_Setup_SemiPersistSchedIntervalDL_STTI_r15 = enum(i64) { stti1 = 0, stti2 = 1, stti3 = 2, stti4 = 3, stti6 = 4, stti8 = 5, stti12 = 6, stti16 = 7, stti20 = 8, stti40 = 9, stti60 = 10, stti80 = 11, stti120 = 12, stti240 = 13, spare2 = 14, spare1 = 15, };
 
 // SPS_ConfigDL_STTI_r15_Setup is a SEQUENCE type
 pub const SPS_ConfigDL_STTI_r15_Setup = struct {
-    semi_persist_sched_interval_dl_stti_r15: i64 = 0,
+    semi_persist_sched_interval_dl_stti_r15: SPS_ConfigDL_STTI_r15_Setup_SemiPersistSchedIntervalDL_STTI_r15 = @as(SPS_ConfigDL_STTI_r15_Setup_SemiPersistSchedIntervalDL_STTI_r15, .stti1),
     number_of_conf_sps_processes_stti_r15: i64 = 0,
     two_antenna_port_activated_r15: ?root.SPS_ConfigDL_STTI_r15_Setup_TwoAntennaPortActivated_r15 = null,
     stti_start_time_dl_r15: i64 = 0,
@@ -15,20 +18,37 @@ pub const SPS_ConfigDL_STTI_r15_Setup = struct {
     unknown_extension_raw: runtime.BitString = .{},
     pub fn useTypedExtensions(self: *@This()) void { self.unknown_extension_raw = .{}; }
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
@@ -39,14 +59,15 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const SPS_ConfigDL_STTI_r15_Setup) ru
     try b.encodeBoolean(v.two_antenna_port_activated_r15 != null);
     try b.encodeBoolean(v.tpc_pdcch_config_pucch_sps_r15 != null);
     b.setPath("SPS_ConfigDL_STTI_r15_Setup.semiPersistSchedIntervalDL-STTI-r15");
-    try b.encodeEnumerated(@as(i64, v.semi_persist_sched_interval_dl_stti_r15), 16);
+    const _enum_int_1799: i64 = @intFromEnum(v.semi_persist_sched_interval_dl_stti_r15);
+    try b.encodeEnumerated(_enum_int_1799, 16);
     b.setPath("SPS_ConfigDL_STTI_r15_Setup.numberOfConfSPS-Processes-STTI-r15");
     try b.encodeConstrainedInt(@as(i64, v.number_of_conf_sps_processes_stti_r15), 1, 12);
     if (v.two_antenna_port_activated_r15 != null) {
         b.setPath("SPS_ConfigDL_STTI_r15_Setup.twoAntennaPortActivated-r15");
         if (v.two_antenna_port_activated_r15) |*val| {
             runtime.ignore(val);
-            try root.encode_SPS_ConfigDL_STTI_r15_Setup_TwoAntennaPortActivated_r15(b, &val.*);
+            try internal.encode_SPS_ConfigDL_STTI_r15_Setup_TwoAntennaPortActivated_r15(b, &val.*);
         }
     }
     b.setPath("SPS_ConfigDL_STTI_r15_Setup.sTTI-StartTimeDL-r15");
@@ -55,7 +76,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const SPS_ConfigDL_STTI_r15_Setup) ru
         b.setPath("SPS_ConfigDL_STTI_r15_Setup.tpc-PDCCH-ConfigPUCCH-SPS-r15");
         if (v.tpc_pdcch_config_pucch_sps_r15) |*val| {
             runtime.ignore(val);
-            try root.encode_TPC_PDCCH_Config(b, &val.*);
+            try internal.encode_TPC_PDCCH_Config(b, &val.*);
         }
     }
     if (has_extensions) {
@@ -92,12 +113,12 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SPS_ConfigDL_STTI_r15_Setup
     const _p_2 = try b.decodeBoolean();
     const _p_4 = try b.decodeBoolean();
     b.setPath("SPS_ConfigDL_STTI_r15_Setup.semiPersistSchedIntervalDL-STTI-r15");
-    v.semi_persist_sched_interval_dl_stti_r15 = try b.decodeEnumerated(16);
+    v.semi_persist_sched_interval_dl_stti_r15 = @enumFromInt(try b.decodeEnumerated(16));
     b.setPath("SPS_ConfigDL_STTI_r15_Setup.numberOfConfSPS-Processes-STTI-r15");
     v.number_of_conf_sps_processes_stti_r15 = try b.decodeConstrainedInt(1, 12);
     if (_p_2) {
         b.setPath("SPS_ConfigDL_STTI_r15_Setup.twoAntennaPortActivated-r15");
-        v.two_antenna_port_activated_r15 = try root.decode_SPS_ConfigDL_STTI_r15_Setup_TwoAntennaPortActivated_r15(b);
+        v.two_antenna_port_activated_r15 = try internal.decode_SPS_ConfigDL_STTI_r15_Setup_TwoAntennaPortActivated_r15(b);
     } else {
         v.two_antenna_port_activated_r15 = null;
     }
@@ -105,7 +126,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SPS_ConfigDL_STTI_r15_Setup
     v.stti_start_time_dl_r15 = try b.decodeConstrainedInt(0, 5);
     if (_p_4) {
         b.setPath("SPS_ConfigDL_STTI_r15_Setup.tpc-PDCCH-ConfigPUCCH-SPS-r15");
-        v.tpc_pdcch_config_pucch_sps_r15 = try root.decode_TPC_PDCCH_Config(b);
+        v.tpc_pdcch_config_pucch_sps_r15 = try internal.decode_TPC_PDCCH_Config(b);
     } else {
         v.tpc_pdcch_config_pucch_sps_r15 = null;
     }

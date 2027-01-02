@@ -3,29 +3,52 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
+
+pub const RRCConnectionSetupComplete_v1020_IEs_Gummei_Type_r10 = enum(i64) { native = 0, mapped = 1, };
+pub const RRCConnectionSetupComplete_v1020_IEs_Rlf_InfoAvailable_r10 = enum(i64) { true = 0, };
+pub const RRCConnectionSetupComplete_v1020_IEs_LogMeasAvailable_r10 = enum(i64) { true = 0, };
+pub const RRCConnectionSetupComplete_v1020_IEs_Rn_SubframeConfigReq_r10 = enum(i64) { required = 0, not_required = 1, };
 
 // RRCConnectionSetupComplete_v1020_IEs is a SEQUENCE type
 pub const RRCConnectionSetupComplete_v1020_IEs = struct {
-    gummei_type_r10: ?i64 = null,
-    rlf_info_available_r10: ?i64 = null,
-    log_meas_available_r10: ?i64 = null,
-    rn_subframe_config_req_r10: ?i64 = null,
+    gummei_type_r10: ?RRCConnectionSetupComplete_v1020_IEs_Gummei_Type_r10 = null,
+    rlf_info_available_r10: ?RRCConnectionSetupComplete_v1020_IEs_Rlf_InfoAvailable_r10 = null,
+    log_meas_available_r10: ?RRCConnectionSetupComplete_v1020_IEs_LogMeasAvailable_r10 = null,
+    rn_subframe_config_req_r10: ?RRCConnectionSetupComplete_v1020_IEs_Rn_SubframeConfigReq_r10 = null,
     non_critical_extension: ?root.RRCConnectionSetupComplete_v1130_IEs = null,
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
@@ -40,35 +63,39 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const RRCConnectionSetupComplete_v102
         b.setPath("RRCConnectionSetupComplete_v1020_IEs.gummei-Type-r10");
         if (v.gummei_type_r10) |*val| {
             runtime.ignore(val);
-            try b.encodeEnumerated(@as(i64, val.*), 2);
+            const _enum_int_104: i64 = @intFromEnum(val.*);
+            try b.encodeEnumerated(_enum_int_104, 2);
         }
     }
     if (v.rlf_info_available_r10 != null) {
         b.setPath("RRCConnectionSetupComplete_v1020_IEs.rlf-InfoAvailable-r10");
         if (v.rlf_info_available_r10) |*val| {
             runtime.ignore(val);
-            try b.encodeEnumerated(@as(i64, val.*), 1);
+            const _enum_int_105: i64 = @intFromEnum(val.*);
+            try b.encodeEnumerated(_enum_int_105, 1);
         }
     }
     if (v.log_meas_available_r10 != null) {
         b.setPath("RRCConnectionSetupComplete_v1020_IEs.logMeasAvailable-r10");
         if (v.log_meas_available_r10) |*val| {
             runtime.ignore(val);
-            try b.encodeEnumerated(@as(i64, val.*), 1);
+            const _enum_int_106: i64 = @intFromEnum(val.*);
+            try b.encodeEnumerated(_enum_int_106, 1);
         }
     }
     if (v.rn_subframe_config_req_r10 != null) {
         b.setPath("RRCConnectionSetupComplete_v1020_IEs.rn-SubframeConfigReq-r10");
         if (v.rn_subframe_config_req_r10) |*val| {
             runtime.ignore(val);
-            try b.encodeEnumerated(@as(i64, val.*), 2);
+            const _enum_int_107: i64 = @intFromEnum(val.*);
+            try b.encodeEnumerated(_enum_int_107, 2);
         }
     }
     if (v.non_critical_extension != null) {
         b.setPath("RRCConnectionSetupComplete_v1020_IEs.nonCriticalExtension");
         if (v.non_critical_extension) |*val| {
             runtime.ignore(val);
-            try root.encode_RRCConnectionSetupComplete_v1130_IEs(b, &val.*);
+            try internal.encode_RRCConnectionSetupComplete_v1130_IEs(b, &val.*);
         }
     }
 }
@@ -85,31 +112,31 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!RRCConnectionSetupComplete_
     const _p_4 = try b.decodeBoolean();
     if (_p_0) {
         b.setPath("RRCConnectionSetupComplete_v1020_IEs.gummei-Type-r10");
-        v.gummei_type_r10 = try b.decodeEnumerated(2);
+        v.gummei_type_r10 = @enumFromInt(try b.decodeEnumerated(2));
     } else {
         v.gummei_type_r10 = null;
     }
     if (_p_1) {
         b.setPath("RRCConnectionSetupComplete_v1020_IEs.rlf-InfoAvailable-r10");
-        v.rlf_info_available_r10 = try b.decodeEnumerated(1);
+        v.rlf_info_available_r10 = @enumFromInt(try b.decodeEnumerated(1));
     } else {
         v.rlf_info_available_r10 = null;
     }
     if (_p_2) {
         b.setPath("RRCConnectionSetupComplete_v1020_IEs.logMeasAvailable-r10");
-        v.log_meas_available_r10 = try b.decodeEnumerated(1);
+        v.log_meas_available_r10 = @enumFromInt(try b.decodeEnumerated(1));
     } else {
         v.log_meas_available_r10 = null;
     }
     if (_p_3) {
         b.setPath("RRCConnectionSetupComplete_v1020_IEs.rn-SubframeConfigReq-r10");
-        v.rn_subframe_config_req_r10 = try b.decodeEnumerated(2);
+        v.rn_subframe_config_req_r10 = @enumFromInt(try b.decodeEnumerated(2));
     } else {
         v.rn_subframe_config_req_r10 = null;
     }
     if (_p_4) {
         b.setPath("RRCConnectionSetupComplete_v1020_IEs.nonCriticalExtension");
-        v.non_critical_extension = try root.decode_RRCConnectionSetupComplete_v1130_IEs(b);
+        v.non_critical_extension = try internal.decode_RRCConnectionSetupComplete_v1130_IEs(b);
     } else {
         v.non_critical_extension = null;
     }

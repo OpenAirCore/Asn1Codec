@@ -3,38 +3,63 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
+
+pub const DL_GapConfig_NB_r13_Dl_GapThreshold_r13 = enum(i64) { n32 = 0, n64 = 1, n128 = 2, n256 = 3, };
+pub const DL_GapConfig_NB_r13_Dl_GapPeriodicity_r13 = enum(i64) { sf64 = 0, sf128 = 1, sf256 = 2, sf512 = 3, };
+pub const DL_GapConfig_NB_r13_Dl_GapDurationCoeff_r13 = enum(i64) { one_eighth = 0, one_fourth = 1, three_eighth = 2, one_half = 3, };
 
 // DL_GapConfig_NB_r13 is a SEQUENCE type
 pub const DL_GapConfig_NB_r13 = struct {
-    dl_gap_threshold_r13: i64 = 0,
-    dl_gap_periodicity_r13: i64 = 0,
-    dl_gap_duration_coeff_r13: i64 = 0,
+    dl_gap_threshold_r13: DL_GapConfig_NB_r13_Dl_GapThreshold_r13 = @as(DL_GapConfig_NB_r13_Dl_GapThreshold_r13, .n32),
+    dl_gap_periodicity_r13: DL_GapConfig_NB_r13_Dl_GapPeriodicity_r13 = @as(DL_GapConfig_NB_r13_Dl_GapPeriodicity_r13, .sf64),
+    dl_gap_duration_coeff_r13: DL_GapConfig_NB_r13_Dl_GapDurationCoeff_r13 = @as(DL_GapConfig_NB_r13_Dl_GapDurationCoeff_r13, .one_eighth),
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const DL_GapConfig_NB_r13) runtime.Error!void {
     b.setPath("DL_GapConfig_NB_r13");
     b.setPath("DL_GapConfig_NB_r13.dl-GapThreshold-r13");
-    try b.encodeEnumerated(@as(i64, v.dl_gap_threshold_r13), 4);
+    const _enum_int_1425: i64 = @intFromEnum(v.dl_gap_threshold_r13);
+    try b.encodeEnumerated(_enum_int_1425, 4);
     b.setPath("DL_GapConfig_NB_r13.dl-GapPeriodicity-r13");
-    try b.encodeEnumerated(@as(i64, v.dl_gap_periodicity_r13), 4);
+    const _enum_int_1426: i64 = @intFromEnum(v.dl_gap_periodicity_r13);
+    try b.encodeEnumerated(_enum_int_1426, 4);
     b.setPath("DL_GapConfig_NB_r13.dl-GapDurationCoeff-r13");
-    try b.encodeEnumerated(@as(i64, v.dl_gap_duration_coeff_r13), 4);
+    const _enum_int_1427: i64 = @intFromEnum(v.dl_gap_duration_coeff_r13);
+    try b.encodeEnumerated(_enum_int_1427, 4);
 }
 
 pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!DL_GapConfig_NB_r13 {
@@ -43,11 +68,11 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!DL_GapConfig_NB_r13 {
     b.setPath("DL_GapConfig_NB_r13");
     var v: DL_GapConfig_NB_r13 = .{};
     b.setPath("DL_GapConfig_NB_r13.dl-GapThreshold-r13");
-    v.dl_gap_threshold_r13 = try b.decodeEnumerated(4);
+    v.dl_gap_threshold_r13 = @enumFromInt(try b.decodeEnumerated(4));
     b.setPath("DL_GapConfig_NB_r13.dl-GapPeriodicity-r13");
-    v.dl_gap_periodicity_r13 = try b.decodeEnumerated(4);
+    v.dl_gap_periodicity_r13 = @enumFromInt(try b.decodeEnumerated(4));
     b.setPath("DL_GapConfig_NB_r13.dl-GapDurationCoeff-r13");
-    v.dl_gap_duration_coeff_r13 = try b.decodeEnumerated(4);
+    v.dl_gap_duration_coeff_r13 = @enumFromInt(try b.decodeEnumerated(4));
     return v;
 }
 

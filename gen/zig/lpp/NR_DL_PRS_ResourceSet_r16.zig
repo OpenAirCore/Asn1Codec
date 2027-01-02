@@ -3,14 +3,19 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
+
+pub const NR_DL_PRS_ResourceSet_r16_Dl_PRS_ResourceRepetitionFactor_r16 = enum(i64) { n2 = 0, n4 = 1, n6 = 2, n8 = 3, n16 = 4, n32 = 5, _, };
+pub const NR_DL_PRS_ResourceSet_r16_Dl_PRS_ResourceTimeGap_r16 = enum(i64) { s1 = 0, s2 = 1, s4 = 2, s8 = 3, s16 = 4, s32 = 5, _, };
+pub const NR_DL_PRS_ResourceSet_r16_Dl_PRS_NumSymbols_r16 = enum(i64) { n2 = 0, n4 = 1, n6 = 2, n12 = 3, n1_v1800 = 4, _, };
 
 // NR_DL_PRS_ResourceSet_r16 is a SEQUENCE type
 pub const NR_DL_PRS_ResourceSet_r16 = struct {
     nr_dl_prs_resource_set_id_r16: root.NR_DL_PRS_ResourceSetID_r16 = 0,
     dl_prs_periodicity_and_resource_set_slot_offset_r16: root.NR_DL_PRS_Periodicity_and_ResourceSetSlotOffset_r16 = .{ .none = {} },
-    dl_prs_resource_repetition_factor_r16: ?i64 = null,
-    dl_prs_resource_time_gap_r16: ?i64 = null,
-    dl_prs_num_symbols_r16: i64 = 0,
+    dl_prs_resource_repetition_factor_r16: ?NR_DL_PRS_ResourceSet_r16_Dl_PRS_ResourceRepetitionFactor_r16 = null,
+    dl_prs_resource_time_gap_r16: ?NR_DL_PRS_ResourceSet_r16_Dl_PRS_ResourceTimeGap_r16 = null,
+    dl_prs_num_symbols_r16: NR_DL_PRS_ResourceSet_r16_Dl_PRS_NumSymbols_r16 = @as(NR_DL_PRS_ResourceSet_r16_Dl_PRS_NumSymbols_r16, .n2),
     dl_prs_muting_option1_r16: ?root.DL_PRS_MutingOption1_r16 = null,
     dl_prs_muting_option2_r16: ?root.DL_PRS_MutingOption2_r16 = null,
     dl_prs_resource_power_r16: i64 = 0,
@@ -19,20 +24,37 @@ pub const NR_DL_PRS_ResourceSet_r16 = struct {
     unknown_extension_raw: runtime.BitString = .{},
     pub fn useTypedExtensions(self: *@This()) void { self.unknown_extension_raw = .{}; }
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
@@ -45,19 +67,20 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const NR_DL_PRS_ResourceSet_r16) runt
     try b.encodeBoolean(v.dl_prs_muting_option1_r16 != null);
     try b.encodeBoolean(v.dl_prs_muting_option2_r16 != null);
     b.setPath("NR_DL_PRS_ResourceSet_r16.nr-DL-PRS-ResourceSetID-r16");
-    try root.encode_NR_DL_PRS_ResourceSetID_r16(b, &v.nr_dl_prs_resource_set_id_r16);
+    try internal.encode_NR_DL_PRS_ResourceSetID_r16(b, &v.nr_dl_prs_resource_set_id_r16);
     b.setPath("NR_DL_PRS_ResourceSet_r16.dl-PRS-Periodicity-and-ResourceSetSlotOffset-r16");
-    try root.encode_NR_DL_PRS_Periodicity_and_ResourceSetSlotOffset_r16(b, &v.dl_prs_periodicity_and_resource_set_slot_offset_r16);
+    try internal.encode_NR_DL_PRS_Periodicity_and_ResourceSetSlotOffset_r16(b, &v.dl_prs_periodicity_and_resource_set_slot_offset_r16);
     if (v.dl_prs_resource_repetition_factor_r16 != null) {
         b.setPath("NR_DL_PRS_ResourceSet_r16.dl-PRS-ResourceRepetitionFactor-r16");
         if (v.dl_prs_resource_repetition_factor_r16) |*val| {
             runtime.ignore(val);
-            if (val.* < 6) {
+            const _enum_int_66: i64 = @intFromEnum(val.*);
+            if (_enum_int_66 < 6) {
                 try b.encodeBoolean(false);
-                try b.encodeConstrainedInt(@as(i64, val.*), 0, 5);
+                try b.encodeConstrainedInt(_enum_int_66, 0, 5);
             } else {
                 try b.encodeBoolean(true);
-                try b.encodeNormallySmallLength(@as(i64, val.*) - 6);
+                try b.encodeNormallySmallLength(_enum_int_66 - 6);
             }
         }
     }
@@ -65,41 +88,43 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const NR_DL_PRS_ResourceSet_r16) runt
         b.setPath("NR_DL_PRS_ResourceSet_r16.dl-PRS-ResourceTimeGap-r16");
         if (v.dl_prs_resource_time_gap_r16) |*val| {
             runtime.ignore(val);
-            if (val.* < 6) {
+            const _enum_int_67: i64 = @intFromEnum(val.*);
+            if (_enum_int_67 < 6) {
                 try b.encodeBoolean(false);
-                try b.encodeConstrainedInt(@as(i64, val.*), 0, 5);
+                try b.encodeConstrainedInt(_enum_int_67, 0, 5);
             } else {
                 try b.encodeBoolean(true);
-                try b.encodeNormallySmallLength(@as(i64, val.*) - 6);
+                try b.encodeNormallySmallLength(_enum_int_67 - 6);
             }
         }
     }
     b.setPath("NR_DL_PRS_ResourceSet_r16.dl-PRS-NumSymbols-r16");
-    if (v.dl_prs_num_symbols_r16 < 4) {
+    const _enum_int_68: i64 = @intFromEnum(v.dl_prs_num_symbols_r16);
+    if (_enum_int_68 < 4) {
         try b.encodeBoolean(false);
-        try b.encodeConstrainedInt(@as(i64, v.dl_prs_num_symbols_r16), 0, 3);
+        try b.encodeConstrainedInt(_enum_int_68, 0, 3);
     } else {
         try b.encodeBoolean(true);
-        try b.encodeNormallySmallLength(@as(i64, v.dl_prs_num_symbols_r16) - 4);
+        try b.encodeNormallySmallLength(_enum_int_68 - 4);
     }
     if (v.dl_prs_muting_option1_r16 != null) {
         b.setPath("NR_DL_PRS_ResourceSet_r16.dl-PRS-MutingOption1-r16");
         if (v.dl_prs_muting_option1_r16) |*val| {
             runtime.ignore(val);
-            try root.encode_DL_PRS_MutingOption1_r16(b, &val.*);
+            try internal.encode_DL_PRS_MutingOption1_r16(b, &val.*);
         }
     }
     if (v.dl_prs_muting_option2_r16 != null) {
         b.setPath("NR_DL_PRS_ResourceSet_r16.dl-PRS-MutingOption2-r16");
         if (v.dl_prs_muting_option2_r16) |*val| {
             runtime.ignore(val);
-            try root.encode_DL_PRS_MutingOption2_r16(b, &val.*);
+            try internal.encode_DL_PRS_MutingOption2_r16(b, &val.*);
         }
     }
     b.setPath("NR_DL_PRS_ResourceSet_r16.dl-PRS-ResourcePower-r16");
     try b.encodeConstrainedInt(@as(i64, v.dl_prs_resource_power_r16), -60, 50);
     b.setPath("NR_DL_PRS_ResourceSet_r16.dl-PRS-ResourceList-r16");
-    try runtime.encodeList(b, root.NR_DL_PRS_Resource_r16, v.dl_prs_resource_list_r16, 1, 64, false, root.encode_NR_DL_PRS_Resource_r16);
+    try runtime.encodeList(b, root.NR_DL_PRS_Resource_r16, v.dl_prs_resource_list_r16, 1, 64, false, internal.encode_NR_DL_PRS_Resource_r16);
     if (has_extensions) {
         if (v.unknown_extension_raw.bit_len > 0) {
             try b.writeBitStringRaw(v.unknown_extension_raw);
@@ -136,57 +161,60 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!NR_DL_PRS_ResourceSet_r16 {
     const _p_5 = try b.decodeBoolean();
     const _p_6 = try b.decodeBoolean();
     b.setPath("NR_DL_PRS_ResourceSet_r16.nr-DL-PRS-ResourceSetID-r16");
-    v.nr_dl_prs_resource_set_id_r16 = try root.decode_NR_DL_PRS_ResourceSetID_r16(b);
+    v.nr_dl_prs_resource_set_id_r16 = try internal.decode_NR_DL_PRS_ResourceSetID_r16(b);
     b.setPath("NR_DL_PRS_ResourceSet_r16.dl-PRS-Periodicity-and-ResourceSetSlotOffset-r16");
-    v.dl_prs_periodicity_and_resource_set_slot_offset_r16 = try root.decode_NR_DL_PRS_Periodicity_and_ResourceSetSlotOffset_r16(b);
+    v.dl_prs_periodicity_and_resource_set_slot_offset_r16 = try internal.decode_NR_DL_PRS_Periodicity_and_ResourceSetSlotOffset_r16(b);
     if (_p_2) {
         b.setPath("NR_DL_PRS_ResourceSet_r16.dl-PRS-ResourceRepetitionFactor-r16");
-        const _ext_val_23 = try b.decodeBoolean();
-        if (_ext_val_23) {
-            const _ns_val_24 = try b.decodeNormallySmallLength();
-            v.dl_prs_resource_repetition_factor_r16 = 6 + _ns_val_24;
+        const _ext_val_69 = try b.decodeBoolean();
+        if (_ext_val_69) {
+            const _ns_val_70 = try b.decodeNormallySmallLength();
+            const _enum_raw_71 = std.math.add(i64, 6, _ns_val_70) catch return b.fail(error.ConstraintViolation);
+            v.dl_prs_resource_repetition_factor_r16 = @enumFromInt(_enum_raw_71);
         } else {
-            v.dl_prs_resource_repetition_factor_r16 = try b.decodeConstrainedInt(0, 5);
+            v.dl_prs_resource_repetition_factor_r16 = @enumFromInt(try b.decodeConstrainedInt(0, 5));
         }
     } else {
         v.dl_prs_resource_repetition_factor_r16 = null;
     }
     if (_p_3) {
         b.setPath("NR_DL_PRS_ResourceSet_r16.dl-PRS-ResourceTimeGap-r16");
-        const _ext_val_25 = try b.decodeBoolean();
-        if (_ext_val_25) {
-            const _ns_val_26 = try b.decodeNormallySmallLength();
-            v.dl_prs_resource_time_gap_r16 = 6 + _ns_val_26;
+        const _ext_val_72 = try b.decodeBoolean();
+        if (_ext_val_72) {
+            const _ns_val_73 = try b.decodeNormallySmallLength();
+            const _enum_raw_74 = std.math.add(i64, 6, _ns_val_73) catch return b.fail(error.ConstraintViolation);
+            v.dl_prs_resource_time_gap_r16 = @enumFromInt(_enum_raw_74);
         } else {
-            v.dl_prs_resource_time_gap_r16 = try b.decodeConstrainedInt(0, 5);
+            v.dl_prs_resource_time_gap_r16 = @enumFromInt(try b.decodeConstrainedInt(0, 5));
         }
     } else {
         v.dl_prs_resource_time_gap_r16 = null;
     }
     b.setPath("NR_DL_PRS_ResourceSet_r16.dl-PRS-NumSymbols-r16");
-    const _ext_val_27 = try b.decodeBoolean();
-    if (_ext_val_27) {
-        const _ns_val_28 = try b.decodeNormallySmallLength();
-        v.dl_prs_num_symbols_r16 = 4 + _ns_val_28;
+    const _ext_val_75 = try b.decodeBoolean();
+    if (_ext_val_75) {
+        const _ns_val_76 = try b.decodeNormallySmallLength();
+        const _enum_raw_77 = std.math.add(i64, 4, _ns_val_76) catch return b.fail(error.ConstraintViolation);
+        v.dl_prs_num_symbols_r16 = @enumFromInt(_enum_raw_77);
     } else {
-        v.dl_prs_num_symbols_r16 = try b.decodeConstrainedInt(0, 3);
+        v.dl_prs_num_symbols_r16 = @enumFromInt(try b.decodeConstrainedInt(0, 3));
     }
     if (_p_5) {
         b.setPath("NR_DL_PRS_ResourceSet_r16.dl-PRS-MutingOption1-r16");
-        v.dl_prs_muting_option1_r16 = try root.decode_DL_PRS_MutingOption1_r16(b);
+        v.dl_prs_muting_option1_r16 = try internal.decode_DL_PRS_MutingOption1_r16(b);
     } else {
         v.dl_prs_muting_option1_r16 = null;
     }
     if (_p_6) {
         b.setPath("NR_DL_PRS_ResourceSet_r16.dl-PRS-MutingOption2-r16");
-        v.dl_prs_muting_option2_r16 = try root.decode_DL_PRS_MutingOption2_r16(b);
+        v.dl_prs_muting_option2_r16 = try internal.decode_DL_PRS_MutingOption2_r16(b);
     } else {
         v.dl_prs_muting_option2_r16 = null;
     }
     b.setPath("NR_DL_PRS_ResourceSet_r16.dl-PRS-ResourcePower-r16");
     v.dl_prs_resource_power_r16 = try b.decodeConstrainedInt(-60, 50);
     b.setPath("NR_DL_PRS_ResourceSet_r16.dl-PRS-ResourceList-r16");
-    v.dl_prs_resource_list_r16 = try runtime.decodeList(b, root.NR_DL_PRS_Resource_r16, 1, 64, false, root.decode_NR_DL_PRS_Resource_r16);
+    v.dl_prs_resource_list_r16 = try runtime.decodeList(b, root.NR_DL_PRS_Resource_r16, 1, 64, false, internal.decode_NR_DL_PRS_Resource_r16);
     v.unknown_extension_payloads = &.{};
     v.unknown_extension_raw = .{};
     if (has_extensions) {

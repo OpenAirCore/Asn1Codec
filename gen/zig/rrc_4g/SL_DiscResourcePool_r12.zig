@@ -3,11 +3,14 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
+
+pub const SL_DiscResourcePool_r12_DiscPeriod_r12 = enum(i64) { rf32 = 0, rf64 = 1, rf128 = 2, rf256 = 3, rf512 = 4, rf1024 = 5, rf16_v1310 = 6, spare = 7, };
 
 // SL_DiscResourcePool_r12 is a SEQUENCE type
 pub const SL_DiscResourcePool_r12 = struct {
-    cp_len_r12: root.SL_CP_Len_r12 = 0,
-    disc_period_r12: i64 = 0,
+    cp_len_r12: root.SL_CP_Len_r12 = @as(root.SL_CP_Len_r12, .normal),
+    disc_period_r12: SL_DiscResourcePool_r12_DiscPeriod_r12 = @as(SL_DiscResourcePool_r12_DiscPeriod_r12, .rf32),
     num_retx_r12: i64 = 0,
     num_repetition_r12: i64 = 0,
     tf_resource_config_r12: root.SL_TF_ResourceConfig_r12 = .{},
@@ -21,20 +24,37 @@ pub const SL_DiscResourcePool_r12 = struct {
     unknown_extension_raw: runtime.BitString = .{},
     pub fn useTypedExtensions(self: *@This()) void { self.unknown_extension_raw = .{}; }
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
@@ -49,27 +69,28 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const SL_DiscResourcePool_r12) runtim
     try b.encodeBoolean(v.tx_parameters_r12 != null);
     try b.encodeBoolean(v.rx_parameters_r12 != null);
     b.setPath("SL_DiscResourcePool_r12.cp-Len-r12");
-    try root.encode_SL_CP_Len_r12(b, &v.cp_len_r12);
+    try internal.encode_SL_CP_Len_r12(b, &v.cp_len_r12);
     b.setPath("SL_DiscResourcePool_r12.discPeriod-r12");
-    try b.encodeEnumerated(@as(i64, v.disc_period_r12), 8);
+    const _enum_int_1286: i64 = @intFromEnum(v.disc_period_r12);
+    try b.encodeEnumerated(_enum_int_1286, 8);
     b.setPath("SL_DiscResourcePool_r12.numRetx-r12");
     try b.encodeConstrainedInt(@as(i64, v.num_retx_r12), 0, 3);
     b.setPath("SL_DiscResourcePool_r12.numRepetition-r12");
     try b.encodeConstrainedInt(@as(i64, v.num_repetition_r12), 1, 50);
     b.setPath("SL_DiscResourcePool_r12.tf-ResourceConfig-r12");
-    try root.encode_SL_TF_ResourceConfig_r12(b, &v.tf_resource_config_r12);
+    try internal.encode_SL_TF_ResourceConfig_r12(b, &v.tf_resource_config_r12);
     if (v.tx_parameters_r12 != null) {
         b.setPath("SL_DiscResourcePool_r12.txParameters-r12");
         if (v.tx_parameters_r12) |*val| {
             runtime.ignore(val);
-            try root.encode_SL_DiscResourcePool_r12_TxParameters_r12(b, &val.*);
+            try internal.encode_SL_DiscResourcePool_r12_TxParameters_r12(b, &val.*);
         }
     }
     if (v.rx_parameters_r12 != null) {
         b.setPath("SL_DiscResourcePool_r12.rxParameters-r12");
         if (v.rx_parameters_r12) |*val| {
             runtime.ignore(val);
-            try root.encode_SL_DiscResourcePool_r12_RxParameters_r12(b, &val.*);
+            try internal.encode_SL_DiscResourcePool_r12_RxParameters_r12(b, &val.*);
         }
     }
     if (has_extensions) {
@@ -101,21 +122,21 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const SL_DiscResourcePool_r12) runtim
                 group_payload_0.setPath("SL_DiscResourcePool_r12.discPeriod-v1310");
                 if (v.disc_period_v1310) |*val| {
                     runtime.ignore(val);
-                    try root.encode_SL_DiscResourcePool_r12_DiscPeriod_v1310(group_payload_0, &val.*);
+                    try internal.encode_SL_DiscResourcePool_r12_DiscPeriod_v1310(group_payload_0, &val.*);
                 }
             }
             if (v.rx_params_add_neigh_freq_r13 != null) {
                 group_payload_0.setPath("SL_DiscResourcePool_r12.rxParamsAddNeighFreq-r13");
                 if (v.rx_params_add_neigh_freq_r13) |*val| {
                     runtime.ignore(val);
-                    try root.encode_SL_DiscResourcePool_r12_RxParamsAddNeighFreq_r13(group_payload_0, &val.*);
+                    try internal.encode_SL_DiscResourcePool_r12_RxParamsAddNeighFreq_r13(group_payload_0, &val.*);
                 }
             }
             if (v.tx_params_add_neigh_freq_r13 != null) {
                 group_payload_0.setPath("SL_DiscResourcePool_r12.txParamsAddNeighFreq-r13");
                 if (v.tx_params_add_neigh_freq_r13) |*val| {
                     runtime.ignore(val);
-                    try root.encode_SL_DiscResourcePool_r12_TxParamsAddNeighFreq_r13(group_payload_0, &val.*);
+                    try internal.encode_SL_DiscResourcePool_r12_TxParamsAddNeighFreq_r13(group_payload_0, &val.*);
                 }
             }
             const _group_bytes = group_payload_0.bytes();
@@ -136,7 +157,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const SL_DiscResourcePool_r12) runtim
                 group_payload_1.setPath("SL_DiscResourcePool_r12.txParamsAddNeighFreq-v1370");
                 if (v.tx_params_add_neigh_freq_v1370) |*val| {
                     runtime.ignore(val);
-                    try root.encode_SL_DiscResourcePool_r12_TxParamsAddNeighFreq_v1370(group_payload_1, &val.*);
+                    try internal.encode_SL_DiscResourcePool_r12_TxParamsAddNeighFreq_v1370(group_payload_1, &val.*);
                 }
             }
             const _group_bytes = group_payload_1.bytes();
@@ -167,24 +188,24 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SL_DiscResourcePool_r12 {
     const _p_5 = try b.decodeBoolean();
     const _p_6 = try b.decodeBoolean();
     b.setPath("SL_DiscResourcePool_r12.cp-Len-r12");
-    v.cp_len_r12 = try root.decode_SL_CP_Len_r12(b);
+    v.cp_len_r12 = try internal.decode_SL_CP_Len_r12(b);
     b.setPath("SL_DiscResourcePool_r12.discPeriod-r12");
-    v.disc_period_r12 = try b.decodeEnumerated(8);
+    v.disc_period_r12 = @enumFromInt(try b.decodeEnumerated(8));
     b.setPath("SL_DiscResourcePool_r12.numRetx-r12");
     v.num_retx_r12 = try b.decodeConstrainedInt(0, 3);
     b.setPath("SL_DiscResourcePool_r12.numRepetition-r12");
     v.num_repetition_r12 = try b.decodeConstrainedInt(1, 50);
     b.setPath("SL_DiscResourcePool_r12.tf-ResourceConfig-r12");
-    v.tf_resource_config_r12 = try root.decode_SL_TF_ResourceConfig_r12(b);
+    v.tf_resource_config_r12 = try internal.decode_SL_TF_ResourceConfig_r12(b);
     if (_p_5) {
         b.setPath("SL_DiscResourcePool_r12.txParameters-r12");
-        v.tx_parameters_r12 = try root.decode_SL_DiscResourcePool_r12_TxParameters_r12(b);
+        v.tx_parameters_r12 = try internal.decode_SL_DiscResourcePool_r12_TxParameters_r12(b);
     } else {
         v.tx_parameters_r12 = null;
     }
     if (_p_6) {
         b.setPath("SL_DiscResourcePool_r12.rxParameters-r12");
-        v.rx_parameters_r12 = try root.decode_SL_DiscResourcePool_r12_RxParameters_r12(b);
+        v.rx_parameters_r12 = try internal.decode_SL_DiscResourcePool_r12_RxParameters_r12(b);
     } else {
         v.rx_parameters_r12 = null;
     }
@@ -220,19 +241,19 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SL_DiscResourcePool_r12 {
                     const p_2 = try payload.decodeBoolean();
                     if (p_0) {
                         payload.setPath("SL_DiscResourcePool_r12.discPeriod-v1310");
-                        v.disc_period_v1310 = try root.decode_SL_DiscResourcePool_r12_DiscPeriod_v1310(payload);
+                        v.disc_period_v1310 = try internal.decode_SL_DiscResourcePool_r12_DiscPeriod_v1310(payload);
                     } else {
                         v.disc_period_v1310 = null;
                     }
                     if (p_1) {
                         payload.setPath("SL_DiscResourcePool_r12.rxParamsAddNeighFreq-r13");
-                        v.rx_params_add_neigh_freq_r13 = try root.decode_SL_DiscResourcePool_r12_RxParamsAddNeighFreq_r13(payload);
+                        v.rx_params_add_neigh_freq_r13 = try internal.decode_SL_DiscResourcePool_r12_RxParamsAddNeighFreq_r13(payload);
                     } else {
                         v.rx_params_add_neigh_freq_r13 = null;
                     }
                     if (p_2) {
                         payload.setPath("SL_DiscResourcePool_r12.txParamsAddNeighFreq-r13");
-                        v.tx_params_add_neigh_freq_r13 = try root.decode_SL_DiscResourcePool_r12_TxParamsAddNeighFreq_r13(payload);
+                        v.tx_params_add_neigh_freq_r13 = try internal.decode_SL_DiscResourcePool_r12_TxParamsAddNeighFreq_r13(payload);
                     } else {
                         v.tx_params_add_neigh_freq_r13 = null;
                     }
@@ -241,7 +262,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SL_DiscResourcePool_r12 {
                     const p_0 = try payload.decodeBoolean();
                     if (p_0) {
                         payload.setPath("SL_DiscResourcePool_r12.txParamsAddNeighFreq-v1370");
-                        v.tx_params_add_neigh_freq_v1370 = try root.decode_SL_DiscResourcePool_r12_TxParamsAddNeighFreq_v1370(payload);
+                        v.tx_params_add_neigh_freq_v1370 = try internal.decode_SL_DiscResourcePool_r12_TxParamsAddNeighFreq_v1370(payload);
                     } else {
                         v.tx_params_add_neigh_freq_v1370 = null;
                     }

@@ -3,15 +3,22 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
+
+pub const ReportConfigInterRAT_ReportAmount = enum(i64) { r1 = 0, r2 = 1, r4 = 2, r8 = 3, r16 = 4, r32 = 5, r64 = 6, infinity = 7, };
+pub const ReportConfigInterRAT_Si_RequestForHO_r9 = enum(i64) { setup = 0, };
+pub const ReportConfigInterRAT_ReportQuantityUTRA_FDD_r10 = enum(i64) { both = 0, };
+pub const ReportConfigInterRAT_ReportSFTD_Meas_r15 = enum(i64) { ps_cell = 0, neighbor_cells = 1, };
+pub const ReportConfigInterRAT_UseAutonomousGapsNR_r16 = enum(i64) { setup = 0, };
 
 // ReportConfigInterRAT is a SEQUENCE type
 pub const ReportConfigInterRAT = struct {
     trigger_type: root.ReportConfigInterRAT_TriggerType = .{ .none = {} },
     max_report_cells: i64 = 0,
-    report_interval: root.ReportInterval = 0,
-    report_amount: i64 = 0,
-    si_request_for_ho_r9: ?i64 = null,
-    report_quantity_utra_fdd_r10: ?i64 = null,
+    report_interval: root.ReportInterval = @as(root.ReportInterval, .ms120),
+    report_amount: ReportConfigInterRAT_ReportAmount = @as(ReportConfigInterRAT_ReportAmount, .r1),
+    si_request_for_ho_r9: ?ReportConfigInterRAT_Si_RequestForHO_r9 = null,
+    report_quantity_utra_fdd_r10: ?ReportConfigInterRAT_ReportQuantityUTRA_FDD_r10 = null,
     include_location_info_r11: ?bool = null,
     b2_threshold1_v1250: ?root.ReportConfigInterRAT_B2_Threshold1_v1250 = null,
     report_quantity_wlan_r13: ?root.ReportQuantityWLAN_r13 = null,
@@ -20,28 +27,45 @@ pub const ReportConfigInterRAT = struct {
     max_report_rs_index_r15: ?i64 = null,
     report_quantity_rs_index_nr_r15: ?root.ReportQuantityNR_r15 = null,
     report_rs_index_results_nr: ?bool = null,
-    report_sftd_meas_r15: ?i64 = null,
-    use_autonomous_gaps_nr_r16: ?i64 = null,
+    report_sftd_meas_r15: ?ReportConfigInterRAT_ReportSFTD_Meas_r15 = null,
+    use_autonomous_gaps_nr_r16: ?ReportConfigInterRAT_UseAutonomousGapsNR_r16 = null,
     meas_rssi_report_config_nr_r16: ?root.MeasRSSI_ReportConfig_r13 = null,
     cond_reconfiguration_trigger_nr_r17: ?root.CondReconfigurationTriggerNR_r17 = null,
     unknown_extension_payloads: []?[]u8 = &.{},
     unknown_extension_raw: runtime.BitString = .{},
     pub fn useTypedExtensions(self: *@This()) void { self.unknown_extension_raw = .{}; }
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
@@ -64,13 +88,14 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const ReportConfigInterRAT) runtime.E
     if (!has_extensions) has_extensions = v.cond_reconfiguration_trigger_nr_r17 != null;
     try b.encodeBoolean(has_extensions);
     b.setPath("ReportConfigInterRAT.triggerType");
-    try root.encode_ReportConfigInterRAT_TriggerType(b, &v.trigger_type);
+    try internal.encode_ReportConfigInterRAT_TriggerType(b, &v.trigger_type);
     b.setPath("ReportConfigInterRAT.maxReportCells");
     try b.encodeConstrainedInt(@as(i64, v.max_report_cells), 1, root.maxCellReport);
     b.setPath("ReportConfigInterRAT.reportInterval");
-    try root.encode_ReportInterval(b, &v.report_interval);
+    try internal.encode_ReportInterval(b, &v.report_interval);
     b.setPath("ReportConfigInterRAT.reportAmount");
-    try b.encodeEnumerated(@as(i64, v.report_amount), 8);
+    const _enum_int_610: i64 = @intFromEnum(v.report_amount);
+    try b.encodeEnumerated(_enum_int_610, 8);
     if (has_extensions) {
         var ext_count: usize = 9;
         if (v.unknown_extension_payloads.len > ext_count) ext_count = v.unknown_extension_payloads.len;
@@ -98,7 +123,8 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const ReportConfigInterRAT) runtime.E
                 group_payload_0.setPath("ReportConfigInterRAT.si-RequestForHO-r9");
                 if (v.si_request_for_ho_r9) |*val| {
                     runtime.ignore(val);
-                    try group_payload_0.encodeEnumerated(@as(i64, val.*), 1);
+                    const _enum_int_611: i64 = @intFromEnum(val.*);
+                    try group_payload_0.encodeEnumerated(_enum_int_611, 1);
                 }
             }
             const _group_bytes = group_payload_0.bytes();
@@ -119,7 +145,8 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const ReportConfigInterRAT) runtime.E
                 group_payload_1.setPath("ReportConfigInterRAT.reportQuantityUTRA-FDD-r10");
                 if (v.report_quantity_utra_fdd_r10) |*val| {
                     runtime.ignore(val);
-                    try group_payload_1.encodeEnumerated(@as(i64, val.*), 1);
+                    const _enum_int_612: i64 = @intFromEnum(val.*);
+                    try group_payload_1.encodeEnumerated(_enum_int_612, 1);
                 }
             }
             const _group_bytes = group_payload_1.bytes();
@@ -161,7 +188,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const ReportConfigInterRAT) runtime.E
                 group_payload_3.setPath("ReportConfigInterRAT.b2-Threshold1-v1250");
                 if (v.b2_threshold1_v1250) |*val| {
                     runtime.ignore(val);
-                    try root.encode_ReportConfigInterRAT_B2_Threshold1_v1250(group_payload_3, &val.*);
+                    try internal.encode_ReportConfigInterRAT_B2_Threshold1_v1250(group_payload_3, &val.*);
                 }
             }
             const _group_bytes = group_payload_3.bytes();
@@ -182,7 +209,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const ReportConfigInterRAT) runtime.E
                 group_payload_4.setPath("ReportConfigInterRAT.reportQuantityWLAN-r13");
                 if (v.report_quantity_wlan_r13) |*val| {
                     runtime.ignore(val);
-                    try root.encode_ReportQuantityWLAN_r13(group_payload_4, &val.*);
+                    try internal.encode_ReportQuantityWLAN_r13(group_payload_4, &val.*);
                 }
             }
             const _group_bytes = group_payload_4.bytes();
@@ -228,7 +255,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const ReportConfigInterRAT) runtime.E
                 group_payload_6.setPath("ReportConfigInterRAT.reportQuantityCellNR-r15");
                 if (v.report_quantity_cell_nr_r15) |*val| {
                     runtime.ignore(val);
-                    try root.encode_ReportQuantityNR_r15(group_payload_6, &val.*);
+                    try internal.encode_ReportQuantityNR_r15(group_payload_6, &val.*);
                 }
             }
             if (v.max_report_rs_index_r15 != null) {
@@ -242,7 +269,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const ReportConfigInterRAT) runtime.E
                 group_payload_6.setPath("ReportConfigInterRAT.reportQuantityRS-IndexNR-r15");
                 if (v.report_quantity_rs_index_nr_r15) |*val| {
                     runtime.ignore(val);
-                    try root.encode_ReportQuantityNR_r15(group_payload_6, &val.*);
+                    try internal.encode_ReportQuantityNR_r15(group_payload_6, &val.*);
                 }
             }
             if (v.report_rs_index_results_nr != null) {
@@ -256,7 +283,8 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const ReportConfigInterRAT) runtime.E
                 group_payload_6.setPath("ReportConfigInterRAT.reportSFTD-Meas-r15");
                 if (v.report_sftd_meas_r15) |*val| {
                     runtime.ignore(val);
-                    try group_payload_6.encodeEnumerated(@as(i64, val.*), 2);
+                    const _enum_int_613: i64 = @intFromEnum(val.*);
+                    try group_payload_6.encodeEnumerated(_enum_int_613, 2);
                 }
             }
             const _group_bytes = group_payload_6.bytes();
@@ -278,14 +306,15 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const ReportConfigInterRAT) runtime.E
                 group_payload_7.setPath("ReportConfigInterRAT.useAutonomousGapsNR-r16");
                 if (v.use_autonomous_gaps_nr_r16) |*val| {
                     runtime.ignore(val);
-                    try group_payload_7.encodeEnumerated(@as(i64, val.*), 1);
+                    const _enum_int_614: i64 = @intFromEnum(val.*);
+                    try group_payload_7.encodeEnumerated(_enum_int_614, 1);
                 }
             }
             if (v.meas_rssi_report_config_nr_r16 != null) {
                 group_payload_7.setPath("ReportConfigInterRAT.measRSSI-ReportConfigNR-r16");
                 if (v.meas_rssi_report_config_nr_r16) |*val| {
                     runtime.ignore(val);
-                    try root.encode_MeasRSSI_ReportConfig_r13(group_payload_7, &val.*);
+                    try internal.encode_MeasRSSI_ReportConfig_r13(group_payload_7, &val.*);
                 }
             }
             const _group_bytes = group_payload_7.bytes();
@@ -306,7 +335,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const ReportConfigInterRAT) runtime.E
                 group_payload_8.setPath("ReportConfigInterRAT.condReconfigurationTriggerNR-r17");
                 if (v.cond_reconfiguration_trigger_nr_r17) |*val| {
                     runtime.ignore(val);
-                    try root.encode_CondReconfigurationTriggerNR_r17(group_payload_8, &val.*);
+                    try internal.encode_CondReconfigurationTriggerNR_r17(group_payload_8, &val.*);
                 }
             }
             const _group_bytes = group_payload_8.bytes();
@@ -335,13 +364,13 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!ReportConfigInterRAT {
     var v: ReportConfigInterRAT = .{};
     const has_extensions = try b.decodeBoolean();
     b.setPath("ReportConfigInterRAT.triggerType");
-    v.trigger_type = try root.decode_ReportConfigInterRAT_TriggerType(b);
+    v.trigger_type = try internal.decode_ReportConfigInterRAT_TriggerType(b);
     b.setPath("ReportConfigInterRAT.maxReportCells");
     v.max_report_cells = try b.decodeConstrainedInt(1, root.maxCellReport);
     b.setPath("ReportConfigInterRAT.reportInterval");
-    v.report_interval = try root.decode_ReportInterval(b);
+    v.report_interval = try internal.decode_ReportInterval(b);
     b.setPath("ReportConfigInterRAT.reportAmount");
-    v.report_amount = try b.decodeEnumerated(8);
+    v.report_amount = @enumFromInt(try b.decodeEnumerated(8));
     v.unknown_extension_payloads = &.{};
     v.unknown_extension_raw = .{};
     v.si_request_for_ho_r9 = null;
@@ -382,7 +411,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!ReportConfigInterRAT {
                     const p_0 = try payload.decodeBoolean();
                     if (p_0) {
                         payload.setPath("ReportConfigInterRAT.si-RequestForHO-r9");
-                        v.si_request_for_ho_r9 = try payload.decodeEnumerated(1);
+                        v.si_request_for_ho_r9 = @enumFromInt(try payload.decodeEnumerated(1));
                     } else {
                         v.si_request_for_ho_r9 = null;
                     }
@@ -391,7 +420,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!ReportConfigInterRAT {
                     const p_0 = try payload.decodeBoolean();
                     if (p_0) {
                         payload.setPath("ReportConfigInterRAT.reportQuantityUTRA-FDD-r10");
-                        v.report_quantity_utra_fdd_r10 = try payload.decodeEnumerated(1);
+                        v.report_quantity_utra_fdd_r10 = @enumFromInt(try payload.decodeEnumerated(1));
                     } else {
                         v.report_quantity_utra_fdd_r10 = null;
                     }
@@ -409,7 +438,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!ReportConfigInterRAT {
                     const p_0 = try payload.decodeBoolean();
                     if (p_0) {
                         payload.setPath("ReportConfigInterRAT.b2-Threshold1-v1250");
-                        v.b2_threshold1_v1250 = try root.decode_ReportConfigInterRAT_B2_Threshold1_v1250(payload);
+                        v.b2_threshold1_v1250 = try internal.decode_ReportConfigInterRAT_B2_Threshold1_v1250(payload);
                     } else {
                         v.b2_threshold1_v1250 = null;
                     }
@@ -418,7 +447,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!ReportConfigInterRAT {
                     const p_0 = try payload.decodeBoolean();
                     if (p_0) {
                         payload.setPath("ReportConfigInterRAT.reportQuantityWLAN-r13");
-                        v.report_quantity_wlan_r13 = try root.decode_ReportQuantityWLAN_r13(payload);
+                        v.report_quantity_wlan_r13 = try internal.decode_ReportQuantityWLAN_r13(payload);
                     } else {
                         v.report_quantity_wlan_r13 = null;
                     }
@@ -440,7 +469,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!ReportConfigInterRAT {
                     const p_4 = try payload.decodeBoolean();
                     if (p_0) {
                         payload.setPath("ReportConfigInterRAT.reportQuantityCellNR-r15");
-                        v.report_quantity_cell_nr_r15 = try root.decode_ReportQuantityNR_r15(payload);
+                        v.report_quantity_cell_nr_r15 = try internal.decode_ReportQuantityNR_r15(payload);
                     } else {
                         v.report_quantity_cell_nr_r15 = null;
                     }
@@ -452,7 +481,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!ReportConfigInterRAT {
                     }
                     if (p_2) {
                         payload.setPath("ReportConfigInterRAT.reportQuantityRS-IndexNR-r15");
-                        v.report_quantity_rs_index_nr_r15 = try root.decode_ReportQuantityNR_r15(payload);
+                        v.report_quantity_rs_index_nr_r15 = try internal.decode_ReportQuantityNR_r15(payload);
                     } else {
                         v.report_quantity_rs_index_nr_r15 = null;
                     }
@@ -464,7 +493,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!ReportConfigInterRAT {
                     }
                     if (p_4) {
                         payload.setPath("ReportConfigInterRAT.reportSFTD-Meas-r15");
-                        v.report_sftd_meas_r15 = try payload.decodeEnumerated(2);
+                        v.report_sftd_meas_r15 = @enumFromInt(try payload.decodeEnumerated(2));
                     } else {
                         v.report_sftd_meas_r15 = null;
                     }
@@ -474,13 +503,13 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!ReportConfigInterRAT {
                     const p_1 = try payload.decodeBoolean();
                     if (p_0) {
                         payload.setPath("ReportConfigInterRAT.useAutonomousGapsNR-r16");
-                        v.use_autonomous_gaps_nr_r16 = try payload.decodeEnumerated(1);
+                        v.use_autonomous_gaps_nr_r16 = @enumFromInt(try payload.decodeEnumerated(1));
                     } else {
                         v.use_autonomous_gaps_nr_r16 = null;
                     }
                     if (p_1) {
                         payload.setPath("ReportConfigInterRAT.measRSSI-ReportConfigNR-r16");
-                        v.meas_rssi_report_config_nr_r16 = try root.decode_MeasRSSI_ReportConfig_r13(payload);
+                        v.meas_rssi_report_config_nr_r16 = try internal.decode_MeasRSSI_ReportConfig_r13(payload);
                     } else {
                         v.meas_rssi_report_config_nr_r16 = null;
                     }
@@ -489,7 +518,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!ReportConfigInterRAT {
                     const p_0 = try payload.decodeBoolean();
                     if (p_0) {
                         payload.setPath("ReportConfigInterRAT.condReconfigurationTriggerNR-r17");
-                        v.cond_reconfiguration_trigger_nr_r17 = try root.decode_CondReconfigurationTriggerNR_r17(payload);
+                        v.cond_reconfiguration_trigger_nr_r17 = try internal.decode_CondReconfigurationTriggerNR_r17(payload);
                     } else {
                         v.cond_reconfiguration_trigger_nr_r17 = null;
                     }

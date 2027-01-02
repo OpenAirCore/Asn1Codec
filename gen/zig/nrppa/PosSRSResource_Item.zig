@@ -3,16 +3,20 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
+
+pub const PosSRSResource_Item_NrofSymbols = enum(i64) { n1 = 0, n2 = 1, n4 = 2, n8 = 3, n12 = 4, };
+pub const PosSRSResource_Item_GroupOrSequenceHopping = enum(i64) { neither = 0, group_hopping = 1, sequence_hopping = 2, };
 
 // PosSRSResource_Item is a SEQUENCE type
 pub const PosSRSResource_Item = struct {
     srs_pos_resource_id: root.SRSPosResourceID = 0,
     transmission_comb_pos: root.TransmissionCombPos = .{ .none = {} },
     start_position: i64 = 0,
-    nrof_symbols: i64 = 0,
+    nrof_symbols: PosSRSResource_Item_NrofSymbols = @as(PosSRSResource_Item_NrofSymbols, .n1),
     freq_domain_shift: i64 = 0,
     c_srs: i64 = 0,
-    group_or_sequence_hopping: i64 = 0,
+    group_or_sequence_hopping: PosSRSResource_Item_GroupOrSequenceHopping = @as(PosSRSResource_Item_GroupOrSequenceHopping, .neither),
     resource_type_pos: root.ResourceTypePos = .{ .none = {} },
     sequence_id: i64 = 0,
     spatial_relation_pos: ?root.SpatialRelationPos = null,
@@ -21,20 +25,37 @@ pub const PosSRSResource_Item = struct {
     unknown_extension_raw: runtime.BitString = .{},
     pub fn useTypedExtensions(self: *@This()) void { self.unknown_extension_raw = .{}; }
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
@@ -45,35 +66,37 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const PosSRSResource_Item) runtime.Er
     try b.encodeBoolean(v.spatial_relation_pos != null);
     try b.encodeBoolean(v.ie_extensions != null);
     b.setPath("PosSRSResource_Item.srs-PosResourceId");
-    try root.encode_SRSPosResourceID(b, &v.srs_pos_resource_id);
+    try internal.encode_SRSPosResourceID(b, &v.srs_pos_resource_id);
     b.setPath("PosSRSResource_Item.transmissionCombPos");
-    try root.encode_TransmissionCombPos(b, &v.transmission_comb_pos);
+    try internal.encode_TransmissionCombPos(b, &v.transmission_comb_pos);
     b.setPath("PosSRSResource_Item.startPosition");
     try b.encodeConstrainedInt(@as(i64, v.start_position), 0, 13);
     b.setPath("PosSRSResource_Item.nrofSymbols");
-    try b.encodeEnumerated(@as(i64, v.nrof_symbols), 5);
+    const _enum_int_36: i64 = @intFromEnum(v.nrof_symbols);
+    try b.encodeEnumerated(_enum_int_36, 5);
     b.setPath("PosSRSResource_Item.freqDomainShift");
     try b.encodeConstrainedInt(@as(i64, v.freq_domain_shift), 0, 268);
     b.setPath("PosSRSResource_Item.c-SRS");
     try b.encodeConstrainedInt(@as(i64, v.c_srs), 0, 63);
     b.setPath("PosSRSResource_Item.groupOrSequenceHopping");
-    try b.encodeEnumerated(@as(i64, v.group_or_sequence_hopping), 3);
+    const _enum_int_37: i64 = @intFromEnum(v.group_or_sequence_hopping);
+    try b.encodeEnumerated(_enum_int_37, 3);
     b.setPath("PosSRSResource_Item.resourceTypePos");
-    try root.encode_ResourceTypePos(b, &v.resource_type_pos);
+    try internal.encode_ResourceTypePos(b, &v.resource_type_pos);
     b.setPath("PosSRSResource_Item.sequenceId");
     try b.encodeConstrainedInt(@as(i64, v.sequence_id), 0, 65535);
     if (v.spatial_relation_pos != null) {
         b.setPath("PosSRSResource_Item.spatialRelationPos");
         if (v.spatial_relation_pos) |*val| {
             runtime.ignore(val);
-            try root.encode_SpatialRelationPos(b, &val.*);
+            try internal.encode_SpatialRelationPos(b, &val.*);
         }
     }
     if (v.ie_extensions != null) {
         b.setPath("PosSRSResource_Item.iE-Extensions");
         if (v.ie_extensions) |*val| {
             runtime.ignore(val);
-            try runtime.encodeList(b, root.PosSRSResource_Item_ExtIEs, val.*, 1, root.maxProtocolExtensions, false, root.encode_PosSRSResource_Item_ExtIEs);
+            try runtime.encodeList(b, root.PosSRSResource_Item_ExtIEs, val.*, 1, root.maxProtocolExtensions, false, internal.encode_PosSRSResource_Item_ExtIEs);
         }
     }
     if (has_extensions) {
@@ -110,32 +133,32 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!PosSRSResource_Item {
     const _p_9 = try b.decodeBoolean();
     const _p_10 = try b.decodeBoolean();
     b.setPath("PosSRSResource_Item.srs-PosResourceId");
-    v.srs_pos_resource_id = try root.decode_SRSPosResourceID(b);
+    v.srs_pos_resource_id = try internal.decode_SRSPosResourceID(b);
     b.setPath("PosSRSResource_Item.transmissionCombPos");
-    v.transmission_comb_pos = try root.decode_TransmissionCombPos(b);
+    v.transmission_comb_pos = try internal.decode_TransmissionCombPos(b);
     b.setPath("PosSRSResource_Item.startPosition");
     v.start_position = try b.decodeConstrainedInt(0, 13);
     b.setPath("PosSRSResource_Item.nrofSymbols");
-    v.nrof_symbols = try b.decodeEnumerated(5);
+    v.nrof_symbols = @enumFromInt(try b.decodeEnumerated(5));
     b.setPath("PosSRSResource_Item.freqDomainShift");
     v.freq_domain_shift = try b.decodeConstrainedInt(0, 268);
     b.setPath("PosSRSResource_Item.c-SRS");
     v.c_srs = try b.decodeConstrainedInt(0, 63);
     b.setPath("PosSRSResource_Item.groupOrSequenceHopping");
-    v.group_or_sequence_hopping = try b.decodeEnumerated(3);
+    v.group_or_sequence_hopping = @enumFromInt(try b.decodeEnumerated(3));
     b.setPath("PosSRSResource_Item.resourceTypePos");
-    v.resource_type_pos = try root.decode_ResourceTypePos(b);
+    v.resource_type_pos = try internal.decode_ResourceTypePos(b);
     b.setPath("PosSRSResource_Item.sequenceId");
     v.sequence_id = try b.decodeConstrainedInt(0, 65535);
     if (_p_9) {
         b.setPath("PosSRSResource_Item.spatialRelationPos");
-        v.spatial_relation_pos = try root.decode_SpatialRelationPos(b);
+        v.spatial_relation_pos = try internal.decode_SpatialRelationPos(b);
     } else {
         v.spatial_relation_pos = null;
     }
     if (_p_10) {
         b.setPath("PosSRSResource_Item.iE-Extensions");
-        v.ie_extensions = try runtime.decodeList(b, root.PosSRSResource_Item_ExtIEs, 1, root.maxProtocolExtensions, false, root.decode_PosSRSResource_Item_ExtIEs);
+        v.ie_extensions = try runtime.decodeList(b, root.PosSRSResource_Item_ExtIEs, 1, root.maxProtocolExtensions, false, internal.decode_PosSRSResource_Item_ExtIEs);
     } else {
         v.ie_extensions = null;
     }
@@ -176,7 +199,7 @@ pub fn validateImpl(v: *const PosSRSResource_Item) runtime.Error!void {
             for (items[0..item_i]) |prev| {
                 if (prev.id == item.id) return error.ConstraintViolation;
             }
-            root.validate_PosSRSResource_Item_ExtIEs(&item) catch return error.ConstraintViolation;
+            internal.validate_PosSRSResource_Item_ExtIEs(&item) catch return error.ConstraintViolation;
         }
     }
     return;

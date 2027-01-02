@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // XnUAddressIndication_IEsValue is a CHOICE type for XnUAddressIndication_IEs values
 pub const XnUAddressIndication_IEsValue = union(enum) {
@@ -17,20 +18,37 @@ pub const XnUAddressIndication_IEsValue = union(enum) {
     pdu_setbased_handling_indicator: *root.PDUSetbasedHandlingIndicator,
     ltm_dc_data_forwarding_indicator: *root.LTM_DC_DataForwarding_Indicator,
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
@@ -52,31 +70,31 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const XnUAddressIndication_IEsValue) 
     switch (v.*) {
         .none => {},
         .ng_ra_nnode_ue_xn_apid => |payload| {
-            try root.encode_NG_RANnodeUEXnAPID(b, payload);
+            try internal.encode_NG_RANnodeUEXnAPID(b, payload);
         },
         .xn_u_address_infoper_pdu_session_list => |payload| {
-            try root.encode_XnUAddressInfoperPDUSession_List(b, payload);
+            try internal.encode_XnUAddressInfoperPDUSession_List(b, payload);
         },
         .cho_mrdc_indicator => |payload| {
-            try root.encode_CHO_MRDC_Indicator(b, payload);
+            try internal.encode_CHO_MRDC_Indicator(b, payload);
         },
         .cho_mrdc_early_data_forwarding => |payload| {
-            try root.encode_CHO_MRDC_EarlyDataForwarding(b, payload);
+            try internal.encode_CHO_MRDC_EarlyDataForwarding(b, payload);
         },
         .cpc_data_forwarding_indicator => |payload| {
-            try root.encode_CPC_DataForwarding_Indicator(b, payload);
+            try internal.encode_CPC_DataForwarding_Indicator(b, payload);
         },
         .mbs_data_forwarding_indicator => |payload| {
-            try root.encode_MBS_DataForwarding_Indicator(b, payload);
+            try internal.encode_MBS_DataForwarding_Indicator(b, payload);
         },
         .mbs_session_information_response_list => |payload| {
-            try root.encode_MBS_SessionInformationResponse_List(b, payload);
+            try internal.encode_MBS_SessionInformationResponse_List(b, payload);
         },
         .pdu_setbased_handling_indicator => |payload| {
-            try root.encode_PDUSetbasedHandlingIndicator(b, payload);
+            try internal.encode_PDUSetbasedHandlingIndicator(b, payload);
         },
         .ltm_dc_data_forwarding_indicator => |payload| {
-            try root.encode_LTM_DC_DataForwarding_Indicator(b, payload);
+            try internal.encode_LTM_DC_DataForwarding_Indicator(b, payload);
         },
     }
 }
@@ -90,7 +108,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!XnUAddressIndication_IEsVal
         0 => {
             if (b.encoding == .aper) b.alignToByte();
             var val_tmp: root.NG_RANnodeUEXnAPID = undefined;
-            val_tmp = try root.decode_NG_RANnodeUEXnAPID(b);
+            val_tmp = try internal.decode_NG_RANnodeUEXnAPID(b);
             const ptr = try b.create(root.NG_RANnodeUEXnAPID);
             ptr.* = val_tmp;
             return .{ .ng_ra_nnode_ue_xn_apid = ptr };
@@ -98,7 +116,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!XnUAddressIndication_IEsVal
         1 => {
             if (b.encoding == .aper) b.alignToByte();
             var val_tmp: root.XnUAddressInfoperPDUSession_List = undefined;
-            val_tmp = try root.decode_XnUAddressInfoperPDUSession_List(b);
+            val_tmp = try internal.decode_XnUAddressInfoperPDUSession_List(b);
             const ptr = try b.create(root.XnUAddressInfoperPDUSession_List);
             ptr.* = val_tmp;
             return .{ .xn_u_address_infoper_pdu_session_list = ptr };
@@ -106,7 +124,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!XnUAddressIndication_IEsVal
         2 => {
             if (b.encoding == .aper) b.alignToByte();
             var val_tmp: root.CHO_MRDC_Indicator = undefined;
-            val_tmp = try root.decode_CHO_MRDC_Indicator(b);
+            val_tmp = try internal.decode_CHO_MRDC_Indicator(b);
             const ptr = try b.create(root.CHO_MRDC_Indicator);
             ptr.* = val_tmp;
             return .{ .cho_mrdc_indicator = ptr };
@@ -114,7 +132,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!XnUAddressIndication_IEsVal
         3 => {
             if (b.encoding == .aper) b.alignToByte();
             var val_tmp: root.CHO_MRDC_EarlyDataForwarding = undefined;
-            val_tmp = try root.decode_CHO_MRDC_EarlyDataForwarding(b);
+            val_tmp = try internal.decode_CHO_MRDC_EarlyDataForwarding(b);
             const ptr = try b.create(root.CHO_MRDC_EarlyDataForwarding);
             ptr.* = val_tmp;
             return .{ .cho_mrdc_early_data_forwarding = ptr };
@@ -122,7 +140,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!XnUAddressIndication_IEsVal
         4 => {
             if (b.encoding == .aper) b.alignToByte();
             var val_tmp: root.CPC_DataForwarding_Indicator = undefined;
-            val_tmp = try root.decode_CPC_DataForwarding_Indicator(b);
+            val_tmp = try internal.decode_CPC_DataForwarding_Indicator(b);
             const ptr = try b.create(root.CPC_DataForwarding_Indicator);
             ptr.* = val_tmp;
             return .{ .cpc_data_forwarding_indicator = ptr };
@@ -130,7 +148,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!XnUAddressIndication_IEsVal
         5 => {
             if (b.encoding == .aper) b.alignToByte();
             var val_tmp: root.MBS_DataForwarding_Indicator = undefined;
-            val_tmp = try root.decode_MBS_DataForwarding_Indicator(b);
+            val_tmp = try internal.decode_MBS_DataForwarding_Indicator(b);
             const ptr = try b.create(root.MBS_DataForwarding_Indicator);
             ptr.* = val_tmp;
             return .{ .mbs_data_forwarding_indicator = ptr };
@@ -138,7 +156,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!XnUAddressIndication_IEsVal
         6 => {
             if (b.encoding == .aper) b.alignToByte();
             var val_tmp: root.MBS_SessionInformationResponse_List = undefined;
-            val_tmp = try root.decode_MBS_SessionInformationResponse_List(b);
+            val_tmp = try internal.decode_MBS_SessionInformationResponse_List(b);
             const ptr = try b.create(root.MBS_SessionInformationResponse_List);
             ptr.* = val_tmp;
             return .{ .mbs_session_information_response_list = ptr };
@@ -146,7 +164,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!XnUAddressIndication_IEsVal
         7 => {
             if (b.encoding == .aper) b.alignToByte();
             var val_tmp: root.PDUSetbasedHandlingIndicator = undefined;
-            val_tmp = try root.decode_PDUSetbasedHandlingIndicator(b);
+            val_tmp = try internal.decode_PDUSetbasedHandlingIndicator(b);
             const ptr = try b.create(root.PDUSetbasedHandlingIndicator);
             ptr.* = val_tmp;
             return .{ .pdu_setbased_handling_indicator = ptr };
@@ -154,7 +172,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!XnUAddressIndication_IEsVal
         8 => {
             if (b.encoding == .aper) b.alignToByte();
             var val_tmp: root.LTM_DC_DataForwarding_Indicator = undefined;
-            val_tmp = try root.decode_LTM_DC_DataForwarding_Indicator(b);
+            val_tmp = try internal.decode_LTM_DC_DataForwarding_Indicator(b);
             const ptr = try b.create(root.LTM_DC_DataForwarding_Indicator);
             ptr.* = val_tmp;
             return .{ .ltm_dc_data_forwarding_indicator = ptr };

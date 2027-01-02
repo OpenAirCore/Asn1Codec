@@ -3,20 +3,42 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // GWUS_PagingProbThresh_r16 is an ENUMERATED type
-pub const GWUS_PagingProbThresh_r16 = i64;
+pub const GWUS_PagingProbThresh_r16 = enum(i64) {
+    p20 = 0,
+    p30 = 1,
+    p40 = 2,
+    p50 = 3,
+    p60 = 4,
+    p70 = 5,
+    p80 = 6,
+    p90 = 7,
+};
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const GWUS_PagingProbThresh_r16) runtime.Error!void {
     b.setPath("GWUS_PagingProbThresh_r16");
-    try b.encodeEnumerated(v.*, 8);
+    const _int: i64 = @intFromEnum(v.*);
+    try b.encodeEnumerated(_int, 8);
 }
 
 pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!GWUS_PagingProbThresh_r16 {
     try b.enter();
     defer b.leave();
     b.setPath("GWUS_PagingProbThresh_r16");
-    return try b.decodeEnumerated(8);
+    const _raw = try b.decodeEnumerated(8);
+    return switch (_raw) {
+        0 => .p20,
+        1 => .p30,
+        2 => .p40,
+        3 => .p50,
+        4 => .p60,
+        5 => .p70,
+        6 => .p80,
+        7 => .p90,
+        else => return b.fail(error.InvalidEnum),
+    };
 }
 
 pub fn validateImpl(v: *const GWUS_PagingProbThresh_r16) runtime.Error!void { _ = v; }

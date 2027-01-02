@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // AdditionalDLUPTNLInformationForHOList is a SEQUENCE OF type
 pub const AdditionalDLUPTNLInformationForHOList = []root.AdditionalDLUPTNLInformationForHOItem;
@@ -11,7 +12,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const AdditionalDLUPTNLInformationFor
     b.setPath("AdditionalDLUPTNLInformationForHOList");
     try runtime.encodeList(b, root.AdditionalDLUPTNLInformationForHOItem, v.*, 1, root.maxnoofMultiConnectivityMinusOne, false, struct {
         fn item(enc: *runtime.Encoder, item_val: *const root.AdditionalDLUPTNLInformationForHOItem) runtime.Error!void {
-            try root.encode_AdditionalDLUPTNLInformationForHOItem(enc, &item_val.*);
+            try internal.encode_AdditionalDLUPTNLInformationForHOItem(enc, &item_val.*);
         }
     }.item);
 }
@@ -22,7 +23,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!AdditionalDLUPTNLInformatio
     b.setPath("AdditionalDLUPTNLInformationForHOList");
     return try runtime.decodeList(b, root.AdditionalDLUPTNLInformationForHOItem, 1, root.maxnoofMultiConnectivityMinusOne, false, struct {
         fn item(dec: *runtime.Decoder) runtime.Error!root.AdditionalDLUPTNLInformationForHOItem {
-            return try root.decode_AdditionalDLUPTNLInformationForHOItem(dec);
+            return try internal.decode_AdditionalDLUPTNLInformationForHOItem(dec);
         }
     }.item);
 }

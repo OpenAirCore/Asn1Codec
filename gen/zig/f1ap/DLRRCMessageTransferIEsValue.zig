@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // DLRRCMessageTransferIEsValue is a CHOICE type for DLRRCMessageTransferIEs values
 pub const DLRRCMessageTransferIEsValue = union(enum) {
@@ -22,20 +23,37 @@ pub const DLRRCMessageTransferIEsValue = union(enum) {
     plmn_index_nr: *root.PLMNIndexNR,
     area_specific_semi_persistent_srs_pos_info: *root.AreaSpecificSemiPersistentSRSPosInfo,
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
@@ -62,46 +80,46 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const DLRRCMessageTransferIEsValue) r
     switch (v.*) {
         .none => {},
         .gnb_cu_ue_f1_ap_id => |payload| {
-            try root.encode_GNB_CU_UE_F1AP_ID(b, payload);
+            try internal.encode_GNB_CU_UE_F1AP_ID(b, payload);
         },
         .gnb_du_ue_f1_ap_id => |payload| {
-            try root.encode_GNB_DU_UE_F1AP_ID(b, payload);
+            try internal.encode_GNB_DU_UE_F1AP_ID(b, payload);
         },
         .srbid => |payload| {
-            try root.encode_SRBID(b, payload);
+            try internal.encode_SRBID(b, payload);
         },
         .execute_duplication => |payload| {
-            try root.encode_ExecuteDuplication(b, payload);
+            try internal.encode_ExecuteDuplication(b, payload);
         },
         .rrc_container => |payload| {
-            try root.encode_RRCContainer(b, payload);
+            try internal.encode_RRCContainer(b, payload);
         },
         .rat_frequency_priority_information => |payload| {
-            try root.encode_RAT_FrequencyPriorityInformation(b, payload);
+            try internal.encode_RAT_FrequencyPriorityInformation(b, payload);
         },
         .rrc_delivery_status_request => |payload| {
-            try root.encode_RRCDeliveryStatusRequest(b, payload);
+            try internal.encode_RRCDeliveryStatusRequest(b, payload);
         },
         .ue_context_not_retrievable => |payload| {
-            try root.encode_UEContextNotRetrievable(b, payload);
+            try internal.encode_UEContextNotRetrievable(b, payload);
         },
         .octet_string => |payload| {
             try b.encodeOctetString(payload, 0, -1);
         },
         .plmn_identity => |payload| {
-            try root.encode_PLMN_Identity(b, payload);
+            try internal.encode_PLMN_Identity(b, payload);
         },
         .additional_rrm_priority_index => |payload| {
-            try root.encode_AdditionalRRMPriorityIndex(b, payload);
+            try internal.encode_AdditionalRRMPriorityIndex(b, payload);
         },
         .uu_rlc_channel_id => |payload| {
-            try root.encode_UuRLCChannelID(b, payload);
+            try internal.encode_UuRLCChannelID(b, payload);
         },
         .plmn_index_nr => |payload| {
-            try root.encode_PLMNIndexNR(b, payload);
+            try internal.encode_PLMNIndexNR(b, payload);
         },
         .area_specific_semi_persistent_srs_pos_info => |payload| {
-            try root.encode_AreaSpecificSemiPersistentSRSPosInfo(b, payload);
+            try internal.encode_AreaSpecificSemiPersistentSRSPosInfo(b, payload);
         },
     }
 }
@@ -115,7 +133,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!DLRRCMessageTransferIEsValu
         0 => {
             if (b.encoding == .aper) b.alignToByte();
             var val_tmp: root.GNB_CU_UE_F1AP_ID = undefined;
-            val_tmp = try root.decode_GNB_CU_UE_F1AP_ID(b);
+            val_tmp = try internal.decode_GNB_CU_UE_F1AP_ID(b);
             const ptr = try b.create(root.GNB_CU_UE_F1AP_ID);
             ptr.* = val_tmp;
             return .{ .gnb_cu_ue_f1_ap_id = ptr };
@@ -123,7 +141,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!DLRRCMessageTransferIEsValu
         1 => {
             if (b.encoding == .aper) b.alignToByte();
             var val_tmp: root.GNB_DU_UE_F1AP_ID = undefined;
-            val_tmp = try root.decode_GNB_DU_UE_F1AP_ID(b);
+            val_tmp = try internal.decode_GNB_DU_UE_F1AP_ID(b);
             const ptr = try b.create(root.GNB_DU_UE_F1AP_ID);
             ptr.* = val_tmp;
             return .{ .gnb_du_ue_f1_ap_id = ptr };
@@ -131,7 +149,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!DLRRCMessageTransferIEsValu
         2 => {
             if (b.encoding == .aper) b.alignToByte();
             var val_tmp: root.SRBID = undefined;
-            val_tmp = try root.decode_SRBID(b);
+            val_tmp = try internal.decode_SRBID(b);
             const ptr = try b.create(root.SRBID);
             ptr.* = val_tmp;
             return .{ .srbid = ptr };
@@ -139,7 +157,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!DLRRCMessageTransferIEsValu
         3 => {
             if (b.encoding == .aper) b.alignToByte();
             var val_tmp: root.ExecuteDuplication = undefined;
-            val_tmp = try root.decode_ExecuteDuplication(b);
+            val_tmp = try internal.decode_ExecuteDuplication(b);
             const ptr = try b.create(root.ExecuteDuplication);
             ptr.* = val_tmp;
             return .{ .execute_duplication = ptr };
@@ -147,7 +165,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!DLRRCMessageTransferIEsValu
         4 => {
             if (b.encoding == .aper) b.alignToByte();
             var val_tmp: root.RRCContainer = undefined;
-            val_tmp = try root.decode_RRCContainer(b);
+            val_tmp = try internal.decode_RRCContainer(b);
             const ptr = try b.create(root.RRCContainer);
             ptr.* = val_tmp;
             return .{ .rrc_container = ptr };
@@ -155,7 +173,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!DLRRCMessageTransferIEsValu
         5 => {
             if (b.encoding == .aper) b.alignToByte();
             var val_tmp: root.RAT_FrequencyPriorityInformation = undefined;
-            val_tmp = try root.decode_RAT_FrequencyPriorityInformation(b);
+            val_tmp = try internal.decode_RAT_FrequencyPriorityInformation(b);
             const ptr = try b.create(root.RAT_FrequencyPriorityInformation);
             ptr.* = val_tmp;
             return .{ .rat_frequency_priority_information = ptr };
@@ -163,7 +181,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!DLRRCMessageTransferIEsValu
         6 => {
             if (b.encoding == .aper) b.alignToByte();
             var val_tmp: root.RRCDeliveryStatusRequest = undefined;
-            val_tmp = try root.decode_RRCDeliveryStatusRequest(b);
+            val_tmp = try internal.decode_RRCDeliveryStatusRequest(b);
             const ptr = try b.create(root.RRCDeliveryStatusRequest);
             ptr.* = val_tmp;
             return .{ .rrc_delivery_status_request = ptr };
@@ -171,7 +189,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!DLRRCMessageTransferIEsValu
         7 => {
             if (b.encoding == .aper) b.alignToByte();
             var val_tmp: root.UEContextNotRetrievable = undefined;
-            val_tmp = try root.decode_UEContextNotRetrievable(b);
+            val_tmp = try internal.decode_UEContextNotRetrievable(b);
             const ptr = try b.create(root.UEContextNotRetrievable);
             ptr.* = val_tmp;
             return .{ .ue_context_not_retrievable = ptr };
@@ -182,7 +200,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!DLRRCMessageTransferIEsValu
         9 => {
             if (b.encoding == .aper) b.alignToByte();
             var val_tmp: root.PLMN_Identity = undefined;
-            val_tmp = try root.decode_PLMN_Identity(b);
+            val_tmp = try internal.decode_PLMN_Identity(b);
             const ptr = try b.create(root.PLMN_Identity);
             ptr.* = val_tmp;
             return .{ .plmn_identity = ptr };
@@ -190,7 +208,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!DLRRCMessageTransferIEsValu
         10 => {
             if (b.encoding == .aper) b.alignToByte();
             var val_tmp: root.AdditionalRRMPriorityIndex = undefined;
-            val_tmp = try root.decode_AdditionalRRMPriorityIndex(b);
+            val_tmp = try internal.decode_AdditionalRRMPriorityIndex(b);
             const ptr = try b.create(root.AdditionalRRMPriorityIndex);
             ptr.* = val_tmp;
             return .{ .additional_rrm_priority_index = ptr };
@@ -198,7 +216,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!DLRRCMessageTransferIEsValu
         11 => {
             if (b.encoding == .aper) b.alignToByte();
             var val_tmp: root.UuRLCChannelID = undefined;
-            val_tmp = try root.decode_UuRLCChannelID(b);
+            val_tmp = try internal.decode_UuRLCChannelID(b);
             const ptr = try b.create(root.UuRLCChannelID);
             ptr.* = val_tmp;
             return .{ .uu_rlc_channel_id = ptr };
@@ -206,7 +224,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!DLRRCMessageTransferIEsValu
         12 => {
             if (b.encoding == .aper) b.alignToByte();
             var val_tmp: root.PLMNIndexNR = undefined;
-            val_tmp = try root.decode_PLMNIndexNR(b);
+            val_tmp = try internal.decode_PLMNIndexNR(b);
             const ptr = try b.create(root.PLMNIndexNR);
             ptr.* = val_tmp;
             return .{ .plmn_index_nr = ptr };
@@ -214,7 +232,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!DLRRCMessageTransferIEsValu
         13 => {
             if (b.encoding == .aper) b.alignToByte();
             var val_tmp: root.AreaSpecificSemiPersistentSRSPosInfo = undefined;
-            val_tmp = try root.decode_AreaSpecificSemiPersistentSRSPosInfo(b);
+            val_tmp = try internal.decode_AreaSpecificSemiPersistentSRSPosInfo(b);
             const ptr = try b.create(root.AreaSpecificSemiPersistentSRSPosInfo);
             ptr.* = val_tmp;
             return .{ .area_specific_semi_persistent_srs_pos_info = ptr };

@@ -3,18 +3,42 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // SLDRXCycleLength is an ENUMERATED type
-pub const SLDRXCycleLength = i64;
+pub const SLDRXCycleLength = enum(i64) {
+    ms10 = 0,
+    ms20 = 1,
+    ms32 = 2,
+    ms40 = 3,
+    ms60 = 4,
+    ms64 = 5,
+    ms70 = 6,
+    ms80 = 7,
+    ms128 = 8,
+    ms160 = 9,
+    ms256 = 10,
+    ms320 = 11,
+    ms512 = 12,
+    ms640 = 13,
+    ms1024 = 14,
+    ms1280 = 15,
+    ms2048 = 16,
+    ms2560 = 17,
+    ms5120 = 18,
+    ms10240 = 19,
+    _,
+};
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const SLDRXCycleLength) runtime.Error!void {
     b.setPath("SLDRXCycleLength");
-    if (v.* < 20) {
+    const _int: i64 = @intFromEnum(v.*);
+    if (_int < 20) {
         try b.encodeBoolean(false);
-        try b.encodeConstrainedInt(v.*, 0, 19);
+        try b.encodeConstrainedInt(_int, 0, 19);
     } else {
         try b.encodeBoolean(true);
-        try b.encodeNormallySmallLength(v.* - 20);
+        try b.encodeNormallySmallLength(_int - 20);
     }
 }
 
@@ -25,9 +49,33 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SLDRXCycleLength {
     const ext = try b.decodeBoolean();
     if (ext) {
         const ns = try b.decodeNormallySmallLength();
-        return 20 + ns;
+        const _raw = std.math.add(i64, 20, ns) catch return b.fail(error.ConstraintViolation);
+        return @enumFromInt(_raw);
     }
-    return try b.decodeConstrainedInt(0, 19);
+    const _raw = try b.decodeConstrainedInt(0, 19);
+    return switch (_raw) {
+        0 => .ms10,
+        1 => .ms20,
+        2 => .ms32,
+        3 => .ms40,
+        4 => .ms60,
+        5 => .ms64,
+        6 => .ms70,
+        7 => .ms80,
+        8 => .ms128,
+        9 => .ms160,
+        10 => .ms256,
+        11 => .ms320,
+        12 => .ms512,
+        13 => .ms640,
+        14 => .ms1024,
+        15 => .ms1280,
+        16 => .ms2048,
+        17 => .ms2560,
+        18 => .ms5120,
+        19 => .ms10240,
+        else => return b.fail(error.InvalidEnum),
+    };
 }
 
 pub fn validateImpl(v: *const SLDRXCycleLength) runtime.Error!void { _ = v; }

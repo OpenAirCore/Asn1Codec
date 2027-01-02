@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // SSBOffsets_List is a SEQUENCE OF type
 pub const SSBOffsets_List = []root.SSBOffsets_Item;
@@ -11,7 +12,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const SSBOffsets_List) runtime.Error!
     b.setPath("SSBOffsets_List");
     try runtime.encodeList(b, root.SSBOffsets_Item, v.*, 1, root.maxnoofSSBAreas, false, struct {
         fn item(enc: *runtime.Encoder, item_val: *const root.SSBOffsets_Item) runtime.Error!void {
-            try root.encode_SSBOffsets_Item(enc, &item_val.*);
+            try internal.encode_SSBOffsets_Item(enc, &item_val.*);
         }
     }.item);
 }
@@ -22,7 +23,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SSBOffsets_List {
     b.setPath("SSBOffsets_List");
     return try runtime.decodeList(b, root.SSBOffsets_Item, 1, root.maxnoofSSBAreas, false, struct {
         fn item(dec: *runtime.Decoder) runtime.Error!root.SSBOffsets_Item {
-            return try root.decode_SSBOffsets_Item(dec);
+            return try internal.decode_SSBOffsets_Item(dec);
         }
     }.item);
 }

@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // CarrierFreqsInfoListGERAN is a SEQUENCE OF type
 pub const CarrierFreqsInfoListGERAN = []root.CarrierFreqsInfoGERAN;
@@ -11,7 +12,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const CarrierFreqsInfoListGERAN) runt
     b.setPath("CarrierFreqsInfoListGERAN");
     try runtime.encodeList(b, root.CarrierFreqsInfoGERAN, v.*, 1, root.maxGNFG, false, struct {
         fn item(enc: *runtime.Encoder, item_val: *const root.CarrierFreqsInfoGERAN) runtime.Error!void {
-            try root.encode_CarrierFreqsInfoGERAN(enc, &item_val.*);
+            try internal.encode_CarrierFreqsInfoGERAN(enc, &item_val.*);
         }
     }.item);
 }
@@ -22,7 +23,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!CarrierFreqsInfoListGERAN {
     b.setPath("CarrierFreqsInfoListGERAN");
     return try runtime.decodeList(b, root.CarrierFreqsInfoGERAN, 1, root.maxGNFG, false, struct {
         fn item(dec: *runtime.Decoder) runtime.Error!root.CarrierFreqsInfoGERAN {
-            return try root.decode_CarrierFreqsInfoGERAN(dec);
+            return try internal.decode_CarrierFreqsInfoGERAN(dec);
         }
     }.item);
 }

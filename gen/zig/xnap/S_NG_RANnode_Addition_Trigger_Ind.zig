@@ -3,18 +3,25 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // S_NG_RANnode_Addition_Trigger_Ind is an ENUMERATED type
-pub const S_NG_RANnode_Addition_Trigger_Ind = i64;
+pub const S_NG_RANnode_Addition_Trigger_Ind = enum(i64) {
+    sn_change = 0,
+    inter_mn_ho = 1,
+    intra_mn_ho = 2,
+    _,
+};
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const S_NG_RANnode_Addition_Trigger_Ind) runtime.Error!void {
     b.setPath("S_NG_RANnode_Addition_Trigger_Ind");
-    if (v.* < 3) {
+    const _int: i64 = @intFromEnum(v.*);
+    if (_int < 3) {
         try b.encodeBoolean(false);
-        try b.encodeConstrainedInt(v.*, 0, 2);
+        try b.encodeConstrainedInt(_int, 0, 2);
     } else {
         try b.encodeBoolean(true);
-        try b.encodeNormallySmallLength(v.* - 3);
+        try b.encodeNormallySmallLength(_int - 3);
     }
 }
 
@@ -25,9 +32,16 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!S_NG_RANnode_Addition_Trigg
     const ext = try b.decodeBoolean();
     if (ext) {
         const ns = try b.decodeNormallySmallLength();
-        return 3 + ns;
+        const _raw = std.math.add(i64, 3, ns) catch return b.fail(error.ConstraintViolation);
+        return @enumFromInt(_raw);
     }
-    return try b.decodeConstrainedInt(0, 2);
+    const _raw = try b.decodeConstrainedInt(0, 2);
+    return switch (_raw) {
+        0 => .sn_change,
+        1 => .inter_mn_ho,
+        2 => .intra_mn_ho,
+        else => return b.fail(error.InvalidEnum),
+    };
 }
 
 pub fn validateImpl(v: *const S_NG_RANnode_Addition_Trigger_Ind) runtime.Error!void { _ = v; }

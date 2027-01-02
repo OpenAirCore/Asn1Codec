@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // PWS_Failed_NR_CGI_List is a SEQUENCE OF type
 pub const PWS_Failed_NR_CGI_List = []root.PWS_Failed_NR_CGI_List_ItemIEs;
@@ -11,7 +12,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const PWS_Failed_NR_CGI_List) runtime
     b.setPath("PWS_Failed_NR_CGI_List");
     try runtime.encodeList(b, root.PWS_Failed_NR_CGI_List_ItemIEs, v.*, 1, root.maxCellingNBDU, false, struct {
         fn item(enc: *runtime.Encoder, item_val: *const root.PWS_Failed_NR_CGI_List_ItemIEs) runtime.Error!void {
-            try root.encode_PWS_Failed_NR_CGI_List_ItemIEs(enc, &item_val.*);
+            try internal.encode_PWS_Failed_NR_CGI_List_ItemIEs(enc, &item_val.*);
         }
     }.item);
 }
@@ -22,7 +23,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!PWS_Failed_NR_CGI_List {
     b.setPath("PWS_Failed_NR_CGI_List");
     return try runtime.decodeList(b, root.PWS_Failed_NR_CGI_List_ItemIEs, 1, root.maxCellingNBDU, false, struct {
         fn item(dec: *runtime.Decoder) runtime.Error!root.PWS_Failed_NR_CGI_List_ItemIEs {
-            return try root.decode_PWS_Failed_NR_CGI_List_ItemIEs(dec);
+            return try internal.decode_PWS_Failed_NR_CGI_List_ItemIEs(dec);
         }
     }.item);
 }

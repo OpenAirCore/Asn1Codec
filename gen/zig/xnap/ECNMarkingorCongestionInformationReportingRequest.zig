@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // ECNMarkingorCongestionInformationReportingRequest is a CHOICE type
 pub const ECNMarkingorCongestionInformationReportingRequest = union(enum) {
@@ -12,20 +13,37 @@ pub const ECNMarkingorCongestionInformationReportingRequest = union(enum) {
     congestion_information_request: *root.CongestionInformationRequest,
     choice_extensions: []root.ECNMarkingorCongestionInformationReportingRequest_ExtIEs,
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
@@ -47,28 +65,28 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const ECNMarkingorCongestionInformati
             runtime.ignore(payload);
             try b.encodeEnumerated(0, 4);
             b.setPath("ECNMarkingorCongestionInformationReportingRequest.eCNMarkingAtRANRequest");
-            try root.encode_ECNMarkingAtRANRequest(b, &payload.*);
+            try internal.encode_ECNMarkingAtRANRequest(b, &payload.*);
             return;
         },
         .ecn_marking_at_upf_request => |payload| {
             runtime.ignore(payload);
             try b.encodeEnumerated(1, 4);
             b.setPath("ECNMarkingorCongestionInformationReportingRequest.eCNMarkingAtUPFRequest");
-            try root.encode_ECNMarkingAtUPFRequest(b, &payload.*);
+            try internal.encode_ECNMarkingAtUPFRequest(b, &payload.*);
             return;
         },
         .congestion_information_request => |payload| {
             runtime.ignore(payload);
             try b.encodeEnumerated(2, 4);
             b.setPath("ECNMarkingorCongestionInformationReportingRequest.congestionInformationRequest");
-            try root.encode_CongestionInformationRequest(b, &payload.*);
+            try internal.encode_CongestionInformationRequest(b, &payload.*);
             return;
         },
         .choice_extensions => |payload| {
             runtime.ignore(payload);
             try b.encodeEnumerated(3, 4);
             b.setPath("ECNMarkingorCongestionInformationReportingRequest.choice-Extensions");
-            try runtime.encodeList(b, root.ECNMarkingorCongestionInformationReportingRequest_ExtIEs, payload, 0, -1, false, root.encode_ECNMarkingorCongestionInformationReportingRequest_ExtIEs);
+            try runtime.encodeList(b, root.ECNMarkingorCongestionInformationReportingRequest_ExtIEs, payload, 0, -1, false, internal.encode_ECNMarkingorCongestionInformationReportingRequest_ExtIEs);
             return;
         },
     }
@@ -83,7 +101,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!ECNMarkingorCongestionInfor
         0 => {
             b.setPath("ECNMarkingorCongestionInformationReportingRequest.eCNMarkingAtRANRequest");
             var _val: root.ECNMarkingAtRANRequest = undefined;
-            _val = try root.decode_ECNMarkingAtRANRequest(b);
+            _val = try internal.decode_ECNMarkingAtRANRequest(b);
             const _ptr = try b.create(root.ECNMarkingAtRANRequest);
             _ptr.* = _val;
             return .{ .ecn_marking_at_ran_request = _ptr };
@@ -91,7 +109,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!ECNMarkingorCongestionInfor
         1 => {
             b.setPath("ECNMarkingorCongestionInformationReportingRequest.eCNMarkingAtUPFRequest");
             var _val: root.ECNMarkingAtUPFRequest = undefined;
-            _val = try root.decode_ECNMarkingAtUPFRequest(b);
+            _val = try internal.decode_ECNMarkingAtUPFRequest(b);
             const _ptr = try b.create(root.ECNMarkingAtUPFRequest);
             _ptr.* = _val;
             return .{ .ecn_marking_at_upf_request = _ptr };
@@ -99,7 +117,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!ECNMarkingorCongestionInfor
         2 => {
             b.setPath("ECNMarkingorCongestionInformationReportingRequest.congestionInformationRequest");
             var _val: root.CongestionInformationRequest = undefined;
-            _val = try root.decode_CongestionInformationRequest(b);
+            _val = try internal.decode_CongestionInformationRequest(b);
             const _ptr = try b.create(root.CongestionInformationRequest);
             _ptr.* = _val;
             return .{ .congestion_information_request = _ptr };
@@ -107,7 +125,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!ECNMarkingorCongestionInfor
         3 => {
             b.setPath("ECNMarkingorCongestionInformationReportingRequest.choice-Extensions");
             var _val: []root.ECNMarkingorCongestionInformationReportingRequest_ExtIEs = undefined;
-            _val = try runtime.decodeList(b, root.ECNMarkingorCongestionInformationReportingRequest_ExtIEs, 0, -1, false, root.decode_ECNMarkingorCongestionInformationReportingRequest_ExtIEs);
+            _val = try runtime.decodeList(b, root.ECNMarkingorCongestionInformationReportingRequest_ExtIEs, 0, -1, false, internal.decode_ECNMarkingorCongestionInformationReportingRequest_ExtIEs);
             return .{ .choice_extensions = _val };
         },
         else => return b.fail(error.ConstraintViolation),

@@ -3,31 +3,51 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
+
+pub const NR_U_Channel_Info_Item_Bandwidth = enum(i64) { m_hz_10 = 0, m_hz_20 = 1, m_hz_40 = 2, m_hz_60 = 3, m_hz_80 = 4, m_hz_100 = 5, _, };
 
 // NR_U_Channel_Info_Item is a SEQUENCE type
 pub const NR_U_Channel_Info_Item = struct {
     nr_u_channel_id: i64 = 0,
     nr_arfcn: i64 = 0,
-    bandwidth: i64 = 0,
+    bandwidth: NR_U_Channel_Info_Item_Bandwidth = @as(NR_U_Channel_Info_Item_Bandwidth, .m_hz_10),
     ie_extensions: ?[]root.NR_U_Channel_Info_List_ExtIEs = null,
     unknown_extension_payloads: []?[]u8 = &.{},
     unknown_extension_raw: runtime.BitString = .{},
     pub fn useTypedExtensions(self: *@This()) void { self.unknown_extension_raw = .{}; }
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
@@ -41,18 +61,19 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const NR_U_Channel_Info_Item) runtime
     b.setPath("NR_U_Channel_Info_Item.nR-ARFCN");
     try b.encodeConstrainedInt(@as(i64, v.nr_arfcn), 0, root.maxNRARFCN);
     b.setPath("NR_U_Channel_Info_Item.bandwidth");
-    if (v.bandwidth < 5) {
+    const _enum_int_107: i64 = @intFromEnum(v.bandwidth);
+    if (_enum_int_107 < 5) {
         try b.encodeBoolean(false);
-        try b.encodeConstrainedInt(@as(i64, v.bandwidth), 0, 4);
+        try b.encodeConstrainedInt(_enum_int_107, 0, 4);
     } else {
         try b.encodeBoolean(true);
-        try b.encodeNormallySmallLength(@as(i64, v.bandwidth) - 5);
+        try b.encodeNormallySmallLength(_enum_int_107 - 5);
     }
     if (v.ie_extensions != null) {
         b.setPath("NR_U_Channel_Info_Item.iE-Extensions");
         if (v.ie_extensions) |*val| {
             runtime.ignore(val);
-            try runtime.encodeList(b, root.NR_U_Channel_Info_List_ExtIEs, val.*, 1, root.maxProtocolExtensions, false, root.encode_NR_U_Channel_Info_List_ExtIEs);
+            try runtime.encodeList(b, root.NR_U_Channel_Info_List_ExtIEs, val.*, 1, root.maxProtocolExtensions, false, internal.encode_NR_U_Channel_Info_List_ExtIEs);
         }
     }
     if (has_extensions) {
@@ -92,16 +113,17 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!NR_U_Channel_Info_Item {
     b.setPath("NR_U_Channel_Info_Item.nR-ARFCN");
     v.nr_arfcn = try b.decodeConstrainedInt(0, root.maxNRARFCN);
     b.setPath("NR_U_Channel_Info_Item.bandwidth");
-    const _ext_val_51 = try b.decodeBoolean();
-    if (_ext_val_51) {
-        const _ns_val_52 = try b.decodeNormallySmallLength();
-        v.bandwidth = 5 + _ns_val_52;
+    const _ext_val_108 = try b.decodeBoolean();
+    if (_ext_val_108) {
+        const _ns_val_109 = try b.decodeNormallySmallLength();
+        const _enum_raw_110 = std.math.add(i64, 5, _ns_val_109) catch return b.fail(error.ConstraintViolation);
+        v.bandwidth = @enumFromInt(_enum_raw_110);
     } else {
-        v.bandwidth = try b.decodeConstrainedInt(0, 4);
+        v.bandwidth = @enumFromInt(try b.decodeConstrainedInt(0, 4));
     }
     if (_p_3) {
         b.setPath("NR_U_Channel_Info_Item.iE-Extensions");
-        v.ie_extensions = try runtime.decodeList(b, root.NR_U_Channel_Info_List_ExtIEs, 1, root.maxProtocolExtensions, false, root.decode_NR_U_Channel_Info_List_ExtIEs);
+        v.ie_extensions = try runtime.decodeList(b, root.NR_U_Channel_Info_List_ExtIEs, 1, root.maxProtocolExtensions, false, internal.decode_NR_U_Channel_Info_List_ExtIEs);
     } else {
         v.ie_extensions = null;
     }

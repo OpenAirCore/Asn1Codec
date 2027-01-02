@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // UTRA_FDD_CellIndexList_r16 is a SEQUENCE OF type
 pub const UTRA_FDD_CellIndexList_r16 = []root.UTRA_FDD_CellIndex_r16;
@@ -11,7 +12,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const UTRA_FDD_CellIndexList_r16) run
     b.setPath("UTRA_FDD_CellIndexList_r16");
     try runtime.encodeList(b, root.UTRA_FDD_CellIndex_r16, v.*, 1, 32, false, struct {
         fn item(enc: *runtime.Encoder, item_val: *const root.UTRA_FDD_CellIndex_r16) runtime.Error!void {
-            try root.encode_UTRA_FDD_CellIndex_r16(enc, &item_val.*);
+            try internal.encode_UTRA_FDD_CellIndex_r16(enc, &item_val.*);
         }
     }.item);
 }
@@ -22,7 +23,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!UTRA_FDD_CellIndexList_r16 
     b.setPath("UTRA_FDD_CellIndexList_r16");
     return try runtime.decodeList(b, root.UTRA_FDD_CellIndex_r16, 1, 32, false, struct {
         fn item(dec: *runtime.Decoder) runtime.Error!root.UTRA_FDD_CellIndex_r16 {
-            return try root.decode_UTRA_FDD_CellIndex_r16(dec);
+            return try internal.decode_UTRA_FDD_CellIndex_r16(dec);
         }
     }.item);
 }

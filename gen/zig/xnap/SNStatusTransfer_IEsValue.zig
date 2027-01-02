@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // SNStatusTransfer_IEsValue is a CHOICE type for SNStatusTransfer_IEs values
 pub const SNStatusTransfer_IEsValue = union(enum) {
@@ -12,20 +13,37 @@ pub const SNStatusTransfer_IEsValue = union(enum) {
     cho_configuration: *root.CHOConfiguration,
     mobility_information: *root.MobilityInformation,
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
@@ -42,16 +60,16 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const SNStatusTransfer_IEsValue) runt
     switch (v.*) {
         .none => {},
         .ng_ra_nnode_ue_xn_apid => |payload| {
-            try root.encode_NG_RANnodeUEXnAPID(b, payload);
+            try internal.encode_NG_RANnodeUEXnAPID(b, payload);
         },
         .dr_bs_subject_to_status_transfer_list => |payload| {
-            try root.encode_DRBsSubjectToStatusTransfer_List(b, payload);
+            try internal.encode_DRBsSubjectToStatusTransfer_List(b, payload);
         },
         .cho_configuration => |payload| {
-            try root.encode_CHOConfiguration(b, payload);
+            try internal.encode_CHOConfiguration(b, payload);
         },
         .mobility_information => |payload| {
-            try root.encode_MobilityInformation(b, payload);
+            try internal.encode_MobilityInformation(b, payload);
         },
     }
 }
@@ -65,7 +83,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SNStatusTransfer_IEsValue {
         0 => {
             if (b.encoding == .aper) b.alignToByte();
             var val_tmp: root.NG_RANnodeUEXnAPID = undefined;
-            val_tmp = try root.decode_NG_RANnodeUEXnAPID(b);
+            val_tmp = try internal.decode_NG_RANnodeUEXnAPID(b);
             const ptr = try b.create(root.NG_RANnodeUEXnAPID);
             ptr.* = val_tmp;
             return .{ .ng_ra_nnode_ue_xn_apid = ptr };
@@ -73,7 +91,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SNStatusTransfer_IEsValue {
         1 => {
             if (b.encoding == .aper) b.alignToByte();
             var val_tmp: root.DRBsSubjectToStatusTransfer_List = undefined;
-            val_tmp = try root.decode_DRBsSubjectToStatusTransfer_List(b);
+            val_tmp = try internal.decode_DRBsSubjectToStatusTransfer_List(b);
             const ptr = try b.create(root.DRBsSubjectToStatusTransfer_List);
             ptr.* = val_tmp;
             return .{ .dr_bs_subject_to_status_transfer_list = ptr };
@@ -81,7 +99,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SNStatusTransfer_IEsValue {
         2 => {
             if (b.encoding == .aper) b.alignToByte();
             var val_tmp: root.CHOConfiguration = undefined;
-            val_tmp = try root.decode_CHOConfiguration(b);
+            val_tmp = try internal.decode_CHOConfiguration(b);
             const ptr = try b.create(root.CHOConfiguration);
             ptr.* = val_tmp;
             return .{ .cho_configuration = ptr };
@@ -89,7 +107,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SNStatusTransfer_IEsValue {
         3 => {
             if (b.encoding == .aper) b.alignToByte();
             var val_tmp: root.MobilityInformation = undefined;
-            val_tmp = try root.decode_MobilityInformation(b);
+            val_tmp = try internal.decode_MobilityInformation(b);
             const ptr = try b.create(root.MobilityInformation);
             ptr.* = val_tmp;
             return .{ .mobility_information = ptr };

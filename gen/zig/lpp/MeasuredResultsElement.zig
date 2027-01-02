@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // MeasuredResultsElement is a SEQUENCE type
 pub const MeasuredResultsElement = struct {
@@ -24,20 +25,37 @@ pub const MeasuredResultsElement = struct {
     unknown_extension_raw: runtime.BitString = .{},
     pub fn useTypedExtensions(self: *@This()) void { self.unknown_extension_raw = .{}; }
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
@@ -63,11 +81,11 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const MeasuredResultsElement) runtime
         b.setPath("MeasuredResultsElement.cellGlobalId");
         if (v.cell_global_id) |*val| {
             runtime.ignore(val);
-            try root.encode_CellGlobalIdEUTRA_AndUTRA(b, &val.*);
+            try internal.encode_CellGlobalIdEUTRA_AndUTRA(b, &val.*);
         }
     }
     b.setPath("MeasuredResultsElement.arfcnEUTRA");
-    try root.encode_ARFCN_ValueEUTRA(b, &v.arfcn_eutra);
+    try internal.encode_ARFCN_ValueEUTRA(b, &v.arfcn_eutra);
     if (v.system_frame_number != null) {
         b.setPath("MeasuredResultsElement.systemFrameNumber");
         if (v.system_frame_number) |*val| {
@@ -123,7 +141,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const MeasuredResultsElement) runtime
                 group_payload_0.setPath("MeasuredResultsElement.arfcnEUTRA-v9a0");
                 if (v.arfcn_eutra_v9a0) |*val| {
                     runtime.ignore(val);
-                    try root.encode_ARFCN_ValueEUTRA_v9a0(group_payload_0, &val.*);
+                    try internal.encode_ARFCN_ValueEUTRA_v9a0(group_payload_0, &val.*);
                 }
             }
             const _group_bytes = group_payload_0.bytes();
@@ -161,7 +179,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const MeasuredResultsElement) runtime
                 group_payload_1.setPath("MeasuredResultsElement.carrierFreqOffsetNB-r14");
                 if (v.carrier_freq_offset_nb_r14) |*val| {
                     runtime.ignore(val);
-                    try root.encode_CarrierFreqOffsetNB_r14(group_payload_1, &val.*);
+                    try internal.encode_CarrierFreqOffsetNB_r14(group_payload_1, &val.*);
                 }
             }
             if (v.hyper_sfn_r14 != null) {
@@ -234,12 +252,12 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!MeasuredResultsElement {
     v.phys_cell_id = try b.decodeConstrainedInt(0, 503);
     if (_p_1) {
         b.setPath("MeasuredResultsElement.cellGlobalId");
-        v.cell_global_id = try root.decode_CellGlobalIdEUTRA_AndUTRA(b);
+        v.cell_global_id = try internal.decode_CellGlobalIdEUTRA_AndUTRA(b);
     } else {
         v.cell_global_id = null;
     }
     b.setPath("MeasuredResultsElement.arfcnEUTRA");
-    v.arfcn_eutra = try root.decode_ARFCN_ValueEUTRA(b);
+    v.arfcn_eutra = try internal.decode_ARFCN_ValueEUTRA(b);
     if (_p_3) {
         b.setPath("MeasuredResultsElement.systemFrameNumber");
         v.system_frame_number = try b.decodeBitString(10, 10);
@@ -297,7 +315,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!MeasuredResultsElement {
                     const p_0 = try payload.decodeBoolean();
                     if (p_0) {
                         payload.setPath("MeasuredResultsElement.arfcnEUTRA-v9a0");
-                        v.arfcn_eutra_v9a0 = try root.decode_ARFCN_ValueEUTRA_v9a0(payload);
+                        v.arfcn_eutra_v9a0 = try internal.decode_ARFCN_ValueEUTRA_v9a0(payload);
                     } else {
                         v.arfcn_eutra_v9a0 = null;
                     }
@@ -321,7 +339,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!MeasuredResultsElement {
                     }
                     if (p_2) {
                         payload.setPath("MeasuredResultsElement.carrierFreqOffsetNB-r14");
-                        v.carrier_freq_offset_nb_r14 = try root.decode_CarrierFreqOffsetNB_r14(payload);
+                        v.carrier_freq_offset_nb_r14 = try internal.decode_CarrierFreqOffsetNB_r14(payload);
                     } else {
                         v.carrier_freq_offset_nb_r14 = null;
                     }

@@ -3,18 +3,40 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // NRDL_ULTransmissionPeriodicity is an ENUMERATED type
-pub const NRDL_ULTransmissionPeriodicity = i64;
+pub const NRDL_ULTransmissionPeriodicity = enum(i64) {
+    ms0p5 = 0,
+    ms0p625 = 1,
+    ms1 = 2,
+    ms1p25 = 3,
+    ms2 = 4,
+    ms2p5 = 5,
+    ms3 = 6,
+    ms4 = 7,
+    ms5 = 8,
+    ms10 = 9,
+    ms20 = 10,
+    ms40 = 11,
+    ms60 = 12,
+    ms80 = 13,
+    ms100 = 14,
+    ms120 = 15,
+    ms140 = 16,
+    ms160 = 17,
+    _,
+};
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const NRDL_ULTransmissionPeriodicity) runtime.Error!void {
     b.setPath("NRDL_ULTransmissionPeriodicity");
-    if (v.* < 18) {
+    const _int: i64 = @intFromEnum(v.*);
+    if (_int < 18) {
         try b.encodeBoolean(false);
-        try b.encodeConstrainedInt(v.*, 0, 17);
+        try b.encodeConstrainedInt(_int, 0, 17);
     } else {
         try b.encodeBoolean(true);
-        try b.encodeNormallySmallLength(v.* - 18);
+        try b.encodeNormallySmallLength(_int - 18);
     }
 }
 
@@ -25,9 +47,31 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!NRDL_ULTransmissionPeriodic
     const ext = try b.decodeBoolean();
     if (ext) {
         const ns = try b.decodeNormallySmallLength();
-        return 18 + ns;
+        const _raw = std.math.add(i64, 18, ns) catch return b.fail(error.ConstraintViolation);
+        return @enumFromInt(_raw);
     }
-    return try b.decodeConstrainedInt(0, 17);
+    const _raw = try b.decodeConstrainedInt(0, 17);
+    return switch (_raw) {
+        0 => .ms0p5,
+        1 => .ms0p625,
+        2 => .ms1,
+        3 => .ms1p25,
+        4 => .ms2,
+        5 => .ms2p5,
+        6 => .ms3,
+        7 => .ms4,
+        8 => .ms5,
+        9 => .ms10,
+        10 => .ms20,
+        11 => .ms40,
+        12 => .ms60,
+        13 => .ms80,
+        14 => .ms100,
+        15 => .ms120,
+        16 => .ms140,
+        17 => .ms160,
+        else => return b.fail(error.InvalidEnum),
+    };
 }
 
 pub fn validateImpl(v: *const NRDL_ULTransmissionPeriodicity) runtime.Error!void { _ = v; }

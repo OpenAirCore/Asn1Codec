@@ -3,6 +3,10 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
+
+pub const PLMN_IdentityInfo_CellReservedForOperatorUse = enum(i64) { reserved = 0, not_reserved = 1, };
+pub const PLMN_IdentityInfo_Iab_Support_r16 = enum(i64) { true = 0, };
 
 // PLMN_IdentityInfo is a SEQUENCE type
 pub const PLMN_IdentityInfo = struct {
@@ -10,28 +14,45 @@ pub const PLMN_IdentityInfo = struct {
     tracking_area_code: ?root.TrackingAreaCode = null,
     ranac: ?root.RAN_AreaCode = null,
     cell_identity: root.CellIdentity = .{},
-    cell_reserved_for_operator_use: i64 = 0,
-    iab_support_r16: ?i64 = null,
+    cell_reserved_for_operator_use: PLMN_IdentityInfo_CellReservedForOperatorUse = @as(PLMN_IdentityInfo_CellReservedForOperatorUse, .reserved),
+    iab_support_r16: ?PLMN_IdentityInfo_Iab_Support_r16 = null,
     tracking_area_list_r17: ?[]root.TrackingAreaCode = null,
     gnb_id_length_r17: ?i64 = null,
     unknown_extension_payloads: []?[]u8 = &.{},
     unknown_extension_raw: runtime.BitString = .{},
     pub fn useTypedExtensions(self: *@This()) void { self.unknown_extension_raw = .{}; }
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
@@ -45,25 +66,26 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const PLMN_IdentityInfo) runtime.Erro
     try b.encodeBoolean(v.tracking_area_code != null);
     try b.encodeBoolean(v.ranac != null);
     b.setPath("PLMN_IdentityInfo.plmn-IdentityList");
-    try runtime.encodeList(b, root.PLMN_Identity, v.plmn_identity_list, 1, root.maxPLMN, false, root.encode_PLMN_Identity);
+    try runtime.encodeList(b, root.PLMN_Identity, v.plmn_identity_list, 1, root.maxPLMN, false, internal.encode_PLMN_Identity);
     if (v.tracking_area_code != null) {
         b.setPath("PLMN_IdentityInfo.trackingAreaCode");
         if (v.tracking_area_code) |*val| {
             runtime.ignore(val);
-            try root.encode_TrackingAreaCode(b, &val.*);
+            try internal.encode_TrackingAreaCode(b, &val.*);
         }
     }
     if (v.ranac != null) {
         b.setPath("PLMN_IdentityInfo.ranac");
         if (v.ranac) |*val| {
             runtime.ignore(val);
-            try root.encode_RAN_AreaCode(b, &val.*);
+            try internal.encode_RAN_AreaCode(b, &val.*);
         }
     }
     b.setPath("PLMN_IdentityInfo.cellIdentity");
-    try root.encode_CellIdentity(b, &v.cell_identity);
+    try internal.encode_CellIdentity(b, &v.cell_identity);
     b.setPath("PLMN_IdentityInfo.cellReservedForOperatorUse");
-    try b.encodeEnumerated(@as(i64, v.cell_reserved_for_operator_use), 2);
+    const _enum_int_461: i64 = @intFromEnum(v.cell_reserved_for_operator_use);
+    try b.encodeEnumerated(_enum_int_461, 2);
     if (has_extensions) {
         var ext_count: usize = 2;
         if (v.unknown_extension_payloads.len > ext_count) ext_count = v.unknown_extension_payloads.len;
@@ -91,7 +113,8 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const PLMN_IdentityInfo) runtime.Erro
                 group_payload_0.setPath("PLMN_IdentityInfo.iab-Support-r16");
                 if (v.iab_support_r16) |*val| {
                     runtime.ignore(val);
-                    try group_payload_0.encodeEnumerated(@as(i64, val.*), 1);
+                    const _enum_int_462: i64 = @intFromEnum(val.*);
+                    try group_payload_0.encodeEnumerated(_enum_int_462, 1);
                 }
             }
             const _group_bytes = group_payload_0.bytes();
@@ -113,7 +136,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const PLMN_IdentityInfo) runtime.Erro
                 group_payload_1.setPath("PLMN_IdentityInfo.trackingAreaList-r17");
                 if (v.tracking_area_list_r17) |*val| {
                     runtime.ignore(val);
-                    try runtime.encodeList(group_payload_1, root.TrackingAreaCode, val.*, 1, 12, false, root.encode_TrackingAreaCode);
+                    try runtime.encodeList(group_payload_1, root.TrackingAreaCode, val.*, 1, 12, false, internal.encode_TrackingAreaCode);
                 }
             }
             if (v.gnb_id_length_r17 != null) {
@@ -151,23 +174,23 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!PLMN_IdentityInfo {
     const _p_1 = try b.decodeBoolean();
     const _p_2 = try b.decodeBoolean();
     b.setPath("PLMN_IdentityInfo.plmn-IdentityList");
-    v.plmn_identity_list = try runtime.decodeList(b, root.PLMN_Identity, 1, root.maxPLMN, false, root.decode_PLMN_Identity);
+    v.plmn_identity_list = try runtime.decodeList(b, root.PLMN_Identity, 1, root.maxPLMN, false, internal.decode_PLMN_Identity);
     if (_p_1) {
         b.setPath("PLMN_IdentityInfo.trackingAreaCode");
-        v.tracking_area_code = try root.decode_TrackingAreaCode(b);
+        v.tracking_area_code = try internal.decode_TrackingAreaCode(b);
     } else {
         v.tracking_area_code = null;
     }
     if (_p_2) {
         b.setPath("PLMN_IdentityInfo.ranac");
-        v.ranac = try root.decode_RAN_AreaCode(b);
+        v.ranac = try internal.decode_RAN_AreaCode(b);
     } else {
         v.ranac = null;
     }
     b.setPath("PLMN_IdentityInfo.cellIdentity");
-    v.cell_identity = try root.decode_CellIdentity(b);
+    v.cell_identity = try internal.decode_CellIdentity(b);
     b.setPath("PLMN_IdentityInfo.cellReservedForOperatorUse");
-    v.cell_reserved_for_operator_use = try b.decodeEnumerated(2);
+    v.cell_reserved_for_operator_use = @enumFromInt(try b.decodeEnumerated(2));
     v.unknown_extension_payloads = &.{};
     v.unknown_extension_raw = .{};
     v.iab_support_r16 = null;
@@ -197,7 +220,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!PLMN_IdentityInfo {
                     const p_0 = try payload.decodeBoolean();
                     if (p_0) {
                         payload.setPath("PLMN_IdentityInfo.iab-Support-r16");
-                        v.iab_support_r16 = try payload.decodeEnumerated(1);
+                        v.iab_support_r16 = @enumFromInt(try payload.decodeEnumerated(1));
                     } else {
                         v.iab_support_r16 = null;
                     }
@@ -207,7 +230,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!PLMN_IdentityInfo {
                     const p_1 = try payload.decodeBoolean();
                     if (p_0) {
                         payload.setPath("PLMN_IdentityInfo.trackingAreaList-r17");
-                        v.tracking_area_list_r17 = try runtime.decodeList(payload, root.TrackingAreaCode, 1, 12, false, root.decode_TrackingAreaCode);
+                        v.tracking_area_list_r17 = try runtime.decodeList(payload, root.TrackingAreaCode, 1, 12, false, internal.decode_TrackingAreaCode);
                     } else {
                         v.tracking_area_list_r17 = null;
                     }

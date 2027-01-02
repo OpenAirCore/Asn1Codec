@@ -3,36 +3,58 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
+
+pub const SL_PreconfigSync_r12_SyncRefMinHyst_r12 = enum(i64) { db0 = 0, db3 = 1, db6 = 2, db9 = 3, db12 = 4, };
+pub const SL_PreconfigSync_r12_SyncRefDiffHyst_r12 = enum(i64) { db0 = 0, db3 = 1, db6 = 2, db9 = 3, db12 = 4, d_binf = 5, };
+pub const SL_PreconfigSync_r12_SyncTxPeriodic_r13 = enum(i64) { true = 0, };
 
 // SL_PreconfigSync_r12 is a SEQUENCE type
 pub const SL_PreconfigSync_r12 = struct {
-    sync_cp_len_r12: root.SL_CP_Len_r12 = 0,
+    sync_cp_len_r12: root.SL_CP_Len_r12 = @as(root.SL_CP_Len_r12, .normal),
     sync_offset_indicator1_r12: root.SL_OffsetIndicatorSync_r12 = 0,
     sync_offset_indicator2_r12: root.SL_OffsetIndicatorSync_r12 = 0,
     sync_tx_parameters_r12: root.P0_SL_r12 = 0,
     sync_tx_thresh_oo_c_r12: root.RSRP_RangeSL3_r12 = 0,
-    filter_coefficient_r12: root.FilterCoefficient = 0,
-    sync_ref_min_hyst_r12: i64 = 0,
-    sync_ref_diff_hyst_r12: i64 = 0,
-    sync_tx_periodic_r13: ?i64 = null,
+    filter_coefficient_r12: root.FilterCoefficient = @as(root.FilterCoefficient, .fc0),
+    sync_ref_min_hyst_r12: SL_PreconfigSync_r12_SyncRefMinHyst_r12 = @as(SL_PreconfigSync_r12_SyncRefMinHyst_r12, .db0),
+    sync_ref_diff_hyst_r12: SL_PreconfigSync_r12_SyncRefDiffHyst_r12 = @as(SL_PreconfigSync_r12_SyncRefDiffHyst_r12, .db0),
+    sync_tx_periodic_r13: ?SL_PreconfigSync_r12_SyncTxPeriodic_r13 = null,
     unknown_extension_payloads: []?[]u8 = &.{},
     unknown_extension_raw: runtime.BitString = .{},
     pub fn useTypedExtensions(self: *@This()) void { self.unknown_extension_raw = .{}; }
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
@@ -42,21 +64,23 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const SL_PreconfigSync_r12) runtime.E
     if (!has_extensions) has_extensions = v.sync_tx_periodic_r13 != null;
     try b.encodeBoolean(has_extensions);
     b.setPath("SL_PreconfigSync_r12.syncCP-Len-r12");
-    try root.encode_SL_CP_Len_r12(b, &v.sync_cp_len_r12);
+    try internal.encode_SL_CP_Len_r12(b, &v.sync_cp_len_r12);
     b.setPath("SL_PreconfigSync_r12.syncOffsetIndicator1-r12");
-    try root.encode_SL_OffsetIndicatorSync_r12(b, &v.sync_offset_indicator1_r12);
+    try internal.encode_SL_OffsetIndicatorSync_r12(b, &v.sync_offset_indicator1_r12);
     b.setPath("SL_PreconfigSync_r12.syncOffsetIndicator2-r12");
-    try root.encode_SL_OffsetIndicatorSync_r12(b, &v.sync_offset_indicator2_r12);
+    try internal.encode_SL_OffsetIndicatorSync_r12(b, &v.sync_offset_indicator2_r12);
     b.setPath("SL_PreconfigSync_r12.syncTxParameters-r12");
-    try root.encode_P0_SL_r12(b, &v.sync_tx_parameters_r12);
+    try internal.encode_P0_SL_r12(b, &v.sync_tx_parameters_r12);
     b.setPath("SL_PreconfigSync_r12.syncTxThreshOoC-r12");
-    try root.encode_RSRP_RangeSL3_r12(b, &v.sync_tx_thresh_oo_c_r12);
+    try internal.encode_RSRP_RangeSL3_r12(b, &v.sync_tx_thresh_oo_c_r12);
     b.setPath("SL_PreconfigSync_r12.filterCoefficient-r12");
-    try root.encode_FilterCoefficient(b, &v.filter_coefficient_r12);
+    try internal.encode_FilterCoefficient(b, &v.filter_coefficient_r12);
     b.setPath("SL_PreconfigSync_r12.syncRefMinHyst-r12");
-    try b.encodeEnumerated(@as(i64, v.sync_ref_min_hyst_r12), 5);
+    const _enum_int_1624: i64 = @intFromEnum(v.sync_ref_min_hyst_r12);
+    try b.encodeEnumerated(_enum_int_1624, 5);
     b.setPath("SL_PreconfigSync_r12.syncRefDiffHyst-r12");
-    try b.encodeEnumerated(@as(i64, v.sync_ref_diff_hyst_r12), 6);
+    const _enum_int_1625: i64 = @intFromEnum(v.sync_ref_diff_hyst_r12);
+    try b.encodeEnumerated(_enum_int_1625, 6);
     if (has_extensions) {
         var ext_count: usize = 1;
         if (v.unknown_extension_payloads.len > ext_count) ext_count = v.unknown_extension_payloads.len;
@@ -84,7 +108,8 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const SL_PreconfigSync_r12) runtime.E
                 group_payload_0.setPath("SL_PreconfigSync_r12.syncTxPeriodic-r13");
                 if (v.sync_tx_periodic_r13) |*val| {
                     runtime.ignore(val);
-                    try group_payload_0.encodeEnumerated(@as(i64, val.*), 1);
+                    const _enum_int_1626: i64 = @intFromEnum(val.*);
+                    try group_payload_0.encodeEnumerated(_enum_int_1626, 1);
                 }
             }
             const _group_bytes = group_payload_0.bytes();
@@ -113,21 +138,21 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SL_PreconfigSync_r12 {
     var v: SL_PreconfigSync_r12 = .{};
     const has_extensions = try b.decodeBoolean();
     b.setPath("SL_PreconfigSync_r12.syncCP-Len-r12");
-    v.sync_cp_len_r12 = try root.decode_SL_CP_Len_r12(b);
+    v.sync_cp_len_r12 = try internal.decode_SL_CP_Len_r12(b);
     b.setPath("SL_PreconfigSync_r12.syncOffsetIndicator1-r12");
-    v.sync_offset_indicator1_r12 = try root.decode_SL_OffsetIndicatorSync_r12(b);
+    v.sync_offset_indicator1_r12 = try internal.decode_SL_OffsetIndicatorSync_r12(b);
     b.setPath("SL_PreconfigSync_r12.syncOffsetIndicator2-r12");
-    v.sync_offset_indicator2_r12 = try root.decode_SL_OffsetIndicatorSync_r12(b);
+    v.sync_offset_indicator2_r12 = try internal.decode_SL_OffsetIndicatorSync_r12(b);
     b.setPath("SL_PreconfigSync_r12.syncTxParameters-r12");
-    v.sync_tx_parameters_r12 = try root.decode_P0_SL_r12(b);
+    v.sync_tx_parameters_r12 = try internal.decode_P0_SL_r12(b);
     b.setPath("SL_PreconfigSync_r12.syncTxThreshOoC-r12");
-    v.sync_tx_thresh_oo_c_r12 = try root.decode_RSRP_RangeSL3_r12(b);
+    v.sync_tx_thresh_oo_c_r12 = try internal.decode_RSRP_RangeSL3_r12(b);
     b.setPath("SL_PreconfigSync_r12.filterCoefficient-r12");
-    v.filter_coefficient_r12 = try root.decode_FilterCoefficient(b);
+    v.filter_coefficient_r12 = try internal.decode_FilterCoefficient(b);
     b.setPath("SL_PreconfigSync_r12.syncRefMinHyst-r12");
-    v.sync_ref_min_hyst_r12 = try b.decodeEnumerated(5);
+    v.sync_ref_min_hyst_r12 = @enumFromInt(try b.decodeEnumerated(5));
     b.setPath("SL_PreconfigSync_r12.syncRefDiffHyst-r12");
-    v.sync_ref_diff_hyst_r12 = try b.decodeEnumerated(6);
+    v.sync_ref_diff_hyst_r12 = @enumFromInt(try b.decodeEnumerated(6));
     v.unknown_extension_payloads = &.{};
     v.unknown_extension_raw = .{};
     v.sync_tx_periodic_r13 = null;
@@ -155,7 +180,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SL_PreconfigSync_r12 {
                     const p_0 = try payload.decodeBoolean();
                     if (p_0) {
                         payload.setPath("SL_PreconfigSync_r12.syncTxPeriodic-r13");
-                        v.sync_tx_periodic_r13 = try payload.decodeEnumerated(1);
+                        v.sync_tx_periodic_r13 = @enumFromInt(try payload.decodeEnumerated(1));
                     } else {
                         v.sync_tx_periodic_r13 = null;
                     }

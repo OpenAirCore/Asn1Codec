@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // TargetNGRANNode_ToSourceNGRANNode_TransparentContainer_ExtIEsValue is a CHOICE type for TargetNGRANNode_ToSourceNGRANNode_TransparentContainer_ExtIEs values
 pub const TargetNGRANNode_ToSourceNGRANNode_TransparentContainer_ExtIEsValue = union(enum) {
@@ -12,20 +13,37 @@ pub const TargetNGRANNode_ToSourceNGRANNode_TransparentContainer_ExtIEsValue = u
     mbs_active_session_information_targetto_source_list: *root.MBS_ActiveSessionInformation_TargettoSourceList,
     ngapie_support_information_response_list: *root.NGAPIESupportInformationResponseList,
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
@@ -42,16 +60,16 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const TargetNGRANNode_ToSourceNGRANNo
     switch (v.*) {
         .none => {},
         .daps_response_info_list => |payload| {
-            try root.encode_DAPSResponseInfoList(b, payload);
+            try internal.encode_DAPSResponseInfoList(b, payload);
         },
         .direct_forwarding_path_availability => |payload| {
-            try root.encode_DirectForwardingPathAvailability(b, payload);
+            try internal.encode_DirectForwardingPathAvailability(b, payload);
         },
         .mbs_active_session_information_targetto_source_list => |payload| {
-            try root.encode_MBS_ActiveSessionInformation_TargettoSourceList(b, payload);
+            try internal.encode_MBS_ActiveSessionInformation_TargettoSourceList(b, payload);
         },
         .ngapie_support_information_response_list => |payload| {
-            try root.encode_NGAPIESupportInformationResponseList(b, payload);
+            try internal.encode_NGAPIESupportInformationResponseList(b, payload);
         },
     }
 }
@@ -65,7 +83,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!TargetNGRANNode_ToSourceNGR
         0 => {
             if (b.encoding == .aper) b.alignToByte();
             var val_tmp: root.DAPSResponseInfoList = undefined;
-            val_tmp = try root.decode_DAPSResponseInfoList(b);
+            val_tmp = try internal.decode_DAPSResponseInfoList(b);
             const ptr = try b.create(root.DAPSResponseInfoList);
             ptr.* = val_tmp;
             return .{ .daps_response_info_list = ptr };
@@ -73,7 +91,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!TargetNGRANNode_ToSourceNGR
         1 => {
             if (b.encoding == .aper) b.alignToByte();
             var val_tmp: root.DirectForwardingPathAvailability = undefined;
-            val_tmp = try root.decode_DirectForwardingPathAvailability(b);
+            val_tmp = try internal.decode_DirectForwardingPathAvailability(b);
             const ptr = try b.create(root.DirectForwardingPathAvailability);
             ptr.* = val_tmp;
             return .{ .direct_forwarding_path_availability = ptr };
@@ -81,7 +99,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!TargetNGRANNode_ToSourceNGR
         2 => {
             if (b.encoding == .aper) b.alignToByte();
             var val_tmp: root.MBS_ActiveSessionInformation_TargettoSourceList = undefined;
-            val_tmp = try root.decode_MBS_ActiveSessionInformation_TargettoSourceList(b);
+            val_tmp = try internal.decode_MBS_ActiveSessionInformation_TargettoSourceList(b);
             const ptr = try b.create(root.MBS_ActiveSessionInformation_TargettoSourceList);
             ptr.* = val_tmp;
             return .{ .mbs_active_session_information_targetto_source_list = ptr };
@@ -89,7 +107,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!TargetNGRANNode_ToSourceNGR
         3 => {
             if (b.encoding == .aper) b.alignToByte();
             var val_tmp: root.NGAPIESupportInformationResponseList = undefined;
-            val_tmp = try root.decode_NGAPIESupportInformationResponseList(b);
+            val_tmp = try internal.decode_NGAPIESupportInformationResponseList(b);
             const ptr = try b.create(root.NGAPIESupportInformationResponseList);
             ptr.* = val_tmp;
             return .{ .ngapie_support_information_response_list = ptr };

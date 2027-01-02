@@ -3,28 +3,50 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
+
+pub const CA_ParametersNR_v1630_BeamManagementType_r16 = enum(i64) { ibm = 0, dummy = 1, };
+pub const CA_ParametersNR_v1630_IntraBandFreqSeparationUL_AggBW_GapBW_r16 = enum(i64) { class_i = 0, class_ii = 1, class_iii = 2, };
+pub const CA_ParametersNR_v1630_InterCA_NonAlignedFrame_B_r16 = enum(i64) { supported = 0, };
 
 // CA_ParametersNR_v1630 is a SEQUENCE type
 pub const CA_ParametersNR_v1630 = struct {
     simul_tx_srs_ant_switching_inter_band_ul_ca_r16: ?root.SimulSRS_ForAntennaSwitching_r16 = null,
-    beam_management_type_r16: ?i64 = null,
-    intra_band_freq_separation_ul_agg_bw_gap_bw_r16: ?i64 = null,
-    inter_ca_non_aligned_frame_b_r16: ?i64 = null,
+    beam_management_type_r16: ?CA_ParametersNR_v1630_BeamManagementType_r16 = null,
+    intra_band_freq_separation_ul_agg_bw_gap_bw_r16: ?CA_ParametersNR_v1630_IntraBandFreqSeparationUL_AggBW_GapBW_r16 = null,
+    inter_ca_non_aligned_frame_b_r16: ?CA_ParametersNR_v1630_InterCA_NonAlignedFrame_B_r16 = null,
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
@@ -38,28 +60,31 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const CA_ParametersNR_v1630) runtime.
         b.setPath("CA_ParametersNR_v1630.simulTX-SRS-AntSwitchingInterBandUL-CA-r16");
         if (v.simul_tx_srs_ant_switching_inter_band_ul_ca_r16) |*val| {
             runtime.ignore(val);
-            try root.encode_SimulSRS_ForAntennaSwitching_r16(b, &val.*);
+            try internal.encode_SimulSRS_ForAntennaSwitching_r16(b, &val.*);
         }
     }
     if (v.beam_management_type_r16 != null) {
         b.setPath("CA_ParametersNR_v1630.beamManagementType-r16");
         if (v.beam_management_type_r16) |*val| {
             runtime.ignore(val);
-            try b.encodeEnumerated(@as(i64, val.*), 2);
+            const _enum_int_759: i64 = @intFromEnum(val.*);
+            try b.encodeEnumerated(_enum_int_759, 2);
         }
     }
     if (v.intra_band_freq_separation_ul_agg_bw_gap_bw_r16 != null) {
         b.setPath("CA_ParametersNR_v1630.intraBandFreqSeparationUL-AggBW-GapBW-r16");
         if (v.intra_band_freq_separation_ul_agg_bw_gap_bw_r16) |*val| {
             runtime.ignore(val);
-            try b.encodeEnumerated(@as(i64, val.*), 3);
+            const _enum_int_760: i64 = @intFromEnum(val.*);
+            try b.encodeEnumerated(_enum_int_760, 3);
         }
     }
     if (v.inter_ca_non_aligned_frame_b_r16 != null) {
         b.setPath("CA_ParametersNR_v1630.interCA-NonAlignedFrame-B-r16");
         if (v.inter_ca_non_aligned_frame_b_r16) |*val| {
             runtime.ignore(val);
-            try b.encodeEnumerated(@as(i64, val.*), 1);
+            const _enum_int_761: i64 = @intFromEnum(val.*);
+            try b.encodeEnumerated(_enum_int_761, 1);
         }
     }
 }
@@ -75,25 +100,25 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!CA_ParametersNR_v1630 {
     const _p_3 = try b.decodeBoolean();
     if (_p_0) {
         b.setPath("CA_ParametersNR_v1630.simulTX-SRS-AntSwitchingInterBandUL-CA-r16");
-        v.simul_tx_srs_ant_switching_inter_band_ul_ca_r16 = try root.decode_SimulSRS_ForAntennaSwitching_r16(b);
+        v.simul_tx_srs_ant_switching_inter_band_ul_ca_r16 = try internal.decode_SimulSRS_ForAntennaSwitching_r16(b);
     } else {
         v.simul_tx_srs_ant_switching_inter_band_ul_ca_r16 = null;
     }
     if (_p_1) {
         b.setPath("CA_ParametersNR_v1630.beamManagementType-r16");
-        v.beam_management_type_r16 = try b.decodeEnumerated(2);
+        v.beam_management_type_r16 = @enumFromInt(try b.decodeEnumerated(2));
     } else {
         v.beam_management_type_r16 = null;
     }
     if (_p_2) {
         b.setPath("CA_ParametersNR_v1630.intraBandFreqSeparationUL-AggBW-GapBW-r16");
-        v.intra_band_freq_separation_ul_agg_bw_gap_bw_r16 = try b.decodeEnumerated(3);
+        v.intra_band_freq_separation_ul_agg_bw_gap_bw_r16 = @enumFromInt(try b.decodeEnumerated(3));
     } else {
         v.intra_band_freq_separation_ul_agg_bw_gap_bw_r16 = null;
     }
     if (_p_3) {
         b.setPath("CA_ParametersNR_v1630.interCA-NonAlignedFrame-B-r16");
-        v.inter_ca_non_aligned_frame_b_r16 = try b.decodeEnumerated(1);
+        v.inter_ca_non_aligned_frame_b_r16 = @enumFromInt(try b.decodeEnumerated(1));
     } else {
         v.inter_ca_non_aligned_frame_b_r16 = null;
     }

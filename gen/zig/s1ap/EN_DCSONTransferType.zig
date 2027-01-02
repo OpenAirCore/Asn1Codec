@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // EN_DCSONTransferType is a CHOICE type
 pub const EN_DCSONTransferTypeUnknownExtension = struct {
@@ -16,20 +17,37 @@ pub const EN_DCSONTransferType = union(enum) {
     reply: *root.EN_DCTransferTypeReply,
     unknown_extension: EN_DCSONTransferTypeUnknownExtension,
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
@@ -57,7 +75,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const EN_DCSONTransferType) runtime.E
             try b.encodeBoolean(false);
             try b.encodeEnumerated(0, 2);
             b.setPath("EN_DCSONTransferType.request");
-            try root.encode_EN_DCTransferTypeRequest(b, &payload.*);
+            try internal.encode_EN_DCTransferTypeRequest(b, &payload.*);
             return;
         },
         .reply => |payload| {
@@ -65,7 +83,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const EN_DCSONTransferType) runtime.E
             try b.encodeBoolean(false);
             try b.encodeEnumerated(1, 2);
             b.setPath("EN_DCSONTransferType.reply");
-            try root.encode_EN_DCTransferTypeReply(b, &payload.*);
+            try internal.encode_EN_DCTransferTypeReply(b, &payload.*);
             return;
         },
     }
@@ -86,7 +104,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!EN_DCSONTransferType {
         0 => {
             b.setPath("EN_DCSONTransferType.request");
             var _val: root.EN_DCTransferTypeRequest = undefined;
-            _val = try root.decode_EN_DCTransferTypeRequest(b);
+            _val = try internal.decode_EN_DCTransferTypeRequest(b);
             const _ptr = try b.create(root.EN_DCTransferTypeRequest);
             _ptr.* = _val;
             return .{ .request = _ptr };
@@ -94,7 +112,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!EN_DCSONTransferType {
         1 => {
             b.setPath("EN_DCSONTransferType.reply");
             var _val: root.EN_DCTransferTypeReply = undefined;
-            _val = try root.decode_EN_DCTransferTypeReply(b);
+            _val = try internal.decode_EN_DCTransferTypeReply(b);
             const _ptr = try b.create(root.EN_DCTransferTypeReply);
             _ptr.* = _val;
             return .{ .reply = _ptr };

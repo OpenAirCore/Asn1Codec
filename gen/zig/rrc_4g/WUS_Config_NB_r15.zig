@@ -3,33 +3,57 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
+
+pub const WUS_Config_NB_r15_NumPOs_r15 = enum(i64) { n1 = 0, n2 = 1, n4 = 2, };
+pub const WUS_Config_NB_r15_NumDRX_CyclesRelaxed_r15 = enum(i64) { n1 = 0, n2 = 1, n4 = 2, n8 = 3, };
+pub const WUS_Config_NB_r15_TimeOffsetDRX_r15 = enum(i64) { ms40 = 0, ms80 = 1, ms160 = 2, ms240 = 3, };
+pub const WUS_Config_NB_r15_TimeOffset_eDRX_Short_r15 = enum(i64) { ms40 = 0, ms80 = 1, ms160 = 2, ms240 = 3, };
+pub const WUS_Config_NB_r15_TimeOffset_eDRX_Long_r15 = enum(i64) { ms1000 = 0, ms2000 = 1, };
 
 // WUS_Config_NB_r15 is a SEQUENCE type
 pub const WUS_Config_NB_r15 = struct {
-    max_duration_factor_r15: root.WUS_MaxDurationFactor_NB_r15 = 0,
-    num_p_os_r15: i64 = @as(i64, 0),
-    num_drx_cycles_relaxed_r15: i64 = 0,
-    time_offset_drx_r15: i64 = 0,
-    time_offset_e_drx_short_r15: i64 = 0,
-    time_offset_e_drx_long_r15: ?i64 = null,
+    max_duration_factor_r15: root.WUS_MaxDurationFactor_NB_r15 = @as(root.WUS_MaxDurationFactor_NB_r15, .one128th),
+    num_p_os_r15: WUS_Config_NB_r15_NumPOs_r15 = @as(WUS_Config_NB_r15_NumPOs_r15, .n1),
+    num_drx_cycles_relaxed_r15: WUS_Config_NB_r15_NumDRX_CyclesRelaxed_r15 = @as(WUS_Config_NB_r15_NumDRX_CyclesRelaxed_r15, .n1),
+    time_offset_drx_r15: WUS_Config_NB_r15_TimeOffsetDRX_r15 = @as(WUS_Config_NB_r15_TimeOffsetDRX_r15, .ms40),
+    time_offset_e_drx_short_r15: WUS_Config_NB_r15_TimeOffset_eDRX_Short_r15 = @as(WUS_Config_NB_r15_TimeOffset_eDRX_Short_r15, .ms40),
+    time_offset_e_drx_long_r15: ?WUS_Config_NB_r15_TimeOffset_eDRX_Long_r15 = null,
     unknown_extension_payloads: []?[]u8 = &.{},
     unknown_extension_raw: runtime.BitString = .{},
     pub fn useTypedExtensions(self: *@This()) void { self.unknown_extension_raw = .{}; }
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
@@ -37,25 +61,30 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const WUS_Config_NB_r15) runtime.Erro
     b.setPath("WUS_Config_NB_r15");
     const has_extensions: bool = v.unknown_extension_payloads.len > 0 or v.unknown_extension_raw.bit_len > 0;
     try b.encodeBoolean(has_extensions);
-    try b.encodeBoolean(v.num_p_os_r15 != @as(i64, 0));
+    try b.encodeBoolean(v.num_p_os_r15 != @as(WUS_Config_NB_r15_NumPOs_r15, .n1));
     try b.encodeBoolean(v.time_offset_e_drx_long_r15 != null);
     b.setPath("WUS_Config_NB_r15.maxDurationFactor-r15");
-    try root.encode_WUS_MaxDurationFactor_NB_r15(b, &v.max_duration_factor_r15);
-    if (v.num_p_os_r15 != @as(i64, 0)) {
+    try internal.encode_WUS_MaxDurationFactor_NB_r15(b, &v.max_duration_factor_r15);
+    if (v.num_p_os_r15 != @as(WUS_Config_NB_r15_NumPOs_r15, .n1)) {
         b.setPath("WUS_Config_NB_r15.numPOs-r15");
-        try b.encodeEnumerated(@as(i64, v.num_p_os_r15), 3);
+        const _enum_int_1500: i64 = @intFromEnum(v.num_p_os_r15);
+        try b.encodeEnumerated(_enum_int_1500, 3);
     }
     b.setPath("WUS_Config_NB_r15.numDRX-CyclesRelaxed-r15");
-    try b.encodeEnumerated(@as(i64, v.num_drx_cycles_relaxed_r15), 4);
+    const _enum_int_1501: i64 = @intFromEnum(v.num_drx_cycles_relaxed_r15);
+    try b.encodeEnumerated(_enum_int_1501, 4);
     b.setPath("WUS_Config_NB_r15.timeOffsetDRX-r15");
-    try b.encodeEnumerated(@as(i64, v.time_offset_drx_r15), 4);
+    const _enum_int_1502: i64 = @intFromEnum(v.time_offset_drx_r15);
+    try b.encodeEnumerated(_enum_int_1502, 4);
     b.setPath("WUS_Config_NB_r15.timeOffset-eDRX-Short-r15");
-    try b.encodeEnumerated(@as(i64, v.time_offset_e_drx_short_r15), 4);
+    const _enum_int_1503: i64 = @intFromEnum(v.time_offset_e_drx_short_r15);
+    try b.encodeEnumerated(_enum_int_1503, 4);
     if (v.time_offset_e_drx_long_r15 != null) {
         b.setPath("WUS_Config_NB_r15.timeOffset-eDRX-Long-r15");
         if (v.time_offset_e_drx_long_r15) |*val| {
             runtime.ignore(val);
-            try b.encodeEnumerated(@as(i64, val.*), 2);
+            const _enum_int_1504: i64 = @intFromEnum(val.*);
+            try b.encodeEnumerated(_enum_int_1504, 2);
         }
     }
     if (has_extensions) {
@@ -92,22 +121,22 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!WUS_Config_NB_r15 {
     const _p_1 = try b.decodeBoolean();
     const _p_5 = try b.decodeBoolean();
     b.setPath("WUS_Config_NB_r15.maxDurationFactor-r15");
-    v.max_duration_factor_r15 = try root.decode_WUS_MaxDurationFactor_NB_r15(b);
+    v.max_duration_factor_r15 = try internal.decode_WUS_MaxDurationFactor_NB_r15(b);
     if (_p_1) {
         b.setPath("WUS_Config_NB_r15.numPOs-r15");
-        v.num_p_os_r15 = try b.decodeEnumerated(3);
+        v.num_p_os_r15 = @enumFromInt(try b.decodeEnumerated(3));
     } else {
-        v.num_p_os_r15 = @as(i64, 0);
+        v.num_p_os_r15 = @as(WUS_Config_NB_r15_NumPOs_r15, .n1);
     }
     b.setPath("WUS_Config_NB_r15.numDRX-CyclesRelaxed-r15");
-    v.num_drx_cycles_relaxed_r15 = try b.decodeEnumerated(4);
+    v.num_drx_cycles_relaxed_r15 = @enumFromInt(try b.decodeEnumerated(4));
     b.setPath("WUS_Config_NB_r15.timeOffsetDRX-r15");
-    v.time_offset_drx_r15 = try b.decodeEnumerated(4);
+    v.time_offset_drx_r15 = @enumFromInt(try b.decodeEnumerated(4));
     b.setPath("WUS_Config_NB_r15.timeOffset-eDRX-Short-r15");
-    v.time_offset_e_drx_short_r15 = try b.decodeEnumerated(4);
+    v.time_offset_e_drx_short_r15 = @enumFromInt(try b.decodeEnumerated(4));
     if (_p_5) {
         b.setPath("WUS_Config_NB_r15.timeOffset-eDRX-Long-r15");
-        v.time_offset_e_drx_long_r15 = try b.decodeEnumerated(2);
+        v.time_offset_e_drx_long_r15 = @enumFromInt(try b.decodeEnumerated(2));
     } else {
         v.time_offset_e_drx_long_r15 = null;
     }

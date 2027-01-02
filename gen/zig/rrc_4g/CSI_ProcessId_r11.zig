@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // CSI_ProcessId_r11 is an INTEGER type
 pub const CSI_ProcessId_r11 = i64;

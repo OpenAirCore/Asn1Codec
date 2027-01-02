@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // ServedDCNs is a SEQUENCE OF type
 pub const ServedDCNs = []root.ServedDCNsItem;
@@ -11,7 +12,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const ServedDCNs) runtime.Error!void 
     b.setPath("ServedDCNs");
     try runtime.encodeList(b, root.ServedDCNsItem, v.*, 0, root.maxnoofDCNs, false, struct {
         fn item(enc: *runtime.Encoder, item_val: *const root.ServedDCNsItem) runtime.Error!void {
-            try root.encode_ServedDCNsItem(enc, &item_val.*);
+            try internal.encode_ServedDCNsItem(enc, &item_val.*);
         }
     }.item);
 }
@@ -22,7 +23,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!ServedDCNs {
     b.setPath("ServedDCNs");
     return try runtime.decodeList(b, root.ServedDCNsItem, 0, root.maxnoofDCNs, false, struct {
         fn item(dec: *runtime.Decoder) runtime.Error!root.ServedDCNsItem {
-            return try root.decode_ServedDCNsItem(dec);
+            return try internal.decode_ServedDCNsItem(dec);
         }
     }.item);
 }

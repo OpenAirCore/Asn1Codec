@@ -3,6 +3,9 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
+
+pub const MasterInformationBlock_TDD_NB_r15_Sib1_CarrierInfo_r15 = enum(i64) { anchor = 0, non_anchor = 1, };
 
 // MasterInformationBlock_TDD_NB_r15 is a SEQUENCE type
 pub const MasterInformationBlock_TDD_NB_r15 = struct {
@@ -12,24 +15,41 @@ pub const MasterInformationBlock_TDD_NB_r15 = struct {
     system_info_value_tag_r15: i64 = 0,
     ab_enabled_r15: bool = false,
     operation_mode_info_r15: root.MasterInformationBlock_TDD_NB_r15_OperationModeInfo_r15 = .{ .none = {} },
-    sib1_carrier_info_r15: i64 = 0,
+    sib1_carrier_info_r15: MasterInformationBlock_TDD_NB_r15_Sib1_CarrierInfo_r15 = @as(MasterInformationBlock_TDD_NB_r15_Sib1_CarrierInfo_r15, .anchor),
     ab_enabled_5_gc_r16: bool = false,
     spare: runtime.BitString = .{},
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
@@ -46,9 +66,10 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const MasterInformationBlock_TDD_NB_r
     b.setPath("MasterInformationBlock_TDD_NB_r15.ab-Enabled-r15");
     try b.encodeBoolean(v.ab_enabled_r15);
     b.setPath("MasterInformationBlock_TDD_NB_r15.operationModeInfo-r15");
-    try root.encode_MasterInformationBlock_TDD_NB_r15_OperationModeInfo_r15(b, &v.operation_mode_info_r15);
+    try internal.encode_MasterInformationBlock_TDD_NB_r15_OperationModeInfo_r15(b, &v.operation_mode_info_r15);
     b.setPath("MasterInformationBlock_TDD_NB_r15.sib1-CarrierInfo-r15");
-    try b.encodeEnumerated(@as(i64, v.sib1_carrier_info_r15), 2);
+    const _enum_int_1310: i64 = @intFromEnum(v.sib1_carrier_info_r15);
+    try b.encodeEnumerated(_enum_int_1310, 2);
     b.setPath("MasterInformationBlock_TDD_NB_r15.ab-Enabled-5GC-r16");
     try b.encodeBoolean(v.ab_enabled_5_gc_r16);
     b.setPath("MasterInformationBlock_TDD_NB_r15.spare");
@@ -71,9 +92,9 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!MasterInformationBlock_TDD_
     b.setPath("MasterInformationBlock_TDD_NB_r15.ab-Enabled-r15");
     v.ab_enabled_r15 = try b.decodeBoolean();
     b.setPath("MasterInformationBlock_TDD_NB_r15.operationModeInfo-r15");
-    v.operation_mode_info_r15 = try root.decode_MasterInformationBlock_TDD_NB_r15_OperationModeInfo_r15(b);
+    v.operation_mode_info_r15 = try internal.decode_MasterInformationBlock_TDD_NB_r15_OperationModeInfo_r15(b);
     b.setPath("MasterInformationBlock_TDD_NB_r15.sib1-CarrierInfo-r15");
-    v.sib1_carrier_info_r15 = try b.decodeEnumerated(2);
+    v.sib1_carrier_info_r15 = @enumFromInt(try b.decodeEnumerated(2));
     b.setPath("MasterInformationBlock_TDD_NB_r15.ab-Enabled-5GC-r16");
     v.ab_enabled_5_gc_r16 = try b.decodeBoolean();
     b.setPath("MasterInformationBlock_TDD_NB_r15.spare");

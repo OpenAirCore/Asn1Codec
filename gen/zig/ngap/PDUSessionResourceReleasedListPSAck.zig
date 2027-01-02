@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // PDUSessionResourceReleasedListPSAck is a SEQUENCE OF type
 pub const PDUSessionResourceReleasedListPSAck = []root.PDUSessionResourceReleasedItemPSAck;
@@ -11,7 +12,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const PDUSessionResourceReleasedListP
     b.setPath("PDUSessionResourceReleasedListPSAck");
     try runtime.encodeList(b, root.PDUSessionResourceReleasedItemPSAck, v.*, 1, root.maxnoofPDUSessions, false, struct {
         fn item(enc: *runtime.Encoder, item_val: *const root.PDUSessionResourceReleasedItemPSAck) runtime.Error!void {
-            try root.encode_PDUSessionResourceReleasedItemPSAck(enc, &item_val.*);
+            try internal.encode_PDUSessionResourceReleasedItemPSAck(enc, &item_val.*);
         }
     }.item);
 }
@@ -22,7 +23,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!PDUSessionResourceReleasedL
     b.setPath("PDUSessionResourceReleasedListPSAck");
     return try runtime.decodeList(b, root.PDUSessionResourceReleasedItemPSAck, 1, root.maxnoofPDUSessions, false, struct {
         fn item(dec: *runtime.Decoder) runtime.Error!root.PDUSessionResourceReleasedItemPSAck {
-            return try root.decode_PDUSessionResourceReleasedItemPSAck(dec);
+            return try internal.decode_PDUSessionResourceReleasedItemPSAck(dec);
         }
     }.item);
 }

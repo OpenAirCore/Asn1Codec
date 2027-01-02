@@ -3,30 +3,52 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
+
+pub const UE_TimersAndConstantsRemoteUE_r17_T300_RemoteUE_r17 = enum(i64) { ms100 = 0, ms200 = 1, ms300 = 2, ms400 = 3, ms600 = 4, ms1000 = 5, ms1500 = 6, ms2000 = 7, };
+pub const UE_TimersAndConstantsRemoteUE_r17_T301_RemoteUE_r17 = enum(i64) { ms100 = 0, ms200 = 1, ms300 = 2, ms400 = 3, ms600 = 4, ms1000 = 5, ms1500 = 6, ms2000 = 7, };
+pub const UE_TimersAndConstantsRemoteUE_r17_T319_RemoteUE_r17 = enum(i64) { ms100 = 0, ms200 = 1, ms300 = 2, ms400 = 3, ms600 = 4, ms1000 = 5, ms1500 = 6, ms2000 = 7, };
 
 // UE_TimersAndConstantsRemoteUE_r17 is a SEQUENCE type
 pub const UE_TimersAndConstantsRemoteUE_r17 = struct {
-    t300_remote_ue_r17: ?i64 = null,
-    t301_remote_ue_r17: ?i64 = null,
-    t319_remote_ue_r17: ?i64 = null,
+    t300_remote_ue_r17: ?UE_TimersAndConstantsRemoteUE_r17_T300_RemoteUE_r17 = null,
+    t301_remote_ue_r17: ?UE_TimersAndConstantsRemoteUE_r17_T301_RemoteUE_r17 = null,
+    t319_remote_ue_r17: ?UE_TimersAndConstantsRemoteUE_r17_T319_RemoteUE_r17 = null,
     unknown_extension_payloads: []?[]u8 = &.{},
     unknown_extension_raw: runtime.BitString = .{},
     pub fn useTypedExtensions(self: *@This()) void { self.unknown_extension_raw = .{}; }
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
@@ -41,21 +63,24 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const UE_TimersAndConstantsRemoteUE_r
         b.setPath("UE_TimersAndConstantsRemoteUE_r17.t300-RemoteUE-r17");
         if (v.t300_remote_ue_r17) |*val| {
             runtime.ignore(val);
-            try b.encodeEnumerated(@as(i64, val.*), 8);
+            const _enum_int_703: i64 = @intFromEnum(val.*);
+            try b.encodeEnumerated(_enum_int_703, 8);
         }
     }
     if (v.t301_remote_ue_r17 != null) {
         b.setPath("UE_TimersAndConstantsRemoteUE_r17.t301-RemoteUE-r17");
         if (v.t301_remote_ue_r17) |*val| {
             runtime.ignore(val);
-            try b.encodeEnumerated(@as(i64, val.*), 8);
+            const _enum_int_704: i64 = @intFromEnum(val.*);
+            try b.encodeEnumerated(_enum_int_704, 8);
         }
     }
     if (v.t319_remote_ue_r17 != null) {
         b.setPath("UE_TimersAndConstantsRemoteUE_r17.t319-RemoteUE-r17");
         if (v.t319_remote_ue_r17) |*val| {
             runtime.ignore(val);
-            try b.encodeEnumerated(@as(i64, val.*), 8);
+            const _enum_int_705: i64 = @intFromEnum(val.*);
+            try b.encodeEnumerated(_enum_int_705, 8);
         }
     }
     if (has_extensions) {
@@ -94,19 +119,19 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!UE_TimersAndConstantsRemote
     const _p_2 = try b.decodeBoolean();
     if (_p_0) {
         b.setPath("UE_TimersAndConstantsRemoteUE_r17.t300-RemoteUE-r17");
-        v.t300_remote_ue_r17 = try b.decodeEnumerated(8);
+        v.t300_remote_ue_r17 = @enumFromInt(try b.decodeEnumerated(8));
     } else {
         v.t300_remote_ue_r17 = null;
     }
     if (_p_1) {
         b.setPath("UE_TimersAndConstantsRemoteUE_r17.t301-RemoteUE-r17");
-        v.t301_remote_ue_r17 = try b.decodeEnumerated(8);
+        v.t301_remote_ue_r17 = @enumFromInt(try b.decodeEnumerated(8));
     } else {
         v.t301_remote_ue_r17 = null;
     }
     if (_p_2) {
         b.setPath("UE_TimersAndConstantsRemoteUE_r17.t319-RemoteUE-r17");
-        v.t319_remote_ue_r17 = try b.decodeEnumerated(8);
+        v.t319_remote_ue_r17 = @enumFromInt(try b.decodeEnumerated(8));
     } else {
         v.t319_remote_ue_r17 = null;
     }

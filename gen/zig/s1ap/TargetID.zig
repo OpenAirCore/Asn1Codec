@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // TargetID is a CHOICE type
 pub const TargetIDUnknownExtension = struct {
@@ -18,20 +19,37 @@ pub const TargetID = union(enum) {
     targetg_ng_ran_node_id: *root.TargetNgRanNode_ID,
     unknown_extension: TargetIDUnknownExtension,
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
@@ -61,7 +79,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const TargetID) runtime.Error!void {
             try b.encodeBoolean(false);
             try b.encodeEnumerated(0, 3);
             b.setPath("TargetID.targeteNB-ID");
-            try root.encode_TargeteNB_ID(b, &payload.*);
+            try internal.encode_TargeteNB_ID(b, &payload.*);
             return;
         },
         .target_rnc_id => |payload| {
@@ -69,7 +87,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const TargetID) runtime.Error!void {
             try b.encodeBoolean(false);
             try b.encodeEnumerated(1, 3);
             b.setPath("TargetID.targetRNC-ID");
-            try root.encode_TargetRNC_ID(b, &payload.*);
+            try internal.encode_TargetRNC_ID(b, &payload.*);
             return;
         },
         .cgi => |payload| {
@@ -77,7 +95,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const TargetID) runtime.Error!void {
             try b.encodeBoolean(false);
             try b.encodeEnumerated(2, 3);
             b.setPath("TargetID.cGI");
-            try root.encode_CGI(b, &payload.*);
+            try internal.encode_CGI(b, &payload.*);
             return;
         },
         .targetg_ng_ran_node_id => |payload| {
@@ -88,7 +106,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const TargetID) runtime.Error!void {
             var child_storage = b.newChild();
             defer child_storage.deinit();
             const child = &child_storage;
-            try root.encode_TargetNgRanNode_ID(child, &payload.*);
+            try internal.encode_TargetNgRanNode_ID(child, &payload.*);
             try b.encodeOctetString(child.bytes(), 0, -1);
             return;
         },
@@ -112,7 +130,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!TargetID {
             0 => {
                 b.setPath("TargetID.targetgNgRanNode-ID");
                 var _val: root.TargetNgRanNode_ID = undefined;
-                _val = try root.decode_TargetNgRanNode_ID(payload);
+                _val = try internal.decode_TargetNgRanNode_ID(payload);
                 const _ptr = try payload.create(root.TargetNgRanNode_ID);
                 _ptr.* = _val;
                 return .{ .targetg_ng_ran_node_id = _ptr };
@@ -125,7 +143,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!TargetID {
         0 => {
             b.setPath("TargetID.targeteNB-ID");
             var _val: root.TargeteNB_ID = undefined;
-            _val = try root.decode_TargeteNB_ID(b);
+            _val = try internal.decode_TargeteNB_ID(b);
             const _ptr = try b.create(root.TargeteNB_ID);
             _ptr.* = _val;
             return .{ .targete_nb_id = _ptr };
@@ -133,7 +151,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!TargetID {
         1 => {
             b.setPath("TargetID.targetRNC-ID");
             var _val: root.TargetRNC_ID = undefined;
-            _val = try root.decode_TargetRNC_ID(b);
+            _val = try internal.decode_TargetRNC_ID(b);
             const _ptr = try b.create(root.TargetRNC_ID);
             _ptr.* = _val;
             return .{ .target_rnc_id = _ptr };
@@ -141,7 +159,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!TargetID {
         2 => {
             b.setPath("TargetID.cGI");
             var _val: root.CGI = undefined;
-            _val = try root.decode_CGI(b);
+            _val = try internal.decode_CGI(b);
             const _ptr = try b.create(root.CGI);
             _ptr.* = _val;
             return .{ .cgi = _ptr };

@@ -3,26 +3,46 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
+
+pub const DRX_ConfigSL_r17_Drx_RetransmissionTimerSL_r17 = enum(i64) { sl0 = 0, sl1 = 1, sl2 = 2, sl4 = 3, sl6 = 4, sl8 = 5, sl16 = 6, sl24 = 7, sl33 = 8, sl40 = 9, sl64 = 10, sl80 = 11, sl96 = 12, sl112 = 13, sl128 = 14, sl160 = 15, sl320 = 16, spare15 = 17, spare14 = 18, spare13 = 19, spare12 = 20, spare11 = 21, spare10 = 22, spare9 = 23, spare8 = 24, spare7 = 25, spare6 = 26, spare5 = 27, spare4 = 28, spare3 = 29, spare2 = 30, spare1 = 31, };
 
 // DRX_ConfigSL_r17 is a SEQUENCE type
 pub const DRX_ConfigSL_r17 = struct {
     drx_harq_rtt_timer_sl_r17: i64 = 0,
-    drx_retransmission_timer_sl_r17: i64 = 0,
+    drx_retransmission_timer_sl_r17: DRX_ConfigSL_r17_Drx_RetransmissionTimerSL_r17 = @as(DRX_ConfigSL_r17_Drx_RetransmissionTimerSL_r17, .sl0),
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
@@ -31,7 +51,8 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const DRX_ConfigSL_r17) runtime.Error
     b.setPath("DRX_ConfigSL_r17.drx-HARQ-RTT-TimerSL-r17");
     try b.encodeConstrainedInt(@as(i64, v.drx_harq_rtt_timer_sl_r17), 0, 56);
     b.setPath("DRX_ConfigSL_r17.drx-RetransmissionTimerSL-r17");
-    try b.encodeEnumerated(@as(i64, v.drx_retransmission_timer_sl_r17), 32);
+    const _enum_int_272: i64 = @intFromEnum(v.drx_retransmission_timer_sl_r17);
+    try b.encodeEnumerated(_enum_int_272, 32);
 }
 
 pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!DRX_ConfigSL_r17 {
@@ -42,7 +63,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!DRX_ConfigSL_r17 {
     b.setPath("DRX_ConfigSL_r17.drx-HARQ-RTT-TimerSL-r17");
     v.drx_harq_rtt_timer_sl_r17 = try b.decodeConstrainedInt(0, 56);
     b.setPath("DRX_ConfigSL_r17.drx-RetransmissionTimerSL-r17");
-    v.drx_retransmission_timer_sl_r17 = try b.decodeEnumerated(32);
+    v.drx_retransmission_timer_sl_r17 = @enumFromInt(try b.decodeEnumerated(32));
     return v;
 }
 

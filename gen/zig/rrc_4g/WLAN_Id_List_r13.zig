@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // WLAN_Id_List_r13 is a SEQUENCE OF type
 pub const WLAN_Id_List_r13 = []root.WLAN_Identifiers_r12;
@@ -11,7 +12,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const WLAN_Id_List_r13) runtime.Error
     b.setPath("WLAN_Id_List_r13");
     try runtime.encodeList(b, root.WLAN_Identifiers_r12, v.*, 1, 32, false, struct {
         fn item(enc: *runtime.Encoder, item_val: *const root.WLAN_Identifiers_r12) runtime.Error!void {
-            try root.encode_WLAN_Identifiers_r12(enc, &item_val.*);
+            try internal.encode_WLAN_Identifiers_r12(enc, &item_val.*);
         }
     }.item);
 }
@@ -22,7 +23,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!WLAN_Id_List_r13 {
     b.setPath("WLAN_Id_List_r13");
     return try runtime.decodeList(b, root.WLAN_Identifiers_r12, 1, 32, false, struct {
         fn item(dec: *runtime.Decoder) runtime.Error!root.WLAN_Identifiers_r12 {
-            return try root.decode_WLAN_Identifiers_r12(dec);
+            return try internal.decode_WLAN_Identifiers_r12(dec);
         }
     }.item);
 }

@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // MBS_DataForwardingResponseMRBList is a SEQUENCE OF type
 pub const MBS_DataForwardingResponseMRBList = []root.MBS_DataForwardingResponseMRBItem;
@@ -11,7 +12,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const MBS_DataForwardingResponseMRBLi
     b.setPath("MBS_DataForwardingResponseMRBList");
     try runtime.encodeList(b, root.MBS_DataForwardingResponseMRBItem, v.*, 1, root.maxnoofMRBs, false, struct {
         fn item(enc: *runtime.Encoder, item_val: *const root.MBS_DataForwardingResponseMRBItem) runtime.Error!void {
-            try root.encode_MBS_DataForwardingResponseMRBItem(enc, &item_val.*);
+            try internal.encode_MBS_DataForwardingResponseMRBItem(enc, &item_val.*);
         }
     }.item);
 }
@@ -22,7 +23,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!MBS_DataForwardingResponseM
     b.setPath("MBS_DataForwardingResponseMRBList");
     return try runtime.decodeList(b, root.MBS_DataForwardingResponseMRBItem, 1, root.maxnoofMRBs, false, struct {
         fn item(dec: *runtime.Decoder) runtime.Error!root.MBS_DataForwardingResponseMRBItem {
-            return try root.decode_MBS_DataForwardingResponseMRBItem(dec);
+            return try internal.decode_MBS_DataForwardingResponseMRBItem(dec);
         }
     }.item);
 }

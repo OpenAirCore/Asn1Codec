@@ -3,32 +3,53 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
+
+pub const UL_DelayConfig_r13_Setup_DelayThreshold_r13 = enum(i64) { ms30 = 0, ms40 = 1, ms50 = 2, ms60 = 3, ms70 = 4, ms80 = 5, ms90 = 6, ms100 = 7, ms150 = 8, ms300 = 9, ms500 = 10, ms750 = 11, spare4 = 12, spare3 = 13, spare2 = 14, spare1 = 15, };
 
 // UL_DelayConfig_r13_Setup is a SEQUENCE type
 pub const UL_DelayConfig_r13_Setup = struct {
-    delay_threshold_r13: i64 = 0,
+    delay_threshold_r13: UL_DelayConfig_r13_Setup_DelayThreshold_r13 = @as(UL_DelayConfig_r13_Setup_DelayThreshold_r13, .ms30),
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const UL_DelayConfig_r13_Setup) runtime.Error!void {
     b.setPath("UL_DelayConfig_r13_Setup");
     b.setPath("UL_DelayConfig_r13_Setup.delayThreshold-r13");
-    try b.encodeEnumerated(@as(i64, v.delay_threshold_r13), 16);
+    const _enum_int_1826: i64 = @intFromEnum(v.delay_threshold_r13);
+    try b.encodeEnumerated(_enum_int_1826, 16);
 }
 
 pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!UL_DelayConfig_r13_Setup {
@@ -37,7 +58,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!UL_DelayConfig_r13_Setup {
     b.setPath("UL_DelayConfig_r13_Setup");
     var v: UL_DelayConfig_r13_Setup = .{};
     b.setPath("UL_DelayConfig_r13_Setup.delayThreshold-r13");
-    v.delay_threshold_r13 = try b.decodeEnumerated(16);
+    v.delay_threshold_r13 = @enumFromInt(try b.decodeEnumerated(16));
     return v;
 }
 

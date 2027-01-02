@@ -3,29 +3,50 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
+
+pub const Paging_SystemInfoModification = enum(i64) { true = 0, };
+pub const Paging_Etws_Indication = enum(i64) { true = 0, };
 
 // Paging is a SEQUENCE type
 pub const Paging = struct {
     paging_record_list: ?root.PagingRecordList = null,
-    system_info_modification: ?i64 = null,
-    etws_indication: ?i64 = null,
+    system_info_modification: ?Paging_SystemInfoModification = null,
+    etws_indication: ?Paging_Etws_Indication = null,
     non_critical_extension: ?root.Paging_v890_IEs = null,
     non_critical_extension_trailing_raw: ?runtime.BitString = null,
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
@@ -39,21 +60,23 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const Paging) runtime.Error!void {
         b.setPath("Paging.pagingRecordList");
         if (v.paging_record_list) |*val| {
             runtime.ignore(val);
-            try root.encode_PagingRecordList(b, &val.*);
+            try internal.encode_PagingRecordList(b, &val.*);
         }
     }
     if (v.system_info_modification != null) {
         b.setPath("Paging.systemInfoModification");
         if (v.system_info_modification) |*val| {
             runtime.ignore(val);
-            try b.encodeEnumerated(@as(i64, val.*), 1);
+            const _enum_int_36: i64 = @intFromEnum(val.*);
+            try b.encodeEnumerated(_enum_int_36, 1);
         }
     }
     if (v.etws_indication != null) {
         b.setPath("Paging.etws-Indication");
         if (v.etws_indication) |*val| {
             runtime.ignore(val);
-            try b.encodeEnumerated(@as(i64, val.*), 1);
+            const _enum_int_37: i64 = @intFromEnum(val.*);
+            try b.encodeEnumerated(_enum_int_37, 1);
         }
     }
     if (v.non_critical_extension_trailing_raw != null) {
@@ -75,19 +98,19 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!Paging {
     const _p_3 = try b.decodeBoolean();
     if (_p_0) {
         b.setPath("Paging.pagingRecordList");
-        v.paging_record_list = try root.decode_PagingRecordList(b);
+        v.paging_record_list = try internal.decode_PagingRecordList(b);
     } else {
         v.paging_record_list = null;
     }
     if (_p_1) {
         b.setPath("Paging.systemInfoModification");
-        v.system_info_modification = try b.decodeEnumerated(1);
+        v.system_info_modification = @enumFromInt(try b.decodeEnumerated(1));
     } else {
         v.system_info_modification = null;
     }
     if (_p_2) {
         b.setPath("Paging.etws-Indication");
-        v.etws_indication = try b.decodeEnumerated(1);
+        v.etws_indication = @enumFromInt(try b.decodeEnumerated(1));
     } else {
         v.etws_indication = null;
     }

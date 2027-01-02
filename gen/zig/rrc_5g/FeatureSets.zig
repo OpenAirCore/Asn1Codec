@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // FeatureSets is a SEQUENCE type
 pub const FeatureSets = struct {
@@ -30,20 +31,37 @@ pub const FeatureSets = struct {
     unknown_extension_raw: runtime.BitString = .{},
     pub fn useTypedExtensions(self: *@This()) void { self.unknown_extension_raw = .{}; }
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
@@ -75,28 +93,28 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const FeatureSets) runtime.Error!void
         b.setPath("FeatureSets.featureSetsDownlink");
         if (v.feature_sets_downlink) |*val| {
             runtime.ignore(val);
-            try runtime.encodeList(b, root.FeatureSetDownlink, val.*, 1, root.maxDownlinkFeatureSets, false, root.encode_FeatureSetDownlink);
+            try runtime.encodeList(b, root.FeatureSetDownlink, val.*, 1, root.maxDownlinkFeatureSets, false, internal.encode_FeatureSetDownlink);
         }
     }
     if (v.feature_sets_downlink_per_cc != null) {
         b.setPath("FeatureSets.featureSetsDownlinkPerCC");
         if (v.feature_sets_downlink_per_cc) |*val| {
             runtime.ignore(val);
-            try runtime.encodeList(b, root.FeatureSetDownlinkPerCC, val.*, 1, 1024, false, root.encode_FeatureSetDownlinkPerCC);
+            try runtime.encodeList(b, root.FeatureSetDownlinkPerCC, val.*, 1, 1024, false, internal.encode_FeatureSetDownlinkPerCC);
         }
     }
     if (v.feature_sets_uplink != null) {
         b.setPath("FeatureSets.featureSetsUplink");
         if (v.feature_sets_uplink) |*val| {
             runtime.ignore(val);
-            try runtime.encodeList(b, root.FeatureSetUplink, val.*, 1, root.maxUplinkFeatureSets, false, root.encode_FeatureSetUplink);
+            try runtime.encodeList(b, root.FeatureSetUplink, val.*, 1, root.maxUplinkFeatureSets, false, internal.encode_FeatureSetUplink);
         }
     }
     if (v.feature_sets_uplink_per_cc != null) {
         b.setPath("FeatureSets.featureSetsUplinkPerCC");
         if (v.feature_sets_uplink_per_cc) |*val| {
             runtime.ignore(val);
-            try runtime.encodeList(b, root.FeatureSetUplinkPerCC, val.*, 1, 1024, false, root.encode_FeatureSetUplinkPerCC);
+            try runtime.encodeList(b, root.FeatureSetUplinkPerCC, val.*, 1, 1024, false, internal.encode_FeatureSetUplinkPerCC);
         }
     }
     if (has_extensions) {
@@ -128,21 +146,21 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const FeatureSets) runtime.Error!void
                 group_payload_0.setPath("FeatureSets.featureSetsDownlink-v1540");
                 if (v.feature_sets_downlink_v1540) |*val| {
                     runtime.ignore(val);
-                    try runtime.encodeList(group_payload_0, root.FeatureSetDownlink_v1540, val.*, 1, root.maxDownlinkFeatureSets, false, root.encode_FeatureSetDownlink_v1540);
+                    try runtime.encodeList(group_payload_0, root.FeatureSetDownlink_v1540, val.*, 1, root.maxDownlinkFeatureSets, false, internal.encode_FeatureSetDownlink_v1540);
                 }
             }
             if (v.feature_sets_uplink_v1540 != null) {
                 group_payload_0.setPath("FeatureSets.featureSetsUplink-v1540");
                 if (v.feature_sets_uplink_v1540) |*val| {
                     runtime.ignore(val);
-                    try runtime.encodeList(group_payload_0, root.FeatureSetUplink_v1540, val.*, 1, root.maxUplinkFeatureSets, false, root.encode_FeatureSetUplink_v1540);
+                    try runtime.encodeList(group_payload_0, root.FeatureSetUplink_v1540, val.*, 1, root.maxUplinkFeatureSets, false, internal.encode_FeatureSetUplink_v1540);
                 }
             }
             if (v.feature_sets_uplink_per_cc_v1540 != null) {
                 group_payload_0.setPath("FeatureSets.featureSetsUplinkPerCC-v1540");
                 if (v.feature_sets_uplink_per_cc_v1540) |*val| {
                     runtime.ignore(val);
-                    try runtime.encodeList(group_payload_0, root.FeatureSetUplinkPerCC_v1540, val.*, 1, 1024, false, root.encode_FeatureSetUplinkPerCC_v1540);
+                    try runtime.encodeList(group_payload_0, root.FeatureSetUplinkPerCC_v1540, val.*, 1, 1024, false, internal.encode_FeatureSetUplinkPerCC_v1540);
                 }
             }
             const _group_bytes = group_payload_0.bytes();
@@ -163,7 +181,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const FeatureSets) runtime.Error!void
                 group_payload_1.setPath("FeatureSets.featureSetsDownlink-v15a0");
                 if (v.feature_sets_downlink_v15a0) |*val| {
                     runtime.ignore(val);
-                    try runtime.encodeList(group_payload_1, root.FeatureSetDownlink_v15a0, val.*, 1, root.maxDownlinkFeatureSets, false, root.encode_FeatureSetDownlink_v15a0);
+                    try runtime.encodeList(group_payload_1, root.FeatureSetDownlink_v15a0, val.*, 1, root.maxDownlinkFeatureSets, false, internal.encode_FeatureSetDownlink_v15a0);
                 }
             }
             const _group_bytes = group_payload_1.bytes();
@@ -186,21 +204,21 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const FeatureSets) runtime.Error!void
                 group_payload_2.setPath("FeatureSets.featureSetsDownlink-v1610");
                 if (v.feature_sets_downlink_v1610) |*val| {
                     runtime.ignore(val);
-                    try runtime.encodeList(group_payload_2, root.FeatureSetDownlink_v1610, val.*, 1, root.maxDownlinkFeatureSets, false, root.encode_FeatureSetDownlink_v1610);
+                    try runtime.encodeList(group_payload_2, root.FeatureSetDownlink_v1610, val.*, 1, root.maxDownlinkFeatureSets, false, internal.encode_FeatureSetDownlink_v1610);
                 }
             }
             if (v.feature_sets_uplink_v1610 != null) {
                 group_payload_2.setPath("FeatureSets.featureSetsUplink-v1610");
                 if (v.feature_sets_uplink_v1610) |*val| {
                     runtime.ignore(val);
-                    try runtime.encodeList(group_payload_2, root.FeatureSetUplink_v1610, val.*, 1, root.maxUplinkFeatureSets, false, root.encode_FeatureSetUplink_v1610);
+                    try runtime.encodeList(group_payload_2, root.FeatureSetUplink_v1610, val.*, 1, root.maxUplinkFeatureSets, false, internal.encode_FeatureSetUplink_v1610);
                 }
             }
             if (v.feature_set_downlink_per_cc_v1620 != null) {
                 group_payload_2.setPath("FeatureSets.featureSetDownlinkPerCC-v1620");
                 if (v.feature_set_downlink_per_cc_v1620) |*val| {
                     runtime.ignore(val);
-                    try runtime.encodeList(group_payload_2, root.FeatureSetDownlinkPerCC_v1620, val.*, 1, 1024, false, root.encode_FeatureSetDownlinkPerCC_v1620);
+                    try runtime.encodeList(group_payload_2, root.FeatureSetDownlinkPerCC_v1620, val.*, 1, 1024, false, internal.encode_FeatureSetDownlinkPerCC_v1620);
                 }
             }
             const _group_bytes = group_payload_2.bytes();
@@ -221,7 +239,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const FeatureSets) runtime.Error!void
                 group_payload_3.setPath("FeatureSets.featureSetsUplink-v1630");
                 if (v.feature_sets_uplink_v1630) |*val| {
                     runtime.ignore(val);
-                    try runtime.encodeList(group_payload_3, root.FeatureSetUplink_v1630, val.*, 1, root.maxUplinkFeatureSets, false, root.encode_FeatureSetUplink_v1630);
+                    try runtime.encodeList(group_payload_3, root.FeatureSetUplink_v1630, val.*, 1, root.maxUplinkFeatureSets, false, internal.encode_FeatureSetUplink_v1630);
                 }
             }
             const _group_bytes = group_payload_3.bytes();
@@ -242,7 +260,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const FeatureSets) runtime.Error!void
                 group_payload_4.setPath("FeatureSets.featureSetsUplink-v1640");
                 if (v.feature_sets_uplink_v1640) |*val| {
                     runtime.ignore(val);
-                    try runtime.encodeList(group_payload_4, root.FeatureSetUplink_v1640, val.*, 1, root.maxUplinkFeatureSets, false, root.encode_FeatureSetUplink_v1640);
+                    try runtime.encodeList(group_payload_4, root.FeatureSetUplink_v1640, val.*, 1, root.maxUplinkFeatureSets, false, internal.encode_FeatureSetUplink_v1640);
                 }
             }
             const _group_bytes = group_payload_4.bytes();
@@ -266,28 +284,28 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const FeatureSets) runtime.Error!void
                 group_payload_5.setPath("FeatureSets.featureSetsDownlink-v1700");
                 if (v.feature_sets_downlink_v1700) |*val| {
                     runtime.ignore(val);
-                    try runtime.encodeList(group_payload_5, root.FeatureSetDownlink_v1700, val.*, 1, root.maxDownlinkFeatureSets, false, root.encode_FeatureSetDownlink_v1700);
+                    try runtime.encodeList(group_payload_5, root.FeatureSetDownlink_v1700, val.*, 1, root.maxDownlinkFeatureSets, false, internal.encode_FeatureSetDownlink_v1700);
                 }
             }
             if (v.feature_sets_downlink_per_cc_v1700 != null) {
                 group_payload_5.setPath("FeatureSets.featureSetsDownlinkPerCC-v1700");
                 if (v.feature_sets_downlink_per_cc_v1700) |*val| {
                     runtime.ignore(val);
-                    try runtime.encodeList(group_payload_5, root.FeatureSetDownlinkPerCC_v1700, val.*, 1, 1024, false, root.encode_FeatureSetDownlinkPerCC_v1700);
+                    try runtime.encodeList(group_payload_5, root.FeatureSetDownlinkPerCC_v1700, val.*, 1, 1024, false, internal.encode_FeatureSetDownlinkPerCC_v1700);
                 }
             }
             if (v.feature_sets_uplink_v1710 != null) {
                 group_payload_5.setPath("FeatureSets.featureSetsUplink-v1710");
                 if (v.feature_sets_uplink_v1710) |*val| {
                     runtime.ignore(val);
-                    try runtime.encodeList(group_payload_5, root.FeatureSetUplink_v1710, val.*, 1, root.maxUplinkFeatureSets, false, root.encode_FeatureSetUplink_v1710);
+                    try runtime.encodeList(group_payload_5, root.FeatureSetUplink_v1710, val.*, 1, root.maxUplinkFeatureSets, false, internal.encode_FeatureSetUplink_v1710);
                 }
             }
             if (v.feature_sets_uplink_per_cc_v1700 != null) {
                 group_payload_5.setPath("FeatureSets.featureSetsUplinkPerCC-v1700");
                 if (v.feature_sets_uplink_per_cc_v1700) |*val| {
                     runtime.ignore(val);
-                    try runtime.encodeList(group_payload_5, root.FeatureSetUplinkPerCC_v1700, val.*, 1, 1024, false, root.encode_FeatureSetUplinkPerCC_v1700);
+                    try runtime.encodeList(group_payload_5, root.FeatureSetUplinkPerCC_v1700, val.*, 1, 1024, false, internal.encode_FeatureSetUplinkPerCC_v1700);
                 }
             }
             const _group_bytes = group_payload_5.bytes();
@@ -310,21 +328,21 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const FeatureSets) runtime.Error!void
                 group_payload_6.setPath("FeatureSets.featureSetsDownlink-v1720");
                 if (v.feature_sets_downlink_v1720) |*val| {
                     runtime.ignore(val);
-                    try runtime.encodeList(group_payload_6, root.FeatureSetDownlink_v1720, val.*, 1, root.maxDownlinkFeatureSets, false, root.encode_FeatureSetDownlink_v1720);
+                    try runtime.encodeList(group_payload_6, root.FeatureSetDownlink_v1720, val.*, 1, root.maxDownlinkFeatureSets, false, internal.encode_FeatureSetDownlink_v1720);
                 }
             }
             if (v.feature_sets_downlink_per_cc_v1720 != null) {
                 group_payload_6.setPath("FeatureSets.featureSetsDownlinkPerCC-v1720");
                 if (v.feature_sets_downlink_per_cc_v1720) |*val| {
                     runtime.ignore(val);
-                    try runtime.encodeList(group_payload_6, root.FeatureSetDownlinkPerCC_v1720, val.*, 1, 1024, false, root.encode_FeatureSetDownlinkPerCC_v1720);
+                    try runtime.encodeList(group_payload_6, root.FeatureSetDownlinkPerCC_v1720, val.*, 1, 1024, false, internal.encode_FeatureSetDownlinkPerCC_v1720);
                 }
             }
             if (v.feature_sets_uplink_v1720 != null) {
                 group_payload_6.setPath("FeatureSets.featureSetsUplink-v1720");
                 if (v.feature_sets_uplink_v1720) |*val| {
                     runtime.ignore(val);
-                    try runtime.encodeList(group_payload_6, root.FeatureSetUplink_v1720, val.*, 1, root.maxUplinkFeatureSets, false, root.encode_FeatureSetUplink_v1720);
+                    try runtime.encodeList(group_payload_6, root.FeatureSetUplink_v1720, val.*, 1, root.maxUplinkFeatureSets, false, internal.encode_FeatureSetUplink_v1720);
                 }
             }
             const _group_bytes = group_payload_6.bytes();
@@ -358,25 +376,25 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!FeatureSets {
     const _p_3 = try b.decodeBoolean();
     if (_p_0) {
         b.setPath("FeatureSets.featureSetsDownlink");
-        v.feature_sets_downlink = try runtime.decodeList(b, root.FeatureSetDownlink, 1, root.maxDownlinkFeatureSets, false, root.decode_FeatureSetDownlink);
+        v.feature_sets_downlink = try runtime.decodeList(b, root.FeatureSetDownlink, 1, root.maxDownlinkFeatureSets, false, internal.decode_FeatureSetDownlink);
     } else {
         v.feature_sets_downlink = null;
     }
     if (_p_1) {
         b.setPath("FeatureSets.featureSetsDownlinkPerCC");
-        v.feature_sets_downlink_per_cc = try runtime.decodeList(b, root.FeatureSetDownlinkPerCC, 1, 1024, false, root.decode_FeatureSetDownlinkPerCC);
+        v.feature_sets_downlink_per_cc = try runtime.decodeList(b, root.FeatureSetDownlinkPerCC, 1, 1024, false, internal.decode_FeatureSetDownlinkPerCC);
     } else {
         v.feature_sets_downlink_per_cc = null;
     }
     if (_p_2) {
         b.setPath("FeatureSets.featureSetsUplink");
-        v.feature_sets_uplink = try runtime.decodeList(b, root.FeatureSetUplink, 1, root.maxUplinkFeatureSets, false, root.decode_FeatureSetUplink);
+        v.feature_sets_uplink = try runtime.decodeList(b, root.FeatureSetUplink, 1, root.maxUplinkFeatureSets, false, internal.decode_FeatureSetUplink);
     } else {
         v.feature_sets_uplink = null;
     }
     if (_p_3) {
         b.setPath("FeatureSets.featureSetsUplinkPerCC");
-        v.feature_sets_uplink_per_cc = try runtime.decodeList(b, root.FeatureSetUplinkPerCC, 1, 1024, false, root.decode_FeatureSetUplinkPerCC);
+        v.feature_sets_uplink_per_cc = try runtime.decodeList(b, root.FeatureSetUplinkPerCC, 1, 1024, false, internal.decode_FeatureSetUplinkPerCC);
     } else {
         v.feature_sets_uplink_per_cc = null;
     }
@@ -424,19 +442,19 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!FeatureSets {
                     const p_2 = try payload.decodeBoolean();
                     if (p_0) {
                         payload.setPath("FeatureSets.featureSetsDownlink-v1540");
-                        v.feature_sets_downlink_v1540 = try runtime.decodeList(payload, root.FeatureSetDownlink_v1540, 1, root.maxDownlinkFeatureSets, false, root.decode_FeatureSetDownlink_v1540);
+                        v.feature_sets_downlink_v1540 = try runtime.decodeList(payload, root.FeatureSetDownlink_v1540, 1, root.maxDownlinkFeatureSets, false, internal.decode_FeatureSetDownlink_v1540);
                     } else {
                         v.feature_sets_downlink_v1540 = null;
                     }
                     if (p_1) {
                         payload.setPath("FeatureSets.featureSetsUplink-v1540");
-                        v.feature_sets_uplink_v1540 = try runtime.decodeList(payload, root.FeatureSetUplink_v1540, 1, root.maxUplinkFeatureSets, false, root.decode_FeatureSetUplink_v1540);
+                        v.feature_sets_uplink_v1540 = try runtime.decodeList(payload, root.FeatureSetUplink_v1540, 1, root.maxUplinkFeatureSets, false, internal.decode_FeatureSetUplink_v1540);
                     } else {
                         v.feature_sets_uplink_v1540 = null;
                     }
                     if (p_2) {
                         payload.setPath("FeatureSets.featureSetsUplinkPerCC-v1540");
-                        v.feature_sets_uplink_per_cc_v1540 = try runtime.decodeList(payload, root.FeatureSetUplinkPerCC_v1540, 1, 1024, false, root.decode_FeatureSetUplinkPerCC_v1540);
+                        v.feature_sets_uplink_per_cc_v1540 = try runtime.decodeList(payload, root.FeatureSetUplinkPerCC_v1540, 1, 1024, false, internal.decode_FeatureSetUplinkPerCC_v1540);
                     } else {
                         v.feature_sets_uplink_per_cc_v1540 = null;
                     }
@@ -445,7 +463,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!FeatureSets {
                     const p_0 = try payload.decodeBoolean();
                     if (p_0) {
                         payload.setPath("FeatureSets.featureSetsDownlink-v15a0");
-                        v.feature_sets_downlink_v15a0 = try runtime.decodeList(payload, root.FeatureSetDownlink_v15a0, 1, root.maxDownlinkFeatureSets, false, root.decode_FeatureSetDownlink_v15a0);
+                        v.feature_sets_downlink_v15a0 = try runtime.decodeList(payload, root.FeatureSetDownlink_v15a0, 1, root.maxDownlinkFeatureSets, false, internal.decode_FeatureSetDownlink_v15a0);
                     } else {
                         v.feature_sets_downlink_v15a0 = null;
                     }
@@ -456,19 +474,19 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!FeatureSets {
                     const p_2 = try payload.decodeBoolean();
                     if (p_0) {
                         payload.setPath("FeatureSets.featureSetsDownlink-v1610");
-                        v.feature_sets_downlink_v1610 = try runtime.decodeList(payload, root.FeatureSetDownlink_v1610, 1, root.maxDownlinkFeatureSets, false, root.decode_FeatureSetDownlink_v1610);
+                        v.feature_sets_downlink_v1610 = try runtime.decodeList(payload, root.FeatureSetDownlink_v1610, 1, root.maxDownlinkFeatureSets, false, internal.decode_FeatureSetDownlink_v1610);
                     } else {
                         v.feature_sets_downlink_v1610 = null;
                     }
                     if (p_1) {
                         payload.setPath("FeatureSets.featureSetsUplink-v1610");
-                        v.feature_sets_uplink_v1610 = try runtime.decodeList(payload, root.FeatureSetUplink_v1610, 1, root.maxUplinkFeatureSets, false, root.decode_FeatureSetUplink_v1610);
+                        v.feature_sets_uplink_v1610 = try runtime.decodeList(payload, root.FeatureSetUplink_v1610, 1, root.maxUplinkFeatureSets, false, internal.decode_FeatureSetUplink_v1610);
                     } else {
                         v.feature_sets_uplink_v1610 = null;
                     }
                     if (p_2) {
                         payload.setPath("FeatureSets.featureSetDownlinkPerCC-v1620");
-                        v.feature_set_downlink_per_cc_v1620 = try runtime.decodeList(payload, root.FeatureSetDownlinkPerCC_v1620, 1, 1024, false, root.decode_FeatureSetDownlinkPerCC_v1620);
+                        v.feature_set_downlink_per_cc_v1620 = try runtime.decodeList(payload, root.FeatureSetDownlinkPerCC_v1620, 1, 1024, false, internal.decode_FeatureSetDownlinkPerCC_v1620);
                     } else {
                         v.feature_set_downlink_per_cc_v1620 = null;
                     }
@@ -477,7 +495,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!FeatureSets {
                     const p_0 = try payload.decodeBoolean();
                     if (p_0) {
                         payload.setPath("FeatureSets.featureSetsUplink-v1630");
-                        v.feature_sets_uplink_v1630 = try runtime.decodeList(payload, root.FeatureSetUplink_v1630, 1, root.maxUplinkFeatureSets, false, root.decode_FeatureSetUplink_v1630);
+                        v.feature_sets_uplink_v1630 = try runtime.decodeList(payload, root.FeatureSetUplink_v1630, 1, root.maxUplinkFeatureSets, false, internal.decode_FeatureSetUplink_v1630);
                     } else {
                         v.feature_sets_uplink_v1630 = null;
                     }
@@ -486,7 +504,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!FeatureSets {
                     const p_0 = try payload.decodeBoolean();
                     if (p_0) {
                         payload.setPath("FeatureSets.featureSetsUplink-v1640");
-                        v.feature_sets_uplink_v1640 = try runtime.decodeList(payload, root.FeatureSetUplink_v1640, 1, root.maxUplinkFeatureSets, false, root.decode_FeatureSetUplink_v1640);
+                        v.feature_sets_uplink_v1640 = try runtime.decodeList(payload, root.FeatureSetUplink_v1640, 1, root.maxUplinkFeatureSets, false, internal.decode_FeatureSetUplink_v1640);
                     } else {
                         v.feature_sets_uplink_v1640 = null;
                     }
@@ -498,25 +516,25 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!FeatureSets {
                     const p_3 = try payload.decodeBoolean();
                     if (p_0) {
                         payload.setPath("FeatureSets.featureSetsDownlink-v1700");
-                        v.feature_sets_downlink_v1700 = try runtime.decodeList(payload, root.FeatureSetDownlink_v1700, 1, root.maxDownlinkFeatureSets, false, root.decode_FeatureSetDownlink_v1700);
+                        v.feature_sets_downlink_v1700 = try runtime.decodeList(payload, root.FeatureSetDownlink_v1700, 1, root.maxDownlinkFeatureSets, false, internal.decode_FeatureSetDownlink_v1700);
                     } else {
                         v.feature_sets_downlink_v1700 = null;
                     }
                     if (p_1) {
                         payload.setPath("FeatureSets.featureSetsDownlinkPerCC-v1700");
-                        v.feature_sets_downlink_per_cc_v1700 = try runtime.decodeList(payload, root.FeatureSetDownlinkPerCC_v1700, 1, 1024, false, root.decode_FeatureSetDownlinkPerCC_v1700);
+                        v.feature_sets_downlink_per_cc_v1700 = try runtime.decodeList(payload, root.FeatureSetDownlinkPerCC_v1700, 1, 1024, false, internal.decode_FeatureSetDownlinkPerCC_v1700);
                     } else {
                         v.feature_sets_downlink_per_cc_v1700 = null;
                     }
                     if (p_2) {
                         payload.setPath("FeatureSets.featureSetsUplink-v1710");
-                        v.feature_sets_uplink_v1710 = try runtime.decodeList(payload, root.FeatureSetUplink_v1710, 1, root.maxUplinkFeatureSets, false, root.decode_FeatureSetUplink_v1710);
+                        v.feature_sets_uplink_v1710 = try runtime.decodeList(payload, root.FeatureSetUplink_v1710, 1, root.maxUplinkFeatureSets, false, internal.decode_FeatureSetUplink_v1710);
                     } else {
                         v.feature_sets_uplink_v1710 = null;
                     }
                     if (p_3) {
                         payload.setPath("FeatureSets.featureSetsUplinkPerCC-v1700");
-                        v.feature_sets_uplink_per_cc_v1700 = try runtime.decodeList(payload, root.FeatureSetUplinkPerCC_v1700, 1, 1024, false, root.decode_FeatureSetUplinkPerCC_v1700);
+                        v.feature_sets_uplink_per_cc_v1700 = try runtime.decodeList(payload, root.FeatureSetUplinkPerCC_v1700, 1, 1024, false, internal.decode_FeatureSetUplinkPerCC_v1700);
                     } else {
                         v.feature_sets_uplink_per_cc_v1700 = null;
                     }
@@ -527,19 +545,19 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!FeatureSets {
                     const p_2 = try payload.decodeBoolean();
                     if (p_0) {
                         payload.setPath("FeatureSets.featureSetsDownlink-v1720");
-                        v.feature_sets_downlink_v1720 = try runtime.decodeList(payload, root.FeatureSetDownlink_v1720, 1, root.maxDownlinkFeatureSets, false, root.decode_FeatureSetDownlink_v1720);
+                        v.feature_sets_downlink_v1720 = try runtime.decodeList(payload, root.FeatureSetDownlink_v1720, 1, root.maxDownlinkFeatureSets, false, internal.decode_FeatureSetDownlink_v1720);
                     } else {
                         v.feature_sets_downlink_v1720 = null;
                     }
                     if (p_1) {
                         payload.setPath("FeatureSets.featureSetsDownlinkPerCC-v1720");
-                        v.feature_sets_downlink_per_cc_v1720 = try runtime.decodeList(payload, root.FeatureSetDownlinkPerCC_v1720, 1, 1024, false, root.decode_FeatureSetDownlinkPerCC_v1720);
+                        v.feature_sets_downlink_per_cc_v1720 = try runtime.decodeList(payload, root.FeatureSetDownlinkPerCC_v1720, 1, 1024, false, internal.decode_FeatureSetDownlinkPerCC_v1720);
                     } else {
                         v.feature_sets_downlink_per_cc_v1720 = null;
                     }
                     if (p_2) {
                         payload.setPath("FeatureSets.featureSetsUplink-v1720");
-                        v.feature_sets_uplink_v1720 = try runtime.decodeList(payload, root.FeatureSetUplink_v1720, 1, root.maxUplinkFeatureSets, false, root.decode_FeatureSetUplink_v1720);
+                        v.feature_sets_uplink_v1720 = try runtime.decodeList(payload, root.FeatureSetUplink_v1720, 1, root.maxUplinkFeatureSets, false, internal.decode_FeatureSetUplink_v1720);
                     } else {
                         v.feature_sets_uplink_v1720 = null;
                     }

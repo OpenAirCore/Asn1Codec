@@ -3,20 +3,34 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // CellReselectionSubPriority is an ENUMERATED type
-pub const CellReselectionSubPriority = i64;
+pub const CellReselectionSubPriority = enum(i64) {
+    o_dot2 = 0,
+    o_dot4 = 1,
+    o_dot6 = 2,
+    o_dot8 = 3,
+};
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const CellReselectionSubPriority) runtime.Error!void {
     b.setPath("CellReselectionSubPriority");
-    try b.encodeEnumerated(v.*, 4);
+    const _int: i64 = @intFromEnum(v.*);
+    try b.encodeEnumerated(_int, 4);
 }
 
 pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!CellReselectionSubPriority {
     try b.enter();
     defer b.leave();
     b.setPath("CellReselectionSubPriority");
-    return try b.decodeEnumerated(4);
+    const _raw = try b.decodeEnumerated(4);
+    return switch (_raw) {
+        0 => .o_dot2,
+        1 => .o_dot4,
+        2 => .o_dot6,
+        3 => .o_dot8,
+        else => return b.fail(error.InvalidEnum),
+    };
 }
 
 pub fn validateImpl(v: *const CellReselectionSubPriority) runtime.Error!void { _ = v; }

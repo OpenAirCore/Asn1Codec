@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // CellIDCancelledEUTRA is a SEQUENCE OF type
 pub const CellIDCancelledEUTRA = []root.CellIDCancelledEUTRA_Item;
@@ -11,7 +12,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const CellIDCancelledEUTRA) runtime.E
     b.setPath("CellIDCancelledEUTRA");
     try runtime.encodeList(b, root.CellIDCancelledEUTRA_Item, v.*, 1, root.maxnoofCellIDforWarning, false, struct {
         fn item(enc: *runtime.Encoder, item_val: *const root.CellIDCancelledEUTRA_Item) runtime.Error!void {
-            try root.encode_CellIDCancelledEUTRA_Item(enc, &item_val.*);
+            try internal.encode_CellIDCancelledEUTRA_Item(enc, &item_val.*);
         }
     }.item);
 }
@@ -22,7 +23,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!CellIDCancelledEUTRA {
     b.setPath("CellIDCancelledEUTRA");
     return try runtime.decodeList(b, root.CellIDCancelledEUTRA_Item, 1, root.maxnoofCellIDforWarning, false, struct {
         fn item(dec: *runtime.Decoder) runtime.Error!root.CellIDCancelledEUTRA_Item {
-            return try root.decode_CellIDCancelledEUTRA_Item(dec);
+            return try internal.decode_CellIDCancelledEUTRA_Item(dec);
         }
     }.item);
 }

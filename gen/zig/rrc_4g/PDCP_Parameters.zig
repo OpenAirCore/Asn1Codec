@@ -3,29 +3,49 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
+
+pub const PDCP_Parameters_MaxNumberROHC_ContextSessions = enum(i64) { cs2 = 0, cs4 = 1, cs8 = 2, cs12 = 3, cs16 = 4, cs24 = 5, cs32 = 6, cs48 = 7, cs64 = 8, cs128 = 9, cs256 = 10, cs512 = 11, cs1024 = 12, cs16384 = 13, spare2 = 14, spare1 = 15, };
 
 // PDCP_Parameters is a SEQUENCE type
 pub const PDCP_Parameters = struct {
     supported_rohc_profiles: root.ROHC_ProfileSupportList_r15 = .{},
-    max_number_rohc_context_sessions: i64 = @as(i64, 4),
+    max_number_rohc_context_sessions: PDCP_Parameters_MaxNumberROHC_ContextSessions = @as(PDCP_Parameters_MaxNumberROHC_ContextSessions, .cs16),
     unknown_extension_payloads: []?[]u8 = &.{},
     unknown_extension_raw: runtime.BitString = .{},
     pub fn useTypedExtensions(self: *@This()) void { self.unknown_extension_raw = .{}; }
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
@@ -33,12 +53,13 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const PDCP_Parameters) runtime.Error!
     b.setPath("PDCP_Parameters");
     const has_extensions: bool = v.unknown_extension_payloads.len > 0 or v.unknown_extension_raw.bit_len > 0;
     try b.encodeBoolean(has_extensions);
-    try b.encodeBoolean(v.max_number_rohc_context_sessions != @as(i64, 4));
+    try b.encodeBoolean(v.max_number_rohc_context_sessions != @as(PDCP_Parameters_MaxNumberROHC_ContextSessions, .cs16));
     b.setPath("PDCP_Parameters.supportedROHC-Profiles");
-    try root.encode_ROHC_ProfileSupportList_r15(b, &v.supported_rohc_profiles);
-    if (v.max_number_rohc_context_sessions != @as(i64, 4)) {
+    try internal.encode_ROHC_ProfileSupportList_r15(b, &v.supported_rohc_profiles);
+    if (v.max_number_rohc_context_sessions != @as(PDCP_Parameters_MaxNumberROHC_ContextSessions, .cs16)) {
         b.setPath("PDCP_Parameters.maxNumberROHC-ContextSessions");
-        try b.encodeEnumerated(@as(i64, v.max_number_rohc_context_sessions), 16);
+        const _enum_int_737: i64 = @intFromEnum(v.max_number_rohc_context_sessions);
+        try b.encodeEnumerated(_enum_int_737, 16);
     }
     if (has_extensions) {
         if (v.unknown_extension_raw.bit_len > 0) {
@@ -73,12 +94,12 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!PDCP_Parameters {
     const has_extensions = try b.decodeBoolean();
     const _p_1 = try b.decodeBoolean();
     b.setPath("PDCP_Parameters.supportedROHC-Profiles");
-    v.supported_rohc_profiles = try root.decode_ROHC_ProfileSupportList_r15(b);
+    v.supported_rohc_profiles = try internal.decode_ROHC_ProfileSupportList_r15(b);
     if (_p_1) {
         b.setPath("PDCP_Parameters.maxNumberROHC-ContextSessions");
-        v.max_number_rohc_context_sessions = try b.decodeEnumerated(16);
+        v.max_number_rohc_context_sessions = @enumFromInt(try b.decodeEnumerated(16));
     } else {
-        v.max_number_rohc_context_sessions = @as(i64, 4);
+        v.max_number_rohc_context_sessions = @as(PDCP_Parameters_MaxNumberROHC_ContextSessions, .cs16);
     }
     v.unknown_extension_payloads = &.{};
     v.unknown_extension_raw = .{};

@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // CellIdListforQMC is a SEQUENCE OF type
 pub const CellIdListforQMC = []root.GlobalNG_RANCell_ID;
@@ -11,7 +12,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const CellIdListforQMC) runtime.Error
     b.setPath("CellIdListforQMC");
     try runtime.encodeList(b, root.GlobalNG_RANCell_ID, v.*, 1, root.maxnoofCellIDforQMC, false, struct {
         fn item(enc: *runtime.Encoder, item_val: *const root.GlobalNG_RANCell_ID) runtime.Error!void {
-            try root.encode_GlobalNG_RANCell_ID(enc, &item_val.*);
+            try internal.encode_GlobalNG_RANCell_ID(enc, &item_val.*);
         }
     }.item);
 }
@@ -22,7 +23,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!CellIdListforQMC {
     b.setPath("CellIdListforQMC");
     return try runtime.decodeList(b, root.GlobalNG_RANCell_ID, 1, root.maxnoofCellIDforQMC, false, struct {
         fn item(dec: *runtime.Decoder) runtime.Error!root.GlobalNG_RANCell_ID {
-            return try root.decode_GlobalNG_RANCell_ID(dec);
+            return try internal.decode_GlobalNG_RANCell_ID(dec);
         }
     }.item);
 }

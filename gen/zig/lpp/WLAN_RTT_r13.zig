@@ -3,30 +3,50 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
+
+pub const WLAN_RTT_r13_RttUnits_r13 = enum(i64) { microseconds = 0, hundredsofnanoseconds = 1, tensofnanoseconds = 2, nanoseconds = 3, tenthsofnanoseconds = 4, _, };
 
 // WLAN_RTT_r13 is a SEQUENCE type
 pub const WLAN_RTT_r13 = struct {
     rtt_value_r13: i64 = 0,
-    rtt_units_r13: i64 = 0,
+    rtt_units_r13: WLAN_RTT_r13_RttUnits_r13 = @as(WLAN_RTT_r13_RttUnits_r13, .microseconds),
     rtt_accuracy_r13: ?i64 = null,
     unknown_extension_payloads: []?[]u8 = &.{},
     unknown_extension_raw: runtime.BitString = .{},
     pub fn useTypedExtensions(self: *@This()) void { self.unknown_extension_raw = .{}; }
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
@@ -38,12 +58,13 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const WLAN_RTT_r13) runtime.Error!voi
     b.setPath("WLAN_RTT_r13.rttValue-r13");
     try b.encodeConstrainedInt(@as(i64, v.rtt_value_r13), 0, 16777215);
     b.setPath("WLAN_RTT_r13.rttUnits-r13");
-    if (v.rtt_units_r13 < 5) {
+    const _enum_int_541: i64 = @intFromEnum(v.rtt_units_r13);
+    if (_enum_int_541 < 5) {
         try b.encodeBoolean(false);
-        try b.encodeConstrainedInt(@as(i64, v.rtt_units_r13), 0, 4);
+        try b.encodeConstrainedInt(_enum_int_541, 0, 4);
     } else {
         try b.encodeBoolean(true);
-        try b.encodeNormallySmallLength(@as(i64, v.rtt_units_r13) - 5);
+        try b.encodeNormallySmallLength(_enum_int_541 - 5);
     }
     if (v.rtt_accuracy_r13 != null) {
         b.setPath("WLAN_RTT_r13.rttAccuracy-r13");
@@ -87,12 +108,13 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!WLAN_RTT_r13 {
     b.setPath("WLAN_RTT_r13.rttValue-r13");
     v.rtt_value_r13 = try b.decodeConstrainedInt(0, 16777215);
     b.setPath("WLAN_RTT_r13.rttUnits-r13");
-    const _ext_val_147 = try b.decodeBoolean();
-    if (_ext_val_147) {
-        const _ns_val_148 = try b.decodeNormallySmallLength();
-        v.rtt_units_r13 = 5 + _ns_val_148;
+    const _ext_val_542 = try b.decodeBoolean();
+    if (_ext_val_542) {
+        const _ns_val_543 = try b.decodeNormallySmallLength();
+        const _enum_raw_544 = std.math.add(i64, 5, _ns_val_543) catch return b.fail(error.ConstraintViolation);
+        v.rtt_units_r13 = @enumFromInt(_enum_raw_544);
     } else {
-        v.rtt_units_r13 = try b.decodeConstrainedInt(0, 4);
+        v.rtt_units_r13 = @enumFromInt(try b.decodeConstrainedInt(0, 4));
     }
     if (_p_2) {
         b.setPath("WLAN_RTT_r13.rttAccuracy-r13");

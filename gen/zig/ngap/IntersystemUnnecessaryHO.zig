@@ -3,32 +3,52 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
+
+pub const IntersystemUnnecessaryHO_EarlyIRATHO = enum(i64) { true = 0, false = 1, _, };
 
 // IntersystemUnnecessaryHO is a SEQUENCE type
 pub const IntersystemUnnecessaryHO = struct {
     sourcecell_id: root.NGRAN_CGI = .{ .none = {} },
     targetcell_id: root.EUTRA_CGI = .{},
-    early_iratho: i64 = 0,
+    early_iratho: IntersystemUnnecessaryHO_EarlyIRATHO = @as(IntersystemUnnecessaryHO_EarlyIRATHO, .true),
     candidate_cell_list: root.CandidateCellList = &.{},
     ie_extensions: ?[]root.IntersystemUnnecessaryHO_ExtIEs = null,
     unknown_extension_payloads: []?[]u8 = &.{},
     unknown_extension_raw: runtime.BitString = .{},
     pub fn useTypedExtensions(self: *@This()) void { self.unknown_extension_raw = .{}; }
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
@@ -38,24 +58,25 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const IntersystemUnnecessaryHO) runti
     try b.encodeBoolean(has_extensions);
     try b.encodeBoolean(v.ie_extensions != null);
     b.setPath("IntersystemUnnecessaryHO.sourcecellID");
-    try root.encode_NGRAN_CGI(b, &v.sourcecell_id);
+    try internal.encode_NGRAN_CGI(b, &v.sourcecell_id);
     b.setPath("IntersystemUnnecessaryHO.targetcellID");
-    try root.encode_EUTRA_CGI(b, &v.targetcell_id);
+    try internal.encode_EUTRA_CGI(b, &v.targetcell_id);
     b.setPath("IntersystemUnnecessaryHO.earlyIRATHO");
-    if (v.early_iratho < 2) {
+    const _enum_int_57: i64 = @intFromEnum(v.early_iratho);
+    if (_enum_int_57 < 2) {
         try b.encodeBoolean(false);
-        try b.encodeConstrainedInt(@as(i64, v.early_iratho), 0, 1);
+        try b.encodeConstrainedInt(_enum_int_57, 0, 1);
     } else {
         try b.encodeBoolean(true);
-        try b.encodeNormallySmallLength(@as(i64, v.early_iratho) - 2);
+        try b.encodeNormallySmallLength(_enum_int_57 - 2);
     }
     b.setPath("IntersystemUnnecessaryHO.candidateCellList");
-    try root.encode_CandidateCellList(b, &v.candidate_cell_list);
+    try internal.encode_CandidateCellList(b, &v.candidate_cell_list);
     if (v.ie_extensions != null) {
         b.setPath("IntersystemUnnecessaryHO.iE-Extensions");
         if (v.ie_extensions) |*val| {
             runtime.ignore(val);
-            try runtime.encodeList(b, root.IntersystemUnnecessaryHO_ExtIEs, val.*, 1, root.maxProtocolExtensions, false, root.encode_IntersystemUnnecessaryHO_ExtIEs);
+            try runtime.encodeList(b, root.IntersystemUnnecessaryHO_ExtIEs, val.*, 1, root.maxProtocolExtensions, false, internal.encode_IntersystemUnnecessaryHO_ExtIEs);
         }
     }
     if (has_extensions) {
@@ -91,22 +112,23 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!IntersystemUnnecessaryHO {
     const has_extensions = try b.decodeBoolean();
     const _p_4 = try b.decodeBoolean();
     b.setPath("IntersystemUnnecessaryHO.sourcecellID");
-    v.sourcecell_id = try root.decode_NGRAN_CGI(b);
+    v.sourcecell_id = try internal.decode_NGRAN_CGI(b);
     b.setPath("IntersystemUnnecessaryHO.targetcellID");
-    v.targetcell_id = try root.decode_EUTRA_CGI(b);
+    v.targetcell_id = try internal.decode_EUTRA_CGI(b);
     b.setPath("IntersystemUnnecessaryHO.earlyIRATHO");
-    const _ext_val_29 = try b.decodeBoolean();
-    if (_ext_val_29) {
-        const _ns_val_30 = try b.decodeNormallySmallLength();
-        v.early_iratho = 2 + _ns_val_30;
+    const _ext_val_58 = try b.decodeBoolean();
+    if (_ext_val_58) {
+        const _ns_val_59 = try b.decodeNormallySmallLength();
+        const _enum_raw_60 = std.math.add(i64, 2, _ns_val_59) catch return b.fail(error.ConstraintViolation);
+        v.early_iratho = @enumFromInt(_enum_raw_60);
     } else {
-        v.early_iratho = try b.decodeConstrainedInt(0, 1);
+        v.early_iratho = @enumFromInt(try b.decodeConstrainedInt(0, 1));
     }
     b.setPath("IntersystemUnnecessaryHO.candidateCellList");
-    v.candidate_cell_list = try root.decode_CandidateCellList(b);
+    v.candidate_cell_list = try internal.decode_CandidateCellList(b);
     if (_p_4) {
         b.setPath("IntersystemUnnecessaryHO.iE-Extensions");
-        v.ie_extensions = try runtime.decodeList(b, root.IntersystemUnnecessaryHO_ExtIEs, 1, root.maxProtocolExtensions, false, root.decode_IntersystemUnnecessaryHO_ExtIEs);
+        v.ie_extensions = try runtime.decodeList(b, root.IntersystemUnnecessaryHO_ExtIEs, 1, root.maxProtocolExtensions, false, internal.decode_IntersystemUnnecessaryHO_ExtIEs);
     } else {
         v.ie_extensions = null;
     }

@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // MBS_ServiceAreaCellList is a SEQUENCE OF type
 pub const MBS_ServiceAreaCellList = []root.NR_CGI;
@@ -11,7 +12,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const MBS_ServiceAreaCellList) runtim
     b.setPath("MBS_ServiceAreaCellList");
     try runtime.encodeList(b, root.NR_CGI, v.*, 1, root.maxnoofCellsforMBS, false, struct {
         fn item(enc: *runtime.Encoder, item_val: *const root.NR_CGI) runtime.Error!void {
-            try root.encode_NR_CGI(enc, &item_val.*);
+            try internal.encode_NR_CGI(enc, &item_val.*);
         }
     }.item);
 }
@@ -22,7 +23,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!MBS_ServiceAreaCellList {
     b.setPath("MBS_ServiceAreaCellList");
     return try runtime.decodeList(b, root.NR_CGI, 1, root.maxnoofCellsforMBS, false, struct {
         fn item(dec: *runtime.Decoder) runtime.Error!root.NR_CGI {
-            return try root.decode_NR_CGI(dec);
+            return try internal.decode_NR_CGI(dec);
         }
     }.item);
 }

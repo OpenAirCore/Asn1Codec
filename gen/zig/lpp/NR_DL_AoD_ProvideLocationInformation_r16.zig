@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // NR_DL_AoD_ProvideLocationInformation_r16 is a SEQUENCE type
 pub const NR_DL_AoD_ProvideLocationInformation_r16 = struct {
@@ -15,20 +16,37 @@ pub const NR_DL_AoD_ProvideLocationInformation_r16 = struct {
     unknown_extension_raw: runtime.BitString = .{},
     pub fn useTypedExtensions(self: *@This()) void { self.unknown_extension_raw = .{}; }
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
@@ -45,21 +63,21 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const NR_DL_AoD_ProvideLocationInform
         b.setPath("NR_DL_AoD_ProvideLocationInformation_r16.nr-DL-AoD-SignalMeasurementInformation-r16");
         if (v.nr_dl_ao_d_signal_measurement_information_r16) |*val| {
             runtime.ignore(val);
-            try root.encode_NR_DL_AoD_SignalMeasurementInformation_r16(b, &val.*);
+            try internal.encode_NR_DL_AoD_SignalMeasurementInformation_r16(b, &val.*);
         }
     }
     if (v.nr_dl_ao_d_location_information_r16 != null) {
         b.setPath("NR_DL_AoD_ProvideLocationInformation_r16.nr-dl-AoD-LocationInformation-r16");
         if (v.nr_dl_ao_d_location_information_r16) |*val| {
             runtime.ignore(val);
-            try root.encode_NR_DL_AoD_LocationInformation_r16(b, &val.*);
+            try internal.encode_NR_DL_AoD_LocationInformation_r16(b, &val.*);
         }
     }
     if (v.nr_dl_ao_d_error_r16 != null) {
         b.setPath("NR_DL_AoD_ProvideLocationInformation_r16.nr-DL-AoD-Error-r16");
         if (v.nr_dl_ao_d_error_r16) |*val| {
             runtime.ignore(val);
-            try root.encode_NR_DL_AoD_Error_r16(b, &val.*);
+            try internal.encode_NR_DL_AoD_Error_r16(b, &val.*);
         }
     }
     if (has_extensions) {
@@ -90,14 +108,14 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const NR_DL_AoD_ProvideLocationInform
                 group_payload_0.setPath("NR_DL_AoD_ProvideLocationInformation_r16.nr-DL-AoD-SignalMeasurementInstances-r17");
                 if (v.nr_dl_ao_d_signal_measurement_instances_r17) |*val| {
                     runtime.ignore(val);
-                    try runtime.encodeList(group_payload_0, root.NR_DL_AoD_SignalMeasurementInformation_r16, val.*, 1, 32, false, root.encode_NR_DL_AoD_SignalMeasurementInformation_r16);
+                    try runtime.encodeList(group_payload_0, root.NR_DL_AoD_SignalMeasurementInformation_r16, val.*, 1, 32, false, internal.encode_NR_DL_AoD_SignalMeasurementInformation_r16);
                 }
             }
             if (v.nr_dl_ao_d_location_information_instances_r17 != null) {
                 group_payload_0.setPath("NR_DL_AoD_ProvideLocationInformation_r16.nr-DL-AoD-LocationInformationInstances-r17");
                 if (v.nr_dl_ao_d_location_information_instances_r17) |*val| {
                     runtime.ignore(val);
-                    try runtime.encodeList(group_payload_0, root.NR_DL_AoD_LocationInformation_r16, val.*, 1, 32, false, root.encode_NR_DL_AoD_LocationInformation_r16);
+                    try runtime.encodeList(group_payload_0, root.NR_DL_AoD_LocationInformation_r16, val.*, 1, 32, false, internal.encode_NR_DL_AoD_LocationInformation_r16);
                 }
             }
             const _group_bytes = group_payload_0.bytes();
@@ -130,19 +148,19 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!NR_DL_AoD_ProvideLocationIn
     const _p_2 = try b.decodeBoolean();
     if (_p_0) {
         b.setPath("NR_DL_AoD_ProvideLocationInformation_r16.nr-DL-AoD-SignalMeasurementInformation-r16");
-        v.nr_dl_ao_d_signal_measurement_information_r16 = try root.decode_NR_DL_AoD_SignalMeasurementInformation_r16(b);
+        v.nr_dl_ao_d_signal_measurement_information_r16 = try internal.decode_NR_DL_AoD_SignalMeasurementInformation_r16(b);
     } else {
         v.nr_dl_ao_d_signal_measurement_information_r16 = null;
     }
     if (_p_1) {
         b.setPath("NR_DL_AoD_ProvideLocationInformation_r16.nr-dl-AoD-LocationInformation-r16");
-        v.nr_dl_ao_d_location_information_r16 = try root.decode_NR_DL_AoD_LocationInformation_r16(b);
+        v.nr_dl_ao_d_location_information_r16 = try internal.decode_NR_DL_AoD_LocationInformation_r16(b);
     } else {
         v.nr_dl_ao_d_location_information_r16 = null;
     }
     if (_p_2) {
         b.setPath("NR_DL_AoD_ProvideLocationInformation_r16.nr-DL-AoD-Error-r16");
-        v.nr_dl_ao_d_error_r16 = try root.decode_NR_DL_AoD_Error_r16(b);
+        v.nr_dl_ao_d_error_r16 = try internal.decode_NR_DL_AoD_Error_r16(b);
     } else {
         v.nr_dl_ao_d_error_r16 = null;
     }
@@ -175,13 +193,13 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!NR_DL_AoD_ProvideLocationIn
                     const p_1 = try payload.decodeBoolean();
                     if (p_0) {
                         payload.setPath("NR_DL_AoD_ProvideLocationInformation_r16.nr-DL-AoD-SignalMeasurementInstances-r17");
-                        v.nr_dl_ao_d_signal_measurement_instances_r17 = try runtime.decodeList(payload, root.NR_DL_AoD_SignalMeasurementInformation_r16, 1, 32, false, root.decode_NR_DL_AoD_SignalMeasurementInformation_r16);
+                        v.nr_dl_ao_d_signal_measurement_instances_r17 = try runtime.decodeList(payload, root.NR_DL_AoD_SignalMeasurementInformation_r16, 1, 32, false, internal.decode_NR_DL_AoD_SignalMeasurementInformation_r16);
                     } else {
                         v.nr_dl_ao_d_signal_measurement_instances_r17 = null;
                     }
                     if (p_1) {
                         payload.setPath("NR_DL_AoD_ProvideLocationInformation_r16.nr-DL-AoD-LocationInformationInstances-r17");
-                        v.nr_dl_ao_d_location_information_instances_r17 = try runtime.decodeList(payload, root.NR_DL_AoD_LocationInformation_r16, 1, 32, false, root.decode_NR_DL_AoD_LocationInformation_r16);
+                        v.nr_dl_ao_d_location_information_instances_r17 = try runtime.decodeList(payload, root.NR_DL_AoD_LocationInformation_r16, 1, 32, false, internal.decode_NR_DL_AoD_LocationInformation_r16);
                     } else {
                         v.nr_dl_ao_d_location_information_instances_r17 = null;
                     }

@@ -3,10 +3,13 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
+
+pub const ReservedSubframePattern_SubframeType = enum(i64) { mbsfn = 0, non_mbsfn = 1, _, };
 
 // ReservedSubframePattern is a SEQUENCE type
 pub const ReservedSubframePattern = struct {
-    subframe_type: i64 = 0,
+    subframe_type: ReservedSubframePattern_SubframeType = @as(ReservedSubframePattern_SubframeType, .mbsfn),
     reserved_subframe_pattern: runtime.BitString = .{},
     mbsfn_control_region_length: ?root.MBSFNControlRegionLength = null,
     ie_extension: ?[]root.ReservedSubframePattern_ExtIEs = null,
@@ -14,20 +17,37 @@ pub const ReservedSubframePattern = struct {
     unknown_extension_raw: runtime.BitString = .{},
     pub fn useTypedExtensions(self: *@This()) void { self.unknown_extension_raw = .{}; }
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
@@ -38,12 +58,13 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const ReservedSubframePattern) runtim
     try b.encodeBoolean(v.mbsfn_control_region_length != null);
     try b.encodeBoolean(v.ie_extension != null);
     b.setPath("ReservedSubframePattern.subframeType");
-    if (v.subframe_type < 2) {
+    const _enum_int_269: i64 = @intFromEnum(v.subframe_type);
+    if (_enum_int_269 < 2) {
         try b.encodeBoolean(false);
-        try b.encodeConstrainedInt(@as(i64, v.subframe_type), 0, 1);
+        try b.encodeConstrainedInt(_enum_int_269, 0, 1);
     } else {
         try b.encodeBoolean(true);
-        try b.encodeNormallySmallLength(@as(i64, v.subframe_type) - 2);
+        try b.encodeNormallySmallLength(_enum_int_269 - 2);
     }
     b.setPath("ReservedSubframePattern.reservedSubframePattern");
     try b.encodeBitString((v.reserved_subframe_pattern).data, @intCast((v.reserved_subframe_pattern).bit_len), 10, 160);
@@ -51,14 +72,14 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const ReservedSubframePattern) runtim
         b.setPath("ReservedSubframePattern.mbsfnControlRegionLength");
         if (v.mbsfn_control_region_length) |*val| {
             runtime.ignore(val);
-            try root.encode_MBSFNControlRegionLength(b, &val.*);
+            try internal.encode_MBSFNControlRegionLength(b, &val.*);
         }
     }
     if (v.ie_extension != null) {
         b.setPath("ReservedSubframePattern.iE-Extension");
         if (v.ie_extension) |*val| {
             runtime.ignore(val);
-            try runtime.encodeList(b, root.ReservedSubframePattern_ExtIEs, val.*, 1, root.maxProtocolExtensions, false, root.encode_ReservedSubframePattern_ExtIEs);
+            try runtime.encodeList(b, root.ReservedSubframePattern_ExtIEs, val.*, 1, root.maxProtocolExtensions, false, internal.encode_ReservedSubframePattern_ExtIEs);
         }
     }
     if (has_extensions) {
@@ -95,24 +116,25 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!ReservedSubframePattern {
     const _p_2 = try b.decodeBoolean();
     const _p_3 = try b.decodeBoolean();
     b.setPath("ReservedSubframePattern.subframeType");
-    const _ext_val_133 = try b.decodeBoolean();
-    if (_ext_val_133) {
-        const _ns_val_134 = try b.decodeNormallySmallLength();
-        v.subframe_type = 2 + _ns_val_134;
+    const _ext_val_270 = try b.decodeBoolean();
+    if (_ext_val_270) {
+        const _ns_val_271 = try b.decodeNormallySmallLength();
+        const _enum_raw_272 = std.math.add(i64, 2, _ns_val_271) catch return b.fail(error.ConstraintViolation);
+        v.subframe_type = @enumFromInt(_enum_raw_272);
     } else {
-        v.subframe_type = try b.decodeConstrainedInt(0, 1);
+        v.subframe_type = @enumFromInt(try b.decodeConstrainedInt(0, 1));
     }
     b.setPath("ReservedSubframePattern.reservedSubframePattern");
     v.reserved_subframe_pattern = try b.decodeBitString(10, 160);
     if (_p_2) {
         b.setPath("ReservedSubframePattern.mbsfnControlRegionLength");
-        v.mbsfn_control_region_length = try root.decode_MBSFNControlRegionLength(b);
+        v.mbsfn_control_region_length = try internal.decode_MBSFNControlRegionLength(b);
     } else {
         v.mbsfn_control_region_length = null;
     }
     if (_p_3) {
         b.setPath("ReservedSubframePattern.iE-Extension");
-        v.ie_extension = try runtime.decodeList(b, root.ReservedSubframePattern_ExtIEs, 1, root.maxProtocolExtensions, false, root.decode_ReservedSubframePattern_ExtIEs);
+        v.ie_extension = try runtime.decodeList(b, root.ReservedSubframePattern_ExtIEs, 1, root.maxProtocolExtensions, false, internal.decode_ReservedSubframePattern_ExtIEs);
     } else {
         v.ie_extension = null;
     }

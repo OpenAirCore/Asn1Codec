@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // UE_CapabilityRAT_RequestList is a SEQUENCE OF type
 pub const UE_CapabilityRAT_RequestList = []root.UE_CapabilityRAT_Request;
@@ -11,7 +12,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const UE_CapabilityRAT_RequestList) r
     b.setPath("UE_CapabilityRAT_RequestList");
     try runtime.encodeList(b, root.UE_CapabilityRAT_Request, v.*, 1, 8, false, struct {
         fn item(enc: *runtime.Encoder, item_val: *const root.UE_CapabilityRAT_Request) runtime.Error!void {
-            try root.encode_UE_CapabilityRAT_Request(enc, &item_val.*);
+            try internal.encode_UE_CapabilityRAT_Request(enc, &item_val.*);
         }
     }.item);
 }
@@ -22,7 +23,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!UE_CapabilityRAT_RequestLis
     b.setPath("UE_CapabilityRAT_RequestList");
     return try runtime.decodeList(b, root.UE_CapabilityRAT_Request, 1, 8, false, struct {
         fn item(dec: *runtime.Decoder) runtime.Error!root.UE_CapabilityRAT_Request {
-            return try root.decode_UE_CapabilityRAT_Request(dec);
+            return try internal.decode_UE_CapabilityRAT_Request(dec);
         }
     }.item);
 }

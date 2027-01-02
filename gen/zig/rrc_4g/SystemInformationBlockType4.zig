@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // SystemInformationBlockType4 is a SEQUENCE type
 pub const SystemInformationBlockType4 = struct {
@@ -17,20 +18,37 @@ pub const SystemInformationBlockType4 = struct {
     unknown_extension_raw: runtime.BitString = .{},
     pub fn useTypedExtensions(self: *@This()) void { self.unknown_extension_raw = .{}; }
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
@@ -49,21 +67,21 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const SystemInformationBlockType4) ru
         b.setPath("SystemInformationBlockType4.intraFreqNeighCellList");
         if (v.intra_freq_neigh_cell_list) |*val| {
             runtime.ignore(val);
-            try root.encode_IntraFreqNeighCellList(b, &val.*);
+            try internal.encode_IntraFreqNeighCellList(b, &val.*);
         }
     }
     if (v.intra_freq_excluded_cell_list != null) {
         b.setPath("SystemInformationBlockType4.intraFreqExcludedCellList");
         if (v.intra_freq_excluded_cell_list) |*val| {
             runtime.ignore(val);
-            try root.encode_IntraFreqExcludedCellList(b, &val.*);
+            try internal.encode_IntraFreqExcludedCellList(b, &val.*);
         }
     }
     if (v.csg_phys_cell_id_range != null) {
         b.setPath("SystemInformationBlockType4.csg-PhysCellIdRange");
         if (v.csg_phys_cell_id_range) |*val| {
             runtime.ignore(val);
-            try root.encode_PhysCellIdRange(b, &val.*);
+            try internal.encode_PhysCellIdRange(b, &val.*);
         }
     }
     if (has_extensions) {
@@ -111,7 +129,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const SystemInformationBlockType4) ru
                 group_payload_1.setPath("SystemInformationBlockType4.intraFreqNeighHSDN-CellList-r15");
                 if (v.intra_freq_neigh_hsdn_cell_list_r15) |*val| {
                     runtime.ignore(val);
-                    try root.encode_IntraFreqNeighHSDN_CellList_r15(group_payload_1, &val.*);
+                    try internal.encode_IntraFreqNeighHSDN_CellList_r15(group_payload_1, &val.*);
                 }
             }
             const _group_bytes = group_payload_1.bytes();
@@ -133,14 +151,14 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const SystemInformationBlockType4) ru
                 group_payload_2.setPath("SystemInformationBlockType4.rss-ConfigCarrierInfo-r16");
                 if (v.rss_config_carrier_info_r16) |*val| {
                     runtime.ignore(val);
-                    try root.encode_RSS_ConfigCarrierInfo_r16(group_payload_2, &val.*);
+                    try internal.encode_RSS_ConfigCarrierInfo_r16(group_payload_2, &val.*);
                 }
             }
             if (v.intra_freq_neigh_cell_list_v1610 != null) {
                 group_payload_2.setPath("SystemInformationBlockType4.intraFreqNeighCellList-v1610");
                 if (v.intra_freq_neigh_cell_list_v1610) |*val| {
                     runtime.ignore(val);
-                    try root.encode_IntraFreqNeighCellList_v1610(group_payload_2, &val.*);
+                    try internal.encode_IntraFreqNeighCellList_v1610(group_payload_2, &val.*);
                 }
             }
             const _group_bytes = group_payload_2.bytes();
@@ -173,19 +191,19 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SystemInformationBlockType4
     const _p_2 = try b.decodeBoolean();
     if (_p_0) {
         b.setPath("SystemInformationBlockType4.intraFreqNeighCellList");
-        v.intra_freq_neigh_cell_list = try root.decode_IntraFreqNeighCellList(b);
+        v.intra_freq_neigh_cell_list = try internal.decode_IntraFreqNeighCellList(b);
     } else {
         v.intra_freq_neigh_cell_list = null;
     }
     if (_p_1) {
         b.setPath("SystemInformationBlockType4.intraFreqExcludedCellList");
-        v.intra_freq_excluded_cell_list = try root.decode_IntraFreqExcludedCellList(b);
+        v.intra_freq_excluded_cell_list = try internal.decode_IntraFreqExcludedCellList(b);
     } else {
         v.intra_freq_excluded_cell_list = null;
     }
     if (_p_2) {
         b.setPath("SystemInformationBlockType4.csg-PhysCellIdRange");
-        v.csg_phys_cell_id_range = try root.decode_PhysCellIdRange(b);
+        v.csg_phys_cell_id_range = try internal.decode_PhysCellIdRange(b);
     } else {
         v.csg_phys_cell_id_range = null;
     }
@@ -223,7 +241,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SystemInformationBlockType4
                     const p_0 = try payload.decodeBoolean();
                     if (p_0) {
                         payload.setPath("SystemInformationBlockType4.intraFreqNeighHSDN-CellList-r15");
-                        v.intra_freq_neigh_hsdn_cell_list_r15 = try root.decode_IntraFreqNeighHSDN_CellList_r15(payload);
+                        v.intra_freq_neigh_hsdn_cell_list_r15 = try internal.decode_IntraFreqNeighHSDN_CellList_r15(payload);
                     } else {
                         v.intra_freq_neigh_hsdn_cell_list_r15 = null;
                     }
@@ -233,13 +251,13 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SystemInformationBlockType4
                     const p_1 = try payload.decodeBoolean();
                     if (p_0) {
                         payload.setPath("SystemInformationBlockType4.rss-ConfigCarrierInfo-r16");
-                        v.rss_config_carrier_info_r16 = try root.decode_RSS_ConfigCarrierInfo_r16(payload);
+                        v.rss_config_carrier_info_r16 = try internal.decode_RSS_ConfigCarrierInfo_r16(payload);
                     } else {
                         v.rss_config_carrier_info_r16 = null;
                     }
                     if (p_1) {
                         payload.setPath("SystemInformationBlockType4.intraFreqNeighCellList-v1610");
-                        v.intra_freq_neigh_cell_list_v1610 = try root.decode_IntraFreqNeighCellList_v1610(payload);
+                        v.intra_freq_neigh_cell_list_v1610 = try internal.decode_IntraFreqNeighCellList_v1610(payload);
                     } else {
                         v.intra_freq_neigh_cell_list_v1610 = null;
                     }

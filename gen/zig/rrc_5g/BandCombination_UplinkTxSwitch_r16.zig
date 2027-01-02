@@ -3,6 +3,11 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
+
+pub const BandCombination_UplinkTxSwitch_r16_UplinkTxSwitching_OptionSupport_r16 = enum(i64) { switched_ul = 0, dual_ul = 1, both = 2, };
+pub const BandCombination_UplinkTxSwitch_r16_UplinkTxSwitching_PowerBoosting_r16 = enum(i64) { supported = 0, };
+pub const BandCombination_UplinkTxSwitch_r16_UplinkTxSwitching_PUSCH_TransCoherence_r16 = enum(i64) { non_coherent = 0, full_coherent = 1, };
 
 // BandCombination_UplinkTxSwitch_r16 is a SEQUENCE type
 pub const BandCombination_UplinkTxSwitch_r16 = struct {
@@ -14,27 +19,44 @@ pub const BandCombination_UplinkTxSwitch_r16 = struct {
     band_combination_v1590: ?root.BandCombination_v1590 = null,
     band_combination_v1610: ?root.BandCombination_v1610 = null,
     supported_band_pair_list_nr_r16: []root.ULTxSwitchingBandPair_r16 = &.{},
-    uplink_tx_switching_option_support_r16: ?i64 = null,
-    uplink_tx_switching_power_boosting_r16: ?i64 = null,
-    uplink_tx_switching_pusch_trans_coherence_r16: ?i64 = null,
+    uplink_tx_switching_option_support_r16: ?BandCombination_UplinkTxSwitch_r16_UplinkTxSwitching_OptionSupport_r16 = null,
+    uplink_tx_switching_power_boosting_r16: ?BandCombination_UplinkTxSwitch_r16_UplinkTxSwitching_PowerBoosting_r16 = null,
+    uplink_tx_switching_pusch_trans_coherence_r16: ?BandCombination_UplinkTxSwitch_r16_UplinkTxSwitching_PUSCH_TransCoherence_r16 = null,
     unknown_extension_payloads: []?[]u8 = &.{},
     unknown_extension_raw: runtime.BitString = .{},
     pub fn useTypedExtensions(self: *@This()) void { self.unknown_extension_raw = .{}; }
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
@@ -52,63 +74,65 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const BandCombination_UplinkTxSwitch_
     try b.encodeBoolean(v.uplink_tx_switching_option_support_r16 != null);
     try b.encodeBoolean(v.uplink_tx_switching_power_boosting_r16 != null);
     b.setPath("BandCombination_UplinkTxSwitch_r16.bandCombination-r16");
-    try root.encode_BandCombination(b, &v.band_combination_r16);
+    try internal.encode_BandCombination(b, &v.band_combination_r16);
     if (v.band_combination_v1540 != null) {
         b.setPath("BandCombination_UplinkTxSwitch_r16.bandCombination-v1540");
         if (v.band_combination_v1540) |*val| {
             runtime.ignore(val);
-            try root.encode_BandCombination_v1540(b, &val.*);
+            try internal.encode_BandCombination_v1540(b, &val.*);
         }
     }
     if (v.band_combination_v1560 != null) {
         b.setPath("BandCombination_UplinkTxSwitch_r16.bandCombination-v1560");
         if (v.band_combination_v1560) |*val| {
             runtime.ignore(val);
-            try root.encode_BandCombination_v1560(b, &val.*);
+            try internal.encode_BandCombination_v1560(b, &val.*);
         }
     }
     if (v.band_combination_v1570 != null) {
         b.setPath("BandCombination_UplinkTxSwitch_r16.bandCombination-v1570");
         if (v.band_combination_v1570) |*val| {
             runtime.ignore(val);
-            try root.encode_BandCombination_v1570(b, &val.*);
+            try internal.encode_BandCombination_v1570(b, &val.*);
         }
     }
     if (v.band_combination_v1580 != null) {
         b.setPath("BandCombination_UplinkTxSwitch_r16.bandCombination-v1580");
         if (v.band_combination_v1580) |*val| {
             runtime.ignore(val);
-            try root.encode_BandCombination_v1580(b, &val.*);
+            try internal.encode_BandCombination_v1580(b, &val.*);
         }
     }
     if (v.band_combination_v1590 != null) {
         b.setPath("BandCombination_UplinkTxSwitch_r16.bandCombination-v1590");
         if (v.band_combination_v1590) |*val| {
             runtime.ignore(val);
-            try root.encode_BandCombination_v1590(b, &val.*);
+            try internal.encode_BandCombination_v1590(b, &val.*);
         }
     }
     if (v.band_combination_v1610 != null) {
         b.setPath("BandCombination_UplinkTxSwitch_r16.bandCombination-v1610");
         if (v.band_combination_v1610) |*val| {
             runtime.ignore(val);
-            try root.encode_BandCombination_v1610(b, &val.*);
+            try internal.encode_BandCombination_v1610(b, &val.*);
         }
     }
     b.setPath("BandCombination_UplinkTxSwitch_r16.supportedBandPairListNR-r16");
-    try runtime.encodeList(b, root.ULTxSwitchingBandPair_r16, v.supported_band_pair_list_nr_r16, 1, root.maxULTxSwitchingBandPairs, false, root.encode_ULTxSwitchingBandPair_r16);
+    try runtime.encodeList(b, root.ULTxSwitchingBandPair_r16, v.supported_band_pair_list_nr_r16, 1, root.maxULTxSwitchingBandPairs, false, internal.encode_ULTxSwitchingBandPair_r16);
     if (v.uplink_tx_switching_option_support_r16 != null) {
         b.setPath("BandCombination_UplinkTxSwitch_r16.uplinkTxSwitching-OptionSupport-r16");
         if (v.uplink_tx_switching_option_support_r16) |*val| {
             runtime.ignore(val);
-            try b.encodeEnumerated(@as(i64, val.*), 3);
+            const _enum_int_723: i64 = @intFromEnum(val.*);
+            try b.encodeEnumerated(_enum_int_723, 3);
         }
     }
     if (v.uplink_tx_switching_power_boosting_r16 != null) {
         b.setPath("BandCombination_UplinkTxSwitch_r16.uplinkTxSwitching-PowerBoosting-r16");
         if (v.uplink_tx_switching_power_boosting_r16) |*val| {
             runtime.ignore(val);
-            try b.encodeEnumerated(@as(i64, val.*), 1);
+            const _enum_int_724: i64 = @intFromEnum(val.*);
+            try b.encodeEnumerated(_enum_int_724, 1);
         }
     }
     if (has_extensions) {
@@ -138,7 +162,8 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const BandCombination_UplinkTxSwitch_
                 group_payload_0.setPath("BandCombination_UplinkTxSwitch_r16.uplinkTxSwitching-PUSCH-TransCoherence-r16");
                 if (v.uplink_tx_switching_pusch_trans_coherence_r16) |*val| {
                     runtime.ignore(val);
-                    try group_payload_0.encodeEnumerated(@as(i64, val.*), 2);
+                    const _enum_int_725: i64 = @intFromEnum(val.*);
+                    try group_payload_0.encodeEnumerated(_enum_int_725, 2);
                 }
             }
             const _group_bytes = group_payload_0.bytes();
@@ -175,54 +200,54 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!BandCombination_UplinkTxSwi
     const _p_8 = try b.decodeBoolean();
     const _p_9 = try b.decodeBoolean();
     b.setPath("BandCombination_UplinkTxSwitch_r16.bandCombination-r16");
-    v.band_combination_r16 = try root.decode_BandCombination(b);
+    v.band_combination_r16 = try internal.decode_BandCombination(b);
     if (_p_1) {
         b.setPath("BandCombination_UplinkTxSwitch_r16.bandCombination-v1540");
-        v.band_combination_v1540 = try root.decode_BandCombination_v1540(b);
+        v.band_combination_v1540 = try internal.decode_BandCombination_v1540(b);
     } else {
         v.band_combination_v1540 = null;
     }
     if (_p_2) {
         b.setPath("BandCombination_UplinkTxSwitch_r16.bandCombination-v1560");
-        v.band_combination_v1560 = try root.decode_BandCombination_v1560(b);
+        v.band_combination_v1560 = try internal.decode_BandCombination_v1560(b);
     } else {
         v.band_combination_v1560 = null;
     }
     if (_p_3) {
         b.setPath("BandCombination_UplinkTxSwitch_r16.bandCombination-v1570");
-        v.band_combination_v1570 = try root.decode_BandCombination_v1570(b);
+        v.band_combination_v1570 = try internal.decode_BandCombination_v1570(b);
     } else {
         v.band_combination_v1570 = null;
     }
     if (_p_4) {
         b.setPath("BandCombination_UplinkTxSwitch_r16.bandCombination-v1580");
-        v.band_combination_v1580 = try root.decode_BandCombination_v1580(b);
+        v.band_combination_v1580 = try internal.decode_BandCombination_v1580(b);
     } else {
         v.band_combination_v1580 = null;
     }
     if (_p_5) {
         b.setPath("BandCombination_UplinkTxSwitch_r16.bandCombination-v1590");
-        v.band_combination_v1590 = try root.decode_BandCombination_v1590(b);
+        v.band_combination_v1590 = try internal.decode_BandCombination_v1590(b);
     } else {
         v.band_combination_v1590 = null;
     }
     if (_p_6) {
         b.setPath("BandCombination_UplinkTxSwitch_r16.bandCombination-v1610");
-        v.band_combination_v1610 = try root.decode_BandCombination_v1610(b);
+        v.band_combination_v1610 = try internal.decode_BandCombination_v1610(b);
     } else {
         v.band_combination_v1610 = null;
     }
     b.setPath("BandCombination_UplinkTxSwitch_r16.supportedBandPairListNR-r16");
-    v.supported_band_pair_list_nr_r16 = try runtime.decodeList(b, root.ULTxSwitchingBandPair_r16, 1, root.maxULTxSwitchingBandPairs, false, root.decode_ULTxSwitchingBandPair_r16);
+    v.supported_band_pair_list_nr_r16 = try runtime.decodeList(b, root.ULTxSwitchingBandPair_r16, 1, root.maxULTxSwitchingBandPairs, false, internal.decode_ULTxSwitchingBandPair_r16);
     if (_p_8) {
         b.setPath("BandCombination_UplinkTxSwitch_r16.uplinkTxSwitching-OptionSupport-r16");
-        v.uplink_tx_switching_option_support_r16 = try b.decodeEnumerated(3);
+        v.uplink_tx_switching_option_support_r16 = @enumFromInt(try b.decodeEnumerated(3));
     } else {
         v.uplink_tx_switching_option_support_r16 = null;
     }
     if (_p_9) {
         b.setPath("BandCombination_UplinkTxSwitch_r16.uplinkTxSwitching-PowerBoosting-r16");
-        v.uplink_tx_switching_power_boosting_r16 = try b.decodeEnumerated(1);
+        v.uplink_tx_switching_power_boosting_r16 = @enumFromInt(try b.decodeEnumerated(1));
     } else {
         v.uplink_tx_switching_power_boosting_r16 = null;
     }
@@ -253,7 +278,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!BandCombination_UplinkTxSwi
                     const p_0 = try payload.decodeBoolean();
                     if (p_0) {
                         payload.setPath("BandCombination_UplinkTxSwitch_r16.uplinkTxSwitching-PUSCH-TransCoherence-r16");
-                        v.uplink_tx_switching_pusch_trans_coherence_r16 = try payload.decodeEnumerated(2);
+                        v.uplink_tx_switching_pusch_trans_coherence_r16 = @enumFromInt(try payload.decodeEnumerated(2));
                     } else {
                         v.uplink_tx_switching_pusch_trans_coherence_r16 = null;
                     }

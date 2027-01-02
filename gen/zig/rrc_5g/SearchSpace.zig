@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // SearchSpace is a SEQUENCE type
 pub const SearchSpace = struct {
@@ -14,20 +15,37 @@ pub const SearchSpace = struct {
     nrof_candidates: ?root.SearchSpace_NrofCandidates = null,
     search_space_type: ?root.SearchSpace_SearchSpaceType = null,
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
@@ -40,19 +58,19 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const SearchSpace) runtime.Error!void
     try b.encodeBoolean(v.nrof_candidates != null);
     try b.encodeBoolean(v.search_space_type != null);
     b.setPath("SearchSpace.searchSpaceId");
-    try root.encode_SearchSpaceId(b, &v.search_space_id);
+    try internal.encode_SearchSpaceId(b, &v.search_space_id);
     if (v.control_resource_set_id != null) {
         b.setPath("SearchSpace.controlResourceSetId");
         if (v.control_resource_set_id) |*val| {
             runtime.ignore(val);
-            try root.encode_ControlResourceSetId(b, &val.*);
+            try internal.encode_ControlResourceSetId(b, &val.*);
         }
     }
     if (v.monitoring_slot_periodicity_and_offset != null) {
         b.setPath("SearchSpace.monitoringSlotPeriodicityAndOffset");
         if (v.monitoring_slot_periodicity_and_offset) |*val| {
             runtime.ignore(val);
-            try root.encode_SearchSpace_MonitoringSlotPeriodicityAndOffset(b, &val.*);
+            try internal.encode_SearchSpace_MonitoringSlotPeriodicityAndOffset(b, &val.*);
         }
     }
     if (v.duration != null) {
@@ -73,14 +91,14 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const SearchSpace) runtime.Error!void
         b.setPath("SearchSpace.nrofCandidates");
         if (v.nrof_candidates) |*val| {
             runtime.ignore(val);
-            try root.encode_SearchSpace_NrofCandidates(b, &val.*);
+            try internal.encode_SearchSpace_NrofCandidates(b, &val.*);
         }
     }
     if (v.search_space_type != null) {
         b.setPath("SearchSpace.searchSpaceType");
         if (v.search_space_type) |*val| {
             runtime.ignore(val);
-            try root.encode_SearchSpace_SearchSpaceType(b, &val.*);
+            try internal.encode_SearchSpace_SearchSpaceType(b, &val.*);
         }
     }
 }
@@ -97,16 +115,16 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SearchSpace {
     const _p_5 = try b.decodeBoolean();
     const _p_6 = try b.decodeBoolean();
     b.setPath("SearchSpace.searchSpaceId");
-    v.search_space_id = try root.decode_SearchSpaceId(b);
+    v.search_space_id = try internal.decode_SearchSpaceId(b);
     if (_p_1) {
         b.setPath("SearchSpace.controlResourceSetId");
-        v.control_resource_set_id = try root.decode_ControlResourceSetId(b);
+        v.control_resource_set_id = try internal.decode_ControlResourceSetId(b);
     } else {
         v.control_resource_set_id = null;
     }
     if (_p_2) {
         b.setPath("SearchSpace.monitoringSlotPeriodicityAndOffset");
-        v.monitoring_slot_periodicity_and_offset = try root.decode_SearchSpace_MonitoringSlotPeriodicityAndOffset(b);
+        v.monitoring_slot_periodicity_and_offset = try internal.decode_SearchSpace_MonitoringSlotPeriodicityAndOffset(b);
     } else {
         v.monitoring_slot_periodicity_and_offset = null;
     }
@@ -124,13 +142,13 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SearchSpace {
     }
     if (_p_5) {
         b.setPath("SearchSpace.nrofCandidates");
-        v.nrof_candidates = try root.decode_SearchSpace_NrofCandidates(b);
+        v.nrof_candidates = try internal.decode_SearchSpace_NrofCandidates(b);
     } else {
         v.nrof_candidates = null;
     }
     if (_p_6) {
         b.setPath("SearchSpace.searchSpaceType");
-        v.search_space_type = try root.decode_SearchSpace_SearchSpaceType(b);
+        v.search_space_type = try internal.decode_SearchSpace_SearchSpaceType(b);
     } else {
         v.search_space_type = null;
     }

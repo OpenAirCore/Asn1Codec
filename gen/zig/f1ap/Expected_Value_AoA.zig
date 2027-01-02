@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // Expected_Value_AoA is an INTEGER type
 pub const Expected_Value_AoA = i64;

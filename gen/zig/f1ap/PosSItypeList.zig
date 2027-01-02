@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // PosSItypeList is a SEQUENCE OF type
 pub const PosSItypeList = []root.PosSItype_Item;
@@ -11,7 +12,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const PosSItypeList) runtime.Error!vo
     b.setPath("PosSItypeList");
     try runtime.encodeList(b, root.PosSItype_Item, v.*, 1, root.maxnoofPosSITypes, false, struct {
         fn item(enc: *runtime.Encoder, item_val: *const root.PosSItype_Item) runtime.Error!void {
-            try root.encode_PosSItype_Item(enc, &item_val.*);
+            try internal.encode_PosSItype_Item(enc, &item_val.*);
         }
     }.item);
 }
@@ -22,7 +23,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!PosSItypeList {
     b.setPath("PosSItypeList");
     return try runtime.decodeList(b, root.PosSItype_Item, 1, root.maxnoofPosSITypes, false, struct {
         fn item(dec: *runtime.Decoder) runtime.Error!root.PosSItype_Item {
-            return try root.decode_PosSItype_Item(dec);
+            return try internal.decode_PosSItype_Item(dec);
         }
     }.item);
 }

@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // DL_PRSBWAggregationRequestInfo_List is a SEQUENCE OF type
 pub const DL_PRSBWAggregationRequestInfo_List = []root.DL_PRSBWAggregationRequestInfo_Item;
@@ -11,7 +12,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const DL_PRSBWAggregationRequestInfo_
     b.setPath("DL_PRSBWAggregationRequestInfo_List");
     try runtime.encodeList(b, root.DL_PRSBWAggregationRequestInfo_Item, v.*, 2, root.maxnoAggPosPRSResourceSets, false, struct {
         fn item(enc: *runtime.Encoder, item_val: *const root.DL_PRSBWAggregationRequestInfo_Item) runtime.Error!void {
-            try root.encode_DL_PRSBWAggregationRequestInfo_Item(enc, &item_val.*);
+            try internal.encode_DL_PRSBWAggregationRequestInfo_Item(enc, &item_val.*);
         }
     }.item);
 }
@@ -22,7 +23,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!DL_PRSBWAggregationRequestI
     b.setPath("DL_PRSBWAggregationRequestInfo_List");
     return try runtime.decodeList(b, root.DL_PRSBWAggregationRequestInfo_Item, 2, root.maxnoAggPosPRSResourceSets, false, struct {
         fn item(dec: *runtime.Decoder) runtime.Error!root.DL_PRSBWAggregationRequestInfo_Item {
-            return try root.decode_DL_PRSBWAggregationRequestInfo_Item(dec);
+            return try internal.decode_DL_PRSBWAggregationRequestInfo_Item(dec);
         }
     }.item);
 }

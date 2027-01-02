@@ -3,31 +3,51 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
+
+pub const DownlinkPreemption_TimeFrequencySet = enum(i64) { set0 = 0, set1 = 1, };
 
 // DownlinkPreemption is a SEQUENCE type
 pub const DownlinkPreemption = struct {
     int_rnti: root.RNTI_Value = 0,
-    time_frequency_set: i64 = 0,
+    time_frequency_set: DownlinkPreemption_TimeFrequencySet = @as(DownlinkPreemption_TimeFrequencySet, .set0),
     dci_payload_size: i64 = 0,
     int_configuration_per_serving_cell: []root.INT_ConfigurationPerServingCell = &.{},
     unknown_extension_payloads: []?[]u8 = &.{},
     unknown_extension_raw: runtime.BitString = .{},
     pub fn useTypedExtensions(self: *@This()) void { self.unknown_extension_raw = .{}; }
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
@@ -36,13 +56,14 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const DownlinkPreemption) runtime.Err
     const has_extensions: bool = v.unknown_extension_payloads.len > 0 or v.unknown_extension_raw.bit_len > 0;
     try b.encodeBoolean(has_extensions);
     b.setPath("DownlinkPreemption.int-RNTI");
-    try root.encode_RNTI_Value(b, &v.int_rnti);
+    try internal.encode_RNTI_Value(b, &v.int_rnti);
     b.setPath("DownlinkPreemption.timeFrequencySet");
-    try b.encodeEnumerated(@as(i64, v.time_frequency_set), 2);
+    const _enum_int_267: i64 = @intFromEnum(v.time_frequency_set);
+    try b.encodeEnumerated(_enum_int_267, 2);
     b.setPath("DownlinkPreemption.dci-PayloadSize");
     try b.encodeConstrainedInt(@as(i64, v.dci_payload_size), 0, 126);
     b.setPath("DownlinkPreemption.int-ConfigurationPerServingCell");
-    try runtime.encodeList(b, root.INT_ConfigurationPerServingCell, v.int_configuration_per_serving_cell, 1, root.maxNrofServingCells, false, root.encode_INT_ConfigurationPerServingCell);
+    try runtime.encodeList(b, root.INT_ConfigurationPerServingCell, v.int_configuration_per_serving_cell, 1, root.maxNrofServingCells, false, internal.encode_INT_ConfigurationPerServingCell);
     if (has_extensions) {
         if (v.unknown_extension_raw.bit_len > 0) {
             try b.writeBitStringRaw(v.unknown_extension_raw);
@@ -75,13 +96,13 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!DownlinkPreemption {
     var v: DownlinkPreemption = .{};
     const has_extensions = try b.decodeBoolean();
     b.setPath("DownlinkPreemption.int-RNTI");
-    v.int_rnti = try root.decode_RNTI_Value(b);
+    v.int_rnti = try internal.decode_RNTI_Value(b);
     b.setPath("DownlinkPreemption.timeFrequencySet");
-    v.time_frequency_set = try b.decodeEnumerated(2);
+    v.time_frequency_set = @enumFromInt(try b.decodeEnumerated(2));
     b.setPath("DownlinkPreemption.dci-PayloadSize");
     v.dci_payload_size = try b.decodeConstrainedInt(0, 126);
     b.setPath("DownlinkPreemption.int-ConfigurationPerServingCell");
-    v.int_configuration_per_serving_cell = try runtime.decodeList(b, root.INT_ConfigurationPerServingCell, 1, root.maxNrofServingCells, false, root.decode_INT_ConfigurationPerServingCell);
+    v.int_configuration_per_serving_cell = try runtime.decodeList(b, root.INT_ConfigurationPerServingCell, 1, root.maxNrofServingCells, false, internal.decode_INT_ConfigurationPerServingCell);
     v.unknown_extension_payloads = &.{};
     v.unknown_extension_raw = .{};
     if (has_extensions) {

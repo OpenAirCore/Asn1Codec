@@ -3,36 +3,54 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // UEInformationTransferIEs is an IE type of CLASS NGAP_PROTOCOL_IES
 pub const UEInformationTransferIEs = struct {
     id: root.ProtocolIE_ID = 0,
-    criticality: root.Criticality = 0,
+    criticality: root.Criticality = @as(root.Criticality, .reject),
     value: root.UEInformationTransferIEsValue = .{ .none = {} },
     unknown_value: ?[]u8 = null,
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const UEInformationTransferIEs) runtime.Error!void {
     b.setPath("UEInformationTransferIEs");
-    b.setIeContext(@as(i64, v.id), @as(i64, v.criticality));
-    try root.encode_ProtocolIE_ID(b, &v.id);
-    try root.encode_Criticality(b, &v.criticality);
+    b.setIeContext(@as(i64, v.id), @as(i64, @intFromEnum(v.criticality)));
+    try internal.encode_ProtocolIE_ID(b, &v.id);
+    try internal.encode_Criticality(b, &v.criticality);
     if (v.unknown_value) |data| {
         try b.encodeOctetString(data, 0, -1);
         return;
@@ -44,7 +62,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const UEInformationTransferIEs) runti
             var child_storage = b.newChild();
             defer child_storage.deinit();
             const child = &child_storage;
-            try root.encode_FiveG_S_TMSI(child, payload);
+            try internal.encode_FiveG_S_TMSI(child, payload);
             if (b.encoding == .aper) b.alignToByte();
             try b.encodeOctetString(child.bytes(), 0, -1);
         },
@@ -53,7 +71,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const UEInformationTransferIEs) runti
             var child_storage = b.newChild();
             defer child_storage.deinit();
             const child = &child_storage;
-            try root.encode_NB_IoT_UEPriority(child, payload);
+            try internal.encode_NB_IoT_UEPriority(child, payload);
             if (b.encoding == .aper) b.alignToByte();
             try b.encodeOctetString(child.bytes(), 0, -1);
         },
@@ -62,7 +80,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const UEInformationTransferIEs) runti
             var child_storage = b.newChild();
             defer child_storage.deinit();
             const child = &child_storage;
-            try root.encode_UERadioCapability(child, payload);
+            try internal.encode_UERadioCapability(child, payload);
             if (b.encoding == .aper) b.alignToByte();
             try b.encodeOctetString(child.bytes(), 0, -1);
         },
@@ -71,7 +89,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const UEInformationTransferIEs) runti
             var child_storage = b.newChild();
             defer child_storage.deinit();
             const child = &child_storage;
-            try root.encode_S_NSSAI(child, payload);
+            try internal.encode_S_NSSAI(child, payload);
             if (b.encoding == .aper) b.alignToByte();
             try b.encodeOctetString(child.bytes(), 0, -1);
         },
@@ -80,7 +98,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const UEInformationTransferIEs) runti
             var child_storage = b.newChild();
             defer child_storage.deinit();
             const child = &child_storage;
-            try root.encode_AllowedNSSAI(child, payload);
+            try internal.encode_AllowedNSSAI(child, payload);
             if (b.encoding == .aper) b.alignToByte();
             try b.encodeOctetString(child.bytes(), 0, -1);
         },
@@ -89,7 +107,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const UEInformationTransferIEs) runti
             var child_storage = b.newChild();
             defer child_storage.deinit();
             const child = &child_storage;
-            try root.encode_UE_DifferentiationInfo(child, payload);
+            try internal.encode_UE_DifferentiationInfo(child, payload);
             if (b.encoding == .aper) b.alignToByte();
             try b.encodeOctetString(child.bytes(), 0, -1);
         },
@@ -98,7 +116,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const UEInformationTransferIEs) runti
             var child_storage = b.newChild();
             defer child_storage.deinit();
             const child = &child_storage;
-            try root.encode_MaskedIMEISV(child, payload);
+            try internal.encode_MaskedIMEISV(child, payload);
             if (b.encoding == .aper) b.alignToByte();
             try b.encodeOctetString(child.bytes(), 0, -1);
         },
@@ -110,10 +128,10 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!UEInformationTransferIEs {
     defer b.leave();
     b.setPath("UEInformationTransferIEs");
     var v: UEInformationTransferIEs = .{};
-    v.id = try root.decode_ProtocolIE_ID(b);
-    v.criticality = try root.decode_Criticality(b);
-    b.setIeContext(@as(i64, v.id), @as(i64, v.criticality));
-    switch (@as(i64, v.id)) {
+    v.id = try internal.decode_ProtocolIE_ID(b);
+    v.criticality = try internal.decode_Criticality(b);
+    b.setIeContext(@as(i64, v.id), @as(i64, @intFromEnum(v.criticality)));
+    switch (v.id) {
         root.ProtocolIEID_id_FiveG_S_TMSI => {
             b.setPath("UEInformationTransferIEs.value.FiveG_S_TMSI");
             if (b.encoding == .aper) b.alignToByte();
@@ -121,7 +139,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!UEInformationTransferIEs {
             var child_storage = b.child(data);
             const child = &child_storage;
             var val_tmp: root.FiveG_S_TMSI = undefined;
-            val_tmp = try root.decode_FiveG_S_TMSI(child);
+            val_tmp = try internal.decode_FiveG_S_TMSI(child);
             const ptr = try b.create(root.FiveG_S_TMSI);
             ptr.* = val_tmp;
             v.value = .{ .five_g_s_tmsi = ptr };
@@ -133,7 +151,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!UEInformationTransferIEs {
             var child_storage = b.child(data);
             const child = &child_storage;
             var val_tmp: root.NB_IoT_UEPriority = undefined;
-            val_tmp = try root.decode_NB_IoT_UEPriority(child);
+            val_tmp = try internal.decode_NB_IoT_UEPriority(child);
             const ptr = try b.create(root.NB_IoT_UEPriority);
             ptr.* = val_tmp;
             v.value = .{ .nb_io_t_ue_priority = ptr };
@@ -145,7 +163,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!UEInformationTransferIEs {
             var child_storage = b.child(data);
             const child = &child_storage;
             var val_tmp: root.UERadioCapability = undefined;
-            val_tmp = try root.decode_UERadioCapability(child);
+            val_tmp = try internal.decode_UERadioCapability(child);
             const ptr = try b.create(root.UERadioCapability);
             ptr.* = val_tmp;
             v.value = .{ .ue_radio_capability = ptr };
@@ -157,7 +175,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!UEInformationTransferIEs {
             var child_storage = b.child(data);
             const child = &child_storage;
             var val_tmp: root.S_NSSAI = undefined;
-            val_tmp = try root.decode_S_NSSAI(child);
+            val_tmp = try internal.decode_S_NSSAI(child);
             const ptr = try b.create(root.S_NSSAI);
             ptr.* = val_tmp;
             v.value = .{ .s_nssai = ptr };
@@ -169,7 +187,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!UEInformationTransferIEs {
             var child_storage = b.child(data);
             const child = &child_storage;
             var val_tmp: root.AllowedNSSAI = undefined;
-            val_tmp = try root.decode_AllowedNSSAI(child);
+            val_tmp = try internal.decode_AllowedNSSAI(child);
             const ptr = try b.create(root.AllowedNSSAI);
             ptr.* = val_tmp;
             v.value = .{ .allowed_nssai = ptr };
@@ -181,7 +199,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!UEInformationTransferIEs {
             var child_storage = b.child(data);
             const child = &child_storage;
             var val_tmp: root.UE_DifferentiationInfo = undefined;
-            val_tmp = try root.decode_UE_DifferentiationInfo(child);
+            val_tmp = try internal.decode_UE_DifferentiationInfo(child);
             const ptr = try b.create(root.UE_DifferentiationInfo);
             ptr.* = val_tmp;
             v.value = .{ .ue_differentiation_info = ptr };
@@ -193,7 +211,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!UEInformationTransferIEs {
             var child_storage = b.child(data);
             const child = &child_storage;
             var val_tmp: root.MaskedIMEISV = undefined;
-            val_tmp = try root.decode_MaskedIMEISV(child);
+            val_tmp = try internal.decode_MaskedIMEISV(child);
             const ptr = try b.create(root.MaskedIMEISV);
             ptr.* = val_tmp;
             v.value = .{ .masked_imeisv = ptr };
@@ -206,75 +224,75 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!UEInformationTransferIEs {
 }
 
 pub fn validateImpl(v: *const UEInformationTransferIEs) runtime.Error!void {
-    switch (@as(i64, v.id)) {
+    switch (v.id) {
         root.ProtocolIEID_id_FiveG_S_TMSI => {
             switch (v.value) {
                 .five_g_s_tmsi => |payload| {
-                    root.validate_FiveG_S_TMSI(payload) catch return error.ConstraintViolation;
+                    internal.validate_FiveG_S_TMSI(payload) catch return error.ConstraintViolation;
                 },
                 else => return error.ConstraintViolation,
             }
-            if (@as(i64, v.criticality) != root.CriticalityReject) return error.ConstraintViolation;
+            if (v.criticality != root.CriticalityReject) return error.ConstraintViolation;
             return;
         },
         root.ProtocolIEID_id_NB_IoT_UEPriority => {
             switch (v.value) {
                 .nb_io_t_ue_priority => |payload| {
-                    root.validate_NB_IoT_UEPriority(payload) catch return error.ConstraintViolation;
+                    internal.validate_NB_IoT_UEPriority(payload) catch return error.ConstraintViolation;
                 },
                 else => return error.ConstraintViolation,
             }
-            if (@as(i64, v.criticality) != root.CriticalityIgnore) return error.ConstraintViolation;
+            if (v.criticality != root.CriticalityIgnore) return error.ConstraintViolation;
             return;
         },
         root.ProtocolIEID_id_UERadioCapability => {
             switch (v.value) {
                 .ue_radio_capability => |payload| {
-                    root.validate_UERadioCapability(payload) catch return error.ConstraintViolation;
+                    internal.validate_UERadioCapability(payload) catch return error.ConstraintViolation;
                 },
                 else => return error.ConstraintViolation,
             }
-            if (@as(i64, v.criticality) != root.CriticalityIgnore) return error.ConstraintViolation;
+            if (v.criticality != root.CriticalityIgnore) return error.ConstraintViolation;
             return;
         },
         root.ProtocolIEID_id_S_NSSAI => {
             switch (v.value) {
                 .s_nssai => |payload| {
-                    root.validate_S_NSSAI(payload) catch return error.ConstraintViolation;
+                    internal.validate_S_NSSAI(payload) catch return error.ConstraintViolation;
                 },
                 else => return error.ConstraintViolation,
             }
-            if (@as(i64, v.criticality) != root.CriticalityIgnore) return error.ConstraintViolation;
+            if (v.criticality != root.CriticalityIgnore) return error.ConstraintViolation;
             return;
         },
         root.ProtocolIEID_id_AllowedNSSAI => {
             switch (v.value) {
                 .allowed_nssai => |payload| {
-                    root.validate_AllowedNSSAI(payload) catch return error.ConstraintViolation;
+                    internal.validate_AllowedNSSAI(payload) catch return error.ConstraintViolation;
                 },
                 else => return error.ConstraintViolation,
             }
-            if (@as(i64, v.criticality) != root.CriticalityIgnore) return error.ConstraintViolation;
+            if (v.criticality != root.CriticalityIgnore) return error.ConstraintViolation;
             return;
         },
         root.ProtocolIEID_id_UE_DifferentiationInfo => {
             switch (v.value) {
                 .ue_differentiation_info => |payload| {
-                    root.validate_UE_DifferentiationInfo(payload) catch return error.ConstraintViolation;
+                    internal.validate_UE_DifferentiationInfo(payload) catch return error.ConstraintViolation;
                 },
                 else => return error.ConstraintViolation,
             }
-            if (@as(i64, v.criticality) != root.CriticalityIgnore) return error.ConstraintViolation;
+            if (v.criticality != root.CriticalityIgnore) return error.ConstraintViolation;
             return;
         },
         root.ProtocolIEID_id_MaskedIMEISV => {
             switch (v.value) {
                 .masked_imeisv => |payload| {
-                    root.validate_MaskedIMEISV(payload) catch return error.ConstraintViolation;
+                    internal.validate_MaskedIMEISV(payload) catch return error.ConstraintViolation;
                 },
                 else => return error.ConstraintViolation,
             }
-            if (@as(i64, v.criticality) != root.CriticalityIgnore) return error.ConstraintViolation;
+            if (v.criticality != root.CriticalityIgnore) return error.ConstraintViolation;
             return;
         },
         else => {

@@ -3,35 +3,58 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
+
+pub const BandSidelink_r16_Psfch_FormatZeroSidelink_r16_Psfch_RxNumber = enum(i64) { n5 = 0, n15 = 1, n25 = 2, n32 = 3, n35 = 4, n45 = 5, n50 = 6, n64 = 7, };
+pub const BandSidelink_r16_Psfch_FormatZeroSidelink_r16_Psfch_TxNumber = enum(i64) { n4 = 0, n8 = 1, n16 = 2, };
 
 // BandSidelink_r16_Psfch_FormatZeroSidelink_r16 is a SEQUENCE type
 pub const BandSidelink_r16_Psfch_FormatZeroSidelink_r16 = struct {
-    psfch_rx_number: i64 = 0,
-    psfch_tx_number: i64 = 0,
+    psfch_rx_number: BandSidelink_r16_Psfch_FormatZeroSidelink_r16_Psfch_RxNumber = @as(BandSidelink_r16_Psfch_FormatZeroSidelink_r16_Psfch_RxNumber, .n5),
+    psfch_tx_number: BandSidelink_r16_Psfch_FormatZeroSidelink_r16_Psfch_TxNumber = @as(BandSidelink_r16_Psfch_FormatZeroSidelink_r16_Psfch_TxNumber, .n4),
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const BandSidelink_r16_Psfch_FormatZeroSidelink_r16) runtime.Error!void {
     b.setPath("BandSidelink_r16_Psfch_FormatZeroSidelink_r16");
     b.setPath("BandSidelink_r16_Psfch_FormatZeroSidelink_r16.psfch-RxNumber");
-    try b.encodeEnumerated(@as(i64, v.psfch_rx_number), 8);
+    const _enum_int_2313: i64 = @intFromEnum(v.psfch_rx_number);
+    try b.encodeEnumerated(_enum_int_2313, 8);
     b.setPath("BandSidelink_r16_Psfch_FormatZeroSidelink_r16.psfch-TxNumber");
-    try b.encodeEnumerated(@as(i64, v.psfch_tx_number), 3);
+    const _enum_int_2314: i64 = @intFromEnum(v.psfch_tx_number);
+    try b.encodeEnumerated(_enum_int_2314, 3);
 }
 
 pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!BandSidelink_r16_Psfch_FormatZeroSidelink_r16 {
@@ -40,9 +63,9 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!BandSidelink_r16_Psfch_Form
     b.setPath("BandSidelink_r16_Psfch_FormatZeroSidelink_r16");
     var v: BandSidelink_r16_Psfch_FormatZeroSidelink_r16 = .{};
     b.setPath("BandSidelink_r16_Psfch_FormatZeroSidelink_r16.psfch-RxNumber");
-    v.psfch_rx_number = try b.decodeEnumerated(8);
+    v.psfch_rx_number = @enumFromInt(try b.decodeEnumerated(8));
     b.setPath("BandSidelink_r16_Psfch_FormatZeroSidelink_r16.psfch-TxNumber");
-    v.psfch_tx_number = try b.decodeEnumerated(3);
+    v.psfch_tx_number = @enumFromInt(try b.decodeEnumerated(3));
     return v;
 }
 

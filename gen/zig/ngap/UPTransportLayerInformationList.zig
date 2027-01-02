@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // UPTransportLayerInformationList is a SEQUENCE OF type
 pub const UPTransportLayerInformationList = []root.UPTransportLayerInformationItem;
@@ -11,7 +12,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const UPTransportLayerInformationList
     b.setPath("UPTransportLayerInformationList");
     try runtime.encodeList(b, root.UPTransportLayerInformationItem, v.*, 1, root.maxnoofMultiConnectivityMinusOne, false, struct {
         fn item(enc: *runtime.Encoder, item_val: *const root.UPTransportLayerInformationItem) runtime.Error!void {
-            try root.encode_UPTransportLayerInformationItem(enc, &item_val.*);
+            try internal.encode_UPTransportLayerInformationItem(enc, &item_val.*);
         }
     }.item);
 }
@@ -22,7 +23,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!UPTransportLayerInformation
     b.setPath("UPTransportLayerInformationList");
     return try runtime.decodeList(b, root.UPTransportLayerInformationItem, 1, root.maxnoofMultiConnectivityMinusOne, false, struct {
         fn item(dec: *runtime.Decoder) runtime.Error!root.UPTransportLayerInformationItem {
-            return try root.decode_UPTransportLayerInformationItem(dec);
+            return try internal.decode_UPTransportLayerInformationItem(dec);
         }
     }.item);
 }

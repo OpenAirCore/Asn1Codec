@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // AdditionalReestabInfo is a SEQUENCE type
 pub const AdditionalReestabInfo = struct {
@@ -10,31 +11,48 @@ pub const AdditionalReestabInfo = struct {
     key_e_node_b_star: root.Key_eNodeB_Star = .{},
     short_mac_i: root.ShortMAC_I = .{},
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const AdditionalReestabInfo) runtime.Error!void {
     b.setPath("AdditionalReestabInfo");
     b.setPath("AdditionalReestabInfo.cellIdentity");
-    try root.encode_CellIdentity(b, &v.cell_identity);
+    try internal.encode_CellIdentity(b, &v.cell_identity);
     b.setPath("AdditionalReestabInfo.key-eNodeB-Star");
-    try root.encode_Key_eNodeB_Star(b, &v.key_e_node_b_star);
+    try internal.encode_Key_eNodeB_Star(b, &v.key_e_node_b_star);
     b.setPath("AdditionalReestabInfo.shortMAC-I");
-    try root.encode_ShortMAC_I(b, &v.short_mac_i);
+    try internal.encode_ShortMAC_I(b, &v.short_mac_i);
 }
 
 pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!AdditionalReestabInfo {
@@ -43,11 +61,11 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!AdditionalReestabInfo {
     b.setPath("AdditionalReestabInfo");
     var v: AdditionalReestabInfo = .{};
     b.setPath("AdditionalReestabInfo.cellIdentity");
-    v.cell_identity = try root.decode_CellIdentity(b);
+    v.cell_identity = try internal.decode_CellIdentity(b);
     b.setPath("AdditionalReestabInfo.key-eNodeB-Star");
-    v.key_e_node_b_star = try root.decode_Key_eNodeB_Star(b);
+    v.key_e_node_b_star = try internal.decode_Key_eNodeB_Star(b);
     b.setPath("AdditionalReestabInfo.shortMAC-I");
-    v.short_mac_i = try root.decode_ShortMAC_I(b);
+    v.short_mac_i = try internal.decode_ShortMAC_I(b);
     return v;
 }
 

@@ -3,20 +3,34 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // ScalingFactorSidelink_r16 is an ENUMERATED type
-pub const ScalingFactorSidelink_r16 = i64;
+pub const ScalingFactorSidelink_r16 = enum(i64) {
+    f0p4 = 0,
+    f0p75 = 1,
+    f0p8 = 2,
+    f1 = 3,
+};
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const ScalingFactorSidelink_r16) runtime.Error!void {
     b.setPath("ScalingFactorSidelink_r16");
-    try b.encodeEnumerated(v.*, 4);
+    const _int: i64 = @intFromEnum(v.*);
+    try b.encodeEnumerated(_int, 4);
 }
 
 pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!ScalingFactorSidelink_r16 {
     try b.enter();
     defer b.leave();
     b.setPath("ScalingFactorSidelink_r16");
-    return try b.decodeEnumerated(4);
+    const _raw = try b.decodeEnumerated(4);
+    return switch (_raw) {
+        0 => .f0p4,
+        1 => .f0p75,
+        2 => .f0p8,
+        3 => .f1,
+        else => return b.fail(error.InvalidEnum),
+    };
 }
 
 pub fn validateImpl(v: *const ScalingFactorSidelink_r16) runtime.Error!void { _ = v; }

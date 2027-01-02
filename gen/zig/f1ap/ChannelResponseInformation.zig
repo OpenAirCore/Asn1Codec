@@ -3,30 +3,51 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
+
+pub const ChannelResponseInformation_ChannelResponseWindowSize = enum(i64) { ws32 = 0, ws64 = 1, ws128 = 2, _, };
+pub const ChannelResponseInformation_ChannelResponseNumber = enum(i64) { n8 = 0, n16 = 1, n24 = 2, _, };
 
 // ChannelResponseInformation is a SEQUENCE type
 pub const ChannelResponseInformation = struct {
-    channel_response_window_size: i64 = 0,
-    channel_response_number: i64 = 0,
+    channel_response_window_size: ChannelResponseInformation_ChannelResponseWindowSize = @as(ChannelResponseInformation_ChannelResponseWindowSize, .ws32),
+    channel_response_number: ChannelResponseInformation_ChannelResponseNumber = @as(ChannelResponseInformation_ChannelResponseNumber, .n8),
     ie_extension: ?[]root.ChannelResponseInformation_ExtIEs = null,
     unknown_extension_payloads: []?[]u8 = &.{},
     unknown_extension_raw: runtime.BitString = .{},
     pub fn useTypedExtensions(self: *@This()) void { self.unknown_extension_raw = .{}; }
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
@@ -36,26 +57,28 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const ChannelResponseInformation) run
     try b.encodeBoolean(has_extensions);
     try b.encodeBoolean(v.ie_extension != null);
     b.setPath("ChannelResponseInformation.channelResponseWindowSize");
-    if (v.channel_response_window_size < 3) {
+    const _enum_int_24: i64 = @intFromEnum(v.channel_response_window_size);
+    if (_enum_int_24 < 3) {
         try b.encodeBoolean(false);
-        try b.encodeConstrainedInt(@as(i64, v.channel_response_window_size), 0, 2);
+        try b.encodeConstrainedInt(_enum_int_24, 0, 2);
     } else {
         try b.encodeBoolean(true);
-        try b.encodeNormallySmallLength(@as(i64, v.channel_response_window_size) - 3);
+        try b.encodeNormallySmallLength(_enum_int_24 - 3);
     }
     b.setPath("ChannelResponseInformation.channelResponseNumber");
-    if (v.channel_response_number < 3) {
+    const _enum_int_25: i64 = @intFromEnum(v.channel_response_number);
+    if (_enum_int_25 < 3) {
         try b.encodeBoolean(false);
-        try b.encodeConstrainedInt(@as(i64, v.channel_response_number), 0, 2);
+        try b.encodeConstrainedInt(_enum_int_25, 0, 2);
     } else {
         try b.encodeBoolean(true);
-        try b.encodeNormallySmallLength(@as(i64, v.channel_response_number) - 3);
+        try b.encodeNormallySmallLength(_enum_int_25 - 3);
     }
     if (v.ie_extension != null) {
         b.setPath("ChannelResponseInformation.iE-Extension");
         if (v.ie_extension) |*val| {
             runtime.ignore(val);
-            try runtime.encodeList(b, root.ChannelResponseInformation_ExtIEs, val.*, 1, root.maxProtocolExtensions, false, root.encode_ChannelResponseInformation_ExtIEs);
+            try runtime.encodeList(b, root.ChannelResponseInformation_ExtIEs, val.*, 1, root.maxProtocolExtensions, false, internal.encode_ChannelResponseInformation_ExtIEs);
         }
     }
     if (has_extensions) {
@@ -91,24 +114,26 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!ChannelResponseInformation 
     const has_extensions = try b.decodeBoolean();
     const _p_2 = try b.decodeBoolean();
     b.setPath("ChannelResponseInformation.channelResponseWindowSize");
-    const _ext_val_11 = try b.decodeBoolean();
-    if (_ext_val_11) {
-        const _ns_val_12 = try b.decodeNormallySmallLength();
-        v.channel_response_window_size = 3 + _ns_val_12;
+    const _ext_val_26 = try b.decodeBoolean();
+    if (_ext_val_26) {
+        const _ns_val_27 = try b.decodeNormallySmallLength();
+        const _enum_raw_28 = std.math.add(i64, 3, _ns_val_27) catch return b.fail(error.ConstraintViolation);
+        v.channel_response_window_size = @enumFromInt(_enum_raw_28);
     } else {
-        v.channel_response_window_size = try b.decodeConstrainedInt(0, 2);
+        v.channel_response_window_size = @enumFromInt(try b.decodeConstrainedInt(0, 2));
     }
     b.setPath("ChannelResponseInformation.channelResponseNumber");
-    const _ext_val_13 = try b.decodeBoolean();
-    if (_ext_val_13) {
-        const _ns_val_14 = try b.decodeNormallySmallLength();
-        v.channel_response_number = 3 + _ns_val_14;
+    const _ext_val_29 = try b.decodeBoolean();
+    if (_ext_val_29) {
+        const _ns_val_30 = try b.decodeNormallySmallLength();
+        const _enum_raw_31 = std.math.add(i64, 3, _ns_val_30) catch return b.fail(error.ConstraintViolation);
+        v.channel_response_number = @enumFromInt(_enum_raw_31);
     } else {
-        v.channel_response_number = try b.decodeConstrainedInt(0, 2);
+        v.channel_response_number = @enumFromInt(try b.decodeConstrainedInt(0, 2));
     }
     if (_p_2) {
         b.setPath("ChannelResponseInformation.iE-Extension");
-        v.ie_extension = try runtime.decodeList(b, root.ChannelResponseInformation_ExtIEs, 1, root.maxProtocolExtensions, false, root.decode_ChannelResponseInformation_ExtIEs);
+        v.ie_extension = try runtime.decodeList(b, root.ChannelResponseInformation_ExtIEs, 1, root.maxProtocolExtensions, false, internal.decode_ChannelResponseInformation_ExtIEs);
     } else {
         v.ie_extension = null;
     }

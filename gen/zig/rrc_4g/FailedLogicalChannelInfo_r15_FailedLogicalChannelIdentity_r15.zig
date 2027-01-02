@@ -3,27 +3,47 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
+
+pub const FailedLogicalChannelInfo_r15_FailedLogicalChannelIdentity_r15_CellGroupIndication_r15 = enum(i64) { mn = 0, sn = 1, };
 
 // FailedLogicalChannelInfo_r15_FailedLogicalChannelIdentity_r15 is a SEQUENCE type
 pub const FailedLogicalChannelInfo_r15_FailedLogicalChannelIdentity_r15 = struct {
-    cell_group_indication_r15: i64 = 0,
+    cell_group_indication_r15: FailedLogicalChannelInfo_r15_FailedLogicalChannelIdentity_r15_CellGroupIndication_r15 = @as(FailedLogicalChannelInfo_r15_FailedLogicalChannelIdentity_r15_CellGroupIndication_r15, .mn),
     logical_channel_identity_r15: ?i64 = null,
     logical_channel_identity_ext_r15: ?i64 = null,
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
@@ -32,7 +52,8 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const FailedLogicalChannelInfo_r15_Fa
     try b.encodeBoolean(v.logical_channel_identity_r15 != null);
     try b.encodeBoolean(v.logical_channel_identity_ext_r15 != null);
     b.setPath("FailedLogicalChannelInfo_r15_FailedLogicalChannelIdentity_r15.cellGroupIndication-r15");
-    try b.encodeEnumerated(@as(i64, v.cell_group_indication_r15), 2);
+    const _enum_int_1640: i64 = @intFromEnum(v.cell_group_indication_r15);
+    try b.encodeEnumerated(_enum_int_1640, 2);
     if (v.logical_channel_identity_r15 != null) {
         b.setPath("FailedLogicalChannelInfo_r15_FailedLogicalChannelIdentity_r15.logicalChannelIdentity-r15");
         if (v.logical_channel_identity_r15) |*val| {
@@ -57,7 +78,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!FailedLogicalChannelInfo_r1
     const _p_1 = try b.decodeBoolean();
     const _p_2 = try b.decodeBoolean();
     b.setPath("FailedLogicalChannelInfo_r15_FailedLogicalChannelIdentity_r15.cellGroupIndication-r15");
-    v.cell_group_indication_r15 = try b.decodeEnumerated(2);
+    v.cell_group_indication_r15 = @enumFromInt(try b.decodeEnumerated(2));
     if (_p_1) {
         b.setPath("FailedLogicalChannelInfo_r15_FailedLogicalChannelIdentity_r15.logicalChannelIdentity-r15");
         v.logical_channel_identity_r15 = try b.decodeConstrainedInt(1, 10);

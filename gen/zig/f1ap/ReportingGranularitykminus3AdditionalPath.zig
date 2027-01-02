@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // ReportingGranularitykminus3AdditionalPath is an INTEGER type
 pub const ReportingGranularitykminus3AdditionalPath = i64;

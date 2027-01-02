@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // SIB17bis_message is an OCTET STRING type
 pub const SIB17bis_message = []u8;

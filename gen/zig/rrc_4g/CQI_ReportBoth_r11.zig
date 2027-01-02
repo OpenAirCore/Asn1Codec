@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // CQI_ReportBoth_r11 is a SEQUENCE type
 pub const CQI_ReportBoth_r11 = struct {
@@ -11,20 +12,37 @@ pub const CQI_ReportBoth_r11 = struct {
     csi_process_to_release_list_r11: ?root.CSI_ProcessToReleaseList_r11 = null,
     csi_process_to_add_mod_list_r11: ?root.CSI_ProcessToAddModList_r11 = null,
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
@@ -38,28 +56,28 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const CQI_ReportBoth_r11) runtime.Err
         b.setPath("CQI_ReportBoth_r11.csi-IM-ConfigToReleaseList-r11");
         if (v.csi_im_config_to_release_list_r11) |*val| {
             runtime.ignore(val);
-            try root.encode_CSI_IM_ConfigToReleaseList_r11(b, &val.*);
+            try internal.encode_CSI_IM_ConfigToReleaseList_r11(b, &val.*);
         }
     }
     if (v.csi_im_config_to_add_mod_list_r11 != null) {
         b.setPath("CQI_ReportBoth_r11.csi-IM-ConfigToAddModList-r11");
         if (v.csi_im_config_to_add_mod_list_r11) |*val| {
             runtime.ignore(val);
-            try root.encode_CSI_IM_ConfigToAddModList_r11(b, &val.*);
+            try internal.encode_CSI_IM_ConfigToAddModList_r11(b, &val.*);
         }
     }
     if (v.csi_process_to_release_list_r11 != null) {
         b.setPath("CQI_ReportBoth_r11.csi-ProcessToReleaseList-r11");
         if (v.csi_process_to_release_list_r11) |*val| {
             runtime.ignore(val);
-            try root.encode_CSI_ProcessToReleaseList_r11(b, &val.*);
+            try internal.encode_CSI_ProcessToReleaseList_r11(b, &val.*);
         }
     }
     if (v.csi_process_to_add_mod_list_r11 != null) {
         b.setPath("CQI_ReportBoth_r11.csi-ProcessToAddModList-r11");
         if (v.csi_process_to_add_mod_list_r11) |*val| {
             runtime.ignore(val);
-            try root.encode_CSI_ProcessToAddModList_r11(b, &val.*);
+            try internal.encode_CSI_ProcessToAddModList_r11(b, &val.*);
         }
     }
 }
@@ -75,25 +93,25 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!CQI_ReportBoth_r11 {
     const _p_3 = try b.decodeBoolean();
     if (_p_0) {
         b.setPath("CQI_ReportBoth_r11.csi-IM-ConfigToReleaseList-r11");
-        v.csi_im_config_to_release_list_r11 = try root.decode_CSI_IM_ConfigToReleaseList_r11(b);
+        v.csi_im_config_to_release_list_r11 = try internal.decode_CSI_IM_ConfigToReleaseList_r11(b);
     } else {
         v.csi_im_config_to_release_list_r11 = null;
     }
     if (_p_1) {
         b.setPath("CQI_ReportBoth_r11.csi-IM-ConfigToAddModList-r11");
-        v.csi_im_config_to_add_mod_list_r11 = try root.decode_CSI_IM_ConfigToAddModList_r11(b);
+        v.csi_im_config_to_add_mod_list_r11 = try internal.decode_CSI_IM_ConfigToAddModList_r11(b);
     } else {
         v.csi_im_config_to_add_mod_list_r11 = null;
     }
     if (_p_2) {
         b.setPath("CQI_ReportBoth_r11.csi-ProcessToReleaseList-r11");
-        v.csi_process_to_release_list_r11 = try root.decode_CSI_ProcessToReleaseList_r11(b);
+        v.csi_process_to_release_list_r11 = try internal.decode_CSI_ProcessToReleaseList_r11(b);
     } else {
         v.csi_process_to_release_list_r11 = null;
     }
     if (_p_3) {
         b.setPath("CQI_ReportBoth_r11.csi-ProcessToAddModList-r11");
-        v.csi_process_to_add_mod_list_r11 = try root.decode_CSI_ProcessToAddModList_r11(b);
+        v.csi_process_to_add_mod_list_r11 = try internal.decode_CSI_ProcessToAddModList_r11(b);
     } else {
         v.csi_process_to_add_mod_list_r11 = null;
     }

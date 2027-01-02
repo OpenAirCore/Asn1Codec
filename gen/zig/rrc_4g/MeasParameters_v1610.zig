@@ -3,34 +3,62 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
+
+pub const MeasParameters_v1610_AltFreqPriority_r16 = enum(i64) { supported = 0, };
+pub const MeasParameters_v1610_Ce_DL_ChannelQualityReporting_r16 = enum(i64) { supported = 0, };
+pub const MeasParameters_v1610_Ce_MeasRSS_Dedicated_r16 = enum(i64) { supported = 0, };
+pub const MeasParameters_v1610_Eutra_IdleInactiveMeasurements_r16 = enum(i64) { supported = 0, };
+pub const MeasParameters_v1610_Nr_IdleInactiveMeasFR1_r16 = enum(i64) { supported = 0, };
+pub const MeasParameters_v1610_Nr_IdleInactiveMeasFR2_r16 = enum(i64) { supported = 0, };
+pub const MeasParameters_v1610_IdleInactiveValidityAreaList_r16 = enum(i64) { supported = 0, };
+pub const MeasParameters_v1610_MeasGapPatterns_NRonly_r16 = enum(i64) { supported = 0, };
+pub const MeasParameters_v1610_MeasGapPatterns_NRonly_ENDC_r16 = enum(i64) { supported = 0, };
 
 // MeasParameters_v1610 is a SEQUENCE type
 pub const MeasParameters_v1610 = struct {
     band_info_nr_r16: ?[]root.MeasGapInfoNR_r16 = null,
-    alt_freq_priority_r16: ?i64 = null,
-    ce_dl_channel_quality_reporting_r16: ?i64 = null,
-    ce_meas_rss_dedicated_r16: ?i64 = null,
-    eutra_idle_inactive_measurements_r16: ?i64 = null,
-    nr_idle_inactive_meas_fr1_r16: ?i64 = null,
-    nr_idle_inactive_meas_fr2_r16: ?i64 = null,
-    idle_inactive_validity_area_list_r16: ?i64 = null,
-    meas_gap_patterns_n_ronly_r16: ?i64 = null,
-    meas_gap_patterns_n_ronly_endc_r16: ?i64 = null,
+    alt_freq_priority_r16: ?MeasParameters_v1610_AltFreqPriority_r16 = null,
+    ce_dl_channel_quality_reporting_r16: ?MeasParameters_v1610_Ce_DL_ChannelQualityReporting_r16 = null,
+    ce_meas_rss_dedicated_r16: ?MeasParameters_v1610_Ce_MeasRSS_Dedicated_r16 = null,
+    eutra_idle_inactive_measurements_r16: ?MeasParameters_v1610_Eutra_IdleInactiveMeasurements_r16 = null,
+    nr_idle_inactive_meas_fr1_r16: ?MeasParameters_v1610_Nr_IdleInactiveMeasFR1_r16 = null,
+    nr_idle_inactive_meas_fr2_r16: ?MeasParameters_v1610_Nr_IdleInactiveMeasFR2_r16 = null,
+    idle_inactive_validity_area_list_r16: ?MeasParameters_v1610_IdleInactiveValidityAreaList_r16 = null,
+    meas_gap_patterns_n_ronly_r16: ?MeasParameters_v1610_MeasGapPatterns_NRonly_r16 = null,
+    meas_gap_patterns_n_ronly_endc_r16: ?MeasParameters_v1610_MeasGapPatterns_NRonly_ENDC_r16 = null,
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
@@ -50,70 +78,79 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const MeasParameters_v1610) runtime.E
         b.setPath("MeasParameters_v1610.bandInfoNR-r16");
         if (v.band_info_nr_r16) |*val| {
             runtime.ignore(val);
-            try runtime.encodeList(b, root.MeasGapInfoNR_r16, val.*, 1, root.maxBands, false, root.encode_MeasGapInfoNR_r16);
+            try runtime.encodeList(b, root.MeasGapInfoNR_r16, val.*, 1, root.maxBands, false, internal.encode_MeasGapInfoNR_r16);
         }
     }
     if (v.alt_freq_priority_r16 != null) {
         b.setPath("MeasParameters_v1610.altFreqPriority-r16");
         if (v.alt_freq_priority_r16) |*val| {
             runtime.ignore(val);
-            try b.encodeEnumerated(@as(i64, val.*), 1);
+            const _enum_int_946: i64 = @intFromEnum(val.*);
+            try b.encodeEnumerated(_enum_int_946, 1);
         }
     }
     if (v.ce_dl_channel_quality_reporting_r16 != null) {
         b.setPath("MeasParameters_v1610.ce-DL-ChannelQualityReporting-r16");
         if (v.ce_dl_channel_quality_reporting_r16) |*val| {
             runtime.ignore(val);
-            try b.encodeEnumerated(@as(i64, val.*), 1);
+            const _enum_int_947: i64 = @intFromEnum(val.*);
+            try b.encodeEnumerated(_enum_int_947, 1);
         }
     }
     if (v.ce_meas_rss_dedicated_r16 != null) {
         b.setPath("MeasParameters_v1610.ce-MeasRSS-Dedicated-r16");
         if (v.ce_meas_rss_dedicated_r16) |*val| {
             runtime.ignore(val);
-            try b.encodeEnumerated(@as(i64, val.*), 1);
+            const _enum_int_948: i64 = @intFromEnum(val.*);
+            try b.encodeEnumerated(_enum_int_948, 1);
         }
     }
     if (v.eutra_idle_inactive_measurements_r16 != null) {
         b.setPath("MeasParameters_v1610.eutra-IdleInactiveMeasurements-r16");
         if (v.eutra_idle_inactive_measurements_r16) |*val| {
             runtime.ignore(val);
-            try b.encodeEnumerated(@as(i64, val.*), 1);
+            const _enum_int_949: i64 = @intFromEnum(val.*);
+            try b.encodeEnumerated(_enum_int_949, 1);
         }
     }
     if (v.nr_idle_inactive_meas_fr1_r16 != null) {
         b.setPath("MeasParameters_v1610.nr-IdleInactiveMeasFR1-r16");
         if (v.nr_idle_inactive_meas_fr1_r16) |*val| {
             runtime.ignore(val);
-            try b.encodeEnumerated(@as(i64, val.*), 1);
+            const _enum_int_950: i64 = @intFromEnum(val.*);
+            try b.encodeEnumerated(_enum_int_950, 1);
         }
     }
     if (v.nr_idle_inactive_meas_fr2_r16 != null) {
         b.setPath("MeasParameters_v1610.nr-IdleInactiveMeasFR2-r16");
         if (v.nr_idle_inactive_meas_fr2_r16) |*val| {
             runtime.ignore(val);
-            try b.encodeEnumerated(@as(i64, val.*), 1);
+            const _enum_int_951: i64 = @intFromEnum(val.*);
+            try b.encodeEnumerated(_enum_int_951, 1);
         }
     }
     if (v.idle_inactive_validity_area_list_r16 != null) {
         b.setPath("MeasParameters_v1610.idleInactiveValidityAreaList-r16");
         if (v.idle_inactive_validity_area_list_r16) |*val| {
             runtime.ignore(val);
-            try b.encodeEnumerated(@as(i64, val.*), 1);
+            const _enum_int_952: i64 = @intFromEnum(val.*);
+            try b.encodeEnumerated(_enum_int_952, 1);
         }
     }
     if (v.meas_gap_patterns_n_ronly_r16 != null) {
         b.setPath("MeasParameters_v1610.measGapPatterns-NRonly-r16");
         if (v.meas_gap_patterns_n_ronly_r16) |*val| {
             runtime.ignore(val);
-            try b.encodeEnumerated(@as(i64, val.*), 1);
+            const _enum_int_953: i64 = @intFromEnum(val.*);
+            try b.encodeEnumerated(_enum_int_953, 1);
         }
     }
     if (v.meas_gap_patterns_n_ronly_endc_r16 != null) {
         b.setPath("MeasParameters_v1610.measGapPatterns-NRonly-ENDC-r16");
         if (v.meas_gap_patterns_n_ronly_endc_r16) |*val| {
             runtime.ignore(val);
-            try b.encodeEnumerated(@as(i64, val.*), 1);
+            const _enum_int_954: i64 = @intFromEnum(val.*);
+            try b.encodeEnumerated(_enum_int_954, 1);
         }
     }
 }
@@ -135,61 +172,61 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!MeasParameters_v1610 {
     const _p_9 = try b.decodeBoolean();
     if (_p_0) {
         b.setPath("MeasParameters_v1610.bandInfoNR-r16");
-        v.band_info_nr_r16 = try runtime.decodeList(b, root.MeasGapInfoNR_r16, 1, root.maxBands, false, root.decode_MeasGapInfoNR_r16);
+        v.band_info_nr_r16 = try runtime.decodeList(b, root.MeasGapInfoNR_r16, 1, root.maxBands, false, internal.decode_MeasGapInfoNR_r16);
     } else {
         v.band_info_nr_r16 = null;
     }
     if (_p_1) {
         b.setPath("MeasParameters_v1610.altFreqPriority-r16");
-        v.alt_freq_priority_r16 = try b.decodeEnumerated(1);
+        v.alt_freq_priority_r16 = @enumFromInt(try b.decodeEnumerated(1));
     } else {
         v.alt_freq_priority_r16 = null;
     }
     if (_p_2) {
         b.setPath("MeasParameters_v1610.ce-DL-ChannelQualityReporting-r16");
-        v.ce_dl_channel_quality_reporting_r16 = try b.decodeEnumerated(1);
+        v.ce_dl_channel_quality_reporting_r16 = @enumFromInt(try b.decodeEnumerated(1));
     } else {
         v.ce_dl_channel_quality_reporting_r16 = null;
     }
     if (_p_3) {
         b.setPath("MeasParameters_v1610.ce-MeasRSS-Dedicated-r16");
-        v.ce_meas_rss_dedicated_r16 = try b.decodeEnumerated(1);
+        v.ce_meas_rss_dedicated_r16 = @enumFromInt(try b.decodeEnumerated(1));
     } else {
         v.ce_meas_rss_dedicated_r16 = null;
     }
     if (_p_4) {
         b.setPath("MeasParameters_v1610.eutra-IdleInactiveMeasurements-r16");
-        v.eutra_idle_inactive_measurements_r16 = try b.decodeEnumerated(1);
+        v.eutra_idle_inactive_measurements_r16 = @enumFromInt(try b.decodeEnumerated(1));
     } else {
         v.eutra_idle_inactive_measurements_r16 = null;
     }
     if (_p_5) {
         b.setPath("MeasParameters_v1610.nr-IdleInactiveMeasFR1-r16");
-        v.nr_idle_inactive_meas_fr1_r16 = try b.decodeEnumerated(1);
+        v.nr_idle_inactive_meas_fr1_r16 = @enumFromInt(try b.decodeEnumerated(1));
     } else {
         v.nr_idle_inactive_meas_fr1_r16 = null;
     }
     if (_p_6) {
         b.setPath("MeasParameters_v1610.nr-IdleInactiveMeasFR2-r16");
-        v.nr_idle_inactive_meas_fr2_r16 = try b.decodeEnumerated(1);
+        v.nr_idle_inactive_meas_fr2_r16 = @enumFromInt(try b.decodeEnumerated(1));
     } else {
         v.nr_idle_inactive_meas_fr2_r16 = null;
     }
     if (_p_7) {
         b.setPath("MeasParameters_v1610.idleInactiveValidityAreaList-r16");
-        v.idle_inactive_validity_area_list_r16 = try b.decodeEnumerated(1);
+        v.idle_inactive_validity_area_list_r16 = @enumFromInt(try b.decodeEnumerated(1));
     } else {
         v.idle_inactive_validity_area_list_r16 = null;
     }
     if (_p_8) {
         b.setPath("MeasParameters_v1610.measGapPatterns-NRonly-r16");
-        v.meas_gap_patterns_n_ronly_r16 = try b.decodeEnumerated(1);
+        v.meas_gap_patterns_n_ronly_r16 = @enumFromInt(try b.decodeEnumerated(1));
     } else {
         v.meas_gap_patterns_n_ronly_r16 = null;
     }
     if (_p_9) {
         b.setPath("MeasParameters_v1610.measGapPatterns-NRonly-ENDC-r16");
-        v.meas_gap_patterns_n_ronly_endc_r16 = try b.decodeEnumerated(1);
+        v.meas_gap_patterns_n_ronly_endc_r16 = @enumFromInt(try b.decodeEnumerated(1));
     } else {
         v.meas_gap_patterns_n_ronly_endc_r16 = null;
     }

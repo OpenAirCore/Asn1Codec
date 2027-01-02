@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // CG_Config_v1620_IEs is a SEQUENCE type
 pub const CG_Config_v1620_IEs = struct {
@@ -10,27 +11,44 @@ pub const CG_Config_v1620_IEs = struct {
     ue_assistance_information_scg_r16_raw: ?[]const u8 = null,
     ue_assistance_information_scg_r16_raw_decode_error: ?runtime.Error = null,
     non_critical_extension: ?root.CG_Config_v1630_IEs = null,
-    pub fn setUeAssistanceInformationSCG_r16Raw(self: *@This(), data: []const u8) runtime.Error!void { self.ue_assistance_information_scg_r16_raw = data; self.ue_assistance_information_scg_r16 = null; }
+    pub fn setUeAssistanceInformationSCG_r16Raw(self: *@This(), data: []const u8) void { self.ue_assistance_information_scg_r16_raw = data; self.ue_assistance_information_scg_r16 = null; }
     pub fn getUeAssistanceInformationSCG_r16Raw(self: *const @This()) ?[]const u8 { return self.ue_assistance_information_scg_r16_raw; }
     pub fn useUeAssistanceInformationSCG_r16Typed(self: *@This()) void { self.ue_assistance_information_scg_r16_raw = null; self.ue_assistance_information_scg_r16_raw_decode_error = null; }
     pub fn UeAssistanceInformationSCG_r16DecodeError(self: *const @This()) ?runtime.Error { return self.ue_assistance_information_scg_r16_raw_decode_error; }
-    pub fn setContainingRaw(self: *@This(), data: []const u8) runtime.Error!void { return self.setUeAssistanceInformationSCG_r16Raw(data); }
+    pub fn setContainingRaw(self: *@This(), data: []const u8) void { self.setUeAssistanceInformationSCG_r16Raw(data); }
     pub fn getContainingRaw(self: *const @This()) ?[]const u8 { return self.getUeAssistanceInformationSCG_r16Raw(); }
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
@@ -45,7 +63,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const CG_Config_v1620_IEs) runtime.Er
         } else if (v.ue_assistance_information_scg_r16) |typed_val| {
             var child_ue_assistance_information_scg_r16 = b.newChild();
             defer child_ue_assistance_information_scg_r16.deinit();
-            try root.encode_UEAssistanceInformation(&child_ue_assistance_information_scg_r16, typed_val);
+            try internal.encode_UEAssistanceInformation(&child_ue_assistance_information_scg_r16, typed_val);
             try b.encodeOctetString(child_ue_assistance_information_scg_r16.bytes(), 0, -1);
         } else {
             return b.fail(error.ConstraintViolation);
@@ -55,7 +73,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const CG_Config_v1620_IEs) runtime.Er
         b.setPath("CG_Config_v1620_IEs.nonCriticalExtension");
         if (v.non_critical_extension) |*val| {
             runtime.ignore(val);
-            try root.encode_CG_Config_v1630_IEs(b, &val.*);
+            try internal.encode_CG_Config_v1630_IEs(b, &val.*);
         }
     }
 }
@@ -73,7 +91,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!CG_Config_v1620_IEs {
         v.ue_assistance_information_scg_r16_raw = data_ue_assistance_information_scg_r16;
         v.ue_assistance_information_scg_r16_raw_decode_error = null;
         var payload_ue_assistance_information_scg_r16 = b.childNoDiag(data_ue_assistance_information_scg_r16);
-        const ptr_ue_assistance_information_scg_r16_val = root.decode_UEAssistanceInformation(&payload_ue_assistance_information_scg_r16) catch |err| blk: {
+        const ptr_ue_assistance_information_scg_r16_val = internal.decode_UEAssistanceInformation(&payload_ue_assistance_information_scg_r16) catch |err| blk: {
                 v.ue_assistance_information_scg_r16_raw_decode_error = err;
                 v.ue_assistance_information_scg_r16 = null;
             break :blk null;
@@ -92,7 +110,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!CG_Config_v1620_IEs {
     }
     if (_p_1) {
         b.setPath("CG_Config_v1620_IEs.nonCriticalExtension");
-        v.non_critical_extension = try root.decode_CG_Config_v1630_IEs(b);
+        v.non_critical_extension = try internal.decode_CG_Config_v1630_IEs(b);
     } else {
         v.non_critical_extension = null;
     }

@@ -3,32 +3,55 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
+
+pub const CSI_RS_ConfigNonPrecoded_r13_CodebookConfigN1_r13 = enum(i64) { n1 = 0, n2 = 1, n3 = 2, n4 = 3, n8 = 4, };
+pub const CSI_RS_ConfigNonPrecoded_r13_CodebookConfigN2_r13 = enum(i64) { n1 = 0, n2 = 1, n3 = 2, n4 = 3, n8 = 4, };
+pub const CSI_RS_ConfigNonPrecoded_r13_CodebookOverSamplingRateConfig_O1_r13 = enum(i64) { n4 = 0, n8 = 1, };
+pub const CSI_RS_ConfigNonPrecoded_r13_CodebookOverSamplingRateConfig_O2_r13 = enum(i64) { n4 = 0, n8 = 1, };
 
 // CSI_RS_ConfigNonPrecoded_r13 is a SEQUENCE type
 pub const CSI_RS_ConfigNonPrecoded_r13 = struct {
     p_c_and_cbsr_list_r13: ?root.P_C_AndCBSR_Pair_r13 = null,
-    codebook_config_n1_r13: i64 = 0,
-    codebook_config_n2_r13: i64 = 0,
-    codebook_over_sampling_rate_config_o1_r13: ?i64 = null,
-    codebook_over_sampling_rate_config_o2_r13: ?i64 = null,
+    codebook_config_n1_r13: CSI_RS_ConfigNonPrecoded_r13_CodebookConfigN1_r13 = @as(CSI_RS_ConfigNonPrecoded_r13_CodebookConfigN1_r13, .n1),
+    codebook_config_n2_r13: CSI_RS_ConfigNonPrecoded_r13_CodebookConfigN2_r13 = @as(CSI_RS_ConfigNonPrecoded_r13_CodebookConfigN2_r13, .n1),
+    codebook_over_sampling_rate_config_o1_r13: ?CSI_RS_ConfigNonPrecoded_r13_CodebookOverSamplingRateConfig_O1_r13 = null,
+    codebook_over_sampling_rate_config_o2_r13: ?CSI_RS_ConfigNonPrecoded_r13_CodebookOverSamplingRateConfig_O2_r13 = null,
     codebook_config_r13: i64 = 0,
     csi_im_config_id_list_r13: ?[]root.CSI_IM_ConfigId_r13 = null,
     csi_rs_config_nzp_emimo_r13: ?root.CSI_RS_ConfigNZP_EMIMO_r13 = null,
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
@@ -43,25 +66,29 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const CSI_RS_ConfigNonPrecoded_r13) r
         b.setPath("CSI_RS_ConfigNonPrecoded_r13.p-C-AndCBSRList-r13");
         if (v.p_c_and_cbsr_list_r13) |*val| {
             runtime.ignore(val);
-            try root.encode_P_C_AndCBSR_Pair_r13(b, &val.*);
+            try internal.encode_P_C_AndCBSR_Pair_r13(b, &val.*);
         }
     }
     b.setPath("CSI_RS_ConfigNonPrecoded_r13.codebookConfigN1-r13");
-    try b.encodeEnumerated(@as(i64, v.codebook_config_n1_r13), 5);
+    const _enum_int_324: i64 = @intFromEnum(v.codebook_config_n1_r13);
+    try b.encodeEnumerated(_enum_int_324, 5);
     b.setPath("CSI_RS_ConfigNonPrecoded_r13.codebookConfigN2-r13");
-    try b.encodeEnumerated(@as(i64, v.codebook_config_n2_r13), 5);
+    const _enum_int_325: i64 = @intFromEnum(v.codebook_config_n2_r13);
+    try b.encodeEnumerated(_enum_int_325, 5);
     if (v.codebook_over_sampling_rate_config_o1_r13 != null) {
         b.setPath("CSI_RS_ConfigNonPrecoded_r13.codebookOverSamplingRateConfig-O1-r13");
         if (v.codebook_over_sampling_rate_config_o1_r13) |*val| {
             runtime.ignore(val);
-            try b.encodeEnumerated(@as(i64, val.*), 2);
+            const _enum_int_326: i64 = @intFromEnum(val.*);
+            try b.encodeEnumerated(_enum_int_326, 2);
         }
     }
     if (v.codebook_over_sampling_rate_config_o2_r13 != null) {
         b.setPath("CSI_RS_ConfigNonPrecoded_r13.codebookOverSamplingRateConfig-O2-r13");
         if (v.codebook_over_sampling_rate_config_o2_r13) |*val| {
             runtime.ignore(val);
-            try b.encodeEnumerated(@as(i64, val.*), 2);
+            const _enum_int_327: i64 = @intFromEnum(val.*);
+            try b.encodeEnumerated(_enum_int_327, 2);
         }
     }
     b.setPath("CSI_RS_ConfigNonPrecoded_r13.codebookConfig-r13");
@@ -70,14 +97,14 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const CSI_RS_ConfigNonPrecoded_r13) r
         b.setPath("CSI_RS_ConfigNonPrecoded_r13.csi-IM-ConfigIdList-r13");
         if (v.csi_im_config_id_list_r13) |*val| {
             runtime.ignore(val);
-            try runtime.encodeList(b, root.CSI_IM_ConfigId_r13, val.*, 1, 2, false, root.encode_CSI_IM_ConfigId_r13);
+            try runtime.encodeList(b, root.CSI_IM_ConfigId_r13, val.*, 1, 2, false, internal.encode_CSI_IM_ConfigId_r13);
         }
     }
     if (v.csi_rs_config_nzp_emimo_r13 != null) {
         b.setPath("CSI_RS_ConfigNonPrecoded_r13.csi-RS-ConfigNZP-EMIMO-r13");
         if (v.csi_rs_config_nzp_emimo_r13) |*val| {
             runtime.ignore(val);
-            try root.encode_CSI_RS_ConfigNZP_EMIMO_r13(b, &val.*);
+            try internal.encode_CSI_RS_ConfigNZP_EMIMO_r13(b, &val.*);
         }
     }
 }
@@ -94,23 +121,23 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!CSI_RS_ConfigNonPrecoded_r1
     const _p_7 = try b.decodeBoolean();
     if (_p_0) {
         b.setPath("CSI_RS_ConfigNonPrecoded_r13.p-C-AndCBSRList-r13");
-        v.p_c_and_cbsr_list_r13 = try root.decode_P_C_AndCBSR_Pair_r13(b);
+        v.p_c_and_cbsr_list_r13 = try internal.decode_P_C_AndCBSR_Pair_r13(b);
     } else {
         v.p_c_and_cbsr_list_r13 = null;
     }
     b.setPath("CSI_RS_ConfigNonPrecoded_r13.codebookConfigN1-r13");
-    v.codebook_config_n1_r13 = try b.decodeEnumerated(5);
+    v.codebook_config_n1_r13 = @enumFromInt(try b.decodeEnumerated(5));
     b.setPath("CSI_RS_ConfigNonPrecoded_r13.codebookConfigN2-r13");
-    v.codebook_config_n2_r13 = try b.decodeEnumerated(5);
+    v.codebook_config_n2_r13 = @enumFromInt(try b.decodeEnumerated(5));
     if (_p_3) {
         b.setPath("CSI_RS_ConfigNonPrecoded_r13.codebookOverSamplingRateConfig-O1-r13");
-        v.codebook_over_sampling_rate_config_o1_r13 = try b.decodeEnumerated(2);
+        v.codebook_over_sampling_rate_config_o1_r13 = @enumFromInt(try b.decodeEnumerated(2));
     } else {
         v.codebook_over_sampling_rate_config_o1_r13 = null;
     }
     if (_p_4) {
         b.setPath("CSI_RS_ConfigNonPrecoded_r13.codebookOverSamplingRateConfig-O2-r13");
-        v.codebook_over_sampling_rate_config_o2_r13 = try b.decodeEnumerated(2);
+        v.codebook_over_sampling_rate_config_o2_r13 = @enumFromInt(try b.decodeEnumerated(2));
     } else {
         v.codebook_over_sampling_rate_config_o2_r13 = null;
     }
@@ -118,13 +145,13 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!CSI_RS_ConfigNonPrecoded_r1
     v.codebook_config_r13 = try b.decodeConstrainedInt(1, 4);
     if (_p_6) {
         b.setPath("CSI_RS_ConfigNonPrecoded_r13.csi-IM-ConfigIdList-r13");
-        v.csi_im_config_id_list_r13 = try runtime.decodeList(b, root.CSI_IM_ConfigId_r13, 1, 2, false, root.decode_CSI_IM_ConfigId_r13);
+        v.csi_im_config_id_list_r13 = try runtime.decodeList(b, root.CSI_IM_ConfigId_r13, 1, 2, false, internal.decode_CSI_IM_ConfigId_r13);
     } else {
         v.csi_im_config_id_list_r13 = null;
     }
     if (_p_7) {
         b.setPath("CSI_RS_ConfigNonPrecoded_r13.csi-RS-ConfigNZP-EMIMO-r13");
-        v.csi_rs_config_nzp_emimo_r13 = try root.decode_CSI_RS_ConfigNZP_EMIMO_r13(b);
+        v.csi_rs_config_nzp_emimo_r13 = try internal.decode_CSI_RS_ConfigNZP_EMIMO_r13(b);
     } else {
         v.csi_rs_config_nzp_emimo_r13 = null;
     }

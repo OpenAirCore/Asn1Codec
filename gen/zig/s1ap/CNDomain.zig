@@ -3,20 +3,30 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // CNDomain is an ENUMERATED type
-pub const CNDomain = i64;
+pub const CNDomain = enum(i64) {
+    ps = 0,
+    cs = 1,
+};
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const CNDomain) runtime.Error!void {
     b.setPath("CNDomain");
-    try b.encodeEnumerated(v.*, 2);
+    const _int: i64 = @intFromEnum(v.*);
+    try b.encodeEnumerated(_int, 2);
 }
 
 pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!CNDomain {
     try b.enter();
     defer b.leave();
     b.setPath("CNDomain");
-    return try b.decodeEnumerated(2);
+    const _raw = try b.decodeEnumerated(2);
+    return switch (_raw) {
+        0 => .ps,
+        1 => .cs,
+        else => return b.fail(error.InvalidEnum),
+    };
 }
 
 pub fn validateImpl(v: *const CNDomain) runtime.Error!void { _ = v; }

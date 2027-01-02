@@ -3,28 +3,50 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
+
+pub const BandParametersSidelinkEUTRA_NR_v1710_Nr_Sl_TransmissionMode2_PartialSensing_r17_Harq_TxProcessModeTwoSidelink_r17 = enum(i64) { n8 = 0, n16 = 1, };
+pub const BandParametersSidelinkEUTRA_NR_v1710_Nr_Sl_TransmissionMode2_PartialSensing_r17_ExtendedCP_Mode2PartialSensing_r17 = enum(i64) { supported = 0, };
+pub const BandParametersSidelinkEUTRA_NR_v1710_Nr_Sl_TransmissionMode2_PartialSensing_r17_Dl_openLoopPC_Sidelink_r17 = enum(i64) { supported = 0, };
 
 // BandParametersSidelinkEUTRA_NR_v1710_Nr_Sl_TransmissionMode2_PartialSensing_r17 is a SEQUENCE type
 pub const BandParametersSidelinkEUTRA_NR_v1710_Nr_Sl_TransmissionMode2_PartialSensing_r17 = struct {
-    harq_tx_process_mode_two_sidelink_r17: i64 = 0,
+    harq_tx_process_mode_two_sidelink_r17: BandParametersSidelinkEUTRA_NR_v1710_Nr_Sl_TransmissionMode2_PartialSensing_r17_Harq_TxProcessModeTwoSidelink_r17 = @as(BandParametersSidelinkEUTRA_NR_v1710_Nr_Sl_TransmissionMode2_PartialSensing_r17_Harq_TxProcessModeTwoSidelink_r17, .n8),
     scs_cp_pattern_tx_sidelink_mode_two_r17: ?root.BandParametersSidelinkEUTRA_NR_v1710_Nr_Sl_TransmissionMode2_PartialSensing_r17_Scs_CP_PatternTxSidelinkModeTwo_r17 = null,
-    extended_cp_mode2_partial_sensing_r17: ?i64 = null,
-    dl_open_loop_pc_sidelink_r17: ?i64 = null,
+    extended_cp_mode2_partial_sensing_r17: ?BandParametersSidelinkEUTRA_NR_v1710_Nr_Sl_TransmissionMode2_PartialSensing_r17_ExtendedCP_Mode2PartialSensing_r17 = null,
+    dl_open_loop_pc_sidelink_r17: ?BandParametersSidelinkEUTRA_NR_v1710_Nr_Sl_TransmissionMode2_PartialSensing_r17_Dl_openLoopPC_Sidelink_r17 = null,
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
@@ -34,26 +56,29 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const BandParametersSidelinkEUTRA_NR_
     try b.encodeBoolean(v.extended_cp_mode2_partial_sensing_r17 != null);
     try b.encodeBoolean(v.dl_open_loop_pc_sidelink_r17 != null);
     b.setPath("BandParametersSidelinkEUTRA_NR_v1710_Nr_Sl_TransmissionMode2_PartialSensing_r17.harq-TxProcessModeTwoSidelink-r17");
-    try b.encodeEnumerated(@as(i64, v.harq_tx_process_mode_two_sidelink_r17), 2);
+    const _enum_int_2389: i64 = @intFromEnum(v.harq_tx_process_mode_two_sidelink_r17);
+    try b.encodeEnumerated(_enum_int_2389, 2);
     if (v.scs_cp_pattern_tx_sidelink_mode_two_r17 != null) {
         b.setPath("BandParametersSidelinkEUTRA_NR_v1710_Nr_Sl_TransmissionMode2_PartialSensing_r17.scs-CP-PatternTxSidelinkModeTwo-r17");
         if (v.scs_cp_pattern_tx_sidelink_mode_two_r17) |*val| {
             runtime.ignore(val);
-            try root.encode_BandParametersSidelinkEUTRA_NR_v1710_Nr_Sl_TransmissionMode2_PartialSensing_r17_Scs_CP_PatternTxSidelinkModeTwo_r17(b, &val.*);
+            try internal.encode_BandParametersSidelinkEUTRA_NR_v1710_Nr_Sl_TransmissionMode2_PartialSensing_r17_Scs_CP_PatternTxSidelinkModeTwo_r17(b, &val.*);
         }
     }
     if (v.extended_cp_mode2_partial_sensing_r17 != null) {
         b.setPath("BandParametersSidelinkEUTRA_NR_v1710_Nr_Sl_TransmissionMode2_PartialSensing_r17.extendedCP-Mode2PartialSensing-r17");
         if (v.extended_cp_mode2_partial_sensing_r17) |*val| {
             runtime.ignore(val);
-            try b.encodeEnumerated(@as(i64, val.*), 1);
+            const _enum_int_2390: i64 = @intFromEnum(val.*);
+            try b.encodeEnumerated(_enum_int_2390, 1);
         }
     }
     if (v.dl_open_loop_pc_sidelink_r17 != null) {
         b.setPath("BandParametersSidelinkEUTRA_NR_v1710_Nr_Sl_TransmissionMode2_PartialSensing_r17.dl-openLoopPC-Sidelink-r17");
         if (v.dl_open_loop_pc_sidelink_r17) |*val| {
             runtime.ignore(val);
-            try b.encodeEnumerated(@as(i64, val.*), 1);
+            const _enum_int_2391: i64 = @intFromEnum(val.*);
+            try b.encodeEnumerated(_enum_int_2391, 1);
         }
     }
 }
@@ -67,22 +92,22 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!BandParametersSidelinkEUTRA
     const _p_2 = try b.decodeBoolean();
     const _p_3 = try b.decodeBoolean();
     b.setPath("BandParametersSidelinkEUTRA_NR_v1710_Nr_Sl_TransmissionMode2_PartialSensing_r17.harq-TxProcessModeTwoSidelink-r17");
-    v.harq_tx_process_mode_two_sidelink_r17 = try b.decodeEnumerated(2);
+    v.harq_tx_process_mode_two_sidelink_r17 = @enumFromInt(try b.decodeEnumerated(2));
     if (_p_1) {
         b.setPath("BandParametersSidelinkEUTRA_NR_v1710_Nr_Sl_TransmissionMode2_PartialSensing_r17.scs-CP-PatternTxSidelinkModeTwo-r17");
-        v.scs_cp_pattern_tx_sidelink_mode_two_r17 = try root.decode_BandParametersSidelinkEUTRA_NR_v1710_Nr_Sl_TransmissionMode2_PartialSensing_r17_Scs_CP_PatternTxSidelinkModeTwo_r17(b);
+        v.scs_cp_pattern_tx_sidelink_mode_two_r17 = try internal.decode_BandParametersSidelinkEUTRA_NR_v1710_Nr_Sl_TransmissionMode2_PartialSensing_r17_Scs_CP_PatternTxSidelinkModeTwo_r17(b);
     } else {
         v.scs_cp_pattern_tx_sidelink_mode_two_r17 = null;
     }
     if (_p_2) {
         b.setPath("BandParametersSidelinkEUTRA_NR_v1710_Nr_Sl_TransmissionMode2_PartialSensing_r17.extendedCP-Mode2PartialSensing-r17");
-        v.extended_cp_mode2_partial_sensing_r17 = try b.decodeEnumerated(1);
+        v.extended_cp_mode2_partial_sensing_r17 = @enumFromInt(try b.decodeEnumerated(1));
     } else {
         v.extended_cp_mode2_partial_sensing_r17 = null;
     }
     if (_p_3) {
         b.setPath("BandParametersSidelinkEUTRA_NR_v1710_Nr_Sl_TransmissionMode2_PartialSensing_r17.dl-openLoopPC-Sidelink-r17");
-        v.dl_open_loop_pc_sidelink_r17 = try b.decodeEnumerated(1);
+        v.dl_open_loop_pc_sidelink_r17 = @enumFromInt(try b.decodeEnumerated(1));
     } else {
         v.dl_open_loop_pc_sidelink_r17 = null;
     }

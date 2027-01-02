@@ -3,36 +3,54 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // PDU_Session_Resource_To_Setup_Mod_Item_ExtIEs is an IE type of CLASS E1AP_PROTOCOL_EXTENSION
 pub const PDU_Session_Resource_To_Setup_Mod_Item_ExtIEs = struct {
     id: root.ProtocolIE_ID = 0,
-    criticality: root.Criticality = 0,
+    criticality: root.Criticality = @as(root.Criticality, .reject),
     extension: root.PDU_Session_Resource_To_Setup_Mod_Item_ExtIEsValue = .{ .none = {} },
     unknown_value: ?[]u8 = null,
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const PDU_Session_Resource_To_Setup_Mod_Item_ExtIEs) runtime.Error!void {
     b.setPath("PDU_Session_Resource_To_Setup_Mod_Item_ExtIEs");
-    b.setIeContext(@as(i64, v.id), @as(i64, v.criticality));
-    try root.encode_ProtocolIE_ID(b, &v.id);
-    try root.encode_Criticality(b, &v.criticality);
+    b.setIeContext(@as(i64, v.id), @as(i64, @intFromEnum(v.criticality)));
+    try internal.encode_ProtocolIE_ID(b, &v.id);
+    try internal.encode_Criticality(b, &v.criticality);
     if (v.unknown_value) |data| {
         try b.encodeOctetString(data, 0, -1);
         return;
@@ -44,7 +62,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const PDU_Session_Resource_To_Setup_M
             var child_storage = b.newChild();
             defer child_storage.deinit();
             const child = &child_storage;
-            try root.encode_NetworkInstance(child, payload);
+            try internal.encode_NetworkInstance(child, payload);
             if (b.encoding == .aper) b.alignToByte();
             try b.encodeOctetString(child.bytes(), 0, -1);
         },
@@ -53,7 +71,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const PDU_Session_Resource_To_Setup_M
             var child_storage = b.newChild();
             defer child_storage.deinit();
             const child = &child_storage;
-            try root.encode_CommonNetworkInstance(child, payload);
+            try internal.encode_CommonNetworkInstance(child, payload);
             if (b.encoding == .aper) b.alignToByte();
             try b.encodeOctetString(child.bytes(), 0, -1);
         },
@@ -62,7 +80,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const PDU_Session_Resource_To_Setup_M
             var child_storage = b.newChild();
             defer child_storage.deinit();
             const child = &child_storage;
-            try root.encode_UP_TNL_Information(child, payload);
+            try internal.encode_UP_TNL_Information(child, payload);
             if (b.encoding == .aper) b.alignToByte();
             try b.encodeOctetString(child.bytes(), 0, -1);
         },
@@ -71,7 +89,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const PDU_Session_Resource_To_Setup_M
             var child_storage = b.newChild();
             defer child_storage.deinit();
             const child = &child_storage;
-            try root.encode_SpecialTriggeringPurpose(child, payload);
+            try internal.encode_SpecialTriggeringPurpose(child, payload);
             if (b.encoding == .aper) b.alignToByte();
             try b.encodeOctetString(child.bytes(), 0, -1);
         },
@@ -83,10 +101,10 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!PDU_Session_Resource_To_Set
     defer b.leave();
     b.setPath("PDU_Session_Resource_To_Setup_Mod_Item_ExtIEs");
     var v: PDU_Session_Resource_To_Setup_Mod_Item_ExtIEs = .{};
-    v.id = try root.decode_ProtocolIE_ID(b);
-    v.criticality = try root.decode_Criticality(b);
-    b.setIeContext(@as(i64, v.id), @as(i64, v.criticality));
-    switch (@as(i64, v.id)) {
+    v.id = try internal.decode_ProtocolIE_ID(b);
+    v.criticality = try internal.decode_Criticality(b);
+    b.setIeContext(@as(i64, v.id), @as(i64, @intFromEnum(v.criticality)));
+    switch (v.id) {
         root.ProtocolIEID_id_NetworkInstance => {
             b.setPath("PDU_Session_Resource_To_Setup_Mod_Item_ExtIEs.extension.NetworkInstance");
             if (b.encoding == .aper) b.alignToByte();
@@ -94,7 +112,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!PDU_Session_Resource_To_Set
             var child_storage = b.child(data);
             const child = &child_storage;
             var val_tmp: root.NetworkInstance = undefined;
-            val_tmp = try root.decode_NetworkInstance(child);
+            val_tmp = try internal.decode_NetworkInstance(child);
             const ptr = try b.create(root.NetworkInstance);
             ptr.* = val_tmp;
             v.extension = .{ .network_instance = ptr };
@@ -106,7 +124,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!PDU_Session_Resource_To_Set
             var child_storage = b.child(data);
             const child = &child_storage;
             var val_tmp: root.CommonNetworkInstance = undefined;
-            val_tmp = try root.decode_CommonNetworkInstance(child);
+            val_tmp = try internal.decode_CommonNetworkInstance(child);
             const ptr = try b.create(root.CommonNetworkInstance);
             ptr.* = val_tmp;
             v.extension = .{ .common_network_instance = ptr };
@@ -118,7 +136,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!PDU_Session_Resource_To_Set
             var child_storage = b.child(data);
             const child = &child_storage;
             var val_tmp: root.UP_TNL_Information = undefined;
-            val_tmp = try root.decode_UP_TNL_Information(child);
+            val_tmp = try internal.decode_UP_TNL_Information(child);
             const ptr = try b.create(root.UP_TNL_Information);
             ptr.* = val_tmp;
             v.extension = .{ .up_tnl_information = ptr };
@@ -130,7 +148,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!PDU_Session_Resource_To_Set
             var child_storage = b.child(data);
             const child = &child_storage;
             var val_tmp: root.CommonNetworkInstance = undefined;
-            val_tmp = try root.decode_CommonNetworkInstance(child);
+            val_tmp = try internal.decode_CommonNetworkInstance(child);
             const ptr = try b.create(root.CommonNetworkInstance);
             ptr.* = val_tmp;
             v.extension = .{ .common_network_instance = ptr };
@@ -142,7 +160,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!PDU_Session_Resource_To_Set
             var child_storage = b.child(data);
             const child = &child_storage;
             var val_tmp: root.SpecialTriggeringPurpose = undefined;
-            val_tmp = try root.decode_SpecialTriggeringPurpose(child);
+            val_tmp = try internal.decode_SpecialTriggeringPurpose(child);
             const ptr = try b.create(root.SpecialTriggeringPurpose);
             ptr.* = val_tmp;
             v.extension = .{ .special_triggering_purpose = ptr };
@@ -155,55 +173,55 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!PDU_Session_Resource_To_Set
 }
 
 pub fn validateImpl(v: *const PDU_Session_Resource_To_Setup_Mod_Item_ExtIEs) runtime.Error!void {
-    switch (@as(i64, v.id)) {
+    switch (v.id) {
         root.ProtocolIEID_id_NetworkInstance => {
             switch (v.extension) {
                 .network_instance => |payload| {
-                    root.validate_NetworkInstance(payload) catch return error.ConstraintViolation;
+                    internal.validate_NetworkInstance(payload) catch return error.ConstraintViolation;
                 },
                 else => return error.ConstraintViolation,
             }
-            if (@as(i64, v.criticality) != root.CriticalityIgnore) return error.ConstraintViolation;
+            if (v.criticality != root.CriticalityIgnore) return error.ConstraintViolation;
             return;
         },
         root.ProtocolIEID_id_CommonNetworkInstance => {
             switch (v.extension) {
                 .common_network_instance => |payload| {
-                    root.validate_CommonNetworkInstance(payload) catch return error.ConstraintViolation;
+                    internal.validate_CommonNetworkInstance(payload) catch return error.ConstraintViolation;
                 },
                 else => return error.ConstraintViolation,
             }
-            if (@as(i64, v.criticality) != root.CriticalityIgnore) return error.ConstraintViolation;
+            if (v.criticality != root.CriticalityIgnore) return error.ConstraintViolation;
             return;
         },
         root.ProtocolIEID_id_redundant_nG_UL_UP_TNL_Information => {
             switch (v.extension) {
                 .up_tnl_information => |payload| {
-                    root.validate_UP_TNL_Information(payload) catch return error.ConstraintViolation;
+                    internal.validate_UP_TNL_Information(payload) catch return error.ConstraintViolation;
                 },
                 else => return error.ConstraintViolation,
             }
-            if (@as(i64, v.criticality) != root.CriticalityIgnore) return error.ConstraintViolation;
+            if (v.criticality != root.CriticalityIgnore) return error.ConstraintViolation;
             return;
         },
         root.ProtocolIEID_id_RedundantCommonNetworkInstance => {
             switch (v.extension) {
                 .common_network_instance => |payload| {
-                    root.validate_CommonNetworkInstance(payload) catch return error.ConstraintViolation;
+                    internal.validate_CommonNetworkInstance(payload) catch return error.ConstraintViolation;
                 },
                 else => return error.ConstraintViolation,
             }
-            if (@as(i64, v.criticality) != root.CriticalityIgnore) return error.ConstraintViolation;
+            if (v.criticality != root.CriticalityIgnore) return error.ConstraintViolation;
             return;
         },
         root.ProtocolIEID_id_SpecialTriggeringPurpose => {
             switch (v.extension) {
                 .special_triggering_purpose => |payload| {
-                    root.validate_SpecialTriggeringPurpose(payload) catch return error.ConstraintViolation;
+                    internal.validate_SpecialTriggeringPurpose(payload) catch return error.ConstraintViolation;
                 },
                 else => return error.ConstraintViolation,
             }
-            if (@as(i64, v.criticality) != root.CriticalityIgnore) return error.ConstraintViolation;
+            if (v.criticality != root.CriticalityIgnore) return error.ConstraintViolation;
             return;
         },
         else => {

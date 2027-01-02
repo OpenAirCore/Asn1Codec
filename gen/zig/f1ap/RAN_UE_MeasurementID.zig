@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // RAN_UE_MeasurementID is an INTEGER type
 pub const RAN_UE_MeasurementID = i64;

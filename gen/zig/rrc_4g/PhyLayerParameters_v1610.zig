@@ -3,31 +3,55 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
+
+pub const PhyLayerParameters_v1610_WidebandPRG_Slot_r16 = enum(i64) { supported = 0, };
+pub const PhyLayerParameters_v1610_WidebandPRG_Subslot_r16 = enum(i64) { supported = 0, };
+pub const PhyLayerParameters_v1610_WidebandPRG_Subframe_r16 = enum(i64) { supported = 0, };
+pub const PhyLayerParameters_v1610_VirtualCellID_BasicSRS_r16 = enum(i64) { supported = 0, };
+pub const PhyLayerParameters_v1610_VirtualCellID_AddSRS_r16 = enum(i64) { supported = 0, };
 
 // PhyLayerParameters_v1610 is a SEQUENCE type
 pub const PhyLayerParameters_v1610 = struct {
     ce_capabilities_v1610: ?root.PhyLayerParameters_v1610_Ce_Capabilities_v1610 = null,
-    wideband_prg_slot_r16: ?i64 = null,
-    wideband_prg_subslot_r16: ?i64 = null,
-    wideband_prg_subframe_r16: ?i64 = null,
+    wideband_prg_slot_r16: ?PhyLayerParameters_v1610_WidebandPRG_Slot_r16 = null,
+    wideband_prg_subslot_r16: ?PhyLayerParameters_v1610_WidebandPRG_Subslot_r16 = null,
+    wideband_prg_subframe_r16: ?PhyLayerParameters_v1610_WidebandPRG_Subframe_r16 = null,
     add_srs_r16: ?root.PhyLayerParameters_v1610_AddSRS_r16 = null,
-    virtual_cell_id_basic_srs_r16: ?i64 = null,
-    virtual_cell_id_add_srs_r16: ?i64 = null,
+    virtual_cell_id_basic_srs_r16: ?PhyLayerParameters_v1610_VirtualCellID_BasicSRS_r16 = null,
+    virtual_cell_id_add_srs_r16: ?PhyLayerParameters_v1610_VirtualCellID_AddSRS_r16 = null,
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
@@ -44,49 +68,54 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const PhyLayerParameters_v1610) runti
         b.setPath("PhyLayerParameters_v1610.ce-Capabilities-v1610");
         if (v.ce_capabilities_v1610) |*val| {
             runtime.ignore(val);
-            try root.encode_PhyLayerParameters_v1610_Ce_Capabilities_v1610(b, &val.*);
+            try internal.encode_PhyLayerParameters_v1610_Ce_Capabilities_v1610(b, &val.*);
         }
     }
     if (v.wideband_prg_slot_r16 != null) {
         b.setPath("PhyLayerParameters_v1610.widebandPRG-Slot-r16");
         if (v.wideband_prg_slot_r16) |*val| {
             runtime.ignore(val);
-            try b.encodeEnumerated(@as(i64, val.*), 1);
+            const _enum_int_813: i64 = @intFromEnum(val.*);
+            try b.encodeEnumerated(_enum_int_813, 1);
         }
     }
     if (v.wideband_prg_subslot_r16 != null) {
         b.setPath("PhyLayerParameters_v1610.widebandPRG-Subslot-r16");
         if (v.wideband_prg_subslot_r16) |*val| {
             runtime.ignore(val);
-            try b.encodeEnumerated(@as(i64, val.*), 1);
+            const _enum_int_814: i64 = @intFromEnum(val.*);
+            try b.encodeEnumerated(_enum_int_814, 1);
         }
     }
     if (v.wideband_prg_subframe_r16 != null) {
         b.setPath("PhyLayerParameters_v1610.widebandPRG-Subframe-r16");
         if (v.wideband_prg_subframe_r16) |*val| {
             runtime.ignore(val);
-            try b.encodeEnumerated(@as(i64, val.*), 1);
+            const _enum_int_815: i64 = @intFromEnum(val.*);
+            try b.encodeEnumerated(_enum_int_815, 1);
         }
     }
     if (v.add_srs_r16 != null) {
         b.setPath("PhyLayerParameters_v1610.addSRS-r16");
         if (v.add_srs_r16) |*val| {
             runtime.ignore(val);
-            try root.encode_PhyLayerParameters_v1610_AddSRS_r16(b, &val.*);
+            try internal.encode_PhyLayerParameters_v1610_AddSRS_r16(b, &val.*);
         }
     }
     if (v.virtual_cell_id_basic_srs_r16 != null) {
         b.setPath("PhyLayerParameters_v1610.virtualCellID-BasicSRS-r16");
         if (v.virtual_cell_id_basic_srs_r16) |*val| {
             runtime.ignore(val);
-            try b.encodeEnumerated(@as(i64, val.*), 1);
+            const _enum_int_816: i64 = @intFromEnum(val.*);
+            try b.encodeEnumerated(_enum_int_816, 1);
         }
     }
     if (v.virtual_cell_id_add_srs_r16 != null) {
         b.setPath("PhyLayerParameters_v1610.virtualCellID-AddSRS-r16");
         if (v.virtual_cell_id_add_srs_r16) |*val| {
             runtime.ignore(val);
-            try b.encodeEnumerated(@as(i64, val.*), 1);
+            const _enum_int_817: i64 = @intFromEnum(val.*);
+            try b.encodeEnumerated(_enum_int_817, 1);
         }
     }
 }
@@ -105,43 +134,43 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!PhyLayerParameters_v1610 {
     const _p_6 = try b.decodeBoolean();
     if (_p_0) {
         b.setPath("PhyLayerParameters_v1610.ce-Capabilities-v1610");
-        v.ce_capabilities_v1610 = try root.decode_PhyLayerParameters_v1610_Ce_Capabilities_v1610(b);
+        v.ce_capabilities_v1610 = try internal.decode_PhyLayerParameters_v1610_Ce_Capabilities_v1610(b);
     } else {
         v.ce_capabilities_v1610 = null;
     }
     if (_p_1) {
         b.setPath("PhyLayerParameters_v1610.widebandPRG-Slot-r16");
-        v.wideband_prg_slot_r16 = try b.decodeEnumerated(1);
+        v.wideband_prg_slot_r16 = @enumFromInt(try b.decodeEnumerated(1));
     } else {
         v.wideband_prg_slot_r16 = null;
     }
     if (_p_2) {
         b.setPath("PhyLayerParameters_v1610.widebandPRG-Subslot-r16");
-        v.wideband_prg_subslot_r16 = try b.decodeEnumerated(1);
+        v.wideband_prg_subslot_r16 = @enumFromInt(try b.decodeEnumerated(1));
     } else {
         v.wideband_prg_subslot_r16 = null;
     }
     if (_p_3) {
         b.setPath("PhyLayerParameters_v1610.widebandPRG-Subframe-r16");
-        v.wideband_prg_subframe_r16 = try b.decodeEnumerated(1);
+        v.wideband_prg_subframe_r16 = @enumFromInt(try b.decodeEnumerated(1));
     } else {
         v.wideband_prg_subframe_r16 = null;
     }
     if (_p_4) {
         b.setPath("PhyLayerParameters_v1610.addSRS-r16");
-        v.add_srs_r16 = try root.decode_PhyLayerParameters_v1610_AddSRS_r16(b);
+        v.add_srs_r16 = try internal.decode_PhyLayerParameters_v1610_AddSRS_r16(b);
     } else {
         v.add_srs_r16 = null;
     }
     if (_p_5) {
         b.setPath("PhyLayerParameters_v1610.virtualCellID-BasicSRS-r16");
-        v.virtual_cell_id_basic_srs_r16 = try b.decodeEnumerated(1);
+        v.virtual_cell_id_basic_srs_r16 = @enumFromInt(try b.decodeEnumerated(1));
     } else {
         v.virtual_cell_id_basic_srs_r16 = null;
     }
     if (_p_6) {
         b.setPath("PhyLayerParameters_v1610.virtualCellID-AddSRS-r16");
-        v.virtual_cell_id_add_srs_r16 = try b.decodeEnumerated(1);
+        v.virtual_cell_id_add_srs_r16 = @enumFromInt(try b.decodeEnumerated(1));
     } else {
         v.virtual_cell_id_add_srs_r16 = null;
     }

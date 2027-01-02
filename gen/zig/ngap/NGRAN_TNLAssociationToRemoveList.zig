@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // NGRAN_TNLAssociationToRemoveList is a SEQUENCE OF type
 pub const NGRAN_TNLAssociationToRemoveList = []root.NGRAN_TNLAssociationToRemoveItem;
@@ -11,7 +12,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const NGRAN_TNLAssociationToRemoveLis
     b.setPath("NGRAN_TNLAssociationToRemoveList");
     try runtime.encodeList(b, root.NGRAN_TNLAssociationToRemoveItem, v.*, 1, root.maxnoofTNLAssociations, false, struct {
         fn item(enc: *runtime.Encoder, item_val: *const root.NGRAN_TNLAssociationToRemoveItem) runtime.Error!void {
-            try root.encode_NGRAN_TNLAssociationToRemoveItem(enc, &item_val.*);
+            try internal.encode_NGRAN_TNLAssociationToRemoveItem(enc, &item_val.*);
         }
     }.item);
 }
@@ -22,7 +23,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!NGRAN_TNLAssociationToRemov
     b.setPath("NGRAN_TNLAssociationToRemoveList");
     return try runtime.decodeList(b, root.NGRAN_TNLAssociationToRemoveItem, 1, root.maxnoofTNLAssociations, false, struct {
         fn item(dec: *runtime.Decoder) runtime.Error!root.NGRAN_TNLAssociationToRemoveItem {
-            return try root.decode_NGRAN_TNLAssociationToRemoveItem(dec);
+            return try internal.decode_NGRAN_TNLAssociationToRemoveItem(dec);
         }
     }.item);
 }

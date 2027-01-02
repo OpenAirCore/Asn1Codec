@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // DisplacementInfoList_r15 is a SEQUENCE OF type
 pub const DisplacementInfoList_r15 = []root.DisplacementInfoListElement_r15;
@@ -11,7 +12,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const DisplacementInfoList_r15) runti
     b.setPath("DisplacementInfoList_r15");
     try runtime.encodeList(b, root.DisplacementInfoListElement_r15, v.*, 1, 128, false, struct {
         fn item(enc: *runtime.Encoder, item_val: *const root.DisplacementInfoListElement_r15) runtime.Error!void {
-            try root.encode_DisplacementInfoListElement_r15(enc, &item_val.*);
+            try internal.encode_DisplacementInfoListElement_r15(enc, &item_val.*);
         }
     }.item);
 }
@@ -22,7 +23,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!DisplacementInfoList_r15 {
     b.setPath("DisplacementInfoList_r15");
     return try runtime.decodeList(b, root.DisplacementInfoListElement_r15, 1, 128, false, struct {
         fn item(dec: *runtime.Decoder) runtime.Error!root.DisplacementInfoListElement_r15 {
-            return try root.decode_DisplacementInfoListElement_r15(dec);
+            return try internal.decode_DisplacementInfoListElement_r15(dec);
         }
     }.item);
 }

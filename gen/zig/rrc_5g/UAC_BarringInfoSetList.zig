@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // UAC_BarringInfoSetList is a SEQUENCE OF type
 pub const UAC_BarringInfoSetList = []root.UAC_BarringInfoSet;
@@ -11,7 +12,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const UAC_BarringInfoSetList) runtime
     b.setPath("UAC_BarringInfoSetList");
     try runtime.encodeList(b, root.UAC_BarringInfoSet, v.*, 1, root.maxBarringInfoSet, false, struct {
         fn item(enc: *runtime.Encoder, item_val: *const root.UAC_BarringInfoSet) runtime.Error!void {
-            try root.encode_UAC_BarringInfoSet(enc, &item_val.*);
+            try internal.encode_UAC_BarringInfoSet(enc, &item_val.*);
         }
     }.item);
 }
@@ -22,7 +23,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!UAC_BarringInfoSetList {
     b.setPath("UAC_BarringInfoSetList");
     return try runtime.decodeList(b, root.UAC_BarringInfoSet, 1, root.maxBarringInfoSet, false, struct {
         fn item(dec: *runtime.Decoder) runtime.Error!root.UAC_BarringInfoSet {
-            return try root.decode_UAC_BarringInfoSet(dec);
+            return try internal.decode_UAC_BarringInfoSet(dec);
         }
     }.item);
 }

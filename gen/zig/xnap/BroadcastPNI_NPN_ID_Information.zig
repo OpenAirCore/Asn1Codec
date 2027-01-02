@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // BroadcastPNI_NPN_ID_Information is a SEQUENCE OF type
 pub const BroadcastPNI_NPN_ID_Information = []root.BroadcastPNI_NPN_ID_Information_Item;
@@ -11,7 +12,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const BroadcastPNI_NPN_ID_Information
     b.setPath("BroadcastPNI_NPN_ID_Information");
     try runtime.encodeList(b, root.BroadcastPNI_NPN_ID_Information_Item, v.*, 1, root.maxnoofBPLMNs, false, struct {
         fn item(enc: *runtime.Encoder, item_val: *const root.BroadcastPNI_NPN_ID_Information_Item) runtime.Error!void {
-            try root.encode_BroadcastPNI_NPN_ID_Information_Item(enc, &item_val.*);
+            try internal.encode_BroadcastPNI_NPN_ID_Information_Item(enc, &item_val.*);
         }
     }.item);
 }
@@ -22,7 +23,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!BroadcastPNI_NPN_ID_Informa
     b.setPath("BroadcastPNI_NPN_ID_Information");
     return try runtime.decodeList(b, root.BroadcastPNI_NPN_ID_Information_Item, 1, root.maxnoofBPLMNs, false, struct {
         fn item(dec: *runtime.Decoder) runtime.Error!root.BroadcastPNI_NPN_ID_Information_Item {
-            return try root.decode_BroadcastPNI_NPN_ID_Information_Item(dec);
+            return try internal.decode_BroadcastPNI_NPN_ID_Information_Item(dec);
         }
     }.item);
 }

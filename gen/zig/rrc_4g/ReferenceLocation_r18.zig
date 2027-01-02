@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // ReferenceLocation_r18 is an OCTET STRING type
 pub const ReferenceLocation_r18 = []u8;

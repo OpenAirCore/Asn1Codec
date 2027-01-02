@@ -3,41 +3,73 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
+
+pub const UE_RadioPagingInfo_r12_Ue_CategoryDL_v1310 = enum(i64) { m1 = 0, };
+pub const UE_RadioPagingInfo_r12_Ce_ModeA_r13 = enum(i64) { true = 0, };
+pub const UE_RadioPagingInfo_r12_Ce_ModeB_r13 = enum(i64) { true = 0, };
+pub const UE_RadioPagingInfo_r12_WakeUpSignal_r15 = enum(i64) { true = 0, };
+pub const UE_RadioPagingInfo_r12_WakeUpSignal_TDD_r15 = enum(i64) { true = 0, };
+pub const UE_RadioPagingInfo_r12_WakeUpSignalMinGap_eDRX_r15 = enum(i64) { ms40 = 0, ms240 = 1, ms1000 = 2, ms2000 = 3, };
+pub const UE_RadioPagingInfo_r12_WakeUpSignalMinGap_eDRX_TDD_r15 = enum(i64) { ms40 = 0, ms240 = 1, ms1000 = 2, ms2000 = 3, };
+pub const UE_RadioPagingInfo_r12_Ue_CategoryDL_v1610 = enum(i64) { m2 = 0, };
+pub const UE_RadioPagingInfo_r12_GroupWakeUpSignal_r16 = enum(i64) { true = 0, };
+pub const UE_RadioPagingInfo_r12_GroupWakeUpSignalTDD_r16 = enum(i64) { true = 0, };
+pub const UE_RadioPagingInfo_r12_GroupWakeUpSignalAlternation_r16 = enum(i64) { true = 0, };
+pub const UE_RadioPagingInfo_r12_GroupWakeUpSignalAlternationTDD_r16 = enum(i64) { true = 0, };
+pub const UE_RadioPagingInfo_r12_InactiveStatePO_Determination_r17 = enum(i64) { true = 0, };
 
 // UE_RadioPagingInfo_r12 is a SEQUENCE type
 pub const UE_RadioPagingInfo_r12 = struct {
     ue_category_v1250: ?i64 = null,
-    ue_category_dl_v1310: ?i64 = null,
-    ce_mode_a_r13: ?i64 = null,
-    ce_mode_b_r13: ?i64 = null,
-    wake_up_signal_r15: ?i64 = null,
-    wake_up_signal_tdd_r15: ?i64 = null,
-    wake_up_signal_min_gap_e_drx_r15: ?i64 = null,
-    wake_up_signal_min_gap_e_drx_tdd_r15: ?i64 = null,
-    ue_category_dl_v1610: ?i64 = null,
-    group_wake_up_signal_r16: ?i64 = null,
-    group_wake_up_signal_tdd_r16: ?i64 = null,
-    group_wake_up_signal_alternation_r16: ?i64 = null,
-    group_wake_up_signal_alternation_tdd_r16: ?i64 = null,
-    inactive_state_po_determination_r17: ?i64 = null,
+    ue_category_dl_v1310: ?UE_RadioPagingInfo_r12_Ue_CategoryDL_v1310 = null,
+    ce_mode_a_r13: ?UE_RadioPagingInfo_r12_Ce_ModeA_r13 = null,
+    ce_mode_b_r13: ?UE_RadioPagingInfo_r12_Ce_ModeB_r13 = null,
+    wake_up_signal_r15: ?UE_RadioPagingInfo_r12_WakeUpSignal_r15 = null,
+    wake_up_signal_tdd_r15: ?UE_RadioPagingInfo_r12_WakeUpSignal_TDD_r15 = null,
+    wake_up_signal_min_gap_e_drx_r15: ?UE_RadioPagingInfo_r12_WakeUpSignalMinGap_eDRX_r15 = null,
+    wake_up_signal_min_gap_e_drx_tdd_r15: ?UE_RadioPagingInfo_r12_WakeUpSignalMinGap_eDRX_TDD_r15 = null,
+    ue_category_dl_v1610: ?UE_RadioPagingInfo_r12_Ue_CategoryDL_v1610 = null,
+    group_wake_up_signal_r16: ?UE_RadioPagingInfo_r12_GroupWakeUpSignal_r16 = null,
+    group_wake_up_signal_tdd_r16: ?UE_RadioPagingInfo_r12_GroupWakeUpSignalTDD_r16 = null,
+    group_wake_up_signal_alternation_r16: ?UE_RadioPagingInfo_r12_GroupWakeUpSignalAlternation_r16 = null,
+    group_wake_up_signal_alternation_tdd_r16: ?UE_RadioPagingInfo_r12_GroupWakeUpSignalAlternationTDD_r16 = null,
+    inactive_state_po_determination_r17: ?UE_RadioPagingInfo_r12_InactiveStatePO_Determination_r17 = null,
     unknown_extension_payloads: []?[]u8 = &.{},
     unknown_extension_raw: runtime.BitString = .{},
     pub fn useTypedExtensions(self: *@This()) void { self.unknown_extension_raw = .{}; }
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
@@ -95,21 +127,24 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const UE_RadioPagingInfo_r12) runtime
                 group_payload_0.setPath("UE_RadioPagingInfo_r12.ue-CategoryDL-v1310");
                 if (v.ue_category_dl_v1310) |*val| {
                     runtime.ignore(val);
-                    try group_payload_0.encodeEnumerated(@as(i64, val.*), 1);
+                    const _enum_int_1234: i64 = @intFromEnum(val.*);
+                    try group_payload_0.encodeEnumerated(_enum_int_1234, 1);
                 }
             }
             if (v.ce_mode_a_r13 != null) {
                 group_payload_0.setPath("UE_RadioPagingInfo_r12.ce-ModeA-r13");
                 if (v.ce_mode_a_r13) |*val| {
                     runtime.ignore(val);
-                    try group_payload_0.encodeEnumerated(@as(i64, val.*), 1);
+                    const _enum_int_1235: i64 = @intFromEnum(val.*);
+                    try group_payload_0.encodeEnumerated(_enum_int_1235, 1);
                 }
             }
             if (v.ce_mode_b_r13 != null) {
                 group_payload_0.setPath("UE_RadioPagingInfo_r12.ce-ModeB-r13");
                 if (v.ce_mode_b_r13) |*val| {
                     runtime.ignore(val);
-                    try group_payload_0.encodeEnumerated(@as(i64, val.*), 1);
+                    const _enum_int_1236: i64 = @intFromEnum(val.*);
+                    try group_payload_0.encodeEnumerated(_enum_int_1236, 1);
                 }
             }
             const _group_bytes = group_payload_0.bytes();
@@ -133,28 +168,32 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const UE_RadioPagingInfo_r12) runtime
                 group_payload_1.setPath("UE_RadioPagingInfo_r12.wakeUpSignal-r15");
                 if (v.wake_up_signal_r15) |*val| {
                     runtime.ignore(val);
-                    try group_payload_1.encodeEnumerated(@as(i64, val.*), 1);
+                    const _enum_int_1237: i64 = @intFromEnum(val.*);
+                    try group_payload_1.encodeEnumerated(_enum_int_1237, 1);
                 }
             }
             if (v.wake_up_signal_tdd_r15 != null) {
                 group_payload_1.setPath("UE_RadioPagingInfo_r12.wakeUpSignal-TDD-r15");
                 if (v.wake_up_signal_tdd_r15) |*val| {
                     runtime.ignore(val);
-                    try group_payload_1.encodeEnumerated(@as(i64, val.*), 1);
+                    const _enum_int_1238: i64 = @intFromEnum(val.*);
+                    try group_payload_1.encodeEnumerated(_enum_int_1238, 1);
                 }
             }
             if (v.wake_up_signal_min_gap_e_drx_r15 != null) {
                 group_payload_1.setPath("UE_RadioPagingInfo_r12.wakeUpSignalMinGap-eDRX-r15");
                 if (v.wake_up_signal_min_gap_e_drx_r15) |*val| {
                     runtime.ignore(val);
-                    try group_payload_1.encodeEnumerated(@as(i64, val.*), 4);
+                    const _enum_int_1239: i64 = @intFromEnum(val.*);
+                    try group_payload_1.encodeEnumerated(_enum_int_1239, 4);
                 }
             }
             if (v.wake_up_signal_min_gap_e_drx_tdd_r15 != null) {
                 group_payload_1.setPath("UE_RadioPagingInfo_r12.wakeUpSignalMinGap-eDRX-TDD-r15");
                 if (v.wake_up_signal_min_gap_e_drx_tdd_r15) |*val| {
                     runtime.ignore(val);
-                    try group_payload_1.encodeEnumerated(@as(i64, val.*), 4);
+                    const _enum_int_1240: i64 = @intFromEnum(val.*);
+                    try group_payload_1.encodeEnumerated(_enum_int_1240, 4);
                 }
             }
             const _group_bytes = group_payload_1.bytes();
@@ -179,35 +218,40 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const UE_RadioPagingInfo_r12) runtime
                 group_payload_2.setPath("UE_RadioPagingInfo_r12.ue-CategoryDL-v1610");
                 if (v.ue_category_dl_v1610) |*val| {
                     runtime.ignore(val);
-                    try group_payload_2.encodeEnumerated(@as(i64, val.*), 1);
+                    const _enum_int_1241: i64 = @intFromEnum(val.*);
+                    try group_payload_2.encodeEnumerated(_enum_int_1241, 1);
                 }
             }
             if (v.group_wake_up_signal_r16 != null) {
                 group_payload_2.setPath("UE_RadioPagingInfo_r12.groupWakeUpSignal-r16");
                 if (v.group_wake_up_signal_r16) |*val| {
                     runtime.ignore(val);
-                    try group_payload_2.encodeEnumerated(@as(i64, val.*), 1);
+                    const _enum_int_1242: i64 = @intFromEnum(val.*);
+                    try group_payload_2.encodeEnumerated(_enum_int_1242, 1);
                 }
             }
             if (v.group_wake_up_signal_tdd_r16 != null) {
                 group_payload_2.setPath("UE_RadioPagingInfo_r12.groupWakeUpSignalTDD-r16");
                 if (v.group_wake_up_signal_tdd_r16) |*val| {
                     runtime.ignore(val);
-                    try group_payload_2.encodeEnumerated(@as(i64, val.*), 1);
+                    const _enum_int_1243: i64 = @intFromEnum(val.*);
+                    try group_payload_2.encodeEnumerated(_enum_int_1243, 1);
                 }
             }
             if (v.group_wake_up_signal_alternation_r16 != null) {
                 group_payload_2.setPath("UE_RadioPagingInfo_r12.groupWakeUpSignalAlternation-r16");
                 if (v.group_wake_up_signal_alternation_r16) |*val| {
                     runtime.ignore(val);
-                    try group_payload_2.encodeEnumerated(@as(i64, val.*), 1);
+                    const _enum_int_1244: i64 = @intFromEnum(val.*);
+                    try group_payload_2.encodeEnumerated(_enum_int_1244, 1);
                 }
             }
             if (v.group_wake_up_signal_alternation_tdd_r16 != null) {
                 group_payload_2.setPath("UE_RadioPagingInfo_r12.groupWakeUpSignalAlternationTDD-r16");
                 if (v.group_wake_up_signal_alternation_tdd_r16) |*val| {
                     runtime.ignore(val);
-                    try group_payload_2.encodeEnumerated(@as(i64, val.*), 1);
+                    const _enum_int_1245: i64 = @intFromEnum(val.*);
+                    try group_payload_2.encodeEnumerated(_enum_int_1245, 1);
                 }
             }
             const _group_bytes = group_payload_2.bytes();
@@ -228,7 +272,8 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const UE_RadioPagingInfo_r12) runtime
                 group_payload_3.setPath("UE_RadioPagingInfo_r12.inactiveStatePO-Determination-r17");
                 if (v.inactive_state_po_determination_r17) |*val| {
                     runtime.ignore(val);
-                    try group_payload_3.encodeEnumerated(@as(i64, val.*), 1);
+                    const _enum_int_1246: i64 = @intFromEnum(val.*);
+                    try group_payload_3.encodeEnumerated(_enum_int_1246, 1);
                 }
             }
             const _group_bytes = group_payload_3.bytes();
@@ -304,19 +349,19 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!UE_RadioPagingInfo_r12 {
                     const p_2 = try payload.decodeBoolean();
                     if (p_0) {
                         payload.setPath("UE_RadioPagingInfo_r12.ue-CategoryDL-v1310");
-                        v.ue_category_dl_v1310 = try payload.decodeEnumerated(1);
+                        v.ue_category_dl_v1310 = @enumFromInt(try payload.decodeEnumerated(1));
                     } else {
                         v.ue_category_dl_v1310 = null;
                     }
                     if (p_1) {
                         payload.setPath("UE_RadioPagingInfo_r12.ce-ModeA-r13");
-                        v.ce_mode_a_r13 = try payload.decodeEnumerated(1);
+                        v.ce_mode_a_r13 = @enumFromInt(try payload.decodeEnumerated(1));
                     } else {
                         v.ce_mode_a_r13 = null;
                     }
                     if (p_2) {
                         payload.setPath("UE_RadioPagingInfo_r12.ce-ModeB-r13");
-                        v.ce_mode_b_r13 = try payload.decodeEnumerated(1);
+                        v.ce_mode_b_r13 = @enumFromInt(try payload.decodeEnumerated(1));
                     } else {
                         v.ce_mode_b_r13 = null;
                     }
@@ -328,25 +373,25 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!UE_RadioPagingInfo_r12 {
                     const p_3 = try payload.decodeBoolean();
                     if (p_0) {
                         payload.setPath("UE_RadioPagingInfo_r12.wakeUpSignal-r15");
-                        v.wake_up_signal_r15 = try payload.decodeEnumerated(1);
+                        v.wake_up_signal_r15 = @enumFromInt(try payload.decodeEnumerated(1));
                     } else {
                         v.wake_up_signal_r15 = null;
                     }
                     if (p_1) {
                         payload.setPath("UE_RadioPagingInfo_r12.wakeUpSignal-TDD-r15");
-                        v.wake_up_signal_tdd_r15 = try payload.decodeEnumerated(1);
+                        v.wake_up_signal_tdd_r15 = @enumFromInt(try payload.decodeEnumerated(1));
                     } else {
                         v.wake_up_signal_tdd_r15 = null;
                     }
                     if (p_2) {
                         payload.setPath("UE_RadioPagingInfo_r12.wakeUpSignalMinGap-eDRX-r15");
-                        v.wake_up_signal_min_gap_e_drx_r15 = try payload.decodeEnumerated(4);
+                        v.wake_up_signal_min_gap_e_drx_r15 = @enumFromInt(try payload.decodeEnumerated(4));
                     } else {
                         v.wake_up_signal_min_gap_e_drx_r15 = null;
                     }
                     if (p_3) {
                         payload.setPath("UE_RadioPagingInfo_r12.wakeUpSignalMinGap-eDRX-TDD-r15");
-                        v.wake_up_signal_min_gap_e_drx_tdd_r15 = try payload.decodeEnumerated(4);
+                        v.wake_up_signal_min_gap_e_drx_tdd_r15 = @enumFromInt(try payload.decodeEnumerated(4));
                     } else {
                         v.wake_up_signal_min_gap_e_drx_tdd_r15 = null;
                     }
@@ -359,31 +404,31 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!UE_RadioPagingInfo_r12 {
                     const p_4 = try payload.decodeBoolean();
                     if (p_0) {
                         payload.setPath("UE_RadioPagingInfo_r12.ue-CategoryDL-v1610");
-                        v.ue_category_dl_v1610 = try payload.decodeEnumerated(1);
+                        v.ue_category_dl_v1610 = @enumFromInt(try payload.decodeEnumerated(1));
                     } else {
                         v.ue_category_dl_v1610 = null;
                     }
                     if (p_1) {
                         payload.setPath("UE_RadioPagingInfo_r12.groupWakeUpSignal-r16");
-                        v.group_wake_up_signal_r16 = try payload.decodeEnumerated(1);
+                        v.group_wake_up_signal_r16 = @enumFromInt(try payload.decodeEnumerated(1));
                     } else {
                         v.group_wake_up_signal_r16 = null;
                     }
                     if (p_2) {
                         payload.setPath("UE_RadioPagingInfo_r12.groupWakeUpSignalTDD-r16");
-                        v.group_wake_up_signal_tdd_r16 = try payload.decodeEnumerated(1);
+                        v.group_wake_up_signal_tdd_r16 = @enumFromInt(try payload.decodeEnumerated(1));
                     } else {
                         v.group_wake_up_signal_tdd_r16 = null;
                     }
                     if (p_3) {
                         payload.setPath("UE_RadioPagingInfo_r12.groupWakeUpSignalAlternation-r16");
-                        v.group_wake_up_signal_alternation_r16 = try payload.decodeEnumerated(1);
+                        v.group_wake_up_signal_alternation_r16 = @enumFromInt(try payload.decodeEnumerated(1));
                     } else {
                         v.group_wake_up_signal_alternation_r16 = null;
                     }
                     if (p_4) {
                         payload.setPath("UE_RadioPagingInfo_r12.groupWakeUpSignalAlternationTDD-r16");
-                        v.group_wake_up_signal_alternation_tdd_r16 = try payload.decodeEnumerated(1);
+                        v.group_wake_up_signal_alternation_tdd_r16 = @enumFromInt(try payload.decodeEnumerated(1));
                     } else {
                         v.group_wake_up_signal_alternation_tdd_r16 = null;
                     }
@@ -392,7 +437,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!UE_RadioPagingInfo_r12 {
                     const p_0 = try payload.decodeBoolean();
                     if (p_0) {
                         payload.setPath("UE_RadioPagingInfo_r12.inactiveStatePO-Determination-r17");
-                        v.inactive_state_po_determination_r17 = try payload.decodeEnumerated(1);
+                        v.inactive_state_po_determination_r17 = @enumFromInt(try payload.decodeEnumerated(1));
                     } else {
                         v.inactive_state_po_determination_r17 = null;
                     }

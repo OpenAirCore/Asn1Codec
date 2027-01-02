@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // UE_MulticastMRBs_ToBeSetup_atModify_List is a SEQUENCE OF type
 pub const UE_MulticastMRBs_ToBeSetup_atModify_List = []root.UE_MulticastMRBs_ToBeSetup_atModify_ItemIEs;
@@ -11,7 +12,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const UE_MulticastMRBs_ToBeSetup_atMo
     b.setPath("UE_MulticastMRBs_ToBeSetup_atModify_List");
     try runtime.encodeList(b, root.UE_MulticastMRBs_ToBeSetup_atModify_ItemIEs, v.*, 1, root.maxnoofMRBsforUE, false, struct {
         fn item(enc: *runtime.Encoder, item_val: *const root.UE_MulticastMRBs_ToBeSetup_atModify_ItemIEs) runtime.Error!void {
-            try root.encode_UE_MulticastMRBs_ToBeSetup_atModify_ItemIEs(enc, &item_val.*);
+            try internal.encode_UE_MulticastMRBs_ToBeSetup_atModify_ItemIEs(enc, &item_val.*);
         }
     }.item);
 }
@@ -22,7 +23,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!UE_MulticastMRBs_ToBeSetup_
     b.setPath("UE_MulticastMRBs_ToBeSetup_atModify_List");
     return try runtime.decodeList(b, root.UE_MulticastMRBs_ToBeSetup_atModify_ItemIEs, 1, root.maxnoofMRBsforUE, false, struct {
         fn item(dec: *runtime.Decoder) runtime.Error!root.UE_MulticastMRBs_ToBeSetup_atModify_ItemIEs {
-            return try root.decode_UE_MulticastMRBs_ToBeSetup_atModify_ItemIEs(dec);
+            return try internal.decode_UE_MulticastMRBs_ToBeSetup_atModify_ItemIEs(dec);
         }
     }.item);
 }

@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // Extended_NR_CGI_Support_List is a SEQUENCE OF type
 pub const Extended_NR_CGI_Support_List = []root.Extended_NR_CGI_Support_Item;
@@ -11,7 +12,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const Extended_NR_CGI_Support_List) r
     b.setPath("Extended_NR_CGI_Support_List");
     try runtime.encodeList(b, root.Extended_NR_CGI_Support_Item, v.*, 1, root.maxnoofExtNRCGI, false, struct {
         fn item(enc: *runtime.Encoder, item_val: *const root.Extended_NR_CGI_Support_Item) runtime.Error!void {
-            try root.encode_Extended_NR_CGI_Support_Item(enc, &item_val.*);
+            try internal.encode_Extended_NR_CGI_Support_Item(enc, &item_val.*);
         }
     }.item);
 }
@@ -22,7 +23,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!Extended_NR_CGI_Support_Lis
     b.setPath("Extended_NR_CGI_Support_List");
     return try runtime.decodeList(b, root.Extended_NR_CGI_Support_Item, 1, root.maxnoofExtNRCGI, false, struct {
         fn item(dec: *runtime.Decoder) runtime.Error!root.Extended_NR_CGI_Support_Item {
-            return try root.decode_Extended_NR_CGI_Support_Item(dec);
+            return try internal.decode_Extended_NR_CGI_Support_Item(dec);
         }
     }.item);
 }

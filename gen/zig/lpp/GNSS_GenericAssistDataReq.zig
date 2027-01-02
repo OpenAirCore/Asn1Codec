@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // GNSS_GenericAssistDataReq is a SEQUENCE OF type
 pub const GNSS_GenericAssistDataReq = []root.GNSS_GenericAssistDataReqElement;
@@ -11,7 +12,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const GNSS_GenericAssistDataReq) runt
     b.setPath("GNSS_GenericAssistDataReq");
     try runtime.encodeList(b, root.GNSS_GenericAssistDataReqElement, v.*, 1, 16, false, struct {
         fn item(enc: *runtime.Encoder, item_val: *const root.GNSS_GenericAssistDataReqElement) runtime.Error!void {
-            try root.encode_GNSS_GenericAssistDataReqElement(enc, &item_val.*);
+            try internal.encode_GNSS_GenericAssistDataReqElement(enc, &item_val.*);
         }
     }.item);
 }
@@ -22,7 +23,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!GNSS_GenericAssistDataReq {
     b.setPath("GNSS_GenericAssistDataReq");
     return try runtime.decodeList(b, root.GNSS_GenericAssistDataReqElement, 1, 16, false, struct {
         fn item(dec: *runtime.Decoder) runtime.Error!root.GNSS_GenericAssistDataReqElement {
-            return try root.decode_GNSS_GenericAssistDataReqElement(dec);
+            return try internal.decode_GNSS_GenericAssistDataReqElement(dec);
         }
     }.item);
 }

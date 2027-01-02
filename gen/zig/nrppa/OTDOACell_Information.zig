@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // OTDOACell_Information is a SEQUENCE OF type
 pub const OTDOACell_Information = []root.OTDOACell_Information_Item;
@@ -11,7 +12,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const OTDOACell_Information) runtime.
     b.setPath("OTDOACell_Information");
     try runtime.encodeList(b, root.OTDOACell_Information_Item, v.*, 1, root.maxnoOTDOAtypes, false, struct {
         fn item(enc: *runtime.Encoder, item_val: *const root.OTDOACell_Information_Item) runtime.Error!void {
-            try root.encode_OTDOACell_Information_Item(enc, &item_val.*);
+            try internal.encode_OTDOACell_Information_Item(enc, &item_val.*);
         }
     }.item);
 }
@@ -22,7 +23,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!OTDOACell_Information {
     b.setPath("OTDOACell_Information");
     return try runtime.decodeList(b, root.OTDOACell_Information_Item, 1, root.maxnoOTDOAtypes, false, struct {
         fn item(dec: *runtime.Decoder) runtime.Error!root.OTDOACell_Information_Item {
-            return try root.decode_OTDOACell_Information_Item(dec);
+            return try internal.decode_OTDOACell_Information_Item(dec);
         }
     }.item);
 }

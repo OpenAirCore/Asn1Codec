@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // LCStoGCSTranslationList is a SEQUENCE OF type
 pub const LCStoGCSTranslationList = []root.LCStoGCSTranslation;
@@ -11,7 +12,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const LCStoGCSTranslationList) runtim
     b.setPath("LCStoGCSTranslationList");
     try runtime.encodeList(b, root.LCStoGCSTranslation, v.*, 1, 3, false, struct {
         fn item(enc: *runtime.Encoder, item_val: *const root.LCStoGCSTranslation) runtime.Error!void {
-            try root.encode_LCStoGCSTranslation(enc, &item_val.*);
+            try internal.encode_LCStoGCSTranslation(enc, &item_val.*);
         }
     }.item);
 }
@@ -22,7 +23,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!LCStoGCSTranslationList {
     b.setPath("LCStoGCSTranslationList");
     return try runtime.decodeList(b, root.LCStoGCSTranslation, 1, 3, false, struct {
         fn item(dec: *runtime.Decoder) runtime.Error!root.LCStoGCSTranslation {
-            return try root.decode_LCStoGCSTranslation(dec);
+            return try internal.decode_LCStoGCSTranslation(dec);
         }
     }.item);
 }

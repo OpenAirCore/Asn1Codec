@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // RRCResume_v1560_IEs is a SEQUENCE type
 pub const RRCResume_v1560_IEs = struct {
@@ -11,27 +12,44 @@ pub const RRCResume_v1560_IEs = struct {
     radio_bearer_config2_raw_decode_error: ?runtime.Error = null,
     sk_counter: ?root.SK_Counter = null,
     non_critical_extension: ?root.RRCResume_v1610_IEs = null,
-    pub fn setRadioBearerConfig2Raw(self: *@This(), data: []const u8) runtime.Error!void { self.radio_bearer_config2_raw = data; self.radio_bearer_config2 = null; }
+    pub fn setRadioBearerConfig2Raw(self: *@This(), data: []const u8) void { self.radio_bearer_config2_raw = data; self.radio_bearer_config2 = null; }
     pub fn getRadioBearerConfig2Raw(self: *const @This()) ?[]const u8 { return self.radio_bearer_config2_raw; }
     pub fn useRadioBearerConfig2Typed(self: *@This()) void { self.radio_bearer_config2_raw = null; self.radio_bearer_config2_raw_decode_error = null; }
     pub fn RadioBearerConfig2DecodeError(self: *const @This()) ?runtime.Error { return self.radio_bearer_config2_raw_decode_error; }
-    pub fn setContainingRaw(self: *@This(), data: []const u8) runtime.Error!void { return self.setRadioBearerConfig2Raw(data); }
+    pub fn setContainingRaw(self: *@This(), data: []const u8) void { self.setRadioBearerConfig2Raw(data); }
     pub fn getContainingRaw(self: *const @This()) ?[]const u8 { return self.getRadioBearerConfig2Raw(); }
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
@@ -47,7 +65,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const RRCResume_v1560_IEs) runtime.Er
         } else if (v.radio_bearer_config2) |typed_val| {
             var child_radio_bearer_config2 = b.newChild();
             defer child_radio_bearer_config2.deinit();
-            try root.encode_RadioBearerConfig(&child_radio_bearer_config2, typed_val);
+            try internal.encode_RadioBearerConfig(&child_radio_bearer_config2, typed_val);
             try b.encodeOctetString(child_radio_bearer_config2.bytes(), 0, -1);
         } else {
             return b.fail(error.ConstraintViolation);
@@ -57,14 +75,14 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const RRCResume_v1560_IEs) runtime.Er
         b.setPath("RRCResume_v1560_IEs.sk-Counter");
         if (v.sk_counter) |*val| {
             runtime.ignore(val);
-            try root.encode_SK_Counter(b, &val.*);
+            try internal.encode_SK_Counter(b, &val.*);
         }
     }
     if (v.non_critical_extension != null) {
         b.setPath("RRCResume_v1560_IEs.nonCriticalExtension");
         if (v.non_critical_extension) |*val| {
             runtime.ignore(val);
-            try root.encode_RRCResume_v1610_IEs(b, &val.*);
+            try internal.encode_RRCResume_v1610_IEs(b, &val.*);
         }
     }
 }
@@ -83,7 +101,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!RRCResume_v1560_IEs {
         v.radio_bearer_config2_raw = data_radio_bearer_config2;
         v.radio_bearer_config2_raw_decode_error = null;
         var payload_radio_bearer_config2 = b.childNoDiag(data_radio_bearer_config2);
-        const ptr_radio_bearer_config2_val = root.decode_RadioBearerConfig(&payload_radio_bearer_config2) catch |err| blk: {
+        const ptr_radio_bearer_config2_val = internal.decode_RadioBearerConfig(&payload_radio_bearer_config2) catch |err| blk: {
                 v.radio_bearer_config2_raw_decode_error = err;
                 v.radio_bearer_config2 = null;
             break :blk null;
@@ -102,13 +120,13 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!RRCResume_v1560_IEs {
     }
     if (_p_1) {
         b.setPath("RRCResume_v1560_IEs.sk-Counter");
-        v.sk_counter = try root.decode_SK_Counter(b);
+        v.sk_counter = try internal.decode_SK_Counter(b);
     } else {
         v.sk_counter = null;
     }
     if (_p_2) {
         b.setPath("RRCResume_v1560_IEs.nonCriticalExtension");
-        v.non_critical_extension = try root.decode_RRCResume_v1610_IEs(b);
+        v.non_critical_extension = try internal.decode_RRCResume_v1610_IEs(b);
     } else {
         v.non_critical_extension = null;
     }

@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // ENBX2GTPTLAs is a SEQUENCE OF type
 pub const ENBX2GTPTLAs = []root.TransportLayerAddress;
@@ -11,7 +12,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const ENBX2GTPTLAs) runtime.Error!voi
     b.setPath("ENBX2GTPTLAs");
     try runtime.encodeList(b, root.TransportLayerAddress, v.*, 1, root.maxnoofeNBX2GTPTLAs, false, struct {
         fn item(enc: *runtime.Encoder, item_val: *const root.TransportLayerAddress) runtime.Error!void {
-            try root.encode_TransportLayerAddress(enc, &item_val.*);
+            try internal.encode_TransportLayerAddress(enc, &item_val.*);
         }
     }.item);
 }
@@ -22,7 +23,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!ENBX2GTPTLAs {
     b.setPath("ENBX2GTPTLAs");
     return try runtime.decodeList(b, root.TransportLayerAddress, 1, root.maxnoofeNBX2GTPTLAs, false, struct {
         fn item(dec: *runtime.Decoder) runtime.Error!root.TransportLayerAddress {
-            return try root.decode_TransportLayerAddress(dec);
+            return try internal.decode_TransportLayerAddress(dec);
         }
     }.item);
 }

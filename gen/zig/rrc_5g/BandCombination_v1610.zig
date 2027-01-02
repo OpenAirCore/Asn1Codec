@@ -3,31 +3,52 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
+
+pub const BandCombination_v1610_PowerClass_v1610 = enum(i64) { pc1dot5 = 0, };
+pub const BandCombination_v1610_PowerClassNRPart_r16 = enum(i64) { pc1 = 0, pc2 = 1, pc3 = 2, pc5 = 3, };
 
 // BandCombination_v1610 is a SEQUENCE type
 pub const BandCombination_v1610 = struct {
     band_list_v1610: ?[]root.BandParameters_v1610 = null,
     ca_parameters_nr_v1610: ?root.CA_ParametersNR_v1610 = null,
     ca_parameters_nrdc_v1610: ?root.CA_ParametersNRDC_v1610 = null,
-    power_class_v1610: ?i64 = null,
-    power_class_nr_part_r16: ?i64 = null,
+    power_class_v1610: ?BandCombination_v1610_PowerClass_v1610 = null,
+    power_class_nr_part_r16: ?BandCombination_v1610_PowerClassNRPart_r16 = null,
     feature_set_combination_daps_r16: ?root.FeatureSetCombinationId = null,
     mrdc_parameters_v1620: ?root.MRDC_Parameters_v1620 = null,
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
@@ -44,49 +65,51 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const BandCombination_v1610) runtime.
         b.setPath("BandCombination_v1610.bandList-v1610");
         if (v.band_list_v1610) |*val| {
             runtime.ignore(val);
-            try runtime.encodeList(b, root.BandParameters_v1610, val.*, 1, root.maxSimultaneousBands, false, root.encode_BandParameters_v1610);
+            try runtime.encodeList(b, root.BandParameters_v1610, val.*, 1, root.maxSimultaneousBands, false, internal.encode_BandParameters_v1610);
         }
     }
     if (v.ca_parameters_nr_v1610 != null) {
         b.setPath("BandCombination_v1610.ca-ParametersNR-v1610");
         if (v.ca_parameters_nr_v1610) |*val| {
             runtime.ignore(val);
-            try root.encode_CA_ParametersNR_v1610(b, &val.*);
+            try internal.encode_CA_ParametersNR_v1610(b, &val.*);
         }
     }
     if (v.ca_parameters_nrdc_v1610 != null) {
         b.setPath("BandCombination_v1610.ca-ParametersNRDC-v1610");
         if (v.ca_parameters_nrdc_v1610) |*val| {
             runtime.ignore(val);
-            try root.encode_CA_ParametersNRDC_v1610(b, &val.*);
+            try internal.encode_CA_ParametersNRDC_v1610(b, &val.*);
         }
     }
     if (v.power_class_v1610 != null) {
         b.setPath("BandCombination_v1610.powerClass-v1610");
         if (v.power_class_v1610) |*val| {
             runtime.ignore(val);
-            try b.encodeEnumerated(@as(i64, val.*), 1);
+            const _enum_int_721: i64 = @intFromEnum(val.*);
+            try b.encodeEnumerated(_enum_int_721, 1);
         }
     }
     if (v.power_class_nr_part_r16 != null) {
         b.setPath("BandCombination_v1610.powerClassNRPart-r16");
         if (v.power_class_nr_part_r16) |*val| {
             runtime.ignore(val);
-            try b.encodeEnumerated(@as(i64, val.*), 4);
+            const _enum_int_722: i64 = @intFromEnum(val.*);
+            try b.encodeEnumerated(_enum_int_722, 4);
         }
     }
     if (v.feature_set_combination_daps_r16 != null) {
         b.setPath("BandCombination_v1610.featureSetCombinationDAPS-r16");
         if (v.feature_set_combination_daps_r16) |*val| {
             runtime.ignore(val);
-            try root.encode_FeatureSetCombinationId(b, &val.*);
+            try internal.encode_FeatureSetCombinationId(b, &val.*);
         }
     }
     if (v.mrdc_parameters_v1620 != null) {
         b.setPath("BandCombination_v1610.mrdc-Parameters-v1620");
         if (v.mrdc_parameters_v1620) |*val| {
             runtime.ignore(val);
-            try root.encode_MRDC_Parameters_v1620(b, &val.*);
+            try internal.encode_MRDC_Parameters_v1620(b, &val.*);
         }
     }
 }
@@ -105,43 +128,43 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!BandCombination_v1610 {
     const _p_6 = try b.decodeBoolean();
     if (_p_0) {
         b.setPath("BandCombination_v1610.bandList-v1610");
-        v.band_list_v1610 = try runtime.decodeList(b, root.BandParameters_v1610, 1, root.maxSimultaneousBands, false, root.decode_BandParameters_v1610);
+        v.band_list_v1610 = try runtime.decodeList(b, root.BandParameters_v1610, 1, root.maxSimultaneousBands, false, internal.decode_BandParameters_v1610);
     } else {
         v.band_list_v1610 = null;
     }
     if (_p_1) {
         b.setPath("BandCombination_v1610.ca-ParametersNR-v1610");
-        v.ca_parameters_nr_v1610 = try root.decode_CA_ParametersNR_v1610(b);
+        v.ca_parameters_nr_v1610 = try internal.decode_CA_ParametersNR_v1610(b);
     } else {
         v.ca_parameters_nr_v1610 = null;
     }
     if (_p_2) {
         b.setPath("BandCombination_v1610.ca-ParametersNRDC-v1610");
-        v.ca_parameters_nrdc_v1610 = try root.decode_CA_ParametersNRDC_v1610(b);
+        v.ca_parameters_nrdc_v1610 = try internal.decode_CA_ParametersNRDC_v1610(b);
     } else {
         v.ca_parameters_nrdc_v1610 = null;
     }
     if (_p_3) {
         b.setPath("BandCombination_v1610.powerClass-v1610");
-        v.power_class_v1610 = try b.decodeEnumerated(1);
+        v.power_class_v1610 = @enumFromInt(try b.decodeEnumerated(1));
     } else {
         v.power_class_v1610 = null;
     }
     if (_p_4) {
         b.setPath("BandCombination_v1610.powerClassNRPart-r16");
-        v.power_class_nr_part_r16 = try b.decodeEnumerated(4);
+        v.power_class_nr_part_r16 = @enumFromInt(try b.decodeEnumerated(4));
     } else {
         v.power_class_nr_part_r16 = null;
     }
     if (_p_5) {
         b.setPath("BandCombination_v1610.featureSetCombinationDAPS-r16");
-        v.feature_set_combination_daps_r16 = try root.decode_FeatureSetCombinationId(b);
+        v.feature_set_combination_daps_r16 = try internal.decode_FeatureSetCombinationId(b);
     } else {
         v.feature_set_combination_daps_r16 = null;
     }
     if (_p_6) {
         b.setPath("BandCombination_v1610.mrdc-Parameters-v1620");
-        v.mrdc_parameters_v1620 = try root.decode_MRDC_Parameters_v1620(b);
+        v.mrdc_parameters_v1620 = try internal.decode_MRDC_Parameters_v1620(b);
     } else {
         v.mrdc_parameters_v1620 = null;
     }

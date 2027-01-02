@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // System_BearerContextSetupResponse is a CHOICE type
 pub const System_BearerContextSetupResponse = union(enum) {
@@ -11,20 +12,37 @@ pub const System_BearerContextSetupResponse = union(enum) {
     ng_ran_bearer_context_setup_response: []root.NG_RAN_BearerContextSetupResponse,
     choice_extension: []root.System_BearerContextSetupResponse_ExtIEs,
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
@@ -45,21 +63,21 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const System_BearerContextSetupRespon
             runtime.ignore(payload);
             try b.encodeEnumerated(0, 3);
             b.setPath("System_BearerContextSetupResponse.e-UTRAN-BearerContextSetupResponse");
-            try runtime.encodeList(b, root.EUTRAN_BearerContextSetupResponse, payload, 0, root.maxProtocolIEs, false, root.encode_EUTRAN_BearerContextSetupResponse);
+            try runtime.encodeList(b, root.EUTRAN_BearerContextSetupResponse, payload, 0, root.maxProtocolIEs, false, internal.encode_EUTRAN_BearerContextSetupResponse);
             return;
         },
         .ng_ran_bearer_context_setup_response => |payload| {
             runtime.ignore(payload);
             try b.encodeEnumerated(1, 3);
             b.setPath("System_BearerContextSetupResponse.nG-RAN-BearerContextSetupResponse");
-            try runtime.encodeList(b, root.NG_RAN_BearerContextSetupResponse, payload, 0, root.maxProtocolIEs, false, root.encode_NG_RAN_BearerContextSetupResponse);
+            try runtime.encodeList(b, root.NG_RAN_BearerContextSetupResponse, payload, 0, root.maxProtocolIEs, false, internal.encode_NG_RAN_BearerContextSetupResponse);
             return;
         },
         .choice_extension => |payload| {
             runtime.ignore(payload);
             try b.encodeEnumerated(2, 3);
             b.setPath("System_BearerContextSetupResponse.choice-extension");
-            try runtime.encodeList(b, root.System_BearerContextSetupResponse_ExtIEs, payload, 0, -1, false, root.encode_System_BearerContextSetupResponse_ExtIEs);
+            try runtime.encodeList(b, root.System_BearerContextSetupResponse_ExtIEs, payload, 0, -1, false, internal.encode_System_BearerContextSetupResponse_ExtIEs);
             return;
         },
     }
@@ -74,19 +92,19 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!System_BearerContextSetupRe
         0 => {
             b.setPath("System_BearerContextSetupResponse.e-UTRAN-BearerContextSetupResponse");
             var _val: []root.EUTRAN_BearerContextSetupResponse = undefined;
-            _val = try runtime.decodeList(b, root.EUTRAN_BearerContextSetupResponse, 0, root.maxProtocolIEs, false, root.decode_EUTRAN_BearerContextSetupResponse);
+            _val = try runtime.decodeList(b, root.EUTRAN_BearerContextSetupResponse, 0, root.maxProtocolIEs, false, internal.decode_EUTRAN_BearerContextSetupResponse);
             return .{ .e_utran_bearer_context_setup_response = _val };
         },
         1 => {
             b.setPath("System_BearerContextSetupResponse.nG-RAN-BearerContextSetupResponse");
             var _val: []root.NG_RAN_BearerContextSetupResponse = undefined;
-            _val = try runtime.decodeList(b, root.NG_RAN_BearerContextSetupResponse, 0, root.maxProtocolIEs, false, root.decode_NG_RAN_BearerContextSetupResponse);
+            _val = try runtime.decodeList(b, root.NG_RAN_BearerContextSetupResponse, 0, root.maxProtocolIEs, false, internal.decode_NG_RAN_BearerContextSetupResponse);
             return .{ .ng_ran_bearer_context_setup_response = _val };
         },
         2 => {
             b.setPath("System_BearerContextSetupResponse.choice-extension");
             var _val: []root.System_BearerContextSetupResponse_ExtIEs = undefined;
-            _val = try runtime.decodeList(b, root.System_BearerContextSetupResponse_ExtIEs, 0, -1, false, root.decode_System_BearerContextSetupResponse_ExtIEs);
+            _val = try runtime.decodeList(b, root.System_BearerContextSetupResponse_ExtIEs, 0, -1, false, internal.decode_System_BearerContextSetupResponse_ExtIEs);
             return .{ .choice_extension = _val };
         },
         else => return b.fail(error.ConstraintViolation),

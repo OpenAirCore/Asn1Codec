@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // SL_TxPoolIdentity_v1310 is an INTEGER type
 pub const SL_TxPoolIdentity_v1310 = i64;

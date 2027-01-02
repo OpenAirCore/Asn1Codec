@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // QoEInformationList is a SEQUENCE OF type
 pub const QoEInformationList = []root.QoEInformationList_Item;
@@ -11,7 +12,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const QoEInformationList) runtime.Err
     b.setPath("QoEInformationList");
     try runtime.encodeList(b, root.QoEInformationList_Item, v.*, 1, root.maxnoofQoEInformation, false, struct {
         fn item(enc: *runtime.Encoder, item_val: *const root.QoEInformationList_Item) runtime.Error!void {
-            try root.encode_QoEInformationList_Item(enc, &item_val.*);
+            try internal.encode_QoEInformationList_Item(enc, &item_val.*);
         }
     }.item);
 }
@@ -22,7 +23,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!QoEInformationList {
     b.setPath("QoEInformationList");
     return try runtime.decodeList(b, root.QoEInformationList_Item, 1, root.maxnoofQoEInformation, false, struct {
         fn item(dec: *runtime.Decoder) runtime.Error!root.QoEInformationList_Item {
-            return try root.decode_QoEInformationList_Item(dec);
+            return try internal.decode_QoEInformationList_Item(dec);
         }
     }.item);
 }

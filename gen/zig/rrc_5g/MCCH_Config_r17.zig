@@ -3,28 +3,49 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
+
+pub const MCCH_Config_r17_Mcch_WindowDuration_r17 = enum(i64) { sl2 = 0, sl4 = 1, sl8 = 2, sl10 = 3, sl20 = 4, sl40 = 5, sl80 = 6, sl160 = 7, };
+pub const MCCH_Config_r17_Mcch_ModificationPeriod_r17 = enum(i64) { rf2 = 0, rf4 = 1, rf8 = 2, rf16 = 3, rf32 = 4, rf64 = 5, rf128 = 6, rf256 = 7, rf512 = 8, rf1024 = 9, r2048 = 10, rf4096 = 11, rf8192 = 12, rf16384 = 13, rf32768 = 14, rf65536 = 15, };
 
 // MCCH_Config_r17 is a SEQUENCE type
 pub const MCCH_Config_r17 = struct {
     mcch_repetition_period_and_offset_r17: root.MCCH_RepetitionPeriodAndOffset_r17 = .{ .none = {} },
     mcch_window_start_slot_r17: i64 = 0,
-    mcch_window_duration_r17: ?i64 = null,
-    mcch_modification_period_r17: i64 = 0,
+    mcch_window_duration_r17: ?MCCH_Config_r17_Mcch_WindowDuration_r17 = null,
+    mcch_modification_period_r17: MCCH_Config_r17_Mcch_ModificationPeriod_r17 = @as(MCCH_Config_r17_Mcch_ModificationPeriod_r17, .rf2),
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
@@ -32,18 +53,20 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const MCCH_Config_r17) runtime.Error!
     b.setPath("MCCH_Config_r17");
     try b.encodeBoolean(v.mcch_window_duration_r17 != null);
     b.setPath("MCCH_Config_r17.mcch-RepetitionPeriodAndOffset-r17");
-    try root.encode_MCCH_RepetitionPeriodAndOffset_r17(b, &v.mcch_repetition_period_and_offset_r17);
+    try internal.encode_MCCH_RepetitionPeriodAndOffset_r17(b, &v.mcch_repetition_period_and_offset_r17);
     b.setPath("MCCH_Config_r17.mcch-WindowStartSlot-r17");
     try b.encodeConstrainedInt(@as(i64, v.mcch_window_start_slot_r17), 0, 79);
     if (v.mcch_window_duration_r17 != null) {
         b.setPath("MCCH_Config_r17.mcch-WindowDuration-r17");
         if (v.mcch_window_duration_r17) |*val| {
             runtime.ignore(val);
-            try b.encodeEnumerated(@as(i64, val.*), 8);
+            const _enum_int_151: i64 = @intFromEnum(val.*);
+            try b.encodeEnumerated(_enum_int_151, 8);
         }
     }
     b.setPath("MCCH_Config_r17.mcch-ModificationPeriod-r17");
-    try b.encodeEnumerated(@as(i64, v.mcch_modification_period_r17), 16);
+    const _enum_int_152: i64 = @intFromEnum(v.mcch_modification_period_r17);
+    try b.encodeEnumerated(_enum_int_152, 16);
 }
 
 pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!MCCH_Config_r17 {
@@ -53,17 +76,17 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!MCCH_Config_r17 {
     var v: MCCH_Config_r17 = .{};
     const _p_2 = try b.decodeBoolean();
     b.setPath("MCCH_Config_r17.mcch-RepetitionPeriodAndOffset-r17");
-    v.mcch_repetition_period_and_offset_r17 = try root.decode_MCCH_RepetitionPeriodAndOffset_r17(b);
+    v.mcch_repetition_period_and_offset_r17 = try internal.decode_MCCH_RepetitionPeriodAndOffset_r17(b);
     b.setPath("MCCH_Config_r17.mcch-WindowStartSlot-r17");
     v.mcch_window_start_slot_r17 = try b.decodeConstrainedInt(0, 79);
     if (_p_2) {
         b.setPath("MCCH_Config_r17.mcch-WindowDuration-r17");
-        v.mcch_window_duration_r17 = try b.decodeEnumerated(8);
+        v.mcch_window_duration_r17 = @enumFromInt(try b.decodeEnumerated(8));
     } else {
         v.mcch_window_duration_r17 = null;
     }
     b.setPath("MCCH_Config_r17.mcch-ModificationPeriod-r17");
-    v.mcch_modification_period_r17 = try b.decodeEnumerated(16);
+    v.mcch_modification_period_r17 = @enumFromInt(try b.decodeEnumerated(16));
     return v;
 }
 

@@ -3,36 +3,54 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // GNBRxTxTimeDiffMeas_ExtIEs is an IE type of CLASS F1AP_PROTOCOL_IES
 pub const GNBRxTxTimeDiffMeas_ExtIEs = struct {
     id: root.ProtocolIE_ID = 0,
-    criticality: root.Criticality = 0,
+    criticality: root.Criticality = @as(root.Criticality, .reject),
     value: root.GNBRxTxTimeDiffMeas_ExtIEsValue = .{ .none = {} },
     unknown_value: ?[]u8 = null,
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const GNBRxTxTimeDiffMeas_ExtIEs) runtime.Error!void {
     b.setPath("GNBRxTxTimeDiffMeas_ExtIEs");
-    b.setIeContext(@as(i64, v.id), @as(i64, v.criticality));
-    try root.encode_ProtocolIE_ID(b, &v.id);
-    try root.encode_Criticality(b, &v.criticality);
+    b.setIeContext(@as(i64, v.id), @as(i64, @intFromEnum(v.criticality)));
+    try internal.encode_ProtocolIE_ID(b, &v.id);
+    try internal.encode_Criticality(b, &v.criticality);
     if (v.unknown_value) |data| {
         try b.encodeOctetString(data, 0, -1);
         return;
@@ -44,7 +62,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const GNBRxTxTimeDiffMeas_ExtIEs) run
             var child_storage = b.newChild();
             defer child_storage.deinit();
             const child = &child_storage;
-            try root.encode_ReportingGranularitykminus1(child, payload);
+            try internal.encode_ReportingGranularitykminus1(child, payload);
             if (b.encoding == .aper) b.alignToByte();
             try b.encodeOctetString(child.bytes(), 0, -1);
         },
@@ -53,7 +71,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const GNBRxTxTimeDiffMeas_ExtIEs) run
             var child_storage = b.newChild();
             defer child_storage.deinit();
             const child = &child_storage;
-            try root.encode_ReportingGranularitykminus2(child, payload);
+            try internal.encode_ReportingGranularitykminus2(child, payload);
             if (b.encoding == .aper) b.alignToByte();
             try b.encodeOctetString(child.bytes(), 0, -1);
         },
@@ -62,7 +80,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const GNBRxTxTimeDiffMeas_ExtIEs) run
             var child_storage = b.newChild();
             defer child_storage.deinit();
             const child = &child_storage;
-            try root.encode_ReportingGranularitykminus3(child, payload);
+            try internal.encode_ReportingGranularitykminus3(child, payload);
             if (b.encoding == .aper) b.alignToByte();
             try b.encodeOctetString(child.bytes(), 0, -1);
         },
@@ -71,7 +89,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const GNBRxTxTimeDiffMeas_ExtIEs) run
             var child_storage = b.newChild();
             defer child_storage.deinit();
             const child = &child_storage;
-            try root.encode_ReportingGranularitykminus4(child, payload);
+            try internal.encode_ReportingGranularitykminus4(child, payload);
             if (b.encoding == .aper) b.alignToByte();
             try b.encodeOctetString(child.bytes(), 0, -1);
         },
@@ -80,7 +98,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const GNBRxTxTimeDiffMeas_ExtIEs) run
             var child_storage = b.newChild();
             defer child_storage.deinit();
             const child = &child_storage;
-            try root.encode_ReportingGranularitykminus5(child, payload);
+            try internal.encode_ReportingGranularitykminus5(child, payload);
             if (b.encoding == .aper) b.alignToByte();
             try b.encodeOctetString(child.bytes(), 0, -1);
         },
@@ -89,7 +107,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const GNBRxTxTimeDiffMeas_ExtIEs) run
             var child_storage = b.newChild();
             defer child_storage.deinit();
             const child = &child_storage;
-            try root.encode_ReportingGranularitykminus6(child, payload);
+            try internal.encode_ReportingGranularitykminus6(child, payload);
             if (b.encoding == .aper) b.alignToByte();
             try b.encodeOctetString(child.bytes(), 0, -1);
         },
@@ -101,10 +119,10 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!GNBRxTxTimeDiffMeas_ExtIEs 
     defer b.leave();
     b.setPath("GNBRxTxTimeDiffMeas_ExtIEs");
     var v: GNBRxTxTimeDiffMeas_ExtIEs = .{};
-    v.id = try root.decode_ProtocolIE_ID(b);
-    v.criticality = try root.decode_Criticality(b);
-    b.setIeContext(@as(i64, v.id), @as(i64, v.criticality));
-    switch (@as(i64, v.id)) {
+    v.id = try internal.decode_ProtocolIE_ID(b);
+    v.criticality = try internal.decode_Criticality(b);
+    b.setIeContext(@as(i64, v.id), @as(i64, @intFromEnum(v.criticality)));
+    switch (v.id) {
         root.ProtocolIEID_id_ReportingGranularitykminus1 => {
             b.setPath("GNBRxTxTimeDiffMeas_ExtIEs.value.ReportingGranularitykminus1");
             if (b.encoding == .aper) b.alignToByte();
@@ -112,7 +130,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!GNBRxTxTimeDiffMeas_ExtIEs 
             var child_storage = b.child(data);
             const child = &child_storage;
             var val_tmp: root.ReportingGranularitykminus1 = undefined;
-            val_tmp = try root.decode_ReportingGranularitykminus1(child);
+            val_tmp = try internal.decode_ReportingGranularitykminus1(child);
             const ptr = try b.create(root.ReportingGranularitykminus1);
             ptr.* = val_tmp;
             v.value = .{ .reporting_granularitykminus1 = ptr };
@@ -124,7 +142,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!GNBRxTxTimeDiffMeas_ExtIEs 
             var child_storage = b.child(data);
             const child = &child_storage;
             var val_tmp: root.ReportingGranularitykminus2 = undefined;
-            val_tmp = try root.decode_ReportingGranularitykminus2(child);
+            val_tmp = try internal.decode_ReportingGranularitykminus2(child);
             const ptr = try b.create(root.ReportingGranularitykminus2);
             ptr.* = val_tmp;
             v.value = .{ .reporting_granularitykminus2 = ptr };
@@ -136,7 +154,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!GNBRxTxTimeDiffMeas_ExtIEs 
             var child_storage = b.child(data);
             const child = &child_storage;
             var val_tmp: root.ReportingGranularitykminus3 = undefined;
-            val_tmp = try root.decode_ReportingGranularitykminus3(child);
+            val_tmp = try internal.decode_ReportingGranularitykminus3(child);
             const ptr = try b.create(root.ReportingGranularitykminus3);
             ptr.* = val_tmp;
             v.value = .{ .reporting_granularitykminus3 = ptr };
@@ -148,7 +166,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!GNBRxTxTimeDiffMeas_ExtIEs 
             var child_storage = b.child(data);
             const child = &child_storage;
             var val_tmp: root.ReportingGranularitykminus4 = undefined;
-            val_tmp = try root.decode_ReportingGranularitykminus4(child);
+            val_tmp = try internal.decode_ReportingGranularitykminus4(child);
             const ptr = try b.create(root.ReportingGranularitykminus4);
             ptr.* = val_tmp;
             v.value = .{ .reporting_granularitykminus4 = ptr };
@@ -160,7 +178,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!GNBRxTxTimeDiffMeas_ExtIEs 
             var child_storage = b.child(data);
             const child = &child_storage;
             var val_tmp: root.ReportingGranularitykminus5 = undefined;
-            val_tmp = try root.decode_ReportingGranularitykminus5(child);
+            val_tmp = try internal.decode_ReportingGranularitykminus5(child);
             const ptr = try b.create(root.ReportingGranularitykminus5);
             ptr.* = val_tmp;
             v.value = .{ .reporting_granularitykminus5 = ptr };
@@ -172,7 +190,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!GNBRxTxTimeDiffMeas_ExtIEs 
             var child_storage = b.child(data);
             const child = &child_storage;
             var val_tmp: root.ReportingGranularitykminus6 = undefined;
-            val_tmp = try root.decode_ReportingGranularitykminus6(child);
+            val_tmp = try internal.decode_ReportingGranularitykminus6(child);
             const ptr = try b.create(root.ReportingGranularitykminus6);
             ptr.* = val_tmp;
             v.value = .{ .reporting_granularitykminus6 = ptr };
@@ -185,65 +203,65 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!GNBRxTxTimeDiffMeas_ExtIEs 
 }
 
 pub fn validateImpl(v: *const GNBRxTxTimeDiffMeas_ExtIEs) runtime.Error!void {
-    switch (@as(i64, v.id)) {
+    switch (v.id) {
         root.ProtocolIEID_id_ReportingGranularitykminus1 => {
             switch (v.value) {
                 .reporting_granularitykminus1 => |payload| {
-                    root.validate_ReportingGranularitykminus1(payload) catch return error.ConstraintViolation;
+                    internal.validate_ReportingGranularitykminus1(payload) catch return error.ConstraintViolation;
                 },
                 else => return error.ConstraintViolation,
             }
-            if (@as(i64, v.criticality) != root.CriticalityIgnore) return error.ConstraintViolation;
+            if (v.criticality != root.CriticalityIgnore) return error.ConstraintViolation;
             return;
         },
         root.ProtocolIEID_id_ReportingGranularitykminus2 => {
             switch (v.value) {
                 .reporting_granularitykminus2 => |payload| {
-                    root.validate_ReportingGranularitykminus2(payload) catch return error.ConstraintViolation;
+                    internal.validate_ReportingGranularitykminus2(payload) catch return error.ConstraintViolation;
                 },
                 else => return error.ConstraintViolation,
             }
-            if (@as(i64, v.criticality) != root.CriticalityIgnore) return error.ConstraintViolation;
+            if (v.criticality != root.CriticalityIgnore) return error.ConstraintViolation;
             return;
         },
         root.ProtocolIEID_id_ReportingGranularitykminus3 => {
             switch (v.value) {
                 .reporting_granularitykminus3 => |payload| {
-                    root.validate_ReportingGranularitykminus3(payload) catch return error.ConstraintViolation;
+                    internal.validate_ReportingGranularitykminus3(payload) catch return error.ConstraintViolation;
                 },
                 else => return error.ConstraintViolation,
             }
-            if (@as(i64, v.criticality) != root.CriticalityIgnore) return error.ConstraintViolation;
+            if (v.criticality != root.CriticalityIgnore) return error.ConstraintViolation;
             return;
         },
         root.ProtocolIEID_id_ReportingGranularitykminus4 => {
             switch (v.value) {
                 .reporting_granularitykminus4 => |payload| {
-                    root.validate_ReportingGranularitykminus4(payload) catch return error.ConstraintViolation;
+                    internal.validate_ReportingGranularitykminus4(payload) catch return error.ConstraintViolation;
                 },
                 else => return error.ConstraintViolation,
             }
-            if (@as(i64, v.criticality) != root.CriticalityIgnore) return error.ConstraintViolation;
+            if (v.criticality != root.CriticalityIgnore) return error.ConstraintViolation;
             return;
         },
         root.ProtocolIEID_id_ReportingGranularitykminus5 => {
             switch (v.value) {
                 .reporting_granularitykminus5 => |payload| {
-                    root.validate_ReportingGranularitykminus5(payload) catch return error.ConstraintViolation;
+                    internal.validate_ReportingGranularitykminus5(payload) catch return error.ConstraintViolation;
                 },
                 else => return error.ConstraintViolation,
             }
-            if (@as(i64, v.criticality) != root.CriticalityIgnore) return error.ConstraintViolation;
+            if (v.criticality != root.CriticalityIgnore) return error.ConstraintViolation;
             return;
         },
         root.ProtocolIEID_id_ReportingGranularitykminus6 => {
             switch (v.value) {
                 .reporting_granularitykminus6 => |payload| {
-                    root.validate_ReportingGranularitykminus6(payload) catch return error.ConstraintViolation;
+                    internal.validate_ReportingGranularitykminus6(payload) catch return error.ConstraintViolation;
                 },
                 else => return error.ConstraintViolation,
             }
-            if (@as(i64, v.criticality) != root.CriticalityIgnore) return error.ConstraintViolation;
+            if (v.criticality != root.CriticalityIgnore) return error.ConstraintViolation;
             return;
         },
         else => {

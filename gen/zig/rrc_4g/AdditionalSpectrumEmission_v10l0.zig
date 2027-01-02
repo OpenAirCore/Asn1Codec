@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // AdditionalSpectrumEmission_v10l0 is an INTEGER type
 pub const AdditionalSpectrumEmission_v10l0 = i64;

@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // E_UTRA_ResourceCoordinationInfo is a SEQUENCE type
 pub const E_UTRA_ResourceCoordinationInfo = struct {
@@ -16,20 +17,37 @@ pub const E_UTRA_ResourceCoordinationInfo = struct {
     unknown_extension_raw: runtime.BitString = .{},
     pub fn useTypedExtensions(self: *@This()) void { self.unknown_extension_raw = .{}; }
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
@@ -42,7 +60,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const E_UTRA_ResourceCoordinationInfo
     try b.encodeBoolean(v.e_utra_coordination_assistance_info != null);
     try b.encodeBoolean(v.ie_extension != null);
     b.setPath("E_UTRA_ResourceCoordinationInfo.e-utra-cell");
-    try root.encode_E_UTRA_CGI(b, &v.e_utra_cell);
+    try internal.encode_E_UTRA_CGI(b, &v.e_utra_cell);
     b.setPath("E_UTRA_ResourceCoordinationInfo.ul-coordination-info");
     try b.encodeBitString((v.ul_coordination_info).data, @intCast((v.ul_coordination_info).bit_len), 6, 4400);
     if (v.dl_coordination_info != null) {
@@ -56,21 +74,21 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const E_UTRA_ResourceCoordinationInfo
         b.setPath("E_UTRA_ResourceCoordinationInfo.nr-cell");
         if (v.nr_cell) |*val| {
             runtime.ignore(val);
-            try root.encode_NR_CGI(b, &val.*);
+            try internal.encode_NR_CGI(b, &val.*);
         }
     }
     if (v.e_utra_coordination_assistance_info != null) {
         b.setPath("E_UTRA_ResourceCoordinationInfo.e-utra-coordination-assistance-info");
         if (v.e_utra_coordination_assistance_info) |*val| {
             runtime.ignore(val);
-            try root.encode_E_UTRA_CoordinationAssistanceInfo(b, &val.*);
+            try internal.encode_E_UTRA_CoordinationAssistanceInfo(b, &val.*);
         }
     }
     if (v.ie_extension != null) {
         b.setPath("E_UTRA_ResourceCoordinationInfo.iE-Extension");
         if (v.ie_extension) |*val| {
             runtime.ignore(val);
-            try runtime.encodeList(b, root.E_UTRA_ResourceCoordinationInfo_ExtIEs, val.*, 1, root.maxProtocolExtensions, false, root.encode_E_UTRA_ResourceCoordinationInfo_ExtIEs);
+            try runtime.encodeList(b, root.E_UTRA_ResourceCoordinationInfo_ExtIEs, val.*, 1, root.maxProtocolExtensions, false, internal.encode_E_UTRA_ResourceCoordinationInfo_ExtIEs);
         }
     }
     if (has_extensions) {
@@ -109,7 +127,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!E_UTRA_ResourceCoordination
     const _p_4 = try b.decodeBoolean();
     const _p_5 = try b.decodeBoolean();
     b.setPath("E_UTRA_ResourceCoordinationInfo.e-utra-cell");
-    v.e_utra_cell = try root.decode_E_UTRA_CGI(b);
+    v.e_utra_cell = try internal.decode_E_UTRA_CGI(b);
     b.setPath("E_UTRA_ResourceCoordinationInfo.ul-coordination-info");
     v.ul_coordination_info = try b.decodeBitString(6, 4400);
     if (_p_2) {
@@ -120,19 +138,19 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!E_UTRA_ResourceCoordination
     }
     if (_p_3) {
         b.setPath("E_UTRA_ResourceCoordinationInfo.nr-cell");
-        v.nr_cell = try root.decode_NR_CGI(b);
+        v.nr_cell = try internal.decode_NR_CGI(b);
     } else {
         v.nr_cell = null;
     }
     if (_p_4) {
         b.setPath("E_UTRA_ResourceCoordinationInfo.e-utra-coordination-assistance-info");
-        v.e_utra_coordination_assistance_info = try root.decode_E_UTRA_CoordinationAssistanceInfo(b);
+        v.e_utra_coordination_assistance_info = try internal.decode_E_UTRA_CoordinationAssistanceInfo(b);
     } else {
         v.e_utra_coordination_assistance_info = null;
     }
     if (_p_5) {
         b.setPath("E_UTRA_ResourceCoordinationInfo.iE-Extension");
-        v.ie_extension = try runtime.decodeList(b, root.E_UTRA_ResourceCoordinationInfo_ExtIEs, 1, root.maxProtocolExtensions, false, root.decode_E_UTRA_ResourceCoordinationInfo_ExtIEs);
+        v.ie_extension = try runtime.decodeList(b, root.E_UTRA_ResourceCoordinationInfo_ExtIEs, 1, root.maxProtocolExtensions, false, internal.decode_E_UTRA_ResourceCoordinationInfo_ExtIEs);
     } else {
         v.ie_extension = null;
     }

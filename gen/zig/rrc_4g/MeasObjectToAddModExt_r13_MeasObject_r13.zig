@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // MeasObjectToAddModExt_r13_MeasObject_r13 is a CHOICE type
 pub const MeasObjectToAddModExt_r13_MeasObject_r13UnknownExtension = struct {
@@ -20,20 +21,37 @@ pub const MeasObjectToAddModExt_r13_MeasObject_r13 = union(enum) {
     meas_object_nr_r15: *root.MeasObjectNR_r15,
     unknown_extension: MeasObjectToAddModExt_r13_MeasObject_r13UnknownExtension,
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
@@ -65,7 +83,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const MeasObjectToAddModExt_r13_MeasO
             try b.encodeBoolean(false);
             try b.encodeEnumerated(0, 4);
             b.setPath("MeasObjectToAddModExt_r13_MeasObject_r13.measObjectEUTRA-r13");
-            try root.encode_MeasObjectEUTRA(b, &payload.*);
+            try internal.encode_MeasObjectEUTRA(b, &payload.*);
             return;
         },
         .meas_object_utra_r13 => |payload| {
@@ -73,7 +91,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const MeasObjectToAddModExt_r13_MeasO
             try b.encodeBoolean(false);
             try b.encodeEnumerated(1, 4);
             b.setPath("MeasObjectToAddModExt_r13_MeasObject_r13.measObjectUTRA-r13");
-            try root.encode_MeasObjectUTRA(b, &payload.*);
+            try internal.encode_MeasObjectUTRA(b, &payload.*);
             return;
         },
         .meas_object_geran_r13 => |payload| {
@@ -81,7 +99,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const MeasObjectToAddModExt_r13_MeasO
             try b.encodeBoolean(false);
             try b.encodeEnumerated(2, 4);
             b.setPath("MeasObjectToAddModExt_r13_MeasObject_r13.measObjectGERAN-r13");
-            try root.encode_MeasObjectGERAN(b, &payload.*);
+            try internal.encode_MeasObjectGERAN(b, &payload.*);
             return;
         },
         .meas_object_cdma2000_r13 => |payload| {
@@ -89,7 +107,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const MeasObjectToAddModExt_r13_MeasO
             try b.encodeBoolean(false);
             try b.encodeEnumerated(3, 4);
             b.setPath("MeasObjectToAddModExt_r13_MeasObject_r13.measObjectCDMA2000-r13");
-            try root.encode_MeasObjectCDMA2000(b, &payload.*);
+            try internal.encode_MeasObjectCDMA2000(b, &payload.*);
             return;
         },
         .meas_object_wlan_v1320 => |payload| {
@@ -100,7 +118,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const MeasObjectToAddModExt_r13_MeasO
             var child_storage = b.newChild();
             defer child_storage.deinit();
             const child = &child_storage;
-            try root.encode_MeasObjectWLAN_r13(child, &payload.*);
+            try internal.encode_MeasObjectWLAN_r13(child, &payload.*);
             try b.encodeOctetString(child.bytes(), 0, -1);
             return;
         },
@@ -112,7 +130,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const MeasObjectToAddModExt_r13_MeasO
             var child_storage = b.newChild();
             defer child_storage.deinit();
             const child = &child_storage;
-            try root.encode_MeasObjectNR_r15(child, &payload.*);
+            try internal.encode_MeasObjectNR_r15(child, &payload.*);
             try b.encodeOctetString(child.bytes(), 0, -1);
             return;
         },
@@ -136,7 +154,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!MeasObjectToAddModExt_r13_M
             0 => {
                 b.setPath("MeasObjectToAddModExt_r13_MeasObject_r13.measObjectWLAN-v1320");
                 var _val: root.MeasObjectWLAN_r13 = undefined;
-                _val = try root.decode_MeasObjectWLAN_r13(payload);
+                _val = try internal.decode_MeasObjectWLAN_r13(payload);
                 const _ptr = try payload.create(root.MeasObjectWLAN_r13);
                 _ptr.* = _val;
                 return .{ .meas_object_wlan_v1320 = _ptr };
@@ -144,7 +162,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!MeasObjectToAddModExt_r13_M
             1 => {
                 b.setPath("MeasObjectToAddModExt_r13_MeasObject_r13.measObjectNR-r15");
                 var _val: root.MeasObjectNR_r15 = undefined;
-                _val = try root.decode_MeasObjectNR_r15(payload);
+                _val = try internal.decode_MeasObjectNR_r15(payload);
                 const _ptr = try payload.create(root.MeasObjectNR_r15);
                 _ptr.* = _val;
                 return .{ .meas_object_nr_r15 = _ptr };
@@ -157,7 +175,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!MeasObjectToAddModExt_r13_M
         0 => {
             b.setPath("MeasObjectToAddModExt_r13_MeasObject_r13.measObjectEUTRA-r13");
             var _val: root.MeasObjectEUTRA = undefined;
-            _val = try root.decode_MeasObjectEUTRA(b);
+            _val = try internal.decode_MeasObjectEUTRA(b);
             const _ptr = try b.create(root.MeasObjectEUTRA);
             _ptr.* = _val;
             return .{ .meas_object_eutra_r13 = _ptr };
@@ -165,7 +183,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!MeasObjectToAddModExt_r13_M
         1 => {
             b.setPath("MeasObjectToAddModExt_r13_MeasObject_r13.measObjectUTRA-r13");
             var _val: root.MeasObjectUTRA = undefined;
-            _val = try root.decode_MeasObjectUTRA(b);
+            _val = try internal.decode_MeasObjectUTRA(b);
             const _ptr = try b.create(root.MeasObjectUTRA);
             _ptr.* = _val;
             return .{ .meas_object_utra_r13 = _ptr };
@@ -173,7 +191,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!MeasObjectToAddModExt_r13_M
         2 => {
             b.setPath("MeasObjectToAddModExt_r13_MeasObject_r13.measObjectGERAN-r13");
             var _val: root.MeasObjectGERAN = undefined;
-            _val = try root.decode_MeasObjectGERAN(b);
+            _val = try internal.decode_MeasObjectGERAN(b);
             const _ptr = try b.create(root.MeasObjectGERAN);
             _ptr.* = _val;
             return .{ .meas_object_geran_r13 = _ptr };
@@ -181,7 +199,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!MeasObjectToAddModExt_r13_M
         3 => {
             b.setPath("MeasObjectToAddModExt_r13_MeasObject_r13.measObjectCDMA2000-r13");
             var _val: root.MeasObjectCDMA2000 = undefined;
-            _val = try root.decode_MeasObjectCDMA2000(b);
+            _val = try internal.decode_MeasObjectCDMA2000(b);
             const _ptr = try b.create(root.MeasObjectCDMA2000);
             _ptr.* = _val;
             return .{ .meas_object_cdma2000_r13 = _ptr };

@@ -3,30 +3,48 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // TimeSynchronisationInfo is a SEQUENCE type
 pub const TimeSynchronisationInfo = struct {
     stratum_level: root.StratumLevel = 0,
-    synchronisation_status: root.SynchronisationStatus = 0,
+    synchronisation_status: root.SynchronisationStatus = @as(root.SynchronisationStatus, .synchronous),
     ie_extensions: ?[]root.TimeSynchronisationInfo_ExtIEs = null,
     unknown_extension_payloads: []?[]u8 = &.{},
     unknown_extension_raw: runtime.BitString = .{},
     pub fn useTypedExtensions(self: *@This()) void { self.unknown_extension_raw = .{}; }
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
@@ -36,14 +54,14 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const TimeSynchronisationInfo) runtim
     try b.encodeBoolean(has_extensions);
     try b.encodeBoolean(v.ie_extensions != null);
     b.setPath("TimeSynchronisationInfo.stratumLevel");
-    try root.encode_StratumLevel(b, &v.stratum_level);
+    try internal.encode_StratumLevel(b, &v.stratum_level);
     b.setPath("TimeSynchronisationInfo.synchronisationStatus");
-    try root.encode_SynchronisationStatus(b, &v.synchronisation_status);
+    try internal.encode_SynchronisationStatus(b, &v.synchronisation_status);
     if (v.ie_extensions != null) {
         b.setPath("TimeSynchronisationInfo.iE-Extensions");
         if (v.ie_extensions) |*val| {
             runtime.ignore(val);
-            try runtime.encodeList(b, root.TimeSynchronisationInfo_ExtIEs, val.*, 1, root.maxProtocolExtensions, false, root.encode_TimeSynchronisationInfo_ExtIEs);
+            try runtime.encodeList(b, root.TimeSynchronisationInfo_ExtIEs, val.*, 1, root.maxProtocolExtensions, false, internal.encode_TimeSynchronisationInfo_ExtIEs);
         }
     }
     if (has_extensions) {
@@ -79,12 +97,12 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!TimeSynchronisationInfo {
     const has_extensions = try b.decodeBoolean();
     const _p_2 = try b.decodeBoolean();
     b.setPath("TimeSynchronisationInfo.stratumLevel");
-    v.stratum_level = try root.decode_StratumLevel(b);
+    v.stratum_level = try internal.decode_StratumLevel(b);
     b.setPath("TimeSynchronisationInfo.synchronisationStatus");
-    v.synchronisation_status = try root.decode_SynchronisationStatus(b);
+    v.synchronisation_status = try internal.decode_SynchronisationStatus(b);
     if (_p_2) {
         b.setPath("TimeSynchronisationInfo.iE-Extensions");
-        v.ie_extensions = try runtime.decodeList(b, root.TimeSynchronisationInfo_ExtIEs, 1, root.maxProtocolExtensions, false, root.decode_TimeSynchronisationInfo_ExtIEs);
+        v.ie_extensions = try runtime.decodeList(b, root.TimeSynchronisationInfo_ExtIEs, 1, root.maxProtocolExtensions, false, internal.decode_TimeSynchronisationInfo_ExtIEs);
     } else {
         v.ie_extensions = null;
     }
@@ -125,7 +143,7 @@ pub fn validateImpl(v: *const TimeSynchronisationInfo) runtime.Error!void {
             for (items[0..item_i]) |prev| {
                 if (prev.id == item.id) return error.ConstraintViolation;
             }
-            root.validate_TimeSynchronisationInfo_ExtIEs(&item) catch return error.ConstraintViolation;
+            internal.validate_TimeSynchronisationInfo_ExtIEs(&item) catch return error.ConstraintViolation;
         }
     }
     return;

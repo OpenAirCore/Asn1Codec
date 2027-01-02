@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // UplinkRANStatusTransferIEsValue is a CHOICE type for UplinkRANStatusTransferIEs values
 pub const UplinkRANStatusTransferIEsValue = union(enum) {
@@ -11,20 +12,37 @@ pub const UplinkRANStatusTransferIEsValue = union(enum) {
     ran_ue_ngap_id: *root.RAN_UE_NGAP_ID,
     ran_status_transfer_transparent_container: *root.RANStatusTransfer_TransparentContainer,
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
@@ -40,13 +58,13 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const UplinkRANStatusTransferIEsValue
     switch (v.*) {
         .none => {},
         .amf_ue_ngap_id => |payload| {
-            try root.encode_AMF_UE_NGAP_ID(b, payload);
+            try internal.encode_AMF_UE_NGAP_ID(b, payload);
         },
         .ran_ue_ngap_id => |payload| {
-            try root.encode_RAN_UE_NGAP_ID(b, payload);
+            try internal.encode_RAN_UE_NGAP_ID(b, payload);
         },
         .ran_status_transfer_transparent_container => |payload| {
-            try root.encode_RANStatusTransfer_TransparentContainer(b, payload);
+            try internal.encode_RANStatusTransfer_TransparentContainer(b, payload);
         },
     }
 }
@@ -60,7 +78,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!UplinkRANStatusTransferIEsV
         0 => {
             if (b.encoding == .aper) b.alignToByte();
             var val_tmp: root.AMF_UE_NGAP_ID = undefined;
-            val_tmp = try root.decode_AMF_UE_NGAP_ID(b);
+            val_tmp = try internal.decode_AMF_UE_NGAP_ID(b);
             const ptr = try b.create(root.AMF_UE_NGAP_ID);
             ptr.* = val_tmp;
             return .{ .amf_ue_ngap_id = ptr };
@@ -68,7 +86,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!UplinkRANStatusTransferIEsV
         1 => {
             if (b.encoding == .aper) b.alignToByte();
             var val_tmp: root.RAN_UE_NGAP_ID = undefined;
-            val_tmp = try root.decode_RAN_UE_NGAP_ID(b);
+            val_tmp = try internal.decode_RAN_UE_NGAP_ID(b);
             const ptr = try b.create(root.RAN_UE_NGAP_ID);
             ptr.* = val_tmp;
             return .{ .ran_ue_ngap_id = ptr };
@@ -76,7 +94,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!UplinkRANStatusTransferIEsV
         2 => {
             if (b.encoding == .aper) b.alignToByte();
             var val_tmp: root.RANStatusTransfer_TransparentContainer = undefined;
-            val_tmp = try root.decode_RANStatusTransfer_TransparentContainer(b);
+            val_tmp = try internal.decode_RANStatusTransfer_TransparentContainer(b);
             const ptr = try b.create(root.RANStatusTransfer_TransparentContainer);
             ptr.* = val_tmp;
             return .{ .ran_status_transfer_transparent_container = ptr };

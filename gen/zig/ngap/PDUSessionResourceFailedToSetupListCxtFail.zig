@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // PDUSessionResourceFailedToSetupListCxtFail is a SEQUENCE OF type
 pub const PDUSessionResourceFailedToSetupListCxtFail = []root.PDUSessionResourceFailedToSetupItemCxtFail;
@@ -11,7 +12,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const PDUSessionResourceFailedToSetup
     b.setPath("PDUSessionResourceFailedToSetupListCxtFail");
     try runtime.encodeList(b, root.PDUSessionResourceFailedToSetupItemCxtFail, v.*, 1, root.maxnoofPDUSessions, false, struct {
         fn item(enc: *runtime.Encoder, item_val: *const root.PDUSessionResourceFailedToSetupItemCxtFail) runtime.Error!void {
-            try root.encode_PDUSessionResourceFailedToSetupItemCxtFail(enc, &item_val.*);
+            try internal.encode_PDUSessionResourceFailedToSetupItemCxtFail(enc, &item_val.*);
         }
     }.item);
 }
@@ -22,7 +23,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!PDUSessionResourceFailedToS
     b.setPath("PDUSessionResourceFailedToSetupListCxtFail");
     return try runtime.decodeList(b, root.PDUSessionResourceFailedToSetupItemCxtFail, 1, root.maxnoofPDUSessions, false, struct {
         fn item(dec: *runtime.Decoder) runtime.Error!root.PDUSessionResourceFailedToSetupItemCxtFail {
-            return try root.decode_PDUSessionResourceFailedToSetupItemCxtFail(dec);
+            return try internal.decode_PDUSessionResourceFailedToSetupItemCxtFail(dec);
         }
     }.item);
 }

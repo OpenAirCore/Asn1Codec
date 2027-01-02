@@ -3,26 +3,47 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
+
+pub const BandSidelink_r16_CongestionControlSidelink_r16_Cbr_ReportSidelink_r16 = enum(i64) { supported = 0, };
+pub const BandSidelink_r16_CongestionControlSidelink_r16_Cbr_CR_TimeLimitSidelink_r16 = enum(i64) { time1 = 0, time2 = 1, };
 
 // BandSidelink_r16_CongestionControlSidelink_r16 is a SEQUENCE type
 pub const BandSidelink_r16_CongestionControlSidelink_r16 = struct {
-    cbr_report_sidelink_r16: ?i64 = null,
-    cbr_cr_time_limit_sidelink_r16: i64 = 0,
+    cbr_report_sidelink_r16: ?BandSidelink_r16_CongestionControlSidelink_r16_Cbr_ReportSidelink_r16 = null,
+    cbr_cr_time_limit_sidelink_r16: BandSidelink_r16_CongestionControlSidelink_r16_Cbr_CR_TimeLimitSidelink_r16 = @as(BandSidelink_r16_CongestionControlSidelink_r16_Cbr_CR_TimeLimitSidelink_r16, .time1),
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
@@ -33,11 +54,13 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const BandSidelink_r16_CongestionCont
         b.setPath("BandSidelink_r16_CongestionControlSidelink_r16.cbr-ReportSidelink-r16");
         if (v.cbr_report_sidelink_r16) |*val| {
             runtime.ignore(val);
-            try b.encodeEnumerated(@as(i64, val.*), 1);
+            const _enum_int_2318: i64 = @intFromEnum(val.*);
+            try b.encodeEnumerated(_enum_int_2318, 1);
         }
     }
     b.setPath("BandSidelink_r16_CongestionControlSidelink_r16.cbr-CR-TimeLimitSidelink-r16");
-    try b.encodeEnumerated(@as(i64, v.cbr_cr_time_limit_sidelink_r16), 2);
+    const _enum_int_2319: i64 = @intFromEnum(v.cbr_cr_time_limit_sidelink_r16);
+    try b.encodeEnumerated(_enum_int_2319, 2);
 }
 
 pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!BandSidelink_r16_CongestionControlSidelink_r16 {
@@ -48,12 +71,12 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!BandSidelink_r16_Congestion
     const _p_0 = try b.decodeBoolean();
     if (_p_0) {
         b.setPath("BandSidelink_r16_CongestionControlSidelink_r16.cbr-ReportSidelink-r16");
-        v.cbr_report_sidelink_r16 = try b.decodeEnumerated(1);
+        v.cbr_report_sidelink_r16 = @enumFromInt(try b.decodeEnumerated(1));
     } else {
         v.cbr_report_sidelink_r16 = null;
     }
     b.setPath("BandSidelink_r16_CongestionControlSidelink_r16.cbr-CR-TimeLimitSidelink-r16");
-    v.cbr_cr_time_limit_sidelink_r16 = try b.decodeEnumerated(2);
+    v.cbr_cr_time_limit_sidelink_r16 = @enumFromInt(try b.decodeEnumerated(2));
     return v;
 }
 

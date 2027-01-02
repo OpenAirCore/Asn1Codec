@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // MDTMode_EUTRA is an OCTET STRING type
 pub const MDTMode_EUTRA = []u8;

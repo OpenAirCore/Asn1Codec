@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // SL_ThresPSSCH_RSRP_List_r14 is a SEQUENCE OF type
 pub const SL_ThresPSSCH_RSRP_List_r14 = []root.SL_ThresPSSCH_RSRP_r14;
@@ -11,7 +12,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const SL_ThresPSSCH_RSRP_List_r14) ru
     b.setPath("SL_ThresPSSCH_RSRP_List_r14");
     try runtime.encodeList(b, root.SL_ThresPSSCH_RSRP_r14, v.*, 64, 64, false, struct {
         fn item(enc: *runtime.Encoder, item_val: *const root.SL_ThresPSSCH_RSRP_r14) runtime.Error!void {
-            try root.encode_SL_ThresPSSCH_RSRP_r14(enc, &item_val.*);
+            try internal.encode_SL_ThresPSSCH_RSRP_r14(enc, &item_val.*);
         }
     }.item);
 }
@@ -22,7 +23,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SL_ThresPSSCH_RSRP_List_r14
     b.setPath("SL_ThresPSSCH_RSRP_List_r14");
     return try runtime.decodeList(b, root.SL_ThresPSSCH_RSRP_r14, 64, 64, false, struct {
         fn item(dec: *runtime.Decoder) runtime.Error!root.SL_ThresPSSCH_RSRP_r14 {
-            return try root.decode_SL_ThresPSSCH_RSRP_r14(dec);
+            return try internal.decode_SL_ThresPSSCH_RSRP_r14(dec);
         }
     }.item);
 }

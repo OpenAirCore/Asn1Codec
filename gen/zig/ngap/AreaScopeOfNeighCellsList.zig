@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // AreaScopeOfNeighCellsList is a SEQUENCE OF type
 pub const AreaScopeOfNeighCellsList = []root.AreaScopeOfNeighCellsItem;
@@ -11,7 +12,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const AreaScopeOfNeighCellsList) runt
     b.setPath("AreaScopeOfNeighCellsList");
     try runtime.encodeList(b, root.AreaScopeOfNeighCellsItem, v.*, 1, root.maxnoofFreqforMDT, false, struct {
         fn item(enc: *runtime.Encoder, item_val: *const root.AreaScopeOfNeighCellsItem) runtime.Error!void {
-            try root.encode_AreaScopeOfNeighCellsItem(enc, &item_val.*);
+            try internal.encode_AreaScopeOfNeighCellsItem(enc, &item_val.*);
         }
     }.item);
 }
@@ -22,7 +23,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!AreaScopeOfNeighCellsList {
     b.setPath("AreaScopeOfNeighCellsList");
     return try runtime.decodeList(b, root.AreaScopeOfNeighCellsItem, 1, root.maxnoofFreqforMDT, false, struct {
         fn item(dec: *runtime.Decoder) runtime.Error!root.AreaScopeOfNeighCellsItem {
-            return try root.decode_AreaScopeOfNeighCellsItem(dec);
+            return try internal.decode_AreaScopeOfNeighCellsItem(dec);
         }
     }.item);
 }

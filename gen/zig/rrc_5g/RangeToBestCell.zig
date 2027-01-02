@@ -3,22 +3,23 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // RangeToBestCell is a reference to Q_OffsetRange
 pub const RangeToBestCell = root.Q_OffsetRange;
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const RangeToBestCell) runtime.Error!void {
     b.setPath("RangeToBestCell");
-    return root.encode_Q_OffsetRange(b, v);
+    return internal.encode_Q_OffsetRange(b, v);
 }
 
 pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!RangeToBestCell {
     try b.enter();
     defer b.leave();
     b.setPath("RangeToBestCell");
-    return root.decode_Q_OffsetRange(b);
+    return internal.decode_Q_OffsetRange(b);
 }
 
 pub fn validateImpl(v: *const RangeToBestCell) runtime.Error!void {
-    return root.validate_Q_OffsetRange(v);
+    return internal.validate_Q_OffsetRange(v);
 }

@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // QosFlowListWithDataForwarding is a SEQUENCE OF type
 pub const QosFlowListWithDataForwarding = []root.QosFlowItemWithDataForwarding;
@@ -11,7 +12,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const QosFlowListWithDataForwarding) 
     b.setPath("QosFlowListWithDataForwarding");
     try runtime.encodeList(b, root.QosFlowItemWithDataForwarding, v.*, 1, root.maxnoofQosFlows, false, struct {
         fn item(enc: *runtime.Encoder, item_val: *const root.QosFlowItemWithDataForwarding) runtime.Error!void {
-            try root.encode_QosFlowItemWithDataForwarding(enc, &item_val.*);
+            try internal.encode_QosFlowItemWithDataForwarding(enc, &item_val.*);
         }
     }.item);
 }
@@ -22,7 +23,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!QosFlowListWithDataForwardi
     b.setPath("QosFlowListWithDataForwarding");
     return try runtime.decodeList(b, root.QosFlowItemWithDataForwarding, 1, root.maxnoofQosFlows, false, struct {
         fn item(dec: *runtime.Decoder) runtime.Error!root.QosFlowItemWithDataForwarding {
-            return try root.decode_QosFlowItemWithDataForwarding(dec);
+            return try internal.decode_QosFlowItemWithDataForwarding(dec);
         }
     }.item);
 }

@@ -3,25 +3,43 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
+
+pub const PRS_ProcessingCapabilityPerBand_r16_Dl_PRS_BufferType_r16 = enum(i64) { type1 = 0, type2 = 1, _, };
+pub const PRS_ProcessingCapabilityPerBand_r16_SupportedDL_PRS_ProcessingSamples_RRC_CONNECTED_r17 = enum(i64) { supported = 0, };
+pub const PRS_ProcessingCapabilityPerBand_r16_Prs_ProcessingWindowType1A_r17 = enum(i64) { option1 = 0, option2 = 1, option3 = 2, };
+pub const PRS_ProcessingCapabilityPerBand_r16_Prs_ProcessingWindowType1B_r17 = enum(i64) { option1 = 0, option2 = 1, option3 = 2, };
+pub const PRS_ProcessingCapabilityPerBand_r16_Prs_ProcessingWindowType2_r17 = enum(i64) { option1 = 0, option2 = 1, option3 = 2, };
+pub const PRS_ProcessingCapabilityPerBand_r16_Dl_PRS_BufferType_RRC_Inactive_r17 = enum(i64) { type1 = 0, type2 = 1, _, };
+pub const PRS_ProcessingCapabilityPerBand_r16_SupportedLowerRxBeamSweepingFactor_FR2_r17 = enum(i64) { n1 = 0, n2 = 1, n4 = 2, n6 = 3, };
+pub const PRS_ProcessingCapabilityPerBand_r16_SupportedDL_PRS_ProcessingSamples_RRC_Inactive_r17 = enum(i64) { supported = 0, };
+pub const PRS_ProcessingCapabilityPerBand_r16_Prs_MeasurementWithoutMG_r17 = enum(i64) { cp = 0, symbol_dot25 = 1, symbol_dot5 = 2, slot_dot5 = 3, };
+pub const PRS_ProcessingCapabilityPerBand_r16_ReducedNumOfSampleInMeasurementWithPRS_BWA_RRC_Connected_r18 = enum(i64) { supported = 0, };
+pub const PRS_ProcessingCapabilityPerBand_r16_ReducedNumOfSampleInMeasurementWithPRS_BWA_RRC_IdleAndInactive_r18 = enum(i64) { supported = 0, };
+pub const PRS_ProcessingCapabilityPerBand_r16_Dl_PRS_MeasurementWithRxFH_RRC_Inactive_r18 = enum(i64) { supported = 0, };
+pub const PRS_ProcessingCapabilityPerBand_r16_Dl_PRS_MeasurementWithRxFH_RRC_Idle_r18 = enum(i64) { supported = 0, };
+pub const PRS_ProcessingCapabilityPerBand_r16_ReducedNumOfSampleForMeasurementWithFH_RRC_Connected_r18 = enum(i64) { supported = 0, };
+pub const PRS_ProcessingCapabilityPerBand_r16_ReducedNumOfSampleForMeasurementWithFH_RRC_IdleAndInactive_r18 = enum(i64) { supported = 0, };
+pub const PRS_ProcessingCapabilityPerBand_r16_SupportOfPRS_BWA_WithTwoPFL_Combination_r18 = enum(i64) { supported = 0, };
 
 // PRS_ProcessingCapabilityPerBand_r16 is a SEQUENCE type
 pub const PRS_ProcessingCapabilityPerBand_r16 = struct {
     freq_band_indicator_nr_r16: root.FreqBandIndicatorNR_r16 = 0,
     supported_bandwidth_prs_r16: root.PRS_ProcessingCapabilityPerBand_r16_SupportedBandwidthPRS_r16 = .{ .none = {} },
-    dl_prs_buffer_type_r16: i64 = 0,
+    dl_prs_buffer_type_r16: PRS_ProcessingCapabilityPerBand_r16_Dl_PRS_BufferType_r16 = @as(PRS_ProcessingCapabilityPerBand_r16_Dl_PRS_BufferType_r16, .type1),
     duration_of_prs_processing_r16: root.PRS_ProcessingCapabilityPerBand_r16_DurationOfPRS_Processing_r16 = .{},
     max_num_of_dl_prs_res_processed_per_slot_r16: root.PRS_ProcessingCapabilityPerBand_r16_MaxNumOfDL_PRS_ResProcessedPerSlot_r16 = .{},
-    supported_dl_prs_processing_samples_rrc_connected_r17: ?i64 = null,
-    prs_processing_window_type1_a_r17: ?i64 = null,
-    prs_processing_window_type1_b_r17: ?i64 = null,
-    prs_processing_window_type2_r17: ?i64 = null,
+    supported_dl_prs_processing_samples_rrc_connected_r17: ?PRS_ProcessingCapabilityPerBand_r16_SupportedDL_PRS_ProcessingSamples_RRC_CONNECTED_r17 = null,
+    prs_processing_window_type1_a_r17: ?PRS_ProcessingCapabilityPerBand_r16_Prs_ProcessingWindowType1A_r17 = null,
+    prs_processing_window_type1_b_r17: ?PRS_ProcessingCapabilityPerBand_r16_Prs_ProcessingWindowType1B_r17 = null,
+    prs_processing_window_type2_r17: ?PRS_ProcessingCapabilityPerBand_r16_Prs_ProcessingWindowType2_r17 = null,
     prs_processing_capability_outside_m_gin_ppw_r17: ?[]root.PRS_ProcessingCapabilityOutsideMGinPPWperType_r17 = null,
-    dl_prs_buffer_type_rrc_inactive_r17: ?i64 = null,
+    dl_prs_buffer_type_rrc_inactive_r17: ?PRS_ProcessingCapabilityPerBand_r16_Dl_PRS_BufferType_RRC_Inactive_r17 = null,
     duration_of_prs_processing_rrc_inactive_r17: ?root.PRS_ProcessingCapabilityPerBand_r16_DurationOfPRS_Processing_RRC_Inactive_r17 = null,
     max_num_of_dl_prs_res_processed_per_slot_rrc_inactive_r17: ?root.PRS_ProcessingCapabilityPerBand_r16_MaxNumOfDL_PRS_ResProcessedPerSlot_RRC_Inactive_r17 = null,
-    supported_lower_rx_beam_sweeping_factor_fr2_r17: ?i64 = null,
-    supported_dl_prs_processing_samples_rrc_inactive_r17: ?i64 = null,
-    prs_measurement_without_mg_r17: ?i64 = null,
+    supported_lower_rx_beam_sweeping_factor_fr2_r17: ?PRS_ProcessingCapabilityPerBand_r16_SupportedLowerRxBeamSweepingFactor_FR2_r17 = null,
+    supported_dl_prs_processing_samples_rrc_inactive_r17: ?PRS_ProcessingCapabilityPerBand_r16_SupportedDL_PRS_ProcessingSamples_RRC_Inactive_r17 = null,
+    prs_measurement_without_mg_r17: ?PRS_ProcessingCapabilityPerBand_r16_Prs_MeasurementWithoutMG_r17 = null,
     max_num_of_one_symbol_prs_res_processed_per_slot_rrc_inactive_r18: ?root.PRS_ProcessingCapabilityPerBand_r16_MaxNumOfOneSymbolPRS_ResProcessedPerSlot_RRC_Inactive_r18 = null,
     max_num_of_one_symbol_prs_res_processed_per_slot_rrc_connected_r18: ?root.PRS_ProcessingCapabilityPerBand_r16_MaxNumOfOneSymbolPRS_ResProcessedPerSlot_RRC_Connected_r18 = null,
     ppw_max_num_of_one_symbol_prs_res_processed_per_slot_r18: ?root.PRS_ProcessingCapabilityPerBand_r16_Ppw_maxNumOfOneSymbolPRS_ResProcessedPerSlot_r18 = null,
@@ -29,32 +47,49 @@ pub const PRS_ProcessingCapabilityPerBand_r16 = struct {
     prs_bwa_three_contiguous_intraband_in_mg_rrc_connected_r18: ?root.PRS_BWA_ThreeContiguousIntrabandInMG_r18 = null,
     prs_bwa_two_contiguous_intraband_rrc_idle_and_inactive_r18: ?root.PRS_BWA_TwoContiguousIntrabandInMG_r18 = null,
     prs_bwa_three_contiguous_intraband_rrc_idle_and_inactive_r18: ?root.PRS_BWA_ThreeContiguousIntrabandInMG_r18 = null,
-    reduced_num_of_sample_in_measurement_with_prs_bwa_rrc_connected_r18: ?i64 = null,
-    reduced_num_of_sample_in_measurement_with_prs_bwa_rrc_idle_and_inactive_r18: ?i64 = null,
-    dl_prs_measurement_with_rx_fh_rrc_inactive_r18: ?i64 = null,
-    dl_prs_measurement_with_rx_fh_rrc_idle_r18: ?i64 = null,
-    reduced_num_of_sample_for_measurement_with_fh_rrc_connected_r18: ?i64 = null,
-    reduced_num_of_sample_for_measurement_with_fh_rrc_idle_and_inactive_r18: ?i64 = null,
-    support_of_prs_bwa_with_two_pfl_combination_r18: ?i64 = null,
+    reduced_num_of_sample_in_measurement_with_prs_bwa_rrc_connected_r18: ?PRS_ProcessingCapabilityPerBand_r16_ReducedNumOfSampleInMeasurementWithPRS_BWA_RRC_Connected_r18 = null,
+    reduced_num_of_sample_in_measurement_with_prs_bwa_rrc_idle_and_inactive_r18: ?PRS_ProcessingCapabilityPerBand_r16_ReducedNumOfSampleInMeasurementWithPRS_BWA_RRC_IdleAndInactive_r18 = null,
+    dl_prs_measurement_with_rx_fh_rrc_inactive_r18: ?PRS_ProcessingCapabilityPerBand_r16_Dl_PRS_MeasurementWithRxFH_RRC_Inactive_r18 = null,
+    dl_prs_measurement_with_rx_fh_rrc_idle_r18: ?PRS_ProcessingCapabilityPerBand_r16_Dl_PRS_MeasurementWithRxFH_RRC_Idle_r18 = null,
+    reduced_num_of_sample_for_measurement_with_fh_rrc_connected_r18: ?PRS_ProcessingCapabilityPerBand_r16_ReducedNumOfSampleForMeasurementWithFH_RRC_Connected_r18 = null,
+    reduced_num_of_sample_for_measurement_with_fh_rrc_idle_and_inactive_r18: ?PRS_ProcessingCapabilityPerBand_r16_ReducedNumOfSampleForMeasurementWithFH_RRC_IdleAndInactive_r18 = null,
+    support_of_prs_bwa_with_two_pfl_combination_r18: ?PRS_ProcessingCapabilityPerBand_r16_SupportOfPRS_BWA_WithTwoPFL_Combination_r18 = null,
     dl_prs_measurement_with_rx_fh_rrc_connected_r18: ?root.DL_PRS_MeasurementWithRxFH_RRC_Connected_r18 = null,
     unknown_extension_payloads: []?[]u8 = &.{},
     unknown_extension_raw: runtime.BitString = .{},
     pub fn useTypedExtensions(self: *@This()) void { self.unknown_extension_raw = .{}; }
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
@@ -89,21 +124,22 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const PRS_ProcessingCapabilityPerBand
     if (!has_extensions) has_extensions = v.dl_prs_measurement_with_rx_fh_rrc_connected_r18 != null;
     try b.encodeBoolean(has_extensions);
     b.setPath("PRS_ProcessingCapabilityPerBand_r16.freqBandIndicatorNR-r16");
-    try root.encode_FreqBandIndicatorNR_r16(b, &v.freq_band_indicator_nr_r16);
+    try internal.encode_FreqBandIndicatorNR_r16(b, &v.freq_band_indicator_nr_r16);
     b.setPath("PRS_ProcessingCapabilityPerBand_r16.supportedBandwidthPRS-r16");
-    try root.encode_PRS_ProcessingCapabilityPerBand_r16_SupportedBandwidthPRS_r16(b, &v.supported_bandwidth_prs_r16);
+    try internal.encode_PRS_ProcessingCapabilityPerBand_r16_SupportedBandwidthPRS_r16(b, &v.supported_bandwidth_prs_r16);
     b.setPath("PRS_ProcessingCapabilityPerBand_r16.dl-PRS-BufferType-r16");
-    if (v.dl_prs_buffer_type_r16 < 2) {
+    const _enum_int_91: i64 = @intFromEnum(v.dl_prs_buffer_type_r16);
+    if (_enum_int_91 < 2) {
         try b.encodeBoolean(false);
-        try b.encodeConstrainedInt(@as(i64, v.dl_prs_buffer_type_r16), 0, 1);
+        try b.encodeConstrainedInt(_enum_int_91, 0, 1);
     } else {
         try b.encodeBoolean(true);
-        try b.encodeNormallySmallLength(@as(i64, v.dl_prs_buffer_type_r16) - 2);
+        try b.encodeNormallySmallLength(_enum_int_91 - 2);
     }
     b.setPath("PRS_ProcessingCapabilityPerBand_r16.durationOfPRS-Processing-r16");
-    try root.encode_PRS_ProcessingCapabilityPerBand_r16_DurationOfPRS_Processing_r16(b, &v.duration_of_prs_processing_r16);
+    try internal.encode_PRS_ProcessingCapabilityPerBand_r16_DurationOfPRS_Processing_r16(b, &v.duration_of_prs_processing_r16);
     b.setPath("PRS_ProcessingCapabilityPerBand_r16.maxNumOfDL-PRS-ResProcessedPerSlot-r16");
-    try root.encode_PRS_ProcessingCapabilityPerBand_r16_MaxNumOfDL_PRS_ResProcessedPerSlot_r16(b, &v.max_num_of_dl_prs_res_processed_per_slot_r16);
+    try internal.encode_PRS_ProcessingCapabilityPerBand_r16_MaxNumOfDL_PRS_ResProcessedPerSlot_r16(b, &v.max_num_of_dl_prs_res_processed_per_slot_r16);
     if (has_extensions) {
         var ext_count: usize = 4;
         if (v.unknown_extension_payloads.len > ext_count) ext_count = v.unknown_extension_payloads.len;
@@ -139,47 +175,52 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const PRS_ProcessingCapabilityPerBand
                 group_payload_0.setPath("PRS_ProcessingCapabilityPerBand_r16.supportedDL-PRS-ProcessingSamples-RRC-CONNECTED-r17");
                 if (v.supported_dl_prs_processing_samples_rrc_connected_r17) |*val| {
                     runtime.ignore(val);
-                    try group_payload_0.encodeEnumerated(@as(i64, val.*), 1);
+                    const _enum_int_92: i64 = @intFromEnum(val.*);
+                    try group_payload_0.encodeEnumerated(_enum_int_92, 1);
                 }
             }
             if (v.prs_processing_window_type1_a_r17 != null) {
                 group_payload_0.setPath("PRS_ProcessingCapabilityPerBand_r16.prs-ProcessingWindowType1A-r17");
                 if (v.prs_processing_window_type1_a_r17) |*val| {
                     runtime.ignore(val);
-                    try group_payload_0.encodeEnumerated(@as(i64, val.*), 3);
+                    const _enum_int_93: i64 = @intFromEnum(val.*);
+                    try group_payload_0.encodeEnumerated(_enum_int_93, 3);
                 }
             }
             if (v.prs_processing_window_type1_b_r17 != null) {
                 group_payload_0.setPath("PRS_ProcessingCapabilityPerBand_r16.prs-ProcessingWindowType1B-r17");
                 if (v.prs_processing_window_type1_b_r17) |*val| {
                     runtime.ignore(val);
-                    try group_payload_0.encodeEnumerated(@as(i64, val.*), 3);
+                    const _enum_int_94: i64 = @intFromEnum(val.*);
+                    try group_payload_0.encodeEnumerated(_enum_int_94, 3);
                 }
             }
             if (v.prs_processing_window_type2_r17 != null) {
                 group_payload_0.setPath("PRS_ProcessingCapabilityPerBand_r16.prs-ProcessingWindowType2-r17");
                 if (v.prs_processing_window_type2_r17) |*val| {
                     runtime.ignore(val);
-                    try group_payload_0.encodeEnumerated(@as(i64, val.*), 3);
+                    const _enum_int_95: i64 = @intFromEnum(val.*);
+                    try group_payload_0.encodeEnumerated(_enum_int_95, 3);
                 }
             }
             if (v.prs_processing_capability_outside_m_gin_ppw_r17 != null) {
                 group_payload_0.setPath("PRS_ProcessingCapabilityPerBand_r16.prs-ProcessingCapabilityOutsideMGinPPW-r17");
                 if (v.prs_processing_capability_outside_m_gin_ppw_r17) |*val| {
                     runtime.ignore(val);
-                    try runtime.encodeList(group_payload_0, root.PRS_ProcessingCapabilityOutsideMGinPPWperType_r17, val.*, 1, 3, false, root.encode_PRS_ProcessingCapabilityOutsideMGinPPWperType_r17);
+                    try runtime.encodeList(group_payload_0, root.PRS_ProcessingCapabilityOutsideMGinPPWperType_r17, val.*, 1, 3, false, internal.encode_PRS_ProcessingCapabilityOutsideMGinPPWperType_r17);
                 }
             }
             if (v.dl_prs_buffer_type_rrc_inactive_r17 != null) {
                 group_payload_0.setPath("PRS_ProcessingCapabilityPerBand_r16.dl-PRS-BufferType-RRC-Inactive-r17");
                 if (v.dl_prs_buffer_type_rrc_inactive_r17) |*val| {
                     runtime.ignore(val);
-                    if (val.* < 2) {
+                    const _enum_int_96: i64 = @intFromEnum(val.*);
+                    if (_enum_int_96 < 2) {
                         try group_payload_0.encodeBoolean(false);
-                        try group_payload_0.encodeConstrainedInt(@as(i64, val.*), 0, 1);
+                        try group_payload_0.encodeConstrainedInt(_enum_int_96, 0, 1);
                     } else {
                         try group_payload_0.encodeBoolean(true);
-                        try group_payload_0.encodeNormallySmallLength(@as(i64, val.*) - 2);
+                        try group_payload_0.encodeNormallySmallLength(_enum_int_96 - 2);
                     }
                 }
             }
@@ -187,21 +228,22 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const PRS_ProcessingCapabilityPerBand
                 group_payload_0.setPath("PRS_ProcessingCapabilityPerBand_r16.durationOfPRS-Processing-RRC-Inactive-r17");
                 if (v.duration_of_prs_processing_rrc_inactive_r17) |*val| {
                     runtime.ignore(val);
-                    try root.encode_PRS_ProcessingCapabilityPerBand_r16_DurationOfPRS_Processing_RRC_Inactive_r17(group_payload_0, &val.*);
+                    try internal.encode_PRS_ProcessingCapabilityPerBand_r16_DurationOfPRS_Processing_RRC_Inactive_r17(group_payload_0, &val.*);
                 }
             }
             if (v.max_num_of_dl_prs_res_processed_per_slot_rrc_inactive_r17 != null) {
                 group_payload_0.setPath("PRS_ProcessingCapabilityPerBand_r16.maxNumOfDL-PRS-ResProcessedPerSlot-RRC-Inactive-r17");
                 if (v.max_num_of_dl_prs_res_processed_per_slot_rrc_inactive_r17) |*val| {
                     runtime.ignore(val);
-                    try root.encode_PRS_ProcessingCapabilityPerBand_r16_MaxNumOfDL_PRS_ResProcessedPerSlot_RRC_Inactive_r17(group_payload_0, &val.*);
+                    try internal.encode_PRS_ProcessingCapabilityPerBand_r16_MaxNumOfDL_PRS_ResProcessedPerSlot_RRC_Inactive_r17(group_payload_0, &val.*);
                 }
             }
             if (v.supported_lower_rx_beam_sweeping_factor_fr2_r17 != null) {
                 group_payload_0.setPath("PRS_ProcessingCapabilityPerBand_r16.supportedLowerRxBeamSweepingFactor-FR2-r17");
                 if (v.supported_lower_rx_beam_sweeping_factor_fr2_r17) |*val| {
                     runtime.ignore(val);
-                    try group_payload_0.encodeEnumerated(@as(i64, val.*), 4);
+                    const _enum_int_97: i64 = @intFromEnum(val.*);
+                    try group_payload_0.encodeEnumerated(_enum_int_97, 4);
                 }
             }
             const _group_bytes = group_payload_0.bytes();
@@ -222,7 +264,8 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const PRS_ProcessingCapabilityPerBand
                 group_payload_1.setPath("PRS_ProcessingCapabilityPerBand_r16.supportedDL-PRS-ProcessingSamples-RRC-Inactive-r17");
                 if (v.supported_dl_prs_processing_samples_rrc_inactive_r17) |*val| {
                     runtime.ignore(val);
-                    try group_payload_1.encodeEnumerated(@as(i64, val.*), 1);
+                    const _enum_int_98: i64 = @intFromEnum(val.*);
+                    try group_payload_1.encodeEnumerated(_enum_int_98, 1);
                 }
             }
             const _group_bytes = group_payload_1.bytes();
@@ -243,7 +286,8 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const PRS_ProcessingCapabilityPerBand
                 group_payload_2.setPath("PRS_ProcessingCapabilityPerBand_r16.prs-MeasurementWithoutMG-r17");
                 if (v.prs_measurement_without_mg_r17) |*val| {
                     runtime.ignore(val);
-                    try group_payload_2.encodeEnumerated(@as(i64, val.*), 4);
+                    const _enum_int_99: i64 = @intFromEnum(val.*);
+                    try group_payload_2.encodeEnumerated(_enum_int_99, 4);
                 }
             }
             const _group_bytes = group_payload_2.bytes();
@@ -278,105 +322,112 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const PRS_ProcessingCapabilityPerBand
                 group_payload_3.setPath("PRS_ProcessingCapabilityPerBand_r16.maxNumOfOneSymbolPRS-ResProcessedPerSlot-RRC-Inactive-r18");
                 if (v.max_num_of_one_symbol_prs_res_processed_per_slot_rrc_inactive_r18) |*val| {
                     runtime.ignore(val);
-                    try root.encode_PRS_ProcessingCapabilityPerBand_r16_MaxNumOfOneSymbolPRS_ResProcessedPerSlot_RRC_Inactive_r18(group_payload_3, &val.*);
+                    try internal.encode_PRS_ProcessingCapabilityPerBand_r16_MaxNumOfOneSymbolPRS_ResProcessedPerSlot_RRC_Inactive_r18(group_payload_3, &val.*);
                 }
             }
             if (v.max_num_of_one_symbol_prs_res_processed_per_slot_rrc_connected_r18 != null) {
                 group_payload_3.setPath("PRS_ProcessingCapabilityPerBand_r16.maxNumOfOneSymbolPRS-ResProcessedPerSlot-RRC-Connected-r18");
                 if (v.max_num_of_one_symbol_prs_res_processed_per_slot_rrc_connected_r18) |*val| {
                     runtime.ignore(val);
-                    try root.encode_PRS_ProcessingCapabilityPerBand_r16_MaxNumOfOneSymbolPRS_ResProcessedPerSlot_RRC_Connected_r18(group_payload_3, &val.*);
+                    try internal.encode_PRS_ProcessingCapabilityPerBand_r16_MaxNumOfOneSymbolPRS_ResProcessedPerSlot_RRC_Connected_r18(group_payload_3, &val.*);
                 }
             }
             if (v.ppw_max_num_of_one_symbol_prs_res_processed_per_slot_r18 != null) {
                 group_payload_3.setPath("PRS_ProcessingCapabilityPerBand_r16.ppw-maxNumOfOneSymbolPRS-ResProcessedPerSlot-r18");
                 if (v.ppw_max_num_of_one_symbol_prs_res_processed_per_slot_r18) |*val| {
                     runtime.ignore(val);
-                    try root.encode_PRS_ProcessingCapabilityPerBand_r16_Ppw_maxNumOfOneSymbolPRS_ResProcessedPerSlot_r18(group_payload_3, &val.*);
+                    try internal.encode_PRS_ProcessingCapabilityPerBand_r16_Ppw_maxNumOfOneSymbolPRS_ResProcessedPerSlot_r18(group_payload_3, &val.*);
                 }
             }
             if (v.prs_bwa_two_contiguous_intraband_in_mg_rrc_connected_r18 != null) {
                 group_payload_3.setPath("PRS_ProcessingCapabilityPerBand_r16.prs-BWA-TwoContiguousIntrabandInMG-RRC-Connected-r18");
                 if (v.prs_bwa_two_contiguous_intraband_in_mg_rrc_connected_r18) |*val| {
                     runtime.ignore(val);
-                    try root.encode_PRS_BWA_TwoContiguousIntrabandInMG_r18(group_payload_3, &val.*);
+                    try internal.encode_PRS_BWA_TwoContiguousIntrabandInMG_r18(group_payload_3, &val.*);
                 }
             }
             if (v.prs_bwa_three_contiguous_intraband_in_mg_rrc_connected_r18 != null) {
                 group_payload_3.setPath("PRS_ProcessingCapabilityPerBand_r16.prs-BWA-ThreeContiguousIntrabandInMG-RRC-Connected-r18");
                 if (v.prs_bwa_three_contiguous_intraband_in_mg_rrc_connected_r18) |*val| {
                     runtime.ignore(val);
-                    try root.encode_PRS_BWA_ThreeContiguousIntrabandInMG_r18(group_payload_3, &val.*);
+                    try internal.encode_PRS_BWA_ThreeContiguousIntrabandInMG_r18(group_payload_3, &val.*);
                 }
             }
             if (v.prs_bwa_two_contiguous_intraband_rrc_idle_and_inactive_r18 != null) {
                 group_payload_3.setPath("PRS_ProcessingCapabilityPerBand_r16.prs-BWA-TwoContiguousIntraband-RRC-IdleAndInactive-r18");
                 if (v.prs_bwa_two_contiguous_intraband_rrc_idle_and_inactive_r18) |*val| {
                     runtime.ignore(val);
-                    try root.encode_PRS_BWA_TwoContiguousIntrabandInMG_r18(group_payload_3, &val.*);
+                    try internal.encode_PRS_BWA_TwoContiguousIntrabandInMG_r18(group_payload_3, &val.*);
                 }
             }
             if (v.prs_bwa_three_contiguous_intraband_rrc_idle_and_inactive_r18 != null) {
                 group_payload_3.setPath("PRS_ProcessingCapabilityPerBand_r16.prs-BWA-ThreeContiguousIntraband-RRC-IdleAndInactive-r18");
                 if (v.prs_bwa_three_contiguous_intraband_rrc_idle_and_inactive_r18) |*val| {
                     runtime.ignore(val);
-                    try root.encode_PRS_BWA_ThreeContiguousIntrabandInMG_r18(group_payload_3, &val.*);
+                    try internal.encode_PRS_BWA_ThreeContiguousIntrabandInMG_r18(group_payload_3, &val.*);
                 }
             }
             if (v.reduced_num_of_sample_in_measurement_with_prs_bwa_rrc_connected_r18 != null) {
                 group_payload_3.setPath("PRS_ProcessingCapabilityPerBand_r16.reducedNumOfSampleInMeasurementWithPRS-BWA-RRC-Connected-r18");
                 if (v.reduced_num_of_sample_in_measurement_with_prs_bwa_rrc_connected_r18) |*val| {
                     runtime.ignore(val);
-                    try group_payload_3.encodeEnumerated(@as(i64, val.*), 1);
+                    const _enum_int_100: i64 = @intFromEnum(val.*);
+                    try group_payload_3.encodeEnumerated(_enum_int_100, 1);
                 }
             }
             if (v.reduced_num_of_sample_in_measurement_with_prs_bwa_rrc_idle_and_inactive_r18 != null) {
                 group_payload_3.setPath("PRS_ProcessingCapabilityPerBand_r16.reducedNumOfSampleInMeasurementWithPRS-BWA-RRC-IdleAndInactive-r18");
                 if (v.reduced_num_of_sample_in_measurement_with_prs_bwa_rrc_idle_and_inactive_r18) |*val| {
                     runtime.ignore(val);
-                    try group_payload_3.encodeEnumerated(@as(i64, val.*), 1);
+                    const _enum_int_101: i64 = @intFromEnum(val.*);
+                    try group_payload_3.encodeEnumerated(_enum_int_101, 1);
                 }
             }
             if (v.dl_prs_measurement_with_rx_fh_rrc_inactive_r18 != null) {
                 group_payload_3.setPath("PRS_ProcessingCapabilityPerBand_r16.dl-PRS-MeasurementWithRxFH-RRC-Inactive-r18");
                 if (v.dl_prs_measurement_with_rx_fh_rrc_inactive_r18) |*val| {
                     runtime.ignore(val);
-                    try group_payload_3.encodeEnumerated(@as(i64, val.*), 1);
+                    const _enum_int_102: i64 = @intFromEnum(val.*);
+                    try group_payload_3.encodeEnumerated(_enum_int_102, 1);
                 }
             }
             if (v.dl_prs_measurement_with_rx_fh_rrc_idle_r18 != null) {
                 group_payload_3.setPath("PRS_ProcessingCapabilityPerBand_r16.dl-PRS-MeasurementWithRxFH-RRC-Idle-r18");
                 if (v.dl_prs_measurement_with_rx_fh_rrc_idle_r18) |*val| {
                     runtime.ignore(val);
-                    try group_payload_3.encodeEnumerated(@as(i64, val.*), 1);
+                    const _enum_int_103: i64 = @intFromEnum(val.*);
+                    try group_payload_3.encodeEnumerated(_enum_int_103, 1);
                 }
             }
             if (v.reduced_num_of_sample_for_measurement_with_fh_rrc_connected_r18 != null) {
                 group_payload_3.setPath("PRS_ProcessingCapabilityPerBand_r16.reducedNumOfSampleForMeasurementWithFH-RRC-Connected-r18");
                 if (v.reduced_num_of_sample_for_measurement_with_fh_rrc_connected_r18) |*val| {
                     runtime.ignore(val);
-                    try group_payload_3.encodeEnumerated(@as(i64, val.*), 1);
+                    const _enum_int_104: i64 = @intFromEnum(val.*);
+                    try group_payload_3.encodeEnumerated(_enum_int_104, 1);
                 }
             }
             if (v.reduced_num_of_sample_for_measurement_with_fh_rrc_idle_and_inactive_r18 != null) {
                 group_payload_3.setPath("PRS_ProcessingCapabilityPerBand_r16.reducedNumOfSampleForMeasurementWithFH-RRC-IdleAndInactive-r18");
                 if (v.reduced_num_of_sample_for_measurement_with_fh_rrc_idle_and_inactive_r18) |*val| {
                     runtime.ignore(val);
-                    try group_payload_3.encodeEnumerated(@as(i64, val.*), 1);
+                    const _enum_int_105: i64 = @intFromEnum(val.*);
+                    try group_payload_3.encodeEnumerated(_enum_int_105, 1);
                 }
             }
             if (v.support_of_prs_bwa_with_two_pfl_combination_r18 != null) {
                 group_payload_3.setPath("PRS_ProcessingCapabilityPerBand_r16.supportOfPRS-BWA-WithTwoPFL-Combination-r18");
                 if (v.support_of_prs_bwa_with_two_pfl_combination_r18) |*val| {
                     runtime.ignore(val);
-                    try group_payload_3.encodeEnumerated(@as(i64, val.*), 1);
+                    const _enum_int_106: i64 = @intFromEnum(val.*);
+                    try group_payload_3.encodeEnumerated(_enum_int_106, 1);
                 }
             }
             if (v.dl_prs_measurement_with_rx_fh_rrc_connected_r18 != null) {
                 group_payload_3.setPath("PRS_ProcessingCapabilityPerBand_r16.dl-PRS-MeasurementWithRxFH-RRC-Connected-r18");
                 if (v.dl_prs_measurement_with_rx_fh_rrc_connected_r18) |*val| {
                     runtime.ignore(val);
-                    try root.encode_DL_PRS_MeasurementWithRxFH_RRC_Connected_r18(group_payload_3, &val.*);
+                    try internal.encode_DL_PRS_MeasurementWithRxFH_RRC_Connected_r18(group_payload_3, &val.*);
                 }
             }
             const _group_bytes = group_payload_3.bytes();
@@ -405,21 +456,22 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!PRS_ProcessingCapabilityPer
     var v: PRS_ProcessingCapabilityPerBand_r16 = .{};
     const has_extensions = try b.decodeBoolean();
     b.setPath("PRS_ProcessingCapabilityPerBand_r16.freqBandIndicatorNR-r16");
-    v.freq_band_indicator_nr_r16 = try root.decode_FreqBandIndicatorNR_r16(b);
+    v.freq_band_indicator_nr_r16 = try internal.decode_FreqBandIndicatorNR_r16(b);
     b.setPath("PRS_ProcessingCapabilityPerBand_r16.supportedBandwidthPRS-r16");
-    v.supported_bandwidth_prs_r16 = try root.decode_PRS_ProcessingCapabilityPerBand_r16_SupportedBandwidthPRS_r16(b);
+    v.supported_bandwidth_prs_r16 = try internal.decode_PRS_ProcessingCapabilityPerBand_r16_SupportedBandwidthPRS_r16(b);
     b.setPath("PRS_ProcessingCapabilityPerBand_r16.dl-PRS-BufferType-r16");
-    const _ext_val_35 = try b.decodeBoolean();
-    if (_ext_val_35) {
-        const _ns_val_36 = try b.decodeNormallySmallLength();
-        v.dl_prs_buffer_type_r16 = 2 + _ns_val_36;
+    const _ext_val_107 = try b.decodeBoolean();
+    if (_ext_val_107) {
+        const _ns_val_108 = try b.decodeNormallySmallLength();
+        const _enum_raw_109 = std.math.add(i64, 2, _ns_val_108) catch return b.fail(error.ConstraintViolation);
+        v.dl_prs_buffer_type_r16 = @enumFromInt(_enum_raw_109);
     } else {
-        v.dl_prs_buffer_type_r16 = try b.decodeConstrainedInt(0, 1);
+        v.dl_prs_buffer_type_r16 = @enumFromInt(try b.decodeConstrainedInt(0, 1));
     }
     b.setPath("PRS_ProcessingCapabilityPerBand_r16.durationOfPRS-Processing-r16");
-    v.duration_of_prs_processing_r16 = try root.decode_PRS_ProcessingCapabilityPerBand_r16_DurationOfPRS_Processing_r16(b);
+    v.duration_of_prs_processing_r16 = try internal.decode_PRS_ProcessingCapabilityPerBand_r16_DurationOfPRS_Processing_r16(b);
     b.setPath("PRS_ProcessingCapabilityPerBand_r16.maxNumOfDL-PRS-ResProcessedPerSlot-r16");
-    v.max_num_of_dl_prs_res_processed_per_slot_r16 = try root.decode_PRS_ProcessingCapabilityPerBand_r16_MaxNumOfDL_PRS_ResProcessedPerSlot_r16(b);
+    v.max_num_of_dl_prs_res_processed_per_slot_r16 = try internal.decode_PRS_ProcessingCapabilityPerBand_r16_MaxNumOfDL_PRS_ResProcessedPerSlot_r16(b);
     v.unknown_extension_payloads = &.{};
     v.unknown_extension_raw = .{};
     v.supported_dl_prs_processing_samples_rrc_connected_r17 = null;
@@ -480,61 +532,62 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!PRS_ProcessingCapabilityPer
                     const p_8 = try payload.decodeBoolean();
                     if (p_0) {
                         payload.setPath("PRS_ProcessingCapabilityPerBand_r16.supportedDL-PRS-ProcessingSamples-RRC-CONNECTED-r17");
-                        v.supported_dl_prs_processing_samples_rrc_connected_r17 = try payload.decodeEnumerated(1);
+                        v.supported_dl_prs_processing_samples_rrc_connected_r17 = @enumFromInt(try payload.decodeEnumerated(1));
                     } else {
                         v.supported_dl_prs_processing_samples_rrc_connected_r17 = null;
                     }
                     if (p_1) {
                         payload.setPath("PRS_ProcessingCapabilityPerBand_r16.prs-ProcessingWindowType1A-r17");
-                        v.prs_processing_window_type1_a_r17 = try payload.decodeEnumerated(3);
+                        v.prs_processing_window_type1_a_r17 = @enumFromInt(try payload.decodeEnumerated(3));
                     } else {
                         v.prs_processing_window_type1_a_r17 = null;
                     }
                     if (p_2) {
                         payload.setPath("PRS_ProcessingCapabilityPerBand_r16.prs-ProcessingWindowType1B-r17");
-                        v.prs_processing_window_type1_b_r17 = try payload.decodeEnumerated(3);
+                        v.prs_processing_window_type1_b_r17 = @enumFromInt(try payload.decodeEnumerated(3));
                     } else {
                         v.prs_processing_window_type1_b_r17 = null;
                     }
                     if (p_3) {
                         payload.setPath("PRS_ProcessingCapabilityPerBand_r16.prs-ProcessingWindowType2-r17");
-                        v.prs_processing_window_type2_r17 = try payload.decodeEnumerated(3);
+                        v.prs_processing_window_type2_r17 = @enumFromInt(try payload.decodeEnumerated(3));
                     } else {
                         v.prs_processing_window_type2_r17 = null;
                     }
                     if (p_4) {
                         payload.setPath("PRS_ProcessingCapabilityPerBand_r16.prs-ProcessingCapabilityOutsideMGinPPW-r17");
-                        v.prs_processing_capability_outside_m_gin_ppw_r17 = try runtime.decodeList(payload, root.PRS_ProcessingCapabilityOutsideMGinPPWperType_r17, 1, 3, false, root.decode_PRS_ProcessingCapabilityOutsideMGinPPWperType_r17);
+                        v.prs_processing_capability_outside_m_gin_ppw_r17 = try runtime.decodeList(payload, root.PRS_ProcessingCapabilityOutsideMGinPPWperType_r17, 1, 3, false, internal.decode_PRS_ProcessingCapabilityOutsideMGinPPWperType_r17);
                     } else {
                         v.prs_processing_capability_outside_m_gin_ppw_r17 = null;
                     }
                     if (p_5) {
                         payload.setPath("PRS_ProcessingCapabilityPerBand_r16.dl-PRS-BufferType-RRC-Inactive-r17");
-                        const _ext_val_37 = try payload.decodeBoolean();
-                        if (_ext_val_37) {
-                            const _ns_val_38 = try payload.decodeNormallySmallLength();
-                            v.dl_prs_buffer_type_rrc_inactive_r17 = 2 + _ns_val_38;
+                        const _ext_val_110 = try payload.decodeBoolean();
+                        if (_ext_val_110) {
+                            const _ns_val_111 = try payload.decodeNormallySmallLength();
+                            const _enum_raw_112 = std.math.add(i64, 2, _ns_val_111) catch return payload.fail(error.ConstraintViolation);
+                            v.dl_prs_buffer_type_rrc_inactive_r17 = @enumFromInt(_enum_raw_112);
                         } else {
-                            v.dl_prs_buffer_type_rrc_inactive_r17 = try payload.decodeConstrainedInt(0, 1);
+                            v.dl_prs_buffer_type_rrc_inactive_r17 = @enumFromInt(try payload.decodeConstrainedInt(0, 1));
                         }
                     } else {
                         v.dl_prs_buffer_type_rrc_inactive_r17 = null;
                     }
                     if (p_6) {
                         payload.setPath("PRS_ProcessingCapabilityPerBand_r16.durationOfPRS-Processing-RRC-Inactive-r17");
-                        v.duration_of_prs_processing_rrc_inactive_r17 = try root.decode_PRS_ProcessingCapabilityPerBand_r16_DurationOfPRS_Processing_RRC_Inactive_r17(payload);
+                        v.duration_of_prs_processing_rrc_inactive_r17 = try internal.decode_PRS_ProcessingCapabilityPerBand_r16_DurationOfPRS_Processing_RRC_Inactive_r17(payload);
                     } else {
                         v.duration_of_prs_processing_rrc_inactive_r17 = null;
                     }
                     if (p_7) {
                         payload.setPath("PRS_ProcessingCapabilityPerBand_r16.maxNumOfDL-PRS-ResProcessedPerSlot-RRC-Inactive-r17");
-                        v.max_num_of_dl_prs_res_processed_per_slot_rrc_inactive_r17 = try root.decode_PRS_ProcessingCapabilityPerBand_r16_MaxNumOfDL_PRS_ResProcessedPerSlot_RRC_Inactive_r17(payload);
+                        v.max_num_of_dl_prs_res_processed_per_slot_rrc_inactive_r17 = try internal.decode_PRS_ProcessingCapabilityPerBand_r16_MaxNumOfDL_PRS_ResProcessedPerSlot_RRC_Inactive_r17(payload);
                     } else {
                         v.max_num_of_dl_prs_res_processed_per_slot_rrc_inactive_r17 = null;
                     }
                     if (p_8) {
                         payload.setPath("PRS_ProcessingCapabilityPerBand_r16.supportedLowerRxBeamSweepingFactor-FR2-r17");
-                        v.supported_lower_rx_beam_sweeping_factor_fr2_r17 = try payload.decodeEnumerated(4);
+                        v.supported_lower_rx_beam_sweeping_factor_fr2_r17 = @enumFromInt(try payload.decodeEnumerated(4));
                     } else {
                         v.supported_lower_rx_beam_sweeping_factor_fr2_r17 = null;
                     }
@@ -543,7 +596,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!PRS_ProcessingCapabilityPer
                     const p_0 = try payload.decodeBoolean();
                     if (p_0) {
                         payload.setPath("PRS_ProcessingCapabilityPerBand_r16.supportedDL-PRS-ProcessingSamples-RRC-Inactive-r17");
-                        v.supported_dl_prs_processing_samples_rrc_inactive_r17 = try payload.decodeEnumerated(1);
+                        v.supported_dl_prs_processing_samples_rrc_inactive_r17 = @enumFromInt(try payload.decodeEnumerated(1));
                     } else {
                         v.supported_dl_prs_processing_samples_rrc_inactive_r17 = null;
                     }
@@ -552,7 +605,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!PRS_ProcessingCapabilityPer
                     const p_0 = try payload.decodeBoolean();
                     if (p_0) {
                         payload.setPath("PRS_ProcessingCapabilityPerBand_r16.prs-MeasurementWithoutMG-r17");
-                        v.prs_measurement_without_mg_r17 = try payload.decodeEnumerated(4);
+                        v.prs_measurement_without_mg_r17 = @enumFromInt(try payload.decodeEnumerated(4));
                     } else {
                         v.prs_measurement_without_mg_r17 = null;
                     }
@@ -575,91 +628,91 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!PRS_ProcessingCapabilityPer
                     const p_14 = try payload.decodeBoolean();
                     if (p_0) {
                         payload.setPath("PRS_ProcessingCapabilityPerBand_r16.maxNumOfOneSymbolPRS-ResProcessedPerSlot-RRC-Inactive-r18");
-                        v.max_num_of_one_symbol_prs_res_processed_per_slot_rrc_inactive_r18 = try root.decode_PRS_ProcessingCapabilityPerBand_r16_MaxNumOfOneSymbolPRS_ResProcessedPerSlot_RRC_Inactive_r18(payload);
+                        v.max_num_of_one_symbol_prs_res_processed_per_slot_rrc_inactive_r18 = try internal.decode_PRS_ProcessingCapabilityPerBand_r16_MaxNumOfOneSymbolPRS_ResProcessedPerSlot_RRC_Inactive_r18(payload);
                     } else {
                         v.max_num_of_one_symbol_prs_res_processed_per_slot_rrc_inactive_r18 = null;
                     }
                     if (p_1) {
                         payload.setPath("PRS_ProcessingCapabilityPerBand_r16.maxNumOfOneSymbolPRS-ResProcessedPerSlot-RRC-Connected-r18");
-                        v.max_num_of_one_symbol_prs_res_processed_per_slot_rrc_connected_r18 = try root.decode_PRS_ProcessingCapabilityPerBand_r16_MaxNumOfOneSymbolPRS_ResProcessedPerSlot_RRC_Connected_r18(payload);
+                        v.max_num_of_one_symbol_prs_res_processed_per_slot_rrc_connected_r18 = try internal.decode_PRS_ProcessingCapabilityPerBand_r16_MaxNumOfOneSymbolPRS_ResProcessedPerSlot_RRC_Connected_r18(payload);
                     } else {
                         v.max_num_of_one_symbol_prs_res_processed_per_slot_rrc_connected_r18 = null;
                     }
                     if (p_2) {
                         payload.setPath("PRS_ProcessingCapabilityPerBand_r16.ppw-maxNumOfOneSymbolPRS-ResProcessedPerSlot-r18");
-                        v.ppw_max_num_of_one_symbol_prs_res_processed_per_slot_r18 = try root.decode_PRS_ProcessingCapabilityPerBand_r16_Ppw_maxNumOfOneSymbolPRS_ResProcessedPerSlot_r18(payload);
+                        v.ppw_max_num_of_one_symbol_prs_res_processed_per_slot_r18 = try internal.decode_PRS_ProcessingCapabilityPerBand_r16_Ppw_maxNumOfOneSymbolPRS_ResProcessedPerSlot_r18(payload);
                     } else {
                         v.ppw_max_num_of_one_symbol_prs_res_processed_per_slot_r18 = null;
                     }
                     if (p_3) {
                         payload.setPath("PRS_ProcessingCapabilityPerBand_r16.prs-BWA-TwoContiguousIntrabandInMG-RRC-Connected-r18");
-                        v.prs_bwa_two_contiguous_intraband_in_mg_rrc_connected_r18 = try root.decode_PRS_BWA_TwoContiguousIntrabandInMG_r18(payload);
+                        v.prs_bwa_two_contiguous_intraband_in_mg_rrc_connected_r18 = try internal.decode_PRS_BWA_TwoContiguousIntrabandInMG_r18(payload);
                     } else {
                         v.prs_bwa_two_contiguous_intraband_in_mg_rrc_connected_r18 = null;
                     }
                     if (p_4) {
                         payload.setPath("PRS_ProcessingCapabilityPerBand_r16.prs-BWA-ThreeContiguousIntrabandInMG-RRC-Connected-r18");
-                        v.prs_bwa_three_contiguous_intraband_in_mg_rrc_connected_r18 = try root.decode_PRS_BWA_ThreeContiguousIntrabandInMG_r18(payload);
+                        v.prs_bwa_three_contiguous_intraband_in_mg_rrc_connected_r18 = try internal.decode_PRS_BWA_ThreeContiguousIntrabandInMG_r18(payload);
                     } else {
                         v.prs_bwa_three_contiguous_intraband_in_mg_rrc_connected_r18 = null;
                     }
                     if (p_5) {
                         payload.setPath("PRS_ProcessingCapabilityPerBand_r16.prs-BWA-TwoContiguousIntraband-RRC-IdleAndInactive-r18");
-                        v.prs_bwa_two_contiguous_intraband_rrc_idle_and_inactive_r18 = try root.decode_PRS_BWA_TwoContiguousIntrabandInMG_r18(payload);
+                        v.prs_bwa_two_contiguous_intraband_rrc_idle_and_inactive_r18 = try internal.decode_PRS_BWA_TwoContiguousIntrabandInMG_r18(payload);
                     } else {
                         v.prs_bwa_two_contiguous_intraband_rrc_idle_and_inactive_r18 = null;
                     }
                     if (p_6) {
                         payload.setPath("PRS_ProcessingCapabilityPerBand_r16.prs-BWA-ThreeContiguousIntraband-RRC-IdleAndInactive-r18");
-                        v.prs_bwa_three_contiguous_intraband_rrc_idle_and_inactive_r18 = try root.decode_PRS_BWA_ThreeContiguousIntrabandInMG_r18(payload);
+                        v.prs_bwa_three_contiguous_intraband_rrc_idle_and_inactive_r18 = try internal.decode_PRS_BWA_ThreeContiguousIntrabandInMG_r18(payload);
                     } else {
                         v.prs_bwa_three_contiguous_intraband_rrc_idle_and_inactive_r18 = null;
                     }
                     if (p_7) {
                         payload.setPath("PRS_ProcessingCapabilityPerBand_r16.reducedNumOfSampleInMeasurementWithPRS-BWA-RRC-Connected-r18");
-                        v.reduced_num_of_sample_in_measurement_with_prs_bwa_rrc_connected_r18 = try payload.decodeEnumerated(1);
+                        v.reduced_num_of_sample_in_measurement_with_prs_bwa_rrc_connected_r18 = @enumFromInt(try payload.decodeEnumerated(1));
                     } else {
                         v.reduced_num_of_sample_in_measurement_with_prs_bwa_rrc_connected_r18 = null;
                     }
                     if (p_8) {
                         payload.setPath("PRS_ProcessingCapabilityPerBand_r16.reducedNumOfSampleInMeasurementWithPRS-BWA-RRC-IdleAndInactive-r18");
-                        v.reduced_num_of_sample_in_measurement_with_prs_bwa_rrc_idle_and_inactive_r18 = try payload.decodeEnumerated(1);
+                        v.reduced_num_of_sample_in_measurement_with_prs_bwa_rrc_idle_and_inactive_r18 = @enumFromInt(try payload.decodeEnumerated(1));
                     } else {
                         v.reduced_num_of_sample_in_measurement_with_prs_bwa_rrc_idle_and_inactive_r18 = null;
                     }
                     if (p_9) {
                         payload.setPath("PRS_ProcessingCapabilityPerBand_r16.dl-PRS-MeasurementWithRxFH-RRC-Inactive-r18");
-                        v.dl_prs_measurement_with_rx_fh_rrc_inactive_r18 = try payload.decodeEnumerated(1);
+                        v.dl_prs_measurement_with_rx_fh_rrc_inactive_r18 = @enumFromInt(try payload.decodeEnumerated(1));
                     } else {
                         v.dl_prs_measurement_with_rx_fh_rrc_inactive_r18 = null;
                     }
                     if (p_10) {
                         payload.setPath("PRS_ProcessingCapabilityPerBand_r16.dl-PRS-MeasurementWithRxFH-RRC-Idle-r18");
-                        v.dl_prs_measurement_with_rx_fh_rrc_idle_r18 = try payload.decodeEnumerated(1);
+                        v.dl_prs_measurement_with_rx_fh_rrc_idle_r18 = @enumFromInt(try payload.decodeEnumerated(1));
                     } else {
                         v.dl_prs_measurement_with_rx_fh_rrc_idle_r18 = null;
                     }
                     if (p_11) {
                         payload.setPath("PRS_ProcessingCapabilityPerBand_r16.reducedNumOfSampleForMeasurementWithFH-RRC-Connected-r18");
-                        v.reduced_num_of_sample_for_measurement_with_fh_rrc_connected_r18 = try payload.decodeEnumerated(1);
+                        v.reduced_num_of_sample_for_measurement_with_fh_rrc_connected_r18 = @enumFromInt(try payload.decodeEnumerated(1));
                     } else {
                         v.reduced_num_of_sample_for_measurement_with_fh_rrc_connected_r18 = null;
                     }
                     if (p_12) {
                         payload.setPath("PRS_ProcessingCapabilityPerBand_r16.reducedNumOfSampleForMeasurementWithFH-RRC-IdleAndInactive-r18");
-                        v.reduced_num_of_sample_for_measurement_with_fh_rrc_idle_and_inactive_r18 = try payload.decodeEnumerated(1);
+                        v.reduced_num_of_sample_for_measurement_with_fh_rrc_idle_and_inactive_r18 = @enumFromInt(try payload.decodeEnumerated(1));
                     } else {
                         v.reduced_num_of_sample_for_measurement_with_fh_rrc_idle_and_inactive_r18 = null;
                     }
                     if (p_13) {
                         payload.setPath("PRS_ProcessingCapabilityPerBand_r16.supportOfPRS-BWA-WithTwoPFL-Combination-r18");
-                        v.support_of_prs_bwa_with_two_pfl_combination_r18 = try payload.decodeEnumerated(1);
+                        v.support_of_prs_bwa_with_two_pfl_combination_r18 = @enumFromInt(try payload.decodeEnumerated(1));
                     } else {
                         v.support_of_prs_bwa_with_two_pfl_combination_r18 = null;
                     }
                     if (p_14) {
                         payload.setPath("PRS_ProcessingCapabilityPerBand_r16.dl-PRS-MeasurementWithRxFH-RRC-Connected-r18");
-                        v.dl_prs_measurement_with_rx_fh_rrc_connected_r18 = try root.decode_DL_PRS_MeasurementWithRxFH_RRC_Connected_r18(payload);
+                        v.dl_prs_measurement_with_rx_fh_rrc_connected_r18 = try internal.decode_DL_PRS_MeasurementWithRxFH_RRC_Connected_r18(payload);
                     } else {
                         v.dl_prs_measurement_with_rx_fh_rrc_connected_r18 = null;
                     }

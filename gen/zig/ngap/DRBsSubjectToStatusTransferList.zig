@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // DRBsSubjectToStatusTransferList is a SEQUENCE OF type
 pub const DRBsSubjectToStatusTransferList = []root.DRBsSubjectToStatusTransferItem;
@@ -11,7 +12,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const DRBsSubjectToStatusTransferList
     b.setPath("DRBsSubjectToStatusTransferList");
     try runtime.encodeList(b, root.DRBsSubjectToStatusTransferItem, v.*, 1, root.maxnoofDRBs, false, struct {
         fn item(enc: *runtime.Encoder, item_val: *const root.DRBsSubjectToStatusTransferItem) runtime.Error!void {
-            try root.encode_DRBsSubjectToStatusTransferItem(enc, &item_val.*);
+            try internal.encode_DRBsSubjectToStatusTransferItem(enc, &item_val.*);
         }
     }.item);
 }
@@ -22,7 +23,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!DRBsSubjectToStatusTransfer
     b.setPath("DRBsSubjectToStatusTransferList");
     return try runtime.decodeList(b, root.DRBsSubjectToStatusTransferItem, 1, root.maxnoofDRBs, false, struct {
         fn item(dec: *runtime.Decoder) runtime.Error!root.DRBsSubjectToStatusTransferItem {
-            return try root.decode_DRBsSubjectToStatusTransferItem(dec);
+            return try internal.decode_DRBsSubjectToStatusTransferItem(dec);
         }
     }.item);
 }

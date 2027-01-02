@@ -181,6 +181,27 @@ func presenceValue(s string) (int64, string) {
 	}
 }
 
+func (z *zigGen) isEnumeratedGoType(typeName string) bool {
+	if typeName == "" || typeName == "int64" || typeName == "bool" || typeName == "[]byte" || typeName == "struct{}" || typeName == "runtime.BitString" {
+		return false
+	}
+	safe := semantic.SanitizeGoIdent(typeName)
+	if e := z.entries[safe]; e != nil && e.assignment != nil && e.assignment.Type != nil {
+		return e.assignment.Type.Kind == ast.KindEnumerated
+	}
+	if a := z.sem.FindAssignment(safe); a != nil && a.Type != nil {
+		return a.Type.Kind == ast.KindEnumerated
+	}
+	return false
+}
+
+func (z *zigGen) toI64Expr(typeName, expr string) string {
+	if z.isEnumeratedGoType(typeName) {
+		return fmt.Sprintf("@as(i64, @intFromEnum(%s))", expr)
+	}
+	return fmt.Sprintf("@as(i64, %s)", expr)
+}
+
 func (z *zigGen) emitEncodeGoType(b *zbuf, goType, expr, indent, bvar string) {
 	switch goType {
 	case "int64":
@@ -195,7 +216,7 @@ func (z *zigGen) emitEncodeGoType(b *zbuf, goType, expr, indent, bvar string) {
 		b.add("%stry %s.encodeBitString((%s).data, @intCast((%s).bit_len), 0, -1);", indent, bvar, expr, expr)
 	default:
 		safe := semantic.SanitizeGoIdent(goType)
-		b.add("%stry root.encode_%s(%s, &%s);", indent, safe, bvar, expr)
+		b.add("%stry internal.encode_%s(%s, &%s);", indent, safe, bvar, expr)
 	}
 }
 
@@ -211,7 +232,7 @@ func (z *zigGen) emitEncodeGoTypePtr(b *zbuf, goType, ptrExpr, indent, bvar stri
 		b.add("%stry %s.encodeBitString((%s.*).data, @intCast((%s.*).bit_len), 0, -1);", indent, bvar, ptrExpr, ptrExpr)
 	default:
 		safe := semantic.SanitizeGoIdent(goType)
-		b.add("%stry root.encode_%s(%s, %s);", indent, safe, bvar, ptrExpr)
+		b.add("%stry internal.encode_%s(%s, %s);", indent, safe, bvar, ptrExpr)
 	}
 }
 
@@ -230,7 +251,7 @@ func (z *zigGen) emitDecodeGoTypeAssign(b *zbuf, goType, target, indent, bvar st
 		b.add("%s%s = try %s.decodeBitString(0, -1);", indent, target, bvar)
 	default:
 		safe := semantic.SanitizeGoIdent(goType)
-		b.add("%s%s = try root.decode_%s(%s);", indent, target, safe, bvar)
+		b.add("%s%s = try internal.decode_%s(%s);", indent, target, safe, bvar)
 	}
 }
 
@@ -299,7 +320,7 @@ func (z *zigGen) emitZigIESet(e *zigEntry) {
 	// encode
 	b.add("pub fn encodeImpl(b: *runtime.Encoder, v: *const %s) runtime.Error!void {", tname)
 	b.add("    b.setPath(\"%s\");", info.varName)
-	b.add("    b.setIeContext(@as(i64, v.%s), @as(i64, v.%s));", info.idFieldZig, info.critFieldZig)
+	b.add("    b.setIeContext(%s, %s);", z.toI64Expr(info.idTypeGo, "v."+info.idFieldZig), z.toI64Expr(info.critTypeGo, "v."+info.critFieldZig))
 	z.emitEncodeGoType(&b, info.idTypeGo, "v."+info.idFieldZig, "    ", "b")
 	z.emitEncodeGoType(&b, info.critTypeGo, "v."+info.critFieldZig, "    ", "b")
 	b.add("    if (v.unknown_value) |data| {")
@@ -324,7 +345,7 @@ func (z *zigGen) emitZigIESet(e *zigEntry) {
 		b.add("            defer child_storage.deinit();")
 		b.add("            const child = &child_storage;")
 		if f.usesContaining {
-			b.add("            try root.encode_%s(child, payload);", f.namedType)
+			b.add("            try internal.encode_%s(child, payload);", f.namedType)
 		} else if f.goType == "runtime.BitString" {
 			b.add("            try child.encodeBitString((payload.*).data, @intCast((payload.*).bit_len), %s, %s);", f.minBits, f.maxBits)
 		} else if f.fieldType != nil && f.fieldType.Kind == ast.KindInteger {
@@ -348,8 +369,8 @@ func (z *zigGen) emitZigIESet(e *zigEntry) {
 	b.add("    var v: %s = .{};", tname)
 	z.emitDecodeGoTypeAssign(&b, info.idTypeGo, "v."+info.idFieldZig, "    ", "b")
 	z.emitDecodeGoTypeAssign(&b, info.critTypeGo, "v."+info.critFieldZig, "    ", "b")
-	b.add("    b.setIeContext(@as(i64, v.%s), @as(i64, v.%s));", info.idFieldZig, info.critFieldZig)
-	b.add("    switch (@as(i64, v.%s)) {", info.idFieldZig)
+	b.add("    b.setIeContext(%s, %s);", z.toI64Expr(info.idTypeGo, "v."+info.idFieldZig), z.toI64Expr(info.critTypeGo, "v."+info.critFieldZig))
+	b.add("    switch (v.%s) {", info.idFieldZig)
 	seenIDs := map[string]bool{}
 	for _, entry := range info.entries {
 		idConst := z.sem.IDRefToConstName(info.idTypeGo, entry.ID)
@@ -373,7 +394,7 @@ func (z *zigGen) emitZigIESet(e *zigEntry) {
 			b.add("            var child_storage = b.child(data);")
 			b.add("            const child = &child_storage;")
 			if f.usesContaining {
-				b.add("            const val = try root.decode_%s(child);", f.namedType)
+				b.add("            const val = try internal.decode_%s(child);", f.namedType)
 			} else {
 				b.add("            var val_tmp: %s = undefined;", f.zigType)
 				if f.goType == "runtime.BitString" {
@@ -406,7 +427,7 @@ func (z *zigGen) emitZigIESet(e *zigEntry) {
 	// validate
 	b.add("pub fn validateImpl(v: *const %s) runtime.Error!void {", tname)
 	seenIDs = map[string]bool{}
-	b.add("    switch (@as(i64, v.%s)) {", info.idFieldZig)
+	b.add("    switch (v.%s) {", info.idFieldZig)
 	for _, entry := range info.entries {
 		idConst := z.sem.IDRefToConstName(info.idTypeGo, entry.ID)
 		idName := zigIdent(semantic.SanitizeGoIdent(idConst))
@@ -425,9 +446,9 @@ func (z *zigGen) emitZigIESet(e *zigEntry) {
 		} else {
 			b.add("                .%s => |payload| {", f.variant)
 			if f.usesContaining {
-				b.add("                    root.validate_%s(payload) catch return error.ConstraintViolation;", f.namedType)
+				b.add("                    internal.validate_%s(payload) catch return error.ConstraintViolation;", f.namedType)
 			} else if f.namedType != "" && z.namedValidateExists(f.namedType) {
-				b.add("                    root.validate_%s(payload) catch return error.ConstraintViolation;", f.namedType)
+				b.add("                    internal.validate_%s(payload) catch return error.ConstraintViolation;", f.namedType)
 			} else {
 				b.add("                    _ = payload;")
 			}
@@ -437,7 +458,7 @@ func (z *zigGen) emitZigIESet(e *zigEntry) {
 		b.add("            }")
 		if entry.Criticality != "" {
 			_, critConst := criticalityValue(entry.Criticality)
-			b.add("            if (@as(i64, v.%s) != root.%s) return error.ConstraintViolation;", info.critFieldZig, critConst)
+			b.add("            if (v.%s != root.%s) return error.ConstraintViolation;", info.critFieldZig, critConst)
 		}
 		b.add("            return;")
 		b.add("        },")
@@ -500,7 +521,7 @@ func (z *zigGen) emitZigIESetChoice(e *zigEntry) {
 			b.add("            var child_storage = b.newChild();")
 			b.add("            defer child_storage.deinit();")
 			b.add("            const child = &child_storage;")
-			b.add("            try root.encode_%s(child, payload);", f.namedType)
+			b.add("            try internal.encode_%s(child, payload);", f.namedType)
 			b.add("            try b.encodeOctetString(child.bytes(), 0, -1);")
 		} else if f.goType == "runtime.BitString" {
 			b.add("            try b.encodeBitString((payload.*).data, @intCast((payload.*).bit_len), %s, %s);", f.minBits, f.maxBits)
@@ -531,7 +552,7 @@ func (z *zigGen) emitZigIESetChoice(e *zigEntry) {
 				b.add("            var child_storage = b.child(data);")
 				b.add("            const child = &child_storage;")
 				b.add("            var val_tmp: %s = undefined;", f.zigType)
-				b.add("            val_tmp = try root.decode_%s(child);", f.namedType)
+				b.add("            val_tmp = try internal.decode_%s(child);", f.namedType)
 			} else if f.goType == "runtime.BitString" {
 				b.add("            var val_tmp: %s = undefined;", f.zigType)
 				b.add("            val_tmp = try b.decodeBitString(%s, %s);", f.minBits, f.maxBits)
@@ -667,8 +688,8 @@ func (z *zigGen) emitZigProcedureSequence(b *zbuf, a *ast.Assignment, tname, cla
 	sort.Slice(alts, func(i, j int) bool { return alts[i].ProcConst < alts[j].ProcConst })
 	b.add("// %s is a SEQUENCE type", a.Name)
 	b.add("pub const %s = struct {", tname)
-	b.add("    procedure_code: root.ProcedureCode = 0,")
-	b.add("    criticality: root.Criticality = 0,")
+	b.add("    procedure_code: root.ProcedureCode = %s,", z.defaultForZigEntryBase("root.ProcedureCode"))
+	b.add("    criticality: root.Criticality = %s,", z.defaultForZigEntryBase("root.Criticality"))
 	b.add("    value: %s = .{ .none = {} },", valueType)
 	b.add("")
 	z.emitTypeMethodsStruct(b, tname)
@@ -676,9 +697,9 @@ func (z *zigGen) emitZigProcedureSequence(b *zbuf, a *ast.Assignment, tname, cla
 	b.add("")
 	b.add("pub fn encodeImpl(b: *runtime.Encoder, v: *const %s) runtime.Error!void {", tname)
 	b.add("    b.setPath(\"%s\");", a.Name)
-	b.add("    b.setProcedureContext(@as(i64, v.procedure_code), @as(i64, v.criticality));")
-	b.add("    try root.encode_ProcedureCode(b, &v.procedure_code);")
-	b.add("    try root.encode_Criticality(b, &v.criticality);")
+	b.add("    b.setProcedureContext(%s, %s);", z.toI64Expr("ProcedureCode", "v.procedure_code"), z.toI64Expr("Criticality", "v.criticality"))
+	b.add("    try internal.encode_ProcedureCode(b, &v.procedure_code);")
+	b.add("    try internal.encode_Criticality(b, &v.criticality);")
 	b.add("    if (b.encoding == .aper) b.alignToByte();")
 	b.add("    var payload = b.newChild();")
 	b.add("    defer payload.deinit();")
@@ -696,7 +717,7 @@ func (z *zigGen) emitZigProcedureSequence(b *zbuf, a *ast.Assignment, tname, cla
 		b.add("            b.setPath(\"%s.Value.%s\");", a.Name, tnameAlt)
 		b.add("            switch (v.value) {")
 		b.add("                .%s => |payload_val| {", variant)
-		b.add("                    try root.encode_%s(&payload, payload_val);", tnameAlt)
+		b.add("                    try internal.encode_%s(&payload, payload_val);", tnameAlt)
 		b.add("                },")
 		b.add("                else => return b.fail(error.ConstraintViolation),")
 		b.add("            }")
@@ -712,9 +733,9 @@ func (z *zigGen) emitZigProcedureSequence(b *zbuf, a *ast.Assignment, tname, cla
 	b.add("    defer b.leave();")
 	b.add("    b.setPath(\"%s\");", a.Name)
 	b.add("    var v: %s = .{};", tname)
-	b.add("    v.procedure_code = try root.decode_ProcedureCode(b);")
-	b.add("    v.criticality = try root.decode_Criticality(b);")
-	b.add("    b.setProcedureContext(@as(i64, v.procedure_code), @as(i64, v.criticality));")
+	b.add("    v.procedure_code = try internal.decode_ProcedureCode(b);")
+	b.add("    v.criticality = try internal.decode_Criticality(b);")
+	b.add("    b.setProcedureContext(%s, %s);", z.toI64Expr("ProcedureCode", "v.procedure_code"), z.toI64Expr("Criticality", "v.criticality"))
 	b.add("    if (b.encoding == .aper) b.alignToByte();")
 	b.add("    const data = try b.decodeOctetString(0, -1);")
 	b.add("    var payload = b.child(data);")
@@ -730,11 +751,11 @@ func (z *zigGen) emitZigProcedureSequence(b *zbuf, a *ast.Assignment, tname, cla
 		variant := z.procAltVariant(alt.TypeName)
 		b.add("        root.%s => {", cname)
 		if alt.Criticality != "" {
-			b.add("            if (@as(i64, v.criticality) != root.%s) return b.fail(error.ConstraintViolation);", alt.Criticality)
+			b.add("            if (v.criticality != root.%s) return b.fail(error.ConstraintViolation);", alt.Criticality)
 		}
 		b.add("            b.setPath(\"%s.Value.%s\");", a.Name, tnameAlt)
 		b.add("            var val_tmp: root.%s = undefined;", tnameAlt)
-		b.add("            val_tmp = try root.decode_%s(&payload);", tnameAlt)
+		b.add("            val_tmp = try internal.decode_%s(&payload);", tnameAlt)
 		b.add("            const ptr = try b.create(root.%s);", tnameAlt)
 		b.add("            ptr.* = val_tmp;")
 		b.add("            v.value = .{ .%s = ptr };", variant)
@@ -753,7 +774,11 @@ func (z *zigGen) emitConstantsFile() {
 	b.add("// Code generated by OpenAirCore Asn1Codec; DO NOT EDIT.")
 	b.add("// Copyright 2026 南京锐空达")
 	for _, c := range z.consts {
-		b.add("pub const %s: i64 = %s;", c.name, c.value)
+		if c.enumType != "" {
+			b.add("pub const %s: @import(\"%s\").%s = .%s;", c.name, z.zigFileName(c.enumType), zigTypeRef(c.enumType), c.enumVariant)
+		} else {
+			b.add("pub const %s: i64 = %s;", c.name, c.value)
+		}
 	}
 	z.files["zzz_constants.zig"] = b.String()
 }
@@ -764,6 +789,7 @@ func (z *zigGen) emitRootFile() {
 	b.add("// Copyright 2026 南京锐空达")
 	b.add("const std = @import(\"std\");")
 	b.add("pub const runtime = @import(\"zigruntime\");")
+	b.add("pub const codec = @import(\"_internal.zig\");")
 	b.add("")
 	b.add("pub const default_encoding: runtime.Encoding = .%s;", z.encoding)
 	b.add("")
@@ -783,13 +809,6 @@ func (z *zigGen) emitRootFile() {
 			used[tname] = true
 			b.add("pub const %s = %s.%s;", tname, alias, tname)
 		}
-		fnEncode := "encode_" + semantic.SanitizeGoIdent(name)
-		fnDecode := "decode_" + semantic.SanitizeGoIdent(name)
-		fnValidate := "validate_" + semantic.SanitizeGoIdent(name)
-		used[fnEncode] = true
-		b.add("pub const %s = %s.encodeImpl;", fnEncode, alias)
-		b.add("pub const %s = %s.decodeImpl;", fnDecode, alias)
-		b.add("pub const %s = %s.validateImpl;", fnValidate, alias)
 	}
 	b.add("")
 	for _, c := range z.consts {
@@ -800,4 +819,39 @@ func (z *zigGen) emitRootFile() {
 		b.add("pub const %s = @import(\"zzz_constants.zig\").%s;", c.name, c.name)
 	}
 	z.files["root.zig"] = b.String()
+}
+
+func (z *zigGen) emitInternalFile() {
+	var b zbuf
+	b.add("// Code generated by OpenAirCore Asn1Codec; DO NOT EDIT.")
+	b.add("// Copyright 2026 南京锐空达")
+	b.add("")
+	used := map[string]bool{}
+	idx := 0
+	for _, name := range z.order {
+		e := z.entries[name]
+		if e == nil {
+			continue
+		}
+		alias := fmt.Sprintf("_m%d", idx)
+		idx++
+		fileName := z.zigFileName(name)
+		b.add("const %s = @import(\"%s\");", alias, fileName)
+		fnEncode := "encode_" + semantic.SanitizeGoIdent(name)
+		fnDecode := "decode_" + semantic.SanitizeGoIdent(name)
+		fnValidate := "validate_" + semantic.SanitizeGoIdent(name)
+		if !used[fnEncode] {
+			used[fnEncode] = true
+			b.add("pub const %s = %s.encodeImpl;", fnEncode, alias)
+		}
+		if !used[fnDecode] {
+			used[fnDecode] = true
+			b.add("pub const %s = %s.decodeImpl;", fnDecode, alias)
+		}
+		if !used[fnValidate] {
+			used[fnValidate] = true
+			b.add("pub const %s = %s.validateImpl;", fnValidate, alias)
+		}
+	}
+	z.files["_internal.zig"] = b.String()
 }

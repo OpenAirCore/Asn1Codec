@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // MBMS_SessionInfoList_r9 is a SEQUENCE OF type
 pub const MBMS_SessionInfoList_r9 = []root.MBMS_SessionInfo_r9;
@@ -11,7 +12,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const MBMS_SessionInfoList_r9) runtim
     b.setPath("MBMS_SessionInfoList_r9");
     try runtime.encodeList(b, root.MBMS_SessionInfo_r9, v.*, 0, root.maxSessionPerPMCH, false, struct {
         fn item(enc: *runtime.Encoder, item_val: *const root.MBMS_SessionInfo_r9) runtime.Error!void {
-            try root.encode_MBMS_SessionInfo_r9(enc, &item_val.*);
+            try internal.encode_MBMS_SessionInfo_r9(enc, &item_val.*);
         }
     }.item);
 }
@@ -22,7 +23,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!MBMS_SessionInfoList_r9 {
     b.setPath("MBMS_SessionInfoList_r9");
     return try runtime.decodeList(b, root.MBMS_SessionInfo_r9, 0, root.maxSessionPerPMCH, false, struct {
         fn item(dec: *runtime.Decoder) runtime.Error!root.MBMS_SessionInfo_r9 {
-            return try root.decode_MBMS_SessionInfo_r9(dec);
+            return try internal.decode_MBMS_SessionInfo_r9(dec);
         }
     }.item);
 }

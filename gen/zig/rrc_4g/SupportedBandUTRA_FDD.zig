@@ -3,18 +3,54 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // SupportedBandUTRA_FDD is an ENUMERATED type
-pub const SupportedBandUTRA_FDD = i64;
+pub const SupportedBandUTRA_FDD = enum(i64) {
+    band_i = 0,
+    band_ii = 1,
+    band_iii = 2,
+    band_iv = 3,
+    band_v = 4,
+    band_vi = 5,
+    band_vii = 6,
+    band_viii = 7,
+    band_ix = 8,
+    band_x = 9,
+    band_xi = 10,
+    band_xii = 11,
+    band_xiii = 12,
+    band_xiv = 13,
+    band_xv = 14,
+    band_xvi = 15,
+    band_xvii_8a0 = 16,
+    band_xviii_8a0 = 17,
+    band_xix_8a0 = 18,
+    band_xx_8a0 = 19,
+    band_xxi_8a0 = 20,
+    band_xxii_8a0 = 21,
+    band_xxiii_8a0 = 22,
+    band_xxiv_8a0 = 23,
+    band_xxv_8a0 = 24,
+    band_xxvi_8a0 = 25,
+    band_xxvii_8a0 = 26,
+    band_xxviii_8a0 = 27,
+    band_xxix_8a0 = 28,
+    band_xxx_8a0 = 29,
+    band_xxxi_8a0 = 30,
+    band_xxxii_8a0 = 31,
+    _,
+};
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const SupportedBandUTRA_FDD) runtime.Error!void {
     b.setPath("SupportedBandUTRA_FDD");
-    if (v.* < 16) {
+    const _int: i64 = @intFromEnum(v.*);
+    if (_int < 16) {
         try b.encodeBoolean(false);
-        try b.encodeConstrainedInt(v.*, 0, 15);
+        try b.encodeConstrainedInt(_int, 0, 15);
     } else {
         try b.encodeBoolean(true);
-        try b.encodeNormallySmallLength(v.* - 16);
+        try b.encodeNormallySmallLength(_int - 16);
     }
 }
 
@@ -25,9 +61,29 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SupportedBandUTRA_FDD {
     const ext = try b.decodeBoolean();
     if (ext) {
         const ns = try b.decodeNormallySmallLength();
-        return 16 + ns;
+        const _raw = std.math.add(i64, 16, ns) catch return b.fail(error.ConstraintViolation);
+        return @enumFromInt(_raw);
     }
-    return try b.decodeConstrainedInt(0, 15);
+    const _raw = try b.decodeConstrainedInt(0, 15);
+    return switch (_raw) {
+        0 => .band_i,
+        1 => .band_ii,
+        2 => .band_iii,
+        3 => .band_iv,
+        4 => .band_v,
+        5 => .band_vi,
+        6 => .band_vii,
+        7 => .band_viii,
+        8 => .band_ix,
+        9 => .band_x,
+        10 => .band_xi,
+        11 => .band_xii,
+        12 => .band_xiii,
+        13 => .band_xiv,
+        14 => .band_xv,
+        15 => .band_xvi,
+        else => return b.fail(error.InvalidEnum),
+    };
 }
 
 pub fn validateImpl(v: *const SupportedBandUTRA_FDD) runtime.Error!void { _ = v; }

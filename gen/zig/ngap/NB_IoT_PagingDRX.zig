@@ -3,18 +3,28 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // NB_IoT_PagingDRX is an ENUMERATED type
-pub const NB_IoT_PagingDRX = i64;
+pub const NB_IoT_PagingDRX = enum(i64) {
+    rf32 = 0,
+    rf64 = 1,
+    rf128 = 2,
+    rf256 = 3,
+    rf512 = 4,
+    rf1024 = 5,
+    _,
+};
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const NB_IoT_PagingDRX) runtime.Error!void {
     b.setPath("NB_IoT_PagingDRX");
-    if (v.* < 6) {
+    const _int: i64 = @intFromEnum(v.*);
+    if (_int < 6) {
         try b.encodeBoolean(false);
-        try b.encodeConstrainedInt(v.*, 0, 5);
+        try b.encodeConstrainedInt(_int, 0, 5);
     } else {
         try b.encodeBoolean(true);
-        try b.encodeNormallySmallLength(v.* - 6);
+        try b.encodeNormallySmallLength(_int - 6);
     }
 }
 
@@ -25,9 +35,19 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!NB_IoT_PagingDRX {
     const ext = try b.decodeBoolean();
     if (ext) {
         const ns = try b.decodeNormallySmallLength();
-        return 6 + ns;
+        const _raw = std.math.add(i64, 6, ns) catch return b.fail(error.ConstraintViolation);
+        return @enumFromInt(_raw);
     }
-    return try b.decodeConstrainedInt(0, 5);
+    const _raw = try b.decodeConstrainedInt(0, 5);
+    return switch (_raw) {
+        0 => .rf32,
+        1 => .rf64,
+        2 => .rf128,
+        3 => .rf256,
+        4 => .rf512,
+        5 => .rf1024,
+        else => return b.fail(error.InvalidEnum),
+    };
 }
 
 pub fn validateImpl(v: *const NB_IoT_PagingDRX) runtime.Error!void { _ = v; }

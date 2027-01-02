@@ -3,20 +3,90 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // T_Reassembly is an ENUMERATED type
-pub const T_Reassembly = i64;
+pub const T_Reassembly = enum(i64) {
+    ms0 = 0,
+    ms5 = 1,
+    ms10 = 2,
+    ms15 = 3,
+    ms20 = 4,
+    ms25 = 5,
+    ms30 = 6,
+    ms35 = 7,
+    ms40 = 8,
+    ms45 = 9,
+    ms50 = 10,
+    ms55 = 11,
+    ms60 = 12,
+    ms65 = 13,
+    ms70 = 14,
+    ms75 = 15,
+    ms80 = 16,
+    ms85 = 17,
+    ms90 = 18,
+    ms95 = 19,
+    ms100 = 20,
+    ms110 = 21,
+    ms120 = 22,
+    ms130 = 23,
+    ms140 = 24,
+    ms150 = 25,
+    ms160 = 26,
+    ms170 = 27,
+    ms180 = 28,
+    ms190 = 29,
+    ms200 = 30,
+    spare1 = 31,
+};
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const T_Reassembly) runtime.Error!void {
     b.setPath("T_Reassembly");
-    try b.encodeEnumerated(v.*, 32);
+    const _int: i64 = @intFromEnum(v.*);
+    try b.encodeEnumerated(_int, 32);
 }
 
 pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!T_Reassembly {
     try b.enter();
     defer b.leave();
     b.setPath("T_Reassembly");
-    return try b.decodeEnumerated(32);
+    const _raw = try b.decodeEnumerated(32);
+    return switch (_raw) {
+        0 => .ms0,
+        1 => .ms5,
+        2 => .ms10,
+        3 => .ms15,
+        4 => .ms20,
+        5 => .ms25,
+        6 => .ms30,
+        7 => .ms35,
+        8 => .ms40,
+        9 => .ms45,
+        10 => .ms50,
+        11 => .ms55,
+        12 => .ms60,
+        13 => .ms65,
+        14 => .ms70,
+        15 => .ms75,
+        16 => .ms80,
+        17 => .ms85,
+        18 => .ms90,
+        19 => .ms95,
+        20 => .ms100,
+        21 => .ms110,
+        22 => .ms120,
+        23 => .ms130,
+        24 => .ms140,
+        25 => .ms150,
+        26 => .ms160,
+        27 => .ms170,
+        28 => .ms180,
+        29 => .ms190,
+        30 => .ms200,
+        31 => .spare1,
+        else => return b.fail(error.InvalidEnum),
+    };
 }
 
 pub fn validateImpl(v: *const T_Reassembly) runtime.Error!void { _ = v; }

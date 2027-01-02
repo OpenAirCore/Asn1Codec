@@ -3,30 +3,50 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
+
+pub const LogicalChannelConfig_BitRateMultiplier_r16 = enum(i64) { x40 = 0, x70 = 1, x100 = 2, x200 = 3, };
 
 // LogicalChannelConfig is a SEQUENCE type
 pub const LogicalChannelConfig = struct {
     ul_specific_parameters: ?root.LogicalChannelConfig_Ul_SpecificParameters = null,
     channel_access_priority_r16: ?i64 = null,
-    bit_rate_multiplier_r16: ?i64 = null,
+    bit_rate_multiplier_r16: ?LogicalChannelConfig_BitRateMultiplier_r16 = null,
     unknown_extension_payloads: []?[]u8 = &.{},
     unknown_extension_raw: runtime.BitString = .{},
     pub fn useTypedExtensions(self: *@This()) void { self.unknown_extension_raw = .{}; }
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
@@ -41,7 +61,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const LogicalChannelConfig) runtime.E
         b.setPath("LogicalChannelConfig.ul-SpecificParameters");
         if (v.ul_specific_parameters) |*val| {
             runtime.ignore(val);
-            try root.encode_LogicalChannelConfig_Ul_SpecificParameters(b, &val.*);
+            try internal.encode_LogicalChannelConfig_Ul_SpecificParameters(b, &val.*);
         }
     }
     if (has_extensions) {
@@ -79,7 +99,8 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const LogicalChannelConfig) runtime.E
                 group_payload_0.setPath("LogicalChannelConfig.bitRateMultiplier-r16");
                 if (v.bit_rate_multiplier_r16) |*val| {
                     runtime.ignore(val);
-                    try group_payload_0.encodeEnumerated(@as(i64, val.*), 4);
+                    const _enum_int_293: i64 = @intFromEnum(val.*);
+                    try group_payload_0.encodeEnumerated(_enum_int_293, 4);
                 }
             }
             const _group_bytes = group_payload_0.bytes();
@@ -110,7 +131,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!LogicalChannelConfig {
     const _p_0 = try b.decodeBoolean();
     if (_p_0) {
         b.setPath("LogicalChannelConfig.ul-SpecificParameters");
-        v.ul_specific_parameters = try root.decode_LogicalChannelConfig_Ul_SpecificParameters(b);
+        v.ul_specific_parameters = try internal.decode_LogicalChannelConfig_Ul_SpecificParameters(b);
     } else {
         v.ul_specific_parameters = null;
     }
@@ -149,7 +170,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!LogicalChannelConfig {
                     }
                     if (p_1) {
                         payload.setPath("LogicalChannelConfig.bitRateMultiplier-r16");
-                        v.bit_rate_multiplier_r16 = try payload.decodeEnumerated(4);
+                        v.bit_rate_multiplier_r16 = @enumFromInt(try payload.decodeEnumerated(4));
                     } else {
                         v.bit_rate_multiplier_r16 = null;
                     }

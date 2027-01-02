@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // UEContextSuspendRequestIEsValue is a CHOICE type for UEContextSuspendRequestIEs values
 pub const UEContextSuspendRequestIEsValue = union(enum) {
@@ -15,20 +16,37 @@ pub const UEContextSuspendRequestIEsValue = union(enum) {
     user_location_information: *root.UserLocationInformation,
     time_since_secondary_node_release: *root.TimeSinceSecondaryNodeRelease,
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
@@ -48,25 +66,25 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const UEContextSuspendRequestIEsValue
     switch (v.*) {
         .none => {},
         .mme_ue_s1_ap_id => |payload| {
-            try root.encode_MME_UE_S1AP_ID(b, payload);
+            try internal.encode_MME_UE_S1AP_ID(b, payload);
         },
         .enb_ue_s1_ap_id => |payload| {
-            try root.encode_ENB_UE_S1AP_ID(b, payload);
+            try internal.encode_ENB_UE_S1AP_ID(b, payload);
         },
         .information_on_recommended_cells_and_en_bs_for_paging => |payload| {
-            try root.encode_InformationOnRecommendedCellsAndENBsForPaging(b, payload);
+            try internal.encode_InformationOnRecommendedCellsAndENBsForPaging(b, payload);
         },
         .cell_identifier_and_ce_level_for_ce_capable_u_es => |payload| {
-            try root.encode_CellIdentifierAndCELevelForCECapableUEs(b, payload);
+            try internal.encode_CellIdentifierAndCELevelForCECapableUEs(b, payload);
         },
         .secondary_rat_data_usage_report_list => |payload| {
-            try root.encode_SecondaryRATDataUsageReportList(b, payload);
+            try internal.encode_SecondaryRATDataUsageReportList(b, payload);
         },
         .user_location_information => |payload| {
-            try root.encode_UserLocationInformation(b, payload);
+            try internal.encode_UserLocationInformation(b, payload);
         },
         .time_since_secondary_node_release => |payload| {
-            try root.encode_TimeSinceSecondaryNodeRelease(b, payload);
+            try internal.encode_TimeSinceSecondaryNodeRelease(b, payload);
         },
     }
 }
@@ -80,7 +98,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!UEContextSuspendRequestIEsV
         0 => {
             if (b.encoding == .aper) b.alignToByte();
             var val_tmp: root.MME_UE_S1AP_ID = undefined;
-            val_tmp = try root.decode_MME_UE_S1AP_ID(b);
+            val_tmp = try internal.decode_MME_UE_S1AP_ID(b);
             const ptr = try b.create(root.MME_UE_S1AP_ID);
             ptr.* = val_tmp;
             return .{ .mme_ue_s1_ap_id = ptr };
@@ -88,7 +106,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!UEContextSuspendRequestIEsV
         1 => {
             if (b.encoding == .aper) b.alignToByte();
             var val_tmp: root.ENB_UE_S1AP_ID = undefined;
-            val_tmp = try root.decode_ENB_UE_S1AP_ID(b);
+            val_tmp = try internal.decode_ENB_UE_S1AP_ID(b);
             const ptr = try b.create(root.ENB_UE_S1AP_ID);
             ptr.* = val_tmp;
             return .{ .enb_ue_s1_ap_id = ptr };
@@ -96,7 +114,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!UEContextSuspendRequestIEsV
         2 => {
             if (b.encoding == .aper) b.alignToByte();
             var val_tmp: root.InformationOnRecommendedCellsAndENBsForPaging = undefined;
-            val_tmp = try root.decode_InformationOnRecommendedCellsAndENBsForPaging(b);
+            val_tmp = try internal.decode_InformationOnRecommendedCellsAndENBsForPaging(b);
             const ptr = try b.create(root.InformationOnRecommendedCellsAndENBsForPaging);
             ptr.* = val_tmp;
             return .{ .information_on_recommended_cells_and_en_bs_for_paging = ptr };
@@ -104,7 +122,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!UEContextSuspendRequestIEsV
         3 => {
             if (b.encoding == .aper) b.alignToByte();
             var val_tmp: root.CellIdentifierAndCELevelForCECapableUEs = undefined;
-            val_tmp = try root.decode_CellIdentifierAndCELevelForCECapableUEs(b);
+            val_tmp = try internal.decode_CellIdentifierAndCELevelForCECapableUEs(b);
             const ptr = try b.create(root.CellIdentifierAndCELevelForCECapableUEs);
             ptr.* = val_tmp;
             return .{ .cell_identifier_and_ce_level_for_ce_capable_u_es = ptr };
@@ -112,7 +130,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!UEContextSuspendRequestIEsV
         4 => {
             if (b.encoding == .aper) b.alignToByte();
             var val_tmp: root.SecondaryRATDataUsageReportList = undefined;
-            val_tmp = try root.decode_SecondaryRATDataUsageReportList(b);
+            val_tmp = try internal.decode_SecondaryRATDataUsageReportList(b);
             const ptr = try b.create(root.SecondaryRATDataUsageReportList);
             ptr.* = val_tmp;
             return .{ .secondary_rat_data_usage_report_list = ptr };
@@ -120,7 +138,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!UEContextSuspendRequestIEsV
         5 => {
             if (b.encoding == .aper) b.alignToByte();
             var val_tmp: root.UserLocationInformation = undefined;
-            val_tmp = try root.decode_UserLocationInformation(b);
+            val_tmp = try internal.decode_UserLocationInformation(b);
             const ptr = try b.create(root.UserLocationInformation);
             ptr.* = val_tmp;
             return .{ .user_location_information = ptr };
@@ -128,7 +146,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!UEContextSuspendRequestIEsV
         6 => {
             if (b.encoding == .aper) b.alignToByte();
             var val_tmp: root.TimeSinceSecondaryNodeRelease = undefined;
-            val_tmp = try root.decode_TimeSinceSecondaryNodeRelease(b);
+            val_tmp = try internal.decode_TimeSinceSecondaryNodeRelease(b);
             const ptr = try b.create(root.TimeSinceSecondaryNodeRelease);
             ptr.* = val_tmp;
             return .{ .time_since_secondary_node_release = ptr };

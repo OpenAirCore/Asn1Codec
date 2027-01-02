@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // BAPControlPDURLCCH_List is a SEQUENCE OF type
 pub const BAPControlPDURLCCH_List = []root.BAPControlPDURLCCH_Item;
@@ -11,7 +12,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const BAPControlPDURLCCH_List) runtim
     b.setPath("BAPControlPDURLCCH_List");
     try runtime.encodeList(b, root.BAPControlPDURLCCH_Item, v.*, 1, root.maxnoofBAPControlPDURLCCHs, false, struct {
         fn item(enc: *runtime.Encoder, item_val: *const root.BAPControlPDURLCCH_Item) runtime.Error!void {
-            try root.encode_BAPControlPDURLCCH_Item(enc, &item_val.*);
+            try internal.encode_BAPControlPDURLCCH_Item(enc, &item_val.*);
         }
     }.item);
 }
@@ -22,7 +23,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!BAPControlPDURLCCH_List {
     b.setPath("BAPControlPDURLCCH_List");
     return try runtime.decodeList(b, root.BAPControlPDURLCCH_Item, 1, root.maxnoofBAPControlPDURLCCHs, false, struct {
         fn item(dec: *runtime.Decoder) runtime.Error!root.BAPControlPDURLCCH_Item {
-            return try root.decode_BAPControlPDURLCCH_Item(dec);
+            return try internal.decode_BAPControlPDURLCCH_Item(dec);
         }
     }.item);
 }

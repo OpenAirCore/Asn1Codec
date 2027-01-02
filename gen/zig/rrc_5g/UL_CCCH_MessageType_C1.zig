@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // UL_CCCH_MessageType_C1 is a CHOICE type
 pub const UL_CCCH_MessageType_C1 = union(enum) {
@@ -12,20 +13,37 @@ pub const UL_CCCH_MessageType_C1 = union(enum) {
     rrc_reestablishment_request: *root.RRCReestablishmentRequest,
     rrc_system_info_request: *root.RRCSystemInfoRequest,
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
@@ -47,28 +65,28 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const UL_CCCH_MessageType_C1) runtime
             runtime.ignore(payload);
             try b.encodeEnumerated(0, 4);
             b.setPath("UL_CCCH_MessageType_C1.rrcSetupRequest");
-            try root.encode_RRCSetupRequest(b, &payload.*);
+            try internal.encode_RRCSetupRequest(b, &payload.*);
             return;
         },
         .rrc_resume_request => |payload| {
             runtime.ignore(payload);
             try b.encodeEnumerated(1, 4);
             b.setPath("UL_CCCH_MessageType_C1.rrcResumeRequest");
-            try root.encode_RRCResumeRequest(b, &payload.*);
+            try internal.encode_RRCResumeRequest(b, &payload.*);
             return;
         },
         .rrc_reestablishment_request => |payload| {
             runtime.ignore(payload);
             try b.encodeEnumerated(2, 4);
             b.setPath("UL_CCCH_MessageType_C1.rrcReestablishmentRequest");
-            try root.encode_RRCReestablishmentRequest(b, &payload.*);
+            try internal.encode_RRCReestablishmentRequest(b, &payload.*);
             return;
         },
         .rrc_system_info_request => |payload| {
             runtime.ignore(payload);
             try b.encodeEnumerated(3, 4);
             b.setPath("UL_CCCH_MessageType_C1.rrcSystemInfoRequest");
-            try root.encode_RRCSystemInfoRequest(b, &payload.*);
+            try internal.encode_RRCSystemInfoRequest(b, &payload.*);
             return;
         },
     }
@@ -83,7 +101,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!UL_CCCH_MessageType_C1 {
         0 => {
             b.setPath("UL_CCCH_MessageType_C1.rrcSetupRequest");
             var _val: root.RRCSetupRequest = undefined;
-            _val = try root.decode_RRCSetupRequest(b);
+            _val = try internal.decode_RRCSetupRequest(b);
             const _ptr = try b.create(root.RRCSetupRequest);
             _ptr.* = _val;
             return .{ .rrc_setup_request = _ptr };
@@ -91,7 +109,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!UL_CCCH_MessageType_C1 {
         1 => {
             b.setPath("UL_CCCH_MessageType_C1.rrcResumeRequest");
             var _val: root.RRCResumeRequest = undefined;
-            _val = try root.decode_RRCResumeRequest(b);
+            _val = try internal.decode_RRCResumeRequest(b);
             const _ptr = try b.create(root.RRCResumeRequest);
             _ptr.* = _val;
             return .{ .rrc_resume_request = _ptr };
@@ -99,7 +117,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!UL_CCCH_MessageType_C1 {
         2 => {
             b.setPath("UL_CCCH_MessageType_C1.rrcReestablishmentRequest");
             var _val: root.RRCReestablishmentRequest = undefined;
-            _val = try root.decode_RRCReestablishmentRequest(b);
+            _val = try internal.decode_RRCReestablishmentRequest(b);
             const _ptr = try b.create(root.RRCReestablishmentRequest);
             _ptr.* = _val;
             return .{ .rrc_reestablishment_request = _ptr };
@@ -107,7 +125,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!UL_CCCH_MessageType_C1 {
         3 => {
             b.setPath("UL_CCCH_MessageType_C1.rrcSystemInfoRequest");
             var _val: root.RRCSystemInfoRequest = undefined;
-            _val = try root.decode_RRCSystemInfoRequest(b);
+            _val = try internal.decode_RRCSystemInfoRequest(b);
             const _ptr = try b.create(root.RRCSystemInfoRequest);
             _ptr.* = _val;
             return .{ .rrc_system_info_request = _ptr };

@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // CodebookVariantsList_r16 is a SEQUENCE OF type
 pub const CodebookVariantsList_r16 = []root.SupportedCSI_RS_Resource;
@@ -11,7 +12,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const CodebookVariantsList_r16) runti
     b.setPath("CodebookVariantsList_r16");
     try runtime.encodeList(b, root.SupportedCSI_RS_Resource, v.*, 1, 512, false, struct {
         fn item(enc: *runtime.Encoder, item_val: *const root.SupportedCSI_RS_Resource) runtime.Error!void {
-            try root.encode_SupportedCSI_RS_Resource(enc, &item_val.*);
+            try internal.encode_SupportedCSI_RS_Resource(enc, &item_val.*);
         }
     }.item);
 }
@@ -22,7 +23,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!CodebookVariantsList_r16 {
     b.setPath("CodebookVariantsList_r16");
     return try runtime.decodeList(b, root.SupportedCSI_RS_Resource, 1, 512, false, struct {
         fn item(dec: *runtime.Decoder) runtime.Error!root.SupportedCSI_RS_Resource {
-            return try root.decode_SupportedCSI_RS_Resource(dec);
+            return try internal.decode_SupportedCSI_RS_Resource(dec);
         }
     }.item);
 }

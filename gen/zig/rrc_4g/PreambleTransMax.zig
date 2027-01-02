@@ -3,20 +3,48 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // PreambleTransMax is an ENUMERATED type
-pub const PreambleTransMax = i64;
+pub const PreambleTransMax = enum(i64) {
+    n3 = 0,
+    n4 = 1,
+    n5 = 2,
+    n6 = 3,
+    n7 = 4,
+    n8 = 5,
+    n10 = 6,
+    n20 = 7,
+    n50 = 8,
+    n100 = 9,
+    n200 = 10,
+};
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const PreambleTransMax) runtime.Error!void {
     b.setPath("PreambleTransMax");
-    try b.encodeEnumerated(v.*, 11);
+    const _int: i64 = @intFromEnum(v.*);
+    try b.encodeEnumerated(_int, 11);
 }
 
 pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!PreambleTransMax {
     try b.enter();
     defer b.leave();
     b.setPath("PreambleTransMax");
-    return try b.decodeEnumerated(11);
+    const _raw = try b.decodeEnumerated(11);
+    return switch (_raw) {
+        0 => .n3,
+        1 => .n4,
+        2 => .n5,
+        3 => .n6,
+        4 => .n7,
+        5 => .n8,
+        6 => .n10,
+        7 => .n20,
+        8 => .n50,
+        9 => .n100,
+        10 => .n200,
+        else => return b.fail(error.InvalidEnum),
+    };
 }
 
 pub fn validateImpl(v: *const PreambleTransMax) runtime.Error!void { _ = v; }

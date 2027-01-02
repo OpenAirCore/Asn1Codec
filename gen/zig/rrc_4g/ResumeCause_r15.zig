@@ -3,20 +3,42 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // ResumeCause_r15 is an ENUMERATED type
-pub const ResumeCause_r15 = i64;
+pub const ResumeCause_r15 = enum(i64) {
+    emergency = 0,
+    high_priority_access = 1,
+    mt_access = 2,
+    mo_signalling = 3,
+    mo_data = 4,
+    rna_update = 5,
+    mo_voice_call = 6,
+    spare1 = 7,
+};
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const ResumeCause_r15) runtime.Error!void {
     b.setPath("ResumeCause_r15");
-    try b.encodeEnumerated(v.*, 8);
+    const _int: i64 = @intFromEnum(v.*);
+    try b.encodeEnumerated(_int, 8);
 }
 
 pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!ResumeCause_r15 {
     try b.enter();
     defer b.leave();
     b.setPath("ResumeCause_r15");
-    return try b.decodeEnumerated(8);
+    const _raw = try b.decodeEnumerated(8);
+    return switch (_raw) {
+        0 => .emergency,
+        1 => .high_priority_access,
+        2 => .mt_access,
+        3 => .mo_signalling,
+        4 => .mo_data,
+        5 => .rna_update,
+        6 => .mo_voice_call,
+        7 => .spare1,
+        else => return b.fail(error.InvalidEnum),
+    };
 }
 
 pub fn validateImpl(v: *const ResumeCause_r15) runtime.Error!void { _ = v; }

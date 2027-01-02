@@ -3,31 +3,51 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
+
+pub const CellReselectionPriorities_T320 = enum(i64) { min5 = 0, min10 = 1, min20 = 2, min30 = 3, min60 = 4, min120 = 5, min180 = 6, spare1 = 7, };
 
 // CellReselectionPriorities is a SEQUENCE type
 pub const CellReselectionPriorities = struct {
     freq_priority_list_eutra: ?root.FreqPriorityListEUTRA = null,
     freq_priority_list_nr: ?root.FreqPriorityListNR = null,
-    t320: ?i64 = null,
+    t320: ?CellReselectionPriorities_T320 = null,
     freq_priority_list_dedicated_slicing_r17: ?root.FreqPriorityListDedicatedSlicing_r17 = null,
     unknown_extension_payloads: []?[]u8 = &.{},
     unknown_extension_raw: runtime.BitString = .{},
     pub fn useTypedExtensions(self: *@This()) void { self.unknown_extension_raw = .{}; }
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
@@ -43,21 +63,22 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const CellReselectionPriorities) runt
         b.setPath("CellReselectionPriorities.freqPriorityListEUTRA");
         if (v.freq_priority_list_eutra) |*val| {
             runtime.ignore(val);
-            try root.encode_FreqPriorityListEUTRA(b, &val.*);
+            try internal.encode_FreqPriorityListEUTRA(b, &val.*);
         }
     }
     if (v.freq_priority_list_nr != null) {
         b.setPath("CellReselectionPriorities.freqPriorityListNR");
         if (v.freq_priority_list_nr) |*val| {
             runtime.ignore(val);
-            try root.encode_FreqPriorityListNR(b, &val.*);
+            try internal.encode_FreqPriorityListNR(b, &val.*);
         }
     }
     if (v.t320 != null) {
         b.setPath("CellReselectionPriorities.t320");
         if (v.t320) |*val| {
             runtime.ignore(val);
-            try b.encodeEnumerated(@as(i64, val.*), 8);
+            const _enum_int_41: i64 = @intFromEnum(val.*);
+            try b.encodeEnumerated(_enum_int_41, 8);
         }
     }
     if (has_extensions) {
@@ -87,7 +108,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const CellReselectionPriorities) runt
                 group_payload_0.setPath("CellReselectionPriorities.freqPriorityListDedicatedSlicing-r17");
                 if (v.freq_priority_list_dedicated_slicing_r17) |*val| {
                     runtime.ignore(val);
-                    try root.encode_FreqPriorityListDedicatedSlicing_r17(group_payload_0, &val.*);
+                    try internal.encode_FreqPriorityListDedicatedSlicing_r17(group_payload_0, &val.*);
                 }
             }
             const _group_bytes = group_payload_0.bytes();
@@ -120,19 +141,19 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!CellReselectionPriorities {
     const _p_2 = try b.decodeBoolean();
     if (_p_0) {
         b.setPath("CellReselectionPriorities.freqPriorityListEUTRA");
-        v.freq_priority_list_eutra = try root.decode_FreqPriorityListEUTRA(b);
+        v.freq_priority_list_eutra = try internal.decode_FreqPriorityListEUTRA(b);
     } else {
         v.freq_priority_list_eutra = null;
     }
     if (_p_1) {
         b.setPath("CellReselectionPriorities.freqPriorityListNR");
-        v.freq_priority_list_nr = try root.decode_FreqPriorityListNR(b);
+        v.freq_priority_list_nr = try internal.decode_FreqPriorityListNR(b);
     } else {
         v.freq_priority_list_nr = null;
     }
     if (_p_2) {
         b.setPath("CellReselectionPriorities.t320");
-        v.t320 = try b.decodeEnumerated(8);
+        v.t320 = @enumFromInt(try b.decodeEnumerated(8));
     } else {
         v.t320 = null;
     }
@@ -163,7 +184,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!CellReselectionPriorities {
                     const p_0 = try payload.decodeBoolean();
                     if (p_0) {
                         payload.setPath("CellReselectionPriorities.freqPriorityListDedicatedSlicing-r17");
-                        v.freq_priority_list_dedicated_slicing_r17 = try root.decode_FreqPriorityListDedicatedSlicing_r17(payload);
+                        v.freq_priority_list_dedicated_slicing_r17 = try internal.decode_FreqPriorityListDedicatedSlicing_r17(payload);
                     } else {
                         v.freq_priority_list_dedicated_slicing_r17 = null;
                     }

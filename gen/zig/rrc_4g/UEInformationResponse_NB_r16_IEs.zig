@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // UEInformationResponse_NB_r16_IEs is a SEQUENCE type
 pub const UEInformationResponse_NB_r16_IEs = struct {
@@ -13,20 +14,37 @@ pub const UEInformationResponse_NB_r16_IEs = struct {
     non_critical_extension: ?void = null,
     non_critical_extension_trailing_raw: ?runtime.BitString = null,
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
@@ -41,21 +59,21 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const UEInformationResponse_NB_r16_IE
         b.setPath("UEInformationResponse_NB_r16_IEs.rach-Report-r16");
         if (v.rach_report_r16) |*val| {
             runtime.ignore(val);
-            try root.encode_RACH_Report_NB_r16(b, &val.*);
+            try internal.encode_RACH_Report_NB_r16(b, &val.*);
         }
     }
     if (v.rlf_report_r16 != null) {
         b.setPath("UEInformationResponse_NB_r16_IEs.rlf-Report-r16");
         if (v.rlf_report_r16) |*val| {
             runtime.ignore(val);
-            try root.encode_RLF_Report_NB_r16(b, &val.*);
+            try internal.encode_RLF_Report_NB_r16(b, &val.*);
         }
     }
     if (v.anr_meas_report_r16 != null) {
         b.setPath("UEInformationResponse_NB_r16_IEs.anr-MeasReport-r16");
         if (v.anr_meas_report_r16) |*val| {
             runtime.ignore(val);
-            try root.encode_ANR_MeasReport_NB_r16(b, &val.*);
+            try internal.encode_ANR_MeasReport_NB_r16(b, &val.*);
         }
     }
     if (v.late_non_critical_extension != null) {
@@ -85,19 +103,19 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!UEInformationResponse_NB_r1
     const _p_4 = try b.decodeBoolean();
     if (_p_0) {
         b.setPath("UEInformationResponse_NB_r16_IEs.rach-Report-r16");
-        v.rach_report_r16 = try root.decode_RACH_Report_NB_r16(b);
+        v.rach_report_r16 = try internal.decode_RACH_Report_NB_r16(b);
     } else {
         v.rach_report_r16 = null;
     }
     if (_p_1) {
         b.setPath("UEInformationResponse_NB_r16_IEs.rlf-Report-r16");
-        v.rlf_report_r16 = try root.decode_RLF_Report_NB_r16(b);
+        v.rlf_report_r16 = try internal.decode_RLF_Report_NB_r16(b);
     } else {
         v.rlf_report_r16 = null;
     }
     if (_p_2) {
         b.setPath("UEInformationResponse_NB_r16_IEs.anr-MeasReport-r16");
-        v.anr_meas_report_r16 = try root.decode_ANR_MeasReport_NB_r16(b);
+        v.anr_meas_report_r16 = try internal.decode_ANR_MeasReport_NB_r16(b);
     } else {
         v.anr_meas_report_r16 = null;
     }

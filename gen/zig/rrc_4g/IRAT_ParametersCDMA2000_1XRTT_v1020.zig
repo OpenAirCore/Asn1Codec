@@ -3,32 +3,53 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
+
+pub const IRAT_ParametersCDMA2000_1XRTT_v1020_E_CSFB_dual_1XRTT_r10 = enum(i64) { supported = 0, };
 
 // IRAT_ParametersCDMA2000_1XRTT_v1020 is a SEQUENCE type
 pub const IRAT_ParametersCDMA2000_1XRTT_v1020 = struct {
-    e_csfb_dual_1_xrtt_r10: i64 = 0,
+    e_csfb_dual_1_xrtt_r10: IRAT_ParametersCDMA2000_1XRTT_v1020_E_CSFB_dual_1XRTT_r10 = @as(IRAT_ParametersCDMA2000_1XRTT_v1020_E_CSFB_dual_1XRTT_r10, .supported),
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const IRAT_ParametersCDMA2000_1XRTT_v1020) runtime.Error!void {
     b.setPath("IRAT_ParametersCDMA2000_1XRTT_v1020");
     b.setPath("IRAT_ParametersCDMA2000_1XRTT_v1020.e-CSFB-dual-1XRTT-r10");
-    try b.encodeEnumerated(@as(i64, v.e_csfb_dual_1_xrtt_r10), 1);
+    const _enum_int_1029: i64 = @intFromEnum(v.e_csfb_dual_1_xrtt_r10);
+    try b.encodeEnumerated(_enum_int_1029, 1);
 }
 
 pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!IRAT_ParametersCDMA2000_1XRTT_v1020 {
@@ -37,7 +58,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!IRAT_ParametersCDMA2000_1XR
     b.setPath("IRAT_ParametersCDMA2000_1XRTT_v1020");
     var v: IRAT_ParametersCDMA2000_1XRTT_v1020 = .{};
     b.setPath("IRAT_ParametersCDMA2000_1XRTT_v1020.e-CSFB-dual-1XRTT-r10");
-    v.e_csfb_dual_1_xrtt_r10 = try b.decodeEnumerated(1);
+    v.e_csfb_dual_1_xrtt_r10 = @enumFromInt(try b.decodeEnumerated(1));
     return v;
 }
 

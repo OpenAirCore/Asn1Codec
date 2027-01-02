@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // BroadcastCellList is a SEQUENCE OF type
 pub const BroadcastCellList = []root.Broadcast_Cell_List_Item;
@@ -11,7 +12,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const BroadcastCellList) runtime.Erro
     b.setPath("BroadcastCellList");
     try runtime.encodeList(b, root.Broadcast_Cell_List_Item, v.*, 1, root.maxCellingNBDU, false, struct {
         fn item(enc: *runtime.Encoder, item_val: *const root.Broadcast_Cell_List_Item) runtime.Error!void {
-            try root.encode_Broadcast_Cell_List_Item(enc, &item_val.*);
+            try internal.encode_Broadcast_Cell_List_Item(enc, &item_val.*);
         }
     }.item);
 }
@@ -22,7 +23,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!BroadcastCellList {
     b.setPath("BroadcastCellList");
     return try runtime.decodeList(b, root.Broadcast_Cell_List_Item, 1, root.maxCellingNBDU, false, struct {
         fn item(dec: *runtime.Decoder) runtime.Error!root.Broadcast_Cell_List_Item {
-            return try root.decode_Broadcast_Cell_List_Item(dec);
+            return try internal.decode_Broadcast_Cell_List_Item(dec);
         }
     }.item);
 }

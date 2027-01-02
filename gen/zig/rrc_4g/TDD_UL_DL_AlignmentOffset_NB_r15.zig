@@ -3,20 +3,32 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // TDD_UL_DL_AlignmentOffset_NB_r15 is an ENUMERATED type
-pub const TDD_UL_DL_AlignmentOffset_NB_r15 = i64;
+pub const TDD_UL_DL_AlignmentOffset_NB_r15 = enum(i64) {
+    khz_7dot5 = 0,
+    khz0 = 1,
+    khz7dot5 = 2,
+};
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const TDD_UL_DL_AlignmentOffset_NB_r15) runtime.Error!void {
     b.setPath("TDD_UL_DL_AlignmentOffset_NB_r15");
-    try b.encodeEnumerated(v.*, 3);
+    const _int: i64 = @intFromEnum(v.*);
+    try b.encodeEnumerated(_int, 3);
 }
 
 pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!TDD_UL_DL_AlignmentOffset_NB_r15 {
     try b.enter();
     defer b.leave();
     b.setPath("TDD_UL_DL_AlignmentOffset_NB_r15");
-    return try b.decodeEnumerated(3);
+    const _raw = try b.decodeEnumerated(3);
+    return switch (_raw) {
+        0 => .khz_7dot5,
+        1 => .khz0,
+        2 => .khz7dot5,
+        else => return b.fail(error.InvalidEnum),
+    };
 }
 
 pub fn validateImpl(v: *const TDD_UL_DL_AlignmentOffset_NB_r15) runtime.Error!void { _ = v; }

@@ -3,38 +3,71 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
+
+pub const PUR_Parameters_r16_Pur_CP_5GC_CE_ModeA_r16 = enum(i64) { supported = 0, };
+pub const PUR_Parameters_r16_Pur_CP_5GC_CE_ModeB_r16 = enum(i64) { supported = 0, };
+pub const PUR_Parameters_r16_Pur_UP_5GC_CE_ModeA_r16 = enum(i64) { supported = 0, };
+pub const PUR_Parameters_r16_Pur_UP_5GC_CE_ModeB_r16 = enum(i64) { supported = 0, };
+pub const PUR_Parameters_r16_Pur_CP_EPC_CE_ModeA_r16 = enum(i64) { supported = 0, };
+pub const PUR_Parameters_r16_Pur_CP_EPC_CE_ModeB_r16 = enum(i64) { supported = 0, };
+pub const PUR_Parameters_r16_Pur_UP_EPC_CE_ModeA_r16 = enum(i64) { supported = 0, };
+pub const PUR_Parameters_r16_Pur_UP_EPC_CE_ModeB_r16 = enum(i64) { supported = 0, };
+pub const PUR_Parameters_r16_Pur_CP_L1Ack_r16 = enum(i64) { supported = 0, };
+pub const PUR_Parameters_r16_Pur_FrequencyHopping_r16 = enum(i64) { supported = 0, };
+pub const PUR_Parameters_r16_Pur_PUSCH_NB_MaxTBS_r16 = enum(i64) { supported = 0, };
+pub const PUR_Parameters_r16_Pur_RSRP_Validation_r16 = enum(i64) { supported = 0, };
+pub const PUR_Parameters_r16_Pur_SubPRB_CE_ModeA_r16 = enum(i64) { supported = 0, };
+pub const PUR_Parameters_r16_Pur_SubPRB_CE_ModeB_r16 = enum(i64) { supported = 0, };
 
 // PUR_Parameters_r16 is a SEQUENCE type
 pub const PUR_Parameters_r16 = struct {
-    pur_cp_5_gc_ce_mode_a_r16: ?i64 = null,
-    pur_cp_5_gc_ce_mode_b_r16: ?i64 = null,
-    pur_up_5_gc_ce_mode_a_r16: ?i64 = null,
-    pur_up_5_gc_ce_mode_b_r16: ?i64 = null,
-    pur_cp_epc_ce_mode_a_r16: ?i64 = null,
-    pur_cp_epc_ce_mode_b_r16: ?i64 = null,
-    pur_up_epc_ce_mode_a_r16: ?i64 = null,
-    pur_up_epc_ce_mode_b_r16: ?i64 = null,
-    pur_cp_l1_ack_r16: ?i64 = null,
-    pur_frequency_hopping_r16: ?i64 = null,
-    pur_pusch_nb_max_tbs_r16: ?i64 = null,
-    pur_rsrp_validation_r16: ?i64 = null,
-    pur_sub_prb_ce_mode_a_r16: ?i64 = null,
-    pur_sub_prb_ce_mode_b_r16: ?i64 = null,
+    pur_cp_5_gc_ce_mode_a_r16: ?PUR_Parameters_r16_Pur_CP_5GC_CE_ModeA_r16 = null,
+    pur_cp_5_gc_ce_mode_b_r16: ?PUR_Parameters_r16_Pur_CP_5GC_CE_ModeB_r16 = null,
+    pur_up_5_gc_ce_mode_a_r16: ?PUR_Parameters_r16_Pur_UP_5GC_CE_ModeA_r16 = null,
+    pur_up_5_gc_ce_mode_b_r16: ?PUR_Parameters_r16_Pur_UP_5GC_CE_ModeB_r16 = null,
+    pur_cp_epc_ce_mode_a_r16: ?PUR_Parameters_r16_Pur_CP_EPC_CE_ModeA_r16 = null,
+    pur_cp_epc_ce_mode_b_r16: ?PUR_Parameters_r16_Pur_CP_EPC_CE_ModeB_r16 = null,
+    pur_up_epc_ce_mode_a_r16: ?PUR_Parameters_r16_Pur_UP_EPC_CE_ModeA_r16 = null,
+    pur_up_epc_ce_mode_b_r16: ?PUR_Parameters_r16_Pur_UP_EPC_CE_ModeB_r16 = null,
+    pur_cp_l1_ack_r16: ?PUR_Parameters_r16_Pur_CP_L1Ack_r16 = null,
+    pur_frequency_hopping_r16: ?PUR_Parameters_r16_Pur_FrequencyHopping_r16 = null,
+    pur_pusch_nb_max_tbs_r16: ?PUR_Parameters_r16_Pur_PUSCH_NB_MaxTBS_r16 = null,
+    pur_rsrp_validation_r16: ?PUR_Parameters_r16_Pur_RSRP_Validation_r16 = null,
+    pur_sub_prb_ce_mode_a_r16: ?PUR_Parameters_r16_Pur_SubPRB_CE_ModeA_r16 = null,
+    pur_sub_prb_ce_mode_b_r16: ?PUR_Parameters_r16_Pur_SubPRB_CE_ModeB_r16 = null,
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
@@ -58,98 +91,112 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const PUR_Parameters_r16) runtime.Err
         b.setPath("PUR_Parameters_r16.pur-CP-5GC-CE-ModeA-r16");
         if (v.pur_cp_5_gc_ce_mode_a_r16) |*val| {
             runtime.ignore(val);
-            try b.encodeEnumerated(@as(i64, val.*), 1);
+            const _enum_int_1053: i64 = @intFromEnum(val.*);
+            try b.encodeEnumerated(_enum_int_1053, 1);
         }
     }
     if (v.pur_cp_5_gc_ce_mode_b_r16 != null) {
         b.setPath("PUR_Parameters_r16.pur-CP-5GC-CE-ModeB-r16");
         if (v.pur_cp_5_gc_ce_mode_b_r16) |*val| {
             runtime.ignore(val);
-            try b.encodeEnumerated(@as(i64, val.*), 1);
+            const _enum_int_1054: i64 = @intFromEnum(val.*);
+            try b.encodeEnumerated(_enum_int_1054, 1);
         }
     }
     if (v.pur_up_5_gc_ce_mode_a_r16 != null) {
         b.setPath("PUR_Parameters_r16.pur-UP-5GC-CE-ModeA-r16");
         if (v.pur_up_5_gc_ce_mode_a_r16) |*val| {
             runtime.ignore(val);
-            try b.encodeEnumerated(@as(i64, val.*), 1);
+            const _enum_int_1055: i64 = @intFromEnum(val.*);
+            try b.encodeEnumerated(_enum_int_1055, 1);
         }
     }
     if (v.pur_up_5_gc_ce_mode_b_r16 != null) {
         b.setPath("PUR_Parameters_r16.pur-UP-5GC-CE-ModeB-r16");
         if (v.pur_up_5_gc_ce_mode_b_r16) |*val| {
             runtime.ignore(val);
-            try b.encodeEnumerated(@as(i64, val.*), 1);
+            const _enum_int_1056: i64 = @intFromEnum(val.*);
+            try b.encodeEnumerated(_enum_int_1056, 1);
         }
     }
     if (v.pur_cp_epc_ce_mode_a_r16 != null) {
         b.setPath("PUR_Parameters_r16.pur-CP-EPC-CE-ModeA-r16");
         if (v.pur_cp_epc_ce_mode_a_r16) |*val| {
             runtime.ignore(val);
-            try b.encodeEnumerated(@as(i64, val.*), 1);
+            const _enum_int_1057: i64 = @intFromEnum(val.*);
+            try b.encodeEnumerated(_enum_int_1057, 1);
         }
     }
     if (v.pur_cp_epc_ce_mode_b_r16 != null) {
         b.setPath("PUR_Parameters_r16.pur-CP-EPC-CE-ModeB-r16");
         if (v.pur_cp_epc_ce_mode_b_r16) |*val| {
             runtime.ignore(val);
-            try b.encodeEnumerated(@as(i64, val.*), 1);
+            const _enum_int_1058: i64 = @intFromEnum(val.*);
+            try b.encodeEnumerated(_enum_int_1058, 1);
         }
     }
     if (v.pur_up_epc_ce_mode_a_r16 != null) {
         b.setPath("PUR_Parameters_r16.pur-UP-EPC-CE-ModeA-r16");
         if (v.pur_up_epc_ce_mode_a_r16) |*val| {
             runtime.ignore(val);
-            try b.encodeEnumerated(@as(i64, val.*), 1);
+            const _enum_int_1059: i64 = @intFromEnum(val.*);
+            try b.encodeEnumerated(_enum_int_1059, 1);
         }
     }
     if (v.pur_up_epc_ce_mode_b_r16 != null) {
         b.setPath("PUR_Parameters_r16.pur-UP-EPC-CE-ModeB-r16");
         if (v.pur_up_epc_ce_mode_b_r16) |*val| {
             runtime.ignore(val);
-            try b.encodeEnumerated(@as(i64, val.*), 1);
+            const _enum_int_1060: i64 = @intFromEnum(val.*);
+            try b.encodeEnumerated(_enum_int_1060, 1);
         }
     }
     if (v.pur_cp_l1_ack_r16 != null) {
         b.setPath("PUR_Parameters_r16.pur-CP-L1Ack-r16");
         if (v.pur_cp_l1_ack_r16) |*val| {
             runtime.ignore(val);
-            try b.encodeEnumerated(@as(i64, val.*), 1);
+            const _enum_int_1061: i64 = @intFromEnum(val.*);
+            try b.encodeEnumerated(_enum_int_1061, 1);
         }
     }
     if (v.pur_frequency_hopping_r16 != null) {
         b.setPath("PUR_Parameters_r16.pur-FrequencyHopping-r16");
         if (v.pur_frequency_hopping_r16) |*val| {
             runtime.ignore(val);
-            try b.encodeEnumerated(@as(i64, val.*), 1);
+            const _enum_int_1062: i64 = @intFromEnum(val.*);
+            try b.encodeEnumerated(_enum_int_1062, 1);
         }
     }
     if (v.pur_pusch_nb_max_tbs_r16 != null) {
         b.setPath("PUR_Parameters_r16.pur-PUSCH-NB-MaxTBS-r16");
         if (v.pur_pusch_nb_max_tbs_r16) |*val| {
             runtime.ignore(val);
-            try b.encodeEnumerated(@as(i64, val.*), 1);
+            const _enum_int_1063: i64 = @intFromEnum(val.*);
+            try b.encodeEnumerated(_enum_int_1063, 1);
         }
     }
     if (v.pur_rsrp_validation_r16 != null) {
         b.setPath("PUR_Parameters_r16.pur-RSRP-Validation-r16");
         if (v.pur_rsrp_validation_r16) |*val| {
             runtime.ignore(val);
-            try b.encodeEnumerated(@as(i64, val.*), 1);
+            const _enum_int_1064: i64 = @intFromEnum(val.*);
+            try b.encodeEnumerated(_enum_int_1064, 1);
         }
     }
     if (v.pur_sub_prb_ce_mode_a_r16 != null) {
         b.setPath("PUR_Parameters_r16.pur-SubPRB-CE-ModeA-r16");
         if (v.pur_sub_prb_ce_mode_a_r16) |*val| {
             runtime.ignore(val);
-            try b.encodeEnumerated(@as(i64, val.*), 1);
+            const _enum_int_1065: i64 = @intFromEnum(val.*);
+            try b.encodeEnumerated(_enum_int_1065, 1);
         }
     }
     if (v.pur_sub_prb_ce_mode_b_r16 != null) {
         b.setPath("PUR_Parameters_r16.pur-SubPRB-CE-ModeB-r16");
         if (v.pur_sub_prb_ce_mode_b_r16) |*val| {
             runtime.ignore(val);
-            try b.encodeEnumerated(@as(i64, val.*), 1);
+            const _enum_int_1066: i64 = @intFromEnum(val.*);
+            try b.encodeEnumerated(_enum_int_1066, 1);
         }
     }
 }
@@ -175,85 +222,85 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!PUR_Parameters_r16 {
     const _p_13 = try b.decodeBoolean();
     if (_p_0) {
         b.setPath("PUR_Parameters_r16.pur-CP-5GC-CE-ModeA-r16");
-        v.pur_cp_5_gc_ce_mode_a_r16 = try b.decodeEnumerated(1);
+        v.pur_cp_5_gc_ce_mode_a_r16 = @enumFromInt(try b.decodeEnumerated(1));
     } else {
         v.pur_cp_5_gc_ce_mode_a_r16 = null;
     }
     if (_p_1) {
         b.setPath("PUR_Parameters_r16.pur-CP-5GC-CE-ModeB-r16");
-        v.pur_cp_5_gc_ce_mode_b_r16 = try b.decodeEnumerated(1);
+        v.pur_cp_5_gc_ce_mode_b_r16 = @enumFromInt(try b.decodeEnumerated(1));
     } else {
         v.pur_cp_5_gc_ce_mode_b_r16 = null;
     }
     if (_p_2) {
         b.setPath("PUR_Parameters_r16.pur-UP-5GC-CE-ModeA-r16");
-        v.pur_up_5_gc_ce_mode_a_r16 = try b.decodeEnumerated(1);
+        v.pur_up_5_gc_ce_mode_a_r16 = @enumFromInt(try b.decodeEnumerated(1));
     } else {
         v.pur_up_5_gc_ce_mode_a_r16 = null;
     }
     if (_p_3) {
         b.setPath("PUR_Parameters_r16.pur-UP-5GC-CE-ModeB-r16");
-        v.pur_up_5_gc_ce_mode_b_r16 = try b.decodeEnumerated(1);
+        v.pur_up_5_gc_ce_mode_b_r16 = @enumFromInt(try b.decodeEnumerated(1));
     } else {
         v.pur_up_5_gc_ce_mode_b_r16 = null;
     }
     if (_p_4) {
         b.setPath("PUR_Parameters_r16.pur-CP-EPC-CE-ModeA-r16");
-        v.pur_cp_epc_ce_mode_a_r16 = try b.decodeEnumerated(1);
+        v.pur_cp_epc_ce_mode_a_r16 = @enumFromInt(try b.decodeEnumerated(1));
     } else {
         v.pur_cp_epc_ce_mode_a_r16 = null;
     }
     if (_p_5) {
         b.setPath("PUR_Parameters_r16.pur-CP-EPC-CE-ModeB-r16");
-        v.pur_cp_epc_ce_mode_b_r16 = try b.decodeEnumerated(1);
+        v.pur_cp_epc_ce_mode_b_r16 = @enumFromInt(try b.decodeEnumerated(1));
     } else {
         v.pur_cp_epc_ce_mode_b_r16 = null;
     }
     if (_p_6) {
         b.setPath("PUR_Parameters_r16.pur-UP-EPC-CE-ModeA-r16");
-        v.pur_up_epc_ce_mode_a_r16 = try b.decodeEnumerated(1);
+        v.pur_up_epc_ce_mode_a_r16 = @enumFromInt(try b.decodeEnumerated(1));
     } else {
         v.pur_up_epc_ce_mode_a_r16 = null;
     }
     if (_p_7) {
         b.setPath("PUR_Parameters_r16.pur-UP-EPC-CE-ModeB-r16");
-        v.pur_up_epc_ce_mode_b_r16 = try b.decodeEnumerated(1);
+        v.pur_up_epc_ce_mode_b_r16 = @enumFromInt(try b.decodeEnumerated(1));
     } else {
         v.pur_up_epc_ce_mode_b_r16 = null;
     }
     if (_p_8) {
         b.setPath("PUR_Parameters_r16.pur-CP-L1Ack-r16");
-        v.pur_cp_l1_ack_r16 = try b.decodeEnumerated(1);
+        v.pur_cp_l1_ack_r16 = @enumFromInt(try b.decodeEnumerated(1));
     } else {
         v.pur_cp_l1_ack_r16 = null;
     }
     if (_p_9) {
         b.setPath("PUR_Parameters_r16.pur-FrequencyHopping-r16");
-        v.pur_frequency_hopping_r16 = try b.decodeEnumerated(1);
+        v.pur_frequency_hopping_r16 = @enumFromInt(try b.decodeEnumerated(1));
     } else {
         v.pur_frequency_hopping_r16 = null;
     }
     if (_p_10) {
         b.setPath("PUR_Parameters_r16.pur-PUSCH-NB-MaxTBS-r16");
-        v.pur_pusch_nb_max_tbs_r16 = try b.decodeEnumerated(1);
+        v.pur_pusch_nb_max_tbs_r16 = @enumFromInt(try b.decodeEnumerated(1));
     } else {
         v.pur_pusch_nb_max_tbs_r16 = null;
     }
     if (_p_11) {
         b.setPath("PUR_Parameters_r16.pur-RSRP-Validation-r16");
-        v.pur_rsrp_validation_r16 = try b.decodeEnumerated(1);
+        v.pur_rsrp_validation_r16 = @enumFromInt(try b.decodeEnumerated(1));
     } else {
         v.pur_rsrp_validation_r16 = null;
     }
     if (_p_12) {
         b.setPath("PUR_Parameters_r16.pur-SubPRB-CE-ModeA-r16");
-        v.pur_sub_prb_ce_mode_a_r16 = try b.decodeEnumerated(1);
+        v.pur_sub_prb_ce_mode_a_r16 = @enumFromInt(try b.decodeEnumerated(1));
     } else {
         v.pur_sub_prb_ce_mode_a_r16 = null;
     }
     if (_p_13) {
         b.setPath("PUR_Parameters_r16.pur-SubPRB-CE-ModeB-r16");
-        v.pur_sub_prb_ce_mode_b_r16 = try b.decodeEnumerated(1);
+        v.pur_sub_prb_ce_mode_b_r16 = @enumFromInt(try b.decodeEnumerated(1));
     } else {
         v.pur_sub_prb_ce_mode_b_r16 = null;
     }

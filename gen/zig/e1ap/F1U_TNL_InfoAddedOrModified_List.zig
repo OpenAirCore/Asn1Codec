@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // F1U_TNL_InfoAddedOrModified_List is a SEQUENCE OF type
 pub const F1U_TNL_InfoAddedOrModified_List = []root.F1U_TNL_InfoAddedOrModified_Item;
@@ -11,7 +12,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const F1U_TNL_InfoAddedOrModified_Lis
     b.setPath("F1U_TNL_InfoAddedOrModified_List");
     try runtime.encodeList(b, root.F1U_TNL_InfoAddedOrModified_Item, v.*, 1, root.maxnoofDUs, false, struct {
         fn item(enc: *runtime.Encoder, item_val: *const root.F1U_TNL_InfoAddedOrModified_Item) runtime.Error!void {
-            try root.encode_F1U_TNL_InfoAddedOrModified_Item(enc, &item_val.*);
+            try internal.encode_F1U_TNL_InfoAddedOrModified_Item(enc, &item_val.*);
         }
     }.item);
 }
@@ -22,7 +23,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!F1U_TNL_InfoAddedOrModified
     b.setPath("F1U_TNL_InfoAddedOrModified_List");
     return try runtime.decodeList(b, root.F1U_TNL_InfoAddedOrModified_Item, 1, root.maxnoofDUs, false, struct {
         fn item(dec: *runtime.Decoder) runtime.Error!root.F1U_TNL_InfoAddedOrModified_Item {
-            return try root.decode_F1U_TNL_InfoAddedOrModified_Item(dec);
+            return try internal.decode_F1U_TNL_InfoAddedOrModified_Item(dec);
         }
     }.item);
 }

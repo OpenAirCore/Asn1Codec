@@ -3,26 +3,44 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // MBMSInterestIndication_v1540_IEs is a SEQUENCE type
 pub const MBMSInterestIndication_v1540_IEs = struct {
     mbms_rom_info_list_r15: ?[]root.MBMS_ROM_Info_r15 = null,
     non_critical_extension: ?root.MBMSInterestIndication_v1610_IEs = null,
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
@@ -34,14 +52,14 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const MBMSInterestIndication_v1540_IE
         b.setPath("MBMSInterestIndication_v1540_IEs.mbms-ROM-InfoList-r15");
         if (v.mbms_rom_info_list_r15) |*val| {
             runtime.ignore(val);
-            try runtime.encodeList(b, root.MBMS_ROM_Info_r15, val.*, 1, 15, false, root.encode_MBMS_ROM_Info_r15);
+            try runtime.encodeList(b, root.MBMS_ROM_Info_r15, val.*, 1, 15, false, internal.encode_MBMS_ROM_Info_r15);
         }
     }
     if (v.non_critical_extension != null) {
         b.setPath("MBMSInterestIndication_v1540_IEs.nonCriticalExtension");
         if (v.non_critical_extension) |*val| {
             runtime.ignore(val);
-            try root.encode_MBMSInterestIndication_v1610_IEs(b, &val.*);
+            try internal.encode_MBMSInterestIndication_v1610_IEs(b, &val.*);
         }
     }
 }
@@ -55,13 +73,13 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!MBMSInterestIndication_v154
     const _p_1 = try b.decodeBoolean();
     if (_p_0) {
         b.setPath("MBMSInterestIndication_v1540_IEs.mbms-ROM-InfoList-r15");
-        v.mbms_rom_info_list_r15 = try runtime.decodeList(b, root.MBMS_ROM_Info_r15, 1, 15, false, root.decode_MBMS_ROM_Info_r15);
+        v.mbms_rom_info_list_r15 = try runtime.decodeList(b, root.MBMS_ROM_Info_r15, 1, 15, false, internal.decode_MBMS_ROM_Info_r15);
     } else {
         v.mbms_rom_info_list_r15 = null;
     }
     if (_p_1) {
         b.setPath("MBMSInterestIndication_v1540_IEs.nonCriticalExtension");
-        v.non_critical_extension = try root.decode_MBMSInterestIndication_v1610_IEs(b);
+        v.non_critical_extension = try internal.decode_MBMSInterestIndication_v1610_IEs(b);
     } else {
         v.non_critical_extension = null;
     }

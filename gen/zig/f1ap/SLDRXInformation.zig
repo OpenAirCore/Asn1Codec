@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // SLDRXInformation is a CHOICE type
 pub const SLDRXInformation = union(enum) {
@@ -11,20 +12,37 @@ pub const SLDRXInformation = union(enum) {
     nos_ldrx: *root.SLDRXConfigurationIndicator,
     choice_extension: []root.SLDRXInformation_ExtIEs,
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
@@ -45,21 +63,21 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const SLDRXInformation) runtime.Error
             runtime.ignore(payload);
             try b.encodeEnumerated(0, 3);
             b.setPath("SLDRXInformation.sLDRXCycle");
-            try root.encode_SLDRXCycleLength(b, &payload.*);
+            try internal.encode_SLDRXCycleLength(b, &payload.*);
             return;
         },
         .nos_ldrx => |payload| {
             runtime.ignore(payload);
             try b.encodeEnumerated(1, 3);
             b.setPath("SLDRXInformation.nosLDRX");
-            try root.encode_SLDRXConfigurationIndicator(b, &payload.*);
+            try internal.encode_SLDRXConfigurationIndicator(b, &payload.*);
             return;
         },
         .choice_extension => |payload| {
             runtime.ignore(payload);
             try b.encodeEnumerated(2, 3);
             b.setPath("SLDRXInformation.choice-extension");
-            try runtime.encodeList(b, root.SLDRXInformation_ExtIEs, payload, 0, -1, false, root.encode_SLDRXInformation_ExtIEs);
+            try runtime.encodeList(b, root.SLDRXInformation_ExtIEs, payload, 0, -1, false, internal.encode_SLDRXInformation_ExtIEs);
             return;
         },
     }
@@ -74,7 +92,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SLDRXInformation {
         0 => {
             b.setPath("SLDRXInformation.sLDRXCycle");
             var _val: root.SLDRXCycleLength = undefined;
-            _val = try root.decode_SLDRXCycleLength(b);
+            _val = try internal.decode_SLDRXCycleLength(b);
             const _ptr = try b.create(root.SLDRXCycleLength);
             _ptr.* = _val;
             return .{ .sldrx_cycle = _ptr };
@@ -82,7 +100,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SLDRXInformation {
         1 => {
             b.setPath("SLDRXInformation.nosLDRX");
             var _val: root.SLDRXConfigurationIndicator = undefined;
-            _val = try root.decode_SLDRXConfigurationIndicator(b);
+            _val = try internal.decode_SLDRXConfigurationIndicator(b);
             const _ptr = try b.create(root.SLDRXConfigurationIndicator);
             _ptr.* = _val;
             return .{ .nos_ldrx = _ptr };
@@ -90,7 +108,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SLDRXInformation {
         2 => {
             b.setPath("SLDRXInformation.choice-extension");
             var _val: []root.SLDRXInformation_ExtIEs = undefined;
-            _val = try runtime.decodeList(b, root.SLDRXInformation_ExtIEs, 0, -1, false, root.decode_SLDRXInformation_ExtIEs);
+            _val = try runtime.decodeList(b, root.SLDRXInformation_ExtIEs, 0, -1, false, internal.decode_SLDRXInformation_ExtIEs);
             return .{ .choice_extension = _val };
         },
         else => return b.fail(error.ConstraintViolation),

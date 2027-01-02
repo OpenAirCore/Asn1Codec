@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // BandClassPriorityList1XRTT is a SEQUENCE OF type
 pub const BandClassPriorityList1XRTT = []root.BandClassPriority1XRTT;
@@ -11,7 +12,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const BandClassPriorityList1XRTT) run
     b.setPath("BandClassPriorityList1XRTT");
     try runtime.encodeList(b, root.BandClassPriority1XRTT, v.*, 1, 32, false, struct {
         fn item(enc: *runtime.Encoder, item_val: *const root.BandClassPriority1XRTT) runtime.Error!void {
-            try root.encode_BandClassPriority1XRTT(enc, &item_val.*);
+            try internal.encode_BandClassPriority1XRTT(enc, &item_val.*);
         }
     }.item);
 }
@@ -22,7 +23,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!BandClassPriorityList1XRTT 
     b.setPath("BandClassPriorityList1XRTT");
     return try runtime.decodeList(b, root.BandClassPriority1XRTT, 1, 32, false, struct {
         fn item(dec: *runtime.Decoder) runtime.Error!root.BandClassPriority1XRTT {
-            return try root.decode_BandClassPriority1XRTT(dec);
+            return try internal.decode_BandClassPriority1XRTT(dec);
         }
     }.item);
 }

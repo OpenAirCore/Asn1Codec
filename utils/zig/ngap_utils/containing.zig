@@ -12,7 +12,8 @@ pub fn setContainingRaw(seq: anytype, data: []const u8) Error!void {
         },
         .pointer => |ptr| {
             if (comptime @hasDecl(ptr.child, "setContainingRaw")) {
-                return seq.setContainingRaw(data);
+                seq.setContainingRaw(data);
+                return;
             }
             return error.InvalidInput;
         },

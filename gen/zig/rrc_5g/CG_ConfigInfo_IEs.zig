@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // CG_ConfigInfo_IEs is a SEQUENCE type
 pub const CG_ConfigInfo_IEs = struct {
@@ -30,41 +31,58 @@ pub const CG_ConfigInfo_IEs = struct {
     mrdc_assistance_info: ?root.MRDC_AssistanceInfo = null,
     non_critical_extension: ?root.CG_ConfigInfo_v1540_IEs = null,
     non_critical_extension_trailing_raw: ?runtime.BitString = null,
-    pub fn setUe_CapabilityInfoRaw(self: *@This(), data: []const u8) runtime.Error!void { self.ue_capability_info_raw = data; self.ue_capability_info = null; }
+    pub fn setUe_CapabilityInfoRaw(self: *@This(), data: []const u8) void { self.ue_capability_info_raw = data; self.ue_capability_info = null; }
     pub fn getUe_CapabilityInfoRaw(self: *const @This()) ?[]const u8 { return self.ue_capability_info_raw; }
     pub fn useUe_CapabilityInfoTyped(self: *@This()) void { self.ue_capability_info_raw = null; self.ue_capability_info_raw_decode_error = null; }
     pub fn Ue_CapabilityInfoDecodeError(self: *const @This()) ?runtime.Error { return self.ue_capability_info_raw_decode_error; }
-    pub fn setCandidateCellInfoListSNRaw(self: *@This(), data: []const u8) runtime.Error!void { self.candidate_cell_info_list_sn_raw = data; self.candidate_cell_info_list_sn = null; }
+    pub fn setCandidateCellInfoListSNRaw(self: *@This(), data: []const u8) void { self.candidate_cell_info_list_sn_raw = data; self.candidate_cell_info_list_sn = null; }
     pub fn getCandidateCellInfoListSNRaw(self: *const @This()) ?[]const u8 { return self.candidate_cell_info_list_sn_raw; }
     pub fn useCandidateCellInfoListSNTyped(self: *@This()) void { self.candidate_cell_info_list_sn_raw = null; self.candidate_cell_info_list_sn_raw_decode_error = null; }
     pub fn CandidateCellInfoListSNDecodeError(self: *const @This()) ?runtime.Error { return self.candidate_cell_info_list_sn_raw_decode_error; }
-    pub fn setSourceConfigSCGRaw(self: *@This(), data: []const u8) runtime.Error!void { self.source_config_scg_raw = data; self.source_config_scg = null; }
+    pub fn setSourceConfigSCGRaw(self: *@This(), data: []const u8) void { self.source_config_scg_raw = data; self.source_config_scg = null; }
     pub fn getSourceConfigSCGRaw(self: *const @This()) ?[]const u8 { return self.source_config_scg_raw; }
     pub fn useSourceConfigSCGTyped(self: *@This()) void { self.source_config_scg_raw = null; self.source_config_scg_raw_decode_error = null; }
     pub fn SourceConfigSCGDecodeError(self: *const @This()) ?runtime.Error { return self.source_config_scg_raw_decode_error; }
-    pub fn setScg_RB_ConfigRaw(self: *@This(), data: []const u8) runtime.Error!void { self.scg_rb_config_raw = data; self.scg_rb_config = null; }
+    pub fn setScg_RB_ConfigRaw(self: *@This(), data: []const u8) void { self.scg_rb_config_raw = data; self.scg_rb_config = null; }
     pub fn getScg_RB_ConfigRaw(self: *const @This()) ?[]const u8 { return self.scg_rb_config_raw; }
     pub fn useScg_RB_ConfigTyped(self: *@This()) void { self.scg_rb_config_raw = null; self.scg_rb_config_raw_decode_error = null; }
     pub fn Scg_RB_ConfigDecodeError(self: *const @This()) ?runtime.Error { return self.scg_rb_config_raw_decode_error; }
-    pub fn setMcg_RB_ConfigRaw(self: *@This(), data: []const u8) runtime.Error!void { self.mcg_rb_config_raw = data; self.mcg_rb_config = null; }
+    pub fn setMcg_RB_ConfigRaw(self: *@This(), data: []const u8) void { self.mcg_rb_config_raw = data; self.mcg_rb_config = null; }
     pub fn getMcg_RB_ConfigRaw(self: *const @This()) ?[]const u8 { return self.mcg_rb_config_raw; }
     pub fn useMcg_RB_ConfigTyped(self: *@This()) void { self.mcg_rb_config_raw = null; self.mcg_rb_config_raw_decode_error = null; }
     pub fn Mcg_RB_ConfigDecodeError(self: *const @This()) ?runtime.Error { return self.mcg_rb_config_raw_decode_error; }
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
@@ -90,7 +108,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const CG_ConfigInfo_IEs) runtime.Erro
         } else if (v.ue_capability_info) |typed_val| {
             var child_ue_capability_info = b.newChild();
             defer child_ue_capability_info.deinit();
-            try root.encode_UE_CapabilityRAT_ContainerList(&child_ue_capability_info, typed_val);
+            try internal.encode_UE_CapabilityRAT_ContainerList(&child_ue_capability_info, typed_val);
             try b.encodeOctetString(child_ue_capability_info.bytes(), 0, -1);
         } else {
             return b.fail(error.ConstraintViolation);
@@ -100,7 +118,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const CG_ConfigInfo_IEs) runtime.Erro
         b.setPath("CG_ConfigInfo_IEs.candidateCellInfoListMN");
         if (v.candidate_cell_info_list_mn) |*val| {
             runtime.ignore(val);
-            try root.encode_MeasResultList2NR(b, &val.*);
+            try internal.encode_MeasResultList2NR(b, &val.*);
         }
     }
     if ((v.candidate_cell_info_list_sn != null or v.candidate_cell_info_list_sn_raw != null)) {
@@ -110,7 +128,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const CG_ConfigInfo_IEs) runtime.Erro
         } else if (v.candidate_cell_info_list_sn) |typed_val| {
             var child_candidate_cell_info_list_sn = b.newChild();
             defer child_candidate_cell_info_list_sn.deinit();
-            try root.encode_MeasResultList2NR(&child_candidate_cell_info_list_sn, typed_val);
+            try internal.encode_MeasResultList2NR(&child_candidate_cell_info_list_sn, typed_val);
             try b.encodeOctetString(child_candidate_cell_info_list_sn.bytes(), 0, -1);
         } else {
             return b.fail(error.ConstraintViolation);
@@ -120,35 +138,35 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const CG_ConfigInfo_IEs) runtime.Erro
         b.setPath("CG_ConfigInfo_IEs.measResultCellListSFTD-NR");
         if (v.meas_result_cell_list_sftd_nr) |*val| {
             runtime.ignore(val);
-            try root.encode_MeasResultCellListSFTD_NR(b, &val.*);
+            try internal.encode_MeasResultCellListSFTD_NR(b, &val.*);
         }
     }
     if (v.scg_failure_info != null) {
         b.setPath("CG_ConfigInfo_IEs.scgFailureInfo");
         if (v.scg_failure_info) |*val| {
             runtime.ignore(val);
-            try root.encode_CG_ConfigInfo_IEs_ScgFailureInfo(b, &val.*);
+            try internal.encode_CG_ConfigInfo_IEs_ScgFailureInfo(b, &val.*);
         }
     }
     if (v.config_restrict_info != null) {
         b.setPath("CG_ConfigInfo_IEs.configRestrictInfo");
         if (v.config_restrict_info) |*val| {
             runtime.ignore(val);
-            try root.encode_ConfigRestrictInfoSCG(b, &val.*);
+            try internal.encode_ConfigRestrictInfoSCG(b, &val.*);
         }
     }
     if (v.drx_info_mcg != null) {
         b.setPath("CG_ConfigInfo_IEs.drx-InfoMCG");
         if (v.drx_info_mcg) |*val| {
             runtime.ignore(val);
-            try root.encode_DRX_Info(b, &val.*);
+            try internal.encode_DRX_Info(b, &val.*);
         }
     }
     if (v.meas_config_mn != null) {
         b.setPath("CG_ConfigInfo_IEs.measConfigMN");
         if (v.meas_config_mn) |*val| {
             runtime.ignore(val);
-            try root.encode_MeasConfigMN(b, &val.*);
+            try internal.encode_MeasConfigMN(b, &val.*);
         }
     }
     if ((v.source_config_scg != null or v.source_config_scg_raw != null)) {
@@ -158,7 +176,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const CG_ConfigInfo_IEs) runtime.Erro
         } else if (v.source_config_scg) |typed_val| {
             var child_source_config_scg = b.newChild();
             defer child_source_config_scg.deinit();
-            try root.encode_RRCReconfiguration(&child_source_config_scg, typed_val);
+            try internal.encode_RRCReconfiguration(&child_source_config_scg, typed_val);
             try b.encodeOctetString(child_source_config_scg.bytes(), 0, -1);
         } else {
             return b.fail(error.ConstraintViolation);
@@ -171,7 +189,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const CG_ConfigInfo_IEs) runtime.Erro
         } else if (v.scg_rb_config) |typed_val| {
             var child_scg_rb_config = b.newChild();
             defer child_scg_rb_config.deinit();
-            try root.encode_RadioBearerConfig(&child_scg_rb_config, typed_val);
+            try internal.encode_RadioBearerConfig(&child_scg_rb_config, typed_val);
             try b.encodeOctetString(child_scg_rb_config.bytes(), 0, -1);
         } else {
             return b.fail(error.ConstraintViolation);
@@ -184,7 +202,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const CG_ConfigInfo_IEs) runtime.Erro
         } else if (v.mcg_rb_config) |typed_val| {
             var child_mcg_rb_config = b.newChild();
             defer child_mcg_rb_config.deinit();
-            try root.encode_RadioBearerConfig(&child_mcg_rb_config, typed_val);
+            try internal.encode_RadioBearerConfig(&child_mcg_rb_config, typed_val);
             try b.encodeOctetString(child_mcg_rb_config.bytes(), 0, -1);
         } else {
             return b.fail(error.ConstraintViolation);
@@ -194,7 +212,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const CG_ConfigInfo_IEs) runtime.Erro
         b.setPath("CG_ConfigInfo_IEs.mrdc-AssistanceInfo");
         if (v.mrdc_assistance_info) |*val| {
             runtime.ignore(val);
-            try root.encode_MRDC_AssistanceInfo(b, &val.*);
+            try internal.encode_MRDC_AssistanceInfo(b, &val.*);
         }
     }
     if (v.non_critical_extension_trailing_raw != null) {
@@ -229,7 +247,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!CG_ConfigInfo_IEs {
         v.ue_capability_info_raw = data_ue_capability_info;
         v.ue_capability_info_raw_decode_error = null;
         var payload_ue_capability_info = b.childNoDiag(data_ue_capability_info);
-        const ptr_ue_capability_info_val = root.decode_UE_CapabilityRAT_ContainerList(&payload_ue_capability_info) catch |err| blk: {
+        const ptr_ue_capability_info_val = internal.decode_UE_CapabilityRAT_ContainerList(&payload_ue_capability_info) catch |err| blk: {
                 v.ue_capability_info_raw_decode_error = err;
                 v.ue_capability_info = null;
             break :blk null;
@@ -248,7 +266,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!CG_ConfigInfo_IEs {
     }
     if (_p_1) {
         b.setPath("CG_ConfigInfo_IEs.candidateCellInfoListMN");
-        v.candidate_cell_info_list_mn = try root.decode_MeasResultList2NR(b);
+        v.candidate_cell_info_list_mn = try internal.decode_MeasResultList2NR(b);
     } else {
         v.candidate_cell_info_list_mn = null;
     }
@@ -258,7 +276,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!CG_ConfigInfo_IEs {
         v.candidate_cell_info_list_sn_raw = data_candidate_cell_info_list_sn;
         v.candidate_cell_info_list_sn_raw_decode_error = null;
         var payload_candidate_cell_info_list_sn = b.childNoDiag(data_candidate_cell_info_list_sn);
-        const ptr_candidate_cell_info_list_sn_val = root.decode_MeasResultList2NR(&payload_candidate_cell_info_list_sn) catch |err| blk: {
+        const ptr_candidate_cell_info_list_sn_val = internal.decode_MeasResultList2NR(&payload_candidate_cell_info_list_sn) catch |err| blk: {
                 v.candidate_cell_info_list_sn_raw_decode_error = err;
                 v.candidate_cell_info_list_sn = null;
             break :blk null;
@@ -277,31 +295,31 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!CG_ConfigInfo_IEs {
     }
     if (_p_3) {
         b.setPath("CG_ConfigInfo_IEs.measResultCellListSFTD-NR");
-        v.meas_result_cell_list_sftd_nr = try root.decode_MeasResultCellListSFTD_NR(b);
+        v.meas_result_cell_list_sftd_nr = try internal.decode_MeasResultCellListSFTD_NR(b);
     } else {
         v.meas_result_cell_list_sftd_nr = null;
     }
     if (_p_4) {
         b.setPath("CG_ConfigInfo_IEs.scgFailureInfo");
-        v.scg_failure_info = try root.decode_CG_ConfigInfo_IEs_ScgFailureInfo(b);
+        v.scg_failure_info = try internal.decode_CG_ConfigInfo_IEs_ScgFailureInfo(b);
     } else {
         v.scg_failure_info = null;
     }
     if (_p_5) {
         b.setPath("CG_ConfigInfo_IEs.configRestrictInfo");
-        v.config_restrict_info = try root.decode_ConfigRestrictInfoSCG(b);
+        v.config_restrict_info = try internal.decode_ConfigRestrictInfoSCG(b);
     } else {
         v.config_restrict_info = null;
     }
     if (_p_6) {
         b.setPath("CG_ConfigInfo_IEs.drx-InfoMCG");
-        v.drx_info_mcg = try root.decode_DRX_Info(b);
+        v.drx_info_mcg = try internal.decode_DRX_Info(b);
     } else {
         v.drx_info_mcg = null;
     }
     if (_p_7) {
         b.setPath("CG_ConfigInfo_IEs.measConfigMN");
-        v.meas_config_mn = try root.decode_MeasConfigMN(b);
+        v.meas_config_mn = try internal.decode_MeasConfigMN(b);
     } else {
         v.meas_config_mn = null;
     }
@@ -311,7 +329,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!CG_ConfigInfo_IEs {
         v.source_config_scg_raw = data_source_config_scg;
         v.source_config_scg_raw_decode_error = null;
         var payload_source_config_scg = b.childNoDiag(data_source_config_scg);
-        const ptr_source_config_scg_val = root.decode_RRCReconfiguration(&payload_source_config_scg) catch |err| blk: {
+        const ptr_source_config_scg_val = internal.decode_RRCReconfiguration(&payload_source_config_scg) catch |err| blk: {
                 v.source_config_scg_raw_decode_error = err;
                 v.source_config_scg = null;
             break :blk null;
@@ -334,7 +352,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!CG_ConfigInfo_IEs {
         v.scg_rb_config_raw = data_scg_rb_config;
         v.scg_rb_config_raw_decode_error = null;
         var payload_scg_rb_config = b.childNoDiag(data_scg_rb_config);
-        const ptr_scg_rb_config_val = root.decode_RadioBearerConfig(&payload_scg_rb_config) catch |err| blk: {
+        const ptr_scg_rb_config_val = internal.decode_RadioBearerConfig(&payload_scg_rb_config) catch |err| blk: {
                 v.scg_rb_config_raw_decode_error = err;
                 v.scg_rb_config = null;
             break :blk null;
@@ -357,7 +375,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!CG_ConfigInfo_IEs {
         v.mcg_rb_config_raw = data_mcg_rb_config;
         v.mcg_rb_config_raw_decode_error = null;
         var payload_mcg_rb_config = b.childNoDiag(data_mcg_rb_config);
-        const ptr_mcg_rb_config_val = root.decode_RadioBearerConfig(&payload_mcg_rb_config) catch |err| blk: {
+        const ptr_mcg_rb_config_val = internal.decode_RadioBearerConfig(&payload_mcg_rb_config) catch |err| blk: {
                 v.mcg_rb_config_raw_decode_error = err;
                 v.mcg_rb_config = null;
             break :blk null;
@@ -376,7 +394,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!CG_ConfigInfo_IEs {
     }
     if (_p_11) {
         b.setPath("CG_ConfigInfo_IEs.mrdc-AssistanceInfo");
-        v.mrdc_assistance_info = try root.decode_MRDC_AssistanceInfo(b);
+        v.mrdc_assistance_info = try internal.decode_MRDC_AssistanceInfo(b);
     } else {
         v.mrdc_assistance_info = null;
     }

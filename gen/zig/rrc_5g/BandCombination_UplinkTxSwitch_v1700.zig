@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // BandCombination_UplinkTxSwitch_v1700 is a SEQUENCE type
 pub const BandCombination_UplinkTxSwitch_v1700 = struct {
@@ -10,20 +11,37 @@ pub const BandCombination_UplinkTxSwitch_v1700 = struct {
     supported_band_pair_list_nr_v1700: ?[]root.ULTxSwitchingBandPair_v1700 = null,
     uplink_tx_switching_band_parameters_list_v1700: ?[]root.UplinkTxSwitchingBandParameters_v1700 = null,
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
@@ -36,21 +54,21 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const BandCombination_UplinkTxSwitch_
         b.setPath("BandCombination_UplinkTxSwitch_v1700.bandCombination-v1700");
         if (v.band_combination_v1700) |*val| {
             runtime.ignore(val);
-            try root.encode_BandCombination_v1700(b, &val.*);
+            try internal.encode_BandCombination_v1700(b, &val.*);
         }
     }
     if (v.supported_band_pair_list_nr_v1700 != null) {
         b.setPath("BandCombination_UplinkTxSwitch_v1700.supportedBandPairListNR-v1700");
         if (v.supported_band_pair_list_nr_v1700) |*val| {
             runtime.ignore(val);
-            try runtime.encodeList(b, root.ULTxSwitchingBandPair_v1700, val.*, 1, root.maxULTxSwitchingBandPairs, false, root.encode_ULTxSwitchingBandPair_v1700);
+            try runtime.encodeList(b, root.ULTxSwitchingBandPair_v1700, val.*, 1, root.maxULTxSwitchingBandPairs, false, internal.encode_ULTxSwitchingBandPair_v1700);
         }
     }
     if (v.uplink_tx_switching_band_parameters_list_v1700 != null) {
         b.setPath("BandCombination_UplinkTxSwitch_v1700.uplinkTxSwitchingBandParametersList-v1700");
         if (v.uplink_tx_switching_band_parameters_list_v1700) |*val| {
             runtime.ignore(val);
-            try runtime.encodeList(b, root.UplinkTxSwitchingBandParameters_v1700, val.*, 1, root.maxSimultaneousBands, false, root.encode_UplinkTxSwitchingBandParameters_v1700);
+            try runtime.encodeList(b, root.UplinkTxSwitchingBandParameters_v1700, val.*, 1, root.maxSimultaneousBands, false, internal.encode_UplinkTxSwitchingBandParameters_v1700);
         }
     }
 }
@@ -65,19 +83,19 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!BandCombination_UplinkTxSwi
     const _p_2 = try b.decodeBoolean();
     if (_p_0) {
         b.setPath("BandCombination_UplinkTxSwitch_v1700.bandCombination-v1700");
-        v.band_combination_v1700 = try root.decode_BandCombination_v1700(b);
+        v.band_combination_v1700 = try internal.decode_BandCombination_v1700(b);
     } else {
         v.band_combination_v1700 = null;
     }
     if (_p_1) {
         b.setPath("BandCombination_UplinkTxSwitch_v1700.supportedBandPairListNR-v1700");
-        v.supported_band_pair_list_nr_v1700 = try runtime.decodeList(b, root.ULTxSwitchingBandPair_v1700, 1, root.maxULTxSwitchingBandPairs, false, root.decode_ULTxSwitchingBandPair_v1700);
+        v.supported_band_pair_list_nr_v1700 = try runtime.decodeList(b, root.ULTxSwitchingBandPair_v1700, 1, root.maxULTxSwitchingBandPairs, false, internal.decode_ULTxSwitchingBandPair_v1700);
     } else {
         v.supported_band_pair_list_nr_v1700 = null;
     }
     if (_p_2) {
         b.setPath("BandCombination_UplinkTxSwitch_v1700.uplinkTxSwitchingBandParametersList-v1700");
-        v.uplink_tx_switching_band_parameters_list_v1700 = try runtime.decodeList(b, root.UplinkTxSwitchingBandParameters_v1700, 1, root.maxSimultaneousBands, false, root.decode_UplinkTxSwitchingBandParameters_v1700);
+        v.uplink_tx_switching_band_parameters_list_v1700 = try runtime.decodeList(b, root.UplinkTxSwitchingBandParameters_v1700, 1, root.maxSimultaneousBands, false, internal.decode_UplinkTxSwitchingBandParameters_v1700);
     } else {
         v.uplink_tx_switching_band_parameters_list_v1700 = null;
     }

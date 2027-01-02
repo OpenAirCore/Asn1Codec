@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // EUTRA_RSTD_InfoList is a SEQUENCE OF type
 pub const EUTRA_RSTD_InfoList = []root.EUTRA_RSTD_Info;
@@ -11,7 +12,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const EUTRA_RSTD_InfoList) runtime.Er
     b.setPath("EUTRA_RSTD_InfoList");
     try runtime.encodeList(b, root.EUTRA_RSTD_Info, v.*, 1, 3, false, struct {
         fn item(enc: *runtime.Encoder, item_val: *const root.EUTRA_RSTD_Info) runtime.Error!void {
-            try root.encode_EUTRA_RSTD_Info(enc, &item_val.*);
+            try internal.encode_EUTRA_RSTD_Info(enc, &item_val.*);
         }
     }.item);
 }
@@ -22,7 +23,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!EUTRA_RSTD_InfoList {
     b.setPath("EUTRA_RSTD_InfoList");
     return try runtime.decodeList(b, root.EUTRA_RSTD_Info, 1, 3, false, struct {
         fn item(dec: *runtime.Decoder) runtime.Error!root.EUTRA_RSTD_Info {
-            return try root.decode_EUTRA_RSTD_Info(dec);
+            return try internal.decode_EUTRA_RSTD_Info(dec);
         }
     }.item);
 }

@@ -3,28 +3,49 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
+
+pub const ReportConfigEUTRA_Rs_sinr_Config_r13_Setup_TriggerQuantity_v1310 = enum(i64) { sinr = 0, };
+pub const ReportConfigEUTRA_Rs_sinr_Config_r13_Setup_ReportQuantity_v1310 = enum(i64) { rsrp_an_dsinr = 0, rsrq_an_dsinr = 1, all = 2, };
 
 // ReportConfigEUTRA_Rs_sinr_Config_r13_Setup is a SEQUENCE type
 pub const ReportConfigEUTRA_Rs_sinr_Config_r13_Setup = struct {
-    trigger_quantity_v1310: ?i64 = null,
+    trigger_quantity_v1310: ?ReportConfigEUTRA_Rs_sinr_Config_r13_Setup_TriggerQuantity_v1310 = null,
     an_threshold1_r13: ?root.RS_SINR_Range_r13 = null,
     a5_threshold2_r13: ?root.RS_SINR_Range_r13 = null,
-    report_quantity_v1310: i64 = 0,
+    report_quantity_v1310: ReportConfigEUTRA_Rs_sinr_Config_r13_Setup_ReportQuantity_v1310 = @as(ReportConfigEUTRA_Rs_sinr_Config_r13_Setup_ReportQuantity_v1310, .rsrp_an_dsinr),
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
@@ -37,25 +58,27 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const ReportConfigEUTRA_Rs_sinr_Confi
         b.setPath("ReportConfigEUTRA_Rs_sinr_Config_r13_Setup.triggerQuantity-v1310");
         if (v.trigger_quantity_v1310) |*val| {
             runtime.ignore(val);
-            try b.encodeEnumerated(@as(i64, val.*), 1);
+            const _enum_int_2088: i64 = @intFromEnum(val.*);
+            try b.encodeEnumerated(_enum_int_2088, 1);
         }
     }
     if (v.an_threshold1_r13 != null) {
         b.setPath("ReportConfigEUTRA_Rs_sinr_Config_r13_Setup.aN-Threshold1-r13");
         if (v.an_threshold1_r13) |*val| {
             runtime.ignore(val);
-            try root.encode_RS_SINR_Range_r13(b, &val.*);
+            try internal.encode_RS_SINR_Range_r13(b, &val.*);
         }
     }
     if (v.a5_threshold2_r13 != null) {
         b.setPath("ReportConfigEUTRA_Rs_sinr_Config_r13_Setup.a5-Threshold2-r13");
         if (v.a5_threshold2_r13) |*val| {
             runtime.ignore(val);
-            try root.encode_RS_SINR_Range_r13(b, &val.*);
+            try internal.encode_RS_SINR_Range_r13(b, &val.*);
         }
     }
     b.setPath("ReportConfigEUTRA_Rs_sinr_Config_r13_Setup.reportQuantity-v1310");
-    try b.encodeEnumerated(@as(i64, v.report_quantity_v1310), 3);
+    const _enum_int_2089: i64 = @intFromEnum(v.report_quantity_v1310);
+    try b.encodeEnumerated(_enum_int_2089, 3);
 }
 
 pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!ReportConfigEUTRA_Rs_sinr_Config_r13_Setup {
@@ -68,24 +91,24 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!ReportConfigEUTRA_Rs_sinr_C
     const _p_2 = try b.decodeBoolean();
     if (_p_0) {
         b.setPath("ReportConfigEUTRA_Rs_sinr_Config_r13_Setup.triggerQuantity-v1310");
-        v.trigger_quantity_v1310 = try b.decodeEnumerated(1);
+        v.trigger_quantity_v1310 = @enumFromInt(try b.decodeEnumerated(1));
     } else {
         v.trigger_quantity_v1310 = null;
     }
     if (_p_1) {
         b.setPath("ReportConfigEUTRA_Rs_sinr_Config_r13_Setup.aN-Threshold1-r13");
-        v.an_threshold1_r13 = try root.decode_RS_SINR_Range_r13(b);
+        v.an_threshold1_r13 = try internal.decode_RS_SINR_Range_r13(b);
     } else {
         v.an_threshold1_r13 = null;
     }
     if (_p_2) {
         b.setPath("ReportConfigEUTRA_Rs_sinr_Config_r13_Setup.a5-Threshold2-r13");
-        v.a5_threshold2_r13 = try root.decode_RS_SINR_Range_r13(b);
+        v.a5_threshold2_r13 = try internal.decode_RS_SINR_Range_r13(b);
     } else {
         v.a5_threshold2_r13 = null;
     }
     b.setPath("ReportConfigEUTRA_Rs_sinr_Config_r13_Setup.reportQuantity-v1310");
-    v.report_quantity_v1310 = try b.decodeEnumerated(3);
+    v.report_quantity_v1310 = @enumFromInt(try b.decodeEnumerated(3));
     return v;
 }
 

@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // Target_CGI is a CHOICE type
 pub const Target_CGI = union(enum) {
@@ -11,20 +12,37 @@ pub const Target_CGI = union(enum) {
     e_utra: *root.E_UTRA_CGI,
     choice_extension: []root.TargetCGI_ExtIEs,
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
@@ -45,21 +63,21 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const Target_CGI) runtime.Error!void 
             runtime.ignore(payload);
             try b.encodeEnumerated(0, 3);
             b.setPath("Target_CGI.nr");
-            try root.encode_NR_CGI(b, &payload.*);
+            try internal.encode_NR_CGI(b, &payload.*);
             return;
         },
         .e_utra => |payload| {
             runtime.ignore(payload);
             try b.encodeEnumerated(1, 3);
             b.setPath("Target_CGI.e-utra");
-            try root.encode_E_UTRA_CGI(b, &payload.*);
+            try internal.encode_E_UTRA_CGI(b, &payload.*);
             return;
         },
         .choice_extension => |payload| {
             runtime.ignore(payload);
             try b.encodeEnumerated(2, 3);
             b.setPath("Target_CGI.choice-extension");
-            try runtime.encodeList(b, root.TargetCGI_ExtIEs, payload, 0, -1, false, root.encode_TargetCGI_ExtIEs);
+            try runtime.encodeList(b, root.TargetCGI_ExtIEs, payload, 0, -1, false, internal.encode_TargetCGI_ExtIEs);
             return;
         },
     }
@@ -74,7 +92,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!Target_CGI {
         0 => {
             b.setPath("Target_CGI.nr");
             var _val: root.NR_CGI = undefined;
-            _val = try root.decode_NR_CGI(b);
+            _val = try internal.decode_NR_CGI(b);
             const _ptr = try b.create(root.NR_CGI);
             _ptr.* = _val;
             return .{ .nr = _ptr };
@@ -82,7 +100,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!Target_CGI {
         1 => {
             b.setPath("Target_CGI.e-utra");
             var _val: root.E_UTRA_CGI = undefined;
-            _val = try root.decode_E_UTRA_CGI(b);
+            _val = try internal.decode_E_UTRA_CGI(b);
             const _ptr = try b.create(root.E_UTRA_CGI);
             _ptr.* = _val;
             return .{ .e_utra = _ptr };
@@ -90,7 +108,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!Target_CGI {
         2 => {
             b.setPath("Target_CGI.choice-extension");
             var _val: []root.TargetCGI_ExtIEs = undefined;
-            _val = try runtime.decodeList(b, root.TargetCGI_ExtIEs, 0, -1, false, root.decode_TargetCGI_ExtIEs);
+            _val = try runtime.decodeList(b, root.TargetCGI_ExtIEs, 0, -1, false, internal.decode_TargetCGI_ExtIEs);
             return .{ .choice_extension = _val };
         },
         else => return b.fail(error.ConstraintViolation),

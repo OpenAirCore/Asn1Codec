@@ -3,30 +3,55 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
+
+pub const PDSCH_ConfigDedicated_v1530_Qcl_Operation_v1530 = enum(i64) { type_c = 0, };
+pub const PDSCH_ConfigDedicated_v1530_Tbs_IndexAlt3_r15 = enum(i64) { a37 = 0, };
+pub const PDSCH_ConfigDedicated_v1530_Ce_CQI_AlternativeTableConfig_r15 = enum(i64) { on = 0, };
+pub const PDSCH_ConfigDedicated_v1530_Ce_PDSCH_64QAM_Config_r15 = enum(i64) { on = 0, };
+pub const PDSCH_ConfigDedicated_v1530_Ce_PDSCH_FlexibleStartPRB_AllocConfig_r15 = enum(i64) { on = 0, };
+pub const PDSCH_ConfigDedicated_v1530_AltMCS_TableScalingConfig_r15 = enum(i64) { o_dot5 = 0, o_dot625 = 1, o_dot75 = 2, o_dot875 = 3, };
 
 // PDSCH_ConfigDedicated_v1530 is a SEQUENCE type
 pub const PDSCH_ConfigDedicated_v1530 = struct {
-    qcl_operation_v1530: ?i64 = null,
-    tbs_index_alt3_r15: ?i64 = null,
-    ce_cqi_alternative_table_config_r15: ?i64 = null,
-    ce_pdsch_64_qam_config_r15: ?i64 = null,
-    ce_pdsch_flexible_start_prb_alloc_config_r15: ?i64 = null,
-    alt_mcs_table_scaling_config_r15: ?i64 = null,
+    qcl_operation_v1530: ?PDSCH_ConfigDedicated_v1530_Qcl_Operation_v1530 = null,
+    tbs_index_alt3_r15: ?PDSCH_ConfigDedicated_v1530_Tbs_IndexAlt3_r15 = null,
+    ce_cqi_alternative_table_config_r15: ?PDSCH_ConfigDedicated_v1530_Ce_CQI_AlternativeTableConfig_r15 = null,
+    ce_pdsch_64_qam_config_r15: ?PDSCH_ConfigDedicated_v1530_Ce_PDSCH_64QAM_Config_r15 = null,
+    ce_pdsch_flexible_start_prb_alloc_config_r15: ?PDSCH_ConfigDedicated_v1530_Ce_PDSCH_FlexibleStartPRB_AllocConfig_r15 = null,
+    alt_mcs_table_scaling_config_r15: ?PDSCH_ConfigDedicated_v1530_AltMCS_TableScalingConfig_r15 = null,
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
@@ -42,42 +67,48 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const PDSCH_ConfigDedicated_v1530) ru
         b.setPath("PDSCH_ConfigDedicated_v1530.qcl-Operation-v1530");
         if (v.qcl_operation_v1530) |*val| {
             runtime.ignore(val);
-            try b.encodeEnumerated(@as(i64, val.*), 1);
+            const _enum_int_378: i64 = @intFromEnum(val.*);
+            try b.encodeEnumerated(_enum_int_378, 1);
         }
     }
     if (v.tbs_index_alt3_r15 != null) {
         b.setPath("PDSCH_ConfigDedicated_v1530.tbs-IndexAlt3-r15");
         if (v.tbs_index_alt3_r15) |*val| {
             runtime.ignore(val);
-            try b.encodeEnumerated(@as(i64, val.*), 1);
+            const _enum_int_379: i64 = @intFromEnum(val.*);
+            try b.encodeEnumerated(_enum_int_379, 1);
         }
     }
     if (v.ce_cqi_alternative_table_config_r15 != null) {
         b.setPath("PDSCH_ConfigDedicated_v1530.ce-CQI-AlternativeTableConfig-r15");
         if (v.ce_cqi_alternative_table_config_r15) |*val| {
             runtime.ignore(val);
-            try b.encodeEnumerated(@as(i64, val.*), 1);
+            const _enum_int_380: i64 = @intFromEnum(val.*);
+            try b.encodeEnumerated(_enum_int_380, 1);
         }
     }
     if (v.ce_pdsch_64_qam_config_r15 != null) {
         b.setPath("PDSCH_ConfigDedicated_v1530.ce-PDSCH-64QAM-Config-r15");
         if (v.ce_pdsch_64_qam_config_r15) |*val| {
             runtime.ignore(val);
-            try b.encodeEnumerated(@as(i64, val.*), 1);
+            const _enum_int_381: i64 = @intFromEnum(val.*);
+            try b.encodeEnumerated(_enum_int_381, 1);
         }
     }
     if (v.ce_pdsch_flexible_start_prb_alloc_config_r15 != null) {
         b.setPath("PDSCH_ConfigDedicated_v1530.ce-PDSCH-FlexibleStartPRB-AllocConfig-r15");
         if (v.ce_pdsch_flexible_start_prb_alloc_config_r15) |*val| {
             runtime.ignore(val);
-            try b.encodeEnumerated(@as(i64, val.*), 1);
+            const _enum_int_382: i64 = @intFromEnum(val.*);
+            try b.encodeEnumerated(_enum_int_382, 1);
         }
     }
     if (v.alt_mcs_table_scaling_config_r15 != null) {
         b.setPath("PDSCH_ConfigDedicated_v1530.altMCS-TableScalingConfig-r15");
         if (v.alt_mcs_table_scaling_config_r15) |*val| {
             runtime.ignore(val);
-            try b.encodeEnumerated(@as(i64, val.*), 4);
+            const _enum_int_383: i64 = @intFromEnum(val.*);
+            try b.encodeEnumerated(_enum_int_383, 4);
         }
     }
 }
@@ -95,37 +126,37 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!PDSCH_ConfigDedicated_v1530
     const _p_5 = try b.decodeBoolean();
     if (_p_0) {
         b.setPath("PDSCH_ConfigDedicated_v1530.qcl-Operation-v1530");
-        v.qcl_operation_v1530 = try b.decodeEnumerated(1);
+        v.qcl_operation_v1530 = @enumFromInt(try b.decodeEnumerated(1));
     } else {
         v.qcl_operation_v1530 = null;
     }
     if (_p_1) {
         b.setPath("PDSCH_ConfigDedicated_v1530.tbs-IndexAlt3-r15");
-        v.tbs_index_alt3_r15 = try b.decodeEnumerated(1);
+        v.tbs_index_alt3_r15 = @enumFromInt(try b.decodeEnumerated(1));
     } else {
         v.tbs_index_alt3_r15 = null;
     }
     if (_p_2) {
         b.setPath("PDSCH_ConfigDedicated_v1530.ce-CQI-AlternativeTableConfig-r15");
-        v.ce_cqi_alternative_table_config_r15 = try b.decodeEnumerated(1);
+        v.ce_cqi_alternative_table_config_r15 = @enumFromInt(try b.decodeEnumerated(1));
     } else {
         v.ce_cqi_alternative_table_config_r15 = null;
     }
     if (_p_3) {
         b.setPath("PDSCH_ConfigDedicated_v1530.ce-PDSCH-64QAM-Config-r15");
-        v.ce_pdsch_64_qam_config_r15 = try b.decodeEnumerated(1);
+        v.ce_pdsch_64_qam_config_r15 = @enumFromInt(try b.decodeEnumerated(1));
     } else {
         v.ce_pdsch_64_qam_config_r15 = null;
     }
     if (_p_4) {
         b.setPath("PDSCH_ConfigDedicated_v1530.ce-PDSCH-FlexibleStartPRB-AllocConfig-r15");
-        v.ce_pdsch_flexible_start_prb_alloc_config_r15 = try b.decodeEnumerated(1);
+        v.ce_pdsch_flexible_start_prb_alloc_config_r15 = @enumFromInt(try b.decodeEnumerated(1));
     } else {
         v.ce_pdsch_flexible_start_prb_alloc_config_r15 = null;
     }
     if (_p_5) {
         b.setPath("PDSCH_ConfigDedicated_v1530.altMCS-TableScalingConfig-r15");
-        v.alt_mcs_table_scaling_config_r15 = try b.decodeEnumerated(4);
+        v.alt_mcs_table_scaling_config_r15 = @enumFromInt(try b.decodeEnumerated(4));
     } else {
         v.alt_mcs_table_scaling_config_r15 = null;
     }

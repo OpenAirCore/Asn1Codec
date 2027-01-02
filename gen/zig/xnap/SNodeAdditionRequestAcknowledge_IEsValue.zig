@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // SNodeAdditionRequestAcknowledge_IEsValue is a CHOICE type for SNodeAdditionRequestAcknowledge_IEs values
 pub const SNodeAdditionRequestAcknowledge_IEsValue = union(enum) {
@@ -28,20 +29,37 @@ pub const SNodeAdditionRequestAcknowledge_IEsValue = union(enum) {
     ltmps_cell_information_add_req_ack: *root.LTMPSCellInformation_AddReqAck,
     ltm_information_scg_add_req_ack: *root.LTMInformationSCG_AddReqAck,
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
@@ -74,64 +92,64 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const SNodeAdditionRequestAcknowledge
     switch (v.*) {
         .none => {},
         .ng_ra_nnode_ue_xn_apid => |payload| {
-            try root.encode_NG_RANnodeUEXnAPID(b, payload);
+            try internal.encode_NG_RANnodeUEXnAPID(b, payload);
         },
         .pdu_session_admitted_added_add_req_ack => |payload| {
-            try root.encode_PDUSessionAdmittedAddedAddReqAck(b, payload);
+            try internal.encode_PDUSessionAdmittedAddedAddReqAck(b, payload);
         },
         .pdu_session_not_admitted_add_req_ack => |payload| {
-            try root.encode_PDUSessionNotAdmittedAddReqAck(b, payload);
+            try internal.encode_PDUSessionNotAdmittedAddReqAck(b, payload);
         },
         .octet_string => |payload| {
             try b.encodeOctetString(payload, 0, -1);
         },
         .split_sr_bs_types => |payload| {
-            try root.encode_SplitSRBsTypes(b, payload);
+            try internal.encode_SplitSRBsTypes(b, payload);
         },
         .rrc_config_indication => |payload| {
-            try root.encode_RRCConfigIndication(b, payload);
+            try internal.encode_RRCConfigIndication(b, payload);
         },
         .criticality_diagnostics => |payload| {
-            try root.encode_CriticalityDiagnostics(b, payload);
+            try internal.encode_CriticalityDiagnostics(b, payload);
         },
         .target_cgi => |payload| {
-            try root.encode_Target_CGI(b, payload);
+            try internal.encode_Target_CGI(b, payload);
         },
         .mr_dc_resource_coordination_info => |payload| {
-            try root.encode_MR_DC_ResourceCoordinationInfo(b, payload);
+            try internal.encode_MR_DC_ResourceCoordinationInfo(b, payload);
         },
         .available_fast_mcg_recovery_via_srb3 => |payload| {
-            try root.encode_AvailableFastMCGRecoveryViaSRB3(b, payload);
+            try internal.encode_AvailableFastMCGRecoveryViaSRB3(b, payload);
         },
         .direct_forwarding_path_availability => |payload| {
-            try root.encode_DirectForwardingPathAvailability(b, payload);
+            try internal.encode_DirectForwardingPathAvailability(b, payload);
         },
         .scg_activation_status => |payload| {
-            try root.encode_SCGActivationStatus(b, payload);
+            try internal.encode_SCGActivationStatus(b, payload);
         },
         .cpa_information_ack => |payload| {
-            try root.encode_CPAInformationAck(b, payload);
+            try internal.encode_CPAInformationAck(b, payload);
         },
         .sn_mobility_information => |payload| {
-            try root.encode_SNMobilityInformation(b, payload);
+            try internal.encode_SNMobilityInformation(b, payload);
         },
         .qmc_coordination_response => |payload| {
-            try root.encode_QMCCoordinationResponse(b, payload);
+            try internal.encode_QMCCoordinationResponse(b, payload);
         },
         .ch_oinformation_add_req_ack => |payload| {
-            try root.encode_CHOinformation_AddReqAck(b, payload);
+            try internal.encode_CHOinformation_AddReqAck(b, payload);
         },
         .direct_forwarding_path_availability_with_source_mn => |payload| {
-            try root.encode_DirectForwardingPathAvailabilityWithSourceMN(b, payload);
+            try internal.encode_DirectForwardingPathAvailabilityWithSourceMN(b, payload);
         },
         .pdu_setbased_handling_indicator => |payload| {
-            try root.encode_PDUSetbasedHandlingIndicator(b, payload);
+            try internal.encode_PDUSetbasedHandlingIndicator(b, payload);
         },
         .ltmps_cell_information_add_req_ack => |payload| {
-            try root.encode_LTMPSCellInformation_AddReqAck(b, payload);
+            try internal.encode_LTMPSCellInformation_AddReqAck(b, payload);
         },
         .ltm_information_scg_add_req_ack => |payload| {
-            try root.encode_LTMInformationSCG_AddReqAck(b, payload);
+            try internal.encode_LTMInformationSCG_AddReqAck(b, payload);
         },
     }
 }
@@ -145,7 +163,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SNodeAdditionRequestAcknowl
         0 => {
             if (b.encoding == .aper) b.alignToByte();
             var val_tmp: root.NG_RANnodeUEXnAPID = undefined;
-            val_tmp = try root.decode_NG_RANnodeUEXnAPID(b);
+            val_tmp = try internal.decode_NG_RANnodeUEXnAPID(b);
             const ptr = try b.create(root.NG_RANnodeUEXnAPID);
             ptr.* = val_tmp;
             return .{ .ng_ra_nnode_ue_xn_apid = ptr };
@@ -153,7 +171,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SNodeAdditionRequestAcknowl
         1 => {
             if (b.encoding == .aper) b.alignToByte();
             var val_tmp: root.PDUSessionAdmittedAddedAddReqAck = undefined;
-            val_tmp = try root.decode_PDUSessionAdmittedAddedAddReqAck(b);
+            val_tmp = try internal.decode_PDUSessionAdmittedAddedAddReqAck(b);
             const ptr = try b.create(root.PDUSessionAdmittedAddedAddReqAck);
             ptr.* = val_tmp;
             return .{ .pdu_session_admitted_added_add_req_ack = ptr };
@@ -161,7 +179,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SNodeAdditionRequestAcknowl
         2 => {
             if (b.encoding == .aper) b.alignToByte();
             var val_tmp: root.PDUSessionNotAdmittedAddReqAck = undefined;
-            val_tmp = try root.decode_PDUSessionNotAdmittedAddReqAck(b);
+            val_tmp = try internal.decode_PDUSessionNotAdmittedAddReqAck(b);
             const ptr = try b.create(root.PDUSessionNotAdmittedAddReqAck);
             ptr.* = val_tmp;
             return .{ .pdu_session_not_admitted_add_req_ack = ptr };
@@ -172,7 +190,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SNodeAdditionRequestAcknowl
         4 => {
             if (b.encoding == .aper) b.alignToByte();
             var val_tmp: root.SplitSRBsTypes = undefined;
-            val_tmp = try root.decode_SplitSRBsTypes(b);
+            val_tmp = try internal.decode_SplitSRBsTypes(b);
             const ptr = try b.create(root.SplitSRBsTypes);
             ptr.* = val_tmp;
             return .{ .split_sr_bs_types = ptr };
@@ -180,7 +198,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SNodeAdditionRequestAcknowl
         5 => {
             if (b.encoding == .aper) b.alignToByte();
             var val_tmp: root.RRCConfigIndication = undefined;
-            val_tmp = try root.decode_RRCConfigIndication(b);
+            val_tmp = try internal.decode_RRCConfigIndication(b);
             const ptr = try b.create(root.RRCConfigIndication);
             ptr.* = val_tmp;
             return .{ .rrc_config_indication = ptr };
@@ -188,7 +206,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SNodeAdditionRequestAcknowl
         6 => {
             if (b.encoding == .aper) b.alignToByte();
             var val_tmp: root.CriticalityDiagnostics = undefined;
-            val_tmp = try root.decode_CriticalityDiagnostics(b);
+            val_tmp = try internal.decode_CriticalityDiagnostics(b);
             const ptr = try b.create(root.CriticalityDiagnostics);
             ptr.* = val_tmp;
             return .{ .criticality_diagnostics = ptr };
@@ -196,7 +214,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SNodeAdditionRequestAcknowl
         7 => {
             if (b.encoding == .aper) b.alignToByte();
             var val_tmp: root.Target_CGI = undefined;
-            val_tmp = try root.decode_Target_CGI(b);
+            val_tmp = try internal.decode_Target_CGI(b);
             const ptr = try b.create(root.Target_CGI);
             ptr.* = val_tmp;
             return .{ .target_cgi = ptr };
@@ -204,7 +222,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SNodeAdditionRequestAcknowl
         8 => {
             if (b.encoding == .aper) b.alignToByte();
             var val_tmp: root.MR_DC_ResourceCoordinationInfo = undefined;
-            val_tmp = try root.decode_MR_DC_ResourceCoordinationInfo(b);
+            val_tmp = try internal.decode_MR_DC_ResourceCoordinationInfo(b);
             const ptr = try b.create(root.MR_DC_ResourceCoordinationInfo);
             ptr.* = val_tmp;
             return .{ .mr_dc_resource_coordination_info = ptr };
@@ -212,7 +230,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SNodeAdditionRequestAcknowl
         9 => {
             if (b.encoding == .aper) b.alignToByte();
             var val_tmp: root.AvailableFastMCGRecoveryViaSRB3 = undefined;
-            val_tmp = try root.decode_AvailableFastMCGRecoveryViaSRB3(b);
+            val_tmp = try internal.decode_AvailableFastMCGRecoveryViaSRB3(b);
             const ptr = try b.create(root.AvailableFastMCGRecoveryViaSRB3);
             ptr.* = val_tmp;
             return .{ .available_fast_mcg_recovery_via_srb3 = ptr };
@@ -220,7 +238,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SNodeAdditionRequestAcknowl
         10 => {
             if (b.encoding == .aper) b.alignToByte();
             var val_tmp: root.DirectForwardingPathAvailability = undefined;
-            val_tmp = try root.decode_DirectForwardingPathAvailability(b);
+            val_tmp = try internal.decode_DirectForwardingPathAvailability(b);
             const ptr = try b.create(root.DirectForwardingPathAvailability);
             ptr.* = val_tmp;
             return .{ .direct_forwarding_path_availability = ptr };
@@ -228,7 +246,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SNodeAdditionRequestAcknowl
         11 => {
             if (b.encoding == .aper) b.alignToByte();
             var val_tmp: root.SCGActivationStatus = undefined;
-            val_tmp = try root.decode_SCGActivationStatus(b);
+            val_tmp = try internal.decode_SCGActivationStatus(b);
             const ptr = try b.create(root.SCGActivationStatus);
             ptr.* = val_tmp;
             return .{ .scg_activation_status = ptr };
@@ -236,7 +254,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SNodeAdditionRequestAcknowl
         12 => {
             if (b.encoding == .aper) b.alignToByte();
             var val_tmp: root.CPAInformationAck = undefined;
-            val_tmp = try root.decode_CPAInformationAck(b);
+            val_tmp = try internal.decode_CPAInformationAck(b);
             const ptr = try b.create(root.CPAInformationAck);
             ptr.* = val_tmp;
             return .{ .cpa_information_ack = ptr };
@@ -244,7 +262,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SNodeAdditionRequestAcknowl
         13 => {
             if (b.encoding == .aper) b.alignToByte();
             var val_tmp: root.SNMobilityInformation = undefined;
-            val_tmp = try root.decode_SNMobilityInformation(b);
+            val_tmp = try internal.decode_SNMobilityInformation(b);
             const ptr = try b.create(root.SNMobilityInformation);
             ptr.* = val_tmp;
             return .{ .sn_mobility_information = ptr };
@@ -252,7 +270,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SNodeAdditionRequestAcknowl
         14 => {
             if (b.encoding == .aper) b.alignToByte();
             var val_tmp: root.QMCCoordinationResponse = undefined;
-            val_tmp = try root.decode_QMCCoordinationResponse(b);
+            val_tmp = try internal.decode_QMCCoordinationResponse(b);
             const ptr = try b.create(root.QMCCoordinationResponse);
             ptr.* = val_tmp;
             return .{ .qmc_coordination_response = ptr };
@@ -260,7 +278,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SNodeAdditionRequestAcknowl
         15 => {
             if (b.encoding == .aper) b.alignToByte();
             var val_tmp: root.CHOinformation_AddReqAck = undefined;
-            val_tmp = try root.decode_CHOinformation_AddReqAck(b);
+            val_tmp = try internal.decode_CHOinformation_AddReqAck(b);
             const ptr = try b.create(root.CHOinformation_AddReqAck);
             ptr.* = val_tmp;
             return .{ .ch_oinformation_add_req_ack = ptr };
@@ -268,7 +286,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SNodeAdditionRequestAcknowl
         16 => {
             if (b.encoding == .aper) b.alignToByte();
             var val_tmp: root.DirectForwardingPathAvailabilityWithSourceMN = undefined;
-            val_tmp = try root.decode_DirectForwardingPathAvailabilityWithSourceMN(b);
+            val_tmp = try internal.decode_DirectForwardingPathAvailabilityWithSourceMN(b);
             const ptr = try b.create(root.DirectForwardingPathAvailabilityWithSourceMN);
             ptr.* = val_tmp;
             return .{ .direct_forwarding_path_availability_with_source_mn = ptr };
@@ -276,7 +294,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SNodeAdditionRequestAcknowl
         17 => {
             if (b.encoding == .aper) b.alignToByte();
             var val_tmp: root.PDUSetbasedHandlingIndicator = undefined;
-            val_tmp = try root.decode_PDUSetbasedHandlingIndicator(b);
+            val_tmp = try internal.decode_PDUSetbasedHandlingIndicator(b);
             const ptr = try b.create(root.PDUSetbasedHandlingIndicator);
             ptr.* = val_tmp;
             return .{ .pdu_setbased_handling_indicator = ptr };
@@ -284,7 +302,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SNodeAdditionRequestAcknowl
         18 => {
             if (b.encoding == .aper) b.alignToByte();
             var val_tmp: root.LTMPSCellInformation_AddReqAck = undefined;
-            val_tmp = try root.decode_LTMPSCellInformation_AddReqAck(b);
+            val_tmp = try internal.decode_LTMPSCellInformation_AddReqAck(b);
             const ptr = try b.create(root.LTMPSCellInformation_AddReqAck);
             ptr.* = val_tmp;
             return .{ .ltmps_cell_information_add_req_ack = ptr };
@@ -292,7 +310,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SNodeAdditionRequestAcknowl
         19 => {
             if (b.encoding == .aper) b.alignToByte();
             var val_tmp: root.LTMInformationSCG_AddReqAck = undefined;
-            val_tmp = try root.decode_LTMInformationSCG_AddReqAck(b);
+            val_tmp = try internal.decode_LTMInformationSCG_AddReqAck(b);
             const ptr = try b.create(root.LTMInformationSCG_AddReqAck);
             ptr.* = val_tmp;
             return .{ .ltm_information_scg_add_req_ack = ptr };

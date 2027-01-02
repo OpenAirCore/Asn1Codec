@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // SoundingRS_UL_ConfigDedicatedAdd_r16 is a SEQUENCE type
 pub const SoundingRS_UL_ConfigDedicatedAdd_r16 = struct {
@@ -10,20 +11,37 @@ pub const SoundingRS_UL_ConfigDedicatedAdd_r16 = struct {
     srs_config_ap_dci_format4_r16: ?[]root.SRS_ConfigAdd_r16 = null,
     srs_activate_ap_r13: ?root.SoundingRS_UL_ConfigDedicatedAdd_r16_Srs_ActivateAp_r13 = null,
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
@@ -37,14 +55,14 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const SoundingRS_UL_ConfigDedicatedAd
         b.setPath("SoundingRS_UL_ConfigDedicatedAdd_r16.srs-ConfigApDCI-Format4-r16");
         if (v.srs_config_ap_dci_format4_r16) |*val| {
             runtime.ignore(val);
-            try runtime.encodeList(b, root.SRS_ConfigAdd_r16, val.*, 1, 3, false, root.encode_SRS_ConfigAdd_r16);
+            try runtime.encodeList(b, root.SRS_ConfigAdd_r16, val.*, 1, 3, false, internal.encode_SRS_ConfigAdd_r16);
         }
     }
     if (v.srs_activate_ap_r13 != null) {
         b.setPath("SoundingRS_UL_ConfigDedicatedAdd_r16.srs-ActivateAp-r13");
         if (v.srs_activate_ap_r13) |*val| {
             runtime.ignore(val);
-            try root.encode_SoundingRS_UL_ConfigDedicatedAdd_r16_Srs_ActivateAp_r13(b, &val.*);
+            try internal.encode_SoundingRS_UL_ConfigDedicatedAdd_r16_Srs_ActivateAp_r13(b, &val.*);
         }
     }
 }
@@ -60,13 +78,13 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SoundingRS_UL_ConfigDedicat
     v.srs_config_index_ap_r16 = try b.decodeConstrainedInt(0, 31);
     if (_p_1) {
         b.setPath("SoundingRS_UL_ConfigDedicatedAdd_r16.srs-ConfigApDCI-Format4-r16");
-        v.srs_config_ap_dci_format4_r16 = try runtime.decodeList(b, root.SRS_ConfigAdd_r16, 1, 3, false, root.decode_SRS_ConfigAdd_r16);
+        v.srs_config_ap_dci_format4_r16 = try runtime.decodeList(b, root.SRS_ConfigAdd_r16, 1, 3, false, internal.decode_SRS_ConfigAdd_r16);
     } else {
         v.srs_config_ap_dci_format4_r16 = null;
     }
     if (_p_2) {
         b.setPath("SoundingRS_UL_ConfigDedicatedAdd_r16.srs-ActivateAp-r13");
-        v.srs_activate_ap_r13 = try root.decode_SoundingRS_UL_ConfigDedicatedAdd_r16_Srs_ActivateAp_r13(b);
+        v.srs_activate_ap_r13 = try internal.decode_SoundingRS_UL_ConfigDedicatedAdd_r16_Srs_ActivateAp_r13(b);
     } else {
         v.srs_activate_ap_r13 = null;
     }

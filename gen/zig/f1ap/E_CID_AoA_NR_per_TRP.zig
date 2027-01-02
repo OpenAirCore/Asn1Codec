@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // E_CID_AoA_NR_per_TRP is a SEQUENCE OF type
 pub const E_CID_AoA_NR_per_TRP = []root.E_CID_AoA_NR_per_TRP_Item;
@@ -11,7 +12,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const E_CID_AoA_NR_per_TRP) runtime.E
     b.setPath("E_CID_AoA_NR_per_TRP");
     try runtime.encodeList(b, root.E_CID_AoA_NR_per_TRP_Item, v.*, 1, root.maxNoOfMeasTRPs, false, struct {
         fn item(enc: *runtime.Encoder, item_val: *const root.E_CID_AoA_NR_per_TRP_Item) runtime.Error!void {
-            try root.encode_E_CID_AoA_NR_per_TRP_Item(enc, &item_val.*);
+            try internal.encode_E_CID_AoA_NR_per_TRP_Item(enc, &item_val.*);
         }
     }.item);
 }
@@ -22,7 +23,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!E_CID_AoA_NR_per_TRP {
     b.setPath("E_CID_AoA_NR_per_TRP");
     return try runtime.decodeList(b, root.E_CID_AoA_NR_per_TRP_Item, 1, root.maxNoOfMeasTRPs, false, struct {
         fn item(dec: *runtime.Decoder) runtime.Error!root.E_CID_AoA_NR_per_TRP_Item {
-            return try root.decode_E_CID_AoA_NR_per_TRP_Item(dec);
+            return try internal.decode_E_CID_AoA_NR_per_TRP_Item(dec);
         }
     }.item);
 }

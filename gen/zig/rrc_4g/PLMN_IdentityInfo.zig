@@ -3,35 +3,56 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
+
+pub const PLMN_IdentityInfo_CellReservedForOperatorUse = enum(i64) { reserved = 0, not_reserved = 1, };
 
 // PLMN_IdentityInfo is a SEQUENCE type
 pub const PLMN_IdentityInfo = struct {
     plmn_identity: root.PLMN_Identity = .{},
-    cell_reserved_for_operator_use: i64 = 0,
+    cell_reserved_for_operator_use: PLMN_IdentityInfo_CellReservedForOperatorUse = @as(PLMN_IdentityInfo_CellReservedForOperatorUse, .reserved),
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const PLMN_IdentityInfo) runtime.Error!void {
     b.setPath("PLMN_IdentityInfo");
     b.setPath("PLMN_IdentityInfo.plmn-Identity");
-    try root.encode_PLMN_Identity(b, &v.plmn_identity);
+    try internal.encode_PLMN_Identity(b, &v.plmn_identity);
     b.setPath("PLMN_IdentityInfo.cellReservedForOperatorUse");
-    try b.encodeEnumerated(@as(i64, v.cell_reserved_for_operator_use), 2);
+    const _enum_int_154: i64 = @intFromEnum(v.cell_reserved_for_operator_use);
+    try b.encodeEnumerated(_enum_int_154, 2);
 }
 
 pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!PLMN_IdentityInfo {
@@ -40,9 +61,9 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!PLMN_IdentityInfo {
     b.setPath("PLMN_IdentityInfo");
     var v: PLMN_IdentityInfo = .{};
     b.setPath("PLMN_IdentityInfo.plmn-Identity");
-    v.plmn_identity = try root.decode_PLMN_Identity(b);
+    v.plmn_identity = try internal.decode_PLMN_Identity(b);
     b.setPath("PLMN_IdentityInfo.cellReservedForOperatorUse");
-    v.cell_reserved_for_operator_use = try b.decodeEnumerated(2);
+    v.cell_reserved_for_operator_use = @enumFromInt(try b.decodeEnumerated(2));
     return v;
 }
 

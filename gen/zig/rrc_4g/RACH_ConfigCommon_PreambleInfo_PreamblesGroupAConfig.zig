@@ -3,30 +3,52 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
+
+pub const RACH_ConfigCommon_PreambleInfo_PreamblesGroupAConfig_SizeOfRA_PreamblesGroupA = enum(i64) { n4 = 0, n8 = 1, n12 = 2, n16 = 3, n20 = 4, n24 = 5, n28 = 6, n32 = 7, n36 = 8, n40 = 9, n44 = 10, n48 = 11, n52 = 12, n56 = 13, n60 = 14, };
+pub const RACH_ConfigCommon_PreambleInfo_PreamblesGroupAConfig_MessageSizeGroupA = enum(i64) { b56 = 0, b144 = 1, b208 = 2, b256 = 3, };
+pub const RACH_ConfigCommon_PreambleInfo_PreamblesGroupAConfig_MessagePowerOffsetGroupB = enum(i64) { minusinfinity = 0, db0 = 1, db5 = 2, db8 = 3, db10 = 4, db12 = 5, db15 = 6, db18 = 7, };
 
 // RACH_ConfigCommon_PreambleInfo_PreamblesGroupAConfig is a SEQUENCE type
 pub const RACH_ConfigCommon_PreambleInfo_PreamblesGroupAConfig = struct {
-    size_of_ra_preambles_group_a: i64 = 0,
-    message_size_group_a: i64 = 0,
-    message_power_offset_group_b: i64 = 0,
+    size_of_ra_preambles_group_a: RACH_ConfigCommon_PreambleInfo_PreamblesGroupAConfig_SizeOfRA_PreamblesGroupA = @as(RACH_ConfigCommon_PreambleInfo_PreamblesGroupAConfig_SizeOfRA_PreamblesGroupA, .n4),
+    message_size_group_a: RACH_ConfigCommon_PreambleInfo_PreamblesGroupAConfig_MessageSizeGroupA = @as(RACH_ConfigCommon_PreambleInfo_PreamblesGroupAConfig_MessageSizeGroupA, .b56),
+    message_power_offset_group_b: RACH_ConfigCommon_PreambleInfo_PreamblesGroupAConfig_MessagePowerOffsetGroupB = @as(RACH_ConfigCommon_PreambleInfo_PreamblesGroupAConfig_MessagePowerOffsetGroupB, .minusinfinity),
     unknown_extension_payloads: []?[]u8 = &.{},
     unknown_extension_raw: runtime.BitString = .{},
     pub fn useTypedExtensions(self: *@This()) void { self.unknown_extension_raw = .{}; }
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
@@ -35,11 +57,14 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const RACH_ConfigCommon_PreambleInfo_
     const has_extensions: bool = v.unknown_extension_payloads.len > 0 or v.unknown_extension_raw.bit_len > 0;
     try b.encodeBoolean(has_extensions);
     b.setPath("RACH_ConfigCommon_PreambleInfo_PreamblesGroupAConfig.sizeOfRA-PreamblesGroupA");
-    try b.encodeEnumerated(@as(i64, v.size_of_ra_preambles_group_a), 15);
+    const _enum_int_2078: i64 = @intFromEnum(v.size_of_ra_preambles_group_a);
+    try b.encodeEnumerated(_enum_int_2078, 15);
     b.setPath("RACH_ConfigCommon_PreambleInfo_PreamblesGroupAConfig.messageSizeGroupA");
-    try b.encodeEnumerated(@as(i64, v.message_size_group_a), 4);
+    const _enum_int_2079: i64 = @intFromEnum(v.message_size_group_a);
+    try b.encodeEnumerated(_enum_int_2079, 4);
     b.setPath("RACH_ConfigCommon_PreambleInfo_PreamblesGroupAConfig.messagePowerOffsetGroupB");
-    try b.encodeEnumerated(@as(i64, v.message_power_offset_group_b), 8);
+    const _enum_int_2080: i64 = @intFromEnum(v.message_power_offset_group_b);
+    try b.encodeEnumerated(_enum_int_2080, 8);
     if (has_extensions) {
         if (v.unknown_extension_raw.bit_len > 0) {
             try b.writeBitStringRaw(v.unknown_extension_raw);
@@ -72,11 +97,11 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!RACH_ConfigCommon_PreambleI
     var v: RACH_ConfigCommon_PreambleInfo_PreamblesGroupAConfig = .{};
     const has_extensions = try b.decodeBoolean();
     b.setPath("RACH_ConfigCommon_PreambleInfo_PreamblesGroupAConfig.sizeOfRA-PreamblesGroupA");
-    v.size_of_ra_preambles_group_a = try b.decodeEnumerated(15);
+    v.size_of_ra_preambles_group_a = @enumFromInt(try b.decodeEnumerated(15));
     b.setPath("RACH_ConfigCommon_PreambleInfo_PreamblesGroupAConfig.messageSizeGroupA");
-    v.message_size_group_a = try b.decodeEnumerated(4);
+    v.message_size_group_a = @enumFromInt(try b.decodeEnumerated(4));
     b.setPath("RACH_ConfigCommon_PreambleInfo_PreamblesGroupAConfig.messagePowerOffsetGroupB");
-    v.message_power_offset_group_b = try b.decodeEnumerated(8);
+    v.message_power_offset_group_b = @enumFromInt(try b.decodeEnumerated(8));
     v.unknown_extension_payloads = &.{};
     v.unknown_extension_raw = .{};
     if (has_extensions) {

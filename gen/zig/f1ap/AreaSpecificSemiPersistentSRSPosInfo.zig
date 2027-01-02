@@ -3,29 +3,49 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
+
+pub const AreaSpecificSemiPersistentSRSPosInfo_SRSTransmissionType = enum(i64) { activate = 0, deactivate = 1, _, };
 
 // AreaSpecificSemiPersistentSRSPosInfo is a SEQUENCE type
 pub const AreaSpecificSemiPersistentSRSPosInfo = struct {
-    srs_transmission_type: i64 = 0,
+    srs_transmission_type: AreaSpecificSemiPersistentSRSPosInfo_SRSTransmissionType = @as(AreaSpecificSemiPersistentSRSPosInfo_SRSTransmissionType, .activate),
     srs_resource_set_id: root.SRSResourceSetID = 0,
     spatial_relation_info: ?root.SpatialRelationInfo = null,
     spatial_relation_per_srs_resource: ?root.SpatialRelationPerSRSResource = null,
     ie_extensions: ?[]root.AreaSpecificSemiPersistentSRSPosInfo_ExtIEs = null,
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
@@ -35,34 +55,35 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const AreaSpecificSemiPersistentSRSPo
     try b.encodeBoolean(v.spatial_relation_per_srs_resource != null);
     try b.encodeBoolean(v.ie_extensions != null);
     b.setPath("AreaSpecificSemiPersistentSRSPosInfo.sRSTransmissionType");
-    if (v.srs_transmission_type < 2) {
+    const _enum_int_20: i64 = @intFromEnum(v.srs_transmission_type);
+    if (_enum_int_20 < 2) {
         try b.encodeBoolean(false);
-        try b.encodeConstrainedInt(@as(i64, v.srs_transmission_type), 0, 1);
+        try b.encodeConstrainedInt(_enum_int_20, 0, 1);
     } else {
         try b.encodeBoolean(true);
-        try b.encodeNormallySmallLength(@as(i64, v.srs_transmission_type) - 2);
+        try b.encodeNormallySmallLength(_enum_int_20 - 2);
     }
     b.setPath("AreaSpecificSemiPersistentSRSPosInfo.sRSResourceSetID");
-    try root.encode_SRSResourceSetID(b, &v.srs_resource_set_id);
+    try internal.encode_SRSResourceSetID(b, &v.srs_resource_set_id);
     if (v.spatial_relation_info != null) {
         b.setPath("AreaSpecificSemiPersistentSRSPosInfo.spatialRelationInfo");
         if (v.spatial_relation_info) |*val| {
             runtime.ignore(val);
-            try root.encode_SpatialRelationInfo(b, &val.*);
+            try internal.encode_SpatialRelationInfo(b, &val.*);
         }
     }
     if (v.spatial_relation_per_srs_resource != null) {
         b.setPath("AreaSpecificSemiPersistentSRSPosInfo.spatialRelationPerSRSResource");
         if (v.spatial_relation_per_srs_resource) |*val| {
             runtime.ignore(val);
-            try root.encode_SpatialRelationPerSRSResource(b, &val.*);
+            try internal.encode_SpatialRelationPerSRSResource(b, &val.*);
         }
     }
     if (v.ie_extensions != null) {
         b.setPath("AreaSpecificSemiPersistentSRSPosInfo.iE-Extensions");
         if (v.ie_extensions) |*val| {
             runtime.ignore(val);
-            try runtime.encodeList(b, root.AreaSpecificSemiPersistentSRSPosInfo_ExtIEs, val.*, 1, root.maxProtocolExtensions, false, root.encode_AreaSpecificSemiPersistentSRSPosInfo_ExtIEs);
+            try runtime.encodeList(b, root.AreaSpecificSemiPersistentSRSPosInfo_ExtIEs, val.*, 1, root.maxProtocolExtensions, false, internal.encode_AreaSpecificSemiPersistentSRSPosInfo_ExtIEs);
         }
     }
 }
@@ -76,30 +97,31 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!AreaSpecificSemiPersistentS
     const _p_3 = try b.decodeBoolean();
     const _p_4 = try b.decodeBoolean();
     b.setPath("AreaSpecificSemiPersistentSRSPosInfo.sRSTransmissionType");
-    const _ext_val_9 = try b.decodeBoolean();
-    if (_ext_val_9) {
-        const _ns_val_10 = try b.decodeNormallySmallLength();
-        v.srs_transmission_type = 2 + _ns_val_10;
+    const _ext_val_21 = try b.decodeBoolean();
+    if (_ext_val_21) {
+        const _ns_val_22 = try b.decodeNormallySmallLength();
+        const _enum_raw_23 = std.math.add(i64, 2, _ns_val_22) catch return b.fail(error.ConstraintViolation);
+        v.srs_transmission_type = @enumFromInt(_enum_raw_23);
     } else {
-        v.srs_transmission_type = try b.decodeConstrainedInt(0, 1);
+        v.srs_transmission_type = @enumFromInt(try b.decodeConstrainedInt(0, 1));
     }
     b.setPath("AreaSpecificSemiPersistentSRSPosInfo.sRSResourceSetID");
-    v.srs_resource_set_id = try root.decode_SRSResourceSetID(b);
+    v.srs_resource_set_id = try internal.decode_SRSResourceSetID(b);
     if (_p_2) {
         b.setPath("AreaSpecificSemiPersistentSRSPosInfo.spatialRelationInfo");
-        v.spatial_relation_info = try root.decode_SpatialRelationInfo(b);
+        v.spatial_relation_info = try internal.decode_SpatialRelationInfo(b);
     } else {
         v.spatial_relation_info = null;
     }
     if (_p_3) {
         b.setPath("AreaSpecificSemiPersistentSRSPosInfo.spatialRelationPerSRSResource");
-        v.spatial_relation_per_srs_resource = try root.decode_SpatialRelationPerSRSResource(b);
+        v.spatial_relation_per_srs_resource = try internal.decode_SpatialRelationPerSRSResource(b);
     } else {
         v.spatial_relation_per_srs_resource = null;
     }
     if (_p_4) {
         b.setPath("AreaSpecificSemiPersistentSRSPosInfo.iE-Extensions");
-        v.ie_extensions = try runtime.decodeList(b, root.AreaSpecificSemiPersistentSRSPosInfo_ExtIEs, 1, root.maxProtocolExtensions, false, root.decode_AreaSpecificSemiPersistentSRSPosInfo_ExtIEs);
+        v.ie_extensions = try runtime.decodeList(b, root.AreaSpecificSemiPersistentSRSPosInfo_ExtIEs, 1, root.maxProtocolExtensions, false, internal.decode_AreaSpecificSemiPersistentSRSPosInfo_ExtIEs);
     } else {
         v.ie_extensions = null;
     }

@@ -3,26 +3,47 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
+
+pub const NRDC_Parameters_v15c0_Pdcp_DuplicationSplitSRB = enum(i64) { supported = 0, };
+pub const NRDC_Parameters_v15c0_Pdcp_DuplicationSplitDRB = enum(i64) { supported = 0, };
 
 // NRDC_Parameters_v15c0 is a SEQUENCE type
 pub const NRDC_Parameters_v15c0 = struct {
-    pdcp_duplication_split_srb: ?i64 = null,
-    pdcp_duplication_split_drb: ?i64 = null,
+    pdcp_duplication_split_srb: ?NRDC_Parameters_v15c0_Pdcp_DuplicationSplitSRB = null,
+    pdcp_duplication_split_drb: ?NRDC_Parameters_v15c0_Pdcp_DuplicationSplitDRB = null,
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
@@ -34,14 +55,16 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const NRDC_Parameters_v15c0) runtime.
         b.setPath("NRDC_Parameters_v15c0.pdcp-DuplicationSplitSRB");
         if (v.pdcp_duplication_split_srb) |*val| {
             runtime.ignore(val);
-            try b.encodeEnumerated(@as(i64, val.*), 1);
+            const _enum_int_1247: i64 = @intFromEnum(val.*);
+            try b.encodeEnumerated(_enum_int_1247, 1);
         }
     }
     if (v.pdcp_duplication_split_drb != null) {
         b.setPath("NRDC_Parameters_v15c0.pdcp-DuplicationSplitDRB");
         if (v.pdcp_duplication_split_drb) |*val| {
             runtime.ignore(val);
-            try b.encodeEnumerated(@as(i64, val.*), 1);
+            const _enum_int_1248: i64 = @intFromEnum(val.*);
+            try b.encodeEnumerated(_enum_int_1248, 1);
         }
     }
 }
@@ -55,13 +78,13 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!NRDC_Parameters_v15c0 {
     const _p_1 = try b.decodeBoolean();
     if (_p_0) {
         b.setPath("NRDC_Parameters_v15c0.pdcp-DuplicationSplitSRB");
-        v.pdcp_duplication_split_srb = try b.decodeEnumerated(1);
+        v.pdcp_duplication_split_srb = @enumFromInt(try b.decodeEnumerated(1));
     } else {
         v.pdcp_duplication_split_srb = null;
     }
     if (_p_1) {
         b.setPath("NRDC_Parameters_v15c0.pdcp-DuplicationSplitDRB");
-        v.pdcp_duplication_split_drb = try b.decodeEnumerated(1);
+        v.pdcp_duplication_split_drb = @enumFromInt(try b.decodeEnumerated(1));
     } else {
         v.pdcp_duplication_split_drb = null;
     }

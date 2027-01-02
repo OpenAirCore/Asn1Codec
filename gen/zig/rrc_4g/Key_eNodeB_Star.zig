@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // Key_eNodeB_Star is a BIT STRING type
 pub const Key_eNodeB_Star = runtime.BitString;

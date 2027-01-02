@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // LTMUpdatesToCandidateCellInformation_Item is a SEQUENCE type
 pub const LTMUpdatesToCandidateCellInformation_Item = struct {
@@ -19,20 +20,37 @@ pub const LTMUpdatesToCandidateCellInformation_Item = struct {
     unknown_extension_raw: runtime.BitString = .{},
     pub fn useTypedExtensions(self: *@This()) void { self.unknown_extension_raw = .{}; }
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
@@ -49,19 +67,19 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const LTMUpdatesToCandidateCellInform
     try b.encodeBoolean(v.last_target_ng_ra_nnode_ue_xn_apid != null);
     try b.encodeBoolean(v.ie_extensions != null);
     b.setPath("LTMUpdatesToCandidateCellInformation_Item.candidateCellID");
-    try root.encode_NR_CGI(b, &v.candidate_cell_id);
+    try internal.encode_NR_CGI(b, &v.candidate_cell_id);
     if (v.early_sync_information != null) {
         b.setPath("LTMUpdatesToCandidateCellInformation_Item.earlySyncInformation");
         if (v.early_sync_information) |*val| {
             runtime.ignore(val);
-            try root.encode_EarlySyncInformation(b, &val.*);
+            try internal.encode_EarlySyncInformation(b, &val.*);
         }
     }
     if (v.ltmcfra_resource_information != null) {
         b.setPath("LTMUpdatesToCandidateCellInformation_Item.lTMCFRAResourceInformation");
         if (v.ltmcfra_resource_information) |*val| {
             runtime.ignore(val);
-            try root.encode_LTMCFRAResourceInformation(b, &val.*);
+            try internal.encode_LTMCFRAResourceInformation(b, &val.*);
         }
     }
     if (v.ue_based_ta_measurement_configuration != null) {
@@ -75,35 +93,35 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const LTMUpdatesToCandidateCellInform
         b.setPath("LTMUpdatesToCandidateCellInformation_Item.aSSecurityInformation");
         if (v.as_security_information) |*val| {
             runtime.ignore(val);
-            try root.encode_AS_SecurityInformation(b, &val.*);
+            try internal.encode_AS_SecurityInformation(b, &val.*);
         }
     }
     if (v.ltm_no_security_change_id != null) {
         b.setPath("LTMUpdatesToCandidateCellInformation_Item.lTM-NoSecurityChangeID");
         if (v.ltm_no_security_change_id) |*val| {
             runtime.ignore(val);
-            try root.encode_LTM_NoSecurityChangeID(b, &val.*);
+            try internal.encode_LTM_NoSecurityChangeID(b, &val.*);
         }
     }
     if (v.data_forwarding_info_for_ltm_list != null) {
         b.setPath("LTMUpdatesToCandidateCellInformation_Item.dataForwardingInfoForLTM-List");
         if (v.data_forwarding_info_for_ltm_list) |*val| {
             runtime.ignore(val);
-            try root.encode_DataForwardingInfoForLTM_List(b, &val.*);
+            try internal.encode_DataForwardingInfoForLTM_List(b, &val.*);
         }
     }
     if (v.last_target_ng_ra_nnode_ue_xn_apid != null) {
         b.setPath("LTMUpdatesToCandidateCellInformation_Item.lastTarget-NG-RANnodeUEXnAPID");
         if (v.last_target_ng_ra_nnode_ue_xn_apid) |*val| {
             runtime.ignore(val);
-            try root.encode_NG_RANnodeUEXnAPID(b, &val.*);
+            try internal.encode_NG_RANnodeUEXnAPID(b, &val.*);
         }
     }
     if (v.ie_extensions != null) {
         b.setPath("LTMUpdatesToCandidateCellInformation_Item.iE-Extensions");
         if (v.ie_extensions) |*val| {
             runtime.ignore(val);
-            try runtime.encodeList(b, root.LTMUpdatesToCandidateCellInformation_Item_ExtIEs, val.*, 1, root.maxProtocolExtensions, false, root.encode_LTMUpdatesToCandidateCellInformation_Item_ExtIEs);
+            try runtime.encodeList(b, root.LTMUpdatesToCandidateCellInformation_Item_ExtIEs, val.*, 1, root.maxProtocolExtensions, false, internal.encode_LTMUpdatesToCandidateCellInformation_Item_ExtIEs);
         }
     }
     if (has_extensions) {
@@ -146,16 +164,16 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!LTMUpdatesToCandidateCellIn
     const _p_7 = try b.decodeBoolean();
     const _p_8 = try b.decodeBoolean();
     b.setPath("LTMUpdatesToCandidateCellInformation_Item.candidateCellID");
-    v.candidate_cell_id = try root.decode_NR_CGI(b);
+    v.candidate_cell_id = try internal.decode_NR_CGI(b);
     if (_p_1) {
         b.setPath("LTMUpdatesToCandidateCellInformation_Item.earlySyncInformation");
-        v.early_sync_information = try root.decode_EarlySyncInformation(b);
+        v.early_sync_information = try internal.decode_EarlySyncInformation(b);
     } else {
         v.early_sync_information = null;
     }
     if (_p_2) {
         b.setPath("LTMUpdatesToCandidateCellInformation_Item.lTMCFRAResourceInformation");
-        v.ltmcfra_resource_information = try root.decode_LTMCFRAResourceInformation(b);
+        v.ltmcfra_resource_information = try internal.decode_LTMCFRAResourceInformation(b);
     } else {
         v.ltmcfra_resource_information = null;
     }
@@ -167,31 +185,31 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!LTMUpdatesToCandidateCellIn
     }
     if (_p_4) {
         b.setPath("LTMUpdatesToCandidateCellInformation_Item.aSSecurityInformation");
-        v.as_security_information = try root.decode_AS_SecurityInformation(b);
+        v.as_security_information = try internal.decode_AS_SecurityInformation(b);
     } else {
         v.as_security_information = null;
     }
     if (_p_5) {
         b.setPath("LTMUpdatesToCandidateCellInformation_Item.lTM-NoSecurityChangeID");
-        v.ltm_no_security_change_id = try root.decode_LTM_NoSecurityChangeID(b);
+        v.ltm_no_security_change_id = try internal.decode_LTM_NoSecurityChangeID(b);
     } else {
         v.ltm_no_security_change_id = null;
     }
     if (_p_6) {
         b.setPath("LTMUpdatesToCandidateCellInformation_Item.dataForwardingInfoForLTM-List");
-        v.data_forwarding_info_for_ltm_list = try root.decode_DataForwardingInfoForLTM_List(b);
+        v.data_forwarding_info_for_ltm_list = try internal.decode_DataForwardingInfoForLTM_List(b);
     } else {
         v.data_forwarding_info_for_ltm_list = null;
     }
     if (_p_7) {
         b.setPath("LTMUpdatesToCandidateCellInformation_Item.lastTarget-NG-RANnodeUEXnAPID");
-        v.last_target_ng_ra_nnode_ue_xn_apid = try root.decode_NG_RANnodeUEXnAPID(b);
+        v.last_target_ng_ra_nnode_ue_xn_apid = try internal.decode_NG_RANnodeUEXnAPID(b);
     } else {
         v.last_target_ng_ra_nnode_ue_xn_apid = null;
     }
     if (_p_8) {
         b.setPath("LTMUpdatesToCandidateCellInformation_Item.iE-Extensions");
-        v.ie_extensions = try runtime.decodeList(b, root.LTMUpdatesToCandidateCellInformation_Item_ExtIEs, 1, root.maxProtocolExtensions, false, root.decode_LTMUpdatesToCandidateCellInformation_Item_ExtIEs);
+        v.ie_extensions = try runtime.decodeList(b, root.LTMUpdatesToCandidateCellInformation_Item_ExtIEs, 1, root.maxProtocolExtensions, false, internal.decode_LTMUpdatesToCandidateCellInformation_Item_ExtIEs);
     } else {
         v.ie_extensions = null;
     }
@@ -232,7 +250,7 @@ pub fn validateImpl(v: *const LTMUpdatesToCandidateCellInformation_Item) runtime
             for (items[0..item_i]) |prev| {
                 if (prev.id == item.id) return error.ConstraintViolation;
             }
-            root.validate_LTMUpdatesToCandidateCellInformation_Item_ExtIEs(&item) catch return error.ConstraintViolation;
+            internal.validate_LTMUpdatesToCandidateCellInformation_Item_ExtIEs(&item) catch return error.ConstraintViolation;
         }
     }
     return;

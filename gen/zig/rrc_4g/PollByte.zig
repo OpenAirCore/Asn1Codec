@@ -3,20 +3,58 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // PollByte is an ENUMERATED type
-pub const PollByte = i64;
+pub const PollByte = enum(i64) {
+    kb25 = 0,
+    kb50 = 1,
+    kb75 = 2,
+    kb100 = 3,
+    kb125 = 4,
+    kb250 = 5,
+    kb375 = 6,
+    kb500 = 7,
+    kb750 = 8,
+    kb1000 = 9,
+    kb1250 = 10,
+    kb1500 = 11,
+    kb2000 = 12,
+    kb3000 = 13,
+    k_binfinity = 14,
+    spare1 = 15,
+};
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const PollByte) runtime.Error!void {
     b.setPath("PollByte");
-    try b.encodeEnumerated(v.*, 16);
+    const _int: i64 = @intFromEnum(v.*);
+    try b.encodeEnumerated(_int, 16);
 }
 
 pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!PollByte {
     try b.enter();
     defer b.leave();
     b.setPath("PollByte");
-    return try b.decodeEnumerated(16);
+    const _raw = try b.decodeEnumerated(16);
+    return switch (_raw) {
+        0 => .kb25,
+        1 => .kb50,
+        2 => .kb75,
+        3 => .kb100,
+        4 => .kb125,
+        5 => .kb250,
+        6 => .kb375,
+        7 => .kb500,
+        8 => .kb750,
+        9 => .kb1000,
+        10 => .kb1250,
+        11 => .kb1500,
+        12 => .kb2000,
+        13 => .kb3000,
+        14 => .k_binfinity,
+        15 => .spare1,
+        else => return b.fail(error.InvalidEnum),
+    };
 }
 
 pub fn validateImpl(v: *const PollByte) runtime.Error!void { _ = v; }

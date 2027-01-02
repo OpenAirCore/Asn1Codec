@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // EUTRAN_CellToReportList is a SEQUENCE OF type
 pub const EUTRAN_CellToReportList = []root.EUTRAN_CellToReportItem;
@@ -11,7 +12,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const EUTRAN_CellToReportList) runtim
     b.setPath("EUTRAN_CellToReportList");
     try runtime.encodeList(b, root.EUTRAN_CellToReportItem, v.*, 1, root.maxnoofReportedCells, false, struct {
         fn item(enc: *runtime.Encoder, item_val: *const root.EUTRAN_CellToReportItem) runtime.Error!void {
-            try root.encode_EUTRAN_CellToReportItem(enc, &item_val.*);
+            try internal.encode_EUTRAN_CellToReportItem(enc, &item_val.*);
         }
     }.item);
 }
@@ -22,7 +23,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!EUTRAN_CellToReportList {
     b.setPath("EUTRAN_CellToReportList");
     return try runtime.decodeList(b, root.EUTRAN_CellToReportItem, 1, root.maxnoofReportedCells, false, struct {
         fn item(dec: *runtime.Decoder) runtime.Error!root.EUTRAN_CellToReportItem {
-            return try root.decode_EUTRAN_CellToReportItem(dec);
+            return try internal.decode_EUTRAN_CellToReportItem(dec);
         }
     }.item);
 }

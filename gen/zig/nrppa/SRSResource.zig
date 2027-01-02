@@ -3,21 +3,27 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
+
+pub const SRSResource_NrofSRS_Ports = enum(i64) { port1 = 0, ports2 = 1, ports4 = 2, };
+pub const SRSResource_NrofSymbols = enum(i64) { n1 = 0, n2 = 1, n4 = 2, };
+pub const SRSResource_RepetitionFactor = enum(i64) { n1 = 0, n2 = 1, n4 = 2, };
+pub const SRSResource_GroupOrSequenceHopping = enum(i64) { neither = 0, group_hopping = 1, sequence_hopping = 2, };
 
 // SRSResource is a SEQUENCE type
 pub const SRSResource = struct {
     srs_resource_id: root.SRSResourceID = 0,
-    nrof_srs_ports: i64 = 0,
+    nrof_srs_ports: SRSResource_NrofSRS_Ports = @as(SRSResource_NrofSRS_Ports, .port1),
     transmission_comb: root.TransmissionComb = .{ .none = {} },
     start_position: i64 = 0,
-    nrof_symbols: i64 = 0,
-    repetition_factor: i64 = 0,
+    nrof_symbols: SRSResource_NrofSymbols = @as(SRSResource_NrofSymbols, .n1),
+    repetition_factor: SRSResource_RepetitionFactor = @as(SRSResource_RepetitionFactor, .n1),
     freq_domain_position: i64 = 0,
     freq_domain_shift: i64 = 0,
     c_srs: i64 = 0,
     b_srs: i64 = 0,
     b_hop: i64 = 0,
-    group_or_sequence_hopping: i64 = 0,
+    group_or_sequence_hopping: SRSResource_GroupOrSequenceHopping = @as(SRSResource_GroupOrSequenceHopping, .neither),
     resource_type: root.ResourceType = .{ .none = {} },
     sequence_id: i64 = 0,
     ie_extensions: ?[]root.SRSResource_ExtIEs = null,
@@ -25,20 +31,37 @@ pub const SRSResource = struct {
     unknown_extension_raw: runtime.BitString = .{},
     pub fn useTypedExtensions(self: *@This()) void { self.unknown_extension_raw = .{}; }
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
@@ -48,17 +71,20 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const SRSResource) runtime.Error!void
     try b.encodeBoolean(has_extensions);
     try b.encodeBoolean(v.ie_extensions != null);
     b.setPath("SRSResource.sRSResourceID");
-    try root.encode_SRSResourceID(b, &v.srs_resource_id);
+    try internal.encode_SRSResourceID(b, &v.srs_resource_id);
     b.setPath("SRSResource.nrofSRS-Ports");
-    try b.encodeEnumerated(@as(i64, v.nrof_srs_ports), 3);
+    const _enum_int_144: i64 = @intFromEnum(v.nrof_srs_ports);
+    try b.encodeEnumerated(_enum_int_144, 3);
     b.setPath("SRSResource.transmissionComb");
-    try root.encode_TransmissionComb(b, &v.transmission_comb);
+    try internal.encode_TransmissionComb(b, &v.transmission_comb);
     b.setPath("SRSResource.startPosition");
     try b.encodeConstrainedInt(@as(i64, v.start_position), 0, 13);
     b.setPath("SRSResource.nrofSymbols");
-    try b.encodeEnumerated(@as(i64, v.nrof_symbols), 3);
+    const _enum_int_145: i64 = @intFromEnum(v.nrof_symbols);
+    try b.encodeEnumerated(_enum_int_145, 3);
     b.setPath("SRSResource.repetitionFactor");
-    try b.encodeEnumerated(@as(i64, v.repetition_factor), 3);
+    const _enum_int_146: i64 = @intFromEnum(v.repetition_factor);
+    try b.encodeEnumerated(_enum_int_146, 3);
     b.setPath("SRSResource.freqDomainPosition");
     try b.encodeConstrainedInt(@as(i64, v.freq_domain_position), 0, 67);
     b.setPath("SRSResource.freqDomainShift");
@@ -70,16 +96,17 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const SRSResource) runtime.Error!void
     b.setPath("SRSResource.b-hop");
     try b.encodeConstrainedInt(@as(i64, v.b_hop), 0, 3);
     b.setPath("SRSResource.groupOrSequenceHopping");
-    try b.encodeEnumerated(@as(i64, v.group_or_sequence_hopping), 3);
+    const _enum_int_147: i64 = @intFromEnum(v.group_or_sequence_hopping);
+    try b.encodeEnumerated(_enum_int_147, 3);
     b.setPath("SRSResource.resourceType");
-    try root.encode_ResourceType(b, &v.resource_type);
+    try internal.encode_ResourceType(b, &v.resource_type);
     b.setPath("SRSResource.sequenceId");
     try b.encodeConstrainedInt(@as(i64, v.sequence_id), 0, 1023);
     if (v.ie_extensions != null) {
         b.setPath("SRSResource.iE-Extensions");
         if (v.ie_extensions) |*val| {
             runtime.ignore(val);
-            try runtime.encodeList(b, root.SRSResource_ExtIEs, val.*, 1, root.maxProtocolExtensions, false, root.encode_SRSResource_ExtIEs);
+            try runtime.encodeList(b, root.SRSResource_ExtIEs, val.*, 1, root.maxProtocolExtensions, false, internal.encode_SRSResource_ExtIEs);
         }
     }
     if (has_extensions) {
@@ -115,17 +142,17 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SRSResource {
     const has_extensions = try b.decodeBoolean();
     const _p_14 = try b.decodeBoolean();
     b.setPath("SRSResource.sRSResourceID");
-    v.srs_resource_id = try root.decode_SRSResourceID(b);
+    v.srs_resource_id = try internal.decode_SRSResourceID(b);
     b.setPath("SRSResource.nrofSRS-Ports");
-    v.nrof_srs_ports = try b.decodeEnumerated(3);
+    v.nrof_srs_ports = @enumFromInt(try b.decodeEnumerated(3));
     b.setPath("SRSResource.transmissionComb");
-    v.transmission_comb = try root.decode_TransmissionComb(b);
+    v.transmission_comb = try internal.decode_TransmissionComb(b);
     b.setPath("SRSResource.startPosition");
     v.start_position = try b.decodeConstrainedInt(0, 13);
     b.setPath("SRSResource.nrofSymbols");
-    v.nrof_symbols = try b.decodeEnumerated(3);
+    v.nrof_symbols = @enumFromInt(try b.decodeEnumerated(3));
     b.setPath("SRSResource.repetitionFactor");
-    v.repetition_factor = try b.decodeEnumerated(3);
+    v.repetition_factor = @enumFromInt(try b.decodeEnumerated(3));
     b.setPath("SRSResource.freqDomainPosition");
     v.freq_domain_position = try b.decodeConstrainedInt(0, 67);
     b.setPath("SRSResource.freqDomainShift");
@@ -137,14 +164,14 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SRSResource {
     b.setPath("SRSResource.b-hop");
     v.b_hop = try b.decodeConstrainedInt(0, 3);
     b.setPath("SRSResource.groupOrSequenceHopping");
-    v.group_or_sequence_hopping = try b.decodeEnumerated(3);
+    v.group_or_sequence_hopping = @enumFromInt(try b.decodeEnumerated(3));
     b.setPath("SRSResource.resourceType");
-    v.resource_type = try root.decode_ResourceType(b);
+    v.resource_type = try internal.decode_ResourceType(b);
     b.setPath("SRSResource.sequenceId");
     v.sequence_id = try b.decodeConstrainedInt(0, 1023);
     if (_p_14) {
         b.setPath("SRSResource.iE-Extensions");
-        v.ie_extensions = try runtime.decodeList(b, root.SRSResource_ExtIEs, 1, root.maxProtocolExtensions, false, root.decode_SRSResource_ExtIEs);
+        v.ie_extensions = try runtime.decodeList(b, root.SRSResource_ExtIEs, 1, root.maxProtocolExtensions, false, internal.decode_SRSResource_ExtIEs);
     } else {
         v.ie_extensions = null;
     }
@@ -185,7 +212,7 @@ pub fn validateImpl(v: *const SRSResource) runtime.Error!void {
             for (items[0..item_i]) |prev| {
                 if (prev.id == item.id) return error.ConstraintViolation;
             }
-            root.validate_SRSResource_ExtIEs(&item) catch return error.ConstraintViolation;
+            internal.validate_SRSResource_ExtIEs(&item) catch return error.ConstraintViolation;
         }
     }
     return;

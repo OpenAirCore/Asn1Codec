@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // ExpectedUEMovingTrajectory is a SEQUENCE OF type
 pub const ExpectedUEMovingTrajectory = []root.ExpectedUEMovingTrajectoryItem;
@@ -11,7 +12,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const ExpectedUEMovingTrajectory) run
     b.setPath("ExpectedUEMovingTrajectory");
     try runtime.encodeList(b, root.ExpectedUEMovingTrajectoryItem, v.*, 1, root.maxnoofCellsUEMovingTrajectory, false, struct {
         fn item(enc: *runtime.Encoder, item_val: *const root.ExpectedUEMovingTrajectoryItem) runtime.Error!void {
-            try root.encode_ExpectedUEMovingTrajectoryItem(enc, &item_val.*);
+            try internal.encode_ExpectedUEMovingTrajectoryItem(enc, &item_val.*);
         }
     }.item);
 }
@@ -22,7 +23,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!ExpectedUEMovingTrajectory 
     b.setPath("ExpectedUEMovingTrajectory");
     return try runtime.decodeList(b, root.ExpectedUEMovingTrajectoryItem, 1, root.maxnoofCellsUEMovingTrajectory, false, struct {
         fn item(dec: *runtime.Decoder) runtime.Error!root.ExpectedUEMovingTrajectoryItem {
-            return try root.decode_ExpectedUEMovingTrajectoryItem(dec);
+            return try internal.decode_ExpectedUEMovingTrajectoryItem(dec);
         }
     }.item);
 }

@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // MeasuredUETrajectory is a SEQUENCE OF type
 pub const MeasuredUETrajectory = []root.MeasuredUETrajectory_Item;
@@ -11,7 +12,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const MeasuredUETrajectory) runtime.E
     b.setPath("MeasuredUETrajectory");
     try runtime.encodeList(b, root.MeasuredUETrajectory_Item, v.*, 1, root.maxnoofCellsTrajectory, false, struct {
         fn item(enc: *runtime.Encoder, item_val: *const root.MeasuredUETrajectory_Item) runtime.Error!void {
-            try root.encode_MeasuredUETrajectory_Item(enc, &item_val.*);
+            try internal.encode_MeasuredUETrajectory_Item(enc, &item_val.*);
         }
     }.item);
 }
@@ -22,7 +23,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!MeasuredUETrajectory {
     b.setPath("MeasuredUETrajectory");
     return try runtime.decodeList(b, root.MeasuredUETrajectory_Item, 1, root.maxnoofCellsTrajectory, false, struct {
         fn item(dec: *runtime.Decoder) runtime.Error!root.MeasuredUETrajectory_Item {
-            return try root.decode_MeasuredUETrajectory_Item(dec);
+            return try internal.decode_MeasuredUETrajectory_Item(dec);
         }
     }.item);
 }

@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // DCI7_CandidatesPerAL_SPDCCH_r15 is a SEQUENCE OF type
 pub const DCI7_CandidatesPerAL_SPDCCH_r15 = []root.DCI7_Candidates_r15;
@@ -11,7 +12,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const DCI7_CandidatesPerAL_SPDCCH_r15
     b.setPath("DCI7_CandidatesPerAL_SPDCCH_r15");
     try runtime.encodeList(b, root.DCI7_Candidates_r15, v.*, 1, 4, false, struct {
         fn item(enc: *runtime.Encoder, item_val: *const root.DCI7_Candidates_r15) runtime.Error!void {
-            try root.encode_DCI7_Candidates_r15(enc, &item_val.*);
+            try internal.encode_DCI7_Candidates_r15(enc, &item_val.*);
         }
     }.item);
 }
@@ -22,7 +23,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!DCI7_CandidatesPerAL_SPDCCH
     b.setPath("DCI7_CandidatesPerAL_SPDCCH_r15");
     return try runtime.decodeList(b, root.DCI7_Candidates_r15, 1, 4, false, struct {
         fn item(dec: *runtime.Decoder) runtime.Error!root.DCI7_Candidates_r15 {
-            return try root.decode_DCI7_Candidates_r15(dec);
+            return try internal.decode_DCI7_Candidates_r15(dec);
         }
     }.item);
 }

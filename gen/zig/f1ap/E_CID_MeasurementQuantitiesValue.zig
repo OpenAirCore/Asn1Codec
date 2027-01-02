@@ -3,18 +3,26 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // E_CID_MeasurementQuantitiesValue is an ENUMERATED type
-pub const E_CID_MeasurementQuantitiesValue = i64;
+pub const E_CID_MeasurementQuantitiesValue = enum(i64) {
+    default = 0,
+    angle_of_arrival_nr = 1,
+    timing_advance_nr = 2,
+    angle_of_arrival_nr_per_trp = 3,
+    _,
+};
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const E_CID_MeasurementQuantitiesValue) runtime.Error!void {
     b.setPath("E_CID_MeasurementQuantitiesValue");
-    if (v.* < 2) {
+    const _int: i64 = @intFromEnum(v.*);
+    if (_int < 2) {
         try b.encodeBoolean(false);
-        try b.encodeConstrainedInt(v.*, 0, 1);
+        try b.encodeConstrainedInt(_int, 0, 1);
     } else {
         try b.encodeBoolean(true);
-        try b.encodeNormallySmallLength(v.* - 2);
+        try b.encodeNormallySmallLength(_int - 2);
     }
 }
 
@@ -25,9 +33,15 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!E_CID_MeasurementQuantities
     const ext = try b.decodeBoolean();
     if (ext) {
         const ns = try b.decodeNormallySmallLength();
-        return 2 + ns;
+        const _raw = std.math.add(i64, 2, ns) catch return b.fail(error.ConstraintViolation);
+        return @enumFromInt(_raw);
     }
-    return try b.decodeConstrainedInt(0, 1);
+    const _raw = try b.decodeConstrainedInt(0, 1);
+    return switch (_raw) {
+        0 => .default,
+        1 => .angle_of_arrival_nr,
+        else => return b.fail(error.InvalidEnum),
+    };
 }
 
 pub fn validateImpl(v: *const E_CID_MeasurementQuantitiesValue) runtime.Error!void { _ = v; }

@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // MultiBandInfoList is a SEQUENCE OF type
 pub const MultiBandInfoList = []root.FreqBandIndicator;
@@ -11,7 +12,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const MultiBandInfoList) runtime.Erro
     b.setPath("MultiBandInfoList");
     try runtime.encodeList(b, root.FreqBandIndicator, v.*, 1, root.maxMultiBands, false, struct {
         fn item(enc: *runtime.Encoder, item_val: *const root.FreqBandIndicator) runtime.Error!void {
-            try root.encode_FreqBandIndicator(enc, &item_val.*);
+            try internal.encode_FreqBandIndicator(enc, &item_val.*);
         }
     }.item);
 }
@@ -22,7 +23,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!MultiBandInfoList {
     b.setPath("MultiBandInfoList");
     return try runtime.decodeList(b, root.FreqBandIndicator, 1, root.maxMultiBands, false, struct {
         fn item(dec: *runtime.Decoder) runtime.Error!root.FreqBandIndicator {
-            return try root.decode_FreqBandIndicator(dec);
+            return try internal.decode_FreqBandIndicator(dec);
         }
     }.item);
 }

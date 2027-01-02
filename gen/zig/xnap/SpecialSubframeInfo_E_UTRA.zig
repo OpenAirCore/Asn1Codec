@@ -3,31 +3,49 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // SpecialSubframeInfo_E_UTRA is a SEQUENCE type
 pub const SpecialSubframeInfo_E_UTRA = struct {
-    special_subframe_pattern: root.SpecialSubframePatterns_E_UTRA = 0,
-    cyclic_prefix_dl: root.CyclicPrefix_E_UTRA_DL = 0,
-    cyclic_prefix_ul: root.CyclicPrefix_E_UTRA_UL = 0,
+    special_subframe_pattern: root.SpecialSubframePatterns_E_UTRA = @as(root.SpecialSubframePatterns_E_UTRA, .ssp0),
+    cyclic_prefix_dl: root.CyclicPrefix_E_UTRA_DL = @as(root.CyclicPrefix_E_UTRA_DL, .normal),
+    cyclic_prefix_ul: root.CyclicPrefix_E_UTRA_UL = @as(root.CyclicPrefix_E_UTRA_UL, .normal),
     ie_extensions: ?[]root.SpecialSubframeInfo_E_UTRA_ExtIEs = null,
     unknown_extension_payloads: []?[]u8 = &.{},
     unknown_extension_raw: runtime.BitString = .{},
     pub fn useTypedExtensions(self: *@This()) void { self.unknown_extension_raw = .{}; }
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
@@ -37,16 +55,16 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const SpecialSubframeInfo_E_UTRA) run
     try b.encodeBoolean(has_extensions);
     try b.encodeBoolean(v.ie_extensions != null);
     b.setPath("SpecialSubframeInfo_E_UTRA.specialSubframePattern");
-    try root.encode_SpecialSubframePatterns_E_UTRA(b, &v.special_subframe_pattern);
+    try internal.encode_SpecialSubframePatterns_E_UTRA(b, &v.special_subframe_pattern);
     b.setPath("SpecialSubframeInfo_E_UTRA.cyclicPrefixDL");
-    try root.encode_CyclicPrefix_E_UTRA_DL(b, &v.cyclic_prefix_dl);
+    try internal.encode_CyclicPrefix_E_UTRA_DL(b, &v.cyclic_prefix_dl);
     b.setPath("SpecialSubframeInfo_E_UTRA.cyclicPrefixUL");
-    try root.encode_CyclicPrefix_E_UTRA_UL(b, &v.cyclic_prefix_ul);
+    try internal.encode_CyclicPrefix_E_UTRA_UL(b, &v.cyclic_prefix_ul);
     if (v.ie_extensions != null) {
         b.setPath("SpecialSubframeInfo_E_UTRA.iE-Extensions");
         if (v.ie_extensions) |*val| {
             runtime.ignore(val);
-            try runtime.encodeList(b, root.SpecialSubframeInfo_E_UTRA_ExtIEs, val.*, 1, root.maxProtocolExtensions, false, root.encode_SpecialSubframeInfo_E_UTRA_ExtIEs);
+            try runtime.encodeList(b, root.SpecialSubframeInfo_E_UTRA_ExtIEs, val.*, 1, root.maxProtocolExtensions, false, internal.encode_SpecialSubframeInfo_E_UTRA_ExtIEs);
         }
     }
     if (has_extensions) {
@@ -82,14 +100,14 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SpecialSubframeInfo_E_UTRA 
     const has_extensions = try b.decodeBoolean();
     const _p_3 = try b.decodeBoolean();
     b.setPath("SpecialSubframeInfo_E_UTRA.specialSubframePattern");
-    v.special_subframe_pattern = try root.decode_SpecialSubframePatterns_E_UTRA(b);
+    v.special_subframe_pattern = try internal.decode_SpecialSubframePatterns_E_UTRA(b);
     b.setPath("SpecialSubframeInfo_E_UTRA.cyclicPrefixDL");
-    v.cyclic_prefix_dl = try root.decode_CyclicPrefix_E_UTRA_DL(b);
+    v.cyclic_prefix_dl = try internal.decode_CyclicPrefix_E_UTRA_DL(b);
     b.setPath("SpecialSubframeInfo_E_UTRA.cyclicPrefixUL");
-    v.cyclic_prefix_ul = try root.decode_CyclicPrefix_E_UTRA_UL(b);
+    v.cyclic_prefix_ul = try internal.decode_CyclicPrefix_E_UTRA_UL(b);
     if (_p_3) {
         b.setPath("SpecialSubframeInfo_E_UTRA.iE-Extensions");
-        v.ie_extensions = try runtime.decodeList(b, root.SpecialSubframeInfo_E_UTRA_ExtIEs, 1, root.maxProtocolExtensions, false, root.decode_SpecialSubframeInfo_E_UTRA_ExtIEs);
+        v.ie_extensions = try runtime.decodeList(b, root.SpecialSubframeInfo_E_UTRA_ExtIEs, 1, root.maxProtocolExtensions, false, internal.decode_SpecialSubframeInfo_E_UTRA_ExtIEs);
     } else {
         v.ie_extensions = null;
     }

@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // SDT_Volume_Threshold is an INTEGER type
 pub const SDT_Volume_Threshold = i64;

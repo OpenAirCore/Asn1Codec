@@ -3,35 +3,53 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // SuccessfulOutcome is a SEQUENCE type
 pub const SuccessfulOutcome = struct {
     procedure_code: root.ProcedureCode = 0,
-    criticality: root.Criticality = 0,
+    criticality: root.Criticality = @as(root.Criticality, .reject),
     value: root.SuccessfulOutcomeValue = .{ .none = {} },
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const SuccessfulOutcome) runtime.Error!void {
     b.setPath("SuccessfulOutcome");
-    b.setProcedureContext(@as(i64, v.procedure_code), @as(i64, v.criticality));
-    try root.encode_ProcedureCode(b, &v.procedure_code);
-    try root.encode_Criticality(b, &v.criticality);
+    b.setProcedureContext(@as(i64, v.procedure_code), @as(i64, @intFromEnum(v.criticality)));
+    try internal.encode_ProcedureCode(b, &v.procedure_code);
+    try internal.encode_Criticality(b, &v.criticality);
     if (b.encoding == .aper) b.alignToByte();
     var payload = b.newChild();
     defer payload.deinit();
@@ -40,7 +58,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const SuccessfulOutcome) runtime.Erro
             b.setPath("SuccessfulOutcome.Value.AMFConfigurationUpdateAcknowledge");
             switch (v.value) {
                 .amf_configuration_update_acknowledge => |payload_val| {
-                    try root.encode_AMFConfigurationUpdateAcknowledge(&payload, payload_val);
+                    try internal.encode_AMFConfigurationUpdateAcknowledge(&payload, payload_val);
                 },
                 else => return b.fail(error.ConstraintViolation),
             }
@@ -49,7 +67,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const SuccessfulOutcome) runtime.Erro
             b.setPath("SuccessfulOutcome.Value.BroadcastSessionModificationResponse");
             switch (v.value) {
                 .broadcast_session_modification_response => |payload_val| {
-                    try root.encode_BroadcastSessionModificationResponse(&payload, payload_val);
+                    try internal.encode_BroadcastSessionModificationResponse(&payload, payload_val);
                 },
                 else => return b.fail(error.ConstraintViolation),
             }
@@ -58,7 +76,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const SuccessfulOutcome) runtime.Erro
             b.setPath("SuccessfulOutcome.Value.BroadcastSessionReleaseResponse");
             switch (v.value) {
                 .broadcast_session_release_response => |payload_val| {
-                    try root.encode_BroadcastSessionReleaseResponse(&payload, payload_val);
+                    try internal.encode_BroadcastSessionReleaseResponse(&payload, payload_val);
                 },
                 else => return b.fail(error.ConstraintViolation),
             }
@@ -67,7 +85,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const SuccessfulOutcome) runtime.Erro
             b.setPath("SuccessfulOutcome.Value.BroadcastSessionSetupResponse");
             switch (v.value) {
                 .broadcast_session_setup_response => |payload_val| {
-                    try root.encode_BroadcastSessionSetupResponse(&payload, payload_val);
+                    try internal.encode_BroadcastSessionSetupResponse(&payload, payload_val);
                 },
                 else => return b.fail(error.ConstraintViolation),
             }
@@ -76,7 +94,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const SuccessfulOutcome) runtime.Erro
             b.setPath("SuccessfulOutcome.Value.DistributionReleaseResponse");
             switch (v.value) {
                 .distribution_release_response => |payload_val| {
-                    try root.encode_DistributionReleaseResponse(&payload, payload_val);
+                    try internal.encode_DistributionReleaseResponse(&payload, payload_val);
                 },
                 else => return b.fail(error.ConstraintViolation),
             }
@@ -85,7 +103,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const SuccessfulOutcome) runtime.Erro
             b.setPath("SuccessfulOutcome.Value.DistributionSetupResponse");
             switch (v.value) {
                 .distribution_setup_response => |payload_val| {
-                    try root.encode_DistributionSetupResponse(&payload, payload_val);
+                    try internal.encode_DistributionSetupResponse(&payload, payload_val);
                 },
                 else => return b.fail(error.ConstraintViolation),
             }
@@ -94,7 +112,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const SuccessfulOutcome) runtime.Erro
             b.setPath("SuccessfulOutcome.Value.HandoverCancelAcknowledge");
             switch (v.value) {
                 .handover_cancel_acknowledge => |payload_val| {
-                    try root.encode_HandoverCancelAcknowledge(&payload, payload_val);
+                    try internal.encode_HandoverCancelAcknowledge(&payload, payload_val);
                 },
                 else => return b.fail(error.ConstraintViolation),
             }
@@ -103,7 +121,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const SuccessfulOutcome) runtime.Erro
             b.setPath("SuccessfulOutcome.Value.HandoverCommand");
             switch (v.value) {
                 .handover_command => |payload_val| {
-                    try root.encode_HandoverCommand(&payload, payload_val);
+                    try internal.encode_HandoverCommand(&payload, payload_val);
                 },
                 else => return b.fail(error.ConstraintViolation),
             }
@@ -112,7 +130,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const SuccessfulOutcome) runtime.Erro
             b.setPath("SuccessfulOutcome.Value.HandoverRequestAcknowledge");
             switch (v.value) {
                 .handover_request_acknowledge => |payload_val| {
-                    try root.encode_HandoverRequestAcknowledge(&payload, payload_val);
+                    try internal.encode_HandoverRequestAcknowledge(&payload, payload_val);
                 },
                 else => return b.fail(error.ConstraintViolation),
             }
@@ -121,7 +139,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const SuccessfulOutcome) runtime.Erro
             b.setPath("SuccessfulOutcome.Value.InitialContextSetupResponse");
             switch (v.value) {
                 .initial_context_setup_response => |payload_val| {
-                    try root.encode_InitialContextSetupResponse(&payload, payload_val);
+                    try internal.encode_InitialContextSetupResponse(&payload, payload_val);
                 },
                 else => return b.fail(error.ConstraintViolation),
             }
@@ -130,7 +148,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const SuccessfulOutcome) runtime.Erro
             b.setPath("SuccessfulOutcome.Value.MulticastSessionActivationResponse");
             switch (v.value) {
                 .multicast_session_activation_response => |payload_val| {
-                    try root.encode_MulticastSessionActivationResponse(&payload, payload_val);
+                    try internal.encode_MulticastSessionActivationResponse(&payload, payload_val);
                 },
                 else => return b.fail(error.ConstraintViolation),
             }
@@ -139,7 +157,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const SuccessfulOutcome) runtime.Erro
             b.setPath("SuccessfulOutcome.Value.MulticastSessionDeactivationResponse");
             switch (v.value) {
                 .multicast_session_deactivation_response => |payload_val| {
-                    try root.encode_MulticastSessionDeactivationResponse(&payload, payload_val);
+                    try internal.encode_MulticastSessionDeactivationResponse(&payload, payload_val);
                 },
                 else => return b.fail(error.ConstraintViolation),
             }
@@ -148,7 +166,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const SuccessfulOutcome) runtime.Erro
             b.setPath("SuccessfulOutcome.Value.MulticastSessionUpdateResponse");
             switch (v.value) {
                 .multicast_session_update_response => |payload_val| {
-                    try root.encode_MulticastSessionUpdateResponse(&payload, payload_val);
+                    try internal.encode_MulticastSessionUpdateResponse(&payload, payload_val);
                 },
                 else => return b.fail(error.ConstraintViolation),
             }
@@ -157,7 +175,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const SuccessfulOutcome) runtime.Erro
             b.setPath("SuccessfulOutcome.Value.NGResetAcknowledge");
             switch (v.value) {
                 .ng_reset_acknowledge => |payload_val| {
-                    try root.encode_NGResetAcknowledge(&payload, payload_val);
+                    try internal.encode_NGResetAcknowledge(&payload, payload_val);
                 },
                 else => return b.fail(error.ConstraintViolation),
             }
@@ -166,7 +184,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const SuccessfulOutcome) runtime.Erro
             b.setPath("SuccessfulOutcome.Value.NGSetupResponse");
             switch (v.value) {
                 .ng_setup_response => |payload_val| {
-                    try root.encode_NGSetupResponse(&payload, payload_val);
+                    try internal.encode_NGSetupResponse(&payload, payload_val);
                 },
                 else => return b.fail(error.ConstraintViolation),
             }
@@ -175,7 +193,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const SuccessfulOutcome) runtime.Erro
             b.setPath("SuccessfulOutcome.Value.PDUSessionResourceModifyResponse");
             switch (v.value) {
                 .pdu_session_resource_modify_response => |payload_val| {
-                    try root.encode_PDUSessionResourceModifyResponse(&payload, payload_val);
+                    try internal.encode_PDUSessionResourceModifyResponse(&payload, payload_val);
                 },
                 else => return b.fail(error.ConstraintViolation),
             }
@@ -184,7 +202,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const SuccessfulOutcome) runtime.Erro
             b.setPath("SuccessfulOutcome.Value.PDUSessionResourceModifyConfirm");
             switch (v.value) {
                 .pdu_session_resource_modify_confirm => |payload_val| {
-                    try root.encode_PDUSessionResourceModifyConfirm(&payload, payload_val);
+                    try internal.encode_PDUSessionResourceModifyConfirm(&payload, payload_val);
                 },
                 else => return b.fail(error.ConstraintViolation),
             }
@@ -193,7 +211,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const SuccessfulOutcome) runtime.Erro
             b.setPath("SuccessfulOutcome.Value.PDUSessionResourceReleaseResponse");
             switch (v.value) {
                 .pdu_session_resource_release_response => |payload_val| {
-                    try root.encode_PDUSessionResourceReleaseResponse(&payload, payload_val);
+                    try internal.encode_PDUSessionResourceReleaseResponse(&payload, payload_val);
                 },
                 else => return b.fail(error.ConstraintViolation),
             }
@@ -202,7 +220,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const SuccessfulOutcome) runtime.Erro
             b.setPath("SuccessfulOutcome.Value.PDUSessionResourceSetupResponse");
             switch (v.value) {
                 .pdu_session_resource_setup_response => |payload_val| {
-                    try root.encode_PDUSessionResourceSetupResponse(&payload, payload_val);
+                    try internal.encode_PDUSessionResourceSetupResponse(&payload, payload_val);
                 },
                 else => return b.fail(error.ConstraintViolation),
             }
@@ -211,7 +229,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const SuccessfulOutcome) runtime.Erro
             b.setPath("SuccessfulOutcome.Value.PWSCancelResponse");
             switch (v.value) {
                 .pws_cancel_response => |payload_val| {
-                    try root.encode_PWSCancelResponse(&payload, payload_val);
+                    try internal.encode_PWSCancelResponse(&payload, payload_val);
                 },
                 else => return b.fail(error.ConstraintViolation),
             }
@@ -220,7 +238,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const SuccessfulOutcome) runtime.Erro
             b.setPath("SuccessfulOutcome.Value.PathSwitchRequestAcknowledge");
             switch (v.value) {
                 .path_switch_request_acknowledge => |payload_val| {
-                    try root.encode_PathSwitchRequestAcknowledge(&payload, payload_val);
+                    try internal.encode_PathSwitchRequestAcknowledge(&payload, payload_val);
                 },
                 else => return b.fail(error.ConstraintViolation),
             }
@@ -229,7 +247,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const SuccessfulOutcome) runtime.Erro
             b.setPath("SuccessfulOutcome.Value.RANConfigurationUpdateAcknowledge");
             switch (v.value) {
                 .ran_configuration_update_acknowledge => |payload_val| {
-                    try root.encode_RANConfigurationUpdateAcknowledge(&payload, payload_val);
+                    try internal.encode_RANConfigurationUpdateAcknowledge(&payload, payload_val);
                 },
                 else => return b.fail(error.ConstraintViolation),
             }
@@ -238,7 +256,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const SuccessfulOutcome) runtime.Erro
             b.setPath("SuccessfulOutcome.Value.UEContextModificationResponse");
             switch (v.value) {
                 .ue_context_modification_response => |payload_val| {
-                    try root.encode_UEContextModificationResponse(&payload, payload_val);
+                    try internal.encode_UEContextModificationResponse(&payload, payload_val);
                 },
                 else => return b.fail(error.ConstraintViolation),
             }
@@ -247,7 +265,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const SuccessfulOutcome) runtime.Erro
             b.setPath("SuccessfulOutcome.Value.UEContextReleaseComplete");
             switch (v.value) {
                 .ue_context_release_complete => |payload_val| {
-                    try root.encode_UEContextReleaseComplete(&payload, payload_val);
+                    try internal.encode_UEContextReleaseComplete(&payload, payload_val);
                 },
                 else => return b.fail(error.ConstraintViolation),
             }
@@ -256,7 +274,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const SuccessfulOutcome) runtime.Erro
             b.setPath("SuccessfulOutcome.Value.UEContextResumeResponse");
             switch (v.value) {
                 .ue_context_resume_response => |payload_val| {
-                    try root.encode_UEContextResumeResponse(&payload, payload_val);
+                    try internal.encode_UEContextResumeResponse(&payload, payload_val);
                 },
                 else => return b.fail(error.ConstraintViolation),
             }
@@ -265,7 +283,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const SuccessfulOutcome) runtime.Erro
             b.setPath("SuccessfulOutcome.Value.UEContextSuspendResponse");
             switch (v.value) {
                 .ue_context_suspend_response => |payload_val| {
-                    try root.encode_UEContextSuspendResponse(&payload, payload_val);
+                    try internal.encode_UEContextSuspendResponse(&payload, payload_val);
                 },
                 else => return b.fail(error.ConstraintViolation),
             }
@@ -274,7 +292,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const SuccessfulOutcome) runtime.Erro
             b.setPath("SuccessfulOutcome.Value.UERadioCapabilityCheckResponse");
             switch (v.value) {
                 .ue_radio_capability_check_response => |payload_val| {
-                    try root.encode_UERadioCapabilityCheckResponse(&payload, payload_val);
+                    try internal.encode_UERadioCapabilityCheckResponse(&payload, payload_val);
                 },
                 else => return b.fail(error.ConstraintViolation),
             }
@@ -283,7 +301,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const SuccessfulOutcome) runtime.Erro
             b.setPath("SuccessfulOutcome.Value.UERadioCapabilityIDMappingResponse");
             switch (v.value) {
                 .ue_radio_capability_id_mapping_response => |payload_val| {
-                    try root.encode_UERadioCapabilityIDMappingResponse(&payload, payload_val);
+                    try internal.encode_UERadioCapabilityIDMappingResponse(&payload, payload_val);
                 },
                 else => return b.fail(error.ConstraintViolation),
             }
@@ -292,7 +310,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const SuccessfulOutcome) runtime.Erro
             b.setPath("SuccessfulOutcome.Value.WriteReplaceWarningResponse");
             switch (v.value) {
                 .write_replace_warning_response => |payload_val| {
-                    try root.encode_WriteReplaceWarningResponse(&payload, payload_val);
+                    try internal.encode_WriteReplaceWarningResponse(&payload, payload_val);
                 },
                 else => return b.fail(error.ConstraintViolation),
             }
@@ -307,270 +325,270 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SuccessfulOutcome {
     defer b.leave();
     b.setPath("SuccessfulOutcome");
     var v: SuccessfulOutcome = .{};
-    v.procedure_code = try root.decode_ProcedureCode(b);
-    v.criticality = try root.decode_Criticality(b);
-    b.setProcedureContext(@as(i64, v.procedure_code), @as(i64, v.criticality));
+    v.procedure_code = try internal.decode_ProcedureCode(b);
+    v.criticality = try internal.decode_Criticality(b);
+    b.setProcedureContext(@as(i64, v.procedure_code), @as(i64, @intFromEnum(v.criticality)));
     if (b.encoding == .aper) b.alignToByte();
     const data = try b.decodeOctetString(0, -1);
     var payload = b.child(data);
     switch (@as(i64, v.procedure_code)) {
         root.ProcedureCode_id_AMFConfigurationUpdate => {
-            if (@as(i64, v.criticality) != root.CriticalityReject) return b.fail(error.ConstraintViolation);
+            if (v.criticality != root.CriticalityReject) return b.fail(error.ConstraintViolation);
             b.setPath("SuccessfulOutcome.Value.AMFConfigurationUpdateAcknowledge");
             var val_tmp: root.AMFConfigurationUpdateAcknowledge = undefined;
-            val_tmp = try root.decode_AMFConfigurationUpdateAcknowledge(&payload);
+            val_tmp = try internal.decode_AMFConfigurationUpdateAcknowledge(&payload);
             const ptr = try b.create(root.AMFConfigurationUpdateAcknowledge);
             ptr.* = val_tmp;
             v.value = .{ .amf_configuration_update_acknowledge = ptr };
         },
         root.ProcedureCode_id_BroadcastSessionModification => {
-            if (@as(i64, v.criticality) != root.CriticalityReject) return b.fail(error.ConstraintViolation);
+            if (v.criticality != root.CriticalityReject) return b.fail(error.ConstraintViolation);
             b.setPath("SuccessfulOutcome.Value.BroadcastSessionModificationResponse");
             var val_tmp: root.BroadcastSessionModificationResponse = undefined;
-            val_tmp = try root.decode_BroadcastSessionModificationResponse(&payload);
+            val_tmp = try internal.decode_BroadcastSessionModificationResponse(&payload);
             const ptr = try b.create(root.BroadcastSessionModificationResponse);
             ptr.* = val_tmp;
             v.value = .{ .broadcast_session_modification_response = ptr };
         },
         root.ProcedureCode_id_BroadcastSessionRelease => {
-            if (@as(i64, v.criticality) != root.CriticalityReject) return b.fail(error.ConstraintViolation);
+            if (v.criticality != root.CriticalityReject) return b.fail(error.ConstraintViolation);
             b.setPath("SuccessfulOutcome.Value.BroadcastSessionReleaseResponse");
             var val_tmp: root.BroadcastSessionReleaseResponse = undefined;
-            val_tmp = try root.decode_BroadcastSessionReleaseResponse(&payload);
+            val_tmp = try internal.decode_BroadcastSessionReleaseResponse(&payload);
             const ptr = try b.create(root.BroadcastSessionReleaseResponse);
             ptr.* = val_tmp;
             v.value = .{ .broadcast_session_release_response = ptr };
         },
         root.ProcedureCode_id_BroadcastSessionSetup => {
-            if (@as(i64, v.criticality) != root.CriticalityReject) return b.fail(error.ConstraintViolation);
+            if (v.criticality != root.CriticalityReject) return b.fail(error.ConstraintViolation);
             b.setPath("SuccessfulOutcome.Value.BroadcastSessionSetupResponse");
             var val_tmp: root.BroadcastSessionSetupResponse = undefined;
-            val_tmp = try root.decode_BroadcastSessionSetupResponse(&payload);
+            val_tmp = try internal.decode_BroadcastSessionSetupResponse(&payload);
             const ptr = try b.create(root.BroadcastSessionSetupResponse);
             ptr.* = val_tmp;
             v.value = .{ .broadcast_session_setup_response = ptr };
         },
         root.ProcedureCode_id_DistributionRelease => {
-            if (@as(i64, v.criticality) != root.CriticalityReject) return b.fail(error.ConstraintViolation);
+            if (v.criticality != root.CriticalityReject) return b.fail(error.ConstraintViolation);
             b.setPath("SuccessfulOutcome.Value.DistributionReleaseResponse");
             var val_tmp: root.DistributionReleaseResponse = undefined;
-            val_tmp = try root.decode_DistributionReleaseResponse(&payload);
+            val_tmp = try internal.decode_DistributionReleaseResponse(&payload);
             const ptr = try b.create(root.DistributionReleaseResponse);
             ptr.* = val_tmp;
             v.value = .{ .distribution_release_response = ptr };
         },
         root.ProcedureCode_id_DistributionSetup => {
-            if (@as(i64, v.criticality) != root.CriticalityReject) return b.fail(error.ConstraintViolation);
+            if (v.criticality != root.CriticalityReject) return b.fail(error.ConstraintViolation);
             b.setPath("SuccessfulOutcome.Value.DistributionSetupResponse");
             var val_tmp: root.DistributionSetupResponse = undefined;
-            val_tmp = try root.decode_DistributionSetupResponse(&payload);
+            val_tmp = try internal.decode_DistributionSetupResponse(&payload);
             const ptr = try b.create(root.DistributionSetupResponse);
             ptr.* = val_tmp;
             v.value = .{ .distribution_setup_response = ptr };
         },
         root.ProcedureCode_id_HandoverCancel => {
-            if (@as(i64, v.criticality) != root.CriticalityReject) return b.fail(error.ConstraintViolation);
+            if (v.criticality != root.CriticalityReject) return b.fail(error.ConstraintViolation);
             b.setPath("SuccessfulOutcome.Value.HandoverCancelAcknowledge");
             var val_tmp: root.HandoverCancelAcknowledge = undefined;
-            val_tmp = try root.decode_HandoverCancelAcknowledge(&payload);
+            val_tmp = try internal.decode_HandoverCancelAcknowledge(&payload);
             const ptr = try b.create(root.HandoverCancelAcknowledge);
             ptr.* = val_tmp;
             v.value = .{ .handover_cancel_acknowledge = ptr };
         },
         root.ProcedureCode_id_HandoverPreparation => {
-            if (@as(i64, v.criticality) != root.CriticalityReject) return b.fail(error.ConstraintViolation);
+            if (v.criticality != root.CriticalityReject) return b.fail(error.ConstraintViolation);
             b.setPath("SuccessfulOutcome.Value.HandoverCommand");
             var val_tmp: root.HandoverCommand = undefined;
-            val_tmp = try root.decode_HandoverCommand(&payload);
+            val_tmp = try internal.decode_HandoverCommand(&payload);
             const ptr = try b.create(root.HandoverCommand);
             ptr.* = val_tmp;
             v.value = .{ .handover_command = ptr };
         },
         root.ProcedureCode_id_HandoverResourceAllocation => {
-            if (@as(i64, v.criticality) != root.CriticalityReject) return b.fail(error.ConstraintViolation);
+            if (v.criticality != root.CriticalityReject) return b.fail(error.ConstraintViolation);
             b.setPath("SuccessfulOutcome.Value.HandoverRequestAcknowledge");
             var val_tmp: root.HandoverRequestAcknowledge = undefined;
-            val_tmp = try root.decode_HandoverRequestAcknowledge(&payload);
+            val_tmp = try internal.decode_HandoverRequestAcknowledge(&payload);
             const ptr = try b.create(root.HandoverRequestAcknowledge);
             ptr.* = val_tmp;
             v.value = .{ .handover_request_acknowledge = ptr };
         },
         root.ProcedureCode_id_InitialContextSetup => {
-            if (@as(i64, v.criticality) != root.CriticalityReject) return b.fail(error.ConstraintViolation);
+            if (v.criticality != root.CriticalityReject) return b.fail(error.ConstraintViolation);
             b.setPath("SuccessfulOutcome.Value.InitialContextSetupResponse");
             var val_tmp: root.InitialContextSetupResponse = undefined;
-            val_tmp = try root.decode_InitialContextSetupResponse(&payload);
+            val_tmp = try internal.decode_InitialContextSetupResponse(&payload);
             const ptr = try b.create(root.InitialContextSetupResponse);
             ptr.* = val_tmp;
             v.value = .{ .initial_context_setup_response = ptr };
         },
         root.ProcedureCode_id_MulticastSessionActivation => {
-            if (@as(i64, v.criticality) != root.CriticalityReject) return b.fail(error.ConstraintViolation);
+            if (v.criticality != root.CriticalityReject) return b.fail(error.ConstraintViolation);
             b.setPath("SuccessfulOutcome.Value.MulticastSessionActivationResponse");
             var val_tmp: root.MulticastSessionActivationResponse = undefined;
-            val_tmp = try root.decode_MulticastSessionActivationResponse(&payload);
+            val_tmp = try internal.decode_MulticastSessionActivationResponse(&payload);
             const ptr = try b.create(root.MulticastSessionActivationResponse);
             ptr.* = val_tmp;
             v.value = .{ .multicast_session_activation_response = ptr };
         },
         root.ProcedureCode_id_MulticastSessionDeactivation => {
-            if (@as(i64, v.criticality) != root.CriticalityReject) return b.fail(error.ConstraintViolation);
+            if (v.criticality != root.CriticalityReject) return b.fail(error.ConstraintViolation);
             b.setPath("SuccessfulOutcome.Value.MulticastSessionDeactivationResponse");
             var val_tmp: root.MulticastSessionDeactivationResponse = undefined;
-            val_tmp = try root.decode_MulticastSessionDeactivationResponse(&payload);
+            val_tmp = try internal.decode_MulticastSessionDeactivationResponse(&payload);
             const ptr = try b.create(root.MulticastSessionDeactivationResponse);
             ptr.* = val_tmp;
             v.value = .{ .multicast_session_deactivation_response = ptr };
         },
         root.ProcedureCode_id_MulticastSessionUpdate => {
-            if (@as(i64, v.criticality) != root.CriticalityReject) return b.fail(error.ConstraintViolation);
+            if (v.criticality != root.CriticalityReject) return b.fail(error.ConstraintViolation);
             b.setPath("SuccessfulOutcome.Value.MulticastSessionUpdateResponse");
             var val_tmp: root.MulticastSessionUpdateResponse = undefined;
-            val_tmp = try root.decode_MulticastSessionUpdateResponse(&payload);
+            val_tmp = try internal.decode_MulticastSessionUpdateResponse(&payload);
             const ptr = try b.create(root.MulticastSessionUpdateResponse);
             ptr.* = val_tmp;
             v.value = .{ .multicast_session_update_response = ptr };
         },
         root.ProcedureCode_id_NGReset => {
-            if (@as(i64, v.criticality) != root.CriticalityReject) return b.fail(error.ConstraintViolation);
+            if (v.criticality != root.CriticalityReject) return b.fail(error.ConstraintViolation);
             b.setPath("SuccessfulOutcome.Value.NGResetAcknowledge");
             var val_tmp: root.NGResetAcknowledge = undefined;
-            val_tmp = try root.decode_NGResetAcknowledge(&payload);
+            val_tmp = try internal.decode_NGResetAcknowledge(&payload);
             const ptr = try b.create(root.NGResetAcknowledge);
             ptr.* = val_tmp;
             v.value = .{ .ng_reset_acknowledge = ptr };
         },
         root.ProcedureCode_id_NGSetup => {
-            if (@as(i64, v.criticality) != root.CriticalityReject) return b.fail(error.ConstraintViolation);
+            if (v.criticality != root.CriticalityReject) return b.fail(error.ConstraintViolation);
             b.setPath("SuccessfulOutcome.Value.NGSetupResponse");
             var val_tmp: root.NGSetupResponse = undefined;
-            val_tmp = try root.decode_NGSetupResponse(&payload);
+            val_tmp = try internal.decode_NGSetupResponse(&payload);
             const ptr = try b.create(root.NGSetupResponse);
             ptr.* = val_tmp;
             v.value = .{ .ng_setup_response = ptr };
         },
         root.ProcedureCode_id_PDUSessionResourceModify => {
-            if (@as(i64, v.criticality) != root.CriticalityReject) return b.fail(error.ConstraintViolation);
+            if (v.criticality != root.CriticalityReject) return b.fail(error.ConstraintViolation);
             b.setPath("SuccessfulOutcome.Value.PDUSessionResourceModifyResponse");
             var val_tmp: root.PDUSessionResourceModifyResponse = undefined;
-            val_tmp = try root.decode_PDUSessionResourceModifyResponse(&payload);
+            val_tmp = try internal.decode_PDUSessionResourceModifyResponse(&payload);
             const ptr = try b.create(root.PDUSessionResourceModifyResponse);
             ptr.* = val_tmp;
             v.value = .{ .pdu_session_resource_modify_response = ptr };
         },
         root.ProcedureCode_id_PDUSessionResourceModifyIndication => {
-            if (@as(i64, v.criticality) != root.CriticalityReject) return b.fail(error.ConstraintViolation);
+            if (v.criticality != root.CriticalityReject) return b.fail(error.ConstraintViolation);
             b.setPath("SuccessfulOutcome.Value.PDUSessionResourceModifyConfirm");
             var val_tmp: root.PDUSessionResourceModifyConfirm = undefined;
-            val_tmp = try root.decode_PDUSessionResourceModifyConfirm(&payload);
+            val_tmp = try internal.decode_PDUSessionResourceModifyConfirm(&payload);
             const ptr = try b.create(root.PDUSessionResourceModifyConfirm);
             ptr.* = val_tmp;
             v.value = .{ .pdu_session_resource_modify_confirm = ptr };
         },
         root.ProcedureCode_id_PDUSessionResourceRelease => {
-            if (@as(i64, v.criticality) != root.CriticalityReject) return b.fail(error.ConstraintViolation);
+            if (v.criticality != root.CriticalityReject) return b.fail(error.ConstraintViolation);
             b.setPath("SuccessfulOutcome.Value.PDUSessionResourceReleaseResponse");
             var val_tmp: root.PDUSessionResourceReleaseResponse = undefined;
-            val_tmp = try root.decode_PDUSessionResourceReleaseResponse(&payload);
+            val_tmp = try internal.decode_PDUSessionResourceReleaseResponse(&payload);
             const ptr = try b.create(root.PDUSessionResourceReleaseResponse);
             ptr.* = val_tmp;
             v.value = .{ .pdu_session_resource_release_response = ptr };
         },
         root.ProcedureCode_id_PDUSessionResourceSetup => {
-            if (@as(i64, v.criticality) != root.CriticalityReject) return b.fail(error.ConstraintViolation);
+            if (v.criticality != root.CriticalityReject) return b.fail(error.ConstraintViolation);
             b.setPath("SuccessfulOutcome.Value.PDUSessionResourceSetupResponse");
             var val_tmp: root.PDUSessionResourceSetupResponse = undefined;
-            val_tmp = try root.decode_PDUSessionResourceSetupResponse(&payload);
+            val_tmp = try internal.decode_PDUSessionResourceSetupResponse(&payload);
             const ptr = try b.create(root.PDUSessionResourceSetupResponse);
             ptr.* = val_tmp;
             v.value = .{ .pdu_session_resource_setup_response = ptr };
         },
         root.ProcedureCode_id_PWSCancel => {
-            if (@as(i64, v.criticality) != root.CriticalityReject) return b.fail(error.ConstraintViolation);
+            if (v.criticality != root.CriticalityReject) return b.fail(error.ConstraintViolation);
             b.setPath("SuccessfulOutcome.Value.PWSCancelResponse");
             var val_tmp: root.PWSCancelResponse = undefined;
-            val_tmp = try root.decode_PWSCancelResponse(&payload);
+            val_tmp = try internal.decode_PWSCancelResponse(&payload);
             const ptr = try b.create(root.PWSCancelResponse);
             ptr.* = val_tmp;
             v.value = .{ .pws_cancel_response = ptr };
         },
         root.ProcedureCode_id_PathSwitchRequest => {
-            if (@as(i64, v.criticality) != root.CriticalityReject) return b.fail(error.ConstraintViolation);
+            if (v.criticality != root.CriticalityReject) return b.fail(error.ConstraintViolation);
             b.setPath("SuccessfulOutcome.Value.PathSwitchRequestAcknowledge");
             var val_tmp: root.PathSwitchRequestAcknowledge = undefined;
-            val_tmp = try root.decode_PathSwitchRequestAcknowledge(&payload);
+            val_tmp = try internal.decode_PathSwitchRequestAcknowledge(&payload);
             const ptr = try b.create(root.PathSwitchRequestAcknowledge);
             ptr.* = val_tmp;
             v.value = .{ .path_switch_request_acknowledge = ptr };
         },
         root.ProcedureCode_id_RANConfigurationUpdate => {
-            if (@as(i64, v.criticality) != root.CriticalityReject) return b.fail(error.ConstraintViolation);
+            if (v.criticality != root.CriticalityReject) return b.fail(error.ConstraintViolation);
             b.setPath("SuccessfulOutcome.Value.RANConfigurationUpdateAcknowledge");
             var val_tmp: root.RANConfigurationUpdateAcknowledge = undefined;
-            val_tmp = try root.decode_RANConfigurationUpdateAcknowledge(&payload);
+            val_tmp = try internal.decode_RANConfigurationUpdateAcknowledge(&payload);
             const ptr = try b.create(root.RANConfigurationUpdateAcknowledge);
             ptr.* = val_tmp;
             v.value = .{ .ran_configuration_update_acknowledge = ptr };
         },
         root.ProcedureCode_id_UEContextModification => {
-            if (@as(i64, v.criticality) != root.CriticalityReject) return b.fail(error.ConstraintViolation);
+            if (v.criticality != root.CriticalityReject) return b.fail(error.ConstraintViolation);
             b.setPath("SuccessfulOutcome.Value.UEContextModificationResponse");
             var val_tmp: root.UEContextModificationResponse = undefined;
-            val_tmp = try root.decode_UEContextModificationResponse(&payload);
+            val_tmp = try internal.decode_UEContextModificationResponse(&payload);
             const ptr = try b.create(root.UEContextModificationResponse);
             ptr.* = val_tmp;
             v.value = .{ .ue_context_modification_response = ptr };
         },
         root.ProcedureCode_id_UEContextRelease => {
-            if (@as(i64, v.criticality) != root.CriticalityReject) return b.fail(error.ConstraintViolation);
+            if (v.criticality != root.CriticalityReject) return b.fail(error.ConstraintViolation);
             b.setPath("SuccessfulOutcome.Value.UEContextReleaseComplete");
             var val_tmp: root.UEContextReleaseComplete = undefined;
-            val_tmp = try root.decode_UEContextReleaseComplete(&payload);
+            val_tmp = try internal.decode_UEContextReleaseComplete(&payload);
             const ptr = try b.create(root.UEContextReleaseComplete);
             ptr.* = val_tmp;
             v.value = .{ .ue_context_release_complete = ptr };
         },
         root.ProcedureCode_id_UEContextResume => {
-            if (@as(i64, v.criticality) != root.CriticalityReject) return b.fail(error.ConstraintViolation);
+            if (v.criticality != root.CriticalityReject) return b.fail(error.ConstraintViolation);
             b.setPath("SuccessfulOutcome.Value.UEContextResumeResponse");
             var val_tmp: root.UEContextResumeResponse = undefined;
-            val_tmp = try root.decode_UEContextResumeResponse(&payload);
+            val_tmp = try internal.decode_UEContextResumeResponse(&payload);
             const ptr = try b.create(root.UEContextResumeResponse);
             ptr.* = val_tmp;
             v.value = .{ .ue_context_resume_response = ptr };
         },
         root.ProcedureCode_id_UEContextSuspend => {
-            if (@as(i64, v.criticality) != root.CriticalityReject) return b.fail(error.ConstraintViolation);
+            if (v.criticality != root.CriticalityReject) return b.fail(error.ConstraintViolation);
             b.setPath("SuccessfulOutcome.Value.UEContextSuspendResponse");
             var val_tmp: root.UEContextSuspendResponse = undefined;
-            val_tmp = try root.decode_UEContextSuspendResponse(&payload);
+            val_tmp = try internal.decode_UEContextSuspendResponse(&payload);
             const ptr = try b.create(root.UEContextSuspendResponse);
             ptr.* = val_tmp;
             v.value = .{ .ue_context_suspend_response = ptr };
         },
         root.ProcedureCode_id_UERadioCapabilityCheck => {
-            if (@as(i64, v.criticality) != root.CriticalityReject) return b.fail(error.ConstraintViolation);
+            if (v.criticality != root.CriticalityReject) return b.fail(error.ConstraintViolation);
             b.setPath("SuccessfulOutcome.Value.UERadioCapabilityCheckResponse");
             var val_tmp: root.UERadioCapabilityCheckResponse = undefined;
-            val_tmp = try root.decode_UERadioCapabilityCheckResponse(&payload);
+            val_tmp = try internal.decode_UERadioCapabilityCheckResponse(&payload);
             const ptr = try b.create(root.UERadioCapabilityCheckResponse);
             ptr.* = val_tmp;
             v.value = .{ .ue_radio_capability_check_response = ptr };
         },
         root.ProcedureCode_id_UERadioCapabilityIDMapping => {
-            if (@as(i64, v.criticality) != root.CriticalityReject) return b.fail(error.ConstraintViolation);
+            if (v.criticality != root.CriticalityReject) return b.fail(error.ConstraintViolation);
             b.setPath("SuccessfulOutcome.Value.UERadioCapabilityIDMappingResponse");
             var val_tmp: root.UERadioCapabilityIDMappingResponse = undefined;
-            val_tmp = try root.decode_UERadioCapabilityIDMappingResponse(&payload);
+            val_tmp = try internal.decode_UERadioCapabilityIDMappingResponse(&payload);
             const ptr = try b.create(root.UERadioCapabilityIDMappingResponse);
             ptr.* = val_tmp;
             v.value = .{ .ue_radio_capability_id_mapping_response = ptr };
         },
         root.ProcedureCode_id_WriteReplaceWarning => {
-            if (@as(i64, v.criticality) != root.CriticalityReject) return b.fail(error.ConstraintViolation);
+            if (v.criticality != root.CriticalityReject) return b.fail(error.ConstraintViolation);
             b.setPath("SuccessfulOutcome.Value.WriteReplaceWarningResponse");
             var val_tmp: root.WriteReplaceWarningResponse = undefined;
-            val_tmp = try root.decode_WriteReplaceWarningResponse(&payload);
+            val_tmp = try internal.decode_WriteReplaceWarningResponse(&payload);
             const ptr = try b.create(root.WriteReplaceWarningResponse);
             ptr.* = val_tmp;
             v.value = .{ .write_replace_warning_response = ptr };

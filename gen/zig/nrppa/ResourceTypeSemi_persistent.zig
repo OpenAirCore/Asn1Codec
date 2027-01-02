@@ -3,30 +3,50 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
+
+pub const ResourceTypeSemi_persistent_Periodicity = enum(i64) { slot1 = 0, slot2 = 1, slot4 = 2, slot5 = 3, slot8 = 4, slot10 = 5, slot16 = 6, slot20 = 7, slot32 = 8, slot40 = 9, slot64 = 10, slot80 = 11, slot160 = 12, slot320 = 13, slot640 = 14, slot1280 = 15, slot2560 = 16, _, };
 
 // ResourceTypeSemi_persistent is a SEQUENCE type
 pub const ResourceTypeSemi_persistent = struct {
-    periodicity: i64 = 0,
+    periodicity: ResourceTypeSemi_persistent_Periodicity = @as(ResourceTypeSemi_persistent_Periodicity, .slot1),
     offset: i64 = 0,
     ie_extensions: ?[]root.ResourceTypeSemi_persistent_ExtIEs = null,
     unknown_extension_payloads: []?[]u8 = &.{},
     unknown_extension_raw: runtime.BitString = .{},
     pub fn useTypedExtensions(self: *@This()) void { self.unknown_extension_raw = .{}; }
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
@@ -36,12 +56,13 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const ResourceTypeSemi_persistent) ru
     try b.encodeBoolean(has_extensions);
     try b.encodeBoolean(v.ie_extensions != null);
     b.setPath("ResourceTypeSemi_persistent.periodicity");
-    if (v.periodicity < 17) {
+    const _enum_int_128: i64 = @intFromEnum(v.periodicity);
+    if (_enum_int_128 < 17) {
         try b.encodeBoolean(false);
-        try b.encodeConstrainedInt(@as(i64, v.periodicity), 0, 16);
+        try b.encodeConstrainedInt(_enum_int_128, 0, 16);
     } else {
         try b.encodeBoolean(true);
-        try b.encodeNormallySmallLength(@as(i64, v.periodicity) - 17);
+        try b.encodeNormallySmallLength(_enum_int_128 - 17);
     }
     b.setPath("ResourceTypeSemi_persistent.offset");
     try b.encodeExtensibleInt(@as(i64, v.offset), 0, 2559);
@@ -49,7 +70,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const ResourceTypeSemi_persistent) ru
         b.setPath("ResourceTypeSemi_persistent.iE-Extensions");
         if (v.ie_extensions) |*val| {
             runtime.ignore(val);
-            try runtime.encodeList(b, root.ResourceTypeSemi_persistent_ExtIEs, val.*, 1, root.maxProtocolExtensions, false, root.encode_ResourceTypeSemi_persistent_ExtIEs);
+            try runtime.encodeList(b, root.ResourceTypeSemi_persistent_ExtIEs, val.*, 1, root.maxProtocolExtensions, false, internal.encode_ResourceTypeSemi_persistent_ExtIEs);
         }
     }
     if (has_extensions) {
@@ -85,18 +106,19 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!ResourceTypeSemi_persistent
     const has_extensions = try b.decodeBoolean();
     const _p_2 = try b.decodeBoolean();
     b.setPath("ResourceTypeSemi_persistent.periodicity");
-    const _ext_val_61 = try b.decodeBoolean();
-    if (_ext_val_61) {
-        const _ns_val_62 = try b.decodeNormallySmallLength();
-        v.periodicity = 17 + _ns_val_62;
+    const _ext_val_129 = try b.decodeBoolean();
+    if (_ext_val_129) {
+        const _ns_val_130 = try b.decodeNormallySmallLength();
+        const _enum_raw_131 = std.math.add(i64, 17, _ns_val_130) catch return b.fail(error.ConstraintViolation);
+        v.periodicity = @enumFromInt(_enum_raw_131);
     } else {
-        v.periodicity = try b.decodeConstrainedInt(0, 16);
+        v.periodicity = @enumFromInt(try b.decodeConstrainedInt(0, 16));
     }
     b.setPath("ResourceTypeSemi_persistent.offset");
     v.offset = try b.decodeExtensibleInt(0, 2559);
     if (_p_2) {
         b.setPath("ResourceTypeSemi_persistent.iE-Extensions");
-        v.ie_extensions = try runtime.decodeList(b, root.ResourceTypeSemi_persistent_ExtIEs, 1, root.maxProtocolExtensions, false, root.decode_ResourceTypeSemi_persistent_ExtIEs);
+        v.ie_extensions = try runtime.decodeList(b, root.ResourceTypeSemi_persistent_ExtIEs, 1, root.maxProtocolExtensions, false, internal.decode_ResourceTypeSemi_persistent_ExtIEs);
     } else {
         v.ie_extensions = null;
     }

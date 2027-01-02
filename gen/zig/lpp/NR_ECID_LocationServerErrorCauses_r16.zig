@@ -3,28 +3,48 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
+
+pub const NR_ECID_LocationServerErrorCauses_r16_Cause_r16 = enum(i64) { undefined = 0, _, };
 
 // NR_ECID_LocationServerErrorCauses_r16 is a SEQUENCE type
 pub const NR_ECID_LocationServerErrorCauses_r16 = struct {
-    cause_r16: i64 = 0,
+    cause_r16: NR_ECID_LocationServerErrorCauses_r16_Cause_r16 = @as(NR_ECID_LocationServerErrorCauses_r16_Cause_r16, .undefined),
     unknown_extension_payloads: []?[]u8 = &.{},
     unknown_extension_raw: runtime.BitString = .{},
     pub fn useTypedExtensions(self: *@This()) void { self.unknown_extension_raw = .{}; }
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
@@ -33,12 +53,13 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const NR_ECID_LocationServerErrorCaus
     const has_extensions: bool = v.unknown_extension_payloads.len > 0 or v.unknown_extension_raw.bit_len > 0;
     try b.encodeBoolean(has_extensions);
     b.setPath("NR_ECID_LocationServerErrorCauses_r16.cause-r16");
-    if (v.cause_r16 < 1) {
+    const _enum_int_575: i64 = @intFromEnum(v.cause_r16);
+    if (_enum_int_575 < 1) {
         try b.encodeBoolean(false);
-        try b.encodeConstrainedInt(@as(i64, v.cause_r16), 0, 0);
+        try b.encodeConstrainedInt(_enum_int_575, 0, 0);
     } else {
         try b.encodeBoolean(true);
-        try b.encodeNormallySmallLength(@as(i64, v.cause_r16) - 1);
+        try b.encodeNormallySmallLength(_enum_int_575 - 1);
     }
     if (has_extensions) {
         if (v.unknown_extension_raw.bit_len > 0) {
@@ -72,12 +93,13 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!NR_ECID_LocationServerError
     var v: NR_ECID_LocationServerErrorCauses_r16 = .{};
     const has_extensions = try b.decodeBoolean();
     b.setPath("NR_ECID_LocationServerErrorCauses_r16.cause-r16");
-    const _ext_val_157 = try b.decodeBoolean();
-    if (_ext_val_157) {
-        const _ns_val_158 = try b.decodeNormallySmallLength();
-        v.cause_r16 = 1 + _ns_val_158;
+    const _ext_val_576 = try b.decodeBoolean();
+    if (_ext_val_576) {
+        const _ns_val_577 = try b.decodeNormallySmallLength();
+        const _enum_raw_578 = std.math.add(i64, 1, _ns_val_577) catch return b.fail(error.ConstraintViolation);
+        v.cause_r16 = @enumFromInt(_enum_raw_578);
     } else {
-        v.cause_r16 = try b.decodeConstrainedInt(0, 0);
+        v.cause_r16 = @enumFromInt(try b.decodeConstrainedInt(0, 0));
     }
     v.unknown_extension_payloads = &.{};
     v.unknown_extension_raw = .{};

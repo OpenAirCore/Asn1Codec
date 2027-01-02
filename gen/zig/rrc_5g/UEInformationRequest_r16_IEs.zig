@@ -3,33 +3,58 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
+
+pub const UEInformationRequest_r16_IEs_IdleModeMeasurementReq_r16 = enum(i64) { true = 0, };
+pub const UEInformationRequest_r16_IEs_LogMeasReportReq_r16 = enum(i64) { true = 0, };
+pub const UEInformationRequest_r16_IEs_ConnEstFailReportReq_r16 = enum(i64) { true = 0, };
+pub const UEInformationRequest_r16_IEs_Ra_ReportReq_r16 = enum(i64) { true = 0, };
+pub const UEInformationRequest_r16_IEs_Rlf_ReportReq_r16 = enum(i64) { true = 0, };
+pub const UEInformationRequest_r16_IEs_MobilityHistoryReportReq_r16 = enum(i64) { true = 0, };
 
 // UEInformationRequest_r16_IEs is a SEQUENCE type
 pub const UEInformationRequest_r16_IEs = struct {
-    idle_mode_measurement_req_r16: ?i64 = null,
-    log_meas_report_req_r16: ?i64 = null,
-    conn_est_fail_report_req_r16: ?i64 = null,
-    ra_report_req_r16: ?i64 = null,
-    rlf_report_req_r16: ?i64 = null,
-    mobility_history_report_req_r16: ?i64 = null,
+    idle_mode_measurement_req_r16: ?UEInformationRequest_r16_IEs_IdleModeMeasurementReq_r16 = null,
+    log_meas_report_req_r16: ?UEInformationRequest_r16_IEs_LogMeasReportReq_r16 = null,
+    conn_est_fail_report_req_r16: ?UEInformationRequest_r16_IEs_ConnEstFailReportReq_r16 = null,
+    ra_report_req_r16: ?UEInformationRequest_r16_IEs_Ra_ReportReq_r16 = null,
+    rlf_report_req_r16: ?UEInformationRequest_r16_IEs_Rlf_ReportReq_r16 = null,
+    mobility_history_report_req_r16: ?UEInformationRequest_r16_IEs_MobilityHistoryReportReq_r16 = null,
     late_non_critical_extension: ?[]u8 = null,
     non_critical_extension: ?root.UEInformationRequest_v1700_IEs = null,
     non_critical_extension_trailing_raw: ?runtime.BitString = null,
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
@@ -47,42 +72,48 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const UEInformationRequest_r16_IEs) r
         b.setPath("UEInformationRequest_r16_IEs.idleModeMeasurementReq-r16");
         if (v.idle_mode_measurement_req_r16) |*val| {
             runtime.ignore(val);
-            try b.encodeEnumerated(@as(i64, val.*), 1);
+            const _enum_int_103: i64 = @intFromEnum(val.*);
+            try b.encodeEnumerated(_enum_int_103, 1);
         }
     }
     if (v.log_meas_report_req_r16 != null) {
         b.setPath("UEInformationRequest_r16_IEs.logMeasReportReq-r16");
         if (v.log_meas_report_req_r16) |*val| {
             runtime.ignore(val);
-            try b.encodeEnumerated(@as(i64, val.*), 1);
+            const _enum_int_104: i64 = @intFromEnum(val.*);
+            try b.encodeEnumerated(_enum_int_104, 1);
         }
     }
     if (v.conn_est_fail_report_req_r16 != null) {
         b.setPath("UEInformationRequest_r16_IEs.connEstFailReportReq-r16");
         if (v.conn_est_fail_report_req_r16) |*val| {
             runtime.ignore(val);
-            try b.encodeEnumerated(@as(i64, val.*), 1);
+            const _enum_int_105: i64 = @intFromEnum(val.*);
+            try b.encodeEnumerated(_enum_int_105, 1);
         }
     }
     if (v.ra_report_req_r16 != null) {
         b.setPath("UEInformationRequest_r16_IEs.ra-ReportReq-r16");
         if (v.ra_report_req_r16) |*val| {
             runtime.ignore(val);
-            try b.encodeEnumerated(@as(i64, val.*), 1);
+            const _enum_int_106: i64 = @intFromEnum(val.*);
+            try b.encodeEnumerated(_enum_int_106, 1);
         }
     }
     if (v.rlf_report_req_r16 != null) {
         b.setPath("UEInformationRequest_r16_IEs.rlf-ReportReq-r16");
         if (v.rlf_report_req_r16) |*val| {
             runtime.ignore(val);
-            try b.encodeEnumerated(@as(i64, val.*), 1);
+            const _enum_int_107: i64 = @intFromEnum(val.*);
+            try b.encodeEnumerated(_enum_int_107, 1);
         }
     }
     if (v.mobility_history_report_req_r16 != null) {
         b.setPath("UEInformationRequest_r16_IEs.mobilityHistoryReportReq-r16");
         if (v.mobility_history_report_req_r16) |*val| {
             runtime.ignore(val);
-            try b.encodeEnumerated(@as(i64, val.*), 1);
+            const _enum_int_108: i64 = @intFromEnum(val.*);
+            try b.encodeEnumerated(_enum_int_108, 1);
         }
     }
     if (v.late_non_critical_extension != null) {
@@ -115,37 +146,37 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!UEInformationRequest_r16_IE
     const _p_7 = try b.decodeBoolean();
     if (_p_0) {
         b.setPath("UEInformationRequest_r16_IEs.idleModeMeasurementReq-r16");
-        v.idle_mode_measurement_req_r16 = try b.decodeEnumerated(1);
+        v.idle_mode_measurement_req_r16 = @enumFromInt(try b.decodeEnumerated(1));
     } else {
         v.idle_mode_measurement_req_r16 = null;
     }
     if (_p_1) {
         b.setPath("UEInformationRequest_r16_IEs.logMeasReportReq-r16");
-        v.log_meas_report_req_r16 = try b.decodeEnumerated(1);
+        v.log_meas_report_req_r16 = @enumFromInt(try b.decodeEnumerated(1));
     } else {
         v.log_meas_report_req_r16 = null;
     }
     if (_p_2) {
         b.setPath("UEInformationRequest_r16_IEs.connEstFailReportReq-r16");
-        v.conn_est_fail_report_req_r16 = try b.decodeEnumerated(1);
+        v.conn_est_fail_report_req_r16 = @enumFromInt(try b.decodeEnumerated(1));
     } else {
         v.conn_est_fail_report_req_r16 = null;
     }
     if (_p_3) {
         b.setPath("UEInformationRequest_r16_IEs.ra-ReportReq-r16");
-        v.ra_report_req_r16 = try b.decodeEnumerated(1);
+        v.ra_report_req_r16 = @enumFromInt(try b.decodeEnumerated(1));
     } else {
         v.ra_report_req_r16 = null;
     }
     if (_p_4) {
         b.setPath("UEInformationRequest_r16_IEs.rlf-ReportReq-r16");
-        v.rlf_report_req_r16 = try b.decodeEnumerated(1);
+        v.rlf_report_req_r16 = @enumFromInt(try b.decodeEnumerated(1));
     } else {
         v.rlf_report_req_r16 = null;
     }
     if (_p_5) {
         b.setPath("UEInformationRequest_r16_IEs.mobilityHistoryReportReq-r16");
-        v.mobility_history_report_req_r16 = try b.decodeEnumerated(1);
+        v.mobility_history_report_req_r16 = @enumFromInt(try b.decodeEnumerated(1));
     } else {
         v.mobility_history_report_req_r16 = null;
     }

@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // PLMN_RAN_AreaCellList_r15 is a SEQUENCE OF type
 pub const PLMN_RAN_AreaCellList_r15 = []root.PLMN_RAN_AreaCell_r15;
@@ -11,7 +12,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const PLMN_RAN_AreaCellList_r15) runt
     b.setPath("PLMN_RAN_AreaCellList_r15");
     try runtime.encodeList(b, root.PLMN_RAN_AreaCell_r15, v.*, 1, 8, false, struct {
         fn item(enc: *runtime.Encoder, item_val: *const root.PLMN_RAN_AreaCell_r15) runtime.Error!void {
-            try root.encode_PLMN_RAN_AreaCell_r15(enc, &item_val.*);
+            try internal.encode_PLMN_RAN_AreaCell_r15(enc, &item_val.*);
         }
     }.item);
 }
@@ -22,7 +23,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!PLMN_RAN_AreaCellList_r15 {
     b.setPath("PLMN_RAN_AreaCellList_r15");
     return try runtime.decodeList(b, root.PLMN_RAN_AreaCell_r15, 1, 8, false, struct {
         fn item(dec: *runtime.Decoder) runtime.Error!root.PLMN_RAN_AreaCell_r15 {
-            return try root.decode_PLMN_RAN_AreaCell_r15(dec);
+            return try internal.decode_PLMN_RAN_AreaCell_r15(dec);
         }
     }.item);
 }

@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // MBS_PDCP_COUNT is a BIT STRING type
 pub const MBS_PDCP_COUNT = runtime.BitString;

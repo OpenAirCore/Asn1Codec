@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // NGAPIESupportInformationResponseList is a SEQUENCE OF type
 pub const NGAPIESupportInformationResponseList = []root.NGAPIESupportInformationResponseItem;
@@ -11,7 +12,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const NGAPIESupportInformationRespons
     b.setPath("NGAPIESupportInformationResponseList");
     try runtime.encodeList(b, root.NGAPIESupportInformationResponseItem, v.*, 1, root.maxnoofNGAPIESupportInfo, false, struct {
         fn item(enc: *runtime.Encoder, item_val: *const root.NGAPIESupportInformationResponseItem) runtime.Error!void {
-            try root.encode_NGAPIESupportInformationResponseItem(enc, &item_val.*);
+            try internal.encode_NGAPIESupportInformationResponseItem(enc, &item_val.*);
         }
     }.item);
 }
@@ -22,7 +23,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!NGAPIESupportInformationRes
     b.setPath("NGAPIESupportInformationResponseList");
     return try runtime.decodeList(b, root.NGAPIESupportInformationResponseItem, 1, root.maxnoofNGAPIESupportInfo, false, struct {
         fn item(dec: *runtime.Decoder) runtime.Error!root.NGAPIESupportInformationResponseItem {
-            return try root.decode_NGAPIESupportInformationResponseItem(dec);
+            return try internal.decode_NGAPIESupportInformationResponseItem(dec);
         }
     }.item);
 }

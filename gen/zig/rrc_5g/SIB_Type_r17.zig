@@ -3,20 +3,58 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // SIB_Type_r17 is an ENUMERATED type
-pub const SIB_Type_r17 = i64;
+pub const SIB_Type_r17 = enum(i64) {
+    sib_type2 = 0,
+    sib_type3 = 1,
+    sib_type4 = 2,
+    sib_type5 = 3,
+    sib_type9 = 4,
+    sib_type10_v1610 = 5,
+    sib_type11_v1610 = 6,
+    sib_type12_v1610 = 7,
+    sib_type13_v1610 = 8,
+    sib_type14_v1610 = 9,
+    spare6 = 10,
+    spare5 = 11,
+    spare4 = 12,
+    spare3 = 13,
+    spare2 = 14,
+    spare1 = 15,
+};
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const SIB_Type_r17) runtime.Error!void {
     b.setPath("SIB_Type_r17");
-    try b.encodeEnumerated(v.*, 16);
+    const _int: i64 = @intFromEnum(v.*);
+    try b.encodeEnumerated(_int, 16);
 }
 
 pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SIB_Type_r17 {
     try b.enter();
     defer b.leave();
     b.setPath("SIB_Type_r17");
-    return try b.decodeEnumerated(16);
+    const _raw = try b.decodeEnumerated(16);
+    return switch (_raw) {
+        0 => .sib_type2,
+        1 => .sib_type3,
+        2 => .sib_type4,
+        3 => .sib_type5,
+        4 => .sib_type9,
+        5 => .sib_type10_v1610,
+        6 => .sib_type11_v1610,
+        7 => .sib_type12_v1610,
+        8 => .sib_type13_v1610,
+        9 => .sib_type14_v1610,
+        10 => .spare6,
+        11 => .spare5,
+        12 => .spare4,
+        13 => .spare3,
+        14 => .spare2,
+        15 => .spare1,
+        else => return b.fail(error.InvalidEnum),
+    };
 }
 
 pub fn validateImpl(v: *const SIB_Type_r17) runtime.Error!void { _ = v; }

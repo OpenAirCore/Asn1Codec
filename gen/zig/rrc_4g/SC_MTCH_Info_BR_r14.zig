@@ -3,6 +3,14 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
+
+pub const SC_MTCH_Info_BR_r14_Mpdcch_NumRepetition_SC_MTCH_r14 = enum(i64) { r1 = 0, r2 = 1, r4 = 2, r8 = 3, r16 = 4, r32 = 5, r64 = 6, r128 = 7, r256 = 8, };
+pub const SC_MTCH_Info_BR_r14_Mpdcch_PDSCH_HoppingConfig_SC_MTCH_r14 = enum(i64) { on = 0, off = 1, };
+pub const SC_MTCH_Info_BR_r14_Mpdcch_PDSCH_CEmodeConfig_SC_MTCH_r14 = enum(i64) { ce_mode_a = 0, ce_mode_b = 1, };
+pub const SC_MTCH_Info_BR_r14_Mpdcch_PDSCH_MaxBandwidth_SC_MTCH_r14 = enum(i64) { bw1dot4 = 0, bw5 = 1, };
+pub const SC_MTCH_Info_BR_r14_Mpdcch_Offset_SC_MTCH_r14 = enum(i64) { zero = 0, one_eighth = 1, one_quarter = 2, three_eighth = 3, one_half = 4, five_eighth = 5, three_quarter = 6, seven_eighth = 7, };
+pub const SC_MTCH_Info_BR_r14_P_a_r14 = enum(i64) { db_6 = 0, db_4dot77 = 1, db_3 = 2, db_1dot77 = 3, db0 = 4, db1 = 5, db2 = 6, db3 = 7, };
 
 // SC_MTCH_Info_BR_r14 is a SEQUENCE type
 pub const SC_MTCH_Info_BR_r14 = struct {
@@ -12,31 +20,48 @@ pub const SC_MTCH_Info_BR_r14 = struct {
     sc_mtch_scheduling_info_r14: ?root.SC_MTCH_SchedulingInfo_BR_r14 = null,
     sc_mtch_neighbour_cell_r14: ?runtime.BitString = null,
     mpdcch_narrowband_sc_mtch_r14: i64 = 0,
-    mpdcch_num_repetition_sc_mtch_r14: i64 = 0,
+    mpdcch_num_repetition_sc_mtch_r14: SC_MTCH_Info_BR_r14_Mpdcch_NumRepetition_SC_MTCH_r14 = @as(SC_MTCH_Info_BR_r14_Mpdcch_NumRepetition_SC_MTCH_r14, .r1),
     mpdcch_start_sf_sc_mtch_r14: root.SC_MTCH_Info_BR_r14_Mpdcch_StartSF_SC_MTCH_r14 = .{ .none = {} },
-    mpdcch_pdsch_hopping_config_sc_mtch_r14: i64 = 0,
-    mpdcch_pdsch_c_emode_config_sc_mtch_r14: i64 = 0,
-    mpdcch_pdsch_max_bandwidth_sc_mtch_r14: i64 = 0,
-    mpdcch_offset_sc_mtch_r14: i64 = 0,
-    p_a_r14: ?i64 = null,
+    mpdcch_pdsch_hopping_config_sc_mtch_r14: SC_MTCH_Info_BR_r14_Mpdcch_PDSCH_HoppingConfig_SC_MTCH_r14 = @as(SC_MTCH_Info_BR_r14_Mpdcch_PDSCH_HoppingConfig_SC_MTCH_r14, .on),
+    mpdcch_pdsch_c_emode_config_sc_mtch_r14: SC_MTCH_Info_BR_r14_Mpdcch_PDSCH_CEmodeConfig_SC_MTCH_r14 = @as(SC_MTCH_Info_BR_r14_Mpdcch_PDSCH_CEmodeConfig_SC_MTCH_r14, .ce_mode_a),
+    mpdcch_pdsch_max_bandwidth_sc_mtch_r14: SC_MTCH_Info_BR_r14_Mpdcch_PDSCH_MaxBandwidth_SC_MTCH_r14 = @as(SC_MTCH_Info_BR_r14_Mpdcch_PDSCH_MaxBandwidth_SC_MTCH_r14, .bw1dot4),
+    mpdcch_offset_sc_mtch_r14: SC_MTCH_Info_BR_r14_Mpdcch_Offset_SC_MTCH_r14 = @as(SC_MTCH_Info_BR_r14_Mpdcch_Offset_SC_MTCH_r14, .zero),
+    p_a_r14: ?SC_MTCH_Info_BR_r14_P_a_r14 = null,
     unknown_extension_payloads: []?[]u8 = &.{},
     unknown_extension_raw: runtime.BitString = .{},
     pub fn useTypedExtensions(self: *@This()) void { self.unknown_extension_raw = .{}; }
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
@@ -48,16 +73,16 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const SC_MTCH_Info_BR_r14) runtime.Er
     try b.encodeBoolean(v.sc_mtch_neighbour_cell_r14 != null);
     try b.encodeBoolean(v.p_a_r14 != null);
     b.setPath("SC_MTCH_Info_BR_r14.sc-mtch-CarrierFreq-r14");
-    try root.encode_ARFCN_ValueEUTRA_r9(b, &v.sc_mtch_carrier_freq_r14);
+    try internal.encode_ARFCN_ValueEUTRA_r9(b, &v.sc_mtch_carrier_freq_r14);
     b.setPath("SC_MTCH_Info_BR_r14.mbmsSessionInfo-r14");
-    try root.encode_MBMSSessionInfo_r13(b, &v.mbms_session_info_r14);
+    try internal.encode_MBMSSessionInfo_r13(b, &v.mbms_session_info_r14);
     b.setPath("SC_MTCH_Info_BR_r14.g-RNTI-r14");
     try b.encodeBitString((v.g_rnti_r14).data, 16, 16, 16);
     if (v.sc_mtch_scheduling_info_r14 != null) {
         b.setPath("SC_MTCH_Info_BR_r14.sc-mtch-schedulingInfo-r14");
         if (v.sc_mtch_scheduling_info_r14) |*val| {
             runtime.ignore(val);
-            try root.encode_SC_MTCH_SchedulingInfo_BR_r14(b, &val.*);
+            try internal.encode_SC_MTCH_SchedulingInfo_BR_r14(b, &val.*);
         }
     }
     if (v.sc_mtch_neighbour_cell_r14 != null) {
@@ -70,22 +95,28 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const SC_MTCH_Info_BR_r14) runtime.Er
     b.setPath("SC_MTCH_Info_BR_r14.mpdcch-Narrowband-SC-MTCH-r14");
     try b.encodeConstrainedInt(@as(i64, v.mpdcch_narrowband_sc_mtch_r14), 1, 16);
     b.setPath("SC_MTCH_Info_BR_r14.mpdcch-NumRepetition-SC-MTCH-r14");
-    try b.encodeEnumerated(@as(i64, v.mpdcch_num_repetition_sc_mtch_r14), 9);
+    const _enum_int_1273: i64 = @intFromEnum(v.mpdcch_num_repetition_sc_mtch_r14);
+    try b.encodeEnumerated(_enum_int_1273, 9);
     b.setPath("SC_MTCH_Info_BR_r14.mpdcch-StartSF-SC-MTCH-r14");
-    try root.encode_SC_MTCH_Info_BR_r14_Mpdcch_StartSF_SC_MTCH_r14(b, &v.mpdcch_start_sf_sc_mtch_r14);
+    try internal.encode_SC_MTCH_Info_BR_r14_Mpdcch_StartSF_SC_MTCH_r14(b, &v.mpdcch_start_sf_sc_mtch_r14);
     b.setPath("SC_MTCH_Info_BR_r14.mpdcch-PDSCH-HoppingConfig-SC-MTCH-r14");
-    try b.encodeEnumerated(@as(i64, v.mpdcch_pdsch_hopping_config_sc_mtch_r14), 2);
+    const _enum_int_1274: i64 = @intFromEnum(v.mpdcch_pdsch_hopping_config_sc_mtch_r14);
+    try b.encodeEnumerated(_enum_int_1274, 2);
     b.setPath("SC_MTCH_Info_BR_r14.mpdcch-PDSCH-CEmodeConfig-SC-MTCH-r14");
-    try b.encodeEnumerated(@as(i64, v.mpdcch_pdsch_c_emode_config_sc_mtch_r14), 2);
+    const _enum_int_1275: i64 = @intFromEnum(v.mpdcch_pdsch_c_emode_config_sc_mtch_r14);
+    try b.encodeEnumerated(_enum_int_1275, 2);
     b.setPath("SC_MTCH_Info_BR_r14.mpdcch-PDSCH-MaxBandwidth-SC-MTCH-r14");
-    try b.encodeEnumerated(@as(i64, v.mpdcch_pdsch_max_bandwidth_sc_mtch_r14), 2);
+    const _enum_int_1276: i64 = @intFromEnum(v.mpdcch_pdsch_max_bandwidth_sc_mtch_r14);
+    try b.encodeEnumerated(_enum_int_1276, 2);
     b.setPath("SC_MTCH_Info_BR_r14.mpdcch-Offset-SC-MTCH-r14");
-    try b.encodeEnumerated(@as(i64, v.mpdcch_offset_sc_mtch_r14), 8);
+    const _enum_int_1277: i64 = @intFromEnum(v.mpdcch_offset_sc_mtch_r14);
+    try b.encodeEnumerated(_enum_int_1277, 8);
     if (v.p_a_r14 != null) {
         b.setPath("SC_MTCH_Info_BR_r14.p-a-r14");
         if (v.p_a_r14) |*val| {
             runtime.ignore(val);
-            try b.encodeEnumerated(@as(i64, val.*), 8);
+            const _enum_int_1278: i64 = @intFromEnum(val.*);
+            try b.encodeEnumerated(_enum_int_1278, 8);
         }
     }
     if (has_extensions) {
@@ -123,14 +154,14 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SC_MTCH_Info_BR_r14 {
     const _p_4 = try b.decodeBoolean();
     const _p_12 = try b.decodeBoolean();
     b.setPath("SC_MTCH_Info_BR_r14.sc-mtch-CarrierFreq-r14");
-    v.sc_mtch_carrier_freq_r14 = try root.decode_ARFCN_ValueEUTRA_r9(b);
+    v.sc_mtch_carrier_freq_r14 = try internal.decode_ARFCN_ValueEUTRA_r9(b);
     b.setPath("SC_MTCH_Info_BR_r14.mbmsSessionInfo-r14");
-    v.mbms_session_info_r14 = try root.decode_MBMSSessionInfo_r13(b);
+    v.mbms_session_info_r14 = try internal.decode_MBMSSessionInfo_r13(b);
     b.setPath("SC_MTCH_Info_BR_r14.g-RNTI-r14");
     v.g_rnti_r14 = try b.decodeBitString(16, 16);
     if (_p_3) {
         b.setPath("SC_MTCH_Info_BR_r14.sc-mtch-schedulingInfo-r14");
-        v.sc_mtch_scheduling_info_r14 = try root.decode_SC_MTCH_SchedulingInfo_BR_r14(b);
+        v.sc_mtch_scheduling_info_r14 = try internal.decode_SC_MTCH_SchedulingInfo_BR_r14(b);
     } else {
         v.sc_mtch_scheduling_info_r14 = null;
     }
@@ -143,20 +174,20 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SC_MTCH_Info_BR_r14 {
     b.setPath("SC_MTCH_Info_BR_r14.mpdcch-Narrowband-SC-MTCH-r14");
     v.mpdcch_narrowband_sc_mtch_r14 = try b.decodeConstrainedInt(1, 16);
     b.setPath("SC_MTCH_Info_BR_r14.mpdcch-NumRepetition-SC-MTCH-r14");
-    v.mpdcch_num_repetition_sc_mtch_r14 = try b.decodeEnumerated(9);
+    v.mpdcch_num_repetition_sc_mtch_r14 = @enumFromInt(try b.decodeEnumerated(9));
     b.setPath("SC_MTCH_Info_BR_r14.mpdcch-StartSF-SC-MTCH-r14");
-    v.mpdcch_start_sf_sc_mtch_r14 = try root.decode_SC_MTCH_Info_BR_r14_Mpdcch_StartSF_SC_MTCH_r14(b);
+    v.mpdcch_start_sf_sc_mtch_r14 = try internal.decode_SC_MTCH_Info_BR_r14_Mpdcch_StartSF_SC_MTCH_r14(b);
     b.setPath("SC_MTCH_Info_BR_r14.mpdcch-PDSCH-HoppingConfig-SC-MTCH-r14");
-    v.mpdcch_pdsch_hopping_config_sc_mtch_r14 = try b.decodeEnumerated(2);
+    v.mpdcch_pdsch_hopping_config_sc_mtch_r14 = @enumFromInt(try b.decodeEnumerated(2));
     b.setPath("SC_MTCH_Info_BR_r14.mpdcch-PDSCH-CEmodeConfig-SC-MTCH-r14");
-    v.mpdcch_pdsch_c_emode_config_sc_mtch_r14 = try b.decodeEnumerated(2);
+    v.mpdcch_pdsch_c_emode_config_sc_mtch_r14 = @enumFromInt(try b.decodeEnumerated(2));
     b.setPath("SC_MTCH_Info_BR_r14.mpdcch-PDSCH-MaxBandwidth-SC-MTCH-r14");
-    v.mpdcch_pdsch_max_bandwidth_sc_mtch_r14 = try b.decodeEnumerated(2);
+    v.mpdcch_pdsch_max_bandwidth_sc_mtch_r14 = @enumFromInt(try b.decodeEnumerated(2));
     b.setPath("SC_MTCH_Info_BR_r14.mpdcch-Offset-SC-MTCH-r14");
-    v.mpdcch_offset_sc_mtch_r14 = try b.decodeEnumerated(8);
+    v.mpdcch_offset_sc_mtch_r14 = @enumFromInt(try b.decodeEnumerated(8));
     if (_p_12) {
         b.setPath("SC_MTCH_Info_BR_r14.p-a-r14");
-        v.p_a_r14 = try b.decodeEnumerated(8);
+        v.p_a_r14 = @enumFromInt(try b.decodeEnumerated(8));
     } else {
         v.p_a_r14 = null;
     }

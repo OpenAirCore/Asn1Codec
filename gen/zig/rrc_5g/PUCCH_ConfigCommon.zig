@@ -3,35 +3,57 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
+
+pub const PUCCH_ConfigCommon_Pucch_GroupHopping = enum(i64) { neither = 0, enable = 1, disable = 2, };
+pub const PUCCH_ConfigCommon_Intra_SlotFH_r17 = enum(i64) { from_lower_edge = 0, from_upper_edge = 1, };
+pub const PUCCH_ConfigCommon_AdditionalPRBOffset_r17 = enum(i64) { n2 = 0, n3 = 1, n4 = 2, n6 = 3, n8 = 4, n9 = 5, n10 = 6, n12 = 7, };
 
 // PUCCH_ConfigCommon is a SEQUENCE type
 pub const PUCCH_ConfigCommon = struct {
     pucch_resource_common: ?i64 = null,
-    pucch_group_hopping: i64 = 0,
+    pucch_group_hopping: PUCCH_ConfigCommon_Pucch_GroupHopping = @as(PUCCH_ConfigCommon_Pucch_GroupHopping, .neither),
     hopping_id: ?i64 = null,
     p0_nominal: ?i64 = null,
     nrof_pr_bs: ?i64 = null,
-    intra_slot_fh_r17: ?i64 = null,
+    intra_slot_fh_r17: ?PUCCH_ConfigCommon_Intra_SlotFH_r17 = null,
     pucch_resource_common_red_cap_r17: ?i64 = null,
-    additional_prb_offset_r17: ?i64 = null,
+    additional_prb_offset_r17: ?PUCCH_ConfigCommon_AdditionalPRBOffset_r17 = null,
     unknown_extension_payloads: []?[]u8 = &.{},
     unknown_extension_raw: runtime.BitString = .{},
     pub fn useTypedExtensions(self: *@This()) void { self.unknown_extension_raw = .{}; }
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
@@ -54,7 +76,8 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const PUCCH_ConfigCommon) runtime.Err
         }
     }
     b.setPath("PUCCH_ConfigCommon.pucch-GroupHopping");
-    try b.encodeEnumerated(@as(i64, v.pucch_group_hopping), 3);
+    const _enum_int_478: i64 = @intFromEnum(v.pucch_group_hopping);
+    try b.encodeEnumerated(_enum_int_478, 3);
     if (v.hopping_id != null) {
         b.setPath("PUCCH_ConfigCommon.hoppingId");
         if (v.hopping_id) |*val| {
@@ -106,7 +129,8 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const PUCCH_ConfigCommon) runtime.Err
                 group_payload_0.setPath("PUCCH_ConfigCommon.intra-SlotFH-r17");
                 if (v.intra_slot_fh_r17) |*val| {
                     runtime.ignore(val);
-                    try group_payload_0.encodeEnumerated(@as(i64, val.*), 2);
+                    const _enum_int_479: i64 = @intFromEnum(val.*);
+                    try group_payload_0.encodeEnumerated(_enum_int_479, 2);
                 }
             }
             if (v.pucch_resource_common_red_cap_r17 != null) {
@@ -120,7 +144,8 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const PUCCH_ConfigCommon) runtime.Err
                 group_payload_0.setPath("PUCCH_ConfigCommon.additionalPRBOffset-r17");
                 if (v.additional_prb_offset_r17) |*val| {
                     runtime.ignore(val);
-                    try group_payload_0.encodeEnumerated(@as(i64, val.*), 8);
+                    const _enum_int_480: i64 = @intFromEnum(val.*);
+                    try group_payload_0.encodeEnumerated(_enum_int_480, 8);
                 }
             }
             const _group_bytes = group_payload_0.bytes();
@@ -158,7 +183,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!PUCCH_ConfigCommon {
         v.pucch_resource_common = null;
     }
     b.setPath("PUCCH_ConfigCommon.pucch-GroupHopping");
-    v.pucch_group_hopping = try b.decodeEnumerated(3);
+    v.pucch_group_hopping = @enumFromInt(try b.decodeEnumerated(3));
     if (_p_2) {
         b.setPath("PUCCH_ConfigCommon.hoppingId");
         v.hopping_id = try b.decodeConstrainedInt(0, 1023);
@@ -210,7 +235,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!PUCCH_ConfigCommon {
                     }
                     if (p_1) {
                         payload.setPath("PUCCH_ConfigCommon.intra-SlotFH-r17");
-                        v.intra_slot_fh_r17 = try payload.decodeEnumerated(2);
+                        v.intra_slot_fh_r17 = @enumFromInt(try payload.decodeEnumerated(2));
                     } else {
                         v.intra_slot_fh_r17 = null;
                     }
@@ -222,7 +247,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!PUCCH_ConfigCommon {
                     }
                     if (p_3) {
                         payload.setPath("PUCCH_ConfigCommon.additionalPRBOffset-r17");
-                        v.additional_prb_offset_r17 = try payload.decodeEnumerated(8);
+                        v.additional_prb_offset_r17 = @enumFromInt(try payload.decodeEnumerated(8));
                     } else {
                         v.additional_prb_offset_r17 = null;
                     }

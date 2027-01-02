@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // SNPN_CellIdListforMDT is a SEQUENCE OF type
 pub const SNPN_CellIdListforMDT = []root.SNPN_CellIdforMDT_Item;
@@ -11,7 +12,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const SNPN_CellIdListforMDT) runtime.
     b.setPath("SNPN_CellIdListforMDT");
     try runtime.encodeList(b, root.SNPN_CellIdforMDT_Item, v.*, 1, root.maxnoofCellIDforMDT, false, struct {
         fn item(enc: *runtime.Encoder, item_val: *const root.SNPN_CellIdforMDT_Item) runtime.Error!void {
-            try root.encode_SNPN_CellIdforMDT_Item(enc, &item_val.*);
+            try internal.encode_SNPN_CellIdforMDT_Item(enc, &item_val.*);
         }
     }.item);
 }
@@ -22,7 +23,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SNPN_CellIdListforMDT {
     b.setPath("SNPN_CellIdListforMDT");
     return try runtime.decodeList(b, root.SNPN_CellIdforMDT_Item, 1, root.maxnoofCellIDforMDT, false, struct {
         fn item(dec: *runtime.Decoder) runtime.Error!root.SNPN_CellIdforMDT_Item {
-            return try root.decode_SNPN_CellIdforMDT_Item(dec);
+            return try internal.decode_SNPN_CellIdforMDT_Item(dec);
         }
     }.item);
 }

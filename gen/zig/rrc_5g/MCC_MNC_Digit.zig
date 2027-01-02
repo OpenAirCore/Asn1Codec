@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // MCC_MNC_Digit is an INTEGER type
 pub const MCC_MNC_Digit = i64;

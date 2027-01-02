@@ -3,28 +3,48 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
+
+pub const CSI_RS_CellMobility_Density = enum(i64) { d1 = 0, d3 = 1, };
 
 // CSI_RS_CellMobility is a SEQUENCE type
 pub const CSI_RS_CellMobility = struct {
     cell_id: root.PhysCellId = 0,
     csi_rs_measurement_bw: root.CSI_RS_CellMobility_Csi_rs_MeasurementBW = .{},
-    density: ?i64 = null,
+    density: ?CSI_RS_CellMobility_Density = null,
     csi_rs_resource_list_mobility: []root.CSI_RS_Resource_Mobility = &.{},
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
@@ -32,18 +52,19 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const CSI_RS_CellMobility) runtime.Er
     b.setPath("CSI_RS_CellMobility");
     try b.encodeBoolean(v.density != null);
     b.setPath("CSI_RS_CellMobility.cellId");
-    try root.encode_PhysCellId(b, &v.cell_id);
+    try internal.encode_PhysCellId(b, &v.cell_id);
     b.setPath("CSI_RS_CellMobility.csi-rs-MeasurementBW");
-    try root.encode_CSI_RS_CellMobility_Csi_rs_MeasurementBW(b, &v.csi_rs_measurement_bw);
+    try internal.encode_CSI_RS_CellMobility_Csi_rs_MeasurementBW(b, &v.csi_rs_measurement_bw);
     if (v.density != null) {
         b.setPath("CSI_RS_CellMobility.density");
         if (v.density) |*val| {
             runtime.ignore(val);
-            try b.encodeEnumerated(@as(i64, val.*), 2);
+            const _enum_int_243: i64 = @intFromEnum(val.*);
+            try b.encodeEnumerated(_enum_int_243, 2);
         }
     }
     b.setPath("CSI_RS_CellMobility.csi-rs-ResourceList-Mobility");
-    try runtime.encodeList(b, root.CSI_RS_Resource_Mobility, v.csi_rs_resource_list_mobility, 1, 96, false, root.encode_CSI_RS_Resource_Mobility);
+    try runtime.encodeList(b, root.CSI_RS_Resource_Mobility, v.csi_rs_resource_list_mobility, 1, 96, false, internal.encode_CSI_RS_Resource_Mobility);
 }
 
 pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!CSI_RS_CellMobility {
@@ -53,17 +74,17 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!CSI_RS_CellMobility {
     var v: CSI_RS_CellMobility = .{};
     const _p_2 = try b.decodeBoolean();
     b.setPath("CSI_RS_CellMobility.cellId");
-    v.cell_id = try root.decode_PhysCellId(b);
+    v.cell_id = try internal.decode_PhysCellId(b);
     b.setPath("CSI_RS_CellMobility.csi-rs-MeasurementBW");
-    v.csi_rs_measurement_bw = try root.decode_CSI_RS_CellMobility_Csi_rs_MeasurementBW(b);
+    v.csi_rs_measurement_bw = try internal.decode_CSI_RS_CellMobility_Csi_rs_MeasurementBW(b);
     if (_p_2) {
         b.setPath("CSI_RS_CellMobility.density");
-        v.density = try b.decodeEnumerated(2);
+        v.density = @enumFromInt(try b.decodeEnumerated(2));
     } else {
         v.density = null;
     }
     b.setPath("CSI_RS_CellMobility.csi-rs-ResourceList-Mobility");
-    v.csi_rs_resource_list_mobility = try runtime.decodeList(b, root.CSI_RS_Resource_Mobility, 1, 96, false, root.decode_CSI_RS_Resource_Mobility);
+    v.csi_rs_resource_list_mobility = try runtime.decodeList(b, root.CSI_RS_Resource_Mobility, 1, 96, false, internal.decode_CSI_RS_Resource_Mobility);
     return v;
 }
 

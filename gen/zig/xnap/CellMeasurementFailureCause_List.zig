@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // CellMeasurementFailureCause_List is a SEQUENCE OF type
 pub const CellMeasurementFailureCause_List = []root.CellMeasurementFailureCause_Item;
@@ -11,7 +12,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const CellMeasurementFailureCause_Lis
     b.setPath("CellMeasurementFailureCause_List");
     try runtime.encodeList(b, root.CellMeasurementFailureCause_Item, v.*, 1, root.maxFailedCellMeasObjects, false, struct {
         fn item(enc: *runtime.Encoder, item_val: *const root.CellMeasurementFailureCause_Item) runtime.Error!void {
-            try root.encode_CellMeasurementFailureCause_Item(enc, &item_val.*);
+            try internal.encode_CellMeasurementFailureCause_Item(enc, &item_val.*);
         }
     }.item);
 }
@@ -22,7 +23,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!CellMeasurementFailureCause
     b.setPath("CellMeasurementFailureCause_List");
     return try runtime.decodeList(b, root.CellMeasurementFailureCause_Item, 1, root.maxFailedCellMeasObjects, false, struct {
         fn item(dec: *runtime.Decoder) runtime.Error!root.CellMeasurementFailureCause_Item {
-            return try root.decode_CellMeasurementFailureCause_Item(dec);
+            return try internal.decode_CellMeasurementFailureCause_Item(dec);
         }
     }.item);
 }

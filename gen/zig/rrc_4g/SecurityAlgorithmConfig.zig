@@ -3,40 +3,61 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
+
+pub const SecurityAlgorithmConfig_IntegrityProtAlgorithm = enum(i64) { eia0_v920 = 0, eia1 = 1, eia2 = 2, eia3_v1130 = 3, spare4 = 4, spare3 = 5, spare2 = 6, spare1 = 7, _, };
 
 // SecurityAlgorithmConfig is a SEQUENCE type
 pub const SecurityAlgorithmConfig = struct {
-    ciphering_algorithm: root.CipheringAlgorithm_r12 = 0,
-    integrity_prot_algorithm: i64 = 0,
+    ciphering_algorithm: root.CipheringAlgorithm_r12 = @as(root.CipheringAlgorithm_r12, .eea0),
+    integrity_prot_algorithm: SecurityAlgorithmConfig_IntegrityProtAlgorithm = @as(SecurityAlgorithmConfig_IntegrityProtAlgorithm, .eia0_v920),
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const SecurityAlgorithmConfig) runtime.Error!void {
     b.setPath("SecurityAlgorithmConfig");
     b.setPath("SecurityAlgorithmConfig.cipheringAlgorithm");
-    try root.encode_CipheringAlgorithm_r12(b, &v.ciphering_algorithm);
+    try internal.encode_CipheringAlgorithm_r12(b, &v.ciphering_algorithm);
     b.setPath("SecurityAlgorithmConfig.integrityProtAlgorithm");
-    if (v.integrity_prot_algorithm < 8) {
+    const _enum_int_546: i64 = @intFromEnum(v.integrity_prot_algorithm);
+    if (_enum_int_546 < 8) {
         try b.encodeBoolean(false);
-        try b.encodeConstrainedInt(@as(i64, v.integrity_prot_algorithm), 0, 7);
+        try b.encodeConstrainedInt(_enum_int_546, 0, 7);
     } else {
         try b.encodeBoolean(true);
-        try b.encodeNormallySmallLength(@as(i64, v.integrity_prot_algorithm) - 8);
+        try b.encodeNormallySmallLength(_enum_int_546 - 8);
     }
 }
 
@@ -46,14 +67,15 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SecurityAlgorithmConfig {
     b.setPath("SecurityAlgorithmConfig");
     var v: SecurityAlgorithmConfig = .{};
     b.setPath("SecurityAlgorithmConfig.cipheringAlgorithm");
-    v.ciphering_algorithm = try root.decode_CipheringAlgorithm_r12(b);
+    v.ciphering_algorithm = try internal.decode_CipheringAlgorithm_r12(b);
     b.setPath("SecurityAlgorithmConfig.integrityProtAlgorithm");
-    const _ext_val_5 = try b.decodeBoolean();
-    if (_ext_val_5) {
-        const _ns_val_6 = try b.decodeNormallySmallLength();
-        v.integrity_prot_algorithm = 8 + _ns_val_6;
+    const _ext_val_547 = try b.decodeBoolean();
+    if (_ext_val_547) {
+        const _ns_val_548 = try b.decodeNormallySmallLength();
+        const _enum_raw_549 = std.math.add(i64, 8, _ns_val_548) catch return b.fail(error.ConstraintViolation);
+        v.integrity_prot_algorithm = @enumFromInt(_enum_raw_549);
     } else {
-        v.integrity_prot_algorithm = try b.decodeConstrainedInt(0, 7);
+        v.integrity_prot_algorithm = @enumFromInt(try b.decodeConstrainedInt(0, 7));
     }
     return v;
 }

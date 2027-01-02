@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // ProSeAuthorized is a SEQUENCE type
 pub const ProSeAuthorized = struct {
@@ -13,20 +14,37 @@ pub const ProSeAuthorized = struct {
     unknown_extension_raw: runtime.BitString = .{},
     pub fn useTypedExtensions(self: *@This()) void { self.unknown_extension_raw = .{}; }
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
@@ -41,21 +59,21 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const ProSeAuthorized) runtime.Error!
         b.setPath("ProSeAuthorized.proSeDirectDiscovery");
         if (v.pro_se_direct_discovery) |*val| {
             runtime.ignore(val);
-            try root.encode_ProSeDirectDiscovery(b, &val.*);
+            try internal.encode_ProSeDirectDiscovery(b, &val.*);
         }
     }
     if (v.pro_se_direct_communication != null) {
         b.setPath("ProSeAuthorized.proSeDirectCommunication");
         if (v.pro_se_direct_communication) |*val| {
             runtime.ignore(val);
-            try root.encode_ProSeDirectCommunication(b, &val.*);
+            try internal.encode_ProSeDirectCommunication(b, &val.*);
         }
     }
     if (v.ie_extensions != null) {
         b.setPath("ProSeAuthorized.iE-Extensions");
         if (v.ie_extensions) |*val| {
             runtime.ignore(val);
-            try runtime.encodeList(b, root.ProSeAuthorized_ExtIEs, val.*, 1, root.maxProtocolExtensions, false, root.encode_ProSeAuthorized_ExtIEs);
+            try runtime.encodeList(b, root.ProSeAuthorized_ExtIEs, val.*, 1, root.maxProtocolExtensions, false, internal.encode_ProSeAuthorized_ExtIEs);
         }
     }
     if (has_extensions) {
@@ -94,19 +112,19 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!ProSeAuthorized {
     const _p_2 = try b.decodeBoolean();
     if (_p_0) {
         b.setPath("ProSeAuthorized.proSeDirectDiscovery");
-        v.pro_se_direct_discovery = try root.decode_ProSeDirectDiscovery(b);
+        v.pro_se_direct_discovery = try internal.decode_ProSeDirectDiscovery(b);
     } else {
         v.pro_se_direct_discovery = null;
     }
     if (_p_1) {
         b.setPath("ProSeAuthorized.proSeDirectCommunication");
-        v.pro_se_direct_communication = try root.decode_ProSeDirectCommunication(b);
+        v.pro_se_direct_communication = try internal.decode_ProSeDirectCommunication(b);
     } else {
         v.pro_se_direct_communication = null;
     }
     if (_p_2) {
         b.setPath("ProSeAuthorized.iE-Extensions");
-        v.ie_extensions = try runtime.decodeList(b, root.ProSeAuthorized_ExtIEs, 1, root.maxProtocolExtensions, false, root.decode_ProSeAuthorized_ExtIEs);
+        v.ie_extensions = try runtime.decodeList(b, root.ProSeAuthorized_ExtIEs, 1, root.maxProtocolExtensions, false, internal.decode_ProSeAuthorized_ExtIEs);
     } else {
         v.ie_extensions = null;
     }
@@ -147,7 +165,7 @@ pub fn validateImpl(v: *const ProSeAuthorized) runtime.Error!void {
             for (items[0..item_i]) |prev| {
                 if (prev.id == item.id) return error.ConstraintViolation;
             }
-            root.validate_ProSeAuthorized_ExtIEs(&item) catch return error.ConstraintViolation;
+            internal.validate_ProSeAuthorized_ExtIEs(&item) catch return error.ConstraintViolation;
         }
     }
     return;

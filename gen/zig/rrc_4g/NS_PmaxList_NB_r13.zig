@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // NS_PmaxList_NB_r13 is a SEQUENCE OF type
 pub const NS_PmaxList_NB_r13 = []root.NS_PmaxValue_NB_r13;
@@ -11,7 +12,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const NS_PmaxList_NB_r13) runtime.Err
     b.setPath("NS_PmaxList_NB_r13");
     try runtime.encodeList(b, root.NS_PmaxValue_NB_r13, v.*, 1, 4, false, struct {
         fn item(enc: *runtime.Encoder, item_val: *const root.NS_PmaxValue_NB_r13) runtime.Error!void {
-            try root.encode_NS_PmaxValue_NB_r13(enc, &item_val.*);
+            try internal.encode_NS_PmaxValue_NB_r13(enc, &item_val.*);
         }
     }.item);
 }
@@ -22,7 +23,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!NS_PmaxList_NB_r13 {
     b.setPath("NS_PmaxList_NB_r13");
     return try runtime.decodeList(b, root.NS_PmaxValue_NB_r13, 1, 4, false, struct {
         fn item(dec: *runtime.Decoder) runtime.Error!root.NS_PmaxValue_NB_r13 {
-            return try root.decode_NS_PmaxValue_NB_r13(dec);
+            return try internal.decode_NS_PmaxValue_NB_r13(dec);
         }
     }.item);
 }

@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // Cdma2000OneXRAND is an OCTET STRING type
 pub const Cdma2000OneXRAND = []u8;

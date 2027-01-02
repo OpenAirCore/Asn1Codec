@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // SIB_MappingInfo_NB_v1530 is a SEQUENCE OF type
 pub const SIB_MappingInfo_NB_v1530 = []root.SIB_Type_NB_v1530;
@@ -11,7 +12,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const SIB_MappingInfo_NB_v1530) runti
     b.setPath("SIB_MappingInfo_NB_v1530");
     try runtime.encodeList(b, root.SIB_Type_NB_v1530, v.*, 1, 8, false, struct {
         fn item(enc: *runtime.Encoder, item_val: *const root.SIB_Type_NB_v1530) runtime.Error!void {
-            try root.encode_SIB_Type_NB_v1530(enc, &item_val.*);
+            try internal.encode_SIB_Type_NB_v1530(enc, &item_val.*);
         }
     }.item);
 }
@@ -22,7 +23,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SIB_MappingInfo_NB_v1530 {
     b.setPath("SIB_MappingInfo_NB_v1530");
     return try runtime.decodeList(b, root.SIB_Type_NB_v1530, 1, 8, false, struct {
         fn item(dec: *runtime.Decoder) runtime.Error!root.SIB_Type_NB_v1530 {
-            return try root.decode_SIB_Type_NB_v1530(dec);
+            return try internal.decode_SIB_Type_NB_v1530(dec);
         }
     }.item);
 }

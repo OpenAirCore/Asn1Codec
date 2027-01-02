@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // CommonSF_AllocPatternList_v1610 is a SEQUENCE OF type
 pub const CommonSF_AllocPatternList_v1610 = []root.MBSFN_SubframeConfig_v1610;
@@ -11,7 +12,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const CommonSF_AllocPatternList_v1610
     b.setPath("CommonSF_AllocPatternList_v1610");
     try runtime.encodeList(b, root.MBSFN_SubframeConfig_v1610, v.*, 1, 8, false, struct {
         fn item(enc: *runtime.Encoder, item_val: *const root.MBSFN_SubframeConfig_v1610) runtime.Error!void {
-            try root.encode_MBSFN_SubframeConfig_v1610(enc, &item_val.*);
+            try internal.encode_MBSFN_SubframeConfig_v1610(enc, &item_val.*);
         }
     }.item);
 }
@@ -22,7 +23,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!CommonSF_AllocPatternList_v
     b.setPath("CommonSF_AllocPatternList_v1610");
     return try runtime.decodeList(b, root.MBSFN_SubframeConfig_v1610, 1, 8, false, struct {
         fn item(dec: *runtime.Decoder) runtime.Error!root.MBSFN_SubframeConfig_v1610 {
-            return try root.decode_MBSFN_SubframeConfig_v1610(dec);
+            return try internal.decode_MBSFN_SubframeConfig_v1610(dec);
         }
     }.item);
 }

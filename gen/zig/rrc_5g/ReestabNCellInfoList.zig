@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // ReestabNCellInfoList is a SEQUENCE OF type
 pub const ReestabNCellInfoList = []root.ReestabNCellInfo;
@@ -11,7 +12,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const ReestabNCellInfoList) runtime.E
     b.setPath("ReestabNCellInfoList");
     try runtime.encodeList(b, root.ReestabNCellInfo, v.*, 1, root.maxCellPrep, false, struct {
         fn item(enc: *runtime.Encoder, item_val: *const root.ReestabNCellInfo) runtime.Error!void {
-            try root.encode_ReestabNCellInfo(enc, &item_val.*);
+            try internal.encode_ReestabNCellInfo(enc, &item_val.*);
         }
     }.item);
 }
@@ -22,7 +23,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!ReestabNCellInfoList {
     b.setPath("ReestabNCellInfoList");
     return try runtime.decodeList(b, root.ReestabNCellInfo, 1, root.maxCellPrep, false, struct {
         fn item(dec: *runtime.Decoder) runtime.Error!root.ReestabNCellInfo {
-            return try root.decode_ReestabNCellInfo(dec);
+            return try internal.decode_ReestabNCellInfo(dec);
         }
     }.item);
 }

@@ -3,18 +3,38 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // FilterCoefficient is an ENUMERATED type
-pub const FilterCoefficient = i64;
+pub const FilterCoefficient = enum(i64) {
+    fc0 = 0,
+    fc1 = 1,
+    fc2 = 2,
+    fc3 = 3,
+    fc4 = 4,
+    fc5 = 5,
+    fc6 = 6,
+    fc7 = 7,
+    fc8 = 8,
+    fc9 = 9,
+    fc11 = 10,
+    fc13 = 11,
+    fc15 = 12,
+    fc17 = 13,
+    fc19 = 14,
+    spare1 = 15,
+    _,
+};
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const FilterCoefficient) runtime.Error!void {
     b.setPath("FilterCoefficient");
-    if (v.* < 16) {
+    const _int: i64 = @intFromEnum(v.*);
+    if (_int < 16) {
         try b.encodeBoolean(false);
-        try b.encodeConstrainedInt(v.*, 0, 15);
+        try b.encodeConstrainedInt(_int, 0, 15);
     } else {
         try b.encodeBoolean(true);
-        try b.encodeNormallySmallLength(v.* - 16);
+        try b.encodeNormallySmallLength(_int - 16);
     }
 }
 
@@ -25,9 +45,29 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!FilterCoefficient {
     const ext = try b.decodeBoolean();
     if (ext) {
         const ns = try b.decodeNormallySmallLength();
-        return 16 + ns;
+        const _raw = std.math.add(i64, 16, ns) catch return b.fail(error.ConstraintViolation);
+        return @enumFromInt(_raw);
     }
-    return try b.decodeConstrainedInt(0, 15);
+    const _raw = try b.decodeConstrainedInt(0, 15);
+    return switch (_raw) {
+        0 => .fc0,
+        1 => .fc1,
+        2 => .fc2,
+        3 => .fc3,
+        4 => .fc4,
+        5 => .fc5,
+        6 => .fc6,
+        7 => .fc7,
+        8 => .fc8,
+        9 => .fc9,
+        10 => .fc11,
+        11 => .fc13,
+        12 => .fc15,
+        13 => .fc17,
+        14 => .fc19,
+        15 => .spare1,
+        else => return b.fail(error.InvalidEnum),
+    };
 }
 
 pub fn validateImpl(v: *const FilterCoefficient) runtime.Error!void { _ = v; }

@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // MRB_ToReleaseList_r17 is a SEQUENCE OF type
 pub const MRB_ToReleaseList_r17 = []root.MRB_Identity_r17;
@@ -11,7 +12,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const MRB_ToReleaseList_r17) runtime.
     b.setPath("MRB_ToReleaseList_r17");
     try runtime.encodeList(b, root.MRB_Identity_r17, v.*, 1, 32, false, struct {
         fn item(enc: *runtime.Encoder, item_val: *const root.MRB_Identity_r17) runtime.Error!void {
-            try root.encode_MRB_Identity_r17(enc, &item_val.*);
+            try internal.encode_MRB_Identity_r17(enc, &item_val.*);
         }
     }.item);
 }
@@ -22,7 +23,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!MRB_ToReleaseList_r17 {
     b.setPath("MRB_ToReleaseList_r17");
     return try runtime.decodeList(b, root.MRB_Identity_r17, 1, 32, false, struct {
         fn item(dec: *runtime.Decoder) runtime.Error!root.MRB_Identity_r17 {
-            return try root.decode_MRB_Identity_r17(dec);
+            return try internal.decode_MRB_Identity_r17(dec);
         }
     }.item);
 }

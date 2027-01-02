@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // SL_V2X_CommFreqList_r14 is a SEQUENCE OF type
 pub const SL_V2X_CommFreqList_r14 = []i64;

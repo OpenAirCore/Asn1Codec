@@ -3,28 +3,51 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
+
+pub const FeatureSetUplink_v1720_Phy_PrioritizationHighPriorityDG_LowPriorityCG_r17_AdditionalCancellationTime_r17_Scs_15kHz_r17 = enum(i64) { sym0 = 0, sym1 = 1, sym2 = 2, };
+pub const FeatureSetUplink_v1720_Phy_PrioritizationHighPriorityDG_LowPriorityCG_r17_AdditionalCancellationTime_r17_Scs_30kHz_r17 = enum(i64) { sym0 = 0, sym1 = 1, sym2 = 2, sym3 = 3, sym4 = 4, };
+pub const FeatureSetUplink_v1720_Phy_PrioritizationHighPriorityDG_LowPriorityCG_r17_AdditionalCancellationTime_r17_Scs_60kHz_r17 = enum(i64) { sym0 = 0, sym1 = 1, sym2 = 2, sym3 = 3, sym4 = 4, sym5 = 5, sym6 = 6, sym7 = 7, sym8 = 8, };
+pub const FeatureSetUplink_v1720_Phy_PrioritizationHighPriorityDG_LowPriorityCG_r17_AdditionalCancellationTime_r17_Scs_120kHz_r17 = enum(i64) { sym0 = 0, sym1 = 1, sym2 = 2, sym3 = 3, sym4 = 4, sym5 = 5, sym6 = 6, sym7 = 7, sym8 = 8, sym9 = 9, sym10 = 10, sym11 = 11, sym12 = 12, sym13 = 13, sym14 = 14, sym15 = 15, sym16 = 16, };
 
 // FeatureSetUplink_v1720_Phy_PrioritizationHighPriorityDG_LowPriorityCG_r17_AdditionalCancellationTime_r17 is a SEQUENCE type
 pub const FeatureSetUplink_v1720_Phy_PrioritizationHighPriorityDG_LowPriorityCG_r17_AdditionalCancellationTime_r17 = struct {
-    scs_15k_hz_r17: ?i64 = null,
-    scs_30k_hz_r17: ?i64 = null,
-    scs_60k_hz_r17: ?i64 = null,
-    scs_120k_hz_r17: ?i64 = null,
+    scs_15k_hz_r17: ?FeatureSetUplink_v1720_Phy_PrioritizationHighPriorityDG_LowPriorityCG_r17_AdditionalCancellationTime_r17_Scs_15kHz_r17 = null,
+    scs_30k_hz_r17: ?FeatureSetUplink_v1720_Phy_PrioritizationHighPriorityDG_LowPriorityCG_r17_AdditionalCancellationTime_r17_Scs_30kHz_r17 = null,
+    scs_60k_hz_r17: ?FeatureSetUplink_v1720_Phy_PrioritizationHighPriorityDG_LowPriorityCG_r17_AdditionalCancellationTime_r17_Scs_60kHz_r17 = null,
+    scs_120k_hz_r17: ?FeatureSetUplink_v1720_Phy_PrioritizationHighPriorityDG_LowPriorityCG_r17_AdditionalCancellationTime_r17_Scs_120kHz_r17 = null,
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
@@ -38,28 +61,32 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const FeatureSetUplink_v1720_Phy_Prio
         b.setPath("FeatureSetUplink_v1720_Phy_PrioritizationHighPriorityDG_LowPriorityCG_r17_AdditionalCancellationTime_r17.scs-15kHz-r17");
         if (v.scs_15k_hz_r17) |*val| {
             runtime.ignore(val);
-            try b.encodeEnumerated(@as(i64, val.*), 3);
+            const _enum_int_2403: i64 = @intFromEnum(val.*);
+            try b.encodeEnumerated(_enum_int_2403, 3);
         }
     }
     if (v.scs_30k_hz_r17 != null) {
         b.setPath("FeatureSetUplink_v1720_Phy_PrioritizationHighPriorityDG_LowPriorityCG_r17_AdditionalCancellationTime_r17.scs-30kHz-r17");
         if (v.scs_30k_hz_r17) |*val| {
             runtime.ignore(val);
-            try b.encodeEnumerated(@as(i64, val.*), 5);
+            const _enum_int_2404: i64 = @intFromEnum(val.*);
+            try b.encodeEnumerated(_enum_int_2404, 5);
         }
     }
     if (v.scs_60k_hz_r17 != null) {
         b.setPath("FeatureSetUplink_v1720_Phy_PrioritizationHighPriorityDG_LowPriorityCG_r17_AdditionalCancellationTime_r17.scs-60kHz-r17");
         if (v.scs_60k_hz_r17) |*val| {
             runtime.ignore(val);
-            try b.encodeEnumerated(@as(i64, val.*), 9);
+            const _enum_int_2405: i64 = @intFromEnum(val.*);
+            try b.encodeEnumerated(_enum_int_2405, 9);
         }
     }
     if (v.scs_120k_hz_r17 != null) {
         b.setPath("FeatureSetUplink_v1720_Phy_PrioritizationHighPriorityDG_LowPriorityCG_r17_AdditionalCancellationTime_r17.scs-120kHz-r17");
         if (v.scs_120k_hz_r17) |*val| {
             runtime.ignore(val);
-            try b.encodeEnumerated(@as(i64, val.*), 17);
+            const _enum_int_2406: i64 = @intFromEnum(val.*);
+            try b.encodeEnumerated(_enum_int_2406, 17);
         }
     }
 }
@@ -75,25 +102,25 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!FeatureSetUplink_v1720_Phy_
     const _p_3 = try b.decodeBoolean();
     if (_p_0) {
         b.setPath("FeatureSetUplink_v1720_Phy_PrioritizationHighPriorityDG_LowPriorityCG_r17_AdditionalCancellationTime_r17.scs-15kHz-r17");
-        v.scs_15k_hz_r17 = try b.decodeEnumerated(3);
+        v.scs_15k_hz_r17 = @enumFromInt(try b.decodeEnumerated(3));
     } else {
         v.scs_15k_hz_r17 = null;
     }
     if (_p_1) {
         b.setPath("FeatureSetUplink_v1720_Phy_PrioritizationHighPriorityDG_LowPriorityCG_r17_AdditionalCancellationTime_r17.scs-30kHz-r17");
-        v.scs_30k_hz_r17 = try b.decodeEnumerated(5);
+        v.scs_30k_hz_r17 = @enumFromInt(try b.decodeEnumerated(5));
     } else {
         v.scs_30k_hz_r17 = null;
     }
     if (_p_2) {
         b.setPath("FeatureSetUplink_v1720_Phy_PrioritizationHighPriorityDG_LowPriorityCG_r17_AdditionalCancellationTime_r17.scs-60kHz-r17");
-        v.scs_60k_hz_r17 = try b.decodeEnumerated(9);
+        v.scs_60k_hz_r17 = @enumFromInt(try b.decodeEnumerated(9));
     } else {
         v.scs_60k_hz_r17 = null;
     }
     if (_p_3) {
         b.setPath("FeatureSetUplink_v1720_Phy_PrioritizationHighPriorityDG_LowPriorityCG_r17_AdditionalCancellationTime_r17.scs-120kHz-r17");
-        v.scs_120k_hz_r17 = try b.decodeEnumerated(17);
+        v.scs_120k_hz_r17 = @enumFromInt(try b.decodeEnumerated(17));
     } else {
         v.scs_120k_hz_r17 = null;
     }

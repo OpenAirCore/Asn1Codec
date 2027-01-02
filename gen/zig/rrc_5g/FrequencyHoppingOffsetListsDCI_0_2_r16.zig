@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // FrequencyHoppingOffsetListsDCI_0_2_r16 is a SEQUENCE OF type
 pub const FrequencyHoppingOffsetListsDCI_0_2_r16 = []i64;

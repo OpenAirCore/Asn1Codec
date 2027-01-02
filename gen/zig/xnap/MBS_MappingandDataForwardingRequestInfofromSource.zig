@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // MBS_MappingandDataForwardingRequestInfofromSource is a SEQUENCE OF type
 pub const MBS_MappingandDataForwardingRequestInfofromSource = []root.MBS_MappingandDataForwardingRequestInfofromSource_Item;
@@ -11,7 +12,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const MBS_MappingandDataForwardingReq
     b.setPath("MBS_MappingandDataForwardingRequestInfofromSource");
     try runtime.encodeList(b, root.MBS_MappingandDataForwardingRequestInfofromSource_Item, v.*, 1, root.maxnoofMRBs, false, struct {
         fn item(enc: *runtime.Encoder, item_val: *const root.MBS_MappingandDataForwardingRequestInfofromSource_Item) runtime.Error!void {
-            try root.encode_MBS_MappingandDataForwardingRequestInfofromSource_Item(enc, &item_val.*);
+            try internal.encode_MBS_MappingandDataForwardingRequestInfofromSource_Item(enc, &item_val.*);
         }
     }.item);
 }
@@ -22,7 +23,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!MBS_MappingandDataForwardin
     b.setPath("MBS_MappingandDataForwardingRequestInfofromSource");
     return try runtime.decodeList(b, root.MBS_MappingandDataForwardingRequestInfofromSource_Item, 1, root.maxnoofMRBs, false, struct {
         fn item(dec: *runtime.Decoder) runtime.Error!root.MBS_MappingandDataForwardingRequestInfofromSource_Item {
-            return try root.decode_MBS_MappingandDataForwardingRequestInfofromSource_Item(dec);
+            return try internal.decode_MBS_MappingandDataForwardingRequestInfofromSource_Item(dec);
         }
     }.item);
 }

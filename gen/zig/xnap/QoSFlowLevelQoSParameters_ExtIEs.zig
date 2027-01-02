@@ -3,36 +3,54 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // QoSFlowLevelQoSParameters_ExtIEs is an IE type of CLASS XNAP_PROTOCOL_EXTENSION
 pub const QoSFlowLevelQoSParameters_ExtIEs = struct {
     id: root.ProtocolIE_ID = 0,
-    criticality: root.Criticality = 0,
+    criticality: root.Criticality = @as(root.Criticality, .reject),
     extension: root.QoSFlowLevelQoSParameters_ExtIEsValue = .{ .none = {} },
     unknown_value: ?[]u8 = null,
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const QoSFlowLevelQoSParameters_ExtIEs) runtime.Error!void {
     b.setPath("QoSFlowLevelQoSParameters_ExtIEs");
-    b.setIeContext(@as(i64, v.id), @as(i64, v.criticality));
-    try root.encode_ProtocolIE_ID(b, &v.id);
-    try root.encode_Criticality(b, &v.criticality);
+    b.setIeContext(@as(i64, v.id), @as(i64, @intFromEnum(v.criticality)));
+    try internal.encode_ProtocolIE_ID(b, &v.id);
+    try internal.encode_Criticality(b, &v.criticality);
     if (v.unknown_value) |data| {
         try b.encodeOctetString(data, 0, -1);
         return;
@@ -44,7 +62,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const QoSFlowLevelQoSParameters_ExtIE
             var child_storage = b.newChild();
             defer child_storage.deinit();
             const child = &child_storage;
-            try root.encode_QosMonitoringRequest(child, payload);
+            try internal.encode_QosMonitoringRequest(child, payload);
             if (b.encoding == .aper) b.alignToByte();
             try b.encodeOctetString(child.bytes(), 0, -1);
         },
@@ -53,7 +71,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const QoSFlowLevelQoSParameters_ExtIE
             var child_storage = b.newChild();
             defer child_storage.deinit();
             const child = &child_storage;
-            try root.encode_QosMonitoringReportingFrequency(child, payload);
+            try internal.encode_QosMonitoringReportingFrequency(child, payload);
             if (b.encoding == .aper) b.alignToByte();
             try b.encodeOctetString(child.bytes(), 0, -1);
         },
@@ -62,7 +80,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const QoSFlowLevelQoSParameters_ExtIE
             var child_storage = b.newChild();
             defer child_storage.deinit();
             const child = &child_storage;
-            try root.encode_QoSMonitoringDisabled(child, payload);
+            try internal.encode_QoSMonitoringDisabled(child, payload);
             if (b.encoding == .aper) b.alignToByte();
             try b.encodeOctetString(child.bytes(), 0, -1);
         },
@@ -71,7 +89,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const QoSFlowLevelQoSParameters_ExtIE
             var child_storage = b.newChild();
             defer child_storage.deinit();
             const child = &child_storage;
-            try root.encode_PDUSetQoSParameters(child, payload);
+            try internal.encode_PDUSetQoSParameters(child, payload);
             if (b.encoding == .aper) b.alignToByte();
             try b.encodeOctetString(child.bytes(), 0, -1);
         },
@@ -80,7 +98,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const QoSFlowLevelQoSParameters_ExtIE
             var child_storage = b.newChild();
             defer child_storage.deinit();
             const child = &child_storage;
-            try root.encode_DLPDUSetInformationMarkingSupportIndication(child, payload);
+            try internal.encode_DLPDUSetInformationMarkingSupportIndication(child, payload);
             if (b.encoding == .aper) b.alignToByte();
             try b.encodeOctetString(child.bytes(), 0, -1);
         },
@@ -89,7 +107,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const QoSFlowLevelQoSParameters_ExtIE
             var child_storage = b.newChild();
             defer child_storage.deinit();
             const child = &child_storage;
-            try root.encode_MMSID(child, payload);
+            try internal.encode_MMSID(child, payload);
             if (b.encoding == .aper) b.alignToByte();
             try b.encodeOctetString(child.bytes(), 0, -1);
         },
@@ -98,7 +116,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const QoSFlowLevelQoSParameters_ExtIE
             var child_storage = b.newChild();
             defer child_storage.deinit();
             const child = &child_storage;
-            try root.encode_Indication_of_bitrate_adaptation(child, payload);
+            try internal.encode_Indication_of_bitrate_adaptation(child, payload);
             if (b.encoding == .aper) b.alignToByte();
             try b.encodeOctetString(child.bytes(), 0, -1);
         },
@@ -110,10 +128,10 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!QoSFlowLevelQoSParameters_E
     defer b.leave();
     b.setPath("QoSFlowLevelQoSParameters_ExtIEs");
     var v: QoSFlowLevelQoSParameters_ExtIEs = .{};
-    v.id = try root.decode_ProtocolIE_ID(b);
-    v.criticality = try root.decode_Criticality(b);
-    b.setIeContext(@as(i64, v.id), @as(i64, v.criticality));
-    switch (@as(i64, v.id)) {
+    v.id = try internal.decode_ProtocolIE_ID(b);
+    v.criticality = try internal.decode_Criticality(b);
+    b.setIeContext(@as(i64, v.id), @as(i64, @intFromEnum(v.criticality)));
+    switch (v.id) {
         root.ProtocolIEID_id_QoSMonitoringRequest => {
             b.setPath("QoSFlowLevelQoSParameters_ExtIEs.extension.QosMonitoringRequest");
             if (b.encoding == .aper) b.alignToByte();
@@ -121,7 +139,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!QoSFlowLevelQoSParameters_E
             var child_storage = b.child(data);
             const child = &child_storage;
             var val_tmp: root.QosMonitoringRequest = undefined;
-            val_tmp = try root.decode_QosMonitoringRequest(child);
+            val_tmp = try internal.decode_QosMonitoringRequest(child);
             const ptr = try b.create(root.QosMonitoringRequest);
             ptr.* = val_tmp;
             v.extension = .{ .qos_monitoring_request = ptr };
@@ -133,7 +151,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!QoSFlowLevelQoSParameters_E
             var child_storage = b.child(data);
             const child = &child_storage;
             var val_tmp: root.QosMonitoringReportingFrequency = undefined;
-            val_tmp = try root.decode_QosMonitoringReportingFrequency(child);
+            val_tmp = try internal.decode_QosMonitoringReportingFrequency(child);
             const ptr = try b.create(root.QosMonitoringReportingFrequency);
             ptr.* = val_tmp;
             v.extension = .{ .qos_monitoring_reporting_frequency = ptr };
@@ -145,7 +163,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!QoSFlowLevelQoSParameters_E
             var child_storage = b.child(data);
             const child = &child_storage;
             var val_tmp: root.QoSMonitoringDisabled = undefined;
-            val_tmp = try root.decode_QoSMonitoringDisabled(child);
+            val_tmp = try internal.decode_QoSMonitoringDisabled(child);
             const ptr = try b.create(root.QoSMonitoringDisabled);
             ptr.* = val_tmp;
             v.extension = .{ .qo_s_monitoring_disabled = ptr };
@@ -157,7 +175,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!QoSFlowLevelQoSParameters_E
             var child_storage = b.child(data);
             const child = &child_storage;
             var val_tmp: root.PDUSetQoSParameters = undefined;
-            val_tmp = try root.decode_PDUSetQoSParameters(child);
+            val_tmp = try internal.decode_PDUSetQoSParameters(child);
             const ptr = try b.create(root.PDUSetQoSParameters);
             ptr.* = val_tmp;
             v.extension = .{ .pdu_set_qo_s_parameters = ptr };
@@ -169,7 +187,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!QoSFlowLevelQoSParameters_E
             var child_storage = b.child(data);
             const child = &child_storage;
             var val_tmp: root.DLPDUSetInformationMarkingSupportIndication = undefined;
-            val_tmp = try root.decode_DLPDUSetInformationMarkingSupportIndication(child);
+            val_tmp = try internal.decode_DLPDUSetInformationMarkingSupportIndication(child);
             const ptr = try b.create(root.DLPDUSetInformationMarkingSupportIndication);
             ptr.* = val_tmp;
             v.extension = .{ .dlpdu_set_information_marking_support_indication = ptr };
@@ -181,7 +199,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!QoSFlowLevelQoSParameters_E
             var child_storage = b.child(data);
             const child = &child_storage;
             var val_tmp: root.MMSID = undefined;
-            val_tmp = try root.decode_MMSID(child);
+            val_tmp = try internal.decode_MMSID(child);
             const ptr = try b.create(root.MMSID);
             ptr.* = val_tmp;
             v.extension = .{ .mmsid = ptr };
@@ -193,7 +211,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!QoSFlowLevelQoSParameters_E
             var child_storage = b.child(data);
             const child = &child_storage;
             var val_tmp: root.Indication_of_bitrate_adaptation = undefined;
-            val_tmp = try root.decode_Indication_of_bitrate_adaptation(child);
+            val_tmp = try internal.decode_Indication_of_bitrate_adaptation(child);
             const ptr = try b.create(root.Indication_of_bitrate_adaptation);
             ptr.* = val_tmp;
             v.extension = .{ .indication_of_bitrate_adaptation = ptr };
@@ -206,75 +224,75 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!QoSFlowLevelQoSParameters_E
 }
 
 pub fn validateImpl(v: *const QoSFlowLevelQoSParameters_ExtIEs) runtime.Error!void {
-    switch (@as(i64, v.id)) {
+    switch (v.id) {
         root.ProtocolIEID_id_QoSMonitoringRequest => {
             switch (v.extension) {
                 .qos_monitoring_request => |payload| {
-                    root.validate_QosMonitoringRequest(payload) catch return error.ConstraintViolation;
+                    internal.validate_QosMonitoringRequest(payload) catch return error.ConstraintViolation;
                 },
                 else => return error.ConstraintViolation,
             }
-            if (@as(i64, v.criticality) != root.CriticalityIgnore) return error.ConstraintViolation;
+            if (v.criticality != root.CriticalityIgnore) return error.ConstraintViolation;
             return;
         },
         root.ProtocolIEID_id_QosMonitoringReportingFrequency => {
             switch (v.extension) {
                 .qos_monitoring_reporting_frequency => |payload| {
-                    root.validate_QosMonitoringReportingFrequency(payload) catch return error.ConstraintViolation;
+                    internal.validate_QosMonitoringReportingFrequency(payload) catch return error.ConstraintViolation;
                 },
                 else => return error.ConstraintViolation,
             }
-            if (@as(i64, v.criticality) != root.CriticalityIgnore) return error.ConstraintViolation;
+            if (v.criticality != root.CriticalityIgnore) return error.ConstraintViolation;
             return;
         },
         root.ProtocolIEID_id_QoSMonitoringDisabled => {
             switch (v.extension) {
                 .qo_s_monitoring_disabled => |payload| {
-                    root.validate_QoSMonitoringDisabled(payload) catch return error.ConstraintViolation;
+                    internal.validate_QoSMonitoringDisabled(payload) catch return error.ConstraintViolation;
                 },
                 else => return error.ConstraintViolation,
             }
-            if (@as(i64, v.criticality) != root.CriticalityIgnore) return error.ConstraintViolation;
+            if (v.criticality != root.CriticalityIgnore) return error.ConstraintViolation;
             return;
         },
         root.ProtocolIEID_id_PDUSetQoSParameters => {
             switch (v.extension) {
                 .pdu_set_qo_s_parameters => |payload| {
-                    root.validate_PDUSetQoSParameters(payload) catch return error.ConstraintViolation;
+                    internal.validate_PDUSetQoSParameters(payload) catch return error.ConstraintViolation;
                 },
                 else => return error.ConstraintViolation,
             }
-            if (@as(i64, v.criticality) != root.CriticalityIgnore) return error.ConstraintViolation;
+            if (v.criticality != root.CriticalityIgnore) return error.ConstraintViolation;
             return;
         },
         root.ProtocolIEID_id_DLPDUSetInformationMarkingSupportIndication => {
             switch (v.extension) {
                 .dlpdu_set_information_marking_support_indication => |payload| {
-                    root.validate_DLPDUSetInformationMarkingSupportIndication(payload) catch return error.ConstraintViolation;
+                    internal.validate_DLPDUSetInformationMarkingSupportIndication(payload) catch return error.ConstraintViolation;
                 },
                 else => return error.ConstraintViolation,
             }
-            if (@as(i64, v.criticality) != root.CriticalityIgnore) return error.ConstraintViolation;
+            if (v.criticality != root.CriticalityIgnore) return error.ConstraintViolation;
             return;
         },
         root.ProtocolIEID_id_MMSID => {
             switch (v.extension) {
                 .mmsid => |payload| {
-                    root.validate_MMSID(payload) catch return error.ConstraintViolation;
+                    internal.validate_MMSID(payload) catch return error.ConstraintViolation;
                 },
                 else => return error.ConstraintViolation,
             }
-            if (@as(i64, v.criticality) != root.CriticalityIgnore) return error.ConstraintViolation;
+            if (v.criticality != root.CriticalityIgnore) return error.ConstraintViolation;
             return;
         },
         root.ProtocolIEID_id_Indication_of_bitrate_adaptation => {
             switch (v.extension) {
                 .indication_of_bitrate_adaptation => |payload| {
-                    root.validate_Indication_of_bitrate_adaptation(payload) catch return error.ConstraintViolation;
+                    internal.validate_Indication_of_bitrate_adaptation(payload) catch return error.ConstraintViolation;
                 },
                 else => return error.ConstraintViolation,
             }
-            if (@as(i64, v.criticality) != root.CriticalityIgnore) return error.ConstraintViolation;
+            if (v.criticality != root.CriticalityIgnore) return error.ConstraintViolation;
             return;
         },
         else => {

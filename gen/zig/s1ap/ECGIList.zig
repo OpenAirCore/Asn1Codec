@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // ECGIList is a SEQUENCE OF type
 pub const ECGIList = []root.EUTRAN_CGI;
@@ -11,7 +12,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const ECGIList) runtime.Error!void {
     b.setPath("ECGIList");
     try runtime.encodeList(b, root.EUTRAN_CGI, v.*, 1, root.maxnoofCellID, false, struct {
         fn item(enc: *runtime.Encoder, item_val: *const root.EUTRAN_CGI) runtime.Error!void {
-            try root.encode_EUTRAN_CGI(enc, &item_val.*);
+            try internal.encode_EUTRAN_CGI(enc, &item_val.*);
         }
     }.item);
 }
@@ -22,7 +23,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!ECGIList {
     b.setPath("ECGIList");
     return try runtime.decodeList(b, root.EUTRAN_CGI, 1, root.maxnoofCellID, false, struct {
         fn item(dec: *runtime.Decoder) runtime.Error!root.EUTRAN_CGI {
-            return try root.decode_EUTRAN_CGI(dec);
+            return try internal.decode_EUTRAN_CGI(dec);
         }
     }.item);
 }

@@ -3,6 +3,10 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
+
+pub const CB_Msg3_Config_r19_Cb_Msg3_ResponseWindowTimer_r19 = enum(i64) { sf240 = 0, sf480 = 1, sf960 = 2, sf1920 = 3, sf3840 = 4, sf5760 = 5, sf7680 = 6, sf10240 = 7, };
+pub const CB_Msg3_Config_r19_Cb_Msg3_MaxAttemptNum_r19 = enum(i64) { n2 = 0, n3 = 1, n4 = 2, n5 = 3, n6 = 4, n7 = 5, n8 = 6, n10 = 7, };
 
 // CB_Msg3_Config_r19 is a SEQUENCE type
 pub const CB_Msg3_Config_r19 = struct {
@@ -12,23 +16,40 @@ pub const CB_Msg3_Config_r19 = struct {
     cb_msg3_pucch_config_r19: root.CB_Msg3_PUCCH_Config_r19 = .{},
     cb_msg3_pusch_config_r19: root.CB_Msg3_PUSCH_Config_r19 = .{},
     cb_msg3_tx_window_r19: ?root.CB_Msg3_Config_r19_Cb_Msg3_TxWindow_r19 = null,
-    cb_msg3_response_window_timer_r19: i64 = 0,
-    cb_msg3_max_attempt_num_r19: ?i64 = null,
+    cb_msg3_response_window_timer_r19: CB_Msg3_Config_r19_Cb_Msg3_ResponseWindowTimer_r19 = @as(CB_Msg3_Config_r19_Cb_Msg3_ResponseWindowTimer_r19, .sf240),
+    cb_msg3_max_attempt_num_r19: ?CB_Msg3_Config_r19_Cb_Msg3_MaxAttemptNum_r19 = null,
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
@@ -39,27 +60,29 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const CB_Msg3_Config_r19) runtime.Err
     b.setPath("CB_Msg3_Config_r19.cb-Msg3-NumOfReplicas-r19");
     try b.encodeConstrainedInt(@as(i64, v.cb_msg3_num_of_replicas_r19), 1, 4);
     b.setPath("CB_Msg3_Config_r19.cb-Msg3-TimeResource-r19");
-    try root.encode_CB_Msg3_Config_r19_Cb_Msg3_TimeResource_r19(b, &v.cb_msg3_time_resource_r19);
+    try internal.encode_CB_Msg3_Config_r19_Cb_Msg3_TimeResource_r19(b, &v.cb_msg3_time_resource_r19);
     b.setPath("CB_Msg3_Config_r19.cb-Msg3-MPDCCH-Config-r19");
-    try root.encode_CB_Msg3_MPDCCH_Config_r19(b, &v.cb_msg3_mpdcch_config_r19);
+    try internal.encode_CB_Msg3_MPDCCH_Config_r19(b, &v.cb_msg3_mpdcch_config_r19);
     b.setPath("CB_Msg3_Config_r19.cb-Msg3-PUCCH-Config-r19");
-    try root.encode_CB_Msg3_PUCCH_Config_r19(b, &v.cb_msg3_pucch_config_r19);
+    try internal.encode_CB_Msg3_PUCCH_Config_r19(b, &v.cb_msg3_pucch_config_r19);
     b.setPath("CB_Msg3_Config_r19.cb-Msg3-PUSCH-Config-r19");
-    try root.encode_CB_Msg3_PUSCH_Config_r19(b, &v.cb_msg3_pusch_config_r19);
+    try internal.encode_CB_Msg3_PUSCH_Config_r19(b, &v.cb_msg3_pusch_config_r19);
     if (v.cb_msg3_tx_window_r19 != null) {
         b.setPath("CB_Msg3_Config_r19.cb-Msg3-TxWindow-r19");
         if (v.cb_msg3_tx_window_r19) |*val| {
             runtime.ignore(val);
-            try root.encode_CB_Msg3_Config_r19_Cb_Msg3_TxWindow_r19(b, &val.*);
+            try internal.encode_CB_Msg3_Config_r19_Cb_Msg3_TxWindow_r19(b, &val.*);
         }
     }
     b.setPath("CB_Msg3_Config_r19.cb-Msg3-ResponseWindowTimer-r19");
-    try b.encodeEnumerated(@as(i64, v.cb_msg3_response_window_timer_r19), 8);
+    const _enum_int_295: i64 = @intFromEnum(v.cb_msg3_response_window_timer_r19);
+    try b.encodeEnumerated(_enum_int_295, 8);
     if (v.cb_msg3_max_attempt_num_r19 != null) {
         b.setPath("CB_Msg3_Config_r19.cb-Msg3-MaxAttemptNum-r19");
         if (v.cb_msg3_max_attempt_num_r19) |*val| {
             runtime.ignore(val);
-            try b.encodeEnumerated(@as(i64, val.*), 8);
+            const _enum_int_296: i64 = @intFromEnum(val.*);
+            try b.encodeEnumerated(_enum_int_296, 8);
         }
     }
 }
@@ -74,24 +97,24 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!CB_Msg3_Config_r19 {
     b.setPath("CB_Msg3_Config_r19.cb-Msg3-NumOfReplicas-r19");
     v.cb_msg3_num_of_replicas_r19 = try b.decodeConstrainedInt(1, 4);
     b.setPath("CB_Msg3_Config_r19.cb-Msg3-TimeResource-r19");
-    v.cb_msg3_time_resource_r19 = try root.decode_CB_Msg3_Config_r19_Cb_Msg3_TimeResource_r19(b);
+    v.cb_msg3_time_resource_r19 = try internal.decode_CB_Msg3_Config_r19_Cb_Msg3_TimeResource_r19(b);
     b.setPath("CB_Msg3_Config_r19.cb-Msg3-MPDCCH-Config-r19");
-    v.cb_msg3_mpdcch_config_r19 = try root.decode_CB_Msg3_MPDCCH_Config_r19(b);
+    v.cb_msg3_mpdcch_config_r19 = try internal.decode_CB_Msg3_MPDCCH_Config_r19(b);
     b.setPath("CB_Msg3_Config_r19.cb-Msg3-PUCCH-Config-r19");
-    v.cb_msg3_pucch_config_r19 = try root.decode_CB_Msg3_PUCCH_Config_r19(b);
+    v.cb_msg3_pucch_config_r19 = try internal.decode_CB_Msg3_PUCCH_Config_r19(b);
     b.setPath("CB_Msg3_Config_r19.cb-Msg3-PUSCH-Config-r19");
-    v.cb_msg3_pusch_config_r19 = try root.decode_CB_Msg3_PUSCH_Config_r19(b);
+    v.cb_msg3_pusch_config_r19 = try internal.decode_CB_Msg3_PUSCH_Config_r19(b);
     if (_p_5) {
         b.setPath("CB_Msg3_Config_r19.cb-Msg3-TxWindow-r19");
-        v.cb_msg3_tx_window_r19 = try root.decode_CB_Msg3_Config_r19_Cb_Msg3_TxWindow_r19(b);
+        v.cb_msg3_tx_window_r19 = try internal.decode_CB_Msg3_Config_r19_Cb_Msg3_TxWindow_r19(b);
     } else {
         v.cb_msg3_tx_window_r19 = null;
     }
     b.setPath("CB_Msg3_Config_r19.cb-Msg3-ResponseWindowTimer-r19");
-    v.cb_msg3_response_window_timer_r19 = try b.decodeEnumerated(8);
+    v.cb_msg3_response_window_timer_r19 = @enumFromInt(try b.decodeEnumerated(8));
     if (_p_7) {
         b.setPath("CB_Msg3_Config_r19.cb-Msg3-MaxAttemptNum-r19");
-        v.cb_msg3_max_attempt_num_r19 = try b.decodeEnumerated(8);
+        v.cb_msg3_max_attempt_num_r19 = @enumFromInt(try b.decodeEnumerated(8));
     } else {
         v.cb_msg3_max_attempt_num_r19 = null;
     }

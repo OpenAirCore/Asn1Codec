@@ -3,38 +3,63 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
+
+pub const NPDCCH_SC_MCCH_Config_NB_r14_Npdcch_NumRepetitions_SC_MCCH_r14 = enum(i64) { r1 = 0, r2 = 1, r4 = 2, r8 = 3, r16 = 4, r32 = 5, r64 = 6, r128 = 7, r256 = 8, r512 = 9, r1024 = 10, r2048 = 11, };
+pub const NPDCCH_SC_MCCH_Config_NB_r14_Npdcch_StartSF_SC_MCCH_r14 = enum(i64) { v1dot5 = 0, v2 = 1, v4 = 2, v8 = 3, v16 = 4, v32 = 5, v48 = 6, v64 = 7, };
+pub const NPDCCH_SC_MCCH_Config_NB_r14_Npdcch_Offset_SC_MCCH_r14 = enum(i64) { zero = 0, one_eighth = 1, one_quarter = 2, three_eighth = 3, one_half = 4, five_eighth = 5, three_quarter = 6, seven_eighth = 7, };
 
 // NPDCCH_SC_MCCH_Config_NB_r14 is a SEQUENCE type
 pub const NPDCCH_SC_MCCH_Config_NB_r14 = struct {
-    npdcch_num_repetitions_sc_mcch_r14: i64 = 0,
-    npdcch_start_sf_sc_mcch_r14: i64 = 0,
-    npdcch_offset_sc_mcch_r14: i64 = 0,
+    npdcch_num_repetitions_sc_mcch_r14: NPDCCH_SC_MCCH_Config_NB_r14_Npdcch_NumRepetitions_SC_MCCH_r14 = @as(NPDCCH_SC_MCCH_Config_NB_r14_Npdcch_NumRepetitions_SC_MCCH_r14, .r1),
+    npdcch_start_sf_sc_mcch_r14: NPDCCH_SC_MCCH_Config_NB_r14_Npdcch_StartSF_SC_MCCH_r14 = @as(NPDCCH_SC_MCCH_Config_NB_r14_Npdcch_StartSF_SC_MCCH_r14, .v1dot5),
+    npdcch_offset_sc_mcch_r14: NPDCCH_SC_MCCH_Config_NB_r14_Npdcch_Offset_SC_MCCH_r14 = @as(NPDCCH_SC_MCCH_Config_NB_r14_Npdcch_Offset_SC_MCCH_r14, .zero),
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const NPDCCH_SC_MCCH_Config_NB_r14) runtime.Error!void {
     b.setPath("NPDCCH_SC_MCCH_Config_NB_r14");
     b.setPath("NPDCCH_SC_MCCH_Config_NB_r14.npdcch-NumRepetitions-SC-MCCH-r14");
-    try b.encodeEnumerated(@as(i64, v.npdcch_num_repetitions_sc_mcch_r14), 12);
+    const _enum_int_1400: i64 = @intFromEnum(v.npdcch_num_repetitions_sc_mcch_r14);
+    try b.encodeEnumerated(_enum_int_1400, 12);
     b.setPath("NPDCCH_SC_MCCH_Config_NB_r14.npdcch-StartSF-SC-MCCH-r14");
-    try b.encodeEnumerated(@as(i64, v.npdcch_start_sf_sc_mcch_r14), 8);
+    const _enum_int_1401: i64 = @intFromEnum(v.npdcch_start_sf_sc_mcch_r14);
+    try b.encodeEnumerated(_enum_int_1401, 8);
     b.setPath("NPDCCH_SC_MCCH_Config_NB_r14.npdcch-Offset-SC-MCCH-r14");
-    try b.encodeEnumerated(@as(i64, v.npdcch_offset_sc_mcch_r14), 8);
+    const _enum_int_1402: i64 = @intFromEnum(v.npdcch_offset_sc_mcch_r14);
+    try b.encodeEnumerated(_enum_int_1402, 8);
 }
 
 pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!NPDCCH_SC_MCCH_Config_NB_r14 {
@@ -43,11 +68,11 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!NPDCCH_SC_MCCH_Config_NB_r1
     b.setPath("NPDCCH_SC_MCCH_Config_NB_r14");
     var v: NPDCCH_SC_MCCH_Config_NB_r14 = .{};
     b.setPath("NPDCCH_SC_MCCH_Config_NB_r14.npdcch-NumRepetitions-SC-MCCH-r14");
-    v.npdcch_num_repetitions_sc_mcch_r14 = try b.decodeEnumerated(12);
+    v.npdcch_num_repetitions_sc_mcch_r14 = @enumFromInt(try b.decodeEnumerated(12));
     b.setPath("NPDCCH_SC_MCCH_Config_NB_r14.npdcch-StartSF-SC-MCCH-r14");
-    v.npdcch_start_sf_sc_mcch_r14 = try b.decodeEnumerated(8);
+    v.npdcch_start_sf_sc_mcch_r14 = @enumFromInt(try b.decodeEnumerated(8));
     b.setPath("NPDCCH_SC_MCCH_Config_NB_r14.npdcch-Offset-SC-MCCH-r14");
-    v.npdcch_offset_sc_mcch_r14 = try b.decodeEnumerated(8);
+    v.npdcch_offset_sc_mcch_r14 = @enumFromInt(try b.decodeEnumerated(8));
     return v;
 }
 

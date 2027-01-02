@@ -3,31 +3,57 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
+
+pub const MeasParameters_v1310_Rs_SINR_Meas_r13 = enum(i64) { supported = 0, };
+pub const MeasParameters_v1310_AllowedCellList_r13 = enum(i64) { supported = 0, };
+pub const MeasParameters_v1310_ExtendedMaxObjectId_r13 = enum(i64) { supported = 0, };
+pub const MeasParameters_v1310_Ul_PDCP_Delay_r13 = enum(i64) { supported = 0, };
+pub const MeasParameters_v1310_ExtendedFreqPriorities_r13 = enum(i64) { supported = 0, };
+pub const MeasParameters_v1310_MultiBandInfoReport_r13 = enum(i64) { supported = 0, };
+pub const MeasParameters_v1310_Rssi_AndChannelOccupancyReporting_r13 = enum(i64) { supported = 0, };
 
 // MeasParameters_v1310 is a SEQUENCE type
 pub const MeasParameters_v1310 = struct {
-    rs_sinr_meas_r13: ?i64 = null,
-    allowed_cell_list_r13: ?i64 = null,
-    extended_max_object_id_r13: ?i64 = null,
-    ul_pdcp_delay_r13: ?i64 = null,
-    extended_freq_priorities_r13: ?i64 = null,
-    multi_band_info_report_r13: ?i64 = null,
-    rssi_and_channel_occupancy_reporting_r13: ?i64 = null,
+    rs_sinr_meas_r13: ?MeasParameters_v1310_Rs_SINR_Meas_r13 = null,
+    allowed_cell_list_r13: ?MeasParameters_v1310_AllowedCellList_r13 = null,
+    extended_max_object_id_r13: ?MeasParameters_v1310_ExtendedMaxObjectId_r13 = null,
+    ul_pdcp_delay_r13: ?MeasParameters_v1310_Ul_PDCP_Delay_r13 = null,
+    extended_freq_priorities_r13: ?MeasParameters_v1310_ExtendedFreqPriorities_r13 = null,
+    multi_band_info_report_r13: ?MeasParameters_v1310_MultiBandInfoReport_r13 = null,
+    rssi_and_channel_occupancy_reporting_r13: ?MeasParameters_v1310_Rssi_AndChannelOccupancyReporting_r13 = null,
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
@@ -44,49 +70,56 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const MeasParameters_v1310) runtime.E
         b.setPath("MeasParameters_v1310.rs-SINR-Meas-r13");
         if (v.rs_sinr_meas_r13) |*val| {
             runtime.ignore(val);
-            try b.encodeEnumerated(@as(i64, val.*), 1);
+            const _enum_int_927: i64 = @intFromEnum(val.*);
+            try b.encodeEnumerated(_enum_int_927, 1);
         }
     }
     if (v.allowed_cell_list_r13 != null) {
         b.setPath("MeasParameters_v1310.allowedCellList-r13");
         if (v.allowed_cell_list_r13) |*val| {
             runtime.ignore(val);
-            try b.encodeEnumerated(@as(i64, val.*), 1);
+            const _enum_int_928: i64 = @intFromEnum(val.*);
+            try b.encodeEnumerated(_enum_int_928, 1);
         }
     }
     if (v.extended_max_object_id_r13 != null) {
         b.setPath("MeasParameters_v1310.extendedMaxObjectId-r13");
         if (v.extended_max_object_id_r13) |*val| {
             runtime.ignore(val);
-            try b.encodeEnumerated(@as(i64, val.*), 1);
+            const _enum_int_929: i64 = @intFromEnum(val.*);
+            try b.encodeEnumerated(_enum_int_929, 1);
         }
     }
     if (v.ul_pdcp_delay_r13 != null) {
         b.setPath("MeasParameters_v1310.ul-PDCP-Delay-r13");
         if (v.ul_pdcp_delay_r13) |*val| {
             runtime.ignore(val);
-            try b.encodeEnumerated(@as(i64, val.*), 1);
+            const _enum_int_930: i64 = @intFromEnum(val.*);
+            try b.encodeEnumerated(_enum_int_930, 1);
         }
     }
     if (v.extended_freq_priorities_r13 != null) {
         b.setPath("MeasParameters_v1310.extendedFreqPriorities-r13");
         if (v.extended_freq_priorities_r13) |*val| {
             runtime.ignore(val);
-            try b.encodeEnumerated(@as(i64, val.*), 1);
+            const _enum_int_931: i64 = @intFromEnum(val.*);
+            try b.encodeEnumerated(_enum_int_931, 1);
         }
     }
     if (v.multi_band_info_report_r13 != null) {
         b.setPath("MeasParameters_v1310.multiBandInfoReport-r13");
         if (v.multi_band_info_report_r13) |*val| {
             runtime.ignore(val);
-            try b.encodeEnumerated(@as(i64, val.*), 1);
+            const _enum_int_932: i64 = @intFromEnum(val.*);
+            try b.encodeEnumerated(_enum_int_932, 1);
         }
     }
     if (v.rssi_and_channel_occupancy_reporting_r13 != null) {
         b.setPath("MeasParameters_v1310.rssi-AndChannelOccupancyReporting-r13");
         if (v.rssi_and_channel_occupancy_reporting_r13) |*val| {
             runtime.ignore(val);
-            try b.encodeEnumerated(@as(i64, val.*), 1);
+            const _enum_int_933: i64 = @intFromEnum(val.*);
+            try b.encodeEnumerated(_enum_int_933, 1);
         }
     }
 }
@@ -105,43 +138,43 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!MeasParameters_v1310 {
     const _p_6 = try b.decodeBoolean();
     if (_p_0) {
         b.setPath("MeasParameters_v1310.rs-SINR-Meas-r13");
-        v.rs_sinr_meas_r13 = try b.decodeEnumerated(1);
+        v.rs_sinr_meas_r13 = @enumFromInt(try b.decodeEnumerated(1));
     } else {
         v.rs_sinr_meas_r13 = null;
     }
     if (_p_1) {
         b.setPath("MeasParameters_v1310.allowedCellList-r13");
-        v.allowed_cell_list_r13 = try b.decodeEnumerated(1);
+        v.allowed_cell_list_r13 = @enumFromInt(try b.decodeEnumerated(1));
     } else {
         v.allowed_cell_list_r13 = null;
     }
     if (_p_2) {
         b.setPath("MeasParameters_v1310.extendedMaxObjectId-r13");
-        v.extended_max_object_id_r13 = try b.decodeEnumerated(1);
+        v.extended_max_object_id_r13 = @enumFromInt(try b.decodeEnumerated(1));
     } else {
         v.extended_max_object_id_r13 = null;
     }
     if (_p_3) {
         b.setPath("MeasParameters_v1310.ul-PDCP-Delay-r13");
-        v.ul_pdcp_delay_r13 = try b.decodeEnumerated(1);
+        v.ul_pdcp_delay_r13 = @enumFromInt(try b.decodeEnumerated(1));
     } else {
         v.ul_pdcp_delay_r13 = null;
     }
     if (_p_4) {
         b.setPath("MeasParameters_v1310.extendedFreqPriorities-r13");
-        v.extended_freq_priorities_r13 = try b.decodeEnumerated(1);
+        v.extended_freq_priorities_r13 = @enumFromInt(try b.decodeEnumerated(1));
     } else {
         v.extended_freq_priorities_r13 = null;
     }
     if (_p_5) {
         b.setPath("MeasParameters_v1310.multiBandInfoReport-r13");
-        v.multi_band_info_report_r13 = try b.decodeEnumerated(1);
+        v.multi_band_info_report_r13 = @enumFromInt(try b.decodeEnumerated(1));
     } else {
         v.multi_band_info_report_r13 = null;
     }
     if (_p_6) {
         b.setPath("MeasParameters_v1310.rssi-AndChannelOccupancyReporting-r13");
-        v.rssi_and_channel_occupancy_reporting_r13 = try b.decodeEnumerated(1);
+        v.rssi_and_channel_occupancy_reporting_r13 = @enumFromInt(try b.decodeEnumerated(1));
     } else {
         v.rssi_and_channel_occupancy_reporting_r13 = null;
     }

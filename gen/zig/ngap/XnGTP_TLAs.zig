@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // XnGTP_TLAs is a SEQUENCE OF type
 pub const XnGTP_TLAs = []root.TransportLayerAddress;
@@ -11,7 +12,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const XnGTP_TLAs) runtime.Error!void 
     b.setPath("XnGTP_TLAs");
     try runtime.encodeList(b, root.TransportLayerAddress, v.*, 1, 16, false, struct {
         fn item(enc: *runtime.Encoder, item_val: *const root.TransportLayerAddress) runtime.Error!void {
-            try root.encode_TransportLayerAddress(enc, &item_val.*);
+            try internal.encode_TransportLayerAddress(enc, &item_val.*);
         }
     }.item);
 }
@@ -22,7 +23,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!XnGTP_TLAs {
     b.setPath("XnGTP_TLAs");
     return try runtime.decodeList(b, root.TransportLayerAddress, 1, 16, false, struct {
         fn item(dec: *runtime.Decoder) runtime.Error!root.TransportLayerAddress {
-            return try root.decode_TransportLayerAddress(dec);
+            return try internal.decode_TransportLayerAddress(dec);
         }
     }.item);
 }

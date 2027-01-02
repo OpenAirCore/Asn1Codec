@@ -3,20 +3,58 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // SL_RestrictResourceReservationPeriod_r14 is an ENUMERATED type
-pub const SL_RestrictResourceReservationPeriod_r14 = i64;
+pub const SL_RestrictResourceReservationPeriod_r14 = enum(i64) {
+    v0dot2 = 0,
+    v0dot5 = 1,
+    v1 = 2,
+    v2 = 3,
+    v3 = 4,
+    v4 = 5,
+    v5 = 6,
+    v6 = 7,
+    v7 = 8,
+    v8 = 9,
+    v9 = 10,
+    v10 = 11,
+    spare4 = 12,
+    spare3 = 13,
+    spare2 = 14,
+    spare1 = 15,
+};
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const SL_RestrictResourceReservationPeriod_r14) runtime.Error!void {
     b.setPath("SL_RestrictResourceReservationPeriod_r14");
-    try b.encodeEnumerated(v.*, 16);
+    const _int: i64 = @intFromEnum(v.*);
+    try b.encodeEnumerated(_int, 16);
 }
 
 pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SL_RestrictResourceReservationPeriod_r14 {
     try b.enter();
     defer b.leave();
     b.setPath("SL_RestrictResourceReservationPeriod_r14");
-    return try b.decodeEnumerated(16);
+    const _raw = try b.decodeEnumerated(16);
+    return switch (_raw) {
+        0 => .v0dot2,
+        1 => .v0dot5,
+        2 => .v1,
+        3 => .v2,
+        4 => .v3,
+        5 => .v4,
+        6 => .v5,
+        7 => .v6,
+        8 => .v7,
+        9 => .v8,
+        10 => .v9,
+        11 => .v10,
+        12 => .spare4,
+        13 => .spare3,
+        14 => .spare2,
+        15 => .spare1,
+        else => return b.fail(error.InvalidEnum),
+    };
 }
 
 pub fn validateImpl(v: *const SL_RestrictResourceReservationPeriod_r14) runtime.Error!void { _ = v; }

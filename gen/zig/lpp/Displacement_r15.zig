@@ -3,16 +3,20 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
+
+pub const Displacement_r15_BearingRef_r15 = enum(i64) { geographic_north = 0, magnetic_north = 1, local = 2, };
+pub const Displacement_r15_VerticalDirection_r15 = enum(i64) { upward = 0, downward = 1, };
 
 // Displacement_r15 is a SEQUENCE type
 pub const Displacement_r15 = struct {
     bearing_r15: i64 = 0,
     bearing_unc_confidence_r15: ?i64 = null,
-    bearing_ref_r15: i64 = 0,
+    bearing_ref_r15: Displacement_r15_BearingRef_r15 = @as(Displacement_r15_BearingRef_r15, .geographic_north),
     horizontal_distance_r15: i64 = 0,
     horizontal_distance_unc_r15: ?i64 = null,
     horizontal_unc_confidence_r15: ?i64 = null,
-    vertical_direction_r15: ?i64 = null,
+    vertical_direction_r15: ?Displacement_r15_VerticalDirection_r15 = null,
     vertical_distance_r15: ?i64 = null,
     vertical_distance_unc_r15: ?i64 = null,
     vertical_unc_confidence_r15: ?i64 = null,
@@ -20,20 +24,37 @@ pub const Displacement_r15 = struct {
     unknown_extension_raw: runtime.BitString = .{},
     pub fn useTypedExtensions(self: *@This()) void { self.unknown_extension_raw = .{}; }
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
@@ -58,7 +79,8 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const Displacement_r15) runtime.Error
         }
     }
     b.setPath("Displacement_r15.bearingRef-r15");
-    try b.encodeEnumerated(@as(i64, v.bearing_ref_r15), 3);
+    const _enum_int_526: i64 = @intFromEnum(v.bearing_ref_r15);
+    try b.encodeEnumerated(_enum_int_526, 3);
     b.setPath("Displacement_r15.horizontalDistance-r15");
     try b.encodeConstrainedInt(@as(i64, v.horizontal_distance_r15), 0, 8191);
     if (v.horizontal_distance_unc_r15 != null) {
@@ -79,7 +101,8 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const Displacement_r15) runtime.Error
         b.setPath("Displacement_r15.verticalDirection-r15");
         if (v.vertical_direction_r15) |*val| {
             runtime.ignore(val);
-            try b.encodeEnumerated(@as(i64, val.*), 2);
+            const _enum_int_527: i64 = @intFromEnum(val.*);
+            try b.encodeEnumerated(_enum_int_527, 2);
         }
     }
     if (v.vertical_distance_r15 != null) {
@@ -150,7 +173,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!Displacement_r15 {
         v.bearing_unc_confidence_r15 = null;
     }
     b.setPath("Displacement_r15.bearingRef-r15");
-    v.bearing_ref_r15 = try b.decodeEnumerated(3);
+    v.bearing_ref_r15 = @enumFromInt(try b.decodeEnumerated(3));
     b.setPath("Displacement_r15.horizontalDistance-r15");
     v.horizontal_distance_r15 = try b.decodeConstrainedInt(0, 8191);
     if (_p_4) {
@@ -167,7 +190,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!Displacement_r15 {
     }
     if (_p_6) {
         b.setPath("Displacement_r15.verticalDirection-r15");
-        v.vertical_direction_r15 = try b.decodeEnumerated(2);
+        v.vertical_direction_r15 = @enumFromInt(try b.decodeEnumerated(2));
     } else {
         v.vertical_direction_r15 = null;
     }

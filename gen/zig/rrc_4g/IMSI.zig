@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // IMSI is a SEQUENCE OF type
 pub const IMSI = []root.IMSI_Digit;
@@ -11,7 +12,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const IMSI) runtime.Error!void {
     b.setPath("IMSI");
     try runtime.encodeList(b, root.IMSI_Digit, v.*, 6, 21, false, struct {
         fn item(enc: *runtime.Encoder, item_val: *const root.IMSI_Digit) runtime.Error!void {
-            try root.encode_IMSI_Digit(enc, &item_val.*);
+            try internal.encode_IMSI_Digit(enc, &item_val.*);
         }
     }.item);
 }
@@ -22,7 +23,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!IMSI {
     b.setPath("IMSI");
     return try runtime.decodeList(b, root.IMSI_Digit, 6, 21, false, struct {
         fn item(dec: *runtime.Decoder) runtime.Error!root.IMSI_Digit {
-            return try root.decode_IMSI_Digit(dec);
+            return try internal.decode_IMSI_Digit(dec);
         }
     }.item);
 }

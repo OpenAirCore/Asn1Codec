@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // AllowedCAG_ID_List_perPLMN is a SEQUENCE OF type
 pub const AllowedCAG_ID_List_perPLMN = []root.CAG_Identifier;
@@ -11,7 +12,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const AllowedCAG_ID_List_perPLMN) run
     b.setPath("AllowedCAG_ID_List_perPLMN");
     try runtime.encodeList(b, root.CAG_Identifier, v.*, 1, root.maxnoofCAGsperPLMN, false, struct {
         fn item(enc: *runtime.Encoder, item_val: *const root.CAG_Identifier) runtime.Error!void {
-            try root.encode_CAG_Identifier(enc, &item_val.*);
+            try internal.encode_CAG_Identifier(enc, &item_val.*);
         }
     }.item);
 }
@@ -22,7 +23,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!AllowedCAG_ID_List_perPLMN 
     b.setPath("AllowedCAG_ID_List_perPLMN");
     return try runtime.decodeList(b, root.CAG_Identifier, 1, root.maxnoofCAGsperPLMN, false, struct {
         fn item(dec: *runtime.Decoder) runtime.Error!root.CAG_Identifier {
-            return try root.decode_CAG_Identifier(dec);
+            return try internal.decode_CAG_Identifier(dec);
         }
     }.item);
 }

@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // IPtolayer2TrafficMappingInfoList is a SEQUENCE OF type
 pub const IPtolayer2TrafficMappingInfoList = []root.IPtolayer2TrafficMappingInfo_Item;
@@ -11,7 +12,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const IPtolayer2TrafficMappingInfoLis
     b.setPath("IPtolayer2TrafficMappingInfoList");
     try runtime.encodeList(b, root.IPtolayer2TrafficMappingInfo_Item, v.*, 1, root.maxnoofMappingEntries, false, struct {
         fn item(enc: *runtime.Encoder, item_val: *const root.IPtolayer2TrafficMappingInfo_Item) runtime.Error!void {
-            try root.encode_IPtolayer2TrafficMappingInfo_Item(enc, &item_val.*);
+            try internal.encode_IPtolayer2TrafficMappingInfo_Item(enc, &item_val.*);
         }
     }.item);
 }
@@ -22,7 +23,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!IPtolayer2TrafficMappingInf
     b.setPath("IPtolayer2TrafficMappingInfoList");
     return try runtime.decodeList(b, root.IPtolayer2TrafficMappingInfo_Item, 1, root.maxnoofMappingEntries, false, struct {
         fn item(dec: *runtime.Decoder) runtime.Error!root.IPtolayer2TrafficMappingInfo_Item {
-            return try root.decode_IPtolayer2TrafficMappingInfo_Item(dec);
+            return try internal.decode_IPtolayer2TrafficMappingInfo_Item(dec);
         }
     }.item);
 }

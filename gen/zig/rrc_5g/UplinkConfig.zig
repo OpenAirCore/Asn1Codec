@@ -3,6 +3,13 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
+
+pub const UplinkConfig_EnablePL_RS_UpdateForPUSCH_SRS_r16 = enum(i64) { enabled = 0, };
+pub const UplinkConfig_EnableDefaultBeamPL_ForPUSCH0_0_r16 = enum(i64) { enabled = 0, };
+pub const UplinkConfig_EnableDefaultBeamPL_ForPUCCH_r16 = enum(i64) { enabled = 0, };
+pub const UplinkConfig_EnableDefaultBeamPL_ForSRS_r16 = enum(i64) { enabled = 0, };
+pub const UplinkConfig_Mpr_PowerBoost_FR2_r16 = enum(i64) { true = 0, };
 
 // UplinkConfig is a SEQUENCE type
 pub const UplinkConfig = struct {
@@ -14,30 +21,47 @@ pub const UplinkConfig = struct {
     carrier_switching: ?root.SetupRelease = null,
     power_boost_pi2_bpsk: ?bool = null,
     uplink_channel_bw_per_scs_list: ?[]root.SCS_SpecificCarrier = null,
-    enable_pl_rs_update_for_pusch_srs_r16: ?i64 = null,
-    enable_default_beam_pl_for_pusch0_0_r16: ?i64 = null,
-    enable_default_beam_pl_for_pucch_r16: ?i64 = null,
-    enable_default_beam_pl_for_srs_r16: ?i64 = null,
+    enable_pl_rs_update_for_pusch_srs_r16: ?UplinkConfig_EnablePL_RS_UpdateForPUSCH_SRS_r16 = null,
+    enable_default_beam_pl_for_pusch0_0_r16: ?UplinkConfig_EnableDefaultBeamPL_ForPUSCH0_0_r16 = null,
+    enable_default_beam_pl_for_pucch_r16: ?UplinkConfig_EnableDefaultBeamPL_ForPUCCH_r16 = null,
+    enable_default_beam_pl_for_srs_r16: ?UplinkConfig_EnableDefaultBeamPL_ForSRS_r16 = null,
     uplink_tx_switching_r16: ?root.SetupRelease = null,
-    mpr_power_boost_fr2_r16: ?i64 = null,
+    mpr_power_boost_fr2_r16: ?UplinkConfig_Mpr_PowerBoost_FR2_r16 = null,
     unknown_extension_payloads: []?[]u8 = &.{},
     unknown_extension_raw: runtime.BitString = .{},
     pub fn useTypedExtensions(self: *@This()) void { self.unknown_extension_raw = .{}; }
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
@@ -63,42 +87,42 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const UplinkConfig) runtime.Error!voi
         b.setPath("UplinkConfig.initialUplinkBWP");
         if (v.initial_uplink_bwp) |*val| {
             runtime.ignore(val);
-            try root.encode_BWP_UplinkDedicated(b, &val.*);
+            try internal.encode_BWP_UplinkDedicated(b, &val.*);
         }
     }
     if (v.uplink_bwp_to_release_list != null) {
         b.setPath("UplinkConfig.uplinkBWP-ToReleaseList");
         if (v.uplink_bwp_to_release_list) |*val| {
             runtime.ignore(val);
-            try runtime.encodeList(b, root.BWP_Id, val.*, 1, root.maxNrofBWPs, false, root.encode_BWP_Id);
+            try runtime.encodeList(b, root.BWP_Id, val.*, 1, root.maxNrofBWPs, false, internal.encode_BWP_Id);
         }
     }
     if (v.uplink_bwp_to_add_mod_list != null) {
         b.setPath("UplinkConfig.uplinkBWP-ToAddModList");
         if (v.uplink_bwp_to_add_mod_list) |*val| {
             runtime.ignore(val);
-            try runtime.encodeList(b, root.BWP_Uplink, val.*, 1, root.maxNrofBWPs, false, root.encode_BWP_Uplink);
+            try runtime.encodeList(b, root.BWP_Uplink, val.*, 1, root.maxNrofBWPs, false, internal.encode_BWP_Uplink);
         }
     }
     if (v.first_active_uplink_bwp_id != null) {
         b.setPath("UplinkConfig.firstActiveUplinkBWP-Id");
         if (v.first_active_uplink_bwp_id) |*val| {
             runtime.ignore(val);
-            try root.encode_BWP_Id(b, &val.*);
+            try internal.encode_BWP_Id(b, &val.*);
         }
     }
     if (v.pusch_serving_cell_config != null) {
         b.setPath("UplinkConfig.pusch-ServingCellConfig");
         if (v.pusch_serving_cell_config) |*val| {
             runtime.ignore(val);
-            try root.encode_SetupRelease(b, &val.*);
+            try internal.encode_SetupRelease(b, &val.*);
         }
     }
     if (v.carrier_switching != null) {
         b.setPath("UplinkConfig.carrierSwitching");
         if (v.carrier_switching) |*val| {
             runtime.ignore(val);
-            try root.encode_SetupRelease(b, &val.*);
+            try internal.encode_SetupRelease(b, &val.*);
         }
     }
     if (has_extensions) {
@@ -136,7 +160,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const UplinkConfig) runtime.Error!voi
                 group_payload_0.setPath("UplinkConfig.uplinkChannelBW-PerSCS-List");
                 if (v.uplink_channel_bw_per_scs_list) |*val| {
                     runtime.ignore(val);
-                    try runtime.encodeList(group_payload_0, root.SCS_SpecificCarrier, val.*, 1, root.maxSCSs, false, root.encode_SCS_SpecificCarrier);
+                    try runtime.encodeList(group_payload_0, root.SCS_SpecificCarrier, val.*, 1, root.maxSCSs, false, internal.encode_SCS_SpecificCarrier);
                 }
             }
             const _group_bytes = group_payload_0.bytes();
@@ -162,42 +186,47 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const UplinkConfig) runtime.Error!voi
                 group_payload_1.setPath("UplinkConfig.enablePL-RS-UpdateForPUSCH-SRS-r16");
                 if (v.enable_pl_rs_update_for_pusch_srs_r16) |*val| {
                     runtime.ignore(val);
-                    try group_payload_1.encodeEnumerated(@as(i64, val.*), 1);
+                    const _enum_int_631: i64 = @intFromEnum(val.*);
+                    try group_payload_1.encodeEnumerated(_enum_int_631, 1);
                 }
             }
             if (v.enable_default_beam_pl_for_pusch0_0_r16 != null) {
                 group_payload_1.setPath("UplinkConfig.enableDefaultBeamPL-ForPUSCH0-0-r16");
                 if (v.enable_default_beam_pl_for_pusch0_0_r16) |*val| {
                     runtime.ignore(val);
-                    try group_payload_1.encodeEnumerated(@as(i64, val.*), 1);
+                    const _enum_int_632: i64 = @intFromEnum(val.*);
+                    try group_payload_1.encodeEnumerated(_enum_int_632, 1);
                 }
             }
             if (v.enable_default_beam_pl_for_pucch_r16 != null) {
                 group_payload_1.setPath("UplinkConfig.enableDefaultBeamPL-ForPUCCH-r16");
                 if (v.enable_default_beam_pl_for_pucch_r16) |*val| {
                     runtime.ignore(val);
-                    try group_payload_1.encodeEnumerated(@as(i64, val.*), 1);
+                    const _enum_int_633: i64 = @intFromEnum(val.*);
+                    try group_payload_1.encodeEnumerated(_enum_int_633, 1);
                 }
             }
             if (v.enable_default_beam_pl_for_srs_r16 != null) {
                 group_payload_1.setPath("UplinkConfig.enableDefaultBeamPL-ForSRS-r16");
                 if (v.enable_default_beam_pl_for_srs_r16) |*val| {
                     runtime.ignore(val);
-                    try group_payload_1.encodeEnumerated(@as(i64, val.*), 1);
+                    const _enum_int_634: i64 = @intFromEnum(val.*);
+                    try group_payload_1.encodeEnumerated(_enum_int_634, 1);
                 }
             }
             if (v.uplink_tx_switching_r16 != null) {
                 group_payload_1.setPath("UplinkConfig.uplinkTxSwitching-r16");
                 if (v.uplink_tx_switching_r16) |*val| {
                     runtime.ignore(val);
-                    try root.encode_SetupRelease(group_payload_1, &val.*);
+                    try internal.encode_SetupRelease(group_payload_1, &val.*);
                 }
             }
             if (v.mpr_power_boost_fr2_r16 != null) {
                 group_payload_1.setPath("UplinkConfig.mpr-PowerBoost-FR2-r16");
                 if (v.mpr_power_boost_fr2_r16) |*val| {
                     runtime.ignore(val);
-                    try group_payload_1.encodeEnumerated(@as(i64, val.*), 1);
+                    const _enum_int_635: i64 = @intFromEnum(val.*);
+                    try group_payload_1.encodeEnumerated(_enum_int_635, 1);
                 }
             }
             const _group_bytes = group_payload_1.bytes();
@@ -233,37 +262,37 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!UplinkConfig {
     const _p_5 = try b.decodeBoolean();
     if (_p_0) {
         b.setPath("UplinkConfig.initialUplinkBWP");
-        v.initial_uplink_bwp = try root.decode_BWP_UplinkDedicated(b);
+        v.initial_uplink_bwp = try internal.decode_BWP_UplinkDedicated(b);
     } else {
         v.initial_uplink_bwp = null;
     }
     if (_p_1) {
         b.setPath("UplinkConfig.uplinkBWP-ToReleaseList");
-        v.uplink_bwp_to_release_list = try runtime.decodeList(b, root.BWP_Id, 1, root.maxNrofBWPs, false, root.decode_BWP_Id);
+        v.uplink_bwp_to_release_list = try runtime.decodeList(b, root.BWP_Id, 1, root.maxNrofBWPs, false, internal.decode_BWP_Id);
     } else {
         v.uplink_bwp_to_release_list = null;
     }
     if (_p_2) {
         b.setPath("UplinkConfig.uplinkBWP-ToAddModList");
-        v.uplink_bwp_to_add_mod_list = try runtime.decodeList(b, root.BWP_Uplink, 1, root.maxNrofBWPs, false, root.decode_BWP_Uplink);
+        v.uplink_bwp_to_add_mod_list = try runtime.decodeList(b, root.BWP_Uplink, 1, root.maxNrofBWPs, false, internal.decode_BWP_Uplink);
     } else {
         v.uplink_bwp_to_add_mod_list = null;
     }
     if (_p_3) {
         b.setPath("UplinkConfig.firstActiveUplinkBWP-Id");
-        v.first_active_uplink_bwp_id = try root.decode_BWP_Id(b);
+        v.first_active_uplink_bwp_id = try internal.decode_BWP_Id(b);
     } else {
         v.first_active_uplink_bwp_id = null;
     }
     if (_p_4) {
         b.setPath("UplinkConfig.pusch-ServingCellConfig");
-        v.pusch_serving_cell_config = try root.decode_SetupRelease(b);
+        v.pusch_serving_cell_config = try internal.decode_SetupRelease(b);
     } else {
         v.pusch_serving_cell_config = null;
     }
     if (_p_5) {
         b.setPath("UplinkConfig.carrierSwitching");
-        v.carrier_switching = try root.decode_SetupRelease(b);
+        v.carrier_switching = try internal.decode_SetupRelease(b);
     } else {
         v.carrier_switching = null;
     }
@@ -308,7 +337,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!UplinkConfig {
                     }
                     if (p_1) {
                         payload.setPath("UplinkConfig.uplinkChannelBW-PerSCS-List");
-                        v.uplink_channel_bw_per_scs_list = try runtime.decodeList(payload, root.SCS_SpecificCarrier, 1, root.maxSCSs, false, root.decode_SCS_SpecificCarrier);
+                        v.uplink_channel_bw_per_scs_list = try runtime.decodeList(payload, root.SCS_SpecificCarrier, 1, root.maxSCSs, false, internal.decode_SCS_SpecificCarrier);
                     } else {
                         v.uplink_channel_bw_per_scs_list = null;
                     }
@@ -322,37 +351,37 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!UplinkConfig {
                     const p_5 = try payload.decodeBoolean();
                     if (p_0) {
                         payload.setPath("UplinkConfig.enablePL-RS-UpdateForPUSCH-SRS-r16");
-                        v.enable_pl_rs_update_for_pusch_srs_r16 = try payload.decodeEnumerated(1);
+                        v.enable_pl_rs_update_for_pusch_srs_r16 = @enumFromInt(try payload.decodeEnumerated(1));
                     } else {
                         v.enable_pl_rs_update_for_pusch_srs_r16 = null;
                     }
                     if (p_1) {
                         payload.setPath("UplinkConfig.enableDefaultBeamPL-ForPUSCH0-0-r16");
-                        v.enable_default_beam_pl_for_pusch0_0_r16 = try payload.decodeEnumerated(1);
+                        v.enable_default_beam_pl_for_pusch0_0_r16 = @enumFromInt(try payload.decodeEnumerated(1));
                     } else {
                         v.enable_default_beam_pl_for_pusch0_0_r16 = null;
                     }
                     if (p_2) {
                         payload.setPath("UplinkConfig.enableDefaultBeamPL-ForPUCCH-r16");
-                        v.enable_default_beam_pl_for_pucch_r16 = try payload.decodeEnumerated(1);
+                        v.enable_default_beam_pl_for_pucch_r16 = @enumFromInt(try payload.decodeEnumerated(1));
                     } else {
                         v.enable_default_beam_pl_for_pucch_r16 = null;
                     }
                     if (p_3) {
                         payload.setPath("UplinkConfig.enableDefaultBeamPL-ForSRS-r16");
-                        v.enable_default_beam_pl_for_srs_r16 = try payload.decodeEnumerated(1);
+                        v.enable_default_beam_pl_for_srs_r16 = @enumFromInt(try payload.decodeEnumerated(1));
                     } else {
                         v.enable_default_beam_pl_for_srs_r16 = null;
                     }
                     if (p_4) {
                         payload.setPath("UplinkConfig.uplinkTxSwitching-r16");
-                        v.uplink_tx_switching_r16 = try root.decode_SetupRelease(payload);
+                        v.uplink_tx_switching_r16 = try internal.decode_SetupRelease(payload);
                     } else {
                         v.uplink_tx_switching_r16 = null;
                     }
                     if (p_5) {
                         payload.setPath("UplinkConfig.mpr-PowerBoost-FR2-r16");
-                        v.mpr_power_boost_fr2_r16 = try payload.decodeEnumerated(1);
+                        v.mpr_power_boost_fr2_r16 = @enumFromInt(try payload.decodeEnumerated(1));
                     } else {
                         v.mpr_power_boost_fr2_r16 = null;
                     }

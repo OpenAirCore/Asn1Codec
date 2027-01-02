@@ -3,18 +3,28 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // Bandwidth is an ENUMERATED type
-pub const Bandwidth = i64;
+pub const Bandwidth = enum(i64) {
+    mhz10 = 0,
+    mhz20 = 1,
+    mhz40 = 2,
+    mhz60 = 3,
+    mhz80 = 4,
+    mhz100 = 5,
+    _,
+};
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const Bandwidth) runtime.Error!void {
     b.setPath("Bandwidth");
-    if (v.* < 5) {
+    const _int: i64 = @intFromEnum(v.*);
+    if (_int < 5) {
         try b.encodeBoolean(false);
-        try b.encodeConstrainedInt(v.*, 0, 4);
+        try b.encodeConstrainedInt(_int, 0, 4);
     } else {
         try b.encodeBoolean(true);
-        try b.encodeNormallySmallLength(v.* - 5);
+        try b.encodeNormallySmallLength(_int - 5);
     }
 }
 
@@ -25,9 +35,18 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!Bandwidth {
     const ext = try b.decodeBoolean();
     if (ext) {
         const ns = try b.decodeNormallySmallLength();
-        return 5 + ns;
+        const _raw = std.math.add(i64, 5, ns) catch return b.fail(error.ConstraintViolation);
+        return @enumFromInt(_raw);
     }
-    return try b.decodeConstrainedInt(0, 4);
+    const _raw = try b.decodeConstrainedInt(0, 4);
+    return switch (_raw) {
+        0 => .mhz10,
+        1 => .mhz20,
+        2 => .mhz40,
+        3 => .mhz60,
+        4 => .mhz80,
+        else => return b.fail(error.InvalidEnum),
+    };
 }
 
 pub fn validateImpl(v: *const Bandwidth) runtime.Error!void { _ = v; }

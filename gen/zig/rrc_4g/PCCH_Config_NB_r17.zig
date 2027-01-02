@@ -3,30 +3,50 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
+
+pub const PCCH_Config_NB_r17_Npdcch_NumRepetitionPaging_r17 = enum(i64) { r1 = 0, r2 = 1, r4 = 2, r8 = 3, r16 = 4, r32 = 5, r64 = 6, r128 = 7, };
 
 // PCCH_Config_NB_r17 is a SEQUENCE type
 pub const PCCH_Config_NB_r17 = struct {
     cbp_index_r17: i64 = 0,
-    npdcch_num_repetition_paging_r17: i64 = 0,
-    paging_weight_r17: root.PagingWeight_NB_r14 = @as(root.PagingWeight_NB_r14, 0),
+    npdcch_num_repetition_paging_r17: PCCH_Config_NB_r17_Npdcch_NumRepetitionPaging_r17 = @as(PCCH_Config_NB_r17_Npdcch_NumRepetitionPaging_r17, .r1),
+    paging_weight_r17: root.PagingWeight_NB_r14 = @as(root.PagingWeight_NB_r14, .w1),
     unknown_extension_payloads: []?[]u8 = &.{},
     unknown_extension_raw: runtime.BitString = .{},
     pub fn useTypedExtensions(self: *@This()) void { self.unknown_extension_raw = .{}; }
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
@@ -34,14 +54,15 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const PCCH_Config_NB_r17) runtime.Err
     b.setPath("PCCH_Config_NB_r17");
     const has_extensions: bool = v.unknown_extension_payloads.len > 0 or v.unknown_extension_raw.bit_len > 0;
     try b.encodeBoolean(has_extensions);
-    try b.encodeBoolean(v.paging_weight_r17 != @as(root.PagingWeight_NB_r14, 0));
+    try b.encodeBoolean(v.paging_weight_r17 != @as(root.PagingWeight_NB_r14, .w1));
     b.setPath("PCCH_Config_NB_r17.cbp-Index-r17");
     try b.encodeConstrainedInt(@as(i64, v.cbp_index_r17), 1, 2);
     b.setPath("PCCH_Config_NB_r17.npdcch-NumRepetitionPaging-r17");
-    try b.encodeEnumerated(@as(i64, v.npdcch_num_repetition_paging_r17), 8);
-    if (v.paging_weight_r17 != @as(root.PagingWeight_NB_r14, 0)) {
+    const _enum_int_1409: i64 = @intFromEnum(v.npdcch_num_repetition_paging_r17);
+    try b.encodeEnumerated(_enum_int_1409, 8);
+    if (v.paging_weight_r17 != @as(root.PagingWeight_NB_r14, .w1)) {
         b.setPath("PCCH_Config_NB_r17.pagingWeight-r17");
-        try root.encode_PagingWeight_NB_r14(b, &v.paging_weight_r17);
+        try internal.encode_PagingWeight_NB_r14(b, &v.paging_weight_r17);
     }
     if (has_extensions) {
         if (v.unknown_extension_raw.bit_len > 0) {
@@ -78,12 +99,12 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!PCCH_Config_NB_r17 {
     b.setPath("PCCH_Config_NB_r17.cbp-Index-r17");
     v.cbp_index_r17 = try b.decodeConstrainedInt(1, 2);
     b.setPath("PCCH_Config_NB_r17.npdcch-NumRepetitionPaging-r17");
-    v.npdcch_num_repetition_paging_r17 = try b.decodeEnumerated(8);
+    v.npdcch_num_repetition_paging_r17 = @enumFromInt(try b.decodeEnumerated(8));
     if (_p_2) {
         b.setPath("PCCH_Config_NB_r17.pagingWeight-r17");
-        v.paging_weight_r17 = try root.decode_PagingWeight_NB_r14(b);
+        v.paging_weight_r17 = try internal.decode_PagingWeight_NB_r14(b);
     } else {
-        v.paging_weight_r17 = @as(root.PagingWeight_NB_r14, 0);
+        v.paging_weight_r17 = @as(root.PagingWeight_NB_r14, .w1);
     }
     v.unknown_extension_payloads = &.{};
     v.unknown_extension_raw = .{};

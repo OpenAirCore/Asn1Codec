@@ -3,18 +3,29 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // CauseProtocol is an ENUMERATED type
-pub const CauseProtocol = i64;
+pub const CauseProtocol = enum(i64) {
+    transfer_syntax_error = 0,
+    abstract_syntax_error_reject = 1,
+    abstract_syntax_error_ignore_and_notify = 2,
+    message_not_compatible_with_receiver_state = 3,
+    semantic_error = 4,
+    unspecified = 5,
+    abstract_syntax_error_falsely_constructed_message = 6,
+    _,
+};
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const CauseProtocol) runtime.Error!void {
     b.setPath("CauseProtocol");
-    if (v.* < 7) {
+    const _int: i64 = @intFromEnum(v.*);
+    if (_int < 7) {
         try b.encodeBoolean(false);
-        try b.encodeConstrainedInt(v.*, 0, 6);
+        try b.encodeConstrainedInt(_int, 0, 6);
     } else {
         try b.encodeBoolean(true);
-        try b.encodeNormallySmallLength(v.* - 7);
+        try b.encodeNormallySmallLength(_int - 7);
     }
 }
 
@@ -25,9 +36,20 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!CauseProtocol {
     const ext = try b.decodeBoolean();
     if (ext) {
         const ns = try b.decodeNormallySmallLength();
-        return 7 + ns;
+        const _raw = std.math.add(i64, 7, ns) catch return b.fail(error.ConstraintViolation);
+        return @enumFromInt(_raw);
     }
-    return try b.decodeConstrainedInt(0, 6);
+    const _raw = try b.decodeConstrainedInt(0, 6);
+    return switch (_raw) {
+        0 => .transfer_syntax_error,
+        1 => .abstract_syntax_error_reject,
+        2 => .abstract_syntax_error_ignore_and_notify,
+        3 => .message_not_compatible_with_receiver_state,
+        4 => .semantic_error,
+        5 => .unspecified,
+        6 => .abstract_syntax_error_falsely_constructed_message,
+        else => return b.fail(error.InvalidEnum),
+    };
 }
 
 pub fn validateImpl(v: *const CauseProtocol) runtime.Error!void { _ = v; }

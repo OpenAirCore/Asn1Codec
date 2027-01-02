@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // SL_DiscTxInfoInterFreqListAdd_r13 is a SEQUENCE type
 pub const SL_DiscTxInfoInterFreqListAdd_r13 = struct {
@@ -12,20 +13,37 @@ pub const SL_DiscTxInfoInterFreqListAdd_r13 = struct {
     unknown_extension_raw: runtime.BitString = .{},
     pub fn useTypedExtensions(self: *@This()) void { self.unknown_extension_raw = .{}; }
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
@@ -39,14 +57,14 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const SL_DiscTxInfoInterFreqListAdd_r
         b.setPath("SL_DiscTxInfoInterFreqListAdd_r13.discTxFreqToAddModList-r13");
         if (v.disc_tx_freq_to_add_mod_list_r13) |*val| {
             runtime.ignore(val);
-            try runtime.encodeList(b, root.SL_DiscTxResourceInfoPerFreq_r13, val.*, 1, root.maxFreq, false, root.encode_SL_DiscTxResourceInfoPerFreq_r13);
+            try runtime.encodeList(b, root.SL_DiscTxResourceInfoPerFreq_r13, val.*, 1, root.maxFreq, false, internal.encode_SL_DiscTxResourceInfoPerFreq_r13);
         }
     }
     if (v.disc_tx_freq_to_release_list_r13 != null) {
         b.setPath("SL_DiscTxInfoInterFreqListAdd_r13.discTxFreqToReleaseList-r13");
         if (v.disc_tx_freq_to_release_list_r13) |*val| {
             runtime.ignore(val);
-            try runtime.encodeList(b, root.ARFCN_ValueEUTRA_r9, val.*, 1, root.maxFreq, false, root.encode_ARFCN_ValueEUTRA_r9);
+            try runtime.encodeList(b, root.ARFCN_ValueEUTRA_r9, val.*, 1, root.maxFreq, false, internal.encode_ARFCN_ValueEUTRA_r9);
         }
     }
     if (has_extensions) {
@@ -84,13 +102,13 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SL_DiscTxInfoInterFreqListA
     const _p_1 = try b.decodeBoolean();
     if (_p_0) {
         b.setPath("SL_DiscTxInfoInterFreqListAdd_r13.discTxFreqToAddModList-r13");
-        v.disc_tx_freq_to_add_mod_list_r13 = try runtime.decodeList(b, root.SL_DiscTxResourceInfoPerFreq_r13, 1, root.maxFreq, false, root.decode_SL_DiscTxResourceInfoPerFreq_r13);
+        v.disc_tx_freq_to_add_mod_list_r13 = try runtime.decodeList(b, root.SL_DiscTxResourceInfoPerFreq_r13, 1, root.maxFreq, false, internal.decode_SL_DiscTxResourceInfoPerFreq_r13);
     } else {
         v.disc_tx_freq_to_add_mod_list_r13 = null;
     }
     if (_p_1) {
         b.setPath("SL_DiscTxInfoInterFreqListAdd_r13.discTxFreqToReleaseList-r13");
-        v.disc_tx_freq_to_release_list_r13 = try runtime.decodeList(b, root.ARFCN_ValueEUTRA_r9, 1, root.maxFreq, false, root.decode_ARFCN_ValueEUTRA_r9);
+        v.disc_tx_freq_to_release_list_r13 = try runtime.decodeList(b, root.ARFCN_ValueEUTRA_r9, 1, root.maxFreq, false, internal.decode_ARFCN_ValueEUTRA_r9);
     } else {
         v.disc_tx_freq_to_release_list_r13 = null;
     }

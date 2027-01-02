@@ -3,20 +3,58 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // NRSRP_ChangeThresh_NB_r16 is an ENUMERATED type
-pub const NRSRP_ChangeThresh_NB_r16 = i64;
+pub const NRSRP_ChangeThresh_NB_r16 = enum(i64) {
+    db4 = 0,
+    db6 = 1,
+    db8 = 2,
+    db10 = 3,
+    db14 = 4,
+    db18 = 5,
+    db22 = 6,
+    db26 = 7,
+    db30 = 8,
+    db34 = 9,
+    spare6 = 10,
+    spare5 = 11,
+    spare4 = 12,
+    spare3 = 13,
+    spare2 = 14,
+    spare1 = 15,
+};
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const NRSRP_ChangeThresh_NB_r16) runtime.Error!void {
     b.setPath("NRSRP_ChangeThresh_NB_r16");
-    try b.encodeEnumerated(v.*, 16);
+    const _int: i64 = @intFromEnum(v.*);
+    try b.encodeEnumerated(_int, 16);
 }
 
 pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!NRSRP_ChangeThresh_NB_r16 {
     try b.enter();
     defer b.leave();
     b.setPath("NRSRP_ChangeThresh_NB_r16");
-    return try b.decodeEnumerated(16);
+    const _raw = try b.decodeEnumerated(16);
+    return switch (_raw) {
+        0 => .db4,
+        1 => .db6,
+        2 => .db8,
+        3 => .db10,
+        4 => .db14,
+        5 => .db18,
+        6 => .db22,
+        7 => .db26,
+        8 => .db30,
+        9 => .db34,
+        10 => .spare6,
+        11 => .spare5,
+        12 => .spare4,
+        13 => .spare3,
+        14 => .spare2,
+        15 => .spare1,
+        else => return b.fail(error.InvalidEnum),
+    };
 }
 
 pub fn validateImpl(v: *const NRSRP_ChangeThresh_NB_r16) runtime.Error!void { _ = v; }

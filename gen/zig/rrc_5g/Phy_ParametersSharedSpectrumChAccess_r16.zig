@@ -3,44 +3,79 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
+
+pub const Phy_ParametersSharedSpectrumChAccess_r16_Ss_SINR_Meas_r16 = enum(i64) { supported = 0, };
+pub const Phy_ParametersSharedSpectrumChAccess_r16_Sp_CSI_ReportPUCCH_r16 = enum(i64) { supported = 0, };
+pub const Phy_ParametersSharedSpectrumChAccess_r16_Sp_CSI_ReportPUSCH_r16 = enum(i64) { supported = 0, };
+pub const Phy_ParametersSharedSpectrumChAccess_r16_DynamicSFI_r16 = enum(i64) { supported = 0, };
+pub const Phy_ParametersSharedSpectrumChAccess_r16_Mux_SR_HARQ_ACK_PUCCH_r16 = enum(i64) { supported = 0, };
+pub const Phy_ParametersSharedSpectrumChAccess_r16_Mux_SR_HARQ_ACK_CSI_PUCCH_MultiPerSlot_r16 = enum(i64) { supported = 0, };
+pub const Phy_ParametersSharedSpectrumChAccess_r16_Mux_HARQ_ACK_PUSCH_DiffSymbol_r16 = enum(i64) { supported = 0, };
+pub const Phy_ParametersSharedSpectrumChAccess_r16_Pucch_Repetition_F1_3_4_r16 = enum(i64) { supported = 0, };
+pub const Phy_ParametersSharedSpectrumChAccess_r16_Type1_PUSCH_RepetitionMultiSlots_r16 = enum(i64) { supported = 0, };
+pub const Phy_ParametersSharedSpectrumChAccess_r16_Type2_PUSCH_RepetitionMultiSlots_r16 = enum(i64) { supported = 0, };
+pub const Phy_ParametersSharedSpectrumChAccess_r16_Pusch_RepetitionMultiSlots_r16 = enum(i64) { supported = 0, };
+pub const Phy_ParametersSharedSpectrumChAccess_r16_Pdsch_RepetitionMultiSlots_r16 = enum(i64) { supported = 0, };
+pub const Phy_ParametersSharedSpectrumChAccess_r16_DownlinkSPS_r16 = enum(i64) { supported = 0, };
+pub const Phy_ParametersSharedSpectrumChAccess_r16_ConfiguredUL_GrantType1_r16 = enum(i64) { supported = 0, };
+pub const Phy_ParametersSharedSpectrumChAccess_r16_ConfiguredUL_GrantType2_r16 = enum(i64) { supported = 0, };
+pub const Phy_ParametersSharedSpectrumChAccess_r16_Pre_EmptIndication_DL_r16 = enum(i64) { supported = 0, };
 
 // Phy_ParametersSharedSpectrumChAccess_r16 is a SEQUENCE type
 pub const Phy_ParametersSharedSpectrumChAccess_r16 = struct {
-    ss_sinr_meas_r16: ?i64 = null,
-    sp_csi_report_pucch_r16: ?i64 = null,
-    sp_csi_report_pusch_r16: ?i64 = null,
-    dynamic_sfi_r16: ?i64 = null,
+    ss_sinr_meas_r16: ?Phy_ParametersSharedSpectrumChAccess_r16_Ss_SINR_Meas_r16 = null,
+    sp_csi_report_pucch_r16: ?Phy_ParametersSharedSpectrumChAccess_r16_Sp_CSI_ReportPUCCH_r16 = null,
+    sp_csi_report_pusch_r16: ?Phy_ParametersSharedSpectrumChAccess_r16_Sp_CSI_ReportPUSCH_r16 = null,
+    dynamic_sfi_r16: ?Phy_ParametersSharedSpectrumChAccess_r16_DynamicSFI_r16 = null,
     mux_sr_harq_ack_csi_pucch_once_per_slot_r16: ?root.Phy_ParametersSharedSpectrumChAccess_r16_Mux_SR_HARQ_ACK_CSI_PUCCH_OncePerSlot_r16 = null,
-    mux_sr_harq_ack_pucch_r16: ?i64 = null,
-    mux_sr_harq_ack_csi_pucch_multi_per_slot_r16: ?i64 = null,
-    mux_harq_ack_pusch_diff_symbol_r16: ?i64 = null,
-    pucch_repetition_f1_3_4_r16: ?i64 = null,
-    type1_pusch_repetition_multi_slots_r16: ?i64 = null,
-    type2_pusch_repetition_multi_slots_r16: ?i64 = null,
-    pusch_repetition_multi_slots_r16: ?i64 = null,
-    pdsch_repetition_multi_slots_r16: ?i64 = null,
-    downlink_sps_r16: ?i64 = null,
-    configured_ul_grant_type1_r16: ?i64 = null,
-    configured_ul_grant_type2_r16: ?i64 = null,
-    pre_empt_indication_dl_r16: ?i64 = null,
+    mux_sr_harq_ack_pucch_r16: ?Phy_ParametersSharedSpectrumChAccess_r16_Mux_SR_HARQ_ACK_PUCCH_r16 = null,
+    mux_sr_harq_ack_csi_pucch_multi_per_slot_r16: ?Phy_ParametersSharedSpectrumChAccess_r16_Mux_SR_HARQ_ACK_CSI_PUCCH_MultiPerSlot_r16 = null,
+    mux_harq_ack_pusch_diff_symbol_r16: ?Phy_ParametersSharedSpectrumChAccess_r16_Mux_HARQ_ACK_PUSCH_DiffSymbol_r16 = null,
+    pucch_repetition_f1_3_4_r16: ?Phy_ParametersSharedSpectrumChAccess_r16_Pucch_Repetition_F1_3_4_r16 = null,
+    type1_pusch_repetition_multi_slots_r16: ?Phy_ParametersSharedSpectrumChAccess_r16_Type1_PUSCH_RepetitionMultiSlots_r16 = null,
+    type2_pusch_repetition_multi_slots_r16: ?Phy_ParametersSharedSpectrumChAccess_r16_Type2_PUSCH_RepetitionMultiSlots_r16 = null,
+    pusch_repetition_multi_slots_r16: ?Phy_ParametersSharedSpectrumChAccess_r16_Pusch_RepetitionMultiSlots_r16 = null,
+    pdsch_repetition_multi_slots_r16: ?Phy_ParametersSharedSpectrumChAccess_r16_Pdsch_RepetitionMultiSlots_r16 = null,
+    downlink_sps_r16: ?Phy_ParametersSharedSpectrumChAccess_r16_DownlinkSPS_r16 = null,
+    configured_ul_grant_type1_r16: ?Phy_ParametersSharedSpectrumChAccess_r16_ConfiguredUL_GrantType1_r16 = null,
+    configured_ul_grant_type2_r16: ?Phy_ParametersSharedSpectrumChAccess_r16_ConfiguredUL_GrantType2_r16 = null,
+    pre_empt_indication_dl_r16: ?Phy_ParametersSharedSpectrumChAccess_r16_Pre_EmptIndication_DL_r16 = null,
     unknown_extension_payloads: []?[]u8 = &.{},
     unknown_extension_raw: runtime.BitString = .{},
     pub fn useTypedExtensions(self: *@This()) void { self.unknown_extension_raw = .{}; }
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
@@ -69,119 +104,135 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const Phy_ParametersSharedSpectrumChA
         b.setPath("Phy_ParametersSharedSpectrumChAccess_r16.ss-SINR-Meas-r16");
         if (v.ss_sinr_meas_r16) |*val| {
             runtime.ignore(val);
-            try b.encodeEnumerated(@as(i64, val.*), 1);
+            const _enum_int_1440: i64 = @intFromEnum(val.*);
+            try b.encodeEnumerated(_enum_int_1440, 1);
         }
     }
     if (v.sp_csi_report_pucch_r16 != null) {
         b.setPath("Phy_ParametersSharedSpectrumChAccess_r16.sp-CSI-ReportPUCCH-r16");
         if (v.sp_csi_report_pucch_r16) |*val| {
             runtime.ignore(val);
-            try b.encodeEnumerated(@as(i64, val.*), 1);
+            const _enum_int_1441: i64 = @intFromEnum(val.*);
+            try b.encodeEnumerated(_enum_int_1441, 1);
         }
     }
     if (v.sp_csi_report_pusch_r16 != null) {
         b.setPath("Phy_ParametersSharedSpectrumChAccess_r16.sp-CSI-ReportPUSCH-r16");
         if (v.sp_csi_report_pusch_r16) |*val| {
             runtime.ignore(val);
-            try b.encodeEnumerated(@as(i64, val.*), 1);
+            const _enum_int_1442: i64 = @intFromEnum(val.*);
+            try b.encodeEnumerated(_enum_int_1442, 1);
         }
     }
     if (v.dynamic_sfi_r16 != null) {
         b.setPath("Phy_ParametersSharedSpectrumChAccess_r16.dynamicSFI-r16");
         if (v.dynamic_sfi_r16) |*val| {
             runtime.ignore(val);
-            try b.encodeEnumerated(@as(i64, val.*), 1);
+            const _enum_int_1443: i64 = @intFromEnum(val.*);
+            try b.encodeEnumerated(_enum_int_1443, 1);
         }
     }
     if (v.mux_sr_harq_ack_csi_pucch_once_per_slot_r16 != null) {
         b.setPath("Phy_ParametersSharedSpectrumChAccess_r16.mux-SR-HARQ-ACK-CSI-PUCCH-OncePerSlot-r16");
         if (v.mux_sr_harq_ack_csi_pucch_once_per_slot_r16) |*val| {
             runtime.ignore(val);
-            try root.encode_Phy_ParametersSharedSpectrumChAccess_r16_Mux_SR_HARQ_ACK_CSI_PUCCH_OncePerSlot_r16(b, &val.*);
+            try internal.encode_Phy_ParametersSharedSpectrumChAccess_r16_Mux_SR_HARQ_ACK_CSI_PUCCH_OncePerSlot_r16(b, &val.*);
         }
     }
     if (v.mux_sr_harq_ack_pucch_r16 != null) {
         b.setPath("Phy_ParametersSharedSpectrumChAccess_r16.mux-SR-HARQ-ACK-PUCCH-r16");
         if (v.mux_sr_harq_ack_pucch_r16) |*val| {
             runtime.ignore(val);
-            try b.encodeEnumerated(@as(i64, val.*), 1);
+            const _enum_int_1444: i64 = @intFromEnum(val.*);
+            try b.encodeEnumerated(_enum_int_1444, 1);
         }
     }
     if (v.mux_sr_harq_ack_csi_pucch_multi_per_slot_r16 != null) {
         b.setPath("Phy_ParametersSharedSpectrumChAccess_r16.mux-SR-HARQ-ACK-CSI-PUCCH-MultiPerSlot-r16");
         if (v.mux_sr_harq_ack_csi_pucch_multi_per_slot_r16) |*val| {
             runtime.ignore(val);
-            try b.encodeEnumerated(@as(i64, val.*), 1);
+            const _enum_int_1445: i64 = @intFromEnum(val.*);
+            try b.encodeEnumerated(_enum_int_1445, 1);
         }
     }
     if (v.mux_harq_ack_pusch_diff_symbol_r16 != null) {
         b.setPath("Phy_ParametersSharedSpectrumChAccess_r16.mux-HARQ-ACK-PUSCH-DiffSymbol-r16");
         if (v.mux_harq_ack_pusch_diff_symbol_r16) |*val| {
             runtime.ignore(val);
-            try b.encodeEnumerated(@as(i64, val.*), 1);
+            const _enum_int_1446: i64 = @intFromEnum(val.*);
+            try b.encodeEnumerated(_enum_int_1446, 1);
         }
     }
     if (v.pucch_repetition_f1_3_4_r16 != null) {
         b.setPath("Phy_ParametersSharedSpectrumChAccess_r16.pucch-Repetition-F1-3-4-r16");
         if (v.pucch_repetition_f1_3_4_r16) |*val| {
             runtime.ignore(val);
-            try b.encodeEnumerated(@as(i64, val.*), 1);
+            const _enum_int_1447: i64 = @intFromEnum(val.*);
+            try b.encodeEnumerated(_enum_int_1447, 1);
         }
     }
     if (v.type1_pusch_repetition_multi_slots_r16 != null) {
         b.setPath("Phy_ParametersSharedSpectrumChAccess_r16.type1-PUSCH-RepetitionMultiSlots-r16");
         if (v.type1_pusch_repetition_multi_slots_r16) |*val| {
             runtime.ignore(val);
-            try b.encodeEnumerated(@as(i64, val.*), 1);
+            const _enum_int_1448: i64 = @intFromEnum(val.*);
+            try b.encodeEnumerated(_enum_int_1448, 1);
         }
     }
     if (v.type2_pusch_repetition_multi_slots_r16 != null) {
         b.setPath("Phy_ParametersSharedSpectrumChAccess_r16.type2-PUSCH-RepetitionMultiSlots-r16");
         if (v.type2_pusch_repetition_multi_slots_r16) |*val| {
             runtime.ignore(val);
-            try b.encodeEnumerated(@as(i64, val.*), 1);
+            const _enum_int_1449: i64 = @intFromEnum(val.*);
+            try b.encodeEnumerated(_enum_int_1449, 1);
         }
     }
     if (v.pusch_repetition_multi_slots_r16 != null) {
         b.setPath("Phy_ParametersSharedSpectrumChAccess_r16.pusch-RepetitionMultiSlots-r16");
         if (v.pusch_repetition_multi_slots_r16) |*val| {
             runtime.ignore(val);
-            try b.encodeEnumerated(@as(i64, val.*), 1);
+            const _enum_int_1450: i64 = @intFromEnum(val.*);
+            try b.encodeEnumerated(_enum_int_1450, 1);
         }
     }
     if (v.pdsch_repetition_multi_slots_r16 != null) {
         b.setPath("Phy_ParametersSharedSpectrumChAccess_r16.pdsch-RepetitionMultiSlots-r16");
         if (v.pdsch_repetition_multi_slots_r16) |*val| {
             runtime.ignore(val);
-            try b.encodeEnumerated(@as(i64, val.*), 1);
+            const _enum_int_1451: i64 = @intFromEnum(val.*);
+            try b.encodeEnumerated(_enum_int_1451, 1);
         }
     }
     if (v.downlink_sps_r16 != null) {
         b.setPath("Phy_ParametersSharedSpectrumChAccess_r16.downlinkSPS-r16");
         if (v.downlink_sps_r16) |*val| {
             runtime.ignore(val);
-            try b.encodeEnumerated(@as(i64, val.*), 1);
+            const _enum_int_1452: i64 = @intFromEnum(val.*);
+            try b.encodeEnumerated(_enum_int_1452, 1);
         }
     }
     if (v.configured_ul_grant_type1_r16 != null) {
         b.setPath("Phy_ParametersSharedSpectrumChAccess_r16.configuredUL-GrantType1-r16");
         if (v.configured_ul_grant_type1_r16) |*val| {
             runtime.ignore(val);
-            try b.encodeEnumerated(@as(i64, val.*), 1);
+            const _enum_int_1453: i64 = @intFromEnum(val.*);
+            try b.encodeEnumerated(_enum_int_1453, 1);
         }
     }
     if (v.configured_ul_grant_type2_r16 != null) {
         b.setPath("Phy_ParametersSharedSpectrumChAccess_r16.configuredUL-GrantType2-r16");
         if (v.configured_ul_grant_type2_r16) |*val| {
             runtime.ignore(val);
-            try b.encodeEnumerated(@as(i64, val.*), 1);
+            const _enum_int_1454: i64 = @intFromEnum(val.*);
+            try b.encodeEnumerated(_enum_int_1454, 1);
         }
     }
     if (v.pre_empt_indication_dl_r16 != null) {
         b.setPath("Phy_ParametersSharedSpectrumChAccess_r16.pre-EmptIndication-DL-r16");
         if (v.pre_empt_indication_dl_r16) |*val| {
             runtime.ignore(val);
-            try b.encodeEnumerated(@as(i64, val.*), 1);
+            const _enum_int_1455: i64 = @intFromEnum(val.*);
+            try b.encodeEnumerated(_enum_int_1455, 1);
         }
     }
     if (has_extensions) {
@@ -234,103 +285,103 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!Phy_ParametersSharedSpectru
     const _p_16 = try b.decodeBoolean();
     if (_p_0) {
         b.setPath("Phy_ParametersSharedSpectrumChAccess_r16.ss-SINR-Meas-r16");
-        v.ss_sinr_meas_r16 = try b.decodeEnumerated(1);
+        v.ss_sinr_meas_r16 = @enumFromInt(try b.decodeEnumerated(1));
     } else {
         v.ss_sinr_meas_r16 = null;
     }
     if (_p_1) {
         b.setPath("Phy_ParametersSharedSpectrumChAccess_r16.sp-CSI-ReportPUCCH-r16");
-        v.sp_csi_report_pucch_r16 = try b.decodeEnumerated(1);
+        v.sp_csi_report_pucch_r16 = @enumFromInt(try b.decodeEnumerated(1));
     } else {
         v.sp_csi_report_pucch_r16 = null;
     }
     if (_p_2) {
         b.setPath("Phy_ParametersSharedSpectrumChAccess_r16.sp-CSI-ReportPUSCH-r16");
-        v.sp_csi_report_pusch_r16 = try b.decodeEnumerated(1);
+        v.sp_csi_report_pusch_r16 = @enumFromInt(try b.decodeEnumerated(1));
     } else {
         v.sp_csi_report_pusch_r16 = null;
     }
     if (_p_3) {
         b.setPath("Phy_ParametersSharedSpectrumChAccess_r16.dynamicSFI-r16");
-        v.dynamic_sfi_r16 = try b.decodeEnumerated(1);
+        v.dynamic_sfi_r16 = @enumFromInt(try b.decodeEnumerated(1));
     } else {
         v.dynamic_sfi_r16 = null;
     }
     if (_p_4) {
         b.setPath("Phy_ParametersSharedSpectrumChAccess_r16.mux-SR-HARQ-ACK-CSI-PUCCH-OncePerSlot-r16");
-        v.mux_sr_harq_ack_csi_pucch_once_per_slot_r16 = try root.decode_Phy_ParametersSharedSpectrumChAccess_r16_Mux_SR_HARQ_ACK_CSI_PUCCH_OncePerSlot_r16(b);
+        v.mux_sr_harq_ack_csi_pucch_once_per_slot_r16 = try internal.decode_Phy_ParametersSharedSpectrumChAccess_r16_Mux_SR_HARQ_ACK_CSI_PUCCH_OncePerSlot_r16(b);
     } else {
         v.mux_sr_harq_ack_csi_pucch_once_per_slot_r16 = null;
     }
     if (_p_5) {
         b.setPath("Phy_ParametersSharedSpectrumChAccess_r16.mux-SR-HARQ-ACK-PUCCH-r16");
-        v.mux_sr_harq_ack_pucch_r16 = try b.decodeEnumerated(1);
+        v.mux_sr_harq_ack_pucch_r16 = @enumFromInt(try b.decodeEnumerated(1));
     } else {
         v.mux_sr_harq_ack_pucch_r16 = null;
     }
     if (_p_6) {
         b.setPath("Phy_ParametersSharedSpectrumChAccess_r16.mux-SR-HARQ-ACK-CSI-PUCCH-MultiPerSlot-r16");
-        v.mux_sr_harq_ack_csi_pucch_multi_per_slot_r16 = try b.decodeEnumerated(1);
+        v.mux_sr_harq_ack_csi_pucch_multi_per_slot_r16 = @enumFromInt(try b.decodeEnumerated(1));
     } else {
         v.mux_sr_harq_ack_csi_pucch_multi_per_slot_r16 = null;
     }
     if (_p_7) {
         b.setPath("Phy_ParametersSharedSpectrumChAccess_r16.mux-HARQ-ACK-PUSCH-DiffSymbol-r16");
-        v.mux_harq_ack_pusch_diff_symbol_r16 = try b.decodeEnumerated(1);
+        v.mux_harq_ack_pusch_diff_symbol_r16 = @enumFromInt(try b.decodeEnumerated(1));
     } else {
         v.mux_harq_ack_pusch_diff_symbol_r16 = null;
     }
     if (_p_8) {
         b.setPath("Phy_ParametersSharedSpectrumChAccess_r16.pucch-Repetition-F1-3-4-r16");
-        v.pucch_repetition_f1_3_4_r16 = try b.decodeEnumerated(1);
+        v.pucch_repetition_f1_3_4_r16 = @enumFromInt(try b.decodeEnumerated(1));
     } else {
         v.pucch_repetition_f1_3_4_r16 = null;
     }
     if (_p_9) {
         b.setPath("Phy_ParametersSharedSpectrumChAccess_r16.type1-PUSCH-RepetitionMultiSlots-r16");
-        v.type1_pusch_repetition_multi_slots_r16 = try b.decodeEnumerated(1);
+        v.type1_pusch_repetition_multi_slots_r16 = @enumFromInt(try b.decodeEnumerated(1));
     } else {
         v.type1_pusch_repetition_multi_slots_r16 = null;
     }
     if (_p_10) {
         b.setPath("Phy_ParametersSharedSpectrumChAccess_r16.type2-PUSCH-RepetitionMultiSlots-r16");
-        v.type2_pusch_repetition_multi_slots_r16 = try b.decodeEnumerated(1);
+        v.type2_pusch_repetition_multi_slots_r16 = @enumFromInt(try b.decodeEnumerated(1));
     } else {
         v.type2_pusch_repetition_multi_slots_r16 = null;
     }
     if (_p_11) {
         b.setPath("Phy_ParametersSharedSpectrumChAccess_r16.pusch-RepetitionMultiSlots-r16");
-        v.pusch_repetition_multi_slots_r16 = try b.decodeEnumerated(1);
+        v.pusch_repetition_multi_slots_r16 = @enumFromInt(try b.decodeEnumerated(1));
     } else {
         v.pusch_repetition_multi_slots_r16 = null;
     }
     if (_p_12) {
         b.setPath("Phy_ParametersSharedSpectrumChAccess_r16.pdsch-RepetitionMultiSlots-r16");
-        v.pdsch_repetition_multi_slots_r16 = try b.decodeEnumerated(1);
+        v.pdsch_repetition_multi_slots_r16 = @enumFromInt(try b.decodeEnumerated(1));
     } else {
         v.pdsch_repetition_multi_slots_r16 = null;
     }
     if (_p_13) {
         b.setPath("Phy_ParametersSharedSpectrumChAccess_r16.downlinkSPS-r16");
-        v.downlink_sps_r16 = try b.decodeEnumerated(1);
+        v.downlink_sps_r16 = @enumFromInt(try b.decodeEnumerated(1));
     } else {
         v.downlink_sps_r16 = null;
     }
     if (_p_14) {
         b.setPath("Phy_ParametersSharedSpectrumChAccess_r16.configuredUL-GrantType1-r16");
-        v.configured_ul_grant_type1_r16 = try b.decodeEnumerated(1);
+        v.configured_ul_grant_type1_r16 = @enumFromInt(try b.decodeEnumerated(1));
     } else {
         v.configured_ul_grant_type1_r16 = null;
     }
     if (_p_15) {
         b.setPath("Phy_ParametersSharedSpectrumChAccess_r16.configuredUL-GrantType2-r16");
-        v.configured_ul_grant_type2_r16 = try b.decodeEnumerated(1);
+        v.configured_ul_grant_type2_r16 = @enumFromInt(try b.decodeEnumerated(1));
     } else {
         v.configured_ul_grant_type2_r16 = null;
     }
     if (_p_16) {
         b.setPath("Phy_ParametersSharedSpectrumChAccess_r16.pre-EmptIndication-DL-r16");
-        v.pre_empt_indication_dl_r16 = try b.decodeEnumerated(1);
+        v.pre_empt_indication_dl_r16 = @enumFromInt(try b.decodeEnumerated(1));
     } else {
         v.pre_empt_indication_dl_r16 = null;
     }

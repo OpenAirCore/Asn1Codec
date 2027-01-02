@@ -3,36 +3,54 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // Served_Cell_Information_ExtIEs is an IE type of CLASS F1AP_PROTOCOL_EXTENSION
 pub const Served_Cell_Information_ExtIEs = struct {
     id: root.ProtocolExtensionID = 0,
-    criticality: root.Criticality = 0,
+    criticality: root.Criticality = @as(root.Criticality, .reject),
     extension: root.Served_Cell_Information_ExtIEsValue = .{ .none = {} },
     unknown_value: ?[]u8 = null,
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const Served_Cell_Information_ExtIEs) runtime.Error!void {
     b.setPath("Served_Cell_Information_ExtIEs");
-    b.setIeContext(@as(i64, v.id), @as(i64, v.criticality));
-    try root.encode_ProtocolExtensionID(b, &v.id);
-    try root.encode_Criticality(b, &v.criticality);
+    b.setIeContext(@as(i64, v.id), @as(i64, @intFromEnum(v.criticality)));
+    try internal.encode_ProtocolExtensionID(b, &v.id);
+    try internal.encode_Criticality(b, &v.criticality);
     if (v.unknown_value) |data| {
         try b.encodeOctetString(data, 0, -1);
         return;
@@ -44,7 +62,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const Served_Cell_Information_ExtIEs)
             var child_storage = b.newChild();
             defer child_storage.deinit();
             const child = &child_storage;
-            try root.encode_RANAC(child, payload);
+            try internal.encode_RANAC(child, payload);
             if (b.encoding == .aper) b.alignToByte();
             try b.encodeOctetString(child.bytes(), 0, -1);
         },
@@ -53,7 +71,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const Served_Cell_Information_ExtIEs)
             var child_storage = b.newChild();
             defer child_storage.deinit();
             const child = &child_storage;
-            try root.encode_ExtendedServedPLMNs_List(child, payload);
+            try internal.encode_ExtendedServedPLMNs_List(child, payload);
             if (b.encoding == .aper) b.alignToByte();
             try b.encodeOctetString(child.bytes(), 0, -1);
         },
@@ -62,7 +80,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const Served_Cell_Information_ExtIEs)
             var child_storage = b.newChild();
             defer child_storage.deinit();
             const child = &child_storage;
-            try root.encode_Cell_Direction(child, payload);
+            try internal.encode_Cell_Direction(child, payload);
             if (b.encoding == .aper) b.alignToByte();
             try b.encodeOctetString(child.bytes(), 0, -1);
         },
@@ -71,7 +89,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const Served_Cell_Information_ExtIEs)
             var child_storage = b.newChild();
             defer child_storage.deinit();
             const child = &child_storage;
-            try root.encode_BPLMN_ID_Info_List(child, payload);
+            try internal.encode_BPLMN_ID_Info_List(child, payload);
             if (b.encoding == .aper) b.alignToByte();
             try b.encodeOctetString(child.bytes(), 0, -1);
         },
@@ -80,7 +98,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const Served_Cell_Information_ExtIEs)
             var child_storage = b.newChild();
             defer child_storage.deinit();
             const child = &child_storage;
-            try root.encode_CellType(child, payload);
+            try internal.encode_CellType(child, payload);
             if (b.encoding == .aper) b.alignToByte();
             try b.encodeOctetString(child.bytes(), 0, -1);
         },
@@ -89,7 +107,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const Served_Cell_Information_ExtIEs)
             var child_storage = b.newChild();
             defer child_storage.deinit();
             const child = &child_storage;
-            try root.encode_ConfiguredTACIndication(child, payload);
+            try internal.encode_ConfiguredTACIndication(child, payload);
             if (b.encoding == .aper) b.alignToByte();
             try b.encodeOctetString(child.bytes(), 0, -1);
         },
@@ -98,7 +116,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const Served_Cell_Information_ExtIEs)
             var child_storage = b.newChild();
             defer child_storage.deinit();
             const child = &child_storage;
-            try root.encode_AggressorgNBSetID(child, payload);
+            try internal.encode_AggressorgNBSetID(child, payload);
             if (b.encoding == .aper) b.alignToByte();
             try b.encodeOctetString(child.bytes(), 0, -1);
         },
@@ -107,7 +125,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const Served_Cell_Information_ExtIEs)
             var child_storage = b.newChild();
             defer child_storage.deinit();
             const child = &child_storage;
-            try root.encode_VictimgNBSetID(child, payload);
+            try internal.encode_VictimgNBSetID(child, payload);
             if (b.encoding == .aper) b.alignToByte();
             try b.encodeOctetString(child.bytes(), 0, -1);
         },
@@ -116,7 +134,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const Served_Cell_Information_ExtIEs)
             var child_storage = b.newChild();
             defer child_storage.deinit();
             const child = &child_storage;
-            try root.encode_IAB_Info_IAB_DU(child, payload);
+            try internal.encode_IAB_Info_IAB_DU(child, payload);
             if (b.encoding == .aper) b.alignToByte();
             try b.encodeOctetString(child.bytes(), 0, -1);
         },
@@ -125,7 +143,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const Served_Cell_Information_ExtIEs)
             var child_storage = b.newChild();
             defer child_storage.deinit();
             const child = &child_storage;
-            try root.encode_SSB_PositionsInBurst(child, payload);
+            try internal.encode_SSB_PositionsInBurst(child, payload);
             if (b.encoding == .aper) b.alignToByte();
             try b.encodeOctetString(child.bytes(), 0, -1);
         },
@@ -134,7 +152,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const Served_Cell_Information_ExtIEs)
             var child_storage = b.newChild();
             defer child_storage.deinit();
             const child = &child_storage;
-            try root.encode_NRPRACHConfig(child, payload);
+            try internal.encode_NRPRACHConfig(child, payload);
             if (b.encoding == .aper) b.alignToByte();
             try b.encodeOctetString(child.bytes(), 0, -1);
         },
@@ -143,7 +161,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const Served_Cell_Information_ExtIEs)
             var child_storage = b.newChild();
             defer child_storage.deinit();
             const child = &child_storage;
-            try root.encode_SFN_Offset(child, payload);
+            try internal.encode_SFN_Offset(child, payload);
             if (b.encoding == .aper) b.alignToByte();
             try b.encodeOctetString(child.bytes(), 0, -1);
         },
@@ -152,7 +170,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const Served_Cell_Information_ExtIEs)
             var child_storage = b.newChild();
             defer child_storage.deinit();
             const child = &child_storage;
-            try root.encode_NPNBroadcastInformation(child, payload);
+            try internal.encode_NPNBroadcastInformation(child, payload);
             if (b.encoding == .aper) b.alignToByte();
             try b.encodeOctetString(child.bytes(), 0, -1);
         },
@@ -161,7 +179,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const Served_Cell_Information_ExtIEs)
             var child_storage = b.newChild();
             defer child_storage.deinit();
             const child = &child_storage;
-            try root.encode_Supported_MBS_FSA_ID_List(child, payload);
+            try internal.encode_Supported_MBS_FSA_ID_List(child, payload);
             if (b.encoding == .aper) b.alignToByte();
             try b.encodeOctetString(child.bytes(), 0, -1);
         },
@@ -170,7 +188,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const Served_Cell_Information_ExtIEs)
             var child_storage = b.newChild();
             defer child_storage.deinit();
             const child = &child_storage;
-            try root.encode_Redcap_Bcast_Information(child, payload);
+            try internal.encode_Redcap_Bcast_Information(child, payload);
             if (b.encoding == .aper) b.alignToByte();
             try b.encodeOctetString(child.bytes(), 0, -1);
         },
@@ -179,7 +197,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const Served_Cell_Information_ExtIEs)
             var child_storage = b.newChild();
             defer child_storage.deinit();
             const child = &child_storage;
-            try root.encode_ERedcap_Bcast_Information(child, payload);
+            try internal.encode_ERedcap_Bcast_Information(child, payload);
             if (b.encoding == .aper) b.alignToByte();
             try b.encodeOctetString(child.bytes(), 0, -1);
         },
@@ -188,7 +206,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const Served_Cell_Information_ExtIEs)
             var child_storage = b.newChild();
             defer child_storage.deinit();
             const child = &child_storage;
-            try root.encode_XR_Bcast_Information(child, payload);
+            try internal.encode_XR_Bcast_Information(child, payload);
             if (b.encoding == .aper) b.alignToByte();
             try b.encodeOctetString(child.bytes(), 0, -1);
         },
@@ -197,7 +215,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const Served_Cell_Information_ExtIEs)
             var child_storage = b.newChild();
             defer child_storage.deinit();
             const child = &child_storage;
-            try root.encode_BarringExemptionforEmerCallInfo(child, payload);
+            try internal.encode_BarringExemptionforEmerCallInfo(child, payload);
             if (b.encoding == .aper) b.alignToByte();
             try b.encodeOctetString(child.bytes(), 0, -1);
         },
@@ -206,7 +224,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const Served_Cell_Information_ExtIEs)
             var child_storage = b.newChild();
             defer child_storage.deinit();
             const child = &child_storage;
-            try root.encode_NZP_CSI_RS_Resources_Config(child, payload);
+            try internal.encode_NZP_CSI_RS_Resources_Config(child, payload);
             if (b.encoding == .aper) b.alignToByte();
             try b.encodeOctetString(child.bytes(), 0, -1);
         },
@@ -215,7 +233,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const Served_Cell_Information_ExtIEs)
             var child_storage = b.newChild();
             defer child_storage.deinit();
             const child = &child_storage;
-            try root.encode_SRS_Resource_Configuration(child, payload);
+            try internal.encode_SRS_Resource_Configuration(child, payload);
             if (b.encoding == .aper) b.alignToByte();
             try b.encodeOctetString(child.bytes(), 0, -1);
         },
@@ -224,7 +242,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const Served_Cell_Information_ExtIEs)
             var child_storage = b.newChild();
             defer child_storage.deinit();
             const child = &child_storage;
-            try root.encode_OnDemandSIB1(child, payload);
+            try internal.encode_OnDemandSIB1(child, payload);
             if (b.encoding == .aper) b.alignToByte();
             try b.encodeOctetString(child.bytes(), 0, -1);
         },
@@ -236,10 +254,10 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!Served_Cell_Information_Ext
     defer b.leave();
     b.setPath("Served_Cell_Information_ExtIEs");
     var v: Served_Cell_Information_ExtIEs = .{};
-    v.id = try root.decode_ProtocolExtensionID(b);
-    v.criticality = try root.decode_Criticality(b);
-    b.setIeContext(@as(i64, v.id), @as(i64, v.criticality));
-    switch (@as(i64, v.id)) {
+    v.id = try internal.decode_ProtocolExtensionID(b);
+    v.criticality = try internal.decode_Criticality(b);
+    b.setIeContext(@as(i64, v.id), @as(i64, @intFromEnum(v.criticality)));
+    switch (v.id) {
         root.ProtocolIEID_id_RANAC => {
             b.setPath("Served_Cell_Information_ExtIEs.extension.RANAC");
             if (b.encoding == .aper) b.alignToByte();
@@ -247,7 +265,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!Served_Cell_Information_Ext
             var child_storage = b.child(data);
             const child = &child_storage;
             var val_tmp: root.RANAC = undefined;
-            val_tmp = try root.decode_RANAC(child);
+            val_tmp = try internal.decode_RANAC(child);
             const ptr = try b.create(root.RANAC);
             ptr.* = val_tmp;
             v.extension = .{ .ranac = ptr };
@@ -259,7 +277,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!Served_Cell_Information_Ext
             var child_storage = b.child(data);
             const child = &child_storage;
             var val_tmp: root.ExtendedServedPLMNs_List = undefined;
-            val_tmp = try root.decode_ExtendedServedPLMNs_List(child);
+            val_tmp = try internal.decode_ExtendedServedPLMNs_List(child);
             const ptr = try b.create(root.ExtendedServedPLMNs_List);
             ptr.* = val_tmp;
             v.extension = .{ .extended_served_plm_ns_list = ptr };
@@ -271,7 +289,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!Served_Cell_Information_Ext
             var child_storage = b.child(data);
             const child = &child_storage;
             var val_tmp: root.Cell_Direction = undefined;
-            val_tmp = try root.decode_Cell_Direction(child);
+            val_tmp = try internal.decode_Cell_Direction(child);
             const ptr = try b.create(root.Cell_Direction);
             ptr.* = val_tmp;
             v.extension = .{ .cell_direction = ptr };
@@ -283,7 +301,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!Served_Cell_Information_Ext
             var child_storage = b.child(data);
             const child = &child_storage;
             var val_tmp: root.BPLMN_ID_Info_List = undefined;
-            val_tmp = try root.decode_BPLMN_ID_Info_List(child);
+            val_tmp = try internal.decode_BPLMN_ID_Info_List(child);
             const ptr = try b.create(root.BPLMN_ID_Info_List);
             ptr.* = val_tmp;
             v.extension = .{ .bplmn_id_info_list = ptr };
@@ -295,7 +313,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!Served_Cell_Information_Ext
             var child_storage = b.child(data);
             const child = &child_storage;
             var val_tmp: root.CellType = undefined;
-            val_tmp = try root.decode_CellType(child);
+            val_tmp = try internal.decode_CellType(child);
             const ptr = try b.create(root.CellType);
             ptr.* = val_tmp;
             v.extension = .{ .cell_type = ptr };
@@ -307,7 +325,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!Served_Cell_Information_Ext
             var child_storage = b.child(data);
             const child = &child_storage;
             var val_tmp: root.ConfiguredTACIndication = undefined;
-            val_tmp = try root.decode_ConfiguredTACIndication(child);
+            val_tmp = try internal.decode_ConfiguredTACIndication(child);
             const ptr = try b.create(root.ConfiguredTACIndication);
             ptr.* = val_tmp;
             v.extension = .{ .configured_tac_indication = ptr };
@@ -319,7 +337,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!Served_Cell_Information_Ext
             var child_storage = b.child(data);
             const child = &child_storage;
             var val_tmp: root.AggressorgNBSetID = undefined;
-            val_tmp = try root.decode_AggressorgNBSetID(child);
+            val_tmp = try internal.decode_AggressorgNBSetID(child);
             const ptr = try b.create(root.AggressorgNBSetID);
             ptr.* = val_tmp;
             v.extension = .{ .aggressorg_nb_set_id = ptr };
@@ -331,7 +349,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!Served_Cell_Information_Ext
             var child_storage = b.child(data);
             const child = &child_storage;
             var val_tmp: root.VictimgNBSetID = undefined;
-            val_tmp = try root.decode_VictimgNBSetID(child);
+            val_tmp = try internal.decode_VictimgNBSetID(child);
             const ptr = try b.create(root.VictimgNBSetID);
             ptr.* = val_tmp;
             v.extension = .{ .victimg_nb_set_id = ptr };
@@ -343,7 +361,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!Served_Cell_Information_Ext
             var child_storage = b.child(data);
             const child = &child_storage;
             var val_tmp: root.IAB_Info_IAB_DU = undefined;
-            val_tmp = try root.decode_IAB_Info_IAB_DU(child);
+            val_tmp = try internal.decode_IAB_Info_IAB_DU(child);
             const ptr = try b.create(root.IAB_Info_IAB_DU);
             ptr.* = val_tmp;
             v.extension = .{ .iab_info_iab_du = ptr };
@@ -355,7 +373,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!Served_Cell_Information_Ext
             var child_storage = b.child(data);
             const child = &child_storage;
             var val_tmp: root.SSB_PositionsInBurst = undefined;
-            val_tmp = try root.decode_SSB_PositionsInBurst(child);
+            val_tmp = try internal.decode_SSB_PositionsInBurst(child);
             const ptr = try b.create(root.SSB_PositionsInBurst);
             ptr.* = val_tmp;
             v.extension = .{ .ssb_positions_in_burst = ptr };
@@ -367,7 +385,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!Served_Cell_Information_Ext
             var child_storage = b.child(data);
             const child = &child_storage;
             var val_tmp: root.NRPRACHConfig = undefined;
-            val_tmp = try root.decode_NRPRACHConfig(child);
+            val_tmp = try internal.decode_NRPRACHConfig(child);
             const ptr = try b.create(root.NRPRACHConfig);
             ptr.* = val_tmp;
             v.extension = .{ .nrprach_config = ptr };
@@ -379,7 +397,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!Served_Cell_Information_Ext
             var child_storage = b.child(data);
             const child = &child_storage;
             var val_tmp: root.SFN_Offset = undefined;
-            val_tmp = try root.decode_SFN_Offset(child);
+            val_tmp = try internal.decode_SFN_Offset(child);
             const ptr = try b.create(root.SFN_Offset);
             ptr.* = val_tmp;
             v.extension = .{ .sfn_offset = ptr };
@@ -391,7 +409,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!Served_Cell_Information_Ext
             var child_storage = b.child(data);
             const child = &child_storage;
             var val_tmp: root.NPNBroadcastInformation = undefined;
-            val_tmp = try root.decode_NPNBroadcastInformation(child);
+            val_tmp = try internal.decode_NPNBroadcastInformation(child);
             const ptr = try b.create(root.NPNBroadcastInformation);
             ptr.* = val_tmp;
             v.extension = .{ .npn_broadcast_information = ptr };
@@ -403,7 +421,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!Served_Cell_Information_Ext
             var child_storage = b.child(data);
             const child = &child_storage;
             var val_tmp: root.Supported_MBS_FSA_ID_List = undefined;
-            val_tmp = try root.decode_Supported_MBS_FSA_ID_List(child);
+            val_tmp = try internal.decode_Supported_MBS_FSA_ID_List(child);
             const ptr = try b.create(root.Supported_MBS_FSA_ID_List);
             ptr.* = val_tmp;
             v.extension = .{ .supported_mbs_fsa_id_list = ptr };
@@ -415,7 +433,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!Served_Cell_Information_Ext
             var child_storage = b.child(data);
             const child = &child_storage;
             var val_tmp: root.Redcap_Bcast_Information = undefined;
-            val_tmp = try root.decode_Redcap_Bcast_Information(child);
+            val_tmp = try internal.decode_Redcap_Bcast_Information(child);
             const ptr = try b.create(root.Redcap_Bcast_Information);
             ptr.* = val_tmp;
             v.extension = .{ .redcap_bcast_information = ptr };
@@ -427,7 +445,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!Served_Cell_Information_Ext
             var child_storage = b.child(data);
             const child = &child_storage;
             var val_tmp: root.ERedcap_Bcast_Information = undefined;
-            val_tmp = try root.decode_ERedcap_Bcast_Information(child);
+            val_tmp = try internal.decode_ERedcap_Bcast_Information(child);
             const ptr = try b.create(root.ERedcap_Bcast_Information);
             ptr.* = val_tmp;
             v.extension = .{ .e_redcap_bcast_information = ptr };
@@ -439,7 +457,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!Served_Cell_Information_Ext
             var child_storage = b.child(data);
             const child = &child_storage;
             var val_tmp: root.XR_Bcast_Information = undefined;
-            val_tmp = try root.decode_XR_Bcast_Information(child);
+            val_tmp = try internal.decode_XR_Bcast_Information(child);
             const ptr = try b.create(root.XR_Bcast_Information);
             ptr.* = val_tmp;
             v.extension = .{ .xr_bcast_information = ptr };
@@ -451,7 +469,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!Served_Cell_Information_Ext
             var child_storage = b.child(data);
             const child = &child_storage;
             var val_tmp: root.BarringExemptionforEmerCallInfo = undefined;
-            val_tmp = try root.decode_BarringExemptionforEmerCallInfo(child);
+            val_tmp = try internal.decode_BarringExemptionforEmerCallInfo(child);
             const ptr = try b.create(root.BarringExemptionforEmerCallInfo);
             ptr.* = val_tmp;
             v.extension = .{ .barring_exemptionfor_emer_call_info = ptr };
@@ -463,7 +481,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!Served_Cell_Information_Ext
             var child_storage = b.child(data);
             const child = &child_storage;
             var val_tmp: root.NZP_CSI_RS_Resources_Config = undefined;
-            val_tmp = try root.decode_NZP_CSI_RS_Resources_Config(child);
+            val_tmp = try internal.decode_NZP_CSI_RS_Resources_Config(child);
             const ptr = try b.create(root.NZP_CSI_RS_Resources_Config);
             ptr.* = val_tmp;
             v.extension = .{ .nzp_csi_rs_resources_config = ptr };
@@ -475,7 +493,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!Served_Cell_Information_Ext
             var child_storage = b.child(data);
             const child = &child_storage;
             var val_tmp: root.SRS_Resource_Configuration = undefined;
-            val_tmp = try root.decode_SRS_Resource_Configuration(child);
+            val_tmp = try internal.decode_SRS_Resource_Configuration(child);
             const ptr = try b.create(root.SRS_Resource_Configuration);
             ptr.* = val_tmp;
             v.extension = .{ .srs_resource_configuration = ptr };
@@ -487,7 +505,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!Served_Cell_Information_Ext
             var child_storage = b.child(data);
             const child = &child_storage;
             var val_tmp: root.OnDemandSIB1 = undefined;
-            val_tmp = try root.decode_OnDemandSIB1(child);
+            val_tmp = try internal.decode_OnDemandSIB1(child);
             const ptr = try b.create(root.OnDemandSIB1);
             ptr.* = val_tmp;
             v.extension = .{ .on_demand_sib1 = ptr };
@@ -500,215 +518,215 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!Served_Cell_Information_Ext
 }
 
 pub fn validateImpl(v: *const Served_Cell_Information_ExtIEs) runtime.Error!void {
-    switch (@as(i64, v.id)) {
+    switch (v.id) {
         root.ProtocolIEID_id_RANAC => {
             switch (v.extension) {
                 .ranac => |payload| {
-                    root.validate_RANAC(payload) catch return error.ConstraintViolation;
+                    internal.validate_RANAC(payload) catch return error.ConstraintViolation;
                 },
                 else => return error.ConstraintViolation,
             }
-            if (@as(i64, v.criticality) != root.CriticalityIgnore) return error.ConstraintViolation;
+            if (v.criticality != root.CriticalityIgnore) return error.ConstraintViolation;
             return;
         },
         root.ProtocolIEID_id_ExtendedServedPLMNs_List => {
             switch (v.extension) {
                 .extended_served_plm_ns_list => |payload| {
-                    root.validate_ExtendedServedPLMNs_List(payload) catch return error.ConstraintViolation;
+                    internal.validate_ExtendedServedPLMNs_List(payload) catch return error.ConstraintViolation;
                 },
                 else => return error.ConstraintViolation,
             }
-            if (@as(i64, v.criticality) != root.CriticalityIgnore) return error.ConstraintViolation;
+            if (v.criticality != root.CriticalityIgnore) return error.ConstraintViolation;
             return;
         },
         root.ProtocolIEID_id_Cell_Direction => {
             switch (v.extension) {
                 .cell_direction => |payload| {
-                    root.validate_Cell_Direction(payload) catch return error.ConstraintViolation;
+                    internal.validate_Cell_Direction(payload) catch return error.ConstraintViolation;
                 },
                 else => return error.ConstraintViolation,
             }
-            if (@as(i64, v.criticality) != root.CriticalityIgnore) return error.ConstraintViolation;
+            if (v.criticality != root.CriticalityIgnore) return error.ConstraintViolation;
             return;
         },
         root.ProtocolIEID_id_BPLMN_ID_Info_List => {
             switch (v.extension) {
                 .bplmn_id_info_list => |payload| {
-                    root.validate_BPLMN_ID_Info_List(payload) catch return error.ConstraintViolation;
+                    internal.validate_BPLMN_ID_Info_List(payload) catch return error.ConstraintViolation;
                 },
                 else => return error.ConstraintViolation,
             }
-            if (@as(i64, v.criticality) != root.CriticalityIgnore) return error.ConstraintViolation;
+            if (v.criticality != root.CriticalityIgnore) return error.ConstraintViolation;
             return;
         },
         root.ProtocolIEID_id_Cell_Type => {
             switch (v.extension) {
                 .cell_type => |payload| {
-                    root.validate_CellType(payload) catch return error.ConstraintViolation;
+                    internal.validate_CellType(payload) catch return error.ConstraintViolation;
                 },
                 else => return error.ConstraintViolation,
             }
-            if (@as(i64, v.criticality) != root.CriticalityIgnore) return error.ConstraintViolation;
+            if (v.criticality != root.CriticalityIgnore) return error.ConstraintViolation;
             return;
         },
         root.ProtocolIEID_id_ConfiguredTACIndication => {
             switch (v.extension) {
                 .configured_tac_indication => |payload| {
-                    root.validate_ConfiguredTACIndication(payload) catch return error.ConstraintViolation;
+                    internal.validate_ConfiguredTACIndication(payload) catch return error.ConstraintViolation;
                 },
                 else => return error.ConstraintViolation,
             }
-            if (@as(i64, v.criticality) != root.CriticalityIgnore) return error.ConstraintViolation;
+            if (v.criticality != root.CriticalityIgnore) return error.ConstraintViolation;
             return;
         },
         root.ProtocolIEID_id_AggressorgNBSetID => {
             switch (v.extension) {
                 .aggressorg_nb_set_id => |payload| {
-                    root.validate_AggressorgNBSetID(payload) catch return error.ConstraintViolation;
+                    internal.validate_AggressorgNBSetID(payload) catch return error.ConstraintViolation;
                 },
                 else => return error.ConstraintViolation,
             }
-            if (@as(i64, v.criticality) != root.CriticalityIgnore) return error.ConstraintViolation;
+            if (v.criticality != root.CriticalityIgnore) return error.ConstraintViolation;
             return;
         },
         root.ProtocolIEID_id_VictimgNBSetID => {
             switch (v.extension) {
                 .victimg_nb_set_id => |payload| {
-                    root.validate_VictimgNBSetID(payload) catch return error.ConstraintViolation;
+                    internal.validate_VictimgNBSetID(payload) catch return error.ConstraintViolation;
                 },
                 else => return error.ConstraintViolation,
             }
-            if (@as(i64, v.criticality) != root.CriticalityIgnore) return error.ConstraintViolation;
+            if (v.criticality != root.CriticalityIgnore) return error.ConstraintViolation;
             return;
         },
         root.ProtocolIEID_id_IAB_Info_IAB_DU => {
             switch (v.extension) {
                 .iab_info_iab_du => |payload| {
-                    root.validate_IAB_Info_IAB_DU(payload) catch return error.ConstraintViolation;
+                    internal.validate_IAB_Info_IAB_DU(payload) catch return error.ConstraintViolation;
                 },
                 else => return error.ConstraintViolation,
             }
-            if (@as(i64, v.criticality) != root.CriticalityIgnore) return error.ConstraintViolation;
+            if (v.criticality != root.CriticalityIgnore) return error.ConstraintViolation;
             return;
         },
         root.ProtocolIEID_id_SSB_PositionsInBurst => {
             switch (v.extension) {
                 .ssb_positions_in_burst => |payload| {
-                    root.validate_SSB_PositionsInBurst(payload) catch return error.ConstraintViolation;
+                    internal.validate_SSB_PositionsInBurst(payload) catch return error.ConstraintViolation;
                 },
                 else => return error.ConstraintViolation,
             }
-            if (@as(i64, v.criticality) != root.CriticalityIgnore) return error.ConstraintViolation;
+            if (v.criticality != root.CriticalityIgnore) return error.ConstraintViolation;
             return;
         },
         root.ProtocolIEID_id_NRPRACHConfig => {
             switch (v.extension) {
                 .nrprach_config => |payload| {
-                    root.validate_NRPRACHConfig(payload) catch return error.ConstraintViolation;
+                    internal.validate_NRPRACHConfig(payload) catch return error.ConstraintViolation;
                 },
                 else => return error.ConstraintViolation,
             }
-            if (@as(i64, v.criticality) != root.CriticalityIgnore) return error.ConstraintViolation;
+            if (v.criticality != root.CriticalityIgnore) return error.ConstraintViolation;
             return;
         },
         root.ProtocolIEID_id_SFN_Offset => {
             switch (v.extension) {
                 .sfn_offset => |payload| {
-                    root.validate_SFN_Offset(payload) catch return error.ConstraintViolation;
+                    internal.validate_SFN_Offset(payload) catch return error.ConstraintViolation;
                 },
                 else => return error.ConstraintViolation,
             }
-            if (@as(i64, v.criticality) != root.CriticalityIgnore) return error.ConstraintViolation;
+            if (v.criticality != root.CriticalityIgnore) return error.ConstraintViolation;
             return;
         },
         root.ProtocolIEID_id_NPNBroadcastInformation => {
             switch (v.extension) {
                 .npn_broadcast_information => |payload| {
-                    root.validate_NPNBroadcastInformation(payload) catch return error.ConstraintViolation;
+                    internal.validate_NPNBroadcastInformation(payload) catch return error.ConstraintViolation;
                 },
                 else => return error.ConstraintViolation,
             }
-            if (@as(i64, v.criticality) != root.CriticalityReject) return error.ConstraintViolation;
+            if (v.criticality != root.CriticalityReject) return error.ConstraintViolation;
             return;
         },
         root.ProtocolIEID_id_Supported_MBS_FSA_ID_List => {
             switch (v.extension) {
                 .supported_mbs_fsa_id_list => |payload| {
-                    root.validate_Supported_MBS_FSA_ID_List(payload) catch return error.ConstraintViolation;
+                    internal.validate_Supported_MBS_FSA_ID_List(payload) catch return error.ConstraintViolation;
                 },
                 else => return error.ConstraintViolation,
             }
-            if (@as(i64, v.criticality) != root.CriticalityIgnore) return error.ConstraintViolation;
+            if (v.criticality != root.CriticalityIgnore) return error.ConstraintViolation;
             return;
         },
         root.ProtocolIEID_id_Redcap_Bcast_Information => {
             switch (v.extension) {
                 .redcap_bcast_information => |payload| {
-                    root.validate_Redcap_Bcast_Information(payload) catch return error.ConstraintViolation;
+                    internal.validate_Redcap_Bcast_Information(payload) catch return error.ConstraintViolation;
                 },
                 else => return error.ConstraintViolation,
             }
-            if (@as(i64, v.criticality) != root.CriticalityIgnore) return error.ConstraintViolation;
+            if (v.criticality != root.CriticalityIgnore) return error.ConstraintViolation;
             return;
         },
         root.ProtocolIEID_id_ERedcap_Bcast_Information => {
             switch (v.extension) {
                 .e_redcap_bcast_information => |payload| {
-                    root.validate_ERedcap_Bcast_Information(payload) catch return error.ConstraintViolation;
+                    internal.validate_ERedcap_Bcast_Information(payload) catch return error.ConstraintViolation;
                 },
                 else => return error.ConstraintViolation,
             }
-            if (@as(i64, v.criticality) != root.CriticalityIgnore) return error.ConstraintViolation;
+            if (v.criticality != root.CriticalityIgnore) return error.ConstraintViolation;
             return;
         },
         root.ProtocolIEID_id_XR_Bcast_Information => {
             switch (v.extension) {
                 .xr_bcast_information => |payload| {
-                    root.validate_XR_Bcast_Information(payload) catch return error.ConstraintViolation;
+                    internal.validate_XR_Bcast_Information(payload) catch return error.ConstraintViolation;
                 },
                 else => return error.ConstraintViolation,
             }
-            if (@as(i64, v.criticality) != root.CriticalityIgnore) return error.ConstraintViolation;
+            if (v.criticality != root.CriticalityIgnore) return error.ConstraintViolation;
             return;
         },
         root.ProtocolIEID_id_BarringExemptionforEmerCallInfo => {
             switch (v.extension) {
                 .barring_exemptionfor_emer_call_info => |payload| {
-                    root.validate_BarringExemptionforEmerCallInfo(payload) catch return error.ConstraintViolation;
+                    internal.validate_BarringExemptionforEmerCallInfo(payload) catch return error.ConstraintViolation;
                 },
                 else => return error.ConstraintViolation,
             }
-            if (@as(i64, v.criticality) != root.CriticalityIgnore) return error.ConstraintViolation;
+            if (v.criticality != root.CriticalityIgnore) return error.ConstraintViolation;
             return;
         },
         root.ProtocolIEID_id_NZP_CSI_RS_Resources_Config => {
             switch (v.extension) {
                 .nzp_csi_rs_resources_config => |payload| {
-                    root.validate_NZP_CSI_RS_Resources_Config(payload) catch return error.ConstraintViolation;
+                    internal.validate_NZP_CSI_RS_Resources_Config(payload) catch return error.ConstraintViolation;
                 },
                 else => return error.ConstraintViolation,
             }
-            if (@as(i64, v.criticality) != root.CriticalityIgnore) return error.ConstraintViolation;
+            if (v.criticality != root.CriticalityIgnore) return error.ConstraintViolation;
             return;
         },
         root.ProtocolIEID_id_SRS_Resource_Configuration => {
             switch (v.extension) {
                 .srs_resource_configuration => |payload| {
-                    root.validate_SRS_Resource_Configuration(payload) catch return error.ConstraintViolation;
+                    internal.validate_SRS_Resource_Configuration(payload) catch return error.ConstraintViolation;
                 },
                 else => return error.ConstraintViolation,
             }
-            if (@as(i64, v.criticality) != root.CriticalityIgnore) return error.ConstraintViolation;
+            if (v.criticality != root.CriticalityIgnore) return error.ConstraintViolation;
             return;
         },
         root.ProtocolIEID_id_OnDemandSIB1 => {
             switch (v.extension) {
                 .on_demand_sib1 => |payload| {
-                    root.validate_OnDemandSIB1(payload) catch return error.ConstraintViolation;
+                    internal.validate_OnDemandSIB1(payload) catch return error.ConstraintViolation;
                 },
                 else => return error.ConstraintViolation,
             }
-            if (@as(i64, v.criticality) != root.CriticalityIgnore) return error.ConstraintViolation;
+            if (v.criticality != root.CriticalityIgnore) return error.ConstraintViolation;
             return;
         },
         else => {

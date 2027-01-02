@@ -3,6 +3,9 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
+
+pub const SCellToAddMod_r10_SCellState_r15 = enum(i64) { activated = 0, dormant = 1, };
 
 // SCellToAddMod_r10 is a SEQUENCE type
 pub const SCellToAddMod_r10 = struct {
@@ -13,25 +16,42 @@ pub const SCellToAddMod_r10 = struct {
     dl_carrier_freq_v1090: ?root.ARFCN_ValueEUTRA_v9e0 = null,
     antenna_info_dedicated_s_cell_v10i0: ?root.AntennaInfoDedicated_v10i0 = null,
     srs_switch_from_serv_cell_index_r14: ?i64 = null,
-    s_cell_state_r15: ?i64 = null,
+    s_cell_state_r15: ?SCellToAddMod_r10_SCellState_r15 = null,
     unknown_extension_payloads: []?[]u8 = &.{},
     unknown_extension_raw: runtime.BitString = .{},
     pub fn useTypedExtensions(self: *@This()) void { self.unknown_extension_raw = .{}; }
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
@@ -47,26 +67,26 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const SCellToAddMod_r10) runtime.Erro
     try b.encodeBoolean(v.radio_resource_config_common_s_cell_r10 != null);
     try b.encodeBoolean(v.radio_resource_config_dedicated_s_cell_r10 != null);
     b.setPath("SCellToAddMod_r10.sCellIndex-r10");
-    try root.encode_SCellIndex_r10(b, &v.s_cell_index_r10);
+    try internal.encode_SCellIndex_r10(b, &v.s_cell_index_r10);
     if (v.cell_identification_r10 != null) {
         b.setPath("SCellToAddMod_r10.cellIdentification-r10");
         if (v.cell_identification_r10) |*val| {
             runtime.ignore(val);
-            try root.encode_SCellToAddMod_r10_CellIdentification_r10(b, &val.*);
+            try internal.encode_SCellToAddMod_r10_CellIdentification_r10(b, &val.*);
         }
     }
     if (v.radio_resource_config_common_s_cell_r10 != null) {
         b.setPath("SCellToAddMod_r10.radioResourceConfigCommonSCell-r10");
         if (v.radio_resource_config_common_s_cell_r10) |*val| {
             runtime.ignore(val);
-            try root.encode_RadioResourceConfigCommonSCell_r10(b, &val.*);
+            try internal.encode_RadioResourceConfigCommonSCell_r10(b, &val.*);
         }
     }
     if (v.radio_resource_config_dedicated_s_cell_r10 != null) {
         b.setPath("SCellToAddMod_r10.radioResourceConfigDedicatedSCell-r10");
         if (v.radio_resource_config_dedicated_s_cell_r10) |*val| {
             runtime.ignore(val);
-            try root.encode_RadioResourceConfigDedicatedSCell_r10(b, &val.*);
+            try internal.encode_RadioResourceConfigDedicatedSCell_r10(b, &val.*);
         }
     }
     if (has_extensions) {
@@ -96,7 +116,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const SCellToAddMod_r10) runtime.Erro
                 group_payload_0.setPath("SCellToAddMod_r10.dl-CarrierFreq-v1090");
                 if (v.dl_carrier_freq_v1090) |*val| {
                     runtime.ignore(val);
-                    try root.encode_ARFCN_ValueEUTRA_v9e0(group_payload_0, &val.*);
+                    try internal.encode_ARFCN_ValueEUTRA_v9e0(group_payload_0, &val.*);
                 }
             }
             const _group_bytes = group_payload_0.bytes();
@@ -117,7 +137,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const SCellToAddMod_r10) runtime.Erro
                 group_payload_1.setPath("SCellToAddMod_r10.antennaInfoDedicatedSCell-v10i0");
                 if (v.antenna_info_dedicated_s_cell_v10i0) |*val| {
                     runtime.ignore(val);
-                    try root.encode_AntennaInfoDedicated_v10i0(group_payload_1, &val.*);
+                    try internal.encode_AntennaInfoDedicated_v10i0(group_payload_1, &val.*);
                 }
             }
             const _group_bytes = group_payload_1.bytes();
@@ -159,7 +179,8 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const SCellToAddMod_r10) runtime.Erro
                 group_payload_3.setPath("SCellToAddMod_r10.sCellState-r15");
                 if (v.s_cell_state_r15) |*val| {
                     runtime.ignore(val);
-                    try group_payload_3.encodeEnumerated(@as(i64, val.*), 2);
+                    const _enum_int_54: i64 = @intFromEnum(val.*);
+                    try group_payload_3.encodeEnumerated(_enum_int_54, 2);
                 }
             }
             const _group_bytes = group_payload_3.bytes();
@@ -191,22 +212,22 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SCellToAddMod_r10 {
     const _p_2 = try b.decodeBoolean();
     const _p_3 = try b.decodeBoolean();
     b.setPath("SCellToAddMod_r10.sCellIndex-r10");
-    v.s_cell_index_r10 = try root.decode_SCellIndex_r10(b);
+    v.s_cell_index_r10 = try internal.decode_SCellIndex_r10(b);
     if (_p_1) {
         b.setPath("SCellToAddMod_r10.cellIdentification-r10");
-        v.cell_identification_r10 = try root.decode_SCellToAddMod_r10_CellIdentification_r10(b);
+        v.cell_identification_r10 = try internal.decode_SCellToAddMod_r10_CellIdentification_r10(b);
     } else {
         v.cell_identification_r10 = null;
     }
     if (_p_2) {
         b.setPath("SCellToAddMod_r10.radioResourceConfigCommonSCell-r10");
-        v.radio_resource_config_common_s_cell_r10 = try root.decode_RadioResourceConfigCommonSCell_r10(b);
+        v.radio_resource_config_common_s_cell_r10 = try internal.decode_RadioResourceConfigCommonSCell_r10(b);
     } else {
         v.radio_resource_config_common_s_cell_r10 = null;
     }
     if (_p_3) {
         b.setPath("SCellToAddMod_r10.radioResourceConfigDedicatedSCell-r10");
-        v.radio_resource_config_dedicated_s_cell_r10 = try root.decode_RadioResourceConfigDedicatedSCell_r10(b);
+        v.radio_resource_config_dedicated_s_cell_r10 = try internal.decode_RadioResourceConfigDedicatedSCell_r10(b);
     } else {
         v.radio_resource_config_dedicated_s_cell_r10 = null;
     }
@@ -240,7 +261,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SCellToAddMod_r10 {
                     const p_0 = try payload.decodeBoolean();
                     if (p_0) {
                         payload.setPath("SCellToAddMod_r10.dl-CarrierFreq-v1090");
-                        v.dl_carrier_freq_v1090 = try root.decode_ARFCN_ValueEUTRA_v9e0(payload);
+                        v.dl_carrier_freq_v1090 = try internal.decode_ARFCN_ValueEUTRA_v9e0(payload);
                     } else {
                         v.dl_carrier_freq_v1090 = null;
                     }
@@ -249,7 +270,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SCellToAddMod_r10 {
                     const p_0 = try payload.decodeBoolean();
                     if (p_0) {
                         payload.setPath("SCellToAddMod_r10.antennaInfoDedicatedSCell-v10i0");
-                        v.antenna_info_dedicated_s_cell_v10i0 = try root.decode_AntennaInfoDedicated_v10i0(payload);
+                        v.antenna_info_dedicated_s_cell_v10i0 = try internal.decode_AntennaInfoDedicated_v10i0(payload);
                     } else {
                         v.antenna_info_dedicated_s_cell_v10i0 = null;
                     }
@@ -267,7 +288,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SCellToAddMod_r10 {
                     const p_0 = try payload.decodeBoolean();
                     if (p_0) {
                         payload.setPath("SCellToAddMod_r10.sCellState-r15");
-                        v.s_cell_state_r15 = try payload.decodeEnumerated(2);
+                        v.s_cell_state_r15 = @enumFromInt(try payload.decodeEnumerated(2));
                     } else {
                         v.s_cell_state_r15 = null;
                     }

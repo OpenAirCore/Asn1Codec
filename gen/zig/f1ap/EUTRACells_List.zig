@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // EUTRACells_List is a SEQUENCE OF type
 pub const EUTRACells_List = []root.EUTRACells_List_item;
@@ -11,7 +12,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const EUTRACells_List) runtime.Error!
     b.setPath("EUTRACells_List");
     try runtime.encodeList(b, root.EUTRACells_List_item, v.*, 1, root.maxCellineNB, false, struct {
         fn item(enc: *runtime.Encoder, item_val: *const root.EUTRACells_List_item) runtime.Error!void {
-            try root.encode_EUTRACells_List_item(enc, &item_val.*);
+            try internal.encode_EUTRACells_List_item(enc, &item_val.*);
         }
     }.item);
 }
@@ -22,7 +23,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!EUTRACells_List {
     b.setPath("EUTRACells_List");
     return try runtime.decodeList(b, root.EUTRACells_List_item, 1, root.maxCellineNB, false, struct {
         fn item(dec: *runtime.Decoder) runtime.Error!root.EUTRACells_List_item {
-            return try root.decode_EUTRACells_List_item(dec);
+            return try internal.decode_EUTRACells_List_item(dec);
         }
     }.item);
 }

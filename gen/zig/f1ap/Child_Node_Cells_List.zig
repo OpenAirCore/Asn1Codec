@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // Child_Node_Cells_List is a SEQUENCE OF type
 pub const Child_Node_Cells_List = []root.Child_Node_Cells_List_Item;
@@ -11,7 +12,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const Child_Node_Cells_List) runtime.
     b.setPath("Child_Node_Cells_List");
     try runtime.encodeList(b, root.Child_Node_Cells_List_Item, v.*, 1, root.maxnoofChildIABNodes, false, struct {
         fn item(enc: *runtime.Encoder, item_val: *const root.Child_Node_Cells_List_Item) runtime.Error!void {
-            try root.encode_Child_Node_Cells_List_Item(enc, &item_val.*);
+            try internal.encode_Child_Node_Cells_List_Item(enc, &item_val.*);
         }
     }.item);
 }
@@ -22,7 +23,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!Child_Node_Cells_List {
     b.setPath("Child_Node_Cells_List");
     return try runtime.decodeList(b, root.Child_Node_Cells_List_Item, 1, root.maxnoofChildIABNodes, false, struct {
         fn item(dec: *runtime.Decoder) runtime.Error!root.Child_Node_Cells_List_Item {
-            return try root.decode_Child_Node_Cells_List_Item(dec);
+            return try internal.decode_Child_Node_Cells_List_Item(dec);
         }
     }.item);
 }

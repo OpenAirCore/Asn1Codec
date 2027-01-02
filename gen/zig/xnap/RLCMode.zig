@@ -3,18 +3,26 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // RLCMode is an ENUMERATED type
-pub const RLCMode = i64;
+pub const RLCMode = enum(i64) {
+    rlc_am = 0,
+    rlc_um_bidirectional = 1,
+    rlc_um_unidirectional_ul = 2,
+    rlc_um_unidirectional_dl = 3,
+    _,
+};
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const RLCMode) runtime.Error!void {
     b.setPath("RLCMode");
-    if (v.* < 4) {
+    const _int: i64 = @intFromEnum(v.*);
+    if (_int < 4) {
         try b.encodeBoolean(false);
-        try b.encodeConstrainedInt(v.*, 0, 3);
+        try b.encodeConstrainedInt(_int, 0, 3);
     } else {
         try b.encodeBoolean(true);
-        try b.encodeNormallySmallLength(v.* - 4);
+        try b.encodeNormallySmallLength(_int - 4);
     }
 }
 
@@ -25,9 +33,17 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!RLCMode {
     const ext = try b.decodeBoolean();
     if (ext) {
         const ns = try b.decodeNormallySmallLength();
-        return 4 + ns;
+        const _raw = std.math.add(i64, 4, ns) catch return b.fail(error.ConstraintViolation);
+        return @enumFromInt(_raw);
     }
-    return try b.decodeConstrainedInt(0, 3);
+    const _raw = try b.decodeConstrainedInt(0, 3);
+    return switch (_raw) {
+        0 => .rlc_am,
+        1 => .rlc_um_bidirectional,
+        2 => .rlc_um_unidirectional_ul,
+        3 => .rlc_um_unidirectional_dl,
+        else => return b.fail(error.InvalidEnum),
+    };
 }
 
 pub fn validateImpl(v: *const RLCMode) runtime.Error!void { _ = v; }

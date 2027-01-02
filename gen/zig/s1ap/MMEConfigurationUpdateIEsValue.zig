@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // MMEConfigurationUpdateIEsValue is a CHOICE type for MMEConfigurationUpdateIEs values
 pub const MMEConfigurationUpdateIEsValue = union(enum) {
@@ -12,20 +13,37 @@ pub const MMEConfigurationUpdateIEsValue = union(enum) {
     relative_mme_capacity: *root.RelativeMMECapacity,
     served_dc_ns: *root.ServedDCNs,
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
@@ -42,16 +60,16 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const MMEConfigurationUpdateIEsValue)
     switch (v.*) {
         .none => {},
         .mm_ename => |payload| {
-            try root.encode_MMEname(b, payload);
+            try internal.encode_MMEname(b, payload);
         },
         .served_gumme_is => |payload| {
-            try root.encode_ServedGUMMEIs(b, payload);
+            try internal.encode_ServedGUMMEIs(b, payload);
         },
         .relative_mme_capacity => |payload| {
-            try root.encode_RelativeMMECapacity(b, payload);
+            try internal.encode_RelativeMMECapacity(b, payload);
         },
         .served_dc_ns => |payload| {
-            try root.encode_ServedDCNs(b, payload);
+            try internal.encode_ServedDCNs(b, payload);
         },
     }
 }
@@ -65,7 +83,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!MMEConfigurationUpdateIEsVa
         0 => {
             if (b.encoding == .aper) b.alignToByte();
             var val_tmp: root.MMEname = undefined;
-            val_tmp = try root.decode_MMEname(b);
+            val_tmp = try internal.decode_MMEname(b);
             const ptr = try b.create(root.MMEname);
             ptr.* = val_tmp;
             return .{ .mm_ename = ptr };
@@ -73,7 +91,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!MMEConfigurationUpdateIEsVa
         1 => {
             if (b.encoding == .aper) b.alignToByte();
             var val_tmp: root.ServedGUMMEIs = undefined;
-            val_tmp = try root.decode_ServedGUMMEIs(b);
+            val_tmp = try internal.decode_ServedGUMMEIs(b);
             const ptr = try b.create(root.ServedGUMMEIs);
             ptr.* = val_tmp;
             return .{ .served_gumme_is = ptr };
@@ -81,7 +99,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!MMEConfigurationUpdateIEsVa
         2 => {
             if (b.encoding == .aper) b.alignToByte();
             var val_tmp: root.RelativeMMECapacity = undefined;
-            val_tmp = try root.decode_RelativeMMECapacity(b);
+            val_tmp = try internal.decode_RelativeMMECapacity(b);
             const ptr = try b.create(root.RelativeMMECapacity);
             ptr.* = val_tmp;
             return .{ .relative_mme_capacity = ptr };
@@ -89,7 +107,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!MMEConfigurationUpdateIEsVa
         3 => {
             if (b.encoding == .aper) b.alignToByte();
             var val_tmp: root.ServedDCNs = undefined;
-            val_tmp = try root.decode_ServedDCNs(b);
+            val_tmp = try internal.decode_ServedDCNs(b);
             const ptr = try b.create(root.ServedDCNs);
             ptr.* = val_tmp;
             return .{ .served_dc_ns = ptr };

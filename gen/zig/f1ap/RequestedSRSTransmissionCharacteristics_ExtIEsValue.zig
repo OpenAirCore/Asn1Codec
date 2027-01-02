@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // RequestedSRSTransmissionCharacteristics_ExtIEsValue is a CHOICE type for RequestedSRSTransmissionCharacteristics_ExtIEs values
 pub const RequestedSRSTransmissionCharacteristics_ExtIEsValue = union(enum) {
@@ -13,20 +14,37 @@ pub const RequestedSRSTransmissionCharacteristics_ExtIEsValue = union(enum) {
     validity_area_specific_srs_information: *root.ValidityAreaSpecificSRSInformation,
     validity_area_specific_srs_information_extended: *root.ValidityAreaSpecificSRSInformationExtended,
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
@@ -44,19 +62,19 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const RequestedSRSTransmissionCharact
     switch (v.*) {
         .none => {},
         .srs_frequency => |payload| {
-            try root.encode_SrsFrequency(b, payload);
+            try internal.encode_SrsFrequency(b, payload);
         },
         .bw_aggregation_request_indication => |payload| {
-            try root.encode_BW_Aggregation_Request_Indication(b, payload);
+            try internal.encode_BW_Aggregation_Request_Indication(b, payload);
         },
         .pos_validity_area_cell_list => |payload| {
-            try root.encode_PosValidityAreaCellList(b, payload);
+            try internal.encode_PosValidityAreaCellList(b, payload);
         },
         .validity_area_specific_srs_information => |payload| {
-            try root.encode_ValidityAreaSpecificSRSInformation(b, payload);
+            try internal.encode_ValidityAreaSpecificSRSInformation(b, payload);
         },
         .validity_area_specific_srs_information_extended => |payload| {
-            try root.encode_ValidityAreaSpecificSRSInformationExtended(b, payload);
+            try internal.encode_ValidityAreaSpecificSRSInformationExtended(b, payload);
         },
     }
 }
@@ -70,7 +88,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!RequestedSRSTransmissionCha
         0 => {
             if (b.encoding == .aper) b.alignToByte();
             var val_tmp: root.SrsFrequency = undefined;
-            val_tmp = try root.decode_SrsFrequency(b);
+            val_tmp = try internal.decode_SrsFrequency(b);
             const ptr = try b.create(root.SrsFrequency);
             ptr.* = val_tmp;
             return .{ .srs_frequency = ptr };
@@ -78,7 +96,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!RequestedSRSTransmissionCha
         1 => {
             if (b.encoding == .aper) b.alignToByte();
             var val_tmp: root.BW_Aggregation_Request_Indication = undefined;
-            val_tmp = try root.decode_BW_Aggregation_Request_Indication(b);
+            val_tmp = try internal.decode_BW_Aggregation_Request_Indication(b);
             const ptr = try b.create(root.BW_Aggregation_Request_Indication);
             ptr.* = val_tmp;
             return .{ .bw_aggregation_request_indication = ptr };
@@ -86,7 +104,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!RequestedSRSTransmissionCha
         2 => {
             if (b.encoding == .aper) b.alignToByte();
             var val_tmp: root.PosValidityAreaCellList = undefined;
-            val_tmp = try root.decode_PosValidityAreaCellList(b);
+            val_tmp = try internal.decode_PosValidityAreaCellList(b);
             const ptr = try b.create(root.PosValidityAreaCellList);
             ptr.* = val_tmp;
             return .{ .pos_validity_area_cell_list = ptr };
@@ -94,7 +112,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!RequestedSRSTransmissionCha
         3 => {
             if (b.encoding == .aper) b.alignToByte();
             var val_tmp: root.ValidityAreaSpecificSRSInformation = undefined;
-            val_tmp = try root.decode_ValidityAreaSpecificSRSInformation(b);
+            val_tmp = try internal.decode_ValidityAreaSpecificSRSInformation(b);
             const ptr = try b.create(root.ValidityAreaSpecificSRSInformation);
             ptr.* = val_tmp;
             return .{ .validity_area_specific_srs_information = ptr };
@@ -102,7 +120,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!RequestedSRSTransmissionCha
         4 => {
             if (b.encoding == .aper) b.alignToByte();
             var val_tmp: root.ValidityAreaSpecificSRSInformationExtended = undefined;
-            val_tmp = try root.decode_ValidityAreaSpecificSRSInformationExtended(b);
+            val_tmp = try internal.decode_ValidityAreaSpecificSRSInformationExtended(b);
             const ptr = try b.create(root.ValidityAreaSpecificSRSInformationExtended);
             ptr.* = val_tmp;
             return .{ .validity_area_specific_srs_information_extended = ptr };

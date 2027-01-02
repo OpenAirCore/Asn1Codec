@@ -3,28 +3,48 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
+
+pub const SystemInformationBlockType1_NB_v1610_CellAccessRelatedInfo_5GC_r16_CellBarred_5GC_r16 = enum(i64) { barred = 0, not_barred = 1, };
 
 // SystemInformationBlockType1_NB_v1610_CellAccessRelatedInfo_5GC_r16 is a SEQUENCE type
 pub const SystemInformationBlockType1_NB_v1610_CellAccessRelatedInfo_5GC_r16 = struct {
     plmn_identity_list_r16: root.PLMN_IdentityList_5GC_NB_r16 = &.{},
     tracking_area_code_5_gc_r16: root.TrackingAreaCode_5GC_r15 = .{},
     cell_identity_r16: ?root.CellIdentity = null,
-    cell_barred_5_gc_r16: i64 = 0,
+    cell_barred_5_gc_r16: SystemInformationBlockType1_NB_v1610_CellAccessRelatedInfo_5GC_r16_CellBarred_5GC_r16 = @as(SystemInformationBlockType1_NB_v1610_CellAccessRelatedInfo_5GC_r16_CellBarred_5GC_r16, .barred),
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
@@ -32,18 +52,19 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const SystemInformationBlockType1_NB_
     b.setPath("SystemInformationBlockType1_NB_v1610_CellAccessRelatedInfo_5GC_r16");
     try b.encodeBoolean(v.cell_identity_r16 != null);
     b.setPath("SystemInformationBlockType1_NB_v1610_CellAccessRelatedInfo_5GC_r16.plmn-IdentityList-r16");
-    try root.encode_PLMN_IdentityList_5GC_NB_r16(b, &v.plmn_identity_list_r16);
+    try internal.encode_PLMN_IdentityList_5GC_NB_r16(b, &v.plmn_identity_list_r16);
     b.setPath("SystemInformationBlockType1_NB_v1610_CellAccessRelatedInfo_5GC_r16.trackingAreaCode-5GC-r16");
-    try root.encode_TrackingAreaCode_5GC_r15(b, &v.tracking_area_code_5_gc_r16);
+    try internal.encode_TrackingAreaCode_5GC_r15(b, &v.tracking_area_code_5_gc_r16);
     if (v.cell_identity_r16 != null) {
         b.setPath("SystemInformationBlockType1_NB_v1610_CellAccessRelatedInfo_5GC_r16.cellIdentity-r16");
         if (v.cell_identity_r16) |*val| {
             runtime.ignore(val);
-            try root.encode_CellIdentity(b, &val.*);
+            try internal.encode_CellIdentity(b, &val.*);
         }
     }
     b.setPath("SystemInformationBlockType1_NB_v1610_CellAccessRelatedInfo_5GC_r16.cellBarred-5GC-r16");
-    try b.encodeEnumerated(@as(i64, v.cell_barred_5_gc_r16), 2);
+    const _enum_int_1956: i64 = @intFromEnum(v.cell_barred_5_gc_r16);
+    try b.encodeEnumerated(_enum_int_1956, 2);
 }
 
 pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SystemInformationBlockType1_NB_v1610_CellAccessRelatedInfo_5GC_r16 {
@@ -53,17 +74,17 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SystemInformationBlockType1
     var v: SystemInformationBlockType1_NB_v1610_CellAccessRelatedInfo_5GC_r16 = .{};
     const _p_2 = try b.decodeBoolean();
     b.setPath("SystemInformationBlockType1_NB_v1610_CellAccessRelatedInfo_5GC_r16.plmn-IdentityList-r16");
-    v.plmn_identity_list_r16 = try root.decode_PLMN_IdentityList_5GC_NB_r16(b);
+    v.plmn_identity_list_r16 = try internal.decode_PLMN_IdentityList_5GC_NB_r16(b);
     b.setPath("SystemInformationBlockType1_NB_v1610_CellAccessRelatedInfo_5GC_r16.trackingAreaCode-5GC-r16");
-    v.tracking_area_code_5_gc_r16 = try root.decode_TrackingAreaCode_5GC_r15(b);
+    v.tracking_area_code_5_gc_r16 = try internal.decode_TrackingAreaCode_5GC_r15(b);
     if (_p_2) {
         b.setPath("SystemInformationBlockType1_NB_v1610_CellAccessRelatedInfo_5GC_r16.cellIdentity-r16");
-        v.cell_identity_r16 = try root.decode_CellIdentity(b);
+        v.cell_identity_r16 = try internal.decode_CellIdentity(b);
     } else {
         v.cell_identity_r16 = null;
     }
     b.setPath("SystemInformationBlockType1_NB_v1610_CellAccessRelatedInfo_5GC_r16.cellBarred-5GC-r16");
-    v.cell_barred_5_gc_r16 = try b.decodeEnumerated(2);
+    v.cell_barred_5_gc_r16 = @enumFromInt(try b.decodeEnumerated(2));
     return v;
 }
 

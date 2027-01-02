@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // PUCCH_ConfigurationList_r16 is a SEQUENCE OF type
 pub const PUCCH_ConfigurationList_r16 = []root.PUCCH_Config;
@@ -11,7 +12,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const PUCCH_ConfigurationList_r16) ru
     b.setPath("PUCCH_ConfigurationList_r16");
     try runtime.encodeList(b, root.PUCCH_Config, v.*, 1, 2, false, struct {
         fn item(enc: *runtime.Encoder, item_val: *const root.PUCCH_Config) runtime.Error!void {
-            try root.encode_PUCCH_Config(enc, &item_val.*);
+            try internal.encode_PUCCH_Config(enc, &item_val.*);
         }
     }.item);
 }
@@ -22,7 +23,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!PUCCH_ConfigurationList_r16
     b.setPath("PUCCH_ConfigurationList_r16");
     return try runtime.decodeList(b, root.PUCCH_Config, 1, 2, false, struct {
         fn item(dec: *runtime.Decoder) runtime.Error!root.PUCCH_Config {
-            return try root.decode_PUCCH_Config(dec);
+            return try internal.decode_PUCCH_Config(dec);
         }
     }.item);
 }

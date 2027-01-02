@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // DRB_Notify_ItemExtIEsValue is a CHOICE type for DRB_Notify_ItemExtIEs values
 pub const DRB_Notify_ItemExtIEsValue = union(enum) {
@@ -10,20 +11,37 @@ pub const DRB_Notify_ItemExtIEsValue = union(enum) {
     qo_s_para_set_notify_index: *root.QoSParaSetNotifyIndex,
     tsc_traffic_characteristics_feedback: *root.TSCTrafficCharacteristicsFeedback,
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
@@ -38,10 +56,10 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const DRB_Notify_ItemExtIEsValue) run
     switch (v.*) {
         .none => {},
         .qo_s_para_set_notify_index => |payload| {
-            try root.encode_QoSParaSetNotifyIndex(b, payload);
+            try internal.encode_QoSParaSetNotifyIndex(b, payload);
         },
         .tsc_traffic_characteristics_feedback => |payload| {
-            try root.encode_TSCTrafficCharacteristicsFeedback(b, payload);
+            try internal.encode_TSCTrafficCharacteristicsFeedback(b, payload);
         },
     }
 }
@@ -55,7 +73,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!DRB_Notify_ItemExtIEsValue 
         0 => {
             if (b.encoding == .aper) b.alignToByte();
             var val_tmp: root.QoSParaSetNotifyIndex = undefined;
-            val_tmp = try root.decode_QoSParaSetNotifyIndex(b);
+            val_tmp = try internal.decode_QoSParaSetNotifyIndex(b);
             const ptr = try b.create(root.QoSParaSetNotifyIndex);
             ptr.* = val_tmp;
             return .{ .qo_s_para_set_notify_index = ptr };
@@ -63,7 +81,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!DRB_Notify_ItemExtIEsValue 
         1 => {
             if (b.encoding == .aper) b.alignToByte();
             var val_tmp: root.TSCTrafficCharacteristicsFeedback = undefined;
-            val_tmp = try root.decode_TSCTrafficCharacteristicsFeedback(b);
+            val_tmp = try internal.decode_TSCTrafficCharacteristicsFeedback(b);
             const ptr = try b.create(root.TSCTrafficCharacteristicsFeedback);
             ptr.* = val_tmp;
             return .{ .tsc_traffic_characteristics_feedback = ptr };

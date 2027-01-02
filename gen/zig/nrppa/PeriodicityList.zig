@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // PeriodicityList is a SEQUENCE OF type
 pub const PeriodicityList = []root.PeriodicityItem;
@@ -11,7 +12,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const PeriodicityList) runtime.Error!
     b.setPath("PeriodicityList");
     try runtime.encodeList(b, root.PeriodicityItem, v.*, 1, 16, false, struct {
         fn item(enc: *runtime.Encoder, item_val: *const root.PeriodicityItem) runtime.Error!void {
-            try root.encode_PeriodicityItem(enc, &item_val.*);
+            try internal.encode_PeriodicityItem(enc, &item_val.*);
         }
     }.item);
 }
@@ -22,7 +23,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!PeriodicityList {
     b.setPath("PeriodicityList");
     return try runtime.decodeList(b, root.PeriodicityItem, 1, 16, false, struct {
         fn item(dec: *runtime.Decoder) runtime.Error!root.PeriodicityItem {
-            return try root.decode_PeriodicityItem(dec);
+            return try internal.decode_PeriodicityItem(dec);
         }
     }.item);
 }

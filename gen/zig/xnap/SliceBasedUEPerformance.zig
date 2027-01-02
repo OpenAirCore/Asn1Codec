@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // SliceBasedUEPerformance is a SEQUENCE type
 pub const SliceBasedUEPerformance = struct {
@@ -16,20 +17,37 @@ pub const SliceBasedUEPerformance = struct {
     unknown_extension_raw: runtime.BitString = .{},
     pub fn useTypedExtensions(self: *@This()) void { self.unknown_extension_raw = .{}; }
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
@@ -47,21 +65,21 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const SliceBasedUEPerformance) runtim
         b.setPath("SliceBasedUEPerformance.sliceAverageUEThroughputDL");
         if (v.slice_average_ue_throughput_dl) |*val| {
             runtime.ignore(val);
-            try root.encode_BitRate(b, &val.*);
+            try internal.encode_BitRate(b, &val.*);
         }
     }
     if (v.slice_average_ue_throughput_ul != null) {
         b.setPath("SliceBasedUEPerformance.sliceAverageUEThroughputUL");
         if (v.slice_average_ue_throughput_ul) |*val| {
             runtime.ignore(val);
-            try root.encode_BitRate(b, &val.*);
+            try internal.encode_BitRate(b, &val.*);
         }
     }
     if (v.slice_average_ue_packet_delay != null) {
         b.setPath("SliceBasedUEPerformance.sliceAverageUEPacketDelay");
         if (v.slice_average_ue_packet_delay) |*val| {
             runtime.ignore(val);
-            try root.encode_AveragePacketDelay(b, &val.*);
+            try internal.encode_AveragePacketDelay(b, &val.*);
         }
     }
     if (v.slice_average_packet_drop_dl != null) {
@@ -82,7 +100,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const SliceBasedUEPerformance) runtim
         b.setPath("SliceBasedUEPerformance.iE-Extensions");
         if (v.ie_extensions) |*val| {
             runtime.ignore(val);
-            try runtime.encodeList(b, root.SliceBasedUEPerformance_ExtIEs, val.*, 1, root.maxProtocolExtensions, false, root.encode_SliceBasedUEPerformance_ExtIEs);
+            try runtime.encodeList(b, root.SliceBasedUEPerformance_ExtIEs, val.*, 1, root.maxProtocolExtensions, false, internal.encode_SliceBasedUEPerformance_ExtIEs);
         }
     }
     if (has_extensions) {
@@ -124,19 +142,19 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SliceBasedUEPerformance {
     const _p_5 = try b.decodeBoolean();
     if (_p_0) {
         b.setPath("SliceBasedUEPerformance.sliceAverageUEThroughputDL");
-        v.slice_average_ue_throughput_dl = try root.decode_BitRate(b);
+        v.slice_average_ue_throughput_dl = try internal.decode_BitRate(b);
     } else {
         v.slice_average_ue_throughput_dl = null;
     }
     if (_p_1) {
         b.setPath("SliceBasedUEPerformance.sliceAverageUEThroughputUL");
-        v.slice_average_ue_throughput_ul = try root.decode_BitRate(b);
+        v.slice_average_ue_throughput_ul = try internal.decode_BitRate(b);
     } else {
         v.slice_average_ue_throughput_ul = null;
     }
     if (_p_2) {
         b.setPath("SliceBasedUEPerformance.sliceAverageUEPacketDelay");
-        v.slice_average_ue_packet_delay = try root.decode_AveragePacketDelay(b);
+        v.slice_average_ue_packet_delay = try internal.decode_AveragePacketDelay(b);
     } else {
         v.slice_average_ue_packet_delay = null;
     }
@@ -154,7 +172,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SliceBasedUEPerformance {
     }
     if (_p_5) {
         b.setPath("SliceBasedUEPerformance.iE-Extensions");
-        v.ie_extensions = try runtime.decodeList(b, root.SliceBasedUEPerformance_ExtIEs, 1, root.maxProtocolExtensions, false, root.decode_SliceBasedUEPerformance_ExtIEs);
+        v.ie_extensions = try runtime.decodeList(b, root.SliceBasedUEPerformance_ExtIEs, 1, root.maxProtocolExtensions, false, internal.decode_SliceBasedUEPerformance_ExtIEs);
     } else {
         v.ie_extensions = null;
     }

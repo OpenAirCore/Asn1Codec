@@ -3,14 +3,18 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
+
+pub const NRPRACHConfigItem_PrachFDM = enum(i64) { one = 0, two = 1, four = 2, eight = 3, _, };
+pub const NRPRACHConfigItem_Ssb_perRACH_Occasion = enum(i64) { one_eighth = 0, one_fourth = 1, one_half = 2, one = 3, two = 4, four = 5, eight = 6, sixteen = 7, _, };
 
 // NRPRACHConfigItem is a SEQUENCE type
 pub const NRPRACHConfigItem = struct {
-    nrscs: root.NRSCS = 0,
+    nrscs: root.NRSCS = @as(root.NRSCS, .scs15),
     prach_freq_startfrom_carrier: i64 = 0,
-    prach_fdm: i64 = 0,
+    prach_fdm: NRPRACHConfigItem_PrachFDM = @as(NRPRACHConfigItem_PrachFDM, .one),
     prach_config_index: i64 = 0,
-    ssb_per_rach_occasion: i64 = 0,
+    ssb_per_rach_occasion: NRPRACHConfigItem_Ssb_perRACH_Occasion = @as(NRPRACHConfigItem_Ssb_perRACH_Occasion, .one_eighth),
     freq_domain_length: root.FreqDomainLength = .{ .none = {} },
     zero_correl_zone_config: i64 = 0,
     ie_extension: ?[]root.NRPRACHConfigItem_ExtIEs = null,
@@ -18,20 +22,37 @@ pub const NRPRACHConfigItem = struct {
     unknown_extension_raw: runtime.BitString = .{},
     pub fn useTypedExtensions(self: *@This()) void { self.unknown_extension_raw = .{}; }
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
@@ -41,36 +62,38 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const NRPRACHConfigItem) runtime.Erro
     try b.encodeBoolean(has_extensions);
     try b.encodeBoolean(v.ie_extension != null);
     b.setPath("NRPRACHConfigItem.nRSCS");
-    try root.encode_NRSCS(b, &v.nrscs);
+    try internal.encode_NRSCS(b, &v.nrscs);
     b.setPath("NRPRACHConfigItem.prachFreqStartfromCarrier");
     try b.encodeExtensibleInt(@as(i64, v.prach_freq_startfrom_carrier), 0, 274);
     b.setPath("NRPRACHConfigItem.prachFDM");
-    if (v.prach_fdm < 4) {
+    const _enum_int_99: i64 = @intFromEnum(v.prach_fdm);
+    if (_enum_int_99 < 4) {
         try b.encodeBoolean(false);
-        try b.encodeConstrainedInt(@as(i64, v.prach_fdm), 0, 3);
+        try b.encodeConstrainedInt(_enum_int_99, 0, 3);
     } else {
         try b.encodeBoolean(true);
-        try b.encodeNormallySmallLength(@as(i64, v.prach_fdm) - 4);
+        try b.encodeNormallySmallLength(_enum_int_99 - 4);
     }
     b.setPath("NRPRACHConfigItem.prachConfigIndex");
     try b.encodeExtensibleInt(@as(i64, v.prach_config_index), 0, 255);
     b.setPath("NRPRACHConfigItem.ssb-perRACH-Occasion");
-    if (v.ssb_per_rach_occasion < 8) {
+    const _enum_int_100: i64 = @intFromEnum(v.ssb_per_rach_occasion);
+    if (_enum_int_100 < 8) {
         try b.encodeBoolean(false);
-        try b.encodeConstrainedInt(@as(i64, v.ssb_per_rach_occasion), 0, 7);
+        try b.encodeConstrainedInt(_enum_int_100, 0, 7);
     } else {
         try b.encodeBoolean(true);
-        try b.encodeNormallySmallLength(@as(i64, v.ssb_per_rach_occasion) - 8);
+        try b.encodeNormallySmallLength(_enum_int_100 - 8);
     }
     b.setPath("NRPRACHConfigItem.freqDomainLength");
-    try root.encode_FreqDomainLength(b, &v.freq_domain_length);
+    try internal.encode_FreqDomainLength(b, &v.freq_domain_length);
     b.setPath("NRPRACHConfigItem.zeroCorrelZoneConfig");
     try b.encodeConstrainedInt(@as(i64, v.zero_correl_zone_config), 0, 15);
     if (v.ie_extension != null) {
         b.setPath("NRPRACHConfigItem.iE-Extension");
         if (v.ie_extension) |*val| {
             runtime.ignore(val);
-            try runtime.encodeList(b, root.NRPRACHConfigItem_ExtIEs, val.*, 1, root.maxProtocolExtensions, false, root.encode_NRPRACHConfigItem_ExtIEs);
+            try runtime.encodeList(b, root.NRPRACHConfigItem_ExtIEs, val.*, 1, root.maxProtocolExtensions, false, internal.encode_NRPRACHConfigItem_ExtIEs);
         }
     }
     if (has_extensions) {
@@ -106,34 +129,36 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!NRPRACHConfigItem {
     const has_extensions = try b.decodeBoolean();
     const _p_7 = try b.decodeBoolean();
     b.setPath("NRPRACHConfigItem.nRSCS");
-    v.nrscs = try root.decode_NRSCS(b);
+    v.nrscs = try internal.decode_NRSCS(b);
     b.setPath("NRPRACHConfigItem.prachFreqStartfromCarrier");
     v.prach_freq_startfrom_carrier = try b.decodeExtensibleInt(0, 274);
     b.setPath("NRPRACHConfigItem.prachFDM");
-    const _ext_val_47 = try b.decodeBoolean();
-    if (_ext_val_47) {
-        const _ns_val_48 = try b.decodeNormallySmallLength();
-        v.prach_fdm = 4 + _ns_val_48;
+    const _ext_val_101 = try b.decodeBoolean();
+    if (_ext_val_101) {
+        const _ns_val_102 = try b.decodeNormallySmallLength();
+        const _enum_raw_103 = std.math.add(i64, 4, _ns_val_102) catch return b.fail(error.ConstraintViolation);
+        v.prach_fdm = @enumFromInt(_enum_raw_103);
     } else {
-        v.prach_fdm = try b.decodeConstrainedInt(0, 3);
+        v.prach_fdm = @enumFromInt(try b.decodeConstrainedInt(0, 3));
     }
     b.setPath("NRPRACHConfigItem.prachConfigIndex");
     v.prach_config_index = try b.decodeExtensibleInt(0, 255);
     b.setPath("NRPRACHConfigItem.ssb-perRACH-Occasion");
-    const _ext_val_49 = try b.decodeBoolean();
-    if (_ext_val_49) {
-        const _ns_val_50 = try b.decodeNormallySmallLength();
-        v.ssb_per_rach_occasion = 8 + _ns_val_50;
+    const _ext_val_104 = try b.decodeBoolean();
+    if (_ext_val_104) {
+        const _ns_val_105 = try b.decodeNormallySmallLength();
+        const _enum_raw_106 = std.math.add(i64, 8, _ns_val_105) catch return b.fail(error.ConstraintViolation);
+        v.ssb_per_rach_occasion = @enumFromInt(_enum_raw_106);
     } else {
-        v.ssb_per_rach_occasion = try b.decodeConstrainedInt(0, 7);
+        v.ssb_per_rach_occasion = @enumFromInt(try b.decodeConstrainedInt(0, 7));
     }
     b.setPath("NRPRACHConfigItem.freqDomainLength");
-    v.freq_domain_length = try root.decode_FreqDomainLength(b);
+    v.freq_domain_length = try internal.decode_FreqDomainLength(b);
     b.setPath("NRPRACHConfigItem.zeroCorrelZoneConfig");
     v.zero_correl_zone_config = try b.decodeConstrainedInt(0, 15);
     if (_p_7) {
         b.setPath("NRPRACHConfigItem.iE-Extension");
-        v.ie_extension = try runtime.decodeList(b, root.NRPRACHConfigItem_ExtIEs, 1, root.maxProtocolExtensions, false, root.decode_NRPRACHConfigItem_ExtIEs);
+        v.ie_extension = try runtime.decodeList(b, root.NRPRACHConfigItem_ExtIEs, 1, root.maxProtocolExtensions, false, internal.decode_NRPRACHConfigItem_ExtIEs);
     } else {
         v.ie_extension = null;
     }
@@ -174,7 +199,7 @@ pub fn validateImpl(v: *const NRPRACHConfigItem) runtime.Error!void {
             for (items[0..item_i]) |prev| {
                 if (prev.id == item.id) return error.ConstraintViolation;
             }
-            root.validate_NRPRACHConfigItem_ExtIEs(&item) catch return error.ConstraintViolation;
+            internal.validate_NRPRACHConfigItem_ExtIEs(&item) catch return error.ConstraintViolation;
         }
     }
     return;

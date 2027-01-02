@@ -3,31 +3,56 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
+
+pub const PhyLayerParameters_v1020_TwoAntennaPortsForPUCCH_r10 = enum(i64) { supported = 0, };
+pub const PhyLayerParameters_v1020_Tm9_With_8Tx_FDD_r10 = enum(i64) { supported = 0, };
+pub const PhyLayerParameters_v1020_Pmi_Disabling_r10 = enum(i64) { supported = 0, };
+pub const PhyLayerParameters_v1020_CrossCarrierScheduling_r10 = enum(i64) { supported = 0, };
+pub const PhyLayerParameters_v1020_SimultaneousPUCCH_PUSCH_r10 = enum(i64) { supported = 0, };
+pub const PhyLayerParameters_v1020_MultiClusterPUSCH_WithinCC_r10 = enum(i64) { supported = 0, };
 
 // PhyLayerParameters_v1020 is a SEQUENCE type
 pub const PhyLayerParameters_v1020 = struct {
-    two_antenna_ports_for_pucch_r10: ?i64 = null,
-    tm9_with_8_tx_fdd_r10: ?i64 = null,
-    pmi_disabling_r10: ?i64 = null,
-    cross_carrier_scheduling_r10: ?i64 = null,
-    simultaneous_pucch_pusch_r10: ?i64 = null,
-    multi_cluster_pusch_within_cc_r10: ?i64 = null,
+    two_antenna_ports_for_pucch_r10: ?PhyLayerParameters_v1020_TwoAntennaPortsForPUCCH_r10 = null,
+    tm9_with_8_tx_fdd_r10: ?PhyLayerParameters_v1020_Tm9_With_8Tx_FDD_r10 = null,
+    pmi_disabling_r10: ?PhyLayerParameters_v1020_Pmi_Disabling_r10 = null,
+    cross_carrier_scheduling_r10: ?PhyLayerParameters_v1020_CrossCarrierScheduling_r10 = null,
+    simultaneous_pucch_pusch_r10: ?PhyLayerParameters_v1020_SimultaneousPUCCH_PUSCH_r10 = null,
+    multi_cluster_pusch_within_cc_r10: ?PhyLayerParameters_v1020_MultiClusterPUSCH_WithinCC_r10 = null,
     non_contiguous_ul_ra_within_cc_list_r10: ?root.NonContiguousUL_RA_WithinCC_List_r10 = null,
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
@@ -44,49 +69,55 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const PhyLayerParameters_v1020) runti
         b.setPath("PhyLayerParameters_v1020.twoAntennaPortsForPUCCH-r10");
         if (v.two_antenna_ports_for_pucch_r10) |*val| {
             runtime.ignore(val);
-            try b.encodeEnumerated(@as(i64, val.*), 1);
+            const _enum_int_753: i64 = @intFromEnum(val.*);
+            try b.encodeEnumerated(_enum_int_753, 1);
         }
     }
     if (v.tm9_with_8_tx_fdd_r10 != null) {
         b.setPath("PhyLayerParameters_v1020.tm9-With-8Tx-FDD-r10");
         if (v.tm9_with_8_tx_fdd_r10) |*val| {
             runtime.ignore(val);
-            try b.encodeEnumerated(@as(i64, val.*), 1);
+            const _enum_int_754: i64 = @intFromEnum(val.*);
+            try b.encodeEnumerated(_enum_int_754, 1);
         }
     }
     if (v.pmi_disabling_r10 != null) {
         b.setPath("PhyLayerParameters_v1020.pmi-Disabling-r10");
         if (v.pmi_disabling_r10) |*val| {
             runtime.ignore(val);
-            try b.encodeEnumerated(@as(i64, val.*), 1);
+            const _enum_int_755: i64 = @intFromEnum(val.*);
+            try b.encodeEnumerated(_enum_int_755, 1);
         }
     }
     if (v.cross_carrier_scheduling_r10 != null) {
         b.setPath("PhyLayerParameters_v1020.crossCarrierScheduling-r10");
         if (v.cross_carrier_scheduling_r10) |*val| {
             runtime.ignore(val);
-            try b.encodeEnumerated(@as(i64, val.*), 1);
+            const _enum_int_756: i64 = @intFromEnum(val.*);
+            try b.encodeEnumerated(_enum_int_756, 1);
         }
     }
     if (v.simultaneous_pucch_pusch_r10 != null) {
         b.setPath("PhyLayerParameters_v1020.simultaneousPUCCH-PUSCH-r10");
         if (v.simultaneous_pucch_pusch_r10) |*val| {
             runtime.ignore(val);
-            try b.encodeEnumerated(@as(i64, val.*), 1);
+            const _enum_int_757: i64 = @intFromEnum(val.*);
+            try b.encodeEnumerated(_enum_int_757, 1);
         }
     }
     if (v.multi_cluster_pusch_within_cc_r10 != null) {
         b.setPath("PhyLayerParameters_v1020.multiClusterPUSCH-WithinCC-r10");
         if (v.multi_cluster_pusch_within_cc_r10) |*val| {
             runtime.ignore(val);
-            try b.encodeEnumerated(@as(i64, val.*), 1);
+            const _enum_int_758: i64 = @intFromEnum(val.*);
+            try b.encodeEnumerated(_enum_int_758, 1);
         }
     }
     if (v.non_contiguous_ul_ra_within_cc_list_r10 != null) {
         b.setPath("PhyLayerParameters_v1020.nonContiguousUL-RA-WithinCC-List-r10");
         if (v.non_contiguous_ul_ra_within_cc_list_r10) |*val| {
             runtime.ignore(val);
-            try root.encode_NonContiguousUL_RA_WithinCC_List_r10(b, &val.*);
+            try internal.encode_NonContiguousUL_RA_WithinCC_List_r10(b, &val.*);
         }
     }
 }
@@ -105,43 +136,43 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!PhyLayerParameters_v1020 {
     const _p_6 = try b.decodeBoolean();
     if (_p_0) {
         b.setPath("PhyLayerParameters_v1020.twoAntennaPortsForPUCCH-r10");
-        v.two_antenna_ports_for_pucch_r10 = try b.decodeEnumerated(1);
+        v.two_antenna_ports_for_pucch_r10 = @enumFromInt(try b.decodeEnumerated(1));
     } else {
         v.two_antenna_ports_for_pucch_r10 = null;
     }
     if (_p_1) {
         b.setPath("PhyLayerParameters_v1020.tm9-With-8Tx-FDD-r10");
-        v.tm9_with_8_tx_fdd_r10 = try b.decodeEnumerated(1);
+        v.tm9_with_8_tx_fdd_r10 = @enumFromInt(try b.decodeEnumerated(1));
     } else {
         v.tm9_with_8_tx_fdd_r10 = null;
     }
     if (_p_2) {
         b.setPath("PhyLayerParameters_v1020.pmi-Disabling-r10");
-        v.pmi_disabling_r10 = try b.decodeEnumerated(1);
+        v.pmi_disabling_r10 = @enumFromInt(try b.decodeEnumerated(1));
     } else {
         v.pmi_disabling_r10 = null;
     }
     if (_p_3) {
         b.setPath("PhyLayerParameters_v1020.crossCarrierScheduling-r10");
-        v.cross_carrier_scheduling_r10 = try b.decodeEnumerated(1);
+        v.cross_carrier_scheduling_r10 = @enumFromInt(try b.decodeEnumerated(1));
     } else {
         v.cross_carrier_scheduling_r10 = null;
     }
     if (_p_4) {
         b.setPath("PhyLayerParameters_v1020.simultaneousPUCCH-PUSCH-r10");
-        v.simultaneous_pucch_pusch_r10 = try b.decodeEnumerated(1);
+        v.simultaneous_pucch_pusch_r10 = @enumFromInt(try b.decodeEnumerated(1));
     } else {
         v.simultaneous_pucch_pusch_r10 = null;
     }
     if (_p_5) {
         b.setPath("PhyLayerParameters_v1020.multiClusterPUSCH-WithinCC-r10");
-        v.multi_cluster_pusch_within_cc_r10 = try b.decodeEnumerated(1);
+        v.multi_cluster_pusch_within_cc_r10 = @enumFromInt(try b.decodeEnumerated(1));
     } else {
         v.multi_cluster_pusch_within_cc_r10 = null;
     }
     if (_p_6) {
         b.setPath("PhyLayerParameters_v1020.nonContiguousUL-RA-WithinCC-List-r10");
-        v.non_contiguous_ul_ra_within_cc_list_r10 = try root.decode_NonContiguousUL_RA_WithinCC_List_r10(b);
+        v.non_contiguous_ul_ra_within_cc_list_r10 = try internal.decode_NonContiguousUL_RA_WithinCC_List_r10(b);
     } else {
         v.non_contiguous_ul_ra_within_cc_list_r10 = null;
     }

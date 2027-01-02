@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // BHChannels_ToBeModified_Item is a SEQUENCE type
 pub const BHChannels_ToBeModified_Item = struct {
@@ -13,20 +14,37 @@ pub const BHChannels_ToBeModified_Item = struct {
     traffic_mapping_info: ?root.TrafficMappingInfo = null,
     ie_extensions: ?[]root.BHChannels_ToBeModified_ItemExtIEs = null,
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
@@ -37,35 +55,35 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const BHChannels_ToBeModified_Item) r
     try b.encodeBoolean(v.traffic_mapping_info != null);
     try b.encodeBoolean(v.ie_extensions != null);
     b.setPath("BHChannels_ToBeModified_Item.bHRLCChannelID");
-    try root.encode_BHRLCChannelID(b, &v.bhrlc_channel_id);
+    try internal.encode_BHRLCChannelID(b, &v.bhrlc_channel_id);
     b.setPath("BHChannels_ToBeModified_Item.bHQoSInformation");
-    try root.encode_BHQoSInformation(b, &v.bh_qo_s_information);
+    try internal.encode_BHQoSInformation(b, &v.bh_qo_s_information);
     if (v.rl_cmode != null) {
         b.setPath("BHChannels_ToBeModified_Item.rLCmode");
         if (v.rl_cmode) |*val| {
             runtime.ignore(val);
-            try root.encode_RLCMode(b, &val.*);
+            try internal.encode_RLCMode(b, &val.*);
         }
     }
     if (v.bap_ctrl_pdu_channel != null) {
         b.setPath("BHChannels_ToBeModified_Item.bAPCtrlPDUChannel");
         if (v.bap_ctrl_pdu_channel) |*val| {
             runtime.ignore(val);
-            try root.encode_BAPCtrlPDUChannel(b, &val.*);
+            try internal.encode_BAPCtrlPDUChannel(b, &val.*);
         }
     }
     if (v.traffic_mapping_info != null) {
         b.setPath("BHChannels_ToBeModified_Item.trafficMappingInfo");
         if (v.traffic_mapping_info) |*val| {
             runtime.ignore(val);
-            try root.encode_TrafficMappingInfo(b, &val.*);
+            try internal.encode_TrafficMappingInfo(b, &val.*);
         }
     }
     if (v.ie_extensions != null) {
         b.setPath("BHChannels_ToBeModified_Item.iE-Extensions");
         if (v.ie_extensions) |*val| {
             runtime.ignore(val);
-            try runtime.encodeList(b, root.BHChannels_ToBeModified_ItemExtIEs, val.*, 1, root.maxProtocolExtensions, false, root.encode_BHChannels_ToBeModified_ItemExtIEs);
+            try runtime.encodeList(b, root.BHChannels_ToBeModified_ItemExtIEs, val.*, 1, root.maxProtocolExtensions, false, internal.encode_BHChannels_ToBeModified_ItemExtIEs);
         }
     }
 }
@@ -80,30 +98,30 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!BHChannels_ToBeModified_Ite
     const _p_4 = try b.decodeBoolean();
     const _p_5 = try b.decodeBoolean();
     b.setPath("BHChannels_ToBeModified_Item.bHRLCChannelID");
-    v.bhrlc_channel_id = try root.decode_BHRLCChannelID(b);
+    v.bhrlc_channel_id = try internal.decode_BHRLCChannelID(b);
     b.setPath("BHChannels_ToBeModified_Item.bHQoSInformation");
-    v.bh_qo_s_information = try root.decode_BHQoSInformation(b);
+    v.bh_qo_s_information = try internal.decode_BHQoSInformation(b);
     if (_p_2) {
         b.setPath("BHChannels_ToBeModified_Item.rLCmode");
-        v.rl_cmode = try root.decode_RLCMode(b);
+        v.rl_cmode = try internal.decode_RLCMode(b);
     } else {
         v.rl_cmode = null;
     }
     if (_p_3) {
         b.setPath("BHChannels_ToBeModified_Item.bAPCtrlPDUChannel");
-        v.bap_ctrl_pdu_channel = try root.decode_BAPCtrlPDUChannel(b);
+        v.bap_ctrl_pdu_channel = try internal.decode_BAPCtrlPDUChannel(b);
     } else {
         v.bap_ctrl_pdu_channel = null;
     }
     if (_p_4) {
         b.setPath("BHChannels_ToBeModified_Item.trafficMappingInfo");
-        v.traffic_mapping_info = try root.decode_TrafficMappingInfo(b);
+        v.traffic_mapping_info = try internal.decode_TrafficMappingInfo(b);
     } else {
         v.traffic_mapping_info = null;
     }
     if (_p_5) {
         b.setPath("BHChannels_ToBeModified_Item.iE-Extensions");
-        v.ie_extensions = try runtime.decodeList(b, root.BHChannels_ToBeModified_ItemExtIEs, 1, root.maxProtocolExtensions, false, root.decode_BHChannels_ToBeModified_ItemExtIEs);
+        v.ie_extensions = try runtime.decodeList(b, root.BHChannels_ToBeModified_ItemExtIEs, 1, root.maxProtocolExtensions, false, internal.decode_BHChannels_ToBeModified_ItemExtIEs);
     } else {
         v.ie_extensions = null;
     }

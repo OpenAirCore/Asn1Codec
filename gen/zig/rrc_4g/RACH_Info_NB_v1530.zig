@@ -3,32 +3,53 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
+
+pub const RACH_Info_NB_v1530_Mac_ContentionResolutionTimer_r15 = enum(i64) { pp1 = 0, pp2 = 1, pp3 = 2, pp4 = 3, pp8 = 4, pp16 = 5, pp32 = 6, pp64 = 7, };
 
 // RACH_Info_NB_v1530 is a SEQUENCE type
 pub const RACH_Info_NB_v1530 = struct {
-    mac_contention_resolution_timer_r15: i64 = 0,
+    mac_contention_resolution_timer_r15: RACH_Info_NB_v1530_Mac_ContentionResolutionTimer_r15 = @as(RACH_Info_NB_v1530_Mac_ContentionResolutionTimer_r15, .pp1),
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const RACH_Info_NB_v1530) runtime.Error!void {
     b.setPath("RACH_Info_NB_v1530");
     b.setPath("RACH_Info_NB_v1530.mac-ContentionResolutionTimer-r15");
-    try b.encodeEnumerated(@as(i64, v.mac_contention_resolution_timer_r15), 8);
+    const _enum_int_1479: i64 = @intFromEnum(v.mac_contention_resolution_timer_r15);
+    try b.encodeEnumerated(_enum_int_1479, 8);
 }
 
 pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!RACH_Info_NB_v1530 {
@@ -37,7 +58,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!RACH_Info_NB_v1530 {
     b.setPath("RACH_Info_NB_v1530");
     var v: RACH_Info_NB_v1530 = .{};
     b.setPath("RACH_Info_NB_v1530.mac-ContentionResolutionTimer-r15");
-    v.mac_contention_resolution_timer_r15 = try b.decodeEnumerated(8);
+    v.mac_contention_resolution_timer_r15 = @enumFromInt(try b.decodeEnumerated(8));
     return v;
 }
 

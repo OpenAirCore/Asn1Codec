@@ -3,31 +3,57 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
+
+pub const MRDC_Parameters_v1620_MaxUplinkDutyCycle_interBandENDC_TDD_PC2_r16_Eutra_TDD_Config0_r16 = enum(i64) { n20 = 0, n40 = 1, n50 = 2, n60 = 3, n70 = 4, n80 = 5, n90 = 6, n100 = 7, };
+pub const MRDC_Parameters_v1620_MaxUplinkDutyCycle_interBandENDC_TDD_PC2_r16_Eutra_TDD_Config1_r16 = enum(i64) { n20 = 0, n40 = 1, n50 = 2, n60 = 3, n70 = 4, n80 = 5, n90 = 6, n100 = 7, };
+pub const MRDC_Parameters_v1620_MaxUplinkDutyCycle_interBandENDC_TDD_PC2_r16_Eutra_TDD_Config2_r16 = enum(i64) { n20 = 0, n40 = 1, n50 = 2, n60 = 3, n70 = 4, n80 = 5, n90 = 6, n100 = 7, };
+pub const MRDC_Parameters_v1620_MaxUplinkDutyCycle_interBandENDC_TDD_PC2_r16_Eutra_TDD_Config3_r16 = enum(i64) { n20 = 0, n40 = 1, n50 = 2, n60 = 3, n70 = 4, n80 = 5, n90 = 6, n100 = 7, };
+pub const MRDC_Parameters_v1620_MaxUplinkDutyCycle_interBandENDC_TDD_PC2_r16_Eutra_TDD_Config4_r16 = enum(i64) { n20 = 0, n40 = 1, n50 = 2, n60 = 3, n70 = 4, n80 = 5, n90 = 6, n100 = 7, };
+pub const MRDC_Parameters_v1620_MaxUplinkDutyCycle_interBandENDC_TDD_PC2_r16_Eutra_TDD_Config5_r16 = enum(i64) { n20 = 0, n40 = 1, n50 = 2, n60 = 3, n70 = 4, n80 = 5, n90 = 6, n100 = 7, };
+pub const MRDC_Parameters_v1620_MaxUplinkDutyCycle_interBandENDC_TDD_PC2_r16_Eutra_TDD_Config6_r16 = enum(i64) { n20 = 0, n40 = 1, n50 = 2, n60 = 3, n70 = 4, n80 = 5, n90 = 6, n100 = 7, };
 
 // MRDC_Parameters_v1620_MaxUplinkDutyCycle_interBandENDC_TDD_PC2_r16 is a SEQUENCE type
 pub const MRDC_Parameters_v1620_MaxUplinkDutyCycle_interBandENDC_TDD_PC2_r16 = struct {
-    eutra_tdd_config0_r16: ?i64 = null,
-    eutra_tdd_config1_r16: ?i64 = null,
-    eutra_tdd_config2_r16: ?i64 = null,
-    eutra_tdd_config3_r16: ?i64 = null,
-    eutra_tdd_config4_r16: ?i64 = null,
-    eutra_tdd_config5_r16: ?i64 = null,
-    eutra_tdd_config6_r16: ?i64 = null,
+    eutra_tdd_config0_r16: ?MRDC_Parameters_v1620_MaxUplinkDutyCycle_interBandENDC_TDD_PC2_r16_Eutra_TDD_Config0_r16 = null,
+    eutra_tdd_config1_r16: ?MRDC_Parameters_v1620_MaxUplinkDutyCycle_interBandENDC_TDD_PC2_r16_Eutra_TDD_Config1_r16 = null,
+    eutra_tdd_config2_r16: ?MRDC_Parameters_v1620_MaxUplinkDutyCycle_interBandENDC_TDD_PC2_r16_Eutra_TDD_Config2_r16 = null,
+    eutra_tdd_config3_r16: ?MRDC_Parameters_v1620_MaxUplinkDutyCycle_interBandENDC_TDD_PC2_r16_Eutra_TDD_Config3_r16 = null,
+    eutra_tdd_config4_r16: ?MRDC_Parameters_v1620_MaxUplinkDutyCycle_interBandENDC_TDD_PC2_r16_Eutra_TDD_Config4_r16 = null,
+    eutra_tdd_config5_r16: ?MRDC_Parameters_v1620_MaxUplinkDutyCycle_interBandENDC_TDD_PC2_r16_Eutra_TDD_Config5_r16 = null,
+    eutra_tdd_config6_r16: ?MRDC_Parameters_v1620_MaxUplinkDutyCycle_interBandENDC_TDD_PC2_r16_Eutra_TDD_Config6_r16 = null,
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
@@ -44,49 +70,56 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const MRDC_Parameters_v1620_MaxUplink
         b.setPath("MRDC_Parameters_v1620_MaxUplinkDutyCycle_interBandENDC_TDD_PC2_r16.eutra-TDD-Config0-r16");
         if (v.eutra_tdd_config0_r16) |*val| {
             runtime.ignore(val);
-            try b.encodeEnumerated(@as(i64, val.*), 8);
+            const _enum_int_2253: i64 = @intFromEnum(val.*);
+            try b.encodeEnumerated(_enum_int_2253, 8);
         }
     }
     if (v.eutra_tdd_config1_r16 != null) {
         b.setPath("MRDC_Parameters_v1620_MaxUplinkDutyCycle_interBandENDC_TDD_PC2_r16.eutra-TDD-Config1-r16");
         if (v.eutra_tdd_config1_r16) |*val| {
             runtime.ignore(val);
-            try b.encodeEnumerated(@as(i64, val.*), 8);
+            const _enum_int_2254: i64 = @intFromEnum(val.*);
+            try b.encodeEnumerated(_enum_int_2254, 8);
         }
     }
     if (v.eutra_tdd_config2_r16 != null) {
         b.setPath("MRDC_Parameters_v1620_MaxUplinkDutyCycle_interBandENDC_TDD_PC2_r16.eutra-TDD-Config2-r16");
         if (v.eutra_tdd_config2_r16) |*val| {
             runtime.ignore(val);
-            try b.encodeEnumerated(@as(i64, val.*), 8);
+            const _enum_int_2255: i64 = @intFromEnum(val.*);
+            try b.encodeEnumerated(_enum_int_2255, 8);
         }
     }
     if (v.eutra_tdd_config3_r16 != null) {
         b.setPath("MRDC_Parameters_v1620_MaxUplinkDutyCycle_interBandENDC_TDD_PC2_r16.eutra-TDD-Config3-r16");
         if (v.eutra_tdd_config3_r16) |*val| {
             runtime.ignore(val);
-            try b.encodeEnumerated(@as(i64, val.*), 8);
+            const _enum_int_2256: i64 = @intFromEnum(val.*);
+            try b.encodeEnumerated(_enum_int_2256, 8);
         }
     }
     if (v.eutra_tdd_config4_r16 != null) {
         b.setPath("MRDC_Parameters_v1620_MaxUplinkDutyCycle_interBandENDC_TDD_PC2_r16.eutra-TDD-Config4-r16");
         if (v.eutra_tdd_config4_r16) |*val| {
             runtime.ignore(val);
-            try b.encodeEnumerated(@as(i64, val.*), 8);
+            const _enum_int_2257: i64 = @intFromEnum(val.*);
+            try b.encodeEnumerated(_enum_int_2257, 8);
         }
     }
     if (v.eutra_tdd_config5_r16 != null) {
         b.setPath("MRDC_Parameters_v1620_MaxUplinkDutyCycle_interBandENDC_TDD_PC2_r16.eutra-TDD-Config5-r16");
         if (v.eutra_tdd_config5_r16) |*val| {
             runtime.ignore(val);
-            try b.encodeEnumerated(@as(i64, val.*), 8);
+            const _enum_int_2258: i64 = @intFromEnum(val.*);
+            try b.encodeEnumerated(_enum_int_2258, 8);
         }
     }
     if (v.eutra_tdd_config6_r16 != null) {
         b.setPath("MRDC_Parameters_v1620_MaxUplinkDutyCycle_interBandENDC_TDD_PC2_r16.eutra-TDD-Config6-r16");
         if (v.eutra_tdd_config6_r16) |*val| {
             runtime.ignore(val);
-            try b.encodeEnumerated(@as(i64, val.*), 8);
+            const _enum_int_2259: i64 = @intFromEnum(val.*);
+            try b.encodeEnumerated(_enum_int_2259, 8);
         }
     }
 }
@@ -105,43 +138,43 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!MRDC_Parameters_v1620_MaxUp
     const _p_6 = try b.decodeBoolean();
     if (_p_0) {
         b.setPath("MRDC_Parameters_v1620_MaxUplinkDutyCycle_interBandENDC_TDD_PC2_r16.eutra-TDD-Config0-r16");
-        v.eutra_tdd_config0_r16 = try b.decodeEnumerated(8);
+        v.eutra_tdd_config0_r16 = @enumFromInt(try b.decodeEnumerated(8));
     } else {
         v.eutra_tdd_config0_r16 = null;
     }
     if (_p_1) {
         b.setPath("MRDC_Parameters_v1620_MaxUplinkDutyCycle_interBandENDC_TDD_PC2_r16.eutra-TDD-Config1-r16");
-        v.eutra_tdd_config1_r16 = try b.decodeEnumerated(8);
+        v.eutra_tdd_config1_r16 = @enumFromInt(try b.decodeEnumerated(8));
     } else {
         v.eutra_tdd_config1_r16 = null;
     }
     if (_p_2) {
         b.setPath("MRDC_Parameters_v1620_MaxUplinkDutyCycle_interBandENDC_TDD_PC2_r16.eutra-TDD-Config2-r16");
-        v.eutra_tdd_config2_r16 = try b.decodeEnumerated(8);
+        v.eutra_tdd_config2_r16 = @enumFromInt(try b.decodeEnumerated(8));
     } else {
         v.eutra_tdd_config2_r16 = null;
     }
     if (_p_3) {
         b.setPath("MRDC_Parameters_v1620_MaxUplinkDutyCycle_interBandENDC_TDD_PC2_r16.eutra-TDD-Config3-r16");
-        v.eutra_tdd_config3_r16 = try b.decodeEnumerated(8);
+        v.eutra_tdd_config3_r16 = @enumFromInt(try b.decodeEnumerated(8));
     } else {
         v.eutra_tdd_config3_r16 = null;
     }
     if (_p_4) {
         b.setPath("MRDC_Parameters_v1620_MaxUplinkDutyCycle_interBandENDC_TDD_PC2_r16.eutra-TDD-Config4-r16");
-        v.eutra_tdd_config4_r16 = try b.decodeEnumerated(8);
+        v.eutra_tdd_config4_r16 = @enumFromInt(try b.decodeEnumerated(8));
     } else {
         v.eutra_tdd_config4_r16 = null;
     }
     if (_p_5) {
         b.setPath("MRDC_Parameters_v1620_MaxUplinkDutyCycle_interBandENDC_TDD_PC2_r16.eutra-TDD-Config5-r16");
-        v.eutra_tdd_config5_r16 = try b.decodeEnumerated(8);
+        v.eutra_tdd_config5_r16 = @enumFromInt(try b.decodeEnumerated(8));
     } else {
         v.eutra_tdd_config5_r16 = null;
     }
     if (_p_6) {
         b.setPath("MRDC_Parameters_v1620_MaxUplinkDutyCycle_interBandENDC_TDD_PC2_r16.eutra-TDD-Config6-r16");
-        v.eutra_tdd_config6_r16 = try b.decodeEnumerated(8);
+        v.eutra_tdd_config6_r16 = @enumFromInt(try b.decodeEnumerated(8));
     } else {
         v.eutra_tdd_config6_r16 = null;
     }

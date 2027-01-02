@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // PropagationDelayDifference_r17 is a SEQUENCE OF type
 pub const PropagationDelayDifference_r17 = []i64;

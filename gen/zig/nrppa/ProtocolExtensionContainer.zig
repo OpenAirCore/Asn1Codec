@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // ProtocolExtensionContainer is a SEQUENCE OF type
 pub const ProtocolExtensionContainer = []root.ProtocolExtensionField;
@@ -11,7 +12,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const ProtocolExtensionContainer) run
     b.setPath("ProtocolExtensionContainer");
     try runtime.encodeList(b, root.ProtocolExtensionField, v.*, 1, root.maxProtocolExtensions, false, struct {
         fn item(enc: *runtime.Encoder, item_val: *const root.ProtocolExtensionField) runtime.Error!void {
-            try root.encode_ProtocolExtensionField(enc, &item_val.*);
+            try internal.encode_ProtocolExtensionField(enc, &item_val.*);
         }
     }.item);
 }
@@ -22,7 +23,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!ProtocolExtensionContainer 
     b.setPath("ProtocolExtensionContainer");
     return try runtime.decodeList(b, root.ProtocolExtensionField, 1, root.maxProtocolExtensions, false, struct {
         fn item(dec: *runtime.Decoder) runtime.Error!root.ProtocolExtensionField {
-            return try root.decode_ProtocolExtensionField(dec);
+            return try internal.decode_ProtocolExtensionField(dec);
         }
     }.item);
 }

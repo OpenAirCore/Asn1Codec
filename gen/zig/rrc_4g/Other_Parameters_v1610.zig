@@ -3,30 +3,55 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
+
+pub const Other_Parameters_v1610_ResumeWithStoredMCG_SCells_r16 = enum(i64) { supported = 0, };
+pub const Other_Parameters_v1610_ResumeWithMCG_SCellConfig_r16 = enum(i64) { supported = 0, };
+pub const Other_Parameters_v1610_ResumeWithStoredSCG_r16 = enum(i64) { supported = 0, };
+pub const Other_Parameters_v1610_ResumeWithSCG_Config_r16 = enum(i64) { supported = 0, };
+pub const Other_Parameters_v1610_McgRLF_RecoveryViaSCG_r16 = enum(i64) { supported = 0, };
+pub const Other_Parameters_v1610_OverheatingIndForSCG_r16 = enum(i64) { supported = 0, };
 
 // Other_Parameters_v1610 is a SEQUENCE type
 pub const Other_Parameters_v1610 = struct {
-    resume_with_stored_mcg_s_cells_r16: ?i64 = null,
-    resume_with_mcg_s_cell_config_r16: ?i64 = null,
-    resume_with_stored_scg_r16: ?i64 = null,
-    resume_with_scg_config_r16: ?i64 = null,
-    mcg_rlf_recovery_via_scg_r16: ?i64 = null,
-    overheating_ind_for_scg_r16: ?i64 = null,
+    resume_with_stored_mcg_s_cells_r16: ?Other_Parameters_v1610_ResumeWithStoredMCG_SCells_r16 = null,
+    resume_with_mcg_s_cell_config_r16: ?Other_Parameters_v1610_ResumeWithMCG_SCellConfig_r16 = null,
+    resume_with_stored_scg_r16: ?Other_Parameters_v1610_ResumeWithStoredSCG_r16 = null,
+    resume_with_scg_config_r16: ?Other_Parameters_v1610_ResumeWithSCG_Config_r16 = null,
+    mcg_rlf_recovery_via_scg_r16: ?Other_Parameters_v1610_McgRLF_RecoveryViaSCG_r16 = null,
+    overheating_ind_for_scg_r16: ?Other_Parameters_v1610_OverheatingIndForSCG_r16 = null,
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
@@ -42,42 +67,48 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const Other_Parameters_v1610) runtime
         b.setPath("Other_Parameters_v1610.resumeWithStoredMCG-SCells-r16");
         if (v.resume_with_stored_mcg_s_cells_r16) |*val| {
             runtime.ignore(val);
-            try b.encodeEnumerated(@as(i64, val.*), 1);
+            const _enum_int_1096: i64 = @intFromEnum(val.*);
+            try b.encodeEnumerated(_enum_int_1096, 1);
         }
     }
     if (v.resume_with_mcg_s_cell_config_r16 != null) {
         b.setPath("Other_Parameters_v1610.resumeWithMCG-SCellConfig-r16");
         if (v.resume_with_mcg_s_cell_config_r16) |*val| {
             runtime.ignore(val);
-            try b.encodeEnumerated(@as(i64, val.*), 1);
+            const _enum_int_1097: i64 = @intFromEnum(val.*);
+            try b.encodeEnumerated(_enum_int_1097, 1);
         }
     }
     if (v.resume_with_stored_scg_r16 != null) {
         b.setPath("Other_Parameters_v1610.resumeWithStoredSCG-r16");
         if (v.resume_with_stored_scg_r16) |*val| {
             runtime.ignore(val);
-            try b.encodeEnumerated(@as(i64, val.*), 1);
+            const _enum_int_1098: i64 = @intFromEnum(val.*);
+            try b.encodeEnumerated(_enum_int_1098, 1);
         }
     }
     if (v.resume_with_scg_config_r16 != null) {
         b.setPath("Other_Parameters_v1610.resumeWithSCG-Config-r16");
         if (v.resume_with_scg_config_r16) |*val| {
             runtime.ignore(val);
-            try b.encodeEnumerated(@as(i64, val.*), 1);
+            const _enum_int_1099: i64 = @intFromEnum(val.*);
+            try b.encodeEnumerated(_enum_int_1099, 1);
         }
     }
     if (v.mcg_rlf_recovery_via_scg_r16 != null) {
         b.setPath("Other_Parameters_v1610.mcgRLF-RecoveryViaSCG-r16");
         if (v.mcg_rlf_recovery_via_scg_r16) |*val| {
             runtime.ignore(val);
-            try b.encodeEnumerated(@as(i64, val.*), 1);
+            const _enum_int_1100: i64 = @intFromEnum(val.*);
+            try b.encodeEnumerated(_enum_int_1100, 1);
         }
     }
     if (v.overheating_ind_for_scg_r16 != null) {
         b.setPath("Other_Parameters_v1610.overheatingIndForSCG-r16");
         if (v.overheating_ind_for_scg_r16) |*val| {
             runtime.ignore(val);
-            try b.encodeEnumerated(@as(i64, val.*), 1);
+            const _enum_int_1101: i64 = @intFromEnum(val.*);
+            try b.encodeEnumerated(_enum_int_1101, 1);
         }
     }
 }
@@ -95,37 +126,37 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!Other_Parameters_v1610 {
     const _p_5 = try b.decodeBoolean();
     if (_p_0) {
         b.setPath("Other_Parameters_v1610.resumeWithStoredMCG-SCells-r16");
-        v.resume_with_stored_mcg_s_cells_r16 = try b.decodeEnumerated(1);
+        v.resume_with_stored_mcg_s_cells_r16 = @enumFromInt(try b.decodeEnumerated(1));
     } else {
         v.resume_with_stored_mcg_s_cells_r16 = null;
     }
     if (_p_1) {
         b.setPath("Other_Parameters_v1610.resumeWithMCG-SCellConfig-r16");
-        v.resume_with_mcg_s_cell_config_r16 = try b.decodeEnumerated(1);
+        v.resume_with_mcg_s_cell_config_r16 = @enumFromInt(try b.decodeEnumerated(1));
     } else {
         v.resume_with_mcg_s_cell_config_r16 = null;
     }
     if (_p_2) {
         b.setPath("Other_Parameters_v1610.resumeWithStoredSCG-r16");
-        v.resume_with_stored_scg_r16 = try b.decodeEnumerated(1);
+        v.resume_with_stored_scg_r16 = @enumFromInt(try b.decodeEnumerated(1));
     } else {
         v.resume_with_stored_scg_r16 = null;
     }
     if (_p_3) {
         b.setPath("Other_Parameters_v1610.resumeWithSCG-Config-r16");
-        v.resume_with_scg_config_r16 = try b.decodeEnumerated(1);
+        v.resume_with_scg_config_r16 = @enumFromInt(try b.decodeEnumerated(1));
     } else {
         v.resume_with_scg_config_r16 = null;
     }
     if (_p_4) {
         b.setPath("Other_Parameters_v1610.mcgRLF-RecoveryViaSCG-r16");
-        v.mcg_rlf_recovery_via_scg_r16 = try b.decodeEnumerated(1);
+        v.mcg_rlf_recovery_via_scg_r16 = @enumFromInt(try b.decodeEnumerated(1));
     } else {
         v.mcg_rlf_recovery_via_scg_r16 = null;
     }
     if (_p_5) {
         b.setPath("Other_Parameters_v1610.overheatingIndForSCG-r16");
-        v.overheating_ind_for_scg_r16 = try b.decodeEnumerated(1);
+        v.overheating_ind_for_scg_r16 = @enumFromInt(try b.decodeEnumerated(1));
     } else {
         v.overheating_ind_for_scg_r16 = null;
     }

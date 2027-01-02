@@ -3,10 +3,11 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // NPRACHConfiguration_FDD is a SEQUENCE type
 pub const NPRACHConfiguration_FDD = struct {
-    nprach_cp_length: root.NPRACH_CP_Length = 0,
+    nprach_cp_length: root.NPRACH_CP_Length = @as(root.NPRACH_CP_Length, .us66dot7),
     anchor_carrier_nprach_config: []u8 = &.{},
     anchor_carrier_edt_nprach_config: ?[]u8 = null,
     anchor_carrier_format2_nprach_config: ?[]u8 = null,
@@ -18,20 +19,37 @@ pub const NPRACHConfiguration_FDD = struct {
     unknown_extension_raw: runtime.BitString = .{},
     pub fn useTypedExtensions(self: *@This()) void { self.unknown_extension_raw = .{}; }
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
@@ -46,7 +64,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const NPRACHConfiguration_FDD) runtim
     try b.encodeBoolean(v.non_anchor_carrier_format2_nprach_config != null);
     try b.encodeBoolean(v.ie_extensions != null);
     b.setPath("NPRACHConfiguration_FDD.nprach-CP-length");
-    try root.encode_NPRACH_CP_Length(b, &v.nprach_cp_length);
+    try internal.encode_NPRACH_CP_Length(b, &v.nprach_cp_length);
     b.setPath("NPRACHConfiguration_FDD.anchorCarrier-NPRACHConfig");
     try b.encodeOctetString(v.anchor_carrier_nprach_config, 0, -1);
     if (v.anchor_carrier_edt_nprach_config != null) {
@@ -88,7 +106,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const NPRACHConfiguration_FDD) runtim
         b.setPath("NPRACHConfiguration_FDD.iE-Extensions");
         if (v.ie_extensions) |*val| {
             runtime.ignore(val);
-            try runtime.encodeList(b, root.NPRACHConfiguration_FDD_ExtIEs, val.*, 1, root.maxProtocolExtensions, false, root.encode_NPRACHConfiguration_FDD_ExtIEs);
+            try runtime.encodeList(b, root.NPRACHConfiguration_FDD_ExtIEs, val.*, 1, root.maxProtocolExtensions, false, internal.encode_NPRACHConfiguration_FDD_ExtIEs);
         }
     }
     if (has_extensions) {
@@ -129,7 +147,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!NPRACHConfiguration_FDD {
     const _p_6 = try b.decodeBoolean();
     const _p_7 = try b.decodeBoolean();
     b.setPath("NPRACHConfiguration_FDD.nprach-CP-length");
-    v.nprach_cp_length = try root.decode_NPRACH_CP_Length(b);
+    v.nprach_cp_length = try internal.decode_NPRACH_CP_Length(b);
     b.setPath("NPRACHConfiguration_FDD.anchorCarrier-NPRACHConfig");
     v.anchor_carrier_nprach_config = try b.decodeOctetString(0, -1);
     if (_p_2) {
@@ -164,7 +182,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!NPRACHConfiguration_FDD {
     }
     if (_p_7) {
         b.setPath("NPRACHConfiguration_FDD.iE-Extensions");
-        v.ie_extensions = try runtime.decodeList(b, root.NPRACHConfiguration_FDD_ExtIEs, 1, root.maxProtocolExtensions, false, root.decode_NPRACHConfiguration_FDD_ExtIEs);
+        v.ie_extensions = try runtime.decodeList(b, root.NPRACHConfiguration_FDD_ExtIEs, 1, root.maxProtocolExtensions, false, internal.decode_NPRACHConfiguration_FDD_ExtIEs);
     } else {
         v.ie_extensions = null;
     }

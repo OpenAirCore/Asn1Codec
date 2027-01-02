@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // IAB_TNL_Addresses_To_Remove_List is a SEQUENCE OF type
 pub const IAB_TNL_Addresses_To_Remove_List = []root.IAB_TNL_Addresses_To_Remove_ItemIEs;
@@ -11,7 +12,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const IAB_TNL_Addresses_To_Remove_Lis
     b.setPath("IAB_TNL_Addresses_To_Remove_List");
     try runtime.encodeList(b, root.IAB_TNL_Addresses_To_Remove_ItemIEs, v.*, 1, root.maxnoofTLAsIAB, false, struct {
         fn item(enc: *runtime.Encoder, item_val: *const root.IAB_TNL_Addresses_To_Remove_ItemIEs) runtime.Error!void {
-            try root.encode_IAB_TNL_Addresses_To_Remove_ItemIEs(enc, &item_val.*);
+            try internal.encode_IAB_TNL_Addresses_To_Remove_ItemIEs(enc, &item_val.*);
         }
     }.item);
 }
@@ -22,7 +23,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!IAB_TNL_Addresses_To_Remove
     b.setPath("IAB_TNL_Addresses_To_Remove_List");
     return try runtime.decodeList(b, root.IAB_TNL_Addresses_To_Remove_ItemIEs, 1, root.maxnoofTLAsIAB, false, struct {
         fn item(dec: *runtime.Decoder) runtime.Error!root.IAB_TNL_Addresses_To_Remove_ItemIEs {
-            return try root.decode_IAB_TNL_Addresses_To_Remove_ItemIEs(dec);
+            return try internal.decode_IAB_TNL_Addresses_To_Remove_ItemIEs(dec);
         }
     }.item);
 }

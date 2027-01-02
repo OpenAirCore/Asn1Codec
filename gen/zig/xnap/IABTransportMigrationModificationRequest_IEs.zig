@@ -3,36 +3,54 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // IABTransportMigrationModificationRequest_IEs is an IE type of CLASS XNAP_PROTOCOL_IES
 pub const IABTransportMigrationModificationRequest_IEs = struct {
     id: root.ProtocolIE_ID = 0,
-    criticality: root.Criticality = 0,
+    criticality: root.Criticality = @as(root.Criticality, .reject),
     value: root.IABTransportMigrationModificationRequest_IEsValue = .{ .none = {} },
     unknown_value: ?[]u8 = null,
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const IABTransportMigrationModificationRequest_IEs) runtime.Error!void {
     b.setPath("IABTransportMigrationModificationRequest_IEs");
-    b.setIeContext(@as(i64, v.id), @as(i64, v.criticality));
-    try root.encode_ProtocolIE_ID(b, &v.id);
-    try root.encode_Criticality(b, &v.criticality);
+    b.setIeContext(@as(i64, v.id), @as(i64, @intFromEnum(v.criticality)));
+    try internal.encode_ProtocolIE_ID(b, &v.id);
+    try internal.encode_Criticality(b, &v.criticality);
     if (v.unknown_value) |data| {
         try b.encodeOctetString(data, 0, -1);
         return;
@@ -44,7 +62,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const IABTransportMigrationModificati
             var child_storage = b.newChild();
             defer child_storage.deinit();
             const child = &child_storage;
-            try root.encode_NG_RANnodeUEXnAPID(child, payload);
+            try internal.encode_NG_RANnodeUEXnAPID(child, payload);
             if (b.encoding == .aper) b.alignToByte();
             try b.encodeOctetString(child.bytes(), 0, -1);
         },
@@ -53,7 +71,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const IABTransportMigrationModificati
             var child_storage = b.newChild();
             defer child_storage.deinit();
             const child = &child_storage;
-            try root.encode_TrafficRequiredToBeModifiedList(child, payload);
+            try internal.encode_TrafficRequiredToBeModifiedList(child, payload);
             if (b.encoding == .aper) b.alignToByte();
             try b.encodeOctetString(child.bytes(), 0, -1);
         },
@@ -62,7 +80,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const IABTransportMigrationModificati
             var child_storage = b.newChild();
             defer child_storage.deinit();
             const child = &child_storage;
-            try root.encode_TrafficToBeReleaseInformation(child, payload);
+            try internal.encode_TrafficToBeReleaseInformation(child, payload);
             if (b.encoding == .aper) b.alignToByte();
             try b.encodeOctetString(child.bytes(), 0, -1);
         },
@@ -71,7 +89,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const IABTransportMigrationModificati
             var child_storage = b.newChild();
             defer child_storage.deinit();
             const child = &child_storage;
-            try root.encode_IAB_TNL_Address_Response(child, payload);
+            try internal.encode_IAB_TNL_Address_Response(child, payload);
             if (b.encoding == .aper) b.alignToByte();
             try b.encodeOctetString(child.bytes(), 0, -1);
         },
@@ -80,7 +98,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const IABTransportMigrationModificati
             var child_storage = b.newChild();
             defer child_storage.deinit();
             const child = &child_storage;
-            try root.encode_IABTNLAddressToBeReleasedList(child, payload);
+            try internal.encode_IABTNLAddressToBeReleasedList(child, payload);
             if (b.encoding == .aper) b.alignToByte();
             try b.encodeOctetString(child.bytes(), 0, -1);
         },
@@ -89,7 +107,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const IABTransportMigrationModificati
             var child_storage = b.newChild();
             defer child_storage.deinit();
             const child = &child_storage;
-            try root.encode_IABAuthorizationStatus(child, payload);
+            try internal.encode_IABAuthorizationStatus(child, payload);
             if (b.encoding == .aper) b.alignToByte();
             try b.encodeOctetString(child.bytes(), 0, -1);
         },
@@ -98,7 +116,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const IABTransportMigrationModificati
             var child_storage = b.newChild();
             defer child_storage.deinit();
             const child = &child_storage;
-            try root.encode_MobileIAB_AuthorizationStatus(child, payload);
+            try internal.encode_MobileIAB_AuthorizationStatus(child, payload);
             if (b.encoding == .aper) b.alignToByte();
             try b.encodeOctetString(child.bytes(), 0, -1);
         },
@@ -110,10 +128,10 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!IABTransportMigrationModifi
     defer b.leave();
     b.setPath("IABTransportMigrationModificationRequest_IEs");
     var v: IABTransportMigrationModificationRequest_IEs = .{};
-    v.id = try root.decode_ProtocolIE_ID(b);
-    v.criticality = try root.decode_Criticality(b);
-    b.setIeContext(@as(i64, v.id), @as(i64, v.criticality));
-    switch (@as(i64, v.id)) {
+    v.id = try internal.decode_ProtocolIE_ID(b);
+    v.criticality = try internal.decode_Criticality(b);
+    b.setIeContext(@as(i64, v.id), @as(i64, @intFromEnum(v.criticality)));
+    switch (v.id) {
         root.ProtocolIEID_id_F1_Terminating_IAB_DonorUEXnAPID => {
             b.setPath("IABTransportMigrationModificationRequest_IEs.value.NG_RANnodeUEXnAPID");
             if (b.encoding == .aper) b.alignToByte();
@@ -121,7 +139,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!IABTransportMigrationModifi
             var child_storage = b.child(data);
             const child = &child_storage;
             var val_tmp: root.NG_RANnodeUEXnAPID = undefined;
-            val_tmp = try root.decode_NG_RANnodeUEXnAPID(child);
+            val_tmp = try internal.decode_NG_RANnodeUEXnAPID(child);
             const ptr = try b.create(root.NG_RANnodeUEXnAPID);
             ptr.* = val_tmp;
             v.value = .{ .ng_ra_nnode_ue_xn_apid = ptr };
@@ -133,7 +151,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!IABTransportMigrationModifi
             var child_storage = b.child(data);
             const child = &child_storage;
             var val_tmp: root.NG_RANnodeUEXnAPID = undefined;
-            val_tmp = try root.decode_NG_RANnodeUEXnAPID(child);
+            val_tmp = try internal.decode_NG_RANnodeUEXnAPID(child);
             const ptr = try b.create(root.NG_RANnodeUEXnAPID);
             ptr.* = val_tmp;
             v.value = .{ .ng_ra_nnode_ue_xn_apid = ptr };
@@ -145,7 +163,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!IABTransportMigrationModifi
             var child_storage = b.child(data);
             const child = &child_storage;
             var val_tmp: root.TrafficRequiredToBeModifiedList = undefined;
-            val_tmp = try root.decode_TrafficRequiredToBeModifiedList(child);
+            val_tmp = try internal.decode_TrafficRequiredToBeModifiedList(child);
             const ptr = try b.create(root.TrafficRequiredToBeModifiedList);
             ptr.* = val_tmp;
             v.value = .{ .traffic_required_to_be_modified_list = ptr };
@@ -157,7 +175,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!IABTransportMigrationModifi
             var child_storage = b.child(data);
             const child = &child_storage;
             var val_tmp: root.TrafficToBeReleaseInformation = undefined;
-            val_tmp = try root.decode_TrafficToBeReleaseInformation(child);
+            val_tmp = try internal.decode_TrafficToBeReleaseInformation(child);
             const ptr = try b.create(root.TrafficToBeReleaseInformation);
             ptr.* = val_tmp;
             v.value = .{ .traffic_to_be_release_information = ptr };
@@ -169,7 +187,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!IABTransportMigrationModifi
             var child_storage = b.child(data);
             const child = &child_storage;
             var val_tmp: root.IAB_TNL_Address_Response = undefined;
-            val_tmp = try root.decode_IAB_TNL_Address_Response(child);
+            val_tmp = try internal.decode_IAB_TNL_Address_Response(child);
             const ptr = try b.create(root.IAB_TNL_Address_Response);
             ptr.* = val_tmp;
             v.value = .{ .iab_tnl_address_response = ptr };
@@ -181,7 +199,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!IABTransportMigrationModifi
             var child_storage = b.child(data);
             const child = &child_storage;
             var val_tmp: root.IABTNLAddressToBeReleasedList = undefined;
-            val_tmp = try root.decode_IABTNLAddressToBeReleasedList(child);
+            val_tmp = try internal.decode_IABTNLAddressToBeReleasedList(child);
             const ptr = try b.create(root.IABTNLAddressToBeReleasedList);
             ptr.* = val_tmp;
             v.value = .{ .iabtnl_address_to_be_released_list = ptr };
@@ -193,7 +211,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!IABTransportMigrationModifi
             var child_storage = b.child(data);
             const child = &child_storage;
             var val_tmp: root.IABAuthorizationStatus = undefined;
-            val_tmp = try root.decode_IABAuthorizationStatus(child);
+            val_tmp = try internal.decode_IABAuthorizationStatus(child);
             const ptr = try b.create(root.IABAuthorizationStatus);
             ptr.* = val_tmp;
             v.value = .{ .iab_authorization_status = ptr };
@@ -205,7 +223,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!IABTransportMigrationModifi
             var child_storage = b.child(data);
             const child = &child_storage;
             var val_tmp: root.MobileIAB_AuthorizationStatus = undefined;
-            val_tmp = try root.decode_MobileIAB_AuthorizationStatus(child);
+            val_tmp = try internal.decode_MobileIAB_AuthorizationStatus(child);
             const ptr = try b.create(root.MobileIAB_AuthorizationStatus);
             ptr.* = val_tmp;
             v.value = .{ .mobile_iab_authorization_status = ptr };
@@ -218,85 +236,85 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!IABTransportMigrationModifi
 }
 
 pub fn validateImpl(v: *const IABTransportMigrationModificationRequest_IEs) runtime.Error!void {
-    switch (@as(i64, v.id)) {
+    switch (v.id) {
         root.ProtocolIEID_id_F1_Terminating_IAB_DonorUEXnAPID => {
             switch (v.value) {
                 .ng_ra_nnode_ue_xn_apid => |payload| {
-                    root.validate_NG_RANnodeUEXnAPID(payload) catch return error.ConstraintViolation;
+                    internal.validate_NG_RANnodeUEXnAPID(payload) catch return error.ConstraintViolation;
                 },
                 else => return error.ConstraintViolation,
             }
-            if (@as(i64, v.criticality) != root.CriticalityReject) return error.ConstraintViolation;
+            if (v.criticality != root.CriticalityReject) return error.ConstraintViolation;
             return;
         },
         root.ProtocolIEID_id_nonF1_Terminating_IAB_DonorUEXnAPID => {
             switch (v.value) {
                 .ng_ra_nnode_ue_xn_apid => |payload| {
-                    root.validate_NG_RANnodeUEXnAPID(payload) catch return error.ConstraintViolation;
+                    internal.validate_NG_RANnodeUEXnAPID(payload) catch return error.ConstraintViolation;
                 },
                 else => return error.ConstraintViolation,
             }
-            if (@as(i64, v.criticality) != root.CriticalityReject) return error.ConstraintViolation;
+            if (v.criticality != root.CriticalityReject) return error.ConstraintViolation;
             return;
         },
         root.ProtocolIEID_id_TrafficRequiredToBeModifiedList => {
             switch (v.value) {
                 .traffic_required_to_be_modified_list => |payload| {
-                    root.validate_TrafficRequiredToBeModifiedList(payload) catch return error.ConstraintViolation;
+                    internal.validate_TrafficRequiredToBeModifiedList(payload) catch return error.ConstraintViolation;
                 },
                 else => return error.ConstraintViolation,
             }
-            if (@as(i64, v.criticality) != root.CriticalityReject) return error.ConstraintViolation;
+            if (v.criticality != root.CriticalityReject) return error.ConstraintViolation;
             return;
         },
         root.ProtocolIEID_id_TrafficToBeReleaseInformation => {
             switch (v.value) {
                 .traffic_to_be_release_information => |payload| {
-                    root.validate_TrafficToBeReleaseInformation(payload) catch return error.ConstraintViolation;
+                    internal.validate_TrafficToBeReleaseInformation(payload) catch return error.ConstraintViolation;
                 },
                 else => return error.ConstraintViolation,
             }
-            if (@as(i64, v.criticality) != root.CriticalityReject) return error.ConstraintViolation;
+            if (v.criticality != root.CriticalityReject) return error.ConstraintViolation;
             return;
         },
         root.ProtocolIEID_id_IABTNLAddressToBeAdded => {
             switch (v.value) {
                 .iab_tnl_address_response => |payload| {
-                    root.validate_IAB_TNL_Address_Response(payload) catch return error.ConstraintViolation;
+                    internal.validate_IAB_TNL_Address_Response(payload) catch return error.ConstraintViolation;
                 },
                 else => return error.ConstraintViolation,
             }
-            if (@as(i64, v.criticality) != root.CriticalityReject) return error.ConstraintViolation;
+            if (v.criticality != root.CriticalityReject) return error.ConstraintViolation;
             return;
         },
         root.ProtocolIEID_id_IABTNLAddressToBeReleasedList => {
             switch (v.value) {
                 .iabtnl_address_to_be_released_list => |payload| {
-                    root.validate_IABTNLAddressToBeReleasedList(payload) catch return error.ConstraintViolation;
+                    internal.validate_IABTNLAddressToBeReleasedList(payload) catch return error.ConstraintViolation;
                 },
                 else => return error.ConstraintViolation,
             }
-            if (@as(i64, v.criticality) != root.CriticalityReject) return error.ConstraintViolation;
+            if (v.criticality != root.CriticalityReject) return error.ConstraintViolation;
             return;
         },
         root.ProtocolIEID_id_IABAuthorizationStatus => {
             switch (v.value) {
                 .iab_authorization_status => |payload| {
-                    root.validate_IABAuthorizationStatus(payload) catch return error.ConstraintViolation;
+                    internal.validate_IABAuthorizationStatus(payload) catch return error.ConstraintViolation;
                 },
                 else => return error.ConstraintViolation,
             }
-            if (@as(i64, v.criticality) != root.CriticalityIgnore) return error.ConstraintViolation;
+            if (v.criticality != root.CriticalityIgnore) return error.ConstraintViolation;
             return;
         },
         root.ProtocolIEID_id_MobileIAB_AuthorizationStatus => {
             switch (v.value) {
                 .mobile_iab_authorization_status => |payload| {
-                    root.validate_MobileIAB_AuthorizationStatus(payload) catch return error.ConstraintViolation;
+                    internal.validate_MobileIAB_AuthorizationStatus(payload) catch return error.ConstraintViolation;
                 },
                 else => return error.ConstraintViolation,
             }
-            if (@as(i64, v.criticality) != root.CriticalityIgnore) return error.ConstraintViolation;
+            if (v.criticality != root.CriticalityIgnore) return error.ConstraintViolation;
             return;
         },
         else => {

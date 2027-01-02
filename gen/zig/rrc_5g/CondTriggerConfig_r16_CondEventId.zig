@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // CondTriggerConfig_r16_CondEventId is a CHOICE type
 pub const CondTriggerConfig_r16_CondEventIdUnknownExtension = struct {
@@ -19,20 +20,37 @@ pub const CondTriggerConfig_r16_CondEventId = union(enum) {
     cond_event_t1_r17: *root.CondTriggerConfig_r16_CondEventId_CondEventT1_r17,
     unknown_extension: CondTriggerConfig_r16_CondEventIdUnknownExtension,
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
@@ -63,7 +81,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const CondTriggerConfig_r16_CondEvent
             try b.encodeBoolean(false);
             try b.encodeEnumerated(0, 2);
             b.setPath("CondTriggerConfig_r16_CondEventId.condEventA3");
-            try root.encode_CondTriggerConfig_r16_CondEventId_CondEventA3(b, payload);
+            try internal.encode_CondTriggerConfig_r16_CondEventId_CondEventA3(b, payload);
             return;
         },
         .cond_event_a5 => |payload| {
@@ -71,7 +89,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const CondTriggerConfig_r16_CondEvent
             try b.encodeBoolean(false);
             try b.encodeEnumerated(1, 2);
             b.setPath("CondTriggerConfig_r16_CondEventId.condEventA5");
-            try root.encode_CondTriggerConfig_r16_CondEventId_CondEventA5(b, payload);
+            try internal.encode_CondTriggerConfig_r16_CondEventId_CondEventA5(b, payload);
             return;
         },
         .cond_event_a4_r17 => |payload| {
@@ -82,7 +100,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const CondTriggerConfig_r16_CondEvent
             var child_storage = b.newChild();
             defer child_storage.deinit();
             const child = &child_storage;
-            try root.encode_CondTriggerConfig_r16_CondEventId_CondEventA4_r17(child, payload);
+            try internal.encode_CondTriggerConfig_r16_CondEventId_CondEventA4_r17(child, payload);
             try b.encodeOctetString(child.bytes(), 0, -1);
             return;
         },
@@ -94,7 +112,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const CondTriggerConfig_r16_CondEvent
             var child_storage = b.newChild();
             defer child_storage.deinit();
             const child = &child_storage;
-            try root.encode_CondTriggerConfig_r16_CondEventId_CondEventD1_r17(child, payload);
+            try internal.encode_CondTriggerConfig_r16_CondEventId_CondEventD1_r17(child, payload);
             try b.encodeOctetString(child.bytes(), 0, -1);
             return;
         },
@@ -106,7 +124,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const CondTriggerConfig_r16_CondEvent
             var child_storage = b.newChild();
             defer child_storage.deinit();
             const child = &child_storage;
-            try root.encode_CondTriggerConfig_r16_CondEventId_CondEventT1_r17(child, payload);
+            try internal.encode_CondTriggerConfig_r16_CondEventId_CondEventT1_r17(child, payload);
             try b.encodeOctetString(child.bytes(), 0, -1);
             return;
         },
@@ -130,7 +148,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!CondTriggerConfig_r16_CondE
             0 => {
                 b.setPath("CondTriggerConfig_r16_CondEventId.condEventA4-r17");
                 var _val: root.CondTriggerConfig_r16_CondEventId_CondEventA4_r17 = undefined;
-                _val = try root.decode_CondTriggerConfig_r16_CondEventId_CondEventA4_r17(payload);
+                _val = try internal.decode_CondTriggerConfig_r16_CondEventId_CondEventA4_r17(payload);
                 const _ptr = try payload.create(root.CondTriggerConfig_r16_CondEventId_CondEventA4_r17);
                 _ptr.* = _val;
                 return .{ .cond_event_a4_r17 = _ptr };
@@ -138,7 +156,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!CondTriggerConfig_r16_CondE
             1 => {
                 b.setPath("CondTriggerConfig_r16_CondEventId.condEventD1-r17");
                 var _val: root.CondTriggerConfig_r16_CondEventId_CondEventD1_r17 = undefined;
-                _val = try root.decode_CondTriggerConfig_r16_CondEventId_CondEventD1_r17(payload);
+                _val = try internal.decode_CondTriggerConfig_r16_CondEventId_CondEventD1_r17(payload);
                 const _ptr = try payload.create(root.CondTriggerConfig_r16_CondEventId_CondEventD1_r17);
                 _ptr.* = _val;
                 return .{ .cond_event_d1_r17 = _ptr };
@@ -146,7 +164,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!CondTriggerConfig_r16_CondE
             2 => {
                 b.setPath("CondTriggerConfig_r16_CondEventId.condEventT1-r17");
                 var _val: root.CondTriggerConfig_r16_CondEventId_CondEventT1_r17 = undefined;
-                _val = try root.decode_CondTriggerConfig_r16_CondEventId_CondEventT1_r17(payload);
+                _val = try internal.decode_CondTriggerConfig_r16_CondEventId_CondEventT1_r17(payload);
                 const _ptr = try payload.create(root.CondTriggerConfig_r16_CondEventId_CondEventT1_r17);
                 _ptr.* = _val;
                 return .{ .cond_event_t1_r17 = _ptr };
@@ -159,7 +177,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!CondTriggerConfig_r16_CondE
         0 => {
             b.setPath("CondTriggerConfig_r16_CondEventId.condEventA3");
             var _val: root.CondTriggerConfig_r16_CondEventId_CondEventA3 = undefined;
-            _val = try root.decode_CondTriggerConfig_r16_CondEventId_CondEventA3(b);
+            _val = try internal.decode_CondTriggerConfig_r16_CondEventId_CondEventA3(b);
             const _ptr = try b.create(root.CondTriggerConfig_r16_CondEventId_CondEventA3);
             _ptr.* = _val;
             return .{ .cond_event_a3 = _ptr };
@@ -167,7 +185,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!CondTriggerConfig_r16_CondE
         1 => {
             b.setPath("CondTriggerConfig_r16_CondEventId.condEventA5");
             var _val: root.CondTriggerConfig_r16_CondEventId_CondEventA5 = undefined;
-            _val = try root.decode_CondTriggerConfig_r16_CondEventId_CondEventA5(b);
+            _val = try internal.decode_CondTriggerConfig_r16_CondEventId_CondEventA5(b);
             const _ptr = try b.create(root.CondTriggerConfig_r16_CondEventId_CondEventA5);
             _ptr.* = _val;
             return .{ .cond_event_a5 = _ptr };

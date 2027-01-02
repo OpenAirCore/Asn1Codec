@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // HandoverRestrictionList_ExtIEsValue is a CHOICE type for HandoverRestrictionList_ExtIEs values
 pub const HandoverRestrictionList_ExtIEsValue = union(enum) {
@@ -14,20 +15,37 @@ pub const HandoverRestrictionList_ExtIEsValue = union(enum) {
     plm_nidentity: *root.PLMNidentity,
     rat_restrictions: *root.RAT_Restrictions,
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
@@ -46,22 +64,22 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const HandoverRestrictionList_ExtIEsV
     switch (v.*) {
         .none => {},
         .n_rrestrictionin_ep_sas_secondary_rat => |payload| {
-            try root.encode_NRrestrictioninEPSasSecondaryRAT(b, payload);
+            try internal.encode_NRrestrictioninEPSasSecondaryRAT(b, payload);
         },
         .unlicensed_spectrum_restriction => |payload| {
-            try root.encode_UnlicensedSpectrumRestriction(b, payload);
+            try internal.encode_UnlicensedSpectrumRestriction(b, payload);
         },
         .cn_type_restrictions => |payload| {
-            try root.encode_CNTypeRestrictions(b, payload);
+            try internal.encode_CNTypeRestrictions(b, payload);
         },
         .n_rrestrictionin5_gs => |payload| {
-            try root.encode_NRrestrictionin5GS(b, payload);
+            try internal.encode_NRrestrictionin5GS(b, payload);
         },
         .plm_nidentity => |payload| {
-            try root.encode_PLMNidentity(b, payload);
+            try internal.encode_PLMNidentity(b, payload);
         },
         .rat_restrictions => |payload| {
-            try root.encode_RAT_Restrictions(b, payload);
+            try internal.encode_RAT_Restrictions(b, payload);
         },
     }
 }
@@ -75,7 +93,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!HandoverRestrictionList_Ext
         0 => {
             if (b.encoding == .aper) b.alignToByte();
             var val_tmp: root.NRrestrictioninEPSasSecondaryRAT = undefined;
-            val_tmp = try root.decode_NRrestrictioninEPSasSecondaryRAT(b);
+            val_tmp = try internal.decode_NRrestrictioninEPSasSecondaryRAT(b);
             const ptr = try b.create(root.NRrestrictioninEPSasSecondaryRAT);
             ptr.* = val_tmp;
             return .{ .n_rrestrictionin_ep_sas_secondary_rat = ptr };
@@ -83,7 +101,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!HandoverRestrictionList_Ext
         1 => {
             if (b.encoding == .aper) b.alignToByte();
             var val_tmp: root.UnlicensedSpectrumRestriction = undefined;
-            val_tmp = try root.decode_UnlicensedSpectrumRestriction(b);
+            val_tmp = try internal.decode_UnlicensedSpectrumRestriction(b);
             const ptr = try b.create(root.UnlicensedSpectrumRestriction);
             ptr.* = val_tmp;
             return .{ .unlicensed_spectrum_restriction = ptr };
@@ -91,7 +109,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!HandoverRestrictionList_Ext
         2 => {
             if (b.encoding == .aper) b.alignToByte();
             var val_tmp: root.CNTypeRestrictions = undefined;
-            val_tmp = try root.decode_CNTypeRestrictions(b);
+            val_tmp = try internal.decode_CNTypeRestrictions(b);
             const ptr = try b.create(root.CNTypeRestrictions);
             ptr.* = val_tmp;
             return .{ .cn_type_restrictions = ptr };
@@ -99,7 +117,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!HandoverRestrictionList_Ext
         3 => {
             if (b.encoding == .aper) b.alignToByte();
             var val_tmp: root.NRrestrictionin5GS = undefined;
-            val_tmp = try root.decode_NRrestrictionin5GS(b);
+            val_tmp = try internal.decode_NRrestrictionin5GS(b);
             const ptr = try b.create(root.NRrestrictionin5GS);
             ptr.* = val_tmp;
             return .{ .n_rrestrictionin5_gs = ptr };
@@ -107,7 +125,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!HandoverRestrictionList_Ext
         4 => {
             if (b.encoding == .aper) b.alignToByte();
             var val_tmp: root.PLMNidentity = undefined;
-            val_tmp = try root.decode_PLMNidentity(b);
+            val_tmp = try internal.decode_PLMNidentity(b);
             const ptr = try b.create(root.PLMNidentity);
             ptr.* = val_tmp;
             return .{ .plm_nidentity = ptr };
@@ -115,7 +133,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!HandoverRestrictionList_Ext
         5 => {
             if (b.encoding == .aper) b.alignToByte();
             var val_tmp: root.RAT_Restrictions = undefined;
-            val_tmp = try root.decode_RAT_Restrictions(b);
+            val_tmp = try internal.decode_RAT_Restrictions(b);
             const ptr = try b.create(root.RAT_Restrictions);
             ptr.* = val_tmp;
             return .{ .rat_restrictions = ptr };

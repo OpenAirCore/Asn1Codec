@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // AC_BarringPerPLMN_List_r12 is a SEQUENCE OF type
 pub const AC_BarringPerPLMN_List_r12 = []root.AC_BarringPerPLMN_r12;
@@ -11,7 +12,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const AC_BarringPerPLMN_List_r12) run
     b.setPath("AC_BarringPerPLMN_List_r12");
     try runtime.encodeList(b, root.AC_BarringPerPLMN_r12, v.*, 1, 6, false, struct {
         fn item(enc: *runtime.Encoder, item_val: *const root.AC_BarringPerPLMN_r12) runtime.Error!void {
-            try root.encode_AC_BarringPerPLMN_r12(enc, &item_val.*);
+            try internal.encode_AC_BarringPerPLMN_r12(enc, &item_val.*);
         }
     }.item);
 }
@@ -22,7 +23,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!AC_BarringPerPLMN_List_r12 
     b.setPath("AC_BarringPerPLMN_List_r12");
     return try runtime.decodeList(b, root.AC_BarringPerPLMN_r12, 1, 6, false, struct {
         fn item(dec: *runtime.Decoder) runtime.Error!root.AC_BarringPerPLMN_r12 {
-            return try root.decode_AC_BarringPerPLMN_r12(dec);
+            return try internal.decode_AC_BarringPerPLMN_r12(dec);
         }
     }.item);
 }

@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // MeasResultCSI_RS_List_r12 is a SEQUENCE OF type
 pub const MeasResultCSI_RS_List_r12 = []root.MeasResultCSI_RS_r12;
@@ -11,7 +12,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const MeasResultCSI_RS_List_r12) runt
     b.setPath("MeasResultCSI_RS_List_r12");
     try runtime.encodeList(b, root.MeasResultCSI_RS_r12, v.*, 1, root.maxCellReport, false, struct {
         fn item(enc: *runtime.Encoder, item_val: *const root.MeasResultCSI_RS_r12) runtime.Error!void {
-            try root.encode_MeasResultCSI_RS_r12(enc, &item_val.*);
+            try internal.encode_MeasResultCSI_RS_r12(enc, &item_val.*);
         }
     }.item);
 }
@@ -22,7 +23,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!MeasResultCSI_RS_List_r12 {
     b.setPath("MeasResultCSI_RS_List_r12");
     return try runtime.decodeList(b, root.MeasResultCSI_RS_r12, 1, root.maxCellReport, false, struct {
         fn item(dec: *runtime.Decoder) runtime.Error!root.MeasResultCSI_RS_r12 {
-            return try root.decode_MeasResultCSI_RS_r12(dec);
+            return try internal.decode_MeasResultCSI_RS_r12(dec);
         }
     }.item);
 }

@@ -3,12 +3,17 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
+
+pub const RANTimingSynchronisationStatusInfo_Synchronisationstate = enum(i64) { locked = 0, holdover = 1, free_run = 2, _, };
+pub const RANTimingSynchronisationStatusInfo_TraceabletoUTC = enum(i64) { true = 0, false = 1, _, };
+pub const RANTimingSynchronisationStatusInfo_TraceabletoGNSS = enum(i64) { true = 0, false = 1, _, };
 
 // RANTimingSynchronisationStatusInfo is a SEQUENCE type
 pub const RANTimingSynchronisationStatusInfo = struct {
-    synchronisationstate: ?i64 = null,
-    traceableto_utc: ?i64 = null,
-    traceableto_gnss: ?i64 = null,
+    synchronisationstate: ?RANTimingSynchronisationStatusInfo_Synchronisationstate = null,
+    traceableto_utc: ?RANTimingSynchronisationStatusInfo_TraceabletoUTC = null,
+    traceableto_gnss: ?RANTimingSynchronisationStatusInfo_TraceabletoGNSS = null,
     clock_frequency_stability: ?runtime.BitString = null,
     clock_accuracy: ?root.ClockAccuracy = null,
     parent_time_source: ?root.ParentTImeSource = null,
@@ -17,20 +22,37 @@ pub const RANTimingSynchronisationStatusInfo = struct {
     unknown_extension_raw: runtime.BitString = .{},
     pub fn useTypedExtensions(self: *@This()) void { self.unknown_extension_raw = .{}; }
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
@@ -49,12 +71,13 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const RANTimingSynchronisationStatusI
         b.setPath("RANTimingSynchronisationStatusInfo.synchronisationstate");
         if (v.synchronisationstate) |*val| {
             runtime.ignore(val);
-            if (val.* < 3) {
+            const _enum_int_195: i64 = @intFromEnum(val.*);
+            if (_enum_int_195 < 3) {
                 try b.encodeBoolean(false);
-                try b.encodeConstrainedInt(@as(i64, val.*), 0, 2);
+                try b.encodeConstrainedInt(_enum_int_195, 0, 2);
             } else {
                 try b.encodeBoolean(true);
-                try b.encodeNormallySmallLength(@as(i64, val.*) - 3);
+                try b.encodeNormallySmallLength(_enum_int_195 - 3);
             }
         }
     }
@@ -62,12 +85,13 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const RANTimingSynchronisationStatusI
         b.setPath("RANTimingSynchronisationStatusInfo.traceabletoUTC");
         if (v.traceableto_utc) |*val| {
             runtime.ignore(val);
-            if (val.* < 2) {
+            const _enum_int_196: i64 = @intFromEnum(val.*);
+            if (_enum_int_196 < 2) {
                 try b.encodeBoolean(false);
-                try b.encodeConstrainedInt(@as(i64, val.*), 0, 1);
+                try b.encodeConstrainedInt(_enum_int_196, 0, 1);
             } else {
                 try b.encodeBoolean(true);
-                try b.encodeNormallySmallLength(@as(i64, val.*) - 2);
+                try b.encodeNormallySmallLength(_enum_int_196 - 2);
             }
         }
     }
@@ -75,12 +99,13 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const RANTimingSynchronisationStatusI
         b.setPath("RANTimingSynchronisationStatusInfo.traceabletoGNSS");
         if (v.traceableto_gnss) |*val| {
             runtime.ignore(val);
-            if (val.* < 2) {
+            const _enum_int_197: i64 = @intFromEnum(val.*);
+            if (_enum_int_197 < 2) {
                 try b.encodeBoolean(false);
-                try b.encodeConstrainedInt(@as(i64, val.*), 0, 1);
+                try b.encodeConstrainedInt(_enum_int_197, 0, 1);
             } else {
                 try b.encodeBoolean(true);
-                try b.encodeNormallySmallLength(@as(i64, val.*) - 2);
+                try b.encodeNormallySmallLength(_enum_int_197 - 2);
             }
         }
     }
@@ -95,21 +120,21 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const RANTimingSynchronisationStatusI
         b.setPath("RANTimingSynchronisationStatusInfo.clockAccuracy");
         if (v.clock_accuracy) |*val| {
             runtime.ignore(val);
-            try root.encode_ClockAccuracy(b, &val.*);
+            try internal.encode_ClockAccuracy(b, &val.*);
         }
     }
     if (v.parent_time_source != null) {
         b.setPath("RANTimingSynchronisationStatusInfo.parentTimeSource");
         if (v.parent_time_source) |*val| {
             runtime.ignore(val);
-            try root.encode_ParentTImeSource(b, &val.*);
+            try internal.encode_ParentTImeSource(b, &val.*);
         }
     }
     if (v.ie_extensions != null) {
         b.setPath("RANTimingSynchronisationStatusInfo.iE-Extensions");
         if (v.ie_extensions) |*val| {
             runtime.ignore(val);
-            try runtime.encodeList(b, root.RANTimingSynchronisationStatusInfo_ExtIEs, val.*, 1, root.maxProtocolExtensions, false, root.encode_RANTimingSynchronisationStatusInfo_ExtIEs);
+            try runtime.encodeList(b, root.RANTimingSynchronisationStatusInfo_ExtIEs, val.*, 1, root.maxProtocolExtensions, false, internal.encode_RANTimingSynchronisationStatusInfo_ExtIEs);
         }
     }
     if (has_extensions) {
@@ -152,36 +177,39 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!RANTimingSynchronisationSta
     const _p_6 = try b.decodeBoolean();
     if (_p_0) {
         b.setPath("RANTimingSynchronisationStatusInfo.synchronisationstate");
-        const _ext_val_93 = try b.decodeBoolean();
-        if (_ext_val_93) {
-            const _ns_val_94 = try b.decodeNormallySmallLength();
-            v.synchronisationstate = 3 + _ns_val_94;
+        const _ext_val_198 = try b.decodeBoolean();
+        if (_ext_val_198) {
+            const _ns_val_199 = try b.decodeNormallySmallLength();
+            const _enum_raw_200 = std.math.add(i64, 3, _ns_val_199) catch return b.fail(error.ConstraintViolation);
+            v.synchronisationstate = @enumFromInt(_enum_raw_200);
         } else {
-            v.synchronisationstate = try b.decodeConstrainedInt(0, 2);
+            v.synchronisationstate = @enumFromInt(try b.decodeConstrainedInt(0, 2));
         }
     } else {
         v.synchronisationstate = null;
     }
     if (_p_1) {
         b.setPath("RANTimingSynchronisationStatusInfo.traceabletoUTC");
-        const _ext_val_95 = try b.decodeBoolean();
-        if (_ext_val_95) {
-            const _ns_val_96 = try b.decodeNormallySmallLength();
-            v.traceableto_utc = 2 + _ns_val_96;
+        const _ext_val_201 = try b.decodeBoolean();
+        if (_ext_val_201) {
+            const _ns_val_202 = try b.decodeNormallySmallLength();
+            const _enum_raw_203 = std.math.add(i64, 2, _ns_val_202) catch return b.fail(error.ConstraintViolation);
+            v.traceableto_utc = @enumFromInt(_enum_raw_203);
         } else {
-            v.traceableto_utc = try b.decodeConstrainedInt(0, 1);
+            v.traceableto_utc = @enumFromInt(try b.decodeConstrainedInt(0, 1));
         }
     } else {
         v.traceableto_utc = null;
     }
     if (_p_2) {
         b.setPath("RANTimingSynchronisationStatusInfo.traceabletoGNSS");
-        const _ext_val_97 = try b.decodeBoolean();
-        if (_ext_val_97) {
-            const _ns_val_98 = try b.decodeNormallySmallLength();
-            v.traceableto_gnss = 2 + _ns_val_98;
+        const _ext_val_204 = try b.decodeBoolean();
+        if (_ext_val_204) {
+            const _ns_val_205 = try b.decodeNormallySmallLength();
+            const _enum_raw_206 = std.math.add(i64, 2, _ns_val_205) catch return b.fail(error.ConstraintViolation);
+            v.traceableto_gnss = @enumFromInt(_enum_raw_206);
         } else {
-            v.traceableto_gnss = try b.decodeConstrainedInt(0, 1);
+            v.traceableto_gnss = @enumFromInt(try b.decodeConstrainedInt(0, 1));
         }
     } else {
         v.traceableto_gnss = null;
@@ -194,19 +222,19 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!RANTimingSynchronisationSta
     }
     if (_p_4) {
         b.setPath("RANTimingSynchronisationStatusInfo.clockAccuracy");
-        v.clock_accuracy = try root.decode_ClockAccuracy(b);
+        v.clock_accuracy = try internal.decode_ClockAccuracy(b);
     } else {
         v.clock_accuracy = null;
     }
     if (_p_5) {
         b.setPath("RANTimingSynchronisationStatusInfo.parentTimeSource");
-        v.parent_time_source = try root.decode_ParentTImeSource(b);
+        v.parent_time_source = try internal.decode_ParentTImeSource(b);
     } else {
         v.parent_time_source = null;
     }
     if (_p_6) {
         b.setPath("RANTimingSynchronisationStatusInfo.iE-Extensions");
-        v.ie_extensions = try runtime.decodeList(b, root.RANTimingSynchronisationStatusInfo_ExtIEs, 1, root.maxProtocolExtensions, false, root.decode_RANTimingSynchronisationStatusInfo_ExtIEs);
+        v.ie_extensions = try runtime.decodeList(b, root.RANTimingSynchronisationStatusInfo_ExtIEs, 1, root.maxProtocolExtensions, false, internal.decode_RANTimingSynchronisationStatusInfo_ExtIEs);
     } else {
         v.ie_extensions = null;
     }

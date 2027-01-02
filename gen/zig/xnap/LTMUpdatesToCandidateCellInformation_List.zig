@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // LTMUpdatesToCandidateCellInformation_List is a SEQUENCE OF type
 pub const LTMUpdatesToCandidateCellInformation_List = []root.LTMUpdatesToCandidateCellInformation_Item;
@@ -11,7 +12,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const LTMUpdatesToCandidateCellInform
     b.setPath("LTMUpdatesToCandidateCellInformation_List");
     try runtime.encodeList(b, root.LTMUpdatesToCandidateCellInformation_Item, v.*, 1, root.maxnoofLTMCells, false, struct {
         fn item(enc: *runtime.Encoder, item_val: *const root.LTMUpdatesToCandidateCellInformation_Item) runtime.Error!void {
-            try root.encode_LTMUpdatesToCandidateCellInformation_Item(enc, &item_val.*);
+            try internal.encode_LTMUpdatesToCandidateCellInformation_Item(enc, &item_val.*);
         }
     }.item);
 }
@@ -22,7 +23,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!LTMUpdatesToCandidateCellIn
     b.setPath("LTMUpdatesToCandidateCellInformation_List");
     return try runtime.decodeList(b, root.LTMUpdatesToCandidateCellInformation_Item, 1, root.maxnoofLTMCells, false, struct {
         fn item(dec: *runtime.Decoder) runtime.Error!root.LTMUpdatesToCandidateCellInformation_Item {
-            return try root.decode_LTMUpdatesToCandidateCellInformation_Item(dec);
+            return try internal.decode_LTMUpdatesToCandidateCellInformation_Item(dec);
         }
     }.item);
 }

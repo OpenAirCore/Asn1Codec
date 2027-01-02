@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // SupportedSULBandList is a SEQUENCE OF type
 pub const SupportedSULBandList = []root.SupportedSULBandItem;
@@ -11,7 +12,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const SupportedSULBandList) runtime.E
     b.setPath("SupportedSULBandList");
     try runtime.encodeList(b, root.SupportedSULBandItem, v.*, 1, root.maxnoofNRCellBands, false, struct {
         fn item(enc: *runtime.Encoder, item_val: *const root.SupportedSULBandItem) runtime.Error!void {
-            try root.encode_SupportedSULBandItem(enc, &item_val.*);
+            try internal.encode_SupportedSULBandItem(enc, &item_val.*);
         }
     }.item);
 }
@@ -22,7 +23,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SupportedSULBandList {
     b.setPath("SupportedSULBandList");
     return try runtime.decodeList(b, root.SupportedSULBandItem, 1, root.maxnoofNRCellBands, false, struct {
         fn item(dec: *runtime.Decoder) runtime.Error!root.SupportedSULBandItem {
-            return try root.decode_SupportedSULBandItem(dec);
+            return try internal.decode_SupportedSULBandItem(dec);
         }
     }.item);
 }

@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // BPLMN_ID_Info_EUTRA is a SEQUENCE OF type
 pub const BPLMN_ID_Info_EUTRA = []root.BPLMN_ID_Info_EUTRA_Item;
@@ -11,7 +12,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const BPLMN_ID_Info_EUTRA) runtime.Er
     b.setPath("BPLMN_ID_Info_EUTRA");
     try runtime.encodeList(b, root.BPLMN_ID_Info_EUTRA_Item, v.*, 1, root.maxnoofEUTRABPLMNs, false, struct {
         fn item(enc: *runtime.Encoder, item_val: *const root.BPLMN_ID_Info_EUTRA_Item) runtime.Error!void {
-            try root.encode_BPLMN_ID_Info_EUTRA_Item(enc, &item_val.*);
+            try internal.encode_BPLMN_ID_Info_EUTRA_Item(enc, &item_val.*);
         }
     }.item);
 }
@@ -22,7 +23,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!BPLMN_ID_Info_EUTRA {
     b.setPath("BPLMN_ID_Info_EUTRA");
     return try runtime.decodeList(b, root.BPLMN_ID_Info_EUTRA_Item, 1, root.maxnoofEUTRABPLMNs, false, struct {
         fn item(dec: *runtime.Decoder) runtime.Error!root.BPLMN_ID_Info_EUTRA_Item {
-            return try root.decode_BPLMN_ID_Info_EUTRA_Item(dec);
+            return try internal.decode_BPLMN_ID_Info_EUTRA_Item(dec);
         }
     }.item);
 }

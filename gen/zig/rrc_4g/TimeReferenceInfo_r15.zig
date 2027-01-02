@@ -3,28 +3,48 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
+
+pub const TimeReferenceInfo_r15_TimeInfoType_r15 = enum(i64) { local_clock = 0, };
 
 // TimeReferenceInfo_r15 is a SEQUENCE type
 pub const TimeReferenceInfo_r15 = struct {
     time_r15: root.ReferenceTime_r15 = .{},
     uncertainty_r15: ?i64 = null,
-    time_info_type_r15: ?i64 = null,
+    time_info_type_r15: ?TimeReferenceInfo_r15_TimeInfoType_r15 = null,
     reference_sfn_r15: ?i64 = null,
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
@@ -34,7 +54,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const TimeReferenceInfo_r15) runtime.
     try b.encodeBoolean(v.time_info_type_r15 != null);
     try b.encodeBoolean(v.reference_sfn_r15 != null);
     b.setPath("TimeReferenceInfo_r15.time-r15");
-    try root.encode_ReferenceTime_r15(b, &v.time_r15);
+    try internal.encode_ReferenceTime_r15(b, &v.time_r15);
     if (v.uncertainty_r15 != null) {
         b.setPath("TimeReferenceInfo_r15.uncertainty-r15");
         if (v.uncertainty_r15) |*val| {
@@ -46,7 +66,8 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const TimeReferenceInfo_r15) runtime.
         b.setPath("TimeReferenceInfo_r15.timeInfoType-r15");
         if (v.time_info_type_r15) |*val| {
             runtime.ignore(val);
-            try b.encodeEnumerated(@as(i64, val.*), 1);
+            const _enum_int_508: i64 = @intFromEnum(val.*);
+            try b.encodeEnumerated(_enum_int_508, 1);
         }
     }
     if (v.reference_sfn_r15 != null) {
@@ -67,7 +88,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!TimeReferenceInfo_r15 {
     const _p_2 = try b.decodeBoolean();
     const _p_3 = try b.decodeBoolean();
     b.setPath("TimeReferenceInfo_r15.time-r15");
-    v.time_r15 = try root.decode_ReferenceTime_r15(b);
+    v.time_r15 = try internal.decode_ReferenceTime_r15(b);
     if (_p_1) {
         b.setPath("TimeReferenceInfo_r15.uncertainty-r15");
         v.uncertainty_r15 = try b.decodeConstrainedInt(0, 12);
@@ -76,7 +97,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!TimeReferenceInfo_r15 {
     }
     if (_p_2) {
         b.setPath("TimeReferenceInfo_r15.timeInfoType-r15");
-        v.time_info_type_r15 = try b.decodeEnumerated(1);
+        v.time_info_type_r15 = @enumFromInt(try b.decodeEnumerated(1));
     } else {
         v.time_info_type_r15 = null;
     }

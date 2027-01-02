@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // ConnEstFailReport_r11 is a SEQUENCE type
 pub const ConnEstFailReport_r11 = struct {
@@ -28,20 +29,37 @@ pub const ConnEstFailReport_r11 = struct {
     unknown_extension_raw: runtime.BitString = .{},
     pub fn useTypedExtensions(self: *@This()) void { self.unknown_extension_raw = .{}; }
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
@@ -62,36 +80,36 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const ConnEstFailReport_r11) runtime.
     try b.encodeBoolean(v.meas_result_neigh_cells_r11 != null);
     try b.encodeBoolean(v.meas_result_list_eutra_v1130 != null);
     b.setPath("ConnEstFailReport_r11.failedCellId-r11");
-    try root.encode_CellGlobalIdEUTRA(b, &v.failed_cell_id_r11);
+    try internal.encode_CellGlobalIdEUTRA(b, &v.failed_cell_id_r11);
     if (v.location_info_r11 != null) {
         b.setPath("ConnEstFailReport_r11.locationInfo-r11");
         if (v.location_info_r11) |*val| {
             runtime.ignore(val);
-            try root.encode_LocationInfo_r10(b, &val.*);
+            try internal.encode_LocationInfo_r10(b, &val.*);
         }
     }
     b.setPath("ConnEstFailReport_r11.measResultFailedCell-r11");
-    try root.encode_ConnEstFailReport_r11_MeasResultFailedCell_r11(b, &v.meas_result_failed_cell_r11);
+    try internal.encode_ConnEstFailReport_r11_MeasResultFailedCell_r11(b, &v.meas_result_failed_cell_r11);
     if (v.meas_result_neigh_cells_r11 != null) {
         b.setPath("ConnEstFailReport_r11.measResultNeighCells-r11");
         if (v.meas_result_neigh_cells_r11) |*val| {
             runtime.ignore(val);
-            try root.encode_ConnEstFailReport_r11_MeasResultNeighCells_r11(b, &val.*);
+            try internal.encode_ConnEstFailReport_r11_MeasResultNeighCells_r11(b, &val.*);
         }
     }
     b.setPath("ConnEstFailReport_r11.numberOfPreamblesSent-r11");
-    try root.encode_NumberOfPreamblesSent_r11(b, &v.number_of_preambles_sent_r11);
+    try internal.encode_NumberOfPreamblesSent_r11(b, &v.number_of_preambles_sent_r11);
     b.setPath("ConnEstFailReport_r11.contentionDetected-r11");
     try b.encodeBoolean(v.contention_detected_r11);
     b.setPath("ConnEstFailReport_r11.maxTxPowerReached-r11");
     try b.encodeBoolean(v.max_tx_power_reached_r11);
     b.setPath("ConnEstFailReport_r11.timeSinceFailure-r11");
-    try root.encode_TimeSinceFailure_r11(b, &v.time_since_failure_r11);
+    try internal.encode_TimeSinceFailure_r11(b, &v.time_since_failure_r11);
     if (v.meas_result_list_eutra_v1130 != null) {
         b.setPath("ConnEstFailReport_r11.measResultListEUTRA-v1130");
         if (v.meas_result_list_eutra_v1130) |*val| {
             runtime.ignore(val);
-            try root.encode_MeasResultList2EUTRA_v9e0(b, &val.*);
+            try internal.encode_MeasResultList2EUTRA_v9e0(b, &val.*);
         }
     }
     if (has_extensions) {
@@ -123,21 +141,21 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const ConnEstFailReport_r11) runtime.
                 group_payload_0.setPath("ConnEstFailReport_r11.measResultFailedCell-v1250");
                 if (v.meas_result_failed_cell_v1250) |*val| {
                     runtime.ignore(val);
-                    try root.encode_RSRQ_Range_v1250(group_payload_0, &val.*);
+                    try internal.encode_RSRQ_Range_v1250(group_payload_0, &val.*);
                 }
             }
             if (v.failed_cell_rsrq_type_r12 != null) {
                 group_payload_0.setPath("ConnEstFailReport_r11.failedCellRSRQ-Type-r12");
                 if (v.failed_cell_rsrq_type_r12) |*val| {
                     runtime.ignore(val);
-                    try root.encode_RSRQ_Type_r12(group_payload_0, &val.*);
+                    try internal.encode_RSRQ_Type_r12(group_payload_0, &val.*);
                 }
             }
             if (v.meas_result_list_eutra_v1250 != null) {
                 group_payload_0.setPath("ConnEstFailReport_r11.measResultListEUTRA-v1250");
                 if (v.meas_result_list_eutra_v1250) |*val| {
                     runtime.ignore(val);
-                    try root.encode_MeasResultList2EUTRA_v1250(group_payload_0, &val.*);
+                    try internal.encode_MeasResultList2EUTRA_v1250(group_payload_0, &val.*);
                 }
             }
             const _group_bytes = group_payload_0.bytes();
@@ -158,7 +176,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const ConnEstFailReport_r11) runtime.
                 group_payload_1.setPath("ConnEstFailReport_r11.measResultFailedCell-v1360");
                 if (v.meas_result_failed_cell_v1360) |*val| {
                     runtime.ignore(val);
-                    try root.encode_RSRP_Range_v1360(group_payload_1, &val.*);
+                    try internal.encode_RSRP_Range_v1360(group_payload_1, &val.*);
                 }
             }
             const _group_bytes = group_payload_1.bytes();
@@ -180,14 +198,14 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const ConnEstFailReport_r11) runtime.
                 group_payload_2.setPath("ConnEstFailReport_r11.logMeasResultListBT-r15");
                 if (v.log_meas_result_list_bt_r15) |*val| {
                     runtime.ignore(val);
-                    try root.encode_LogMeasResultListBT_r15(group_payload_2, &val.*);
+                    try internal.encode_LogMeasResultListBT_r15(group_payload_2, &val.*);
                 }
             }
             if (v.log_meas_result_list_wlan_r15 != null) {
                 group_payload_2.setPath("ConnEstFailReport_r11.logMeasResultListWLAN-r15");
                 if (v.log_meas_result_list_wlan_r15) |*val| {
                     runtime.ignore(val);
-                    try root.encode_LogMeasResultListWLAN_r15(group_payload_2, &val.*);
+                    try internal.encode_LogMeasResultListWLAN_r15(group_payload_2, &val.*);
                 }
             }
             const _group_bytes = group_payload_2.bytes();
@@ -208,7 +226,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const ConnEstFailReport_r11) runtime.
                 group_payload_3.setPath("ConnEstFailReport_r11.measResultListNR-r16");
                 if (v.meas_result_list_nr_r16) |*val| {
                     runtime.ignore(val);
-                    try root.encode_MeasResultCellListNR_r15(group_payload_3, &val.*);
+                    try internal.encode_MeasResultCellListNR_r15(group_payload_3, &val.*);
                 }
             }
             const _group_bytes = group_payload_3.bytes();
@@ -230,14 +248,14 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const ConnEstFailReport_r11) runtime.
                 group_payload_4.setPath("ConnEstFailReport_r11.measResultListNR-v1640");
                 if (v.meas_result_list_nr_v1640) |*val| {
                     runtime.ignore(val);
-                    try root.encode_ConnEstFailReport_r11_MeasResultListNR_v1640(group_payload_4, &val.*);
+                    try internal.encode_ConnEstFailReport_r11_MeasResultListNR_v1640(group_payload_4, &val.*);
                 }
             }
             if (v.meas_result_list_ext_nr_r16 != null) {
                 group_payload_4.setPath("ConnEstFailReport_r11.measResultListExtNR-r16");
                 if (v.meas_result_list_ext_nr_r16) |*val| {
                     runtime.ignore(val);
-                    try root.encode_MeasResultFreqListNR_r16(group_payload_4, &val.*);
+                    try internal.encode_MeasResultFreqListNR_r16(group_payload_4, &val.*);
                 }
             }
             const _group_bytes = group_payload_4.bytes();
@@ -269,32 +287,32 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!ConnEstFailReport_r11 {
     const _p_3 = try b.decodeBoolean();
     const _p_8 = try b.decodeBoolean();
     b.setPath("ConnEstFailReport_r11.failedCellId-r11");
-    v.failed_cell_id_r11 = try root.decode_CellGlobalIdEUTRA(b);
+    v.failed_cell_id_r11 = try internal.decode_CellGlobalIdEUTRA(b);
     if (_p_1) {
         b.setPath("ConnEstFailReport_r11.locationInfo-r11");
-        v.location_info_r11 = try root.decode_LocationInfo_r10(b);
+        v.location_info_r11 = try internal.decode_LocationInfo_r10(b);
     } else {
         v.location_info_r11 = null;
     }
     b.setPath("ConnEstFailReport_r11.measResultFailedCell-r11");
-    v.meas_result_failed_cell_r11 = try root.decode_ConnEstFailReport_r11_MeasResultFailedCell_r11(b);
+    v.meas_result_failed_cell_r11 = try internal.decode_ConnEstFailReport_r11_MeasResultFailedCell_r11(b);
     if (_p_3) {
         b.setPath("ConnEstFailReport_r11.measResultNeighCells-r11");
-        v.meas_result_neigh_cells_r11 = try root.decode_ConnEstFailReport_r11_MeasResultNeighCells_r11(b);
+        v.meas_result_neigh_cells_r11 = try internal.decode_ConnEstFailReport_r11_MeasResultNeighCells_r11(b);
     } else {
         v.meas_result_neigh_cells_r11 = null;
     }
     b.setPath("ConnEstFailReport_r11.numberOfPreamblesSent-r11");
-    v.number_of_preambles_sent_r11 = try root.decode_NumberOfPreamblesSent_r11(b);
+    v.number_of_preambles_sent_r11 = try internal.decode_NumberOfPreamblesSent_r11(b);
     b.setPath("ConnEstFailReport_r11.contentionDetected-r11");
     v.contention_detected_r11 = try b.decodeBoolean();
     b.setPath("ConnEstFailReport_r11.maxTxPowerReached-r11");
     v.max_tx_power_reached_r11 = try b.decodeBoolean();
     b.setPath("ConnEstFailReport_r11.timeSinceFailure-r11");
-    v.time_since_failure_r11 = try root.decode_TimeSinceFailure_r11(b);
+    v.time_since_failure_r11 = try internal.decode_TimeSinceFailure_r11(b);
     if (_p_8) {
         b.setPath("ConnEstFailReport_r11.measResultListEUTRA-v1130");
-        v.meas_result_list_eutra_v1130 = try root.decode_MeasResultList2EUTRA_v9e0(b);
+        v.meas_result_list_eutra_v1130 = try internal.decode_MeasResultList2EUTRA_v9e0(b);
     } else {
         v.meas_result_list_eutra_v1130 = null;
     }
@@ -335,19 +353,19 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!ConnEstFailReport_r11 {
                     const p_2 = try payload.decodeBoolean();
                     if (p_0) {
                         payload.setPath("ConnEstFailReport_r11.measResultFailedCell-v1250");
-                        v.meas_result_failed_cell_v1250 = try root.decode_RSRQ_Range_v1250(payload);
+                        v.meas_result_failed_cell_v1250 = try internal.decode_RSRQ_Range_v1250(payload);
                     } else {
                         v.meas_result_failed_cell_v1250 = null;
                     }
                     if (p_1) {
                         payload.setPath("ConnEstFailReport_r11.failedCellRSRQ-Type-r12");
-                        v.failed_cell_rsrq_type_r12 = try root.decode_RSRQ_Type_r12(payload);
+                        v.failed_cell_rsrq_type_r12 = try internal.decode_RSRQ_Type_r12(payload);
                     } else {
                         v.failed_cell_rsrq_type_r12 = null;
                     }
                     if (p_2) {
                         payload.setPath("ConnEstFailReport_r11.measResultListEUTRA-v1250");
-                        v.meas_result_list_eutra_v1250 = try root.decode_MeasResultList2EUTRA_v1250(payload);
+                        v.meas_result_list_eutra_v1250 = try internal.decode_MeasResultList2EUTRA_v1250(payload);
                     } else {
                         v.meas_result_list_eutra_v1250 = null;
                     }
@@ -356,7 +374,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!ConnEstFailReport_r11 {
                     const p_0 = try payload.decodeBoolean();
                     if (p_0) {
                         payload.setPath("ConnEstFailReport_r11.measResultFailedCell-v1360");
-                        v.meas_result_failed_cell_v1360 = try root.decode_RSRP_Range_v1360(payload);
+                        v.meas_result_failed_cell_v1360 = try internal.decode_RSRP_Range_v1360(payload);
                     } else {
                         v.meas_result_failed_cell_v1360 = null;
                     }
@@ -366,13 +384,13 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!ConnEstFailReport_r11 {
                     const p_1 = try payload.decodeBoolean();
                     if (p_0) {
                         payload.setPath("ConnEstFailReport_r11.logMeasResultListBT-r15");
-                        v.log_meas_result_list_bt_r15 = try root.decode_LogMeasResultListBT_r15(payload);
+                        v.log_meas_result_list_bt_r15 = try internal.decode_LogMeasResultListBT_r15(payload);
                     } else {
                         v.log_meas_result_list_bt_r15 = null;
                     }
                     if (p_1) {
                         payload.setPath("ConnEstFailReport_r11.logMeasResultListWLAN-r15");
-                        v.log_meas_result_list_wlan_r15 = try root.decode_LogMeasResultListWLAN_r15(payload);
+                        v.log_meas_result_list_wlan_r15 = try internal.decode_LogMeasResultListWLAN_r15(payload);
                     } else {
                         v.log_meas_result_list_wlan_r15 = null;
                     }
@@ -381,7 +399,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!ConnEstFailReport_r11 {
                     const p_0 = try payload.decodeBoolean();
                     if (p_0) {
                         payload.setPath("ConnEstFailReport_r11.measResultListNR-r16");
-                        v.meas_result_list_nr_r16 = try root.decode_MeasResultCellListNR_r15(payload);
+                        v.meas_result_list_nr_r16 = try internal.decode_MeasResultCellListNR_r15(payload);
                     } else {
                         v.meas_result_list_nr_r16 = null;
                     }
@@ -391,13 +409,13 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!ConnEstFailReport_r11 {
                     const p_1 = try payload.decodeBoolean();
                     if (p_0) {
                         payload.setPath("ConnEstFailReport_r11.measResultListNR-v1640");
-                        v.meas_result_list_nr_v1640 = try root.decode_ConnEstFailReport_r11_MeasResultListNR_v1640(payload);
+                        v.meas_result_list_nr_v1640 = try internal.decode_ConnEstFailReport_r11_MeasResultListNR_v1640(payload);
                     } else {
                         v.meas_result_list_nr_v1640 = null;
                     }
                     if (p_1) {
                         payload.setPath("ConnEstFailReport_r11.measResultListExtNR-r16");
-                        v.meas_result_list_ext_nr_r16 = try root.decode_MeasResultFreqListNR_r16(payload);
+                        v.meas_result_list_ext_nr_r16 = try internal.decode_MeasResultFreqListNR_r16(payload);
                     } else {
                         v.meas_result_list_ext_nr_r16 = null;
                     }

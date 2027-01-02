@@ -3,18 +3,28 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // NRSCS is an ENUMERATED type
-pub const NRSCS = i64;
+pub const NRSCS = enum(i64) {
+    scs15 = 0,
+    scs30 = 1,
+    scs60 = 2,
+    scs120 = 3,
+    scs480 = 4,
+    scs960 = 5,
+    _,
+};
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const NRSCS) runtime.Error!void {
     b.setPath("NRSCS");
-    if (v.* < 4) {
+    const _int: i64 = @intFromEnum(v.*);
+    if (_int < 4) {
         try b.encodeBoolean(false);
-        try b.encodeConstrainedInt(v.*, 0, 3);
+        try b.encodeConstrainedInt(_int, 0, 3);
     } else {
         try b.encodeBoolean(true);
-        try b.encodeNormallySmallLength(v.* - 4);
+        try b.encodeNormallySmallLength(_int - 4);
     }
 }
 
@@ -25,9 +35,17 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!NRSCS {
     const ext = try b.decodeBoolean();
     if (ext) {
         const ns = try b.decodeNormallySmallLength();
-        return 4 + ns;
+        const _raw = std.math.add(i64, 4, ns) catch return b.fail(error.ConstraintViolation);
+        return @enumFromInt(_raw);
     }
-    return try b.decodeConstrainedInt(0, 3);
+    const _raw = try b.decodeConstrainedInt(0, 3);
+    return switch (_raw) {
+        0 => .scs15,
+        1 => .scs30,
+        2 => .scs60,
+        3 => .scs120,
+        else => return b.fail(error.InvalidEnum),
+    };
 }
 
 pub fn validateImpl(v: *const NRSCS) runtime.Error!void { _ = v; }

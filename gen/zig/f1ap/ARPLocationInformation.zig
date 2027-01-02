@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // ARPLocationInformation is a SEQUENCE OF type
 pub const ARPLocationInformation = []root.ARPLocationInformation_Item;
@@ -11,7 +12,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const ARPLocationInformation) runtime
     b.setPath("ARPLocationInformation");
     try runtime.encodeList(b, root.ARPLocationInformation_Item, v.*, 1, root.maxnoARPs, false, struct {
         fn item(enc: *runtime.Encoder, item_val: *const root.ARPLocationInformation_Item) runtime.Error!void {
-            try root.encode_ARPLocationInformation_Item(enc, &item_val.*);
+            try internal.encode_ARPLocationInformation_Item(enc, &item_val.*);
         }
     }.item);
 }
@@ -22,7 +23,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!ARPLocationInformation {
     b.setPath("ARPLocationInformation");
     return try runtime.decodeList(b, root.ARPLocationInformation_Item, 1, root.maxnoARPs, false, struct {
         fn item(dec: *runtime.Decoder) runtime.Error!root.ARPLocationInformation_Item {
-            return try root.decode_ARPLocationInformation_Item(dec);
+            return try internal.decode_ARPLocationInformation_Item(dec);
         }
     }.item);
 }

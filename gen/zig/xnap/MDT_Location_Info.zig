@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // MDT_Location_Info is a BIT STRING type
 pub const MDT_Location_Info = runtime.BitString;

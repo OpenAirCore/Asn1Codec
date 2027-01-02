@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // MeasIdleCarrierNR_r16_Ssb_MeasConfig_r16 is a SEQUENCE type
 pub const MeasIdleCarrierNR_r16_Ssb_MeasConfig_r16 = struct {
@@ -13,20 +14,37 @@ pub const MeasIdleCarrierNR_r16_Ssb_MeasConfig_r16 = struct {
     derive_ssb_index_from_cell_r16: bool = false,
     ss_rssi_measurement_r16: ?root.SS_RSSI_Measurement_r15 = null,
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
@@ -41,28 +59,28 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const MeasIdleCarrierNR_r16_Ssb_MeasC
         b.setPath("MeasIdleCarrierNR_r16_Ssb_MeasConfig_r16.maxRS-IndexCellQual-r16");
         if (v.max_rs_index_cell_qual_r16) |*val| {
             runtime.ignore(val);
-            try root.encode_MaxRS_IndexCellQualNR_r15(b, &val.*);
+            try internal.encode_MaxRS_IndexCellQualNR_r15(b, &val.*);
         }
     }
     if (v.thresh_rs_index_r16 != null) {
         b.setPath("MeasIdleCarrierNR_r16_Ssb_MeasConfig_r16.threshRS-Index-r16");
         if (v.thresh_rs_index_r16) |*val| {
             runtime.ignore(val);
-            try root.encode_ThresholdListNR_r15(b, &val.*);
+            try internal.encode_ThresholdListNR_r15(b, &val.*);
         }
     }
     if (v.meas_timing_config_r16 != null) {
         b.setPath("MeasIdleCarrierNR_r16_Ssb_MeasConfig_r16.measTimingConfig-r16");
         if (v.meas_timing_config_r16) |*val| {
             runtime.ignore(val);
-            try root.encode_MTC_SSB_NR_r15(b, &val.*);
+            try internal.encode_MTC_SSB_NR_r15(b, &val.*);
         }
     }
     if (v.ssb_to_measure_r16 != null) {
         b.setPath("MeasIdleCarrierNR_r16_Ssb_MeasConfig_r16.ssb-ToMeasure-r16");
         if (v.ssb_to_measure_r16) |*val| {
             runtime.ignore(val);
-            try root.encode_SSB_ToMeasure_r15(b, &val.*);
+            try internal.encode_SSB_ToMeasure_r15(b, &val.*);
         }
     }
     b.setPath("MeasIdleCarrierNR_r16_Ssb_MeasConfig_r16.deriveSSB-IndexFromCell-r16");
@@ -71,7 +89,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const MeasIdleCarrierNR_r16_Ssb_MeasC
         b.setPath("MeasIdleCarrierNR_r16_Ssb_MeasConfig_r16.ss-RSSI-Measurement-r16");
         if (v.ss_rssi_measurement_r16) |*val| {
             runtime.ignore(val);
-            try root.encode_SS_RSSI_Measurement_r15(b, &val.*);
+            try internal.encode_SS_RSSI_Measurement_r15(b, &val.*);
         }
     }
 }
@@ -88,25 +106,25 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!MeasIdleCarrierNR_r16_Ssb_M
     const _p_5 = try b.decodeBoolean();
     if (_p_0) {
         b.setPath("MeasIdleCarrierNR_r16_Ssb_MeasConfig_r16.maxRS-IndexCellQual-r16");
-        v.max_rs_index_cell_qual_r16 = try root.decode_MaxRS_IndexCellQualNR_r15(b);
+        v.max_rs_index_cell_qual_r16 = try internal.decode_MaxRS_IndexCellQualNR_r15(b);
     } else {
         v.max_rs_index_cell_qual_r16 = null;
     }
     if (_p_1) {
         b.setPath("MeasIdleCarrierNR_r16_Ssb_MeasConfig_r16.threshRS-Index-r16");
-        v.thresh_rs_index_r16 = try root.decode_ThresholdListNR_r15(b);
+        v.thresh_rs_index_r16 = try internal.decode_ThresholdListNR_r15(b);
     } else {
         v.thresh_rs_index_r16 = null;
     }
     if (_p_2) {
         b.setPath("MeasIdleCarrierNR_r16_Ssb_MeasConfig_r16.measTimingConfig-r16");
-        v.meas_timing_config_r16 = try root.decode_MTC_SSB_NR_r15(b);
+        v.meas_timing_config_r16 = try internal.decode_MTC_SSB_NR_r15(b);
     } else {
         v.meas_timing_config_r16 = null;
     }
     if (_p_3) {
         b.setPath("MeasIdleCarrierNR_r16_Ssb_MeasConfig_r16.ssb-ToMeasure-r16");
-        v.ssb_to_measure_r16 = try root.decode_SSB_ToMeasure_r15(b);
+        v.ssb_to_measure_r16 = try internal.decode_SSB_ToMeasure_r15(b);
     } else {
         v.ssb_to_measure_r16 = null;
     }
@@ -114,7 +132,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!MeasIdleCarrierNR_r16_Ssb_M
     v.derive_ssb_index_from_cell_r16 = try b.decodeBoolean();
     if (_p_5) {
         b.setPath("MeasIdleCarrierNR_r16_Ssb_MeasConfig_r16.ss-RSSI-Measurement-r16");
-        v.ss_rssi_measurement_r16 = try root.decode_SS_RSSI_Measurement_r15(b);
+        v.ss_rssi_measurement_r16 = try internal.decode_SS_RSSI_Measurement_r15(b);
     } else {
         v.ss_rssi_measurement_r16 = null;
     }

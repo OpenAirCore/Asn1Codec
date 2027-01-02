@@ -3,12 +3,16 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
+
+pub const GNSS_SatMeasElement_MpathDet = enum(i64) { not_measured = 0, low = 1, medium = 2, high = 3, _, };
+pub const GNSS_SatMeasElement_AdrSign_r15 = enum(i64) { positive = 0, negative = 1, };
 
 // GNSS_SatMeasElement is a SEQUENCE type
 pub const GNSS_SatMeasElement = struct {
     sv_id: root.SV_ID = .{},
     c_no: i64 = 0,
-    mpath_det: i64 = 0,
+    mpath_det: GNSS_SatMeasElement_MpathDet = @as(GNSS_SatMeasElement_MpathDet, .not_measured),
     carrier_quality_ind: ?i64 = null,
     code_phase: i64 = 0,
     integer_code_phase: ?i64 = null,
@@ -16,27 +20,44 @@ pub const GNSS_SatMeasElement = struct {
     doppler: ?i64 = null,
     adr: ?i64 = null,
     adr_msb_r15: ?i64 = null,
-    adr_sign_r15: ?i64 = null,
+    adr_sign_r15: ?GNSS_SatMeasElement_AdrSign_r15 = null,
     adr_rm_serror_r15: ?i64 = null,
     delta_code_phase_r15: ?i64 = null,
     unknown_extension_payloads: []?[]u8 = &.{},
     unknown_extension_raw: runtime.BitString = .{},
     pub fn useTypedExtensions(self: *@This()) void { self.unknown_extension_raw = .{}; }
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
@@ -53,16 +74,17 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const GNSS_SatMeasElement) runtime.Er
     try b.encodeBoolean(v.doppler != null);
     try b.encodeBoolean(v.adr != null);
     b.setPath("GNSS_SatMeasElement.svID");
-    try root.encode_SV_ID(b, &v.sv_id);
+    try internal.encode_SV_ID(b, &v.sv_id);
     b.setPath("GNSS_SatMeasElement.cNo");
     try b.encodeConstrainedInt(@as(i64, v.c_no), 0, 63);
     b.setPath("GNSS_SatMeasElement.mpathDet");
-    if (v.mpath_det < 4) {
+    const _enum_int_462: i64 = @intFromEnum(v.mpath_det);
+    if (_enum_int_462 < 4) {
         try b.encodeBoolean(false);
-        try b.encodeConstrainedInt(@as(i64, v.mpath_det), 0, 3);
+        try b.encodeConstrainedInt(_enum_int_462, 0, 3);
     } else {
         try b.encodeBoolean(true);
-        try b.encodeNormallySmallLength(@as(i64, v.mpath_det) - 4);
+        try b.encodeNormallySmallLength(_enum_int_462 - 4);
     }
     if (v.carrier_quality_ind != null) {
         b.setPath("GNSS_SatMeasElement.carrierQualityInd");
@@ -133,7 +155,8 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const GNSS_SatMeasElement) runtime.Er
                 group_payload_0.setPath("GNSS_SatMeasElement.adrSign-r15");
                 if (v.adr_sign_r15) |*val| {
                     runtime.ignore(val);
-                    try group_payload_0.encodeEnumerated(@as(i64, val.*), 2);
+                    const _enum_int_463: i64 = @intFromEnum(val.*);
+                    try group_payload_0.encodeEnumerated(_enum_int_463, 2);
                 }
             }
             if (v.adr_rm_serror_r15 != null) {
@@ -180,16 +203,17 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!GNSS_SatMeasElement {
     const _p_7 = try b.decodeBoolean();
     const _p_8 = try b.decodeBoolean();
     b.setPath("GNSS_SatMeasElement.svID");
-    v.sv_id = try root.decode_SV_ID(b);
+    v.sv_id = try internal.decode_SV_ID(b);
     b.setPath("GNSS_SatMeasElement.cNo");
     v.c_no = try b.decodeConstrainedInt(0, 63);
     b.setPath("GNSS_SatMeasElement.mpathDet");
-    const _ext_val_121 = try b.decodeBoolean();
-    if (_ext_val_121) {
-        const _ns_val_122 = try b.decodeNormallySmallLength();
-        v.mpath_det = 4 + _ns_val_122;
+    const _ext_val_464 = try b.decodeBoolean();
+    if (_ext_val_464) {
+        const _ns_val_465 = try b.decodeNormallySmallLength();
+        const _enum_raw_466 = std.math.add(i64, 4, _ns_val_465) catch return b.fail(error.ConstraintViolation);
+        v.mpath_det = @enumFromInt(_enum_raw_466);
     } else {
-        v.mpath_det = try b.decodeConstrainedInt(0, 3);
+        v.mpath_det = @enumFromInt(try b.decodeConstrainedInt(0, 3));
     }
     if (_p_3) {
         b.setPath("GNSS_SatMeasElement.carrierQualityInd");
@@ -258,7 +282,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!GNSS_SatMeasElement {
                     }
                     if (p_1) {
                         payload.setPath("GNSS_SatMeasElement.adrSign-r15");
-                        v.adr_sign_r15 = try payload.decodeEnumerated(2);
+                        v.adr_sign_r15 = @enumFromInt(try payload.decodeEnumerated(2));
                     } else {
                         v.adr_sign_r15 = null;
                     }

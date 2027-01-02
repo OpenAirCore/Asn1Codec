@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // SensorMeasConfigNameList is a SEQUENCE OF type
 pub const SensorMeasConfigNameList = []root.SensorMeasConfigNameItem;
@@ -11,7 +12,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const SensorMeasConfigNameList) runti
     b.setPath("SensorMeasConfigNameList");
     try runtime.encodeList(b, root.SensorMeasConfigNameItem, v.*, 1, root.maxnoofSensorName, false, struct {
         fn item(enc: *runtime.Encoder, item_val: *const root.SensorMeasConfigNameItem) runtime.Error!void {
-            try root.encode_SensorMeasConfigNameItem(enc, &item_val.*);
+            try internal.encode_SensorMeasConfigNameItem(enc, &item_val.*);
         }
     }.item);
 }
@@ -22,7 +23,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SensorMeasConfigNameList {
     b.setPath("SensorMeasConfigNameList");
     return try runtime.decodeList(b, root.SensorMeasConfigNameItem, 1, root.maxnoofSensorName, false, struct {
         fn item(dec: *runtime.Decoder) runtime.Error!root.SensorMeasConfigNameItem {
-            return try root.decode_SensorMeasConfigNameItem(dec);
+            return try internal.decode_SensorMeasConfigNameItem(dec);
         }
     }.item);
 }

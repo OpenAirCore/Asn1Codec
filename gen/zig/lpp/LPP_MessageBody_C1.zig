@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // LPP_MessageBody_C1 is a CHOICE type
 pub const LPP_MessageBody_C1 = union(enum) {
@@ -24,20 +25,37 @@ pub const LPP_MessageBody_C1 = union(enum) {
     spare1: void,
     spare0: void,
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
@@ -71,56 +89,56 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const LPP_MessageBody_C1) runtime.Err
             runtime.ignore(payload);
             try b.encodeEnumerated(0, 16);
             b.setPath("LPP_MessageBody_C1.requestCapabilities");
-            try root.encode_RequestCapabilities(b, &payload.*);
+            try internal.encode_RequestCapabilities(b, &payload.*);
             return;
         },
         .provide_capabilities => |payload| {
             runtime.ignore(payload);
             try b.encodeEnumerated(1, 16);
             b.setPath("LPP_MessageBody_C1.provideCapabilities");
-            try root.encode_ProvideCapabilities(b, &payload.*);
+            try internal.encode_ProvideCapabilities(b, &payload.*);
             return;
         },
         .request_assistance_data => |payload| {
             runtime.ignore(payload);
             try b.encodeEnumerated(2, 16);
             b.setPath("LPP_MessageBody_C1.requestAssistanceData");
-            try root.encode_RequestAssistanceData(b, &payload.*);
+            try internal.encode_RequestAssistanceData(b, &payload.*);
             return;
         },
         .provide_assistance_data => |payload| {
             runtime.ignore(payload);
             try b.encodeEnumerated(3, 16);
             b.setPath("LPP_MessageBody_C1.provideAssistanceData");
-            try root.encode_ProvideAssistanceData(b, &payload.*);
+            try internal.encode_ProvideAssistanceData(b, &payload.*);
             return;
         },
         .request_location_information => |payload| {
             runtime.ignore(payload);
             try b.encodeEnumerated(4, 16);
             b.setPath("LPP_MessageBody_C1.requestLocationInformation");
-            try root.encode_RequestLocationInformation(b, &payload.*);
+            try internal.encode_RequestLocationInformation(b, &payload.*);
             return;
         },
         .provide_location_information => |payload| {
             runtime.ignore(payload);
             try b.encodeEnumerated(5, 16);
             b.setPath("LPP_MessageBody_C1.provideLocationInformation");
-            try root.encode_ProvideLocationInformation(b, &payload.*);
+            try internal.encode_ProvideLocationInformation(b, &payload.*);
             return;
         },
         .abort => |payload| {
             runtime.ignore(payload);
             try b.encodeEnumerated(6, 16);
             b.setPath("LPP_MessageBody_C1.abort");
-            try root.encode_Abort(b, &payload.*);
+            try internal.encode_Abort(b, &payload.*);
             return;
         },
         .@"error" => |payload| {
             runtime.ignore(payload);
             try b.encodeEnumerated(7, 16);
             b.setPath("LPP_MessageBody_C1.error");
-            try root.encode_Error(b, &payload.*);
+            try internal.encode_Error(b, &payload.*);
             return;
         },
         .spare7 => {
@@ -183,7 +201,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!LPP_MessageBody_C1 {
         0 => {
             b.setPath("LPP_MessageBody_C1.requestCapabilities");
             var _val: root.RequestCapabilities = undefined;
-            _val = try root.decode_RequestCapabilities(b);
+            _val = try internal.decode_RequestCapabilities(b);
             const _ptr = try b.create(root.RequestCapabilities);
             _ptr.* = _val;
             return .{ .request_capabilities = _ptr };
@@ -191,7 +209,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!LPP_MessageBody_C1 {
         1 => {
             b.setPath("LPP_MessageBody_C1.provideCapabilities");
             var _val: root.ProvideCapabilities = undefined;
-            _val = try root.decode_ProvideCapabilities(b);
+            _val = try internal.decode_ProvideCapabilities(b);
             const _ptr = try b.create(root.ProvideCapabilities);
             _ptr.* = _val;
             return .{ .provide_capabilities = _ptr };
@@ -199,7 +217,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!LPP_MessageBody_C1 {
         2 => {
             b.setPath("LPP_MessageBody_C1.requestAssistanceData");
             var _val: root.RequestAssistanceData = undefined;
-            _val = try root.decode_RequestAssistanceData(b);
+            _val = try internal.decode_RequestAssistanceData(b);
             const _ptr = try b.create(root.RequestAssistanceData);
             _ptr.* = _val;
             return .{ .request_assistance_data = _ptr };
@@ -207,7 +225,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!LPP_MessageBody_C1 {
         3 => {
             b.setPath("LPP_MessageBody_C1.provideAssistanceData");
             var _val: root.ProvideAssistanceData = undefined;
-            _val = try root.decode_ProvideAssistanceData(b);
+            _val = try internal.decode_ProvideAssistanceData(b);
             const _ptr = try b.create(root.ProvideAssistanceData);
             _ptr.* = _val;
             return .{ .provide_assistance_data = _ptr };
@@ -215,7 +233,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!LPP_MessageBody_C1 {
         4 => {
             b.setPath("LPP_MessageBody_C1.requestLocationInformation");
             var _val: root.RequestLocationInformation = undefined;
-            _val = try root.decode_RequestLocationInformation(b);
+            _val = try internal.decode_RequestLocationInformation(b);
             const _ptr = try b.create(root.RequestLocationInformation);
             _ptr.* = _val;
             return .{ .request_location_information = _ptr };
@@ -223,7 +241,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!LPP_MessageBody_C1 {
         5 => {
             b.setPath("LPP_MessageBody_C1.provideLocationInformation");
             var _val: root.ProvideLocationInformation = undefined;
-            _val = try root.decode_ProvideLocationInformation(b);
+            _val = try internal.decode_ProvideLocationInformation(b);
             const _ptr = try b.create(root.ProvideLocationInformation);
             _ptr.* = _val;
             return .{ .provide_location_information = _ptr };
@@ -231,7 +249,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!LPP_MessageBody_C1 {
         6 => {
             b.setPath("LPP_MessageBody_C1.abort");
             var _val: root.Abort = undefined;
-            _val = try root.decode_Abort(b);
+            _val = try internal.decode_Abort(b);
             const _ptr = try b.create(root.Abort);
             _ptr.* = _val;
             return .{ .abort = _ptr };
@@ -239,7 +257,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!LPP_MessageBody_C1 {
         7 => {
             b.setPath("LPP_MessageBody_C1.error");
             var _val: root.Error = undefined;
-            _val = try root.decode_Error(b);
+            _val = try internal.decode_Error(b);
             const _ptr = try b.create(root.Error);
             _ptr.* = _val;
             return .{ .@"error" = _ptr };

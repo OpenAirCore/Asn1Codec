@@ -3,20 +3,30 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // Pre_emptionCapability is an ENUMERATED type
-pub const Pre_emptionCapability = i64;
+pub const Pre_emptionCapability = enum(i64) {
+    shall_not_trigger_pre_emption = 0,
+    may_trigger_pre_emption = 1,
+};
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const Pre_emptionCapability) runtime.Error!void {
     b.setPath("Pre_emptionCapability");
-    try b.encodeEnumerated(v.*, 2);
+    const _int: i64 = @intFromEnum(v.*);
+    try b.encodeEnumerated(_int, 2);
 }
 
 pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!Pre_emptionCapability {
     try b.enter();
     defer b.leave();
     b.setPath("Pre_emptionCapability");
-    return try b.decodeEnumerated(2);
+    const _raw = try b.decodeEnumerated(2);
+    return switch (_raw) {
+        0 => .shall_not_trigger_pre_emption,
+        1 => .may_trigger_pre_emption,
+        else => return b.fail(error.InvalidEnum),
+    };
 }
 
 pub fn validateImpl(v: *const Pre_emptionCapability) runtime.Error!void { _ = v; }

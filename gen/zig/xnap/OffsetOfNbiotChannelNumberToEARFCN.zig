@@ -3,18 +3,47 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // OffsetOfNbiotChannelNumberToEARFCN is an ENUMERATED type
-pub const OffsetOfNbiotChannelNumberToEARFCN = i64;
+pub const OffsetOfNbiotChannelNumberToEARFCN = enum(i64) {
+    minus_ten = 0,
+    minus_nine = 1,
+    minus_eight_dot_five = 2,
+    minus_eight = 3,
+    minus_seven = 4,
+    minus_six = 5,
+    minus_five = 6,
+    minus_four_dot_five = 7,
+    minus_four = 8,
+    minus_three = 9,
+    minus_two = 10,
+    minus_one = 11,
+    minus_zero_dot_five = 12,
+    zero = 13,
+    one = 14,
+    two = 15,
+    three = 16,
+    three_dot_five = 17,
+    four = 18,
+    five = 19,
+    six = 20,
+    seven = 21,
+    seven_dot_five = 22,
+    eight = 23,
+    nine = 24,
+    _,
+};
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const OffsetOfNbiotChannelNumberToEARFCN) runtime.Error!void {
     b.setPath("OffsetOfNbiotChannelNumberToEARFCN");
-    if (v.* < 25) {
+    const _int: i64 = @intFromEnum(v.*);
+    if (_int < 25) {
         try b.encodeBoolean(false);
-        try b.encodeConstrainedInt(v.*, 0, 24);
+        try b.encodeConstrainedInt(_int, 0, 24);
     } else {
         try b.encodeBoolean(true);
-        try b.encodeNormallySmallLength(v.* - 25);
+        try b.encodeNormallySmallLength(_int - 25);
     }
 }
 
@@ -25,9 +54,38 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!OffsetOfNbiotChannelNumberT
     const ext = try b.decodeBoolean();
     if (ext) {
         const ns = try b.decodeNormallySmallLength();
-        return 25 + ns;
+        const _raw = std.math.add(i64, 25, ns) catch return b.fail(error.ConstraintViolation);
+        return @enumFromInt(_raw);
     }
-    return try b.decodeConstrainedInt(0, 24);
+    const _raw = try b.decodeConstrainedInt(0, 24);
+    return switch (_raw) {
+        0 => .minus_ten,
+        1 => .minus_nine,
+        2 => .minus_eight_dot_five,
+        3 => .minus_eight,
+        4 => .minus_seven,
+        5 => .minus_six,
+        6 => .minus_five,
+        7 => .minus_four_dot_five,
+        8 => .minus_four,
+        9 => .minus_three,
+        10 => .minus_two,
+        11 => .minus_one,
+        12 => .minus_zero_dot_five,
+        13 => .zero,
+        14 => .one,
+        15 => .two,
+        16 => .three,
+        17 => .three_dot_five,
+        18 => .four,
+        19 => .five,
+        20 => .six,
+        21 => .seven,
+        22 => .seven_dot_five,
+        23 => .eight,
+        24 => .nine,
+        else => return b.fail(error.InvalidEnum),
+    };
 }
 
 pub fn validateImpl(v: *const OffsetOfNbiotChannelNumberToEARFCN) runtime.Error!void { _ = v; }

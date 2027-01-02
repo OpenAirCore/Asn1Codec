@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // RecommendedCellList is a SEQUENCE OF type
 pub const RecommendedCellList = []root.RecommendedCellItemIEs;
@@ -11,7 +12,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const RecommendedCellList) runtime.Er
     b.setPath("RecommendedCellList");
     try runtime.encodeList(b, root.RecommendedCellItemIEs, v.*, 1, root.maxnoofRecommendedCells, false, struct {
         fn item(enc: *runtime.Encoder, item_val: *const root.RecommendedCellItemIEs) runtime.Error!void {
-            try root.encode_RecommendedCellItemIEs(enc, &item_val.*);
+            try internal.encode_RecommendedCellItemIEs(enc, &item_val.*);
         }
     }.item);
 }
@@ -22,7 +23,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!RecommendedCellList {
     b.setPath("RecommendedCellList");
     return try runtime.decodeList(b, root.RecommendedCellItemIEs, 1, root.maxnoofRecommendedCells, false, struct {
         fn item(dec: *runtime.Decoder) runtime.Error!root.RecommendedCellItemIEs {
-            return try root.decode_RecommendedCellItemIEs(dec);
+            return try internal.decode_RecommendedCellItemIEs(dec);
         }
     }.item);
 }

@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // PUCCH_ConfigDedicated_r13_Pucch_Format_r13 is a CHOICE type
 pub const PUCCH_ConfigDedicated_r13_Pucch_Format_r13 = union(enum) {
@@ -12,20 +13,37 @@ pub const PUCCH_ConfigDedicated_r13_Pucch_Format_r13 = union(enum) {
     format4_r13: *root.PUCCH_ConfigDedicated_r13_Pucch_Format_r13_Format4_r13,
     format5_r13: *root.PUCCH_ConfigDedicated_r13_Pucch_Format_r13_Format5_r13,
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
@@ -47,28 +65,28 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const PUCCH_ConfigDedicated_r13_Pucch
             runtime.ignore(payload);
             try b.encodeEnumerated(0, 4);
             b.setPath("PUCCH_ConfigDedicated_r13_Pucch_Format_r13.format3-r13");
-            try root.encode_PUCCH_ConfigDedicated_r13_Pucch_Format_r13_Format3_r13(b, payload);
+            try internal.encode_PUCCH_ConfigDedicated_r13_Pucch_Format_r13_Format3_r13(b, payload);
             return;
         },
         .channel_selection_r13 => |payload| {
             runtime.ignore(payload);
             try b.encodeEnumerated(1, 4);
             b.setPath("PUCCH_ConfigDedicated_r13_Pucch_Format_r13.channelSelection-r13");
-            try root.encode_PUCCH_ConfigDedicated_r13_Pucch_Format_r13_ChannelSelection_r13(b, payload);
+            try internal.encode_PUCCH_ConfigDedicated_r13_Pucch_Format_r13_ChannelSelection_r13(b, payload);
             return;
         },
         .format4_r13 => |payload| {
             runtime.ignore(payload);
             try b.encodeEnumerated(2, 4);
             b.setPath("PUCCH_ConfigDedicated_r13_Pucch_Format_r13.format4-r13");
-            try root.encode_PUCCH_ConfigDedicated_r13_Pucch_Format_r13_Format4_r13(b, payload);
+            try internal.encode_PUCCH_ConfigDedicated_r13_Pucch_Format_r13_Format4_r13(b, payload);
             return;
         },
         .format5_r13 => |payload| {
             runtime.ignore(payload);
             try b.encodeEnumerated(3, 4);
             b.setPath("PUCCH_ConfigDedicated_r13_Pucch_Format_r13.format5-r13");
-            try root.encode_PUCCH_ConfigDedicated_r13_Pucch_Format_r13_Format5_r13(b, payload);
+            try internal.encode_PUCCH_ConfigDedicated_r13_Pucch_Format_r13_Format5_r13(b, payload);
             return;
         },
     }
@@ -83,7 +101,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!PUCCH_ConfigDedicated_r13_P
         0 => {
             b.setPath("PUCCH_ConfigDedicated_r13_Pucch_Format_r13.format3-r13");
             var _val: root.PUCCH_ConfigDedicated_r13_Pucch_Format_r13_Format3_r13 = undefined;
-            _val = try root.decode_PUCCH_ConfigDedicated_r13_Pucch_Format_r13_Format3_r13(b);
+            _val = try internal.decode_PUCCH_ConfigDedicated_r13_Pucch_Format_r13_Format3_r13(b);
             const _ptr = try b.create(root.PUCCH_ConfigDedicated_r13_Pucch_Format_r13_Format3_r13);
             _ptr.* = _val;
             return .{ .format3_r13 = _ptr };
@@ -91,7 +109,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!PUCCH_ConfigDedicated_r13_P
         1 => {
             b.setPath("PUCCH_ConfigDedicated_r13_Pucch_Format_r13.channelSelection-r13");
             var _val: root.PUCCH_ConfigDedicated_r13_Pucch_Format_r13_ChannelSelection_r13 = undefined;
-            _val = try root.decode_PUCCH_ConfigDedicated_r13_Pucch_Format_r13_ChannelSelection_r13(b);
+            _val = try internal.decode_PUCCH_ConfigDedicated_r13_Pucch_Format_r13_ChannelSelection_r13(b);
             const _ptr = try b.create(root.PUCCH_ConfigDedicated_r13_Pucch_Format_r13_ChannelSelection_r13);
             _ptr.* = _val;
             return .{ .channel_selection_r13 = _ptr };
@@ -99,7 +117,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!PUCCH_ConfigDedicated_r13_P
         2 => {
             b.setPath("PUCCH_ConfigDedicated_r13_Pucch_Format_r13.format4-r13");
             var _val: root.PUCCH_ConfigDedicated_r13_Pucch_Format_r13_Format4_r13 = undefined;
-            _val = try root.decode_PUCCH_ConfigDedicated_r13_Pucch_Format_r13_Format4_r13(b);
+            _val = try internal.decode_PUCCH_ConfigDedicated_r13_Pucch_Format_r13_Format4_r13(b);
             const _ptr = try b.create(root.PUCCH_ConfigDedicated_r13_Pucch_Format_r13_Format4_r13);
             _ptr.* = _val;
             return .{ .format4_r13 = _ptr };
@@ -107,7 +125,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!PUCCH_ConfigDedicated_r13_P
         3 => {
             b.setPath("PUCCH_ConfigDedicated_r13_Pucch_Format_r13.format5-r13");
             var _val: root.PUCCH_ConfigDedicated_r13_Pucch_Format_r13_Format5_r13 = undefined;
-            _val = try root.decode_PUCCH_ConfigDedicated_r13_Pucch_Format_r13_Format5_r13(b);
+            _val = try internal.decode_PUCCH_ConfigDedicated_r13_Pucch_Format_r13_Format5_r13(b);
             const _ptr = try b.create(root.PUCCH_ConfigDedicated_r13_Pucch_Format_r13_Format5_r13);
             _ptr.* = _val;
             return .{ .format5_r13 = _ptr };

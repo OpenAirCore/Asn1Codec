@@ -3,27 +3,48 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
+
+pub const PRACH_Config_v1310_Mpdcch_startSF_CSS_RA_r13_Fdd_r13 = enum(i64) { v1 = 0, v1dot5 = 1, v2 = 2, v2dot5 = 3, v4 = 4, v5 = 5, v8 = 6, v10 = 7, };
+pub const PRACH_Config_v1310_Mpdcch_startSF_CSS_RA_r13_Tdd_r13 = enum(i64) { v1 = 0, v2 = 1, v4 = 2, v5 = 3, v8 = 4, v10 = 5, v20 = 6, spare = 7, };
 
 // PRACH_Config_v1310_Mpdcch_startSF_CSS_RA_r13 is a CHOICE type
 pub const PRACH_Config_v1310_Mpdcch_startSF_CSS_RA_r13 = union(enum) {
     none: void,
-    fdd_r13: i64,
-    tdd_r13: i64,
+    fdd_r13: PRACH_Config_v1310_Mpdcch_startSF_CSS_RA_r13_Fdd_r13,
+    tdd_r13: PRACH_Config_v1310_Mpdcch_startSF_CSS_RA_r13_Tdd_r13,
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
@@ -43,14 +64,16 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const PRACH_Config_v1310_Mpdcch_start
             runtime.ignore(payload);
             try b.encodeEnumerated(0, 2);
             b.setPath("PRACH_Config_v1310_Mpdcch_startSF_CSS_RA_r13.fdd-r13");
-            try b.encodeEnumerated(@as(i64, payload), 8);
+            const _enum_int_1720: i64 = @intFromEnum(payload);
+            try b.encodeEnumerated(_enum_int_1720, 8);
             return;
         },
         .tdd_r13 => |payload| {
             runtime.ignore(payload);
             try b.encodeEnumerated(1, 2);
             b.setPath("PRACH_Config_v1310_Mpdcch_startSF_CSS_RA_r13.tdd-r13");
-            try b.encodeEnumerated(@as(i64, payload), 8);
+            const _enum_int_1721: i64 = @intFromEnum(payload);
+            try b.encodeEnumerated(_enum_int_1721, 8);
             return;
         },
     }
@@ -64,14 +87,14 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!PRACH_Config_v1310_Mpdcch_s
     switch (idx) {
         0 => {
             b.setPath("PRACH_Config_v1310_Mpdcch_startSF_CSS_RA_r13.fdd-r13");
-            var _val: i64 = undefined;
-            _val = try b.decodeEnumerated(8);
+            var _val: PRACH_Config_v1310_Mpdcch_startSF_CSS_RA_r13_Fdd_r13 = undefined;
+            _val = @enumFromInt(try b.decodeEnumerated(8));
             return .{ .fdd_r13 = _val };
         },
         1 => {
             b.setPath("PRACH_Config_v1310_Mpdcch_startSF_CSS_RA_r13.tdd-r13");
-            var _val: i64 = undefined;
-            _val = try b.decodeEnumerated(8);
+            var _val: PRACH_Config_v1310_Mpdcch_startSF_CSS_RA_r13_Tdd_r13 = undefined;
+            _val = @enumFromInt(try b.decodeEnumerated(8));
             return .{ .tdd_r13 = _val };
         },
         else => return b.fail(error.ConstraintViolation),

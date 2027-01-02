@@ -3,27 +3,47 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
+
+pub const SIB_TypeInfo_v1700_SibType_r17_Type1_r17 = enum(i64) { sib_type15 = 0, sib_type16 = 1, sib_type17 = 2, sib_type18 = 3, sib_type19 = 4, sib_type20 = 5, sib_type21 = 6, spare9 = 7, spare8 = 8, spare7 = 9, spare6 = 10, spare5 = 11, spare4 = 12, spare3 = 13, spare2 = 14, spare1 = 15, _, };
 
 // SIB_TypeInfo_v1700_SibType_r17 is a CHOICE type
 pub const SIB_TypeInfo_v1700_SibType_r17 = union(enum) {
     none: void,
-    type1_r17: i64,
+    type1_r17: SIB_TypeInfo_v1700_SibType_r17_Type1_r17,
     type2_r17: *root.SIB_TypeInfo_v1700_SibType_r17_Type2_r17,
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
@@ -43,12 +63,13 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const SIB_TypeInfo_v1700_SibType_r17)
             runtime.ignore(payload);
             try b.encodeEnumerated(0, 2);
             b.setPath("SIB_TypeInfo_v1700_SibType_r17.type1-r17");
-            if (payload < 16) {
+            const _enum_int_2040: i64 = @intFromEnum(payload);
+            if (_enum_int_2040 < 16) {
                 try b.encodeBoolean(false);
-                try b.encodeConstrainedInt(@as(i64, payload), 0, 15);
+                try b.encodeConstrainedInt(_enum_int_2040, 0, 15);
             } else {
                 try b.encodeBoolean(true);
-                try b.encodeNormallySmallLength(@as(i64, payload) - 16);
+                try b.encodeNormallySmallLength(_enum_int_2040 - 16);
             }
             return;
         },
@@ -56,7 +77,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const SIB_TypeInfo_v1700_SibType_r17)
             runtime.ignore(payload);
             try b.encodeEnumerated(1, 2);
             b.setPath("SIB_TypeInfo_v1700_SibType_r17.type2-r17");
-            try root.encode_SIB_TypeInfo_v1700_SibType_r17_Type2_r17(b, payload);
+            try internal.encode_SIB_TypeInfo_v1700_SibType_r17_Type2_r17(b, payload);
             return;
         },
     }
@@ -70,20 +91,21 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SIB_TypeInfo_v1700_SibType_
     switch (idx) {
         0 => {
             b.setPath("SIB_TypeInfo_v1700_SibType_r17.type1-r17");
-            var _val: i64 = undefined;
-            const _ext_val_17 = try b.decodeBoolean();
-            if (_ext_val_17) {
-                const _ns_val_18 = try b.decodeNormallySmallLength();
-                _val = 16 + _ns_val_18;
+            var _val: SIB_TypeInfo_v1700_SibType_r17_Type1_r17 = undefined;
+            const _ext_val_2041 = try b.decodeBoolean();
+            if (_ext_val_2041) {
+                const _ns_val_2042 = try b.decodeNormallySmallLength();
+                const _enum_raw_2043 = std.math.add(i64, 16, _ns_val_2042) catch return b.fail(error.ConstraintViolation);
+                _val = @enumFromInt(_enum_raw_2043);
             } else {
-                _val = try b.decodeConstrainedInt(0, 15);
+                _val = @enumFromInt(try b.decodeConstrainedInt(0, 15));
             }
             return .{ .type1_r17 = _val };
         },
         1 => {
             b.setPath("SIB_TypeInfo_v1700_SibType_r17.type2-r17");
             var _val: root.SIB_TypeInfo_v1700_SibType_r17_Type2_r17 = undefined;
-            _val = try root.decode_SIB_TypeInfo_v1700_SibType_r17_Type2_r17(b);
+            _val = try internal.decode_SIB_TypeInfo_v1700_SibType_r17_Type2_r17(b);
             const _ptr = try b.create(root.SIB_TypeInfo_v1700_SibType_r17_Type2_r17);
             _ptr.* = _val;
             return .{ .type2_r17 = _ptr };

@@ -3,30 +3,51 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
+
+pub const CI_ConfigurationPerServingCell_r16_Ci_PayloadSize_r16 = enum(i64) { n1 = 0, n2 = 1, n4 = 2, n5 = 3, n7 = 4, n8 = 5, n10 = 6, n14 = 7, n16 = 8, n20 = 9, n28 = 10, n32 = 11, n35 = 12, n42 = 13, n56 = 14, n112 = 15, };
+pub const CI_ConfigurationPerServingCell_r16_UplinkCancellationPriority_v1610 = enum(i64) { enabled = 0, };
 
 // CI_ConfigurationPerServingCell_r16 is a SEQUENCE type
 pub const CI_ConfigurationPerServingCell_r16 = struct {
     serving_cell_id: root.ServCellIndex = 0,
     position_in_dci_r16: i64 = 0,
     position_in_dci_for_sul_r16: ?i64 = null,
-    ci_payload_size_r16: i64 = 0,
+    ci_payload_size_r16: CI_ConfigurationPerServingCell_r16_Ci_PayloadSize_r16 = @as(CI_ConfigurationPerServingCell_r16_Ci_PayloadSize_r16, .n1),
     time_frequency_region_r16: root.CI_ConfigurationPerServingCell_r16_TimeFrequencyRegion_r16 = .{},
-    uplink_cancellation_priority_v1610: ?i64 = null,
+    uplink_cancellation_priority_v1610: ?CI_ConfigurationPerServingCell_r16_UplinkCancellationPriority_v1610 = null,
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
@@ -35,7 +56,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const CI_ConfigurationPerServingCell_
     try b.encodeBoolean(v.position_in_dci_for_sul_r16 != null);
     try b.encodeBoolean(v.uplink_cancellation_priority_v1610 != null);
     b.setPath("CI_ConfigurationPerServingCell_r16.servingCellId");
-    try root.encode_ServCellIndex(b, &v.serving_cell_id);
+    try internal.encode_ServCellIndex(b, &v.serving_cell_id);
     b.setPath("CI_ConfigurationPerServingCell_r16.positionInDCI-r16");
     try b.encodeConstrainedInt(@as(i64, v.position_in_dci_r16), 0, 125);
     if (v.position_in_dci_for_sul_r16 != null) {
@@ -46,14 +67,16 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const CI_ConfigurationPerServingCell_
         }
     }
     b.setPath("CI_ConfigurationPerServingCell_r16.ci-PayloadSize-r16");
-    try b.encodeEnumerated(@as(i64, v.ci_payload_size_r16), 16);
+    const _enum_int_709: i64 = @intFromEnum(v.ci_payload_size_r16);
+    try b.encodeEnumerated(_enum_int_709, 16);
     b.setPath("CI_ConfigurationPerServingCell_r16.timeFrequencyRegion-r16");
-    try root.encode_CI_ConfigurationPerServingCell_r16_TimeFrequencyRegion_r16(b, &v.time_frequency_region_r16);
+    try internal.encode_CI_ConfigurationPerServingCell_r16_TimeFrequencyRegion_r16(b, &v.time_frequency_region_r16);
     if (v.uplink_cancellation_priority_v1610 != null) {
         b.setPath("CI_ConfigurationPerServingCell_r16.uplinkCancellationPriority-v1610");
         if (v.uplink_cancellation_priority_v1610) |*val| {
             runtime.ignore(val);
-            try b.encodeEnumerated(@as(i64, val.*), 1);
+            const _enum_int_710: i64 = @intFromEnum(val.*);
+            try b.encodeEnumerated(_enum_int_710, 1);
         }
     }
 }
@@ -66,7 +89,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!CI_ConfigurationPerServingC
     const _p_2 = try b.decodeBoolean();
     const _p_5 = try b.decodeBoolean();
     b.setPath("CI_ConfigurationPerServingCell_r16.servingCellId");
-    v.serving_cell_id = try root.decode_ServCellIndex(b);
+    v.serving_cell_id = try internal.decode_ServCellIndex(b);
     b.setPath("CI_ConfigurationPerServingCell_r16.positionInDCI-r16");
     v.position_in_dci_r16 = try b.decodeConstrainedInt(0, 125);
     if (_p_2) {
@@ -76,12 +99,12 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!CI_ConfigurationPerServingC
         v.position_in_dci_for_sul_r16 = null;
     }
     b.setPath("CI_ConfigurationPerServingCell_r16.ci-PayloadSize-r16");
-    v.ci_payload_size_r16 = try b.decodeEnumerated(16);
+    v.ci_payload_size_r16 = @enumFromInt(try b.decodeEnumerated(16));
     b.setPath("CI_ConfigurationPerServingCell_r16.timeFrequencyRegion-r16");
-    v.time_frequency_region_r16 = try root.decode_CI_ConfigurationPerServingCell_r16_TimeFrequencyRegion_r16(b);
+    v.time_frequency_region_r16 = try internal.decode_CI_ConfigurationPerServingCell_r16_TimeFrequencyRegion_r16(b);
     if (_p_5) {
         b.setPath("CI_ConfigurationPerServingCell_r16.uplinkCancellationPriority-v1610");
-        v.uplink_cancellation_priority_v1610 = try b.decodeEnumerated(1);
+        v.uplink_cancellation_priority_v1610 = @enumFromInt(try b.decodeEnumerated(1));
     } else {
         v.uplink_cancellation_priority_v1610 = null;
     }

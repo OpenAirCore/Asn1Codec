@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // InterFreqNeighCellList_NB_v1910 is a SEQUENCE OF type
 pub const InterFreqNeighCellList_NB_v1910 = []root.InterFreqNeighCellInfo_NB_v1910;
@@ -11,7 +12,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const InterFreqNeighCellList_NB_v1910
     b.setPath("InterFreqNeighCellList_NB_v1910");
     try runtime.encodeList(b, root.InterFreqNeighCellInfo_NB_v1910, v.*, 1, root.maxCellInter, false, struct {
         fn item(enc: *runtime.Encoder, item_val: *const root.InterFreqNeighCellInfo_NB_v1910) runtime.Error!void {
-            try root.encode_InterFreqNeighCellInfo_NB_v1910(enc, &item_val.*);
+            try internal.encode_InterFreqNeighCellInfo_NB_v1910(enc, &item_val.*);
         }
     }.item);
 }
@@ -22,7 +23,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!InterFreqNeighCellList_NB_v
     b.setPath("InterFreqNeighCellList_NB_v1910");
     return try runtime.decodeList(b, root.InterFreqNeighCellInfo_NB_v1910, 1, root.maxCellInter, false, struct {
         fn item(dec: *runtime.Decoder) runtime.Error!root.InterFreqNeighCellInfo_NB_v1910 {
-            return try root.decode_InterFreqNeighCellInfo_NB_v1910(dec);
+            return try internal.decode_InterFreqNeighCellInfo_NB_v1910(dec);
         }
     }.item);
 }

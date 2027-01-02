@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // ConnEstFailReportList_r17 is a SEQUENCE OF type
 pub const ConnEstFailReportList_r17 = []root.ConnEstFailReport_r16;
@@ -11,7 +12,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const ConnEstFailReportList_r17) runt
     b.setPath("ConnEstFailReportList_r17");
     try runtime.encodeList(b, root.ConnEstFailReport_r16, v.*, 1, 4, false, struct {
         fn item(enc: *runtime.Encoder, item_val: *const root.ConnEstFailReport_r16) runtime.Error!void {
-            try root.encode_ConnEstFailReport_r16(enc, &item_val.*);
+            try internal.encode_ConnEstFailReport_r16(enc, &item_val.*);
         }
     }.item);
 }
@@ -22,7 +23,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!ConnEstFailReportList_r17 {
     b.setPath("ConnEstFailReportList_r17");
     return try runtime.decodeList(b, root.ConnEstFailReport_r16, 1, 4, false, struct {
         fn item(dec: *runtime.Decoder) runtime.Error!root.ConnEstFailReport_r16 {
-            return try root.decode_ConnEstFailReport_r16(dec);
+            return try internal.decode_ConnEstFailReport_r16(dec);
         }
     }.item);
 }

@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // FreqInfoRel16 is a SEQUENCE type
 pub const FreqInfoRel16 = struct {
@@ -14,20 +15,37 @@ pub const FreqInfoRel16 = struct {
     unknown_extension_raw: runtime.BitString = .{},
     pub fn useTypedExtensions(self: *@This()) void { self.unknown_extension_raw = .{}; }
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
@@ -50,21 +68,21 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const FreqInfoRel16) runtime.Error!vo
         b.setPath("FreqInfoRel16.frequencyShift7p5khz");
         if (v.frequency_shift7p5khz) |*val| {
             runtime.ignore(val);
-            try root.encode_FrequencyShift7p5khz(b, &val.*);
+            try internal.encode_FrequencyShift7p5khz(b, &val.*);
         }
     }
     if (v.carrier_list != null) {
         b.setPath("FreqInfoRel16.carrierList");
         if (v.carrier_list) |*val| {
             runtime.ignore(val);
-            try root.encode_NRCarrierList(b, &val.*);
+            try internal.encode_NRCarrierList(b, &val.*);
         }
     }
     if (v.ie_extensions != null) {
         b.setPath("FreqInfoRel16.iE-Extensions");
         if (v.ie_extensions) |*val| {
             runtime.ignore(val);
-            try runtime.encodeList(b, root.FreqInfoRel16_ExtIEs, val.*, 1, root.maxProtocolExtensions, false, root.encode_FreqInfoRel16_ExtIEs);
+            try runtime.encodeList(b, root.FreqInfoRel16_ExtIEs, val.*, 1, root.maxProtocolExtensions, false, internal.encode_FreqInfoRel16_ExtIEs);
         }
     }
     if (has_extensions) {
@@ -110,19 +128,19 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!FreqInfoRel16 {
     }
     if (_p_1) {
         b.setPath("FreqInfoRel16.frequencyShift7p5khz");
-        v.frequency_shift7p5khz = try root.decode_FrequencyShift7p5khz(b);
+        v.frequency_shift7p5khz = try internal.decode_FrequencyShift7p5khz(b);
     } else {
         v.frequency_shift7p5khz = null;
     }
     if (_p_2) {
         b.setPath("FreqInfoRel16.carrierList");
-        v.carrier_list = try root.decode_NRCarrierList(b);
+        v.carrier_list = try internal.decode_NRCarrierList(b);
     } else {
         v.carrier_list = null;
     }
     if (_p_3) {
         b.setPath("FreqInfoRel16.iE-Extensions");
-        v.ie_extensions = try runtime.decodeList(b, root.FreqInfoRel16_ExtIEs, 1, root.maxProtocolExtensions, false, root.decode_FreqInfoRel16_ExtIEs);
+        v.ie_extensions = try runtime.decodeList(b, root.FreqInfoRel16_ExtIEs, 1, root.maxProtocolExtensions, false, internal.decode_FreqInfoRel16_ExtIEs);
     } else {
         v.ie_extensions = null;
     }

@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // Future_Coverage_Modification_List is a SEQUENCE OF type
 pub const Future_Coverage_Modification_List = []root.Future_Coverage_Modification_Item;
@@ -11,7 +12,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const Future_Coverage_Modification_Li
     b.setPath("Future_Coverage_Modification_List");
     try runtime.encodeList(b, root.Future_Coverage_Modification_Item, v.*, 1, root.maxCellingNBDU, false, struct {
         fn item(enc: *runtime.Encoder, item_val: *const root.Future_Coverage_Modification_Item) runtime.Error!void {
-            try root.encode_Future_Coverage_Modification_Item(enc, &item_val.*);
+            try internal.encode_Future_Coverage_Modification_Item(enc, &item_val.*);
         }
     }.item);
 }
@@ -22,7 +23,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!Future_Coverage_Modificatio
     b.setPath("Future_Coverage_Modification_List");
     return try runtime.decodeList(b, root.Future_Coverage_Modification_Item, 1, root.maxCellingNBDU, false, struct {
         fn item(dec: *runtime.Decoder) runtime.Error!root.Future_Coverage_Modification_Item {
-            return try root.decode_Future_Coverage_Modification_Item(dec);
+            return try internal.decode_Future_Coverage_Modification_Item(dec);
         }
     }.item);
 }

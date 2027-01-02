@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // SIB2_CellReselectionServingFreqInfo is a SEQUENCE type
 pub const SIB2_CellReselectionServingFreqInfo = struct {
@@ -16,20 +17,37 @@ pub const SIB2_CellReselectionServingFreqInfo = struct {
     unknown_extension_raw: runtime.BitString = .{},
     pub fn useTypedExtensions(self: *@This()) void { self.unknown_extension_raw = .{}; }
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
@@ -45,32 +63,32 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const SIB2_CellReselectionServingFreq
         b.setPath("SIB2_CellReselectionServingFreqInfo.s-NonIntraSearchP");
         if (v.s_non_intra_search_p) |*val| {
             runtime.ignore(val);
-            try root.encode_ReselectionThreshold(b, &val.*);
+            try internal.encode_ReselectionThreshold(b, &val.*);
         }
     }
     if (v.s_non_intra_search_q != null) {
         b.setPath("SIB2_CellReselectionServingFreqInfo.s-NonIntraSearchQ");
         if (v.s_non_intra_search_q) |*val| {
             runtime.ignore(val);
-            try root.encode_ReselectionThresholdQ(b, &val.*);
+            try internal.encode_ReselectionThresholdQ(b, &val.*);
         }
     }
     b.setPath("SIB2_CellReselectionServingFreqInfo.threshServingLowP");
-    try root.encode_ReselectionThreshold(b, &v.thresh_serving_low_p);
+    try internal.encode_ReselectionThreshold(b, &v.thresh_serving_low_p);
     if (v.thresh_serving_low_q != null) {
         b.setPath("SIB2_CellReselectionServingFreqInfo.threshServingLowQ");
         if (v.thresh_serving_low_q) |*val| {
             runtime.ignore(val);
-            try root.encode_ReselectionThresholdQ(b, &val.*);
+            try internal.encode_ReselectionThresholdQ(b, &val.*);
         }
     }
     b.setPath("SIB2_CellReselectionServingFreqInfo.cellReselectionPriority");
-    try root.encode_CellReselectionPriority(b, &v.cell_reselection_priority);
+    try internal.encode_CellReselectionPriority(b, &v.cell_reselection_priority);
     if (v.cell_reselection_sub_priority != null) {
         b.setPath("SIB2_CellReselectionServingFreqInfo.cellReselectionSubPriority");
         if (v.cell_reselection_sub_priority) |*val| {
             runtime.ignore(val);
-            try root.encode_CellReselectionSubPriority(b, &val.*);
+            try internal.encode_CellReselectionSubPriority(b, &val.*);
         }
     }
     if (has_extensions) {
@@ -110,29 +128,29 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SIB2_CellReselectionServing
     const _p_5 = try b.decodeBoolean();
     if (_p_0) {
         b.setPath("SIB2_CellReselectionServingFreqInfo.s-NonIntraSearchP");
-        v.s_non_intra_search_p = try root.decode_ReselectionThreshold(b);
+        v.s_non_intra_search_p = try internal.decode_ReselectionThreshold(b);
     } else {
         v.s_non_intra_search_p = null;
     }
     if (_p_1) {
         b.setPath("SIB2_CellReselectionServingFreqInfo.s-NonIntraSearchQ");
-        v.s_non_intra_search_q = try root.decode_ReselectionThresholdQ(b);
+        v.s_non_intra_search_q = try internal.decode_ReselectionThresholdQ(b);
     } else {
         v.s_non_intra_search_q = null;
     }
     b.setPath("SIB2_CellReselectionServingFreqInfo.threshServingLowP");
-    v.thresh_serving_low_p = try root.decode_ReselectionThreshold(b);
+    v.thresh_serving_low_p = try internal.decode_ReselectionThreshold(b);
     if (_p_3) {
         b.setPath("SIB2_CellReselectionServingFreqInfo.threshServingLowQ");
-        v.thresh_serving_low_q = try root.decode_ReselectionThresholdQ(b);
+        v.thresh_serving_low_q = try internal.decode_ReselectionThresholdQ(b);
     } else {
         v.thresh_serving_low_q = null;
     }
     b.setPath("SIB2_CellReselectionServingFreqInfo.cellReselectionPriority");
-    v.cell_reselection_priority = try root.decode_CellReselectionPriority(b);
+    v.cell_reselection_priority = try internal.decode_CellReselectionPriority(b);
     if (_p_5) {
         b.setPath("SIB2_CellReselectionServingFreqInfo.cellReselectionSubPriority");
-        v.cell_reselection_sub_priority = try root.decode_CellReselectionSubPriority(b);
+        v.cell_reselection_sub_priority = try internal.decode_CellReselectionSubPriority(b);
     } else {
         v.cell_reselection_sub_priority = null;
     }

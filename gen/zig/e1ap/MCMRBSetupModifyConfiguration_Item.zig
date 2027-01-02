@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // MCMRBSetupModifyConfiguration_Item is a SEQUENCE type
 pub const MCMRBSetupModifyConfiguration_Item = struct {
@@ -17,20 +18,37 @@ pub const MCMRBSetupModifyConfiguration_Item = struct {
     unknown_extension_raw: runtime.BitString = .{},
     pub fn useTypedExtensions(self: *@This()) void { self.unknown_extension_raw = .{}; }
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
@@ -45,47 +63,47 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const MCMRBSetupModifyConfiguration_I
     try b.encodeBoolean(v.mbs_pdcp_count_req != null);
     try b.encodeBoolean(v.ie_extensions != null);
     b.setPath("MCMRBSetupModifyConfiguration_Item.mrb-ID");
-    try root.encode_MRB_ID(b, &v.mrb_id);
+    try internal.encode_MRB_ID(b, &v.mrb_id);
     if (v.f1u_tn_lat_du != null) {
         b.setPath("MCMRBSetupModifyConfiguration_Item.f1uTNLatDU");
         if (v.f1u_tn_lat_du) |*val| {
             runtime.ignore(val);
-            try root.encode_MCBearerContextF1UTNLInfoatDU(b, &val.*);
+            try internal.encode_MCBearerContextF1UTNLInfoatDU(b, &val.*);
         }
     }
     if (v.mbs_pdcp_config != null) {
         b.setPath("MCMRBSetupModifyConfiguration_Item.mbs-pdcp-config");
         if (v.mbs_pdcp_config) |*val| {
             runtime.ignore(val);
-            try root.encode_PDCP_Configuration(b, &val.*);
+            try internal.encode_PDCP_Configuration(b, &val.*);
         }
     }
     if (v.qo_s_flow_qo_s_parameter_list != null) {
         b.setPath("MCMRBSetupModifyConfiguration_Item.qoS-Flow-QoS-Parameter-List");
         if (v.qo_s_flow_qo_s_parameter_list) |*val| {
             runtime.ignore(val);
-            try root.encode_QoS_Flow_QoS_Parameter_List(b, &val.*);
+            try internal.encode_QoS_Flow_QoS_Parameter_List(b, &val.*);
         }
     }
     if (v.mrb_qo_s != null) {
         b.setPath("MCMRBSetupModifyConfiguration_Item.mrbQoS");
         if (v.mrb_qo_s) |*val| {
             runtime.ignore(val);
-            try root.encode_QoSFlowLevelQoSParameters(b, &val.*);
+            try internal.encode_QoSFlowLevelQoSParameters(b, &val.*);
         }
     }
     if (v.mbs_pdcp_count_req != null) {
         b.setPath("MCMRBSetupModifyConfiguration_Item.mbs-PDCP-COUNT-Req");
         if (v.mbs_pdcp_count_req) |*val| {
             runtime.ignore(val);
-            try root.encode_MBS_PDCP_COUNT_Req(b, &val.*);
+            try internal.encode_MBS_PDCP_COUNT_Req(b, &val.*);
         }
     }
     if (v.ie_extensions != null) {
         b.setPath("MCMRBSetupModifyConfiguration_Item.iE-Extensions");
         if (v.ie_extensions) |*val| {
             runtime.ignore(val);
-            try runtime.encodeList(b, root.MCMRBSetupModifyConfiguration_Item_ExtIEs, val.*, 1, root.maxProtocolExtensions, false, root.encode_MCMRBSetupModifyConfiguration_Item_ExtIEs);
+            try runtime.encodeList(b, root.MCMRBSetupModifyConfiguration_Item_ExtIEs, val.*, 1, root.maxProtocolExtensions, false, internal.encode_MCMRBSetupModifyConfiguration_Item_ExtIEs);
         }
     }
     if (has_extensions) {
@@ -126,40 +144,40 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!MCMRBSetupModifyConfigurati
     const _p_5 = try b.decodeBoolean();
     const _p_6 = try b.decodeBoolean();
     b.setPath("MCMRBSetupModifyConfiguration_Item.mrb-ID");
-    v.mrb_id = try root.decode_MRB_ID(b);
+    v.mrb_id = try internal.decode_MRB_ID(b);
     if (_p_1) {
         b.setPath("MCMRBSetupModifyConfiguration_Item.f1uTNLatDU");
-        v.f1u_tn_lat_du = try root.decode_MCBearerContextF1UTNLInfoatDU(b);
+        v.f1u_tn_lat_du = try internal.decode_MCBearerContextF1UTNLInfoatDU(b);
     } else {
         v.f1u_tn_lat_du = null;
     }
     if (_p_2) {
         b.setPath("MCMRBSetupModifyConfiguration_Item.mbs-pdcp-config");
-        v.mbs_pdcp_config = try root.decode_PDCP_Configuration(b);
+        v.mbs_pdcp_config = try internal.decode_PDCP_Configuration(b);
     } else {
         v.mbs_pdcp_config = null;
     }
     if (_p_3) {
         b.setPath("MCMRBSetupModifyConfiguration_Item.qoS-Flow-QoS-Parameter-List");
-        v.qo_s_flow_qo_s_parameter_list = try root.decode_QoS_Flow_QoS_Parameter_List(b);
+        v.qo_s_flow_qo_s_parameter_list = try internal.decode_QoS_Flow_QoS_Parameter_List(b);
     } else {
         v.qo_s_flow_qo_s_parameter_list = null;
     }
     if (_p_4) {
         b.setPath("MCMRBSetupModifyConfiguration_Item.mrbQoS");
-        v.mrb_qo_s = try root.decode_QoSFlowLevelQoSParameters(b);
+        v.mrb_qo_s = try internal.decode_QoSFlowLevelQoSParameters(b);
     } else {
         v.mrb_qo_s = null;
     }
     if (_p_5) {
         b.setPath("MCMRBSetupModifyConfiguration_Item.mbs-PDCP-COUNT-Req");
-        v.mbs_pdcp_count_req = try root.decode_MBS_PDCP_COUNT_Req(b);
+        v.mbs_pdcp_count_req = try internal.decode_MBS_PDCP_COUNT_Req(b);
     } else {
         v.mbs_pdcp_count_req = null;
     }
     if (_p_6) {
         b.setPath("MCMRBSetupModifyConfiguration_Item.iE-Extensions");
-        v.ie_extensions = try runtime.decodeList(b, root.MCMRBSetupModifyConfiguration_Item_ExtIEs, 1, root.maxProtocolExtensions, false, root.decode_MCMRBSetupModifyConfiguration_Item_ExtIEs);
+        v.ie_extensions = try runtime.decodeList(b, root.MCMRBSetupModifyConfiguration_Item_ExtIEs, 1, root.maxProtocolExtensions, false, internal.decode_MCMRBSetupModifyConfiguration_Item_ExtIEs);
     } else {
         v.ie_extensions = null;
     }

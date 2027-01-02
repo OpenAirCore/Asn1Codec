@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // MBSBroadcastConfiguration_r17_IEs is a SEQUENCE type
 pub const MBSBroadcastConfiguration_r17_IEs = struct {
@@ -15,20 +16,37 @@ pub const MBSBroadcastConfiguration_r17_IEs = struct {
     non_critical_extension: ?void = null,
     non_critical_extension_trailing_raw: ?runtime.BitString = null,
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
@@ -45,35 +63,35 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const MBSBroadcastConfiguration_r17_I
         b.setPath("MBSBroadcastConfiguration_r17_IEs.mbs-SessionInfoList-r17");
         if (v.mbs_session_info_list_r17) |*val| {
             runtime.ignore(val);
-            try root.encode_MBS_SessionInfoList_r17(b, &val.*);
+            try internal.encode_MBS_SessionInfoList_r17(b, &val.*);
         }
     }
     if (v.mbs_neighbour_cell_list_r17 != null) {
         b.setPath("MBSBroadcastConfiguration_r17_IEs.mbs-NeighbourCellList-r17");
         if (v.mbs_neighbour_cell_list_r17) |*val| {
             runtime.ignore(val);
-            try root.encode_MBS_NeighbourCellList_r17(b, &val.*);
+            try internal.encode_MBS_NeighbourCellList_r17(b, &val.*);
         }
     }
     if (v.drx_config_ptm_list_r17 != null) {
         b.setPath("MBSBroadcastConfiguration_r17_IEs.drx-ConfigPTM-List-r17");
         if (v.drx_config_ptm_list_r17) |*val| {
             runtime.ignore(val);
-            try runtime.encodeList(b, root.DRX_ConfigPTM_r17, val.*, 1, 64, false, root.encode_DRX_ConfigPTM_r17);
+            try runtime.encodeList(b, root.DRX_ConfigPTM_r17, val.*, 1, 64, false, internal.encode_DRX_ConfigPTM_r17);
         }
     }
     if (v.pdsch_config_mtch_r17 != null) {
         b.setPath("MBSBroadcastConfiguration_r17_IEs.pdsch-ConfigMTCH-r17");
         if (v.pdsch_config_mtch_r17) |*val| {
             runtime.ignore(val);
-            try root.encode_PDSCH_ConfigBroadcast_r17(b, &val.*);
+            try internal.encode_PDSCH_ConfigBroadcast_r17(b, &val.*);
         }
     }
     if (v.mtch_ssb_mapping_window_list_r17 != null) {
         b.setPath("MBSBroadcastConfiguration_r17_IEs.mtch-SSB-MappingWindowList-r17");
         if (v.mtch_ssb_mapping_window_list_r17) |*val| {
             runtime.ignore(val);
-            try root.encode_MTCH_SSB_MappingWindowList_r17(b, &val.*);
+            try internal.encode_MTCH_SSB_MappingWindowList_r17(b, &val.*);
         }
     }
     if (v.late_non_critical_extension != null) {
@@ -105,31 +123,31 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!MBSBroadcastConfiguration_r
     const _p_6 = try b.decodeBoolean();
     if (_p_0) {
         b.setPath("MBSBroadcastConfiguration_r17_IEs.mbs-SessionInfoList-r17");
-        v.mbs_session_info_list_r17 = try root.decode_MBS_SessionInfoList_r17(b);
+        v.mbs_session_info_list_r17 = try internal.decode_MBS_SessionInfoList_r17(b);
     } else {
         v.mbs_session_info_list_r17 = null;
     }
     if (_p_1) {
         b.setPath("MBSBroadcastConfiguration_r17_IEs.mbs-NeighbourCellList-r17");
-        v.mbs_neighbour_cell_list_r17 = try root.decode_MBS_NeighbourCellList_r17(b);
+        v.mbs_neighbour_cell_list_r17 = try internal.decode_MBS_NeighbourCellList_r17(b);
     } else {
         v.mbs_neighbour_cell_list_r17 = null;
     }
     if (_p_2) {
         b.setPath("MBSBroadcastConfiguration_r17_IEs.drx-ConfigPTM-List-r17");
-        v.drx_config_ptm_list_r17 = try runtime.decodeList(b, root.DRX_ConfigPTM_r17, 1, 64, false, root.decode_DRX_ConfigPTM_r17);
+        v.drx_config_ptm_list_r17 = try runtime.decodeList(b, root.DRX_ConfigPTM_r17, 1, 64, false, internal.decode_DRX_ConfigPTM_r17);
     } else {
         v.drx_config_ptm_list_r17 = null;
     }
     if (_p_3) {
         b.setPath("MBSBroadcastConfiguration_r17_IEs.pdsch-ConfigMTCH-r17");
-        v.pdsch_config_mtch_r17 = try root.decode_PDSCH_ConfigBroadcast_r17(b);
+        v.pdsch_config_mtch_r17 = try internal.decode_PDSCH_ConfigBroadcast_r17(b);
     } else {
         v.pdsch_config_mtch_r17 = null;
     }
     if (_p_4) {
         b.setPath("MBSBroadcastConfiguration_r17_IEs.mtch-SSB-MappingWindowList-r17");
-        v.mtch_ssb_mapping_window_list_r17 = try root.decode_MTCH_SSB_MappingWindowList_r17(b);
+        v.mtch_ssb_mapping_window_list_r17 = try internal.decode_MTCH_SSB_MappingWindowList_r17(b);
     } else {
         v.mtch_ssb_mapping_window_list_r17 = null;
     }

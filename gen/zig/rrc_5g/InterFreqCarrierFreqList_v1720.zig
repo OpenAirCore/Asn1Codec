@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // InterFreqCarrierFreqList_v1720 is a SEQUENCE OF type
 pub const InterFreqCarrierFreqList_v1720 = []root.InterFreqCarrierFreqInfo_v1720;
@@ -11,7 +12,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const InterFreqCarrierFreqList_v1720)
     b.setPath("InterFreqCarrierFreqList_v1720");
     try runtime.encodeList(b, root.InterFreqCarrierFreqInfo_v1720, v.*, 1, root.maxFreq, false, struct {
         fn item(enc: *runtime.Encoder, item_val: *const root.InterFreqCarrierFreqInfo_v1720) runtime.Error!void {
-            try root.encode_InterFreqCarrierFreqInfo_v1720(enc, &item_val.*);
+            try internal.encode_InterFreqCarrierFreqInfo_v1720(enc, &item_val.*);
         }
     }.item);
 }
@@ -22,7 +23,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!InterFreqCarrierFreqList_v1
     b.setPath("InterFreqCarrierFreqList_v1720");
     return try runtime.decodeList(b, root.InterFreqCarrierFreqInfo_v1720, 1, root.maxFreq, false, struct {
         fn item(dec: *runtime.Decoder) runtime.Error!root.InterFreqCarrierFreqInfo_v1720 {
-            return try root.decode_InterFreqCarrierFreqInfo_v1720(dec);
+            return try internal.decode_InterFreqCarrierFreqInfo_v1720(dec);
         }
     }.item);
 }

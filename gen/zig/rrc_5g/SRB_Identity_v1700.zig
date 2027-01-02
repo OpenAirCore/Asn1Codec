@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // SRB_Identity_v1700 is an INTEGER type
 pub const SRB_Identity_v1700 = i64;

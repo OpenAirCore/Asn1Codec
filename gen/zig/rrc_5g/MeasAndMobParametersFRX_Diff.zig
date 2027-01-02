@@ -3,49 +3,90 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
+
+pub const MeasAndMobParametersFRX_Diff_Ss_SINR_Meas = enum(i64) { supported = 0, };
+pub const MeasAndMobParametersFRX_Diff_Csi_RSRP_AndRSRQ_MeasWithSSB = enum(i64) { supported = 0, };
+pub const MeasAndMobParametersFRX_Diff_Csi_RSRP_AndRSRQ_MeasWithoutSSB = enum(i64) { supported = 0, };
+pub const MeasAndMobParametersFRX_Diff_Csi_SINR_Meas = enum(i64) { supported = 0, };
+pub const MeasAndMobParametersFRX_Diff_Csi_RS_RLM = enum(i64) { supported = 0, };
+pub const MeasAndMobParametersFRX_Diff_HandoverInterF = enum(i64) { supported = 0, };
+pub const MeasAndMobParametersFRX_Diff_HandoverLTE_EPC = enum(i64) { supported = 0, };
+pub const MeasAndMobParametersFRX_Diff_HandoverLTE_5GC = enum(i64) { supported = 0, };
+pub const MeasAndMobParametersFRX_Diff_MaxNumberResource_CSI_RS_RLM = enum(i64) { n2 = 0, n4 = 1, n6 = 2, n8 = 3, };
+pub const MeasAndMobParametersFRX_Diff_SimultaneousRxDataSSB_DiffNumerology = enum(i64) { supported = 0, };
+pub const MeasAndMobParametersFRX_Diff_Nr_AutonomousGaps_r16 = enum(i64) { supported = 0, };
+pub const MeasAndMobParametersFRX_Diff_Nr_AutonomousGaps_ENDC_r16 = enum(i64) { supported = 0, };
+pub const MeasAndMobParametersFRX_Diff_Nr_AutonomousGaps_NEDC_r16 = enum(i64) { supported = 0, };
+pub const MeasAndMobParametersFRX_Diff_Nr_AutonomousGaps_NRDC_r16 = enum(i64) { supported = 0, };
+pub const MeasAndMobParametersFRX_Diff_Dummy = enum(i64) { supported = 0, };
+pub const MeasAndMobParametersFRX_Diff_Cli_RSSI_Meas_r16 = enum(i64) { supported = 0, };
+pub const MeasAndMobParametersFRX_Diff_Cli_SRS_RSRP_Meas_r16 = enum(i64) { supported = 0, };
+pub const MeasAndMobParametersFRX_Diff_InterFrequencyMeas_NoGap_r16 = enum(i64) { supported = 0, };
+pub const MeasAndMobParametersFRX_Diff_SimultaneousRxDataSSB_DiffNumerology_Inter_r16 = enum(i64) { supported = 0, };
+pub const MeasAndMobParametersFRX_Diff_IdleInactiveNR_MeasReport_r16 = enum(i64) { supported = 0, };
+pub const MeasAndMobParametersFRX_Diff_IdleInactiveNR_MeasBeamReport_r16 = enum(i64) { supported = 0, };
+pub const MeasAndMobParametersFRX_Diff_IncreasedNumberofCSIRSPerMO_r16 = enum(i64) { supported = 0, };
 
 // MeasAndMobParametersFRX_Diff is a SEQUENCE type
 pub const MeasAndMobParametersFRX_Diff = struct {
-    ss_sinr_meas: ?i64 = null,
-    csi_rsrp_and_rsrq_meas_with_ssb: ?i64 = null,
-    csi_rsrp_and_rsrq_meas_without_ssb: ?i64 = null,
-    csi_sinr_meas: ?i64 = null,
-    csi_rs_rlm: ?i64 = null,
-    handover_inter_f: ?i64 = null,
-    handover_lte_epc: ?i64 = null,
-    handover_lte_5_gc: ?i64 = null,
-    max_number_resource_csi_rs_rlm: ?i64 = null,
-    simultaneous_rx_data_ssb_diff_numerology: ?i64 = null,
-    nr_autonomous_gaps_r16: ?i64 = null,
-    nr_autonomous_gaps_endc_r16: ?i64 = null,
-    nr_autonomous_gaps_nedc_r16: ?i64 = null,
-    nr_autonomous_gaps_nrdc_r16: ?i64 = null,
-    dummy: ?i64 = null,
-    cli_rssi_meas_r16: ?i64 = null,
-    cli_srs_rsrp_meas_r16: ?i64 = null,
-    inter_frequency_meas_no_gap_r16: ?i64 = null,
-    simultaneous_rx_data_ssb_diff_numerology_inter_r16: ?i64 = null,
-    idle_inactive_nr_meas_report_r16: ?i64 = null,
-    idle_inactive_nr_meas_beam_report_r16: ?i64 = null,
-    increased_numberof_csirs_per_mo_r16: ?i64 = null,
+    ss_sinr_meas: ?MeasAndMobParametersFRX_Diff_Ss_SINR_Meas = null,
+    csi_rsrp_and_rsrq_meas_with_ssb: ?MeasAndMobParametersFRX_Diff_Csi_RSRP_AndRSRQ_MeasWithSSB = null,
+    csi_rsrp_and_rsrq_meas_without_ssb: ?MeasAndMobParametersFRX_Diff_Csi_RSRP_AndRSRQ_MeasWithoutSSB = null,
+    csi_sinr_meas: ?MeasAndMobParametersFRX_Diff_Csi_SINR_Meas = null,
+    csi_rs_rlm: ?MeasAndMobParametersFRX_Diff_Csi_RS_RLM = null,
+    handover_inter_f: ?MeasAndMobParametersFRX_Diff_HandoverInterF = null,
+    handover_lte_epc: ?MeasAndMobParametersFRX_Diff_HandoverLTE_EPC = null,
+    handover_lte_5_gc: ?MeasAndMobParametersFRX_Diff_HandoverLTE_5GC = null,
+    max_number_resource_csi_rs_rlm: ?MeasAndMobParametersFRX_Diff_MaxNumberResource_CSI_RS_RLM = null,
+    simultaneous_rx_data_ssb_diff_numerology: ?MeasAndMobParametersFRX_Diff_SimultaneousRxDataSSB_DiffNumerology = null,
+    nr_autonomous_gaps_r16: ?MeasAndMobParametersFRX_Diff_Nr_AutonomousGaps_r16 = null,
+    nr_autonomous_gaps_endc_r16: ?MeasAndMobParametersFRX_Diff_Nr_AutonomousGaps_ENDC_r16 = null,
+    nr_autonomous_gaps_nedc_r16: ?MeasAndMobParametersFRX_Diff_Nr_AutonomousGaps_NEDC_r16 = null,
+    nr_autonomous_gaps_nrdc_r16: ?MeasAndMobParametersFRX_Diff_Nr_AutonomousGaps_NRDC_r16 = null,
+    dummy: ?MeasAndMobParametersFRX_Diff_Dummy = null,
+    cli_rssi_meas_r16: ?MeasAndMobParametersFRX_Diff_Cli_RSSI_Meas_r16 = null,
+    cli_srs_rsrp_meas_r16: ?MeasAndMobParametersFRX_Diff_Cli_SRS_RSRP_Meas_r16 = null,
+    inter_frequency_meas_no_gap_r16: ?MeasAndMobParametersFRX_Diff_InterFrequencyMeas_NoGap_r16 = null,
+    simultaneous_rx_data_ssb_diff_numerology_inter_r16: ?MeasAndMobParametersFRX_Diff_SimultaneousRxDataSSB_DiffNumerology_Inter_r16 = null,
+    idle_inactive_nr_meas_report_r16: ?MeasAndMobParametersFRX_Diff_IdleInactiveNR_MeasReport_r16 = null,
+    idle_inactive_nr_meas_beam_report_r16: ?MeasAndMobParametersFRX_Diff_IdleInactiveNR_MeasBeamReport_r16 = null,
+    increased_numberof_csirs_per_mo_r16: ?MeasAndMobParametersFRX_Diff_IncreasedNumberofCSIRSPerMO_r16 = null,
     unknown_extension_payloads: []?[]u8 = &.{},
     unknown_extension_raw: runtime.BitString = .{},
     pub fn useTypedExtensions(self: *@This()) void { self.unknown_extension_raw = .{}; }
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
@@ -79,35 +120,40 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const MeasAndMobParametersFRX_Diff) r
         b.setPath("MeasAndMobParametersFRX_Diff.ss-SINR-Meas");
         if (v.ss_sinr_meas) |*val| {
             runtime.ignore(val);
-            try b.encodeEnumerated(@as(i64, val.*), 1);
+            const _enum_int_1098: i64 = @intFromEnum(val.*);
+            try b.encodeEnumerated(_enum_int_1098, 1);
         }
     }
     if (v.csi_rsrp_and_rsrq_meas_with_ssb != null) {
         b.setPath("MeasAndMobParametersFRX_Diff.csi-RSRP-AndRSRQ-MeasWithSSB");
         if (v.csi_rsrp_and_rsrq_meas_with_ssb) |*val| {
             runtime.ignore(val);
-            try b.encodeEnumerated(@as(i64, val.*), 1);
+            const _enum_int_1099: i64 = @intFromEnum(val.*);
+            try b.encodeEnumerated(_enum_int_1099, 1);
         }
     }
     if (v.csi_rsrp_and_rsrq_meas_without_ssb != null) {
         b.setPath("MeasAndMobParametersFRX_Diff.csi-RSRP-AndRSRQ-MeasWithoutSSB");
         if (v.csi_rsrp_and_rsrq_meas_without_ssb) |*val| {
             runtime.ignore(val);
-            try b.encodeEnumerated(@as(i64, val.*), 1);
+            const _enum_int_1100: i64 = @intFromEnum(val.*);
+            try b.encodeEnumerated(_enum_int_1100, 1);
         }
     }
     if (v.csi_sinr_meas != null) {
         b.setPath("MeasAndMobParametersFRX_Diff.csi-SINR-Meas");
         if (v.csi_sinr_meas) |*val| {
             runtime.ignore(val);
-            try b.encodeEnumerated(@as(i64, val.*), 1);
+            const _enum_int_1101: i64 = @intFromEnum(val.*);
+            try b.encodeEnumerated(_enum_int_1101, 1);
         }
     }
     if (v.csi_rs_rlm != null) {
         b.setPath("MeasAndMobParametersFRX_Diff.csi-RS-RLM");
         if (v.csi_rs_rlm) |*val| {
             runtime.ignore(val);
-            try b.encodeEnumerated(@as(i64, val.*), 1);
+            const _enum_int_1102: i64 = @intFromEnum(val.*);
+            try b.encodeEnumerated(_enum_int_1102, 1);
         }
     }
     if (has_extensions) {
@@ -139,21 +185,24 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const MeasAndMobParametersFRX_Diff) r
                 group_payload_0.setPath("MeasAndMobParametersFRX_Diff.handoverInterF");
                 if (v.handover_inter_f) |*val| {
                     runtime.ignore(val);
-                    try group_payload_0.encodeEnumerated(@as(i64, val.*), 1);
+                    const _enum_int_1103: i64 = @intFromEnum(val.*);
+                    try group_payload_0.encodeEnumerated(_enum_int_1103, 1);
                 }
             }
             if (v.handover_lte_epc != null) {
                 group_payload_0.setPath("MeasAndMobParametersFRX_Diff.handoverLTE-EPC");
                 if (v.handover_lte_epc) |*val| {
                     runtime.ignore(val);
-                    try group_payload_0.encodeEnumerated(@as(i64, val.*), 1);
+                    const _enum_int_1104: i64 = @intFromEnum(val.*);
+                    try group_payload_0.encodeEnumerated(_enum_int_1104, 1);
                 }
             }
             if (v.handover_lte_5_gc != null) {
                 group_payload_0.setPath("MeasAndMobParametersFRX_Diff.handoverLTE-5GC");
                 if (v.handover_lte_5_gc) |*val| {
                     runtime.ignore(val);
-                    try group_payload_0.encodeEnumerated(@as(i64, val.*), 1);
+                    const _enum_int_1105: i64 = @intFromEnum(val.*);
+                    try group_payload_0.encodeEnumerated(_enum_int_1105, 1);
                 }
             }
             const _group_bytes = group_payload_0.bytes();
@@ -174,7 +223,8 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const MeasAndMobParametersFRX_Diff) r
                 group_payload_1.setPath("MeasAndMobParametersFRX_Diff.maxNumberResource-CSI-RS-RLM");
                 if (v.max_number_resource_csi_rs_rlm) |*val| {
                     runtime.ignore(val);
-                    try group_payload_1.encodeEnumerated(@as(i64, val.*), 4);
+                    const _enum_int_1106: i64 = @intFromEnum(val.*);
+                    try group_payload_1.encodeEnumerated(_enum_int_1106, 4);
                 }
             }
             const _group_bytes = group_payload_1.bytes();
@@ -195,7 +245,8 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const MeasAndMobParametersFRX_Diff) r
                 group_payload_2.setPath("MeasAndMobParametersFRX_Diff.simultaneousRxDataSSB-DiffNumerology");
                 if (v.simultaneous_rx_data_ssb_diff_numerology) |*val| {
                     runtime.ignore(val);
-                    try group_payload_2.encodeEnumerated(@as(i64, val.*), 1);
+                    const _enum_int_1107: i64 = @intFromEnum(val.*);
+                    try group_payload_2.encodeEnumerated(_enum_int_1107, 1);
                 }
             }
             const _group_bytes = group_payload_2.bytes();
@@ -226,77 +277,88 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const MeasAndMobParametersFRX_Diff) r
                 group_payload_3.setPath("MeasAndMobParametersFRX_Diff.nr-AutonomousGaps-r16");
                 if (v.nr_autonomous_gaps_r16) |*val| {
                     runtime.ignore(val);
-                    try group_payload_3.encodeEnumerated(@as(i64, val.*), 1);
+                    const _enum_int_1108: i64 = @intFromEnum(val.*);
+                    try group_payload_3.encodeEnumerated(_enum_int_1108, 1);
                 }
             }
             if (v.nr_autonomous_gaps_endc_r16 != null) {
                 group_payload_3.setPath("MeasAndMobParametersFRX_Diff.nr-AutonomousGaps-ENDC-r16");
                 if (v.nr_autonomous_gaps_endc_r16) |*val| {
                     runtime.ignore(val);
-                    try group_payload_3.encodeEnumerated(@as(i64, val.*), 1);
+                    const _enum_int_1109: i64 = @intFromEnum(val.*);
+                    try group_payload_3.encodeEnumerated(_enum_int_1109, 1);
                 }
             }
             if (v.nr_autonomous_gaps_nedc_r16 != null) {
                 group_payload_3.setPath("MeasAndMobParametersFRX_Diff.nr-AutonomousGaps-NEDC-r16");
                 if (v.nr_autonomous_gaps_nedc_r16) |*val| {
                     runtime.ignore(val);
-                    try group_payload_3.encodeEnumerated(@as(i64, val.*), 1);
+                    const _enum_int_1110: i64 = @intFromEnum(val.*);
+                    try group_payload_3.encodeEnumerated(_enum_int_1110, 1);
                 }
             }
             if (v.nr_autonomous_gaps_nrdc_r16 != null) {
                 group_payload_3.setPath("MeasAndMobParametersFRX_Diff.nr-AutonomousGaps-NRDC-r16");
                 if (v.nr_autonomous_gaps_nrdc_r16) |*val| {
                     runtime.ignore(val);
-                    try group_payload_3.encodeEnumerated(@as(i64, val.*), 1);
+                    const _enum_int_1111: i64 = @intFromEnum(val.*);
+                    try group_payload_3.encodeEnumerated(_enum_int_1111, 1);
                 }
             }
             if (v.dummy != null) {
                 group_payload_3.setPath("MeasAndMobParametersFRX_Diff.dummy");
                 if (v.dummy) |*val| {
                     runtime.ignore(val);
-                    try group_payload_3.encodeEnumerated(@as(i64, val.*), 1);
+                    const _enum_int_1112: i64 = @intFromEnum(val.*);
+                    try group_payload_3.encodeEnumerated(_enum_int_1112, 1);
                 }
             }
             if (v.cli_rssi_meas_r16 != null) {
                 group_payload_3.setPath("MeasAndMobParametersFRX_Diff.cli-RSSI-Meas-r16");
                 if (v.cli_rssi_meas_r16) |*val| {
                     runtime.ignore(val);
-                    try group_payload_3.encodeEnumerated(@as(i64, val.*), 1);
+                    const _enum_int_1113: i64 = @intFromEnum(val.*);
+                    try group_payload_3.encodeEnumerated(_enum_int_1113, 1);
                 }
             }
             if (v.cli_srs_rsrp_meas_r16 != null) {
                 group_payload_3.setPath("MeasAndMobParametersFRX_Diff.cli-SRS-RSRP-Meas-r16");
                 if (v.cli_srs_rsrp_meas_r16) |*val| {
                     runtime.ignore(val);
-                    try group_payload_3.encodeEnumerated(@as(i64, val.*), 1);
+                    const _enum_int_1114: i64 = @intFromEnum(val.*);
+                    try group_payload_3.encodeEnumerated(_enum_int_1114, 1);
                 }
             }
             if (v.inter_frequency_meas_no_gap_r16 != null) {
                 group_payload_3.setPath("MeasAndMobParametersFRX_Diff.interFrequencyMeas-NoGap-r16");
                 if (v.inter_frequency_meas_no_gap_r16) |*val| {
                     runtime.ignore(val);
-                    try group_payload_3.encodeEnumerated(@as(i64, val.*), 1);
+                    const _enum_int_1115: i64 = @intFromEnum(val.*);
+                    try group_payload_3.encodeEnumerated(_enum_int_1115, 1);
                 }
             }
             if (v.simultaneous_rx_data_ssb_diff_numerology_inter_r16 != null) {
                 group_payload_3.setPath("MeasAndMobParametersFRX_Diff.simultaneousRxDataSSB-DiffNumerology-Inter-r16");
                 if (v.simultaneous_rx_data_ssb_diff_numerology_inter_r16) |*val| {
                     runtime.ignore(val);
-                    try group_payload_3.encodeEnumerated(@as(i64, val.*), 1);
+                    const _enum_int_1116: i64 = @intFromEnum(val.*);
+                    try group_payload_3.encodeEnumerated(_enum_int_1116, 1);
                 }
             }
             if (v.idle_inactive_nr_meas_report_r16 != null) {
                 group_payload_3.setPath("MeasAndMobParametersFRX_Diff.idleInactiveNR-MeasReport-r16");
                 if (v.idle_inactive_nr_meas_report_r16) |*val| {
                     runtime.ignore(val);
-                    try group_payload_3.encodeEnumerated(@as(i64, val.*), 1);
+                    const _enum_int_1117: i64 = @intFromEnum(val.*);
+                    try group_payload_3.encodeEnumerated(_enum_int_1117, 1);
                 }
             }
             if (v.idle_inactive_nr_meas_beam_report_r16 != null) {
                 group_payload_3.setPath("MeasAndMobParametersFRX_Diff.idleInactiveNR-MeasBeamReport-r16");
                 if (v.idle_inactive_nr_meas_beam_report_r16) |*val| {
                     runtime.ignore(val);
-                    try group_payload_3.encodeEnumerated(@as(i64, val.*), 1);
+                    const _enum_int_1118: i64 = @intFromEnum(val.*);
+                    try group_payload_3.encodeEnumerated(_enum_int_1118, 1);
                 }
             }
             const _group_bytes = group_payload_3.bytes();
@@ -317,7 +379,8 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const MeasAndMobParametersFRX_Diff) r
                 group_payload_4.setPath("MeasAndMobParametersFRX_Diff.increasedNumberofCSIRSPerMO-r16");
                 if (v.increased_numberof_csirs_per_mo_r16) |*val| {
                     runtime.ignore(val);
-                    try group_payload_4.encodeEnumerated(@as(i64, val.*), 1);
+                    const _enum_int_1119: i64 = @intFromEnum(val.*);
+                    try group_payload_4.encodeEnumerated(_enum_int_1119, 1);
                 }
             }
             const _group_bytes = group_payload_4.bytes();
@@ -352,31 +415,31 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!MeasAndMobParametersFRX_Dif
     const _p_4 = try b.decodeBoolean();
     if (_p_0) {
         b.setPath("MeasAndMobParametersFRX_Diff.ss-SINR-Meas");
-        v.ss_sinr_meas = try b.decodeEnumerated(1);
+        v.ss_sinr_meas = @enumFromInt(try b.decodeEnumerated(1));
     } else {
         v.ss_sinr_meas = null;
     }
     if (_p_1) {
         b.setPath("MeasAndMobParametersFRX_Diff.csi-RSRP-AndRSRQ-MeasWithSSB");
-        v.csi_rsrp_and_rsrq_meas_with_ssb = try b.decodeEnumerated(1);
+        v.csi_rsrp_and_rsrq_meas_with_ssb = @enumFromInt(try b.decodeEnumerated(1));
     } else {
         v.csi_rsrp_and_rsrq_meas_with_ssb = null;
     }
     if (_p_2) {
         b.setPath("MeasAndMobParametersFRX_Diff.csi-RSRP-AndRSRQ-MeasWithoutSSB");
-        v.csi_rsrp_and_rsrq_meas_without_ssb = try b.decodeEnumerated(1);
+        v.csi_rsrp_and_rsrq_meas_without_ssb = @enumFromInt(try b.decodeEnumerated(1));
     } else {
         v.csi_rsrp_and_rsrq_meas_without_ssb = null;
     }
     if (_p_3) {
         b.setPath("MeasAndMobParametersFRX_Diff.csi-SINR-Meas");
-        v.csi_sinr_meas = try b.decodeEnumerated(1);
+        v.csi_sinr_meas = @enumFromInt(try b.decodeEnumerated(1));
     } else {
         v.csi_sinr_meas = null;
     }
     if (_p_4) {
         b.setPath("MeasAndMobParametersFRX_Diff.csi-RS-RLM");
-        v.csi_rs_rlm = try b.decodeEnumerated(1);
+        v.csi_rs_rlm = @enumFromInt(try b.decodeEnumerated(1));
     } else {
         v.csi_rs_rlm = null;
     }
@@ -425,19 +488,19 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!MeasAndMobParametersFRX_Dif
                     const p_2 = try payload.decodeBoolean();
                     if (p_0) {
                         payload.setPath("MeasAndMobParametersFRX_Diff.handoverInterF");
-                        v.handover_inter_f = try payload.decodeEnumerated(1);
+                        v.handover_inter_f = @enumFromInt(try payload.decodeEnumerated(1));
                     } else {
                         v.handover_inter_f = null;
                     }
                     if (p_1) {
                         payload.setPath("MeasAndMobParametersFRX_Diff.handoverLTE-EPC");
-                        v.handover_lte_epc = try payload.decodeEnumerated(1);
+                        v.handover_lte_epc = @enumFromInt(try payload.decodeEnumerated(1));
                     } else {
                         v.handover_lte_epc = null;
                     }
                     if (p_2) {
                         payload.setPath("MeasAndMobParametersFRX_Diff.handoverLTE-5GC");
-                        v.handover_lte_5_gc = try payload.decodeEnumerated(1);
+                        v.handover_lte_5_gc = @enumFromInt(try payload.decodeEnumerated(1));
                     } else {
                         v.handover_lte_5_gc = null;
                     }
@@ -446,7 +509,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!MeasAndMobParametersFRX_Dif
                     const p_0 = try payload.decodeBoolean();
                     if (p_0) {
                         payload.setPath("MeasAndMobParametersFRX_Diff.maxNumberResource-CSI-RS-RLM");
-                        v.max_number_resource_csi_rs_rlm = try payload.decodeEnumerated(4);
+                        v.max_number_resource_csi_rs_rlm = @enumFromInt(try payload.decodeEnumerated(4));
                     } else {
                         v.max_number_resource_csi_rs_rlm = null;
                     }
@@ -455,7 +518,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!MeasAndMobParametersFRX_Dif
                     const p_0 = try payload.decodeBoolean();
                     if (p_0) {
                         payload.setPath("MeasAndMobParametersFRX_Diff.simultaneousRxDataSSB-DiffNumerology");
-                        v.simultaneous_rx_data_ssb_diff_numerology = try payload.decodeEnumerated(1);
+                        v.simultaneous_rx_data_ssb_diff_numerology = @enumFromInt(try payload.decodeEnumerated(1));
                     } else {
                         v.simultaneous_rx_data_ssb_diff_numerology = null;
                     }
@@ -474,67 +537,67 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!MeasAndMobParametersFRX_Dif
                     const p_10 = try payload.decodeBoolean();
                     if (p_0) {
                         payload.setPath("MeasAndMobParametersFRX_Diff.nr-AutonomousGaps-r16");
-                        v.nr_autonomous_gaps_r16 = try payload.decodeEnumerated(1);
+                        v.nr_autonomous_gaps_r16 = @enumFromInt(try payload.decodeEnumerated(1));
                     } else {
                         v.nr_autonomous_gaps_r16 = null;
                     }
                     if (p_1) {
                         payload.setPath("MeasAndMobParametersFRX_Diff.nr-AutonomousGaps-ENDC-r16");
-                        v.nr_autonomous_gaps_endc_r16 = try payload.decodeEnumerated(1);
+                        v.nr_autonomous_gaps_endc_r16 = @enumFromInt(try payload.decodeEnumerated(1));
                     } else {
                         v.nr_autonomous_gaps_endc_r16 = null;
                     }
                     if (p_2) {
                         payload.setPath("MeasAndMobParametersFRX_Diff.nr-AutonomousGaps-NEDC-r16");
-                        v.nr_autonomous_gaps_nedc_r16 = try payload.decodeEnumerated(1);
+                        v.nr_autonomous_gaps_nedc_r16 = @enumFromInt(try payload.decodeEnumerated(1));
                     } else {
                         v.nr_autonomous_gaps_nedc_r16 = null;
                     }
                     if (p_3) {
                         payload.setPath("MeasAndMobParametersFRX_Diff.nr-AutonomousGaps-NRDC-r16");
-                        v.nr_autonomous_gaps_nrdc_r16 = try payload.decodeEnumerated(1);
+                        v.nr_autonomous_gaps_nrdc_r16 = @enumFromInt(try payload.decodeEnumerated(1));
                     } else {
                         v.nr_autonomous_gaps_nrdc_r16 = null;
                     }
                     if (p_4) {
                         payload.setPath("MeasAndMobParametersFRX_Diff.dummy");
-                        v.dummy = try payload.decodeEnumerated(1);
+                        v.dummy = @enumFromInt(try payload.decodeEnumerated(1));
                     } else {
                         v.dummy = null;
                     }
                     if (p_5) {
                         payload.setPath("MeasAndMobParametersFRX_Diff.cli-RSSI-Meas-r16");
-                        v.cli_rssi_meas_r16 = try payload.decodeEnumerated(1);
+                        v.cli_rssi_meas_r16 = @enumFromInt(try payload.decodeEnumerated(1));
                     } else {
                         v.cli_rssi_meas_r16 = null;
                     }
                     if (p_6) {
                         payload.setPath("MeasAndMobParametersFRX_Diff.cli-SRS-RSRP-Meas-r16");
-                        v.cli_srs_rsrp_meas_r16 = try payload.decodeEnumerated(1);
+                        v.cli_srs_rsrp_meas_r16 = @enumFromInt(try payload.decodeEnumerated(1));
                     } else {
                         v.cli_srs_rsrp_meas_r16 = null;
                     }
                     if (p_7) {
                         payload.setPath("MeasAndMobParametersFRX_Diff.interFrequencyMeas-NoGap-r16");
-                        v.inter_frequency_meas_no_gap_r16 = try payload.decodeEnumerated(1);
+                        v.inter_frequency_meas_no_gap_r16 = @enumFromInt(try payload.decodeEnumerated(1));
                     } else {
                         v.inter_frequency_meas_no_gap_r16 = null;
                     }
                     if (p_8) {
                         payload.setPath("MeasAndMobParametersFRX_Diff.simultaneousRxDataSSB-DiffNumerology-Inter-r16");
-                        v.simultaneous_rx_data_ssb_diff_numerology_inter_r16 = try payload.decodeEnumerated(1);
+                        v.simultaneous_rx_data_ssb_diff_numerology_inter_r16 = @enumFromInt(try payload.decodeEnumerated(1));
                     } else {
                         v.simultaneous_rx_data_ssb_diff_numerology_inter_r16 = null;
                     }
                     if (p_9) {
                         payload.setPath("MeasAndMobParametersFRX_Diff.idleInactiveNR-MeasReport-r16");
-                        v.idle_inactive_nr_meas_report_r16 = try payload.decodeEnumerated(1);
+                        v.idle_inactive_nr_meas_report_r16 = @enumFromInt(try payload.decodeEnumerated(1));
                     } else {
                         v.idle_inactive_nr_meas_report_r16 = null;
                     }
                     if (p_10) {
                         payload.setPath("MeasAndMobParametersFRX_Diff.idleInactiveNR-MeasBeamReport-r16");
-                        v.idle_inactive_nr_meas_beam_report_r16 = try payload.decodeEnumerated(1);
+                        v.idle_inactive_nr_meas_beam_report_r16 = @enumFromInt(try payload.decodeEnumerated(1));
                     } else {
                         v.idle_inactive_nr_meas_beam_report_r16 = null;
                     }
@@ -543,7 +606,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!MeasAndMobParametersFRX_Dif
                     const p_0 = try payload.decodeBoolean();
                     if (p_0) {
                         payload.setPath("MeasAndMobParametersFRX_Diff.increasedNumberofCSIRSPerMO-r16");
-                        v.increased_numberof_csirs_per_mo_r16 = try payload.decodeEnumerated(1);
+                        v.increased_numberof_csirs_per_mo_r16 = @enumFromInt(try payload.decodeEnumerated(1));
                     } else {
                         v.increased_numberof_csirs_per_mo_r16 = null;
                     }

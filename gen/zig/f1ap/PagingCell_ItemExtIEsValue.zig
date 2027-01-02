@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // PagingCell_ItemExtIEsValue is a CHOICE type for PagingCell_ItemExtIEs values
 pub const PagingCell_ItemExtIEsValue = union(enum) {
@@ -14,20 +15,37 @@ pub const PagingCell_ItemExtIEsValue = union(enum) {
     pei_subgrouping_support_indication_paging_adaptation: *root.PEISubgroupingSupportIndication_PagingAdaptation,
     lpwus_supported_band_info: *root.LPWUSSupportedBandInfo,
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
@@ -46,22 +64,22 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const PagingCell_ItemExtIEsValue) run
     switch (v.*) {
         .none => {},
         .last_used_cell_indication => |payload| {
-            try root.encode_LastUsedCellIndication(b, payload);
+            try internal.encode_LastUsedCellIndication(b, payload);
         },
         .pei_subgrouping_support_indication => |payload| {
-            try root.encode_PEISubgroupingSupportIndication(b, payload);
+            try internal.encode_PEISubgroupingSupportIndication(b, payload);
         },
         .recommended_ss_bs_list => |payload| {
-            try root.encode_Recommended_SSBs_List(b, payload);
+            try internal.encode_Recommended_SSBs_List(b, payload);
         },
         .lpwus_subgrouping_support_indication => |payload| {
-            try root.encode_LPWUSSubgroupingSupportIndication(b, payload);
+            try internal.encode_LPWUSSubgroupingSupportIndication(b, payload);
         },
         .pei_subgrouping_support_indication_paging_adaptation => |payload| {
-            try root.encode_PEISubgroupingSupportIndication_PagingAdaptation(b, payload);
+            try internal.encode_PEISubgroupingSupportIndication_PagingAdaptation(b, payload);
         },
         .lpwus_supported_band_info => |payload| {
-            try root.encode_LPWUSSupportedBandInfo(b, payload);
+            try internal.encode_LPWUSSupportedBandInfo(b, payload);
         },
     }
 }
@@ -75,7 +93,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!PagingCell_ItemExtIEsValue 
         0 => {
             if (b.encoding == .aper) b.alignToByte();
             var val_tmp: root.LastUsedCellIndication = undefined;
-            val_tmp = try root.decode_LastUsedCellIndication(b);
+            val_tmp = try internal.decode_LastUsedCellIndication(b);
             const ptr = try b.create(root.LastUsedCellIndication);
             ptr.* = val_tmp;
             return .{ .last_used_cell_indication = ptr };
@@ -83,7 +101,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!PagingCell_ItemExtIEsValue 
         1 => {
             if (b.encoding == .aper) b.alignToByte();
             var val_tmp: root.PEISubgroupingSupportIndication = undefined;
-            val_tmp = try root.decode_PEISubgroupingSupportIndication(b);
+            val_tmp = try internal.decode_PEISubgroupingSupportIndication(b);
             const ptr = try b.create(root.PEISubgroupingSupportIndication);
             ptr.* = val_tmp;
             return .{ .pei_subgrouping_support_indication = ptr };
@@ -91,7 +109,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!PagingCell_ItemExtIEsValue 
         2 => {
             if (b.encoding == .aper) b.alignToByte();
             var val_tmp: root.Recommended_SSBs_List = undefined;
-            val_tmp = try root.decode_Recommended_SSBs_List(b);
+            val_tmp = try internal.decode_Recommended_SSBs_List(b);
             const ptr = try b.create(root.Recommended_SSBs_List);
             ptr.* = val_tmp;
             return .{ .recommended_ss_bs_list = ptr };
@@ -99,7 +117,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!PagingCell_ItemExtIEsValue 
         3 => {
             if (b.encoding == .aper) b.alignToByte();
             var val_tmp: root.LPWUSSubgroupingSupportIndication = undefined;
-            val_tmp = try root.decode_LPWUSSubgroupingSupportIndication(b);
+            val_tmp = try internal.decode_LPWUSSubgroupingSupportIndication(b);
             const ptr = try b.create(root.LPWUSSubgroupingSupportIndication);
             ptr.* = val_tmp;
             return .{ .lpwus_subgrouping_support_indication = ptr };
@@ -107,7 +125,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!PagingCell_ItemExtIEsValue 
         4 => {
             if (b.encoding == .aper) b.alignToByte();
             var val_tmp: root.PEISubgroupingSupportIndication_PagingAdaptation = undefined;
-            val_tmp = try root.decode_PEISubgroupingSupportIndication_PagingAdaptation(b);
+            val_tmp = try internal.decode_PEISubgroupingSupportIndication_PagingAdaptation(b);
             const ptr = try b.create(root.PEISubgroupingSupportIndication_PagingAdaptation);
             ptr.* = val_tmp;
             return .{ .pei_subgrouping_support_indication_paging_adaptation = ptr };
@@ -115,7 +133,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!PagingCell_ItemExtIEsValue 
         5 => {
             if (b.encoding == .aper) b.alignToByte();
             var val_tmp: root.LPWUSSupportedBandInfo = undefined;
-            val_tmp = try root.decode_LPWUSSupportedBandInfo(b);
+            val_tmp = try internal.decode_LPWUSSupportedBandInfo(b);
             const ptr = try b.create(root.LPWUSSupportedBandInfo);
             ptr.* = val_tmp;
             return .{ .lpwus_supported_band_info = ptr };

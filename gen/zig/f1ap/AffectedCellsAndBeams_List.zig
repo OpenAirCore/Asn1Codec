@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // AffectedCellsAndBeams_List is a SEQUENCE OF type
 pub const AffectedCellsAndBeams_List = []root.AffectedCellsAndBeams_Item;
@@ -11,7 +12,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const AffectedCellsAndBeams_List) run
     b.setPath("AffectedCellsAndBeams_List");
     try runtime.encodeList(b, root.AffectedCellsAndBeams_Item, v.*, 1, root.maxAffectedCells, false, struct {
         fn item(enc: *runtime.Encoder, item_val: *const root.AffectedCellsAndBeams_Item) runtime.Error!void {
-            try root.encode_AffectedCellsAndBeams_Item(enc, &item_val.*);
+            try internal.encode_AffectedCellsAndBeams_Item(enc, &item_val.*);
         }
     }.item);
 }
@@ -22,7 +23,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!AffectedCellsAndBeams_List 
     b.setPath("AffectedCellsAndBeams_List");
     return try runtime.decodeList(b, root.AffectedCellsAndBeams_Item, 1, root.maxAffectedCells, false, struct {
         fn item(dec: *runtime.Decoder) runtime.Error!root.AffectedCellsAndBeams_Item {
-            return try root.decode_AffectedCellsAndBeams_Item(dec);
+            return try internal.decode_AffectedCellsAndBeams_Item(dec);
         }
     }.item);
 }

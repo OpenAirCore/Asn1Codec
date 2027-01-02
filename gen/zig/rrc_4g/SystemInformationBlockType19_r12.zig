@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // SystemInformationBlockType19_r12 is a SEQUENCE type
 pub const SystemInformationBlockType19_r12 = struct {
@@ -16,20 +17,37 @@ pub const SystemInformationBlockType19_r12 = struct {
     unknown_extension_raw: runtime.BitString = .{},
     pub fn useTypedExtensions(self: *@This()) void { self.unknown_extension_raw = .{}; }
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
@@ -47,14 +65,14 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const SystemInformationBlockType19_r1
         b.setPath("SystemInformationBlockType19_r12.discConfig-r12");
         if (v.disc_config_r12) |*val| {
             runtime.ignore(val);
-            try root.encode_SystemInformationBlockType19_r12_DiscConfig_r12(b, &val.*);
+            try internal.encode_SystemInformationBlockType19_r12_DiscConfig_r12(b, &val.*);
         }
     }
     if (v.disc_inter_freq_list_r12 != null) {
         b.setPath("SystemInformationBlockType19_r12.discInterFreqList-r12");
         if (v.disc_inter_freq_list_r12) |*val| {
             runtime.ignore(val);
-            try root.encode_SL_CarrierFreqInfoList_r12(b, &val.*);
+            try internal.encode_SL_CarrierFreqInfoList_r12(b, &val.*);
         }
     }
     if (v.late_non_critical_extension != null) {
@@ -93,21 +111,21 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const SystemInformationBlockType19_r1
                 group_payload_0.setPath("SystemInformationBlockType19_r12.discConfig-v1310");
                 if (v.disc_config_v1310) |*val| {
                     runtime.ignore(val);
-                    try root.encode_SystemInformationBlockType19_r12_DiscConfig_v1310(group_payload_0, &val.*);
+                    try internal.encode_SystemInformationBlockType19_r12_DiscConfig_v1310(group_payload_0, &val.*);
                 }
             }
             if (v.disc_config_relay_r13 != null) {
                 group_payload_0.setPath("SystemInformationBlockType19_r12.discConfigRelay-r13");
                 if (v.disc_config_relay_r13) |*val| {
                     runtime.ignore(val);
-                    try root.encode_SystemInformationBlockType19_r12_DiscConfigRelay_r13(group_payload_0, &val.*);
+                    try internal.encode_SystemInformationBlockType19_r12_DiscConfigRelay_r13(group_payload_0, &val.*);
                 }
             }
             if (v.disc_config_ps_13 != null) {
                 group_payload_0.setPath("SystemInformationBlockType19_r12.discConfigPS-13");
                 if (v.disc_config_ps_13) |*val| {
                     runtime.ignore(val);
-                    try root.encode_SystemInformationBlockType19_r12_DiscConfigPS_13(group_payload_0, &val.*);
+                    try internal.encode_SystemInformationBlockType19_r12_DiscConfigPS_13(group_payload_0, &val.*);
                 }
             }
             const _group_bytes = group_payload_0.bytes();
@@ -140,13 +158,13 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SystemInformationBlockType1
     const _p_2 = try b.decodeBoolean();
     if (_p_0) {
         b.setPath("SystemInformationBlockType19_r12.discConfig-r12");
-        v.disc_config_r12 = try root.decode_SystemInformationBlockType19_r12_DiscConfig_r12(b);
+        v.disc_config_r12 = try internal.decode_SystemInformationBlockType19_r12_DiscConfig_r12(b);
     } else {
         v.disc_config_r12 = null;
     }
     if (_p_1) {
         b.setPath("SystemInformationBlockType19_r12.discInterFreqList-r12");
-        v.disc_inter_freq_list_r12 = try root.decode_SL_CarrierFreqInfoList_r12(b);
+        v.disc_inter_freq_list_r12 = try internal.decode_SL_CarrierFreqInfoList_r12(b);
     } else {
         v.disc_inter_freq_list_r12 = null;
     }
@@ -187,19 +205,19 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SystemInformationBlockType1
                     const p_2 = try payload.decodeBoolean();
                     if (p_0) {
                         payload.setPath("SystemInformationBlockType19_r12.discConfig-v1310");
-                        v.disc_config_v1310 = try root.decode_SystemInformationBlockType19_r12_DiscConfig_v1310(payload);
+                        v.disc_config_v1310 = try internal.decode_SystemInformationBlockType19_r12_DiscConfig_v1310(payload);
                     } else {
                         v.disc_config_v1310 = null;
                     }
                     if (p_1) {
                         payload.setPath("SystemInformationBlockType19_r12.discConfigRelay-r13");
-                        v.disc_config_relay_r13 = try root.decode_SystemInformationBlockType19_r12_DiscConfigRelay_r13(payload);
+                        v.disc_config_relay_r13 = try internal.decode_SystemInformationBlockType19_r12_DiscConfigRelay_r13(payload);
                     } else {
                         v.disc_config_relay_r13 = null;
                     }
                     if (p_2) {
                         payload.setPath("SystemInformationBlockType19_r12.discConfigPS-13");
-                        v.disc_config_ps_13 = try root.decode_SystemInformationBlockType19_r12_DiscConfigPS_13(payload);
+                        v.disc_config_ps_13 = try internal.decode_SystemInformationBlockType19_r12_DiscConfigPS_13(payload);
                     } else {
                         v.disc_config_ps_13 = null;
                     }

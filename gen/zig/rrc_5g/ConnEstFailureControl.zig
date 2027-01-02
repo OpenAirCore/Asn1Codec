@@ -3,27 +3,48 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
+
+pub const ConnEstFailureControl_ConnEstFailCount = enum(i64) { n1 = 0, n2 = 1, n3 = 2, n4 = 3, };
+pub const ConnEstFailureControl_ConnEstFailOffsetValidity = enum(i64) { s30 = 0, s60 = 1, s120 = 2, s240 = 3, s300 = 4, s420 = 5, s600 = 6, s900 = 7, };
 
 // ConnEstFailureControl is a SEQUENCE type
 pub const ConnEstFailureControl = struct {
-    conn_est_fail_count: i64 = 0,
-    conn_est_fail_offset_validity: i64 = 0,
+    conn_est_fail_count: ConnEstFailureControl_ConnEstFailCount = @as(ConnEstFailureControl_ConnEstFailCount, .n1),
+    conn_est_fail_offset_validity: ConnEstFailureControl_ConnEstFailOffsetValidity = @as(ConnEstFailureControl_ConnEstFailOffsetValidity, .s30),
     conn_est_fail_offset: ?i64 = null,
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
@@ -31,9 +52,11 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const ConnEstFailureControl) runtime.
     b.setPath("ConnEstFailureControl");
     try b.encodeBoolean(v.conn_est_fail_offset != null);
     b.setPath("ConnEstFailureControl.connEstFailCount");
-    try b.encodeEnumerated(@as(i64, v.conn_est_fail_count), 4);
+    const _enum_int_225: i64 = @intFromEnum(v.conn_est_fail_count);
+    try b.encodeEnumerated(_enum_int_225, 4);
     b.setPath("ConnEstFailureControl.connEstFailOffsetValidity");
-    try b.encodeEnumerated(@as(i64, v.conn_est_fail_offset_validity), 8);
+    const _enum_int_226: i64 = @intFromEnum(v.conn_est_fail_offset_validity);
+    try b.encodeEnumerated(_enum_int_226, 8);
     if (v.conn_est_fail_offset != null) {
         b.setPath("ConnEstFailureControl.connEstFailOffset");
         if (v.conn_est_fail_offset) |*val| {
@@ -50,9 +73,9 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!ConnEstFailureControl {
     var v: ConnEstFailureControl = .{};
     const _p_2 = try b.decodeBoolean();
     b.setPath("ConnEstFailureControl.connEstFailCount");
-    v.conn_est_fail_count = try b.decodeEnumerated(4);
+    v.conn_est_fail_count = @enumFromInt(try b.decodeEnumerated(4));
     b.setPath("ConnEstFailureControl.connEstFailOffsetValidity");
-    v.conn_est_fail_offset_validity = try b.decodeEnumerated(8);
+    v.conn_est_fail_offset_validity = @enumFromInt(try b.decodeEnumerated(8));
     if (_p_2) {
         b.setPath("ConnEstFailureControl.connEstFailOffset");
         v.conn_est_fail_offset = try b.decodeConstrainedInt(0, 15);

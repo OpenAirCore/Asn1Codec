@@ -3,31 +3,55 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
+
+pub const SL_Parameters_r12_CommSimultaneousTx_r12 = enum(i64) { supported = 0, };
+pub const SL_Parameters_r12_DiscScheduledResourceAlloc_r12 = enum(i64) { supported = 0, };
+pub const SL_Parameters_r12_Disc_UE_SelectedResourceAlloc_r12 = enum(i64) { supported = 0, };
+pub const SL_Parameters_r12_Disc_SLSS_r12 = enum(i64) { supported = 0, };
+pub const SL_Parameters_r12_DiscSupportedProc_r12 = enum(i64) { n50 = 0, n400 = 1, };
 
 // SL_Parameters_r12 is a SEQUENCE type
 pub const SL_Parameters_r12 = struct {
-    comm_simultaneous_tx_r12: ?i64 = null,
+    comm_simultaneous_tx_r12: ?SL_Parameters_r12_CommSimultaneousTx_r12 = null,
     comm_supported_bands_r12: ?root.FreqBandIndicatorListEUTRA_r12 = null,
     disc_supported_bands_r12: ?root.SupportedBandInfoList_r12 = null,
-    disc_scheduled_resource_alloc_r12: ?i64 = null,
-    disc_ue_selected_resource_alloc_r12: ?i64 = null,
-    disc_slss_r12: ?i64 = null,
-    disc_supported_proc_r12: ?i64 = null,
+    disc_scheduled_resource_alloc_r12: ?SL_Parameters_r12_DiscScheduledResourceAlloc_r12 = null,
+    disc_ue_selected_resource_alloc_r12: ?SL_Parameters_r12_Disc_UE_SelectedResourceAlloc_r12 = null,
+    disc_slss_r12: ?SL_Parameters_r12_Disc_SLSS_r12 = null,
+    disc_supported_proc_r12: ?SL_Parameters_r12_DiscSupportedProc_r12 = null,
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
@@ -44,49 +68,54 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const SL_Parameters_r12) runtime.Erro
         b.setPath("SL_Parameters_r12.commSimultaneousTx-r12");
         if (v.comm_simultaneous_tx_r12) |*val| {
             runtime.ignore(val);
-            try b.encodeEnumerated(@as(i64, val.*), 1);
+            const _enum_int_1194: i64 = @intFromEnum(val.*);
+            try b.encodeEnumerated(_enum_int_1194, 1);
         }
     }
     if (v.comm_supported_bands_r12 != null) {
         b.setPath("SL_Parameters_r12.commSupportedBands-r12");
         if (v.comm_supported_bands_r12) |*val| {
             runtime.ignore(val);
-            try root.encode_FreqBandIndicatorListEUTRA_r12(b, &val.*);
+            try internal.encode_FreqBandIndicatorListEUTRA_r12(b, &val.*);
         }
     }
     if (v.disc_supported_bands_r12 != null) {
         b.setPath("SL_Parameters_r12.discSupportedBands-r12");
         if (v.disc_supported_bands_r12) |*val| {
             runtime.ignore(val);
-            try root.encode_SupportedBandInfoList_r12(b, &val.*);
+            try internal.encode_SupportedBandInfoList_r12(b, &val.*);
         }
     }
     if (v.disc_scheduled_resource_alloc_r12 != null) {
         b.setPath("SL_Parameters_r12.discScheduledResourceAlloc-r12");
         if (v.disc_scheduled_resource_alloc_r12) |*val| {
             runtime.ignore(val);
-            try b.encodeEnumerated(@as(i64, val.*), 1);
+            const _enum_int_1195: i64 = @intFromEnum(val.*);
+            try b.encodeEnumerated(_enum_int_1195, 1);
         }
     }
     if (v.disc_ue_selected_resource_alloc_r12 != null) {
         b.setPath("SL_Parameters_r12.disc-UE-SelectedResourceAlloc-r12");
         if (v.disc_ue_selected_resource_alloc_r12) |*val| {
             runtime.ignore(val);
-            try b.encodeEnumerated(@as(i64, val.*), 1);
+            const _enum_int_1196: i64 = @intFromEnum(val.*);
+            try b.encodeEnumerated(_enum_int_1196, 1);
         }
     }
     if (v.disc_slss_r12 != null) {
         b.setPath("SL_Parameters_r12.disc-SLSS-r12");
         if (v.disc_slss_r12) |*val| {
             runtime.ignore(val);
-            try b.encodeEnumerated(@as(i64, val.*), 1);
+            const _enum_int_1197: i64 = @intFromEnum(val.*);
+            try b.encodeEnumerated(_enum_int_1197, 1);
         }
     }
     if (v.disc_supported_proc_r12 != null) {
         b.setPath("SL_Parameters_r12.discSupportedProc-r12");
         if (v.disc_supported_proc_r12) |*val| {
             runtime.ignore(val);
-            try b.encodeEnumerated(@as(i64, val.*), 2);
+            const _enum_int_1198: i64 = @intFromEnum(val.*);
+            try b.encodeEnumerated(_enum_int_1198, 2);
         }
     }
 }
@@ -105,43 +134,43 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SL_Parameters_r12 {
     const _p_6 = try b.decodeBoolean();
     if (_p_0) {
         b.setPath("SL_Parameters_r12.commSimultaneousTx-r12");
-        v.comm_simultaneous_tx_r12 = try b.decodeEnumerated(1);
+        v.comm_simultaneous_tx_r12 = @enumFromInt(try b.decodeEnumerated(1));
     } else {
         v.comm_simultaneous_tx_r12 = null;
     }
     if (_p_1) {
         b.setPath("SL_Parameters_r12.commSupportedBands-r12");
-        v.comm_supported_bands_r12 = try root.decode_FreqBandIndicatorListEUTRA_r12(b);
+        v.comm_supported_bands_r12 = try internal.decode_FreqBandIndicatorListEUTRA_r12(b);
     } else {
         v.comm_supported_bands_r12 = null;
     }
     if (_p_2) {
         b.setPath("SL_Parameters_r12.discSupportedBands-r12");
-        v.disc_supported_bands_r12 = try root.decode_SupportedBandInfoList_r12(b);
+        v.disc_supported_bands_r12 = try internal.decode_SupportedBandInfoList_r12(b);
     } else {
         v.disc_supported_bands_r12 = null;
     }
     if (_p_3) {
         b.setPath("SL_Parameters_r12.discScheduledResourceAlloc-r12");
-        v.disc_scheduled_resource_alloc_r12 = try b.decodeEnumerated(1);
+        v.disc_scheduled_resource_alloc_r12 = @enumFromInt(try b.decodeEnumerated(1));
     } else {
         v.disc_scheduled_resource_alloc_r12 = null;
     }
     if (_p_4) {
         b.setPath("SL_Parameters_r12.disc-UE-SelectedResourceAlloc-r12");
-        v.disc_ue_selected_resource_alloc_r12 = try b.decodeEnumerated(1);
+        v.disc_ue_selected_resource_alloc_r12 = @enumFromInt(try b.decodeEnumerated(1));
     } else {
         v.disc_ue_selected_resource_alloc_r12 = null;
     }
     if (_p_5) {
         b.setPath("SL_Parameters_r12.disc-SLSS-r12");
-        v.disc_slss_r12 = try b.decodeEnumerated(1);
+        v.disc_slss_r12 = @enumFromInt(try b.decodeEnumerated(1));
     } else {
         v.disc_slss_r12 = null;
     }
     if (_p_6) {
         b.setPath("SL_Parameters_r12.discSupportedProc-r12");
-        v.disc_supported_proc_r12 = try b.decodeEnumerated(2);
+        v.disc_supported_proc_r12 = @enumFromInt(try b.decodeEnumerated(2));
     } else {
         v.disc_supported_proc_r12 = null;
     }

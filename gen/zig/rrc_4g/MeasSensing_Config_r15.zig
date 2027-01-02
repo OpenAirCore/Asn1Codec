@@ -3,28 +3,48 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
+
+pub const MeasSensing_Config_r15_SensingPeriodicity_r15 = enum(i64) { ms20 = 0, ms50 = 1, ms100 = 2, ms200 = 3, ms300 = 4, ms400 = 5, ms500 = 6, ms600 = 7, ms700 = 8, ms800 = 9, ms900 = 10, ms1000 = 11, };
 
 // MeasSensing_Config_r15 is a SEQUENCE type
 pub const MeasSensing_Config_r15 = struct {
     sensing_subchannel_number_r15: i64 = 0,
-    sensing_periodicity_r15: i64 = 0,
+    sensing_periodicity_r15: MeasSensing_Config_r15_SensingPeriodicity_r15 = @as(MeasSensing_Config_r15_SensingPeriodicity_r15, .ms20),
     sensing_reselection_counter_r15: i64 = 0,
     sensing_priority_r15: i64 = 0,
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
@@ -33,7 +53,8 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const MeasSensing_Config_r15) runtime
     b.setPath("MeasSensing_Config_r15.sensingSubchannelNumber-r15");
     try b.encodeConstrainedInt(@as(i64, v.sensing_subchannel_number_r15), 1, 20);
     b.setPath("MeasSensing_Config_r15.sensingPeriodicity-r15");
-    try b.encodeEnumerated(@as(i64, v.sensing_periodicity_r15), 12);
+    const _enum_int_591: i64 = @intFromEnum(v.sensing_periodicity_r15);
+    try b.encodeEnumerated(_enum_int_591, 12);
     b.setPath("MeasSensing_Config_r15.sensingReselectionCounter-r15");
     try b.encodeConstrainedInt(@as(i64, v.sensing_reselection_counter_r15), 5, 75);
     b.setPath("MeasSensing_Config_r15.sensingPriority-r15");
@@ -48,7 +69,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!MeasSensing_Config_r15 {
     b.setPath("MeasSensing_Config_r15.sensingSubchannelNumber-r15");
     v.sensing_subchannel_number_r15 = try b.decodeConstrainedInt(1, 20);
     b.setPath("MeasSensing_Config_r15.sensingPeriodicity-r15");
-    v.sensing_periodicity_r15 = try b.decodeEnumerated(12);
+    v.sensing_periodicity_r15 = @enumFromInt(try b.decodeEnumerated(12));
     b.setPath("MeasSensing_Config_r15.sensingReselectionCounter-r15");
     v.sensing_reselection_counter_r15 = try b.decodeConstrainedInt(5, 75);
     b.setPath("MeasSensing_Config_r15.sensingPriority-r15");

@@ -3,6 +3,9 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
+
+pub const SIB5_IdleModeMeasVoiceFallback_r17 = enum(i64) { true = 0, };
 
 // SIB5 is a SEQUENCE type
 pub const SIB5 = struct {
@@ -12,25 +15,42 @@ pub const SIB5 = struct {
     late_non_critical_extension: ?[]u8 = null,
     carrier_freq_list_eutra_v1610: ?root.CarrierFreqListEUTRA_v1610 = null,
     carrier_freq_list_eutra_v1700: ?root.CarrierFreqListEUTRA_v1700 = null,
-    idle_mode_meas_voice_fallback_r17: ?i64 = null,
+    idle_mode_meas_voice_fallback_r17: ?SIB5_IdleModeMeasVoiceFallback_r17 = null,
     unknown_extension_payloads: []?[]u8 = &.{},
     unknown_extension_raw: runtime.BitString = .{},
     pub fn useTypedExtensions(self: *@This()) void { self.unknown_extension_raw = .{}; }
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
@@ -48,16 +68,16 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const SIB5) runtime.Error!void {
         b.setPath("SIB5.carrierFreqListEUTRA");
         if (v.carrier_freq_list_eutra) |*val| {
             runtime.ignore(val);
-            try root.encode_CarrierFreqListEUTRA(b, &val.*);
+            try internal.encode_CarrierFreqListEUTRA(b, &val.*);
         }
     }
     b.setPath("SIB5.t-ReselectionEUTRA");
-    try root.encode_T_Reselection(b, &v.t_reselection_eutra);
+    try internal.encode_T_Reselection(b, &v.t_reselection_eutra);
     if (v.t_reselection_eutra_sf != null) {
         b.setPath("SIB5.t-ReselectionEUTRA-SF");
         if (v.t_reselection_eutra_sf) |*val| {
             runtime.ignore(val);
-            try root.encode_SpeedStateScaleFactors(b, &val.*);
+            try internal.encode_SpeedStateScaleFactors(b, &val.*);
         }
     }
     if (v.late_non_critical_extension != null) {
@@ -94,7 +114,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const SIB5) runtime.Error!void {
                 group_payload_0.setPath("SIB5.carrierFreqListEUTRA-v1610");
                 if (v.carrier_freq_list_eutra_v1610) |*val| {
                     runtime.ignore(val);
-                    try root.encode_CarrierFreqListEUTRA_v1610(group_payload_0, &val.*);
+                    try internal.encode_CarrierFreqListEUTRA_v1610(group_payload_0, &val.*);
                 }
             }
             const _group_bytes = group_payload_0.bytes();
@@ -116,14 +136,15 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const SIB5) runtime.Error!void {
                 group_payload_1.setPath("SIB5.carrierFreqListEUTRA-v1700");
                 if (v.carrier_freq_list_eutra_v1700) |*val| {
                     runtime.ignore(val);
-                    try root.encode_CarrierFreqListEUTRA_v1700(group_payload_1, &val.*);
+                    try internal.encode_CarrierFreqListEUTRA_v1700(group_payload_1, &val.*);
                 }
             }
             if (v.idle_mode_meas_voice_fallback_r17 != null) {
                 group_payload_1.setPath("SIB5.idleModeMeasVoiceFallback-r17");
                 if (v.idle_mode_meas_voice_fallback_r17) |*val| {
                     runtime.ignore(val);
-                    try group_payload_1.encodeEnumerated(@as(i64, val.*), 1);
+                    const _enum_int_136: i64 = @intFromEnum(val.*);
+                    try group_payload_1.encodeEnumerated(_enum_int_136, 1);
                 }
             }
             const _group_bytes = group_payload_1.bytes();
@@ -156,15 +177,15 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SIB5 {
     const _p_3 = try b.decodeBoolean();
     if (_p_0) {
         b.setPath("SIB5.carrierFreqListEUTRA");
-        v.carrier_freq_list_eutra = try root.decode_CarrierFreqListEUTRA(b);
+        v.carrier_freq_list_eutra = try internal.decode_CarrierFreqListEUTRA(b);
     } else {
         v.carrier_freq_list_eutra = null;
     }
     b.setPath("SIB5.t-ReselectionEUTRA");
-    v.t_reselection_eutra = try root.decode_T_Reselection(b);
+    v.t_reselection_eutra = try internal.decode_T_Reselection(b);
     if (_p_2) {
         b.setPath("SIB5.t-ReselectionEUTRA-SF");
-        v.t_reselection_eutra_sf = try root.decode_SpeedStateScaleFactors(b);
+        v.t_reselection_eutra_sf = try internal.decode_SpeedStateScaleFactors(b);
     } else {
         v.t_reselection_eutra_sf = null;
     }
@@ -203,7 +224,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SIB5 {
                     const p_0 = try payload.decodeBoolean();
                     if (p_0) {
                         payload.setPath("SIB5.carrierFreqListEUTRA-v1610");
-                        v.carrier_freq_list_eutra_v1610 = try root.decode_CarrierFreqListEUTRA_v1610(payload);
+                        v.carrier_freq_list_eutra_v1610 = try internal.decode_CarrierFreqListEUTRA_v1610(payload);
                     } else {
                         v.carrier_freq_list_eutra_v1610 = null;
                     }
@@ -213,13 +234,13 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SIB5 {
                     const p_1 = try payload.decodeBoolean();
                     if (p_0) {
                         payload.setPath("SIB5.carrierFreqListEUTRA-v1700");
-                        v.carrier_freq_list_eutra_v1700 = try root.decode_CarrierFreqListEUTRA_v1700(payload);
+                        v.carrier_freq_list_eutra_v1700 = try internal.decode_CarrierFreqListEUTRA_v1700(payload);
                     } else {
                         v.carrier_freq_list_eutra_v1700 = null;
                     }
                     if (p_1) {
                         payload.setPath("SIB5.idleModeMeasVoiceFallback-r17");
-                        v.idle_mode_meas_voice_fallback_r17 = try payload.decodeEnumerated(1);
+                        v.idle_mode_meas_voice_fallback_r17 = @enumFromInt(try payload.decodeEnumerated(1));
                     } else {
                         v.idle_mode_meas_voice_fallback_r17 = null;
                     }

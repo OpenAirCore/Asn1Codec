@@ -3,18 +3,30 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // SSB_transmissionPeriodicity is an ENUMERATED type
-pub const SSB_transmissionPeriodicity = i64;
+pub const SSB_transmissionPeriodicity = enum(i64) {
+    sf10 = 0,
+    sf20 = 1,
+    sf40 = 2,
+    sf80 = 3,
+    sf160 = 4,
+    sf320 = 5,
+    sf640 = 6,
+    sf5 = 7,
+    _,
+};
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const SSB_transmissionPeriodicity) runtime.Error!void {
     b.setPath("SSB_transmissionPeriodicity");
-    if (v.* < 7) {
+    const _int: i64 = @intFromEnum(v.*);
+    if (_int < 7) {
         try b.encodeBoolean(false);
-        try b.encodeConstrainedInt(v.*, 0, 6);
+        try b.encodeConstrainedInt(_int, 0, 6);
     } else {
         try b.encodeBoolean(true);
-        try b.encodeNormallySmallLength(v.* - 7);
+        try b.encodeNormallySmallLength(_int - 7);
     }
 }
 
@@ -25,9 +37,20 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SSB_transmissionPeriodicity
     const ext = try b.decodeBoolean();
     if (ext) {
         const ns = try b.decodeNormallySmallLength();
-        return 7 + ns;
+        const _raw = std.math.add(i64, 7, ns) catch return b.fail(error.ConstraintViolation);
+        return @enumFromInt(_raw);
     }
-    return try b.decodeConstrainedInt(0, 6);
+    const _raw = try b.decodeConstrainedInt(0, 6);
+    return switch (_raw) {
+        0 => .sf10,
+        1 => .sf20,
+        2 => .sf40,
+        3 => .sf80,
+        4 => .sf160,
+        5 => .sf320,
+        6 => .sf640,
+        else => return b.fail(error.InvalidEnum),
+    };
 }
 
 pub fn validateImpl(v: *const SSB_transmissionPeriodicity) runtime.Error!void { _ = v; }

@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // LTML2ResetConfig_List is a SEQUENCE OF type
 pub const LTML2ResetConfig_List = []root.LTML2ResetConfig;
@@ -11,7 +12,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const LTML2ResetConfig_List) runtime.
     b.setPath("LTML2ResetConfig_List");
     try runtime.encodeList(b, root.LTML2ResetConfig, v.*, 1, root.maxnoofLTMCells, false, struct {
         fn item(enc: *runtime.Encoder, item_val: *const root.LTML2ResetConfig) runtime.Error!void {
-            try root.encode_LTML2ResetConfig(enc, &item_val.*);
+            try internal.encode_LTML2ResetConfig(enc, &item_val.*);
         }
     }.item);
 }
@@ -22,7 +23,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!LTML2ResetConfig_List {
     b.setPath("LTML2ResetConfig_List");
     return try runtime.decodeList(b, root.LTML2ResetConfig, 1, root.maxnoofLTMCells, false, struct {
         fn item(dec: *runtime.Decoder) runtime.Error!root.LTML2ResetConfig {
-            return try root.decode_LTML2ResetConfig(dec);
+            return try internal.decode_LTML2ResetConfig(dec);
         }
     }.item);
 }

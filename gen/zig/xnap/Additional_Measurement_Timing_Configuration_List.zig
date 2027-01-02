@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // Additional_Measurement_Timing_Configuration_List is a SEQUENCE OF type
 pub const Additional_Measurement_Timing_Configuration_List = []root.Additional_Measurement_Timing_Configuration_Item;
@@ -11,7 +12,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const Additional_Measurement_Timing_C
     b.setPath("Additional_Measurement_Timing_Configuration_List");
     try runtime.encodeList(b, root.Additional_Measurement_Timing_Configuration_Item, v.*, 1, root.maxnoofMTCItems, false, struct {
         fn item(enc: *runtime.Encoder, item_val: *const root.Additional_Measurement_Timing_Configuration_Item) runtime.Error!void {
-            try root.encode_Additional_Measurement_Timing_Configuration_Item(enc, &item_val.*);
+            try internal.encode_Additional_Measurement_Timing_Configuration_Item(enc, &item_val.*);
         }
     }.item);
 }
@@ -22,7 +23,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!Additional_Measurement_Timi
     b.setPath("Additional_Measurement_Timing_Configuration_List");
     return try runtime.decodeList(b, root.Additional_Measurement_Timing_Configuration_Item, 1, root.maxnoofMTCItems, false, struct {
         fn item(dec: *runtime.Decoder) runtime.Error!root.Additional_Measurement_Timing_Configuration_Item {
-            return try root.decode_Additional_Measurement_Timing_Configuration_Item(dec);
+            return try internal.decode_Additional_Measurement_Timing_Configuration_Item(dec);
         }
     }.item);
 }

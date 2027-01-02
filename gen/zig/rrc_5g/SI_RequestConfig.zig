@@ -3,27 +3,47 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
+
+pub const SI_RequestConfig_Si_RequestPeriod = enum(i64) { one = 0, two = 1, four = 2, six = 3, eight = 4, ten = 5, twelve = 6, sixteen = 7, };
 
 // SI_RequestConfig is a SEQUENCE type
 pub const SI_RequestConfig = struct {
     rach_occasions_si: ?root.SI_RequestConfig_Rach_OccasionsSI = null,
-    si_request_period: ?i64 = null,
+    si_request_period: ?SI_RequestConfig_Si_RequestPeriod = null,
     si_request_resources: []root.SI_RequestResources = &.{},
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
@@ -35,18 +55,19 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const SI_RequestConfig) runtime.Error
         b.setPath("SI_RequestConfig.rach-OccasionsSI");
         if (v.rach_occasions_si) |*val| {
             runtime.ignore(val);
-            try root.encode_SI_RequestConfig_Rach_OccasionsSI(b, &val.*);
+            try internal.encode_SI_RequestConfig_Rach_OccasionsSI(b, &val.*);
         }
     }
     if (v.si_request_period != null) {
         b.setPath("SI_RequestConfig.si-RequestPeriod");
         if (v.si_request_period) |*val| {
             runtime.ignore(val);
-            try b.encodeEnumerated(@as(i64, val.*), 8);
+            const _enum_int_653: i64 = @intFromEnum(val.*);
+            try b.encodeEnumerated(_enum_int_653, 8);
         }
     }
     b.setPath("SI_RequestConfig.si-RequestResources");
-    try runtime.encodeList(b, root.SI_RequestResources, v.si_request_resources, 1, 32, false, root.encode_SI_RequestResources);
+    try runtime.encodeList(b, root.SI_RequestResources, v.si_request_resources, 1, 32, false, internal.encode_SI_RequestResources);
 }
 
 pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SI_RequestConfig {
@@ -58,18 +79,18 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SI_RequestConfig {
     const _p_1 = try b.decodeBoolean();
     if (_p_0) {
         b.setPath("SI_RequestConfig.rach-OccasionsSI");
-        v.rach_occasions_si = try root.decode_SI_RequestConfig_Rach_OccasionsSI(b);
+        v.rach_occasions_si = try internal.decode_SI_RequestConfig_Rach_OccasionsSI(b);
     } else {
         v.rach_occasions_si = null;
     }
     if (_p_1) {
         b.setPath("SI_RequestConfig.si-RequestPeriod");
-        v.si_request_period = try b.decodeEnumerated(8);
+        v.si_request_period = @enumFromInt(try b.decodeEnumerated(8));
     } else {
         v.si_request_period = null;
     }
     b.setPath("SI_RequestConfig.si-RequestResources");
-    v.si_request_resources = try runtime.decodeList(b, root.SI_RequestResources, 1, 32, false, root.decode_SI_RequestResources);
+    v.si_request_resources = try runtime.decodeList(b, root.SI_RequestResources, 1, 32, false, internal.decode_SI_RequestResources);
     return v;
 }
 

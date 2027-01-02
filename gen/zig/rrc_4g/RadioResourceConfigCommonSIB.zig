@@ -3,6 +3,10 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
+
+pub const RadioResourceConfigCommonSIB_Rss_MeasConfig_r16 = enum(i64) { enabled = 0, };
+pub const RadioResourceConfigCommonSIB_Rss_MeasNonNCL_r16 = enum(i64) { enabled = 0, };
 
 // RadioResourceConfigCommonSIB is a SEQUENCE type
 pub const RadioResourceConfigCommonSIB = struct {
@@ -15,7 +19,7 @@ pub const RadioResourceConfigCommonSIB = struct {
     pucch_config_common: root.PUCCH_ConfigCommon = .{},
     sounding_rs_ul_config_common: root.SoundingRS_UL_ConfigCommon = .{ .none = {} },
     uplink_power_control_common: root.UplinkPowerControlCommon = .{},
-    ul_cyclic_prefix_length: root.UL_CyclicPrefixLength = 0,
+    ul_cyclic_prefix_length: root.UL_CyclicPrefixLength = @as(root.UL_CyclicPrefixLength, .len1),
     uplink_power_control_common_v1020: ?root.UplinkPowerControlCommon_v1020 = null,
     rach_config_common_v1250: ?root.RACH_ConfigCommon_v1250 = null,
     pusch_config_common_v1270: ?root.PUSCH_ConfigCommon_v1270 = null,
@@ -40,8 +44,8 @@ pub const RadioResourceConfigCommonSIB = struct {
     crs_ch_est_mpdcch_config_common_r16: ?root.CRS_ChEstMPDCCH_ConfigCommon_r16 = null,
     gwus_config_r16: ?root.GWUS_Config_r16 = null,
     uplink_power_control_common_v1610: ?root.UplinkPowerControlCommon_v1610 = null,
-    rss_meas_config_r16: ?i64 = null,
-    rss_meas_non_ncl_r16: ?i64 = null,
+    rss_meas_config_r16: ?RadioResourceConfigCommonSIB_Rss_MeasConfig_r16 = null,
+    rss_meas_non_ncl_r16: ?RadioResourceConfigCommonSIB_Rss_MeasNonNCL_r16 = null,
     punctured_subcarriers_dl_r16: ?runtime.BitString = null,
     high_speed_inter_rat_nr_r16: ?bool = null,
     pcch_config_v1700: ?root.PCCH_Config_v1700 = null,
@@ -51,20 +55,37 @@ pub const RadioResourceConfigCommonSIB = struct {
     unknown_extension_raw: runtime.BitString = .{},
     pub fn useTypedExtensions(self: *@This()) void { self.unknown_extension_raw = .{}; }
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
@@ -104,25 +125,25 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const RadioResourceConfigCommonSIB) r
     if (!has_extensions) has_extensions = v.cb_msg3_config_sib_r19 != null;
     try b.encodeBoolean(has_extensions);
     b.setPath("RadioResourceConfigCommonSIB.rach-ConfigCommon");
-    try root.encode_RACH_ConfigCommon(b, &v.rach_config_common);
+    try internal.encode_RACH_ConfigCommon(b, &v.rach_config_common);
     b.setPath("RadioResourceConfigCommonSIB.bcch-Config");
-    try root.encode_BCCH_Config(b, &v.bcch_config);
+    try internal.encode_BCCH_Config(b, &v.bcch_config);
     b.setPath("RadioResourceConfigCommonSIB.pcch-Config");
-    try root.encode_PCCH_Config(b, &v.pcch_config);
+    try internal.encode_PCCH_Config(b, &v.pcch_config);
     b.setPath("RadioResourceConfigCommonSIB.prach-Config");
-    try root.encode_PRACH_ConfigSIB(b, &v.prach_config);
+    try internal.encode_PRACH_ConfigSIB(b, &v.prach_config);
     b.setPath("RadioResourceConfigCommonSIB.pdsch-ConfigCommon");
-    try root.encode_PDSCH_ConfigCommon(b, &v.pdsch_config_common);
+    try internal.encode_PDSCH_ConfigCommon(b, &v.pdsch_config_common);
     b.setPath("RadioResourceConfigCommonSIB.pusch-ConfigCommon");
-    try root.encode_PUSCH_ConfigCommon(b, &v.pusch_config_common);
+    try internal.encode_PUSCH_ConfigCommon(b, &v.pusch_config_common);
     b.setPath("RadioResourceConfigCommonSIB.pucch-ConfigCommon");
-    try root.encode_PUCCH_ConfigCommon(b, &v.pucch_config_common);
+    try internal.encode_PUCCH_ConfigCommon(b, &v.pucch_config_common);
     b.setPath("RadioResourceConfigCommonSIB.soundingRS-UL-ConfigCommon");
-    try root.encode_SoundingRS_UL_ConfigCommon(b, &v.sounding_rs_ul_config_common);
+    try internal.encode_SoundingRS_UL_ConfigCommon(b, &v.sounding_rs_ul_config_common);
     b.setPath("RadioResourceConfigCommonSIB.uplinkPowerControlCommon");
-    try root.encode_UplinkPowerControlCommon(b, &v.uplink_power_control_common);
+    try internal.encode_UplinkPowerControlCommon(b, &v.uplink_power_control_common);
     b.setPath("RadioResourceConfigCommonSIB.ul-CyclicPrefixLength");
-    try root.encode_UL_CyclicPrefixLength(b, &v.ul_cyclic_prefix_length);
+    try internal.encode_UL_CyclicPrefixLength(b, &v.ul_cyclic_prefix_length);
     if (has_extensions) {
         var ext_count: usize = 11;
         if (v.unknown_extension_payloads.len > ext_count) ext_count = v.unknown_extension_payloads.len;
@@ -150,7 +171,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const RadioResourceConfigCommonSIB) r
                 group_payload_0.setPath("RadioResourceConfigCommonSIB.uplinkPowerControlCommon-v1020");
                 if (v.uplink_power_control_common_v1020) |*val| {
                     runtime.ignore(val);
-                    try root.encode_UplinkPowerControlCommon_v1020(group_payload_0, &val.*);
+                    try internal.encode_UplinkPowerControlCommon_v1020(group_payload_0, &val.*);
                 }
             }
             const _group_bytes = group_payload_0.bytes();
@@ -171,7 +192,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const RadioResourceConfigCommonSIB) r
                 group_payload_1.setPath("RadioResourceConfigCommonSIB.rach-ConfigCommon-v1250");
                 if (v.rach_config_common_v1250) |*val| {
                     runtime.ignore(val);
-                    try root.encode_RACH_ConfigCommon_v1250(group_payload_1, &val.*);
+                    try internal.encode_RACH_ConfigCommon_v1250(group_payload_1, &val.*);
                 }
             }
             const _group_bytes = group_payload_1.bytes();
@@ -192,7 +213,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const RadioResourceConfigCommonSIB) r
                 group_payload_2.setPath("RadioResourceConfigCommonSIB.pusch-ConfigCommon-v1270");
                 if (v.pusch_config_common_v1270) |*val| {
                     runtime.ignore(val);
-                    try root.encode_PUSCH_ConfigCommon_v1270(group_payload_2, &val.*);
+                    try internal.encode_PUSCH_ConfigCommon_v1270(group_payload_2, &val.*);
                 }
             }
             const _group_bytes = group_payload_2.bytes();
@@ -219,49 +240,49 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const RadioResourceConfigCommonSIB) r
                 group_payload_3.setPath("RadioResourceConfigCommonSIB.bcch-Config-v1310");
                 if (v.bcch_config_v1310) |*val| {
                     runtime.ignore(val);
-                    try root.encode_BCCH_Config_v1310(group_payload_3, &val.*);
+                    try internal.encode_BCCH_Config_v1310(group_payload_3, &val.*);
                 }
             }
             if (v.pcch_config_v1310 != null) {
                 group_payload_3.setPath("RadioResourceConfigCommonSIB.pcch-Config-v1310");
                 if (v.pcch_config_v1310) |*val| {
                     runtime.ignore(val);
-                    try root.encode_PCCH_Config_v1310(group_payload_3, &val.*);
+                    try internal.encode_PCCH_Config_v1310(group_payload_3, &val.*);
                 }
             }
             if (v.freq_hopping_parameters_r13 != null) {
                 group_payload_3.setPath("RadioResourceConfigCommonSIB.freqHoppingParameters-r13");
                 if (v.freq_hopping_parameters_r13) |*val| {
                     runtime.ignore(val);
-                    try root.encode_FreqHoppingParameters_r13(group_payload_3, &val.*);
+                    try internal.encode_FreqHoppingParameters_r13(group_payload_3, &val.*);
                 }
             }
             if (v.pdsch_config_common_v1310 != null) {
                 group_payload_3.setPath("RadioResourceConfigCommonSIB.pdsch-ConfigCommon-v1310");
                 if (v.pdsch_config_common_v1310) |*val| {
                     runtime.ignore(val);
-                    try root.encode_PDSCH_ConfigCommon_v1310(group_payload_3, &val.*);
+                    try internal.encode_PDSCH_ConfigCommon_v1310(group_payload_3, &val.*);
                 }
             }
             if (v.pusch_config_common_v1310 != null) {
                 group_payload_3.setPath("RadioResourceConfigCommonSIB.pusch-ConfigCommon-v1310");
                 if (v.pusch_config_common_v1310) |*val| {
                     runtime.ignore(val);
-                    try root.encode_PUSCH_ConfigCommon_v1310(group_payload_3, &val.*);
+                    try internal.encode_PUSCH_ConfigCommon_v1310(group_payload_3, &val.*);
                 }
             }
             if (v.prach_config_common_v1310 != null) {
                 group_payload_3.setPath("RadioResourceConfigCommonSIB.prach-ConfigCommon-v1310");
                 if (v.prach_config_common_v1310) |*val| {
                     runtime.ignore(val);
-                    try root.encode_PRACH_ConfigSIB_v1310(group_payload_3, &val.*);
+                    try internal.encode_PRACH_ConfigSIB_v1310(group_payload_3, &val.*);
                 }
             }
             if (v.pucch_config_common_v1310 != null) {
                 group_payload_3.setPath("RadioResourceConfigCommonSIB.pucch-ConfigCommon-v1310");
                 if (v.pucch_config_common_v1310) |*val| {
                     runtime.ignore(val);
-                    try root.encode_PUCCH_ConfigCommon_v1310(group_payload_3, &val.*);
+                    try internal.encode_PUCCH_ConfigCommon_v1310(group_payload_3, &val.*);
                 }
             }
             const _group_bytes = group_payload_3.bytes();
@@ -284,21 +305,21 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const RadioResourceConfigCommonSIB) r
                 group_payload_4.setPath("RadioResourceConfigCommonSIB.highSpeedConfig-r14");
                 if (v.high_speed_config_r14) |*val| {
                     runtime.ignore(val);
-                    try root.encode_HighSpeedConfig_r14(group_payload_4, &val.*);
+                    try internal.encode_HighSpeedConfig_r14(group_payload_4, &val.*);
                 }
             }
             if (v.prach_config_v1430 != null) {
                 group_payload_4.setPath("RadioResourceConfigCommonSIB.prach-Config-v1430");
                 if (v.prach_config_v1430) |*val| {
                     runtime.ignore(val);
-                    try root.encode_PRACH_Config_v1430(group_payload_4, &val.*);
+                    try internal.encode_PRACH_Config_v1430(group_payload_4, &val.*);
                 }
             }
             if (v.pucch_config_common_v1430 != null) {
                 group_payload_4.setPath("RadioResourceConfigCommonSIB.pucch-ConfigCommon-v1430");
                 if (v.pucch_config_common_v1430) |*val| {
                     runtime.ignore(val);
-                    try root.encode_PUCCH_ConfigCommon_v1430(group_payload_4, &val.*);
+                    try internal.encode_PUCCH_ConfigCommon_v1430(group_payload_4, &val.*);
                 }
             }
             const _group_bytes = group_payload_4.bytes();
@@ -322,28 +343,28 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const RadioResourceConfigCommonSIB) r
                 group_payload_5.setPath("RadioResourceConfigCommonSIB.prach-Config-v1530");
                 if (v.prach_config_v1530) |*val| {
                     runtime.ignore(val);
-                    try root.encode_PRACH_ConfigSIB_v1530(group_payload_5, &val.*);
+                    try internal.encode_PRACH_ConfigSIB_v1530(group_payload_5, &val.*);
                 }
             }
             if (v.ce_rss_config_r15 != null) {
                 group_payload_5.setPath("RadioResourceConfigCommonSIB.ce-RSS-Config-r15");
                 if (v.ce_rss_config_r15) |*val| {
                     runtime.ignore(val);
-                    try root.encode_RSS_Config_r15(group_payload_5, &val.*);
+                    try internal.encode_RSS_Config_r15(group_payload_5, &val.*);
                 }
             }
             if (v.wus_config_r15 != null) {
                 group_payload_5.setPath("RadioResourceConfigCommonSIB.wus-Config-r15");
                 if (v.wus_config_r15) |*val| {
                     runtime.ignore(val);
-                    try root.encode_WUS_Config_r15(group_payload_5, &val.*);
+                    try internal.encode_WUS_Config_r15(group_payload_5, &val.*);
                 }
             }
             if (v.high_speed_config_v1530 != null) {
                 group_payload_5.setPath("RadioResourceConfigCommonSIB.highSpeedConfig-v1530");
                 if (v.high_speed_config_v1530) |*val| {
                     runtime.ignore(val);
-                    try root.encode_HighSpeedConfig_v1530(group_payload_5, &val.*);
+                    try internal.encode_HighSpeedConfig_v1530(group_payload_5, &val.*);
                 }
             }
             const _group_bytes = group_payload_5.bytes();
@@ -364,7 +385,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const RadioResourceConfigCommonSIB) r
                 group_payload_6.setPath("RadioResourceConfigCommonSIB.uplinkPowerControlCommon-v1540");
                 if (v.uplink_power_control_common_v1540) |*val| {
                     runtime.ignore(val);
-                    try root.encode_UplinkPowerControlCommon_v1530(group_payload_6, &val.*);
+                    try internal.encode_UplinkPowerControlCommon_v1530(group_payload_6, &val.*);
                 }
             }
             const _group_bytes = group_payload_6.bytes();
@@ -385,7 +406,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const RadioResourceConfigCommonSIB) r
                 group_payload_7.setPath("RadioResourceConfigCommonSIB.wus-Config-v1560");
                 if (v.wus_config_v1560) |*val| {
                     runtime.ignore(val);
-                    try root.encode_WUS_Config_v1560(group_payload_7, &val.*);
+                    try internal.encode_WUS_Config_v1560(group_payload_7, &val.*);
                 }
             }
             const _group_bytes = group_payload_7.bytes();
@@ -414,49 +435,51 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const RadioResourceConfigCommonSIB) r
                 group_payload_8.setPath("RadioResourceConfigCommonSIB.wus-Config-v1610");
                 if (v.wus_config_v1610) |*val| {
                     runtime.ignore(val);
-                    try root.encode_WUS_Config_v1610(group_payload_8, &val.*);
+                    try internal.encode_WUS_Config_v1610(group_payload_8, &val.*);
                 }
             }
             if (v.high_speed_config_v1610 != null) {
                 group_payload_8.setPath("RadioResourceConfigCommonSIB.highSpeedConfig-v1610");
                 if (v.high_speed_config_v1610) |*val| {
                     runtime.ignore(val);
-                    try root.encode_HighSpeedConfig_v1610(group_payload_8, &val.*);
+                    try internal.encode_HighSpeedConfig_v1610(group_payload_8, &val.*);
                 }
             }
             if (v.crs_ch_est_mpdcch_config_common_r16 != null) {
                 group_payload_8.setPath("RadioResourceConfigCommonSIB.crs-ChEstMPDCCH-ConfigCommon-r16");
                 if (v.crs_ch_est_mpdcch_config_common_r16) |*val| {
                     runtime.ignore(val);
-                    try root.encode_CRS_ChEstMPDCCH_ConfigCommon_r16(group_payload_8, &val.*);
+                    try internal.encode_CRS_ChEstMPDCCH_ConfigCommon_r16(group_payload_8, &val.*);
                 }
             }
             if (v.gwus_config_r16 != null) {
                 group_payload_8.setPath("RadioResourceConfigCommonSIB.gwus-Config-r16");
                 if (v.gwus_config_r16) |*val| {
                     runtime.ignore(val);
-                    try root.encode_GWUS_Config_r16(group_payload_8, &val.*);
+                    try internal.encode_GWUS_Config_r16(group_payload_8, &val.*);
                 }
             }
             if (v.uplink_power_control_common_v1610 != null) {
                 group_payload_8.setPath("RadioResourceConfigCommonSIB.uplinkPowerControlCommon-v1610");
                 if (v.uplink_power_control_common_v1610) |*val| {
                     runtime.ignore(val);
-                    try root.encode_UplinkPowerControlCommon_v1610(group_payload_8, &val.*);
+                    try internal.encode_UplinkPowerControlCommon_v1610(group_payload_8, &val.*);
                 }
             }
             if (v.rss_meas_config_r16 != null) {
                 group_payload_8.setPath("RadioResourceConfigCommonSIB.rss-MeasConfig-r16");
                 if (v.rss_meas_config_r16) |*val| {
                     runtime.ignore(val);
-                    try group_payload_8.encodeEnumerated(@as(i64, val.*), 1);
+                    const _enum_int_448: i64 = @intFromEnum(val.*);
+                    try group_payload_8.encodeEnumerated(_enum_int_448, 1);
                 }
             }
             if (v.rss_meas_non_ncl_r16 != null) {
                 group_payload_8.setPath("RadioResourceConfigCommonSIB.rss-MeasNonNCL-r16");
                 if (v.rss_meas_non_ncl_r16) |*val| {
                     runtime.ignore(val);
-                    try group_payload_8.encodeEnumerated(@as(i64, val.*), 1);
+                    const _enum_int_449: i64 = @intFromEnum(val.*);
+                    try group_payload_8.encodeEnumerated(_enum_int_449, 1);
                 }
             }
             if (v.punctured_subcarriers_dl_r16 != null) {
@@ -492,14 +515,14 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const RadioResourceConfigCommonSIB) r
                 group_payload_9.setPath("RadioResourceConfigCommonSIB.pcch-Config-v1700");
                 if (v.pcch_config_v1700) |*val| {
                     runtime.ignore(val);
-                    try root.encode_PCCH_Config_v1700(group_payload_9, &val.*);
+                    try internal.encode_PCCH_Config_v1700(group_payload_9, &val.*);
                 }
             }
             if (v.ntn_config_common_r17 != null) {
                 group_payload_9.setPath("RadioResourceConfigCommonSIB.ntn-ConfigCommon-r17");
                 if (v.ntn_config_common_r17) |*val| {
                     runtime.ignore(val);
-                    try root.encode_RadioResourceConfigCommonSIB_Ntn_ConfigCommon_r17(group_payload_9, &val.*);
+                    try internal.encode_RadioResourceConfigCommonSIB_Ntn_ConfigCommon_r17(group_payload_9, &val.*);
                 }
             }
             const _group_bytes = group_payload_9.bytes();
@@ -520,7 +543,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const RadioResourceConfigCommonSIB) r
                 group_payload_10.setPath("RadioResourceConfigCommonSIB.cb-Msg3-ConfigSIB-r19");
                 if (v.cb_msg3_config_sib_r19) |*val| {
                     runtime.ignore(val);
-                    try root.encode_CB_Msg3_ConfigSIB_r19(group_payload_10, &val.*);
+                    try internal.encode_CB_Msg3_ConfigSIB_r19(group_payload_10, &val.*);
                 }
             }
             const _group_bytes = group_payload_10.bytes();
@@ -549,25 +572,25 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!RadioResourceConfigCommonSI
     var v: RadioResourceConfigCommonSIB = .{};
     const has_extensions = try b.decodeBoolean();
     b.setPath("RadioResourceConfigCommonSIB.rach-ConfigCommon");
-    v.rach_config_common = try root.decode_RACH_ConfigCommon(b);
+    v.rach_config_common = try internal.decode_RACH_ConfigCommon(b);
     b.setPath("RadioResourceConfigCommonSIB.bcch-Config");
-    v.bcch_config = try root.decode_BCCH_Config(b);
+    v.bcch_config = try internal.decode_BCCH_Config(b);
     b.setPath("RadioResourceConfigCommonSIB.pcch-Config");
-    v.pcch_config = try root.decode_PCCH_Config(b);
+    v.pcch_config = try internal.decode_PCCH_Config(b);
     b.setPath("RadioResourceConfigCommonSIB.prach-Config");
-    v.prach_config = try root.decode_PRACH_ConfigSIB(b);
+    v.prach_config = try internal.decode_PRACH_ConfigSIB(b);
     b.setPath("RadioResourceConfigCommonSIB.pdsch-ConfigCommon");
-    v.pdsch_config_common = try root.decode_PDSCH_ConfigCommon(b);
+    v.pdsch_config_common = try internal.decode_PDSCH_ConfigCommon(b);
     b.setPath("RadioResourceConfigCommonSIB.pusch-ConfigCommon");
-    v.pusch_config_common = try root.decode_PUSCH_ConfigCommon(b);
+    v.pusch_config_common = try internal.decode_PUSCH_ConfigCommon(b);
     b.setPath("RadioResourceConfigCommonSIB.pucch-ConfigCommon");
-    v.pucch_config_common = try root.decode_PUCCH_ConfigCommon(b);
+    v.pucch_config_common = try internal.decode_PUCCH_ConfigCommon(b);
     b.setPath("RadioResourceConfigCommonSIB.soundingRS-UL-ConfigCommon");
-    v.sounding_rs_ul_config_common = try root.decode_SoundingRS_UL_ConfigCommon(b);
+    v.sounding_rs_ul_config_common = try internal.decode_SoundingRS_UL_ConfigCommon(b);
     b.setPath("RadioResourceConfigCommonSIB.uplinkPowerControlCommon");
-    v.uplink_power_control_common = try root.decode_UplinkPowerControlCommon(b);
+    v.uplink_power_control_common = try internal.decode_UplinkPowerControlCommon(b);
     b.setPath("RadioResourceConfigCommonSIB.ul-CyclicPrefixLength");
-    v.ul_cyclic_prefix_length = try root.decode_UL_CyclicPrefixLength(b);
+    v.ul_cyclic_prefix_length = try internal.decode_UL_CyclicPrefixLength(b);
     v.unknown_extension_payloads = &.{};
     v.unknown_extension_raw = .{};
     v.uplink_power_control_common_v1020 = null;
@@ -625,7 +648,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!RadioResourceConfigCommonSI
                     const p_0 = try payload.decodeBoolean();
                     if (p_0) {
                         payload.setPath("RadioResourceConfigCommonSIB.uplinkPowerControlCommon-v1020");
-                        v.uplink_power_control_common_v1020 = try root.decode_UplinkPowerControlCommon_v1020(payload);
+                        v.uplink_power_control_common_v1020 = try internal.decode_UplinkPowerControlCommon_v1020(payload);
                     } else {
                         v.uplink_power_control_common_v1020 = null;
                     }
@@ -634,7 +657,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!RadioResourceConfigCommonSI
                     const p_0 = try payload.decodeBoolean();
                     if (p_0) {
                         payload.setPath("RadioResourceConfigCommonSIB.rach-ConfigCommon-v1250");
-                        v.rach_config_common_v1250 = try root.decode_RACH_ConfigCommon_v1250(payload);
+                        v.rach_config_common_v1250 = try internal.decode_RACH_ConfigCommon_v1250(payload);
                     } else {
                         v.rach_config_common_v1250 = null;
                     }
@@ -643,7 +666,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!RadioResourceConfigCommonSI
                     const p_0 = try payload.decodeBoolean();
                     if (p_0) {
                         payload.setPath("RadioResourceConfigCommonSIB.pusch-ConfigCommon-v1270");
-                        v.pusch_config_common_v1270 = try root.decode_PUSCH_ConfigCommon_v1270(payload);
+                        v.pusch_config_common_v1270 = try internal.decode_PUSCH_ConfigCommon_v1270(payload);
                     } else {
                         v.pusch_config_common_v1270 = null;
                     }
@@ -658,43 +681,43 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!RadioResourceConfigCommonSI
                     const p_6 = try payload.decodeBoolean();
                     if (p_0) {
                         payload.setPath("RadioResourceConfigCommonSIB.bcch-Config-v1310");
-                        v.bcch_config_v1310 = try root.decode_BCCH_Config_v1310(payload);
+                        v.bcch_config_v1310 = try internal.decode_BCCH_Config_v1310(payload);
                     } else {
                         v.bcch_config_v1310 = null;
                     }
                     if (p_1) {
                         payload.setPath("RadioResourceConfigCommonSIB.pcch-Config-v1310");
-                        v.pcch_config_v1310 = try root.decode_PCCH_Config_v1310(payload);
+                        v.pcch_config_v1310 = try internal.decode_PCCH_Config_v1310(payload);
                     } else {
                         v.pcch_config_v1310 = null;
                     }
                     if (p_2) {
                         payload.setPath("RadioResourceConfigCommonSIB.freqHoppingParameters-r13");
-                        v.freq_hopping_parameters_r13 = try root.decode_FreqHoppingParameters_r13(payload);
+                        v.freq_hopping_parameters_r13 = try internal.decode_FreqHoppingParameters_r13(payload);
                     } else {
                         v.freq_hopping_parameters_r13 = null;
                     }
                     if (p_3) {
                         payload.setPath("RadioResourceConfigCommonSIB.pdsch-ConfigCommon-v1310");
-                        v.pdsch_config_common_v1310 = try root.decode_PDSCH_ConfigCommon_v1310(payload);
+                        v.pdsch_config_common_v1310 = try internal.decode_PDSCH_ConfigCommon_v1310(payload);
                     } else {
                         v.pdsch_config_common_v1310 = null;
                     }
                     if (p_4) {
                         payload.setPath("RadioResourceConfigCommonSIB.pusch-ConfigCommon-v1310");
-                        v.pusch_config_common_v1310 = try root.decode_PUSCH_ConfigCommon_v1310(payload);
+                        v.pusch_config_common_v1310 = try internal.decode_PUSCH_ConfigCommon_v1310(payload);
                     } else {
                         v.pusch_config_common_v1310 = null;
                     }
                     if (p_5) {
                         payload.setPath("RadioResourceConfigCommonSIB.prach-ConfigCommon-v1310");
-                        v.prach_config_common_v1310 = try root.decode_PRACH_ConfigSIB_v1310(payload);
+                        v.prach_config_common_v1310 = try internal.decode_PRACH_ConfigSIB_v1310(payload);
                     } else {
                         v.prach_config_common_v1310 = null;
                     }
                     if (p_6) {
                         payload.setPath("RadioResourceConfigCommonSIB.pucch-ConfigCommon-v1310");
-                        v.pucch_config_common_v1310 = try root.decode_PUCCH_ConfigCommon_v1310(payload);
+                        v.pucch_config_common_v1310 = try internal.decode_PUCCH_ConfigCommon_v1310(payload);
                     } else {
                         v.pucch_config_common_v1310 = null;
                     }
@@ -705,19 +728,19 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!RadioResourceConfigCommonSI
                     const p_2 = try payload.decodeBoolean();
                     if (p_0) {
                         payload.setPath("RadioResourceConfigCommonSIB.highSpeedConfig-r14");
-                        v.high_speed_config_r14 = try root.decode_HighSpeedConfig_r14(payload);
+                        v.high_speed_config_r14 = try internal.decode_HighSpeedConfig_r14(payload);
                     } else {
                         v.high_speed_config_r14 = null;
                     }
                     if (p_1) {
                         payload.setPath("RadioResourceConfigCommonSIB.prach-Config-v1430");
-                        v.prach_config_v1430 = try root.decode_PRACH_Config_v1430(payload);
+                        v.prach_config_v1430 = try internal.decode_PRACH_Config_v1430(payload);
                     } else {
                         v.prach_config_v1430 = null;
                     }
                     if (p_2) {
                         payload.setPath("RadioResourceConfigCommonSIB.pucch-ConfigCommon-v1430");
-                        v.pucch_config_common_v1430 = try root.decode_PUCCH_ConfigCommon_v1430(payload);
+                        v.pucch_config_common_v1430 = try internal.decode_PUCCH_ConfigCommon_v1430(payload);
                     } else {
                         v.pucch_config_common_v1430 = null;
                     }
@@ -729,25 +752,25 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!RadioResourceConfigCommonSI
                     const p_3 = try payload.decodeBoolean();
                     if (p_0) {
                         payload.setPath("RadioResourceConfigCommonSIB.prach-Config-v1530");
-                        v.prach_config_v1530 = try root.decode_PRACH_ConfigSIB_v1530(payload);
+                        v.prach_config_v1530 = try internal.decode_PRACH_ConfigSIB_v1530(payload);
                     } else {
                         v.prach_config_v1530 = null;
                     }
                     if (p_1) {
                         payload.setPath("RadioResourceConfigCommonSIB.ce-RSS-Config-r15");
-                        v.ce_rss_config_r15 = try root.decode_RSS_Config_r15(payload);
+                        v.ce_rss_config_r15 = try internal.decode_RSS_Config_r15(payload);
                     } else {
                         v.ce_rss_config_r15 = null;
                     }
                     if (p_2) {
                         payload.setPath("RadioResourceConfigCommonSIB.wus-Config-r15");
-                        v.wus_config_r15 = try root.decode_WUS_Config_r15(payload);
+                        v.wus_config_r15 = try internal.decode_WUS_Config_r15(payload);
                     } else {
                         v.wus_config_r15 = null;
                     }
                     if (p_3) {
                         payload.setPath("RadioResourceConfigCommonSIB.highSpeedConfig-v1530");
-                        v.high_speed_config_v1530 = try root.decode_HighSpeedConfig_v1530(payload);
+                        v.high_speed_config_v1530 = try internal.decode_HighSpeedConfig_v1530(payload);
                     } else {
                         v.high_speed_config_v1530 = null;
                     }
@@ -756,7 +779,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!RadioResourceConfigCommonSI
                     const p_0 = try payload.decodeBoolean();
                     if (p_0) {
                         payload.setPath("RadioResourceConfigCommonSIB.uplinkPowerControlCommon-v1540");
-                        v.uplink_power_control_common_v1540 = try root.decode_UplinkPowerControlCommon_v1530(payload);
+                        v.uplink_power_control_common_v1540 = try internal.decode_UplinkPowerControlCommon_v1530(payload);
                     } else {
                         v.uplink_power_control_common_v1540 = null;
                     }
@@ -765,7 +788,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!RadioResourceConfigCommonSI
                     const p_0 = try payload.decodeBoolean();
                     if (p_0) {
                         payload.setPath("RadioResourceConfigCommonSIB.wus-Config-v1560");
-                        v.wus_config_v1560 = try root.decode_WUS_Config_v1560(payload);
+                        v.wus_config_v1560 = try internal.decode_WUS_Config_v1560(payload);
                     } else {
                         v.wus_config_v1560 = null;
                     }
@@ -782,43 +805,43 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!RadioResourceConfigCommonSI
                     const p_8 = try payload.decodeBoolean();
                     if (p_0) {
                         payload.setPath("RadioResourceConfigCommonSIB.wus-Config-v1610");
-                        v.wus_config_v1610 = try root.decode_WUS_Config_v1610(payload);
+                        v.wus_config_v1610 = try internal.decode_WUS_Config_v1610(payload);
                     } else {
                         v.wus_config_v1610 = null;
                     }
                     if (p_1) {
                         payload.setPath("RadioResourceConfigCommonSIB.highSpeedConfig-v1610");
-                        v.high_speed_config_v1610 = try root.decode_HighSpeedConfig_v1610(payload);
+                        v.high_speed_config_v1610 = try internal.decode_HighSpeedConfig_v1610(payload);
                     } else {
                         v.high_speed_config_v1610 = null;
                     }
                     if (p_2) {
                         payload.setPath("RadioResourceConfigCommonSIB.crs-ChEstMPDCCH-ConfigCommon-r16");
-                        v.crs_ch_est_mpdcch_config_common_r16 = try root.decode_CRS_ChEstMPDCCH_ConfigCommon_r16(payload);
+                        v.crs_ch_est_mpdcch_config_common_r16 = try internal.decode_CRS_ChEstMPDCCH_ConfigCommon_r16(payload);
                     } else {
                         v.crs_ch_est_mpdcch_config_common_r16 = null;
                     }
                     if (p_3) {
                         payload.setPath("RadioResourceConfigCommonSIB.gwus-Config-r16");
-                        v.gwus_config_r16 = try root.decode_GWUS_Config_r16(payload);
+                        v.gwus_config_r16 = try internal.decode_GWUS_Config_r16(payload);
                     } else {
                         v.gwus_config_r16 = null;
                     }
                     if (p_4) {
                         payload.setPath("RadioResourceConfigCommonSIB.uplinkPowerControlCommon-v1610");
-                        v.uplink_power_control_common_v1610 = try root.decode_UplinkPowerControlCommon_v1610(payload);
+                        v.uplink_power_control_common_v1610 = try internal.decode_UplinkPowerControlCommon_v1610(payload);
                     } else {
                         v.uplink_power_control_common_v1610 = null;
                     }
                     if (p_5) {
                         payload.setPath("RadioResourceConfigCommonSIB.rss-MeasConfig-r16");
-                        v.rss_meas_config_r16 = try payload.decodeEnumerated(1);
+                        v.rss_meas_config_r16 = @enumFromInt(try payload.decodeEnumerated(1));
                     } else {
                         v.rss_meas_config_r16 = null;
                     }
                     if (p_6) {
                         payload.setPath("RadioResourceConfigCommonSIB.rss-MeasNonNCL-r16");
-                        v.rss_meas_non_ncl_r16 = try payload.decodeEnumerated(1);
+                        v.rss_meas_non_ncl_r16 = @enumFromInt(try payload.decodeEnumerated(1));
                     } else {
                         v.rss_meas_non_ncl_r16 = null;
                     }
@@ -840,13 +863,13 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!RadioResourceConfigCommonSI
                     const p_1 = try payload.decodeBoolean();
                     if (p_0) {
                         payload.setPath("RadioResourceConfigCommonSIB.pcch-Config-v1700");
-                        v.pcch_config_v1700 = try root.decode_PCCH_Config_v1700(payload);
+                        v.pcch_config_v1700 = try internal.decode_PCCH_Config_v1700(payload);
                     } else {
                         v.pcch_config_v1700 = null;
                     }
                     if (p_1) {
                         payload.setPath("RadioResourceConfigCommonSIB.ntn-ConfigCommon-r17");
-                        v.ntn_config_common_r17 = try root.decode_RadioResourceConfigCommonSIB_Ntn_ConfigCommon_r17(payload);
+                        v.ntn_config_common_r17 = try internal.decode_RadioResourceConfigCommonSIB_Ntn_ConfigCommon_r17(payload);
                     } else {
                         v.ntn_config_common_r17 = null;
                     }
@@ -855,7 +878,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!RadioResourceConfigCommonSI
                     const p_0 = try payload.decodeBoolean();
                     if (p_0) {
                         payload.setPath("RadioResourceConfigCommonSIB.cb-Msg3-ConfigSIB-r19");
-                        v.cb_msg3_config_sib_r19 = try root.decode_CB_Msg3_ConfigSIB_r19(payload);
+                        v.cb_msg3_config_sib_r19 = try internal.decode_CB_Msg3_ConfigSIB_r19(payload);
                     } else {
                         v.cb_msg3_config_sib_r19 = null;
                     }

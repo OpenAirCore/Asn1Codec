@@ -33,6 +33,7 @@ func zigHeader(b *zbuf) {
 	b.add("const std = @import(\"std\");")
 	b.add("const runtime = @import(\"zigruntime\");")
 	b.add("const root = @import(\"root.zig\");")
+	b.add("const internal = @import(\"_internal.zig\");")
 	b.add("")
 }
 
@@ -141,7 +142,7 @@ func (z *zigGen) emitZigAssignment(e *zigEntry) {
 	case ast.KindBitString:
 		z.emitZigBitString(&b, a, tname)
 	case ast.KindEnumerated:
-		z.emitZigEnumerated(&b, a, tname)
+		z.emitZigEnumerated(&b, a, tname, e.kind == zigEntrySynthetic)
 	case ast.KindSequence:
 		z.emitZigSequence(&b, a, tname)
 	case ast.KindChoice:
@@ -176,19 +177,33 @@ func (z *zigGen) addZigConst(name string, value int64) {
 	z.consts = append(z.consts, zigConstDef{name: name, value: fmt.Sprintf("%d", value)})
 }
 
+func (z *zigGen) addZigEnumConst(name, enumType, variant string, value int64) {
+	name = zigIdent(semantic.SanitizeGoIdent(name))
+	if z.constSet[name] {
+		return
+	}
+	z.constSet[name] = true
+	z.consts = append(z.consts, zigConstDef{
+		name:        name,
+		value:       fmt.Sprintf("%d", value),
+		enumType:    enumType,
+		enumVariant: variant,
+	})
+}
+
 func (z *zigGen) emitZigAlias(e *zigEntry) {
 	var b zbuf
 	zigHeader(&b)
 	base := zigTypeRef(e.aliasBase)
 	b.add("pub const %s = root.%s;", zigTypeRef(e.name), base)
 	b.add("pub fn encodeImpl(b: *runtime.Encoder, v: *const %s) runtime.Error!void {", zigTypeRef(e.name))
-	b.add("    return root.encode_%s(b, v);", e.aliasBase)
+	b.add("    return internal.encode_%s(b, v);", e.aliasBase)
 	b.add("}")
 	b.add("pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!%s {", zigTypeRef(e.name))
-	b.add("    return root.decode_%s(b);", e.aliasBase)
+	b.add("    return internal.decode_%s(b);", e.aliasBase)
 	b.add("}")
 	b.add("pub fn validateImpl(v: *const %s) runtime.Error!void {", zigTypeRef(e.name))
-	b.add("    return root.validate_%s(v);", e.aliasBase)
+	b.add("    return internal.validate_%s(v);", e.aliasBase)
 	b.add("}")
 	z.files[z.zigFileName(e.name)] = b.String()
 	z.addExportEntry(e.name)
@@ -210,20 +225,37 @@ func (z *zigGen) emitUnsupportedAlias(b *zbuf, name, tname, zigType string) {
 }
 
 func (z *zigGen) emitTypeMethodsStruct(b *zbuf, tname string) {
+	b.add("    /// Low-level entry point for callers that already own a `runtime.Encoder`.")
 	b.add("    pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {")
 	b.add("        return encodeImpl(b, self);")
 	b.add("    }")
+	b.add("    /// Low-level entry point for callers that already own a `runtime.Decoder`.")
 	b.add("    pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {")
 	b.add("        return decodeImpl(b);")
 	b.add("    }")
+	b.add("    /// Semantic validation; returns `error.ConstraintViolation` on failure.")
 	b.add("    pub fn validate(self: *const @This()) runtime.Error!void {")
 	b.add("        return validateImpl(self);")
 	b.add("    }")
+	b.add("    /// High-level helper: allocate and return the encoded bytes.")
 	b.add("    pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {")
 	b.add("        return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);")
 	b.add("    }")
+	b.add("    /// High-level helper: encode into a caller-provided buffer without allocating.")
+	b.add("    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {")
+	b.add("        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);")
+	b.add("    }")
+	b.add("    /// High-level helper: decode and own all allocations in an internal arena.")
 	b.add("    pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {")
-	b.add("        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);")
+	b.add("        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);")
+	b.add("    }")
+	b.add("    /// High-level helper: decode using a caller-owned arena.")
+	b.add("    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {")
+	b.add("        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);")
+	b.add("    }")
+	b.add("    /// High-level helper: decode using a caller-provided allocator.")
+	b.add("    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {")
+	b.add("        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);")
 	b.add("    }")
 }
 
@@ -400,31 +432,42 @@ func (z *zigGen) emitZigBitString(b *zbuf, a *ast.Assignment, tname string) {
 	b.add("pub fn validateImpl(v: *const %s) runtime.Error!void { _ = v; }", tname)
 }
 
-func (z *zigGen) emitZigEnumerated(b *zbuf, a *ast.Assignment, tname string) {
+func (z *zigGen) emitZigEnumerated(b *zbuf, a *ast.Assignment, tname string, isSynthetic bool) {
 	b.add("// %s is an ENUMERATED type", a.Name)
-	b.add("pub const %s = i64;", tname)
-	b.add("")
-	for i, name := range a.Type.EnumValues {
-		cname := semantic.SanitizeGoIdent(a.Name) + semantic.ToGoExportedName(name)
-		z.addZigConst(cname, int64(i))
-	}
+	variants := z.enumVariantNames(a.Type)
 	n := len(a.Type.EnumValues)
 	rootCount := n
 	if a.Type.Extensible && a.Type.RootFieldCount > 0 {
 		rootCount = a.Type.RootFieldCount
 	}
+	b.add("pub const %s = enum(i64) {", tname)
+	for i, variant := range variants {
+		b.add("    %s = %d,", variant, i)
+	}
+	if a.Type.Extensible {
+		b.add("    _,")
+	}
+	b.add("};")
+	b.add("")
+	if !isSynthetic {
+		for i, name := range a.Type.EnumValues {
+			cname := semantic.SanitizeGoIdent(a.Name) + semantic.ToGoExportedName(name)
+			z.addZigEnumConst(cname, a.Name, variants[i], int64(i))
+		}
+	}
 	b.add("pub fn encodeImpl(b: *runtime.Encoder, v: *const %s) runtime.Error!void {", tname)
 	b.add("    b.setPath(\"%s\");", a.Name)
+	b.add("    const _int: i64 = @intFromEnum(v.*);")
 	if a.Type.Extensible {
-		b.add("    if (v.* < %d) {", rootCount)
+		b.add("    if (_int < %d) {", rootCount)
 		b.add("        try b.encodeBoolean(false);")
-		b.add("        try b.encodeConstrainedInt(v.*, 0, %d);", rootCount-1)
+		b.add("        try b.encodeConstrainedInt(_int, 0, %d);", rootCount-1)
 		b.add("    } else {")
 		b.add("        try b.encodeBoolean(true);")
-		b.add("        try b.encodeNormallySmallLength(v.* - %d);", rootCount)
+		b.add("        try b.encodeNormallySmallLength(_int - %d);", rootCount)
 		b.add("    }")
 	} else {
-		b.add("    try b.encodeEnumerated(v.*, %d);", rootCount)
+		b.add("    try b.encodeEnumerated(_int, %d);", rootCount)
 	}
 	b.add("}")
 	b.add("")
@@ -436,11 +479,24 @@ func (z *zigGen) emitZigEnumerated(b *zbuf, a *ast.Assignment, tname string) {
 		b.add("    const ext = try b.decodeBoolean();")
 		b.add("    if (ext) {")
 		b.add("        const ns = try b.decodeNormallySmallLength();")
-		b.add("        return %d + ns;", rootCount)
+		b.add("        const _raw = std.math.add(i64, %d, ns) catch return b.fail(error.ConstraintViolation);", rootCount)
+		b.add("        return @enumFromInt(_raw);")
 		b.add("    }")
-		b.add("    return try b.decodeConstrainedInt(0, %d);", rootCount-1)
+		b.add("    const _raw = try b.decodeConstrainedInt(0, %d);", rootCount-1)
+		b.add("    return switch (_raw) {")
+		for i := 0; i < rootCount && i < len(variants); i++ {
+			b.add("        %d => .%s,", i, variants[i])
+		}
+		b.add("        else => return b.fail(error.InvalidEnum),")
+		b.add("    };")
 	} else {
-		b.add("    return try b.decodeEnumerated(%d);", rootCount)
+		b.add("    const _raw = try b.decodeEnumerated(%d);", rootCount)
+		b.add("    return switch (_raw) {")
+		for i := 0; i < n && i < len(variants); i++ {
+			b.add("        %d => .%s,", i, variants[i])
+		}
+		b.add("        else => return b.fail(error.InvalidEnum),")
+		b.add("    };")
 	}
 	b.add("}")
 	b.add("")
@@ -519,18 +575,18 @@ func (z *zigGen) emitZigRef(b *zbuf, a *ast.Assignment, tname string) {
 	b.add("")
 	b.add("pub fn encodeImpl(b: *runtime.Encoder, v: *const %s) runtime.Error!void {", tname)
 	b.add("    b.setPath(\"%s\");", a.Name)
-	b.add("    return root.encode_%s(b, v);", safeName)
+	b.add("    return internal.encode_%s(b, v);", safeName)
 	b.add("}")
 	b.add("")
 	b.add("pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!%s {", tname)
 	b.add("    try b.enter();")
 	b.add("    defer b.leave();")
 	b.add("    b.setPath(\"%s\");", a.Name)
-	b.add("    return root.decode_%s(b);", safeName)
+	b.add("    return internal.decode_%s(b);", safeName)
 	b.add("}")
 	b.add("")
 	b.add("pub fn validateImpl(v: *const %s) runtime.Error!void {", tname)
-	b.add("    return root.validate_%s(v);", safeName)
+	b.add("    return internal.validate_%s(v);", safeName)
 	b.add("}")
 }
 
@@ -547,6 +603,7 @@ func (z *zigGen) emitZigSequenceOfInto(b *zbuf, a *ast.Assignment, tname string)
 	}
 	elem := *t.ElementType
 	elemZig, elemSynth, _ := z.seqOfElem(*t, a.Name, "Item")
+	z.emitInlineEnumDecls(b, a.Name)
 	c := t.Constraints
 	minS, maxS, minRef, maxRef := z.sem.SizeRange(c)
 	minA := z.zigIntBound(minS, minRef)
@@ -560,7 +617,7 @@ func (z *zigGen) emitZigSequenceOfInto(b *zbuf, a *ast.Assignment, tname string)
 	b.add("    try runtime.encodeList(b, %s, v.*, %s, %s, %t, struct {", elemZig, minA, maxA, ext)
 	b.add("        fn item(enc: *runtime.Encoder, item_val: *const %s) runtime.Error!void {", elemZig)
 	if elemSynth != "" {
-		b.add("            try root.encode_%s(enc, &item_val.*);", elemSynth)
+		b.add("            try internal.encode_%s(enc, &item_val.*);", elemSynth)
 	} else {
 		z.emitEncodeValueWithBuf(b, elem, "item_val.*", "            ", a.Name, "", "enc")
 	}

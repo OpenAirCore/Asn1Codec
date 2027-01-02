@@ -3,20 +3,58 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // PagingWeight_NB_r14 is an ENUMERATED type
-pub const PagingWeight_NB_r14 = i64;
+pub const PagingWeight_NB_r14 = enum(i64) {
+    w1 = 0,
+    w2 = 1,
+    w3 = 2,
+    w4 = 3,
+    w5 = 4,
+    w6 = 5,
+    w7 = 6,
+    w8 = 7,
+    w9 = 8,
+    w10 = 9,
+    w11 = 10,
+    w12 = 11,
+    w13 = 12,
+    w14 = 13,
+    w15 = 14,
+    w16 = 15,
+};
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const PagingWeight_NB_r14) runtime.Error!void {
     b.setPath("PagingWeight_NB_r14");
-    try b.encodeEnumerated(v.*, 16);
+    const _int: i64 = @intFromEnum(v.*);
+    try b.encodeEnumerated(_int, 16);
 }
 
 pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!PagingWeight_NB_r14 {
     try b.enter();
     defer b.leave();
     b.setPath("PagingWeight_NB_r14");
-    return try b.decodeEnumerated(16);
+    const _raw = try b.decodeEnumerated(16);
+    return switch (_raw) {
+        0 => .w1,
+        1 => .w2,
+        2 => .w3,
+        3 => .w4,
+        4 => .w5,
+        5 => .w6,
+        6 => .w7,
+        7 => .w8,
+        8 => .w9,
+        9 => .w10,
+        10 => .w11,
+        11 => .w12,
+        12 => .w13,
+        13 => .w14,
+        14 => .w15,
+        15 => .w16,
+        else => return b.fail(error.InvalidEnum),
+    };
 }
 
 pub fn validateImpl(v: *const PagingWeight_NB_r14) runtime.Error!void { _ = v; }

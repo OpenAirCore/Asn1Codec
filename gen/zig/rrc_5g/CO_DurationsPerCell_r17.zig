@@ -3,41 +3,59 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // CO_DurationsPerCell_r17 is a SEQUENCE type
 pub const CO_DurationsPerCell_r17 = struct {
     serving_cell_id_r17: root.ServCellIndex = 0,
     position_in_dci_r17: i64 = 0,
-    subcarrier_spacing_r17: root.SubcarrierSpacing = 0,
+    subcarrier_spacing_r17: root.SubcarrierSpacing = @as(root.SubcarrierSpacing, .k_hz15),
     co_duration_list_r17: []root.CO_Duration_r17 = &.{},
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const CO_DurationsPerCell_r17) runtime.Error!void {
     b.setPath("CO_DurationsPerCell_r17");
     b.setPath("CO_DurationsPerCell_r17.servingCellId-r17");
-    try root.encode_ServCellIndex(b, &v.serving_cell_id_r17);
+    try internal.encode_ServCellIndex(b, &v.serving_cell_id_r17);
     b.setPath("CO_DurationsPerCell_r17.positionInDCI-r17");
     try b.encodeConstrainedInt(@as(i64, v.position_in_dci_r17), 0, 127);
     b.setPath("CO_DurationsPerCell_r17.subcarrierSpacing-r17");
-    try root.encode_SubcarrierSpacing(b, &v.subcarrier_spacing_r17);
+    try internal.encode_SubcarrierSpacing(b, &v.subcarrier_spacing_r17);
     b.setPath("CO_DurationsPerCell_r17.co-DurationList-r17");
-    try runtime.encodeList(b, root.CO_Duration_r17, v.co_duration_list_r17, 1, 64, false, root.encode_CO_Duration_r17);
+    try runtime.encodeList(b, root.CO_Duration_r17, v.co_duration_list_r17, 1, 64, false, internal.encode_CO_Duration_r17);
 }
 
 pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!CO_DurationsPerCell_r17 {
@@ -46,13 +64,13 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!CO_DurationsPerCell_r17 {
     b.setPath("CO_DurationsPerCell_r17");
     var v: CO_DurationsPerCell_r17 = .{};
     b.setPath("CO_DurationsPerCell_r17.servingCellId-r17");
-    v.serving_cell_id_r17 = try root.decode_ServCellIndex(b);
+    v.serving_cell_id_r17 = try internal.decode_ServCellIndex(b);
     b.setPath("CO_DurationsPerCell_r17.positionInDCI-r17");
     v.position_in_dci_r17 = try b.decodeConstrainedInt(0, 127);
     b.setPath("CO_DurationsPerCell_r17.subcarrierSpacing-r17");
-    v.subcarrier_spacing_r17 = try root.decode_SubcarrierSpacing(b);
+    v.subcarrier_spacing_r17 = try internal.decode_SubcarrierSpacing(b);
     b.setPath("CO_DurationsPerCell_r17.co-DurationList-r17");
-    v.co_duration_list_r17 = try runtime.decodeList(b, root.CO_Duration_r17, 1, 64, false, root.decode_CO_Duration_r17);
+    v.co_duration_list_r17 = try runtime.decodeList(b, root.CO_Duration_r17, 1, 64, false, internal.decode_CO_Duration_r17);
     return v;
 }
 

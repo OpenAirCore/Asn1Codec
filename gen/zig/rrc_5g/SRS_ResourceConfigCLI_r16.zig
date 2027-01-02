@@ -3,31 +3,49 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // SRS_ResourceConfigCLI_r16 is a SEQUENCE type
 pub const SRS_ResourceConfigCLI_r16 = struct {
     srs_resource_r16: root.SRS_Resource = .{},
-    srs_scs_r16: root.SubcarrierSpacing = 0,
+    srs_scs_r16: root.SubcarrierSpacing = @as(root.SubcarrierSpacing, .k_hz15),
     ref_serv_cell_index_r16: ?root.ServCellIndex = null,
     ref_bwp_r16: root.BWP_Id = 0,
     unknown_extension_payloads: []?[]u8 = &.{},
     unknown_extension_raw: runtime.BitString = .{},
     pub fn useTypedExtensions(self: *@This()) void { self.unknown_extension_raw = .{}; }
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
@@ -37,18 +55,18 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const SRS_ResourceConfigCLI_r16) runt
     try b.encodeBoolean(has_extensions);
     try b.encodeBoolean(v.ref_serv_cell_index_r16 != null);
     b.setPath("SRS_ResourceConfigCLI_r16.srs-Resource-r16");
-    try root.encode_SRS_Resource(b, &v.srs_resource_r16);
+    try internal.encode_SRS_Resource(b, &v.srs_resource_r16);
     b.setPath("SRS_ResourceConfigCLI_r16.srs-SCS-r16");
-    try root.encode_SubcarrierSpacing(b, &v.srs_scs_r16);
+    try internal.encode_SubcarrierSpacing(b, &v.srs_scs_r16);
     if (v.ref_serv_cell_index_r16 != null) {
         b.setPath("SRS_ResourceConfigCLI_r16.refServCellIndex-r16");
         if (v.ref_serv_cell_index_r16) |*val| {
             runtime.ignore(val);
-            try root.encode_ServCellIndex(b, &val.*);
+            try internal.encode_ServCellIndex(b, &val.*);
         }
     }
     b.setPath("SRS_ResourceConfigCLI_r16.refBWP-r16");
-    try root.encode_BWP_Id(b, &v.ref_bwp_r16);
+    try internal.encode_BWP_Id(b, &v.ref_bwp_r16);
     if (has_extensions) {
         if (v.unknown_extension_raw.bit_len > 0) {
             try b.writeBitStringRaw(v.unknown_extension_raw);
@@ -82,17 +100,17 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SRS_ResourceConfigCLI_r16 {
     const has_extensions = try b.decodeBoolean();
     const _p_2 = try b.decodeBoolean();
     b.setPath("SRS_ResourceConfigCLI_r16.srs-Resource-r16");
-    v.srs_resource_r16 = try root.decode_SRS_Resource(b);
+    v.srs_resource_r16 = try internal.decode_SRS_Resource(b);
     b.setPath("SRS_ResourceConfigCLI_r16.srs-SCS-r16");
-    v.srs_scs_r16 = try root.decode_SubcarrierSpacing(b);
+    v.srs_scs_r16 = try internal.decode_SubcarrierSpacing(b);
     if (_p_2) {
         b.setPath("SRS_ResourceConfigCLI_r16.refServCellIndex-r16");
-        v.ref_serv_cell_index_r16 = try root.decode_ServCellIndex(b);
+        v.ref_serv_cell_index_r16 = try internal.decode_ServCellIndex(b);
     } else {
         v.ref_serv_cell_index_r16 = null;
     }
     b.setPath("SRS_ResourceConfigCLI_r16.refBWP-r16");
-    v.ref_bwp_r16 = try root.decode_BWP_Id(b);
+    v.ref_bwp_r16 = try internal.decode_BWP_Id(b);
     v.unknown_extension_payloads = &.{};
     v.unknown_extension_raw = .{};
     if (has_extensions) {

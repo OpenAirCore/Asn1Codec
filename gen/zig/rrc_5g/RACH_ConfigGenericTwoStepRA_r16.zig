@@ -3,36 +3,60 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
+
+pub const RACH_ConfigGenericTwoStepRA_r16_MsgA_RO_FDM_r16 = enum(i64) { one = 0, two = 1, four = 2, eight = 3, };
+pub const RACH_ConfigGenericTwoStepRA_r16_MsgA_PreamblePowerRampingStep_r16 = enum(i64) { db0 = 0, db2 = 1, db4 = 2, db6 = 3, };
+pub const RACH_ConfigGenericTwoStepRA_r16_MsgB_ResponseWindow_r16 = enum(i64) { sl1 = 0, sl2 = 1, sl4 = 2, sl8 = 3, sl10 = 4, sl20 = 5, sl40 = 6, sl80 = 7, sl160 = 8, sl320 = 9, };
+pub const RACH_ConfigGenericTwoStepRA_r16_PreambleTransMax_r16 = enum(i64) { n3 = 0, n4 = 1, n5 = 2, n6 = 3, n7 = 4, n8 = 5, n10 = 6, n20 = 7, n50 = 8, n100 = 9, n200 = 10, };
+pub const RACH_ConfigGenericTwoStepRA_r16_MsgB_ResponseWindow_v1700 = enum(i64) { sl240 = 0, sl640 = 1, sl960 = 2, sl1280 = 3, sl1920 = 4, sl2560 = 5, };
 
 // RACH_ConfigGenericTwoStepRA_r16 is a SEQUENCE type
 pub const RACH_ConfigGenericTwoStepRA_r16 = struct {
     msg_a_prach_configuration_index_r16: ?i64 = null,
-    msg_a_ro_fdm_r16: ?i64 = null,
+    msg_a_ro_fdm_r16: ?RACH_ConfigGenericTwoStepRA_r16_MsgA_RO_FDM_r16 = null,
     msg_a_ro_frequency_start_r16: ?i64 = null,
     msg_a_zero_correlation_zone_config_r16: ?i64 = null,
-    msg_a_preamble_power_ramping_step_r16: ?i64 = null,
+    msg_a_preamble_power_ramping_step_r16: ?RACH_ConfigGenericTwoStepRA_r16_MsgA_PreamblePowerRampingStep_r16 = null,
     msg_a_preamble_received_target_power_r16: ?i64 = null,
-    msg_b_response_window_r16: ?i64 = null,
-    preamble_trans_max_r16: ?i64 = null,
-    msg_b_response_window_v1700: ?i64 = null,
+    msg_b_response_window_r16: ?RACH_ConfigGenericTwoStepRA_r16_MsgB_ResponseWindow_r16 = null,
+    preamble_trans_max_r16: ?RACH_ConfigGenericTwoStepRA_r16_PreambleTransMax_r16 = null,
+    msg_b_response_window_v1700: ?RACH_ConfigGenericTwoStepRA_r16_MsgB_ResponseWindow_v1700 = null,
     unknown_extension_payloads: []?[]u8 = &.{},
     unknown_extension_raw: runtime.BitString = .{},
     pub fn useTypedExtensions(self: *@This()) void { self.unknown_extension_raw = .{}; }
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
@@ -60,7 +84,8 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const RACH_ConfigGenericTwoStepRA_r16
         b.setPath("RACH_ConfigGenericTwoStepRA_r16.msgA-RO-FDM-r16");
         if (v.msg_a_ro_fdm_r16) |*val| {
             runtime.ignore(val);
-            try b.encodeEnumerated(@as(i64, val.*), 4);
+            const _enum_int_545: i64 = @intFromEnum(val.*);
+            try b.encodeEnumerated(_enum_int_545, 4);
         }
     }
     if (v.msg_a_ro_frequency_start_r16 != null) {
@@ -81,7 +106,8 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const RACH_ConfigGenericTwoStepRA_r16
         b.setPath("RACH_ConfigGenericTwoStepRA_r16.msgA-PreamblePowerRampingStep-r16");
         if (v.msg_a_preamble_power_ramping_step_r16) |*val| {
             runtime.ignore(val);
-            try b.encodeEnumerated(@as(i64, val.*), 4);
+            const _enum_int_546: i64 = @intFromEnum(val.*);
+            try b.encodeEnumerated(_enum_int_546, 4);
         }
     }
     if (v.msg_a_preamble_received_target_power_r16 != null) {
@@ -95,14 +121,16 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const RACH_ConfigGenericTwoStepRA_r16
         b.setPath("RACH_ConfigGenericTwoStepRA_r16.msgB-ResponseWindow-r16");
         if (v.msg_b_response_window_r16) |*val| {
             runtime.ignore(val);
-            try b.encodeEnumerated(@as(i64, val.*), 10);
+            const _enum_int_547: i64 = @intFromEnum(val.*);
+            try b.encodeEnumerated(_enum_int_547, 10);
         }
     }
     if (v.preamble_trans_max_r16 != null) {
         b.setPath("RACH_ConfigGenericTwoStepRA_r16.preambleTransMax-r16");
         if (v.preamble_trans_max_r16) |*val| {
             runtime.ignore(val);
-            try b.encodeEnumerated(@as(i64, val.*), 11);
+            const _enum_int_548: i64 = @intFromEnum(val.*);
+            try b.encodeEnumerated(_enum_int_548, 11);
         }
     }
     if (has_extensions) {
@@ -132,7 +160,8 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const RACH_ConfigGenericTwoStepRA_r16
                 group_payload_0.setPath("RACH_ConfigGenericTwoStepRA_r16.msgB-ResponseWindow-v1700");
                 if (v.msg_b_response_window_v1700) |*val| {
                     runtime.ignore(val);
-                    try group_payload_0.encodeEnumerated(@as(i64, val.*), 6);
+                    const _enum_int_549: i64 = @intFromEnum(val.*);
+                    try group_payload_0.encodeEnumerated(_enum_int_549, 6);
                 }
             }
             const _group_bytes = group_payload_0.bytes();
@@ -176,7 +205,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!RACH_ConfigGenericTwoStepRA
     }
     if (_p_1) {
         b.setPath("RACH_ConfigGenericTwoStepRA_r16.msgA-RO-FDM-r16");
-        v.msg_a_ro_fdm_r16 = try b.decodeEnumerated(4);
+        v.msg_a_ro_fdm_r16 = @enumFromInt(try b.decodeEnumerated(4));
     } else {
         v.msg_a_ro_fdm_r16 = null;
     }
@@ -194,7 +223,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!RACH_ConfigGenericTwoStepRA
     }
     if (_p_4) {
         b.setPath("RACH_ConfigGenericTwoStepRA_r16.msgA-PreamblePowerRampingStep-r16");
-        v.msg_a_preamble_power_ramping_step_r16 = try b.decodeEnumerated(4);
+        v.msg_a_preamble_power_ramping_step_r16 = @enumFromInt(try b.decodeEnumerated(4));
     } else {
         v.msg_a_preamble_power_ramping_step_r16 = null;
     }
@@ -206,13 +235,13 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!RACH_ConfigGenericTwoStepRA
     }
     if (_p_6) {
         b.setPath("RACH_ConfigGenericTwoStepRA_r16.msgB-ResponseWindow-r16");
-        v.msg_b_response_window_r16 = try b.decodeEnumerated(10);
+        v.msg_b_response_window_r16 = @enumFromInt(try b.decodeEnumerated(10));
     } else {
         v.msg_b_response_window_r16 = null;
     }
     if (_p_7) {
         b.setPath("RACH_ConfigGenericTwoStepRA_r16.preambleTransMax-r16");
-        v.preamble_trans_max_r16 = try b.decodeEnumerated(11);
+        v.preamble_trans_max_r16 = @enumFromInt(try b.decodeEnumerated(11));
     } else {
         v.preamble_trans_max_r16 = null;
     }
@@ -243,7 +272,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!RACH_ConfigGenericTwoStepRA
                     const p_0 = try payload.decodeBoolean();
                     if (p_0) {
                         payload.setPath("RACH_ConfigGenericTwoStepRA_r16.msgB-ResponseWindow-v1700");
-                        v.msg_b_response_window_v1700 = try payload.decodeEnumerated(6);
+                        v.msg_b_response_window_v1700 = @enumFromInt(try payload.decodeEnumerated(6));
                     } else {
                         v.msg_b_response_window_v1700 = null;
                     }

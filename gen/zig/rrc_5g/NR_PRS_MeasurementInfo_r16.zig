@@ -3,30 +3,50 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
+
+pub const NR_PRS_MeasurementInfo_r16_Nr_MeasPRS_length_r16 = enum(i64) { ms1dot5 = 0, ms3 = 1, ms3dot5 = 2, ms4 = 3, ms5dot5 = 4, ms6 = 5, ms10 = 6, ms20 = 7, };
 
 // NR_PRS_MeasurementInfo_r16 is a SEQUENCE type
 pub const NR_PRS_MeasurementInfo_r16 = struct {
     dl_prs_point_a_r16: root.ARFCN_ValueNR = 0,
     nr_meas_prs_repetition_and_offset_r16: root.NR_PRS_MeasurementInfo_r16_Nr_MeasPRS_RepetitionAndOffset_r16 = .{ .none = {} },
-    nr_meas_prs_length_r16: i64 = 0,
+    nr_meas_prs_length_r16: NR_PRS_MeasurementInfo_r16_Nr_MeasPRS_length_r16 = @as(NR_PRS_MeasurementInfo_r16_Nr_MeasPRS_length_r16, .ms1dot5),
     unknown_extension_payloads: []?[]u8 = &.{},
     unknown_extension_raw: runtime.BitString = .{},
     pub fn useTypedExtensions(self: *@This()) void { self.unknown_extension_raw = .{}; }
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
@@ -35,11 +55,12 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const NR_PRS_MeasurementInfo_r16) run
     const has_extensions: bool = v.unknown_extension_payloads.len > 0 or v.unknown_extension_raw.bit_len > 0;
     try b.encodeBoolean(has_extensions);
     b.setPath("NR_PRS_MeasurementInfo_r16.dl-PRS-PointA-r16");
-    try root.encode_ARFCN_ValueNR(b, &v.dl_prs_point_a_r16);
+    try internal.encode_ARFCN_ValueNR(b, &v.dl_prs_point_a_r16);
     b.setPath("NR_PRS_MeasurementInfo_r16.nr-MeasPRS-RepetitionAndOffset-r16");
-    try root.encode_NR_PRS_MeasurementInfo_r16_Nr_MeasPRS_RepetitionAndOffset_r16(b, &v.nr_meas_prs_repetition_and_offset_r16);
+    try internal.encode_NR_PRS_MeasurementInfo_r16_Nr_MeasPRS_RepetitionAndOffset_r16(b, &v.nr_meas_prs_repetition_and_offset_r16);
     b.setPath("NR_PRS_MeasurementInfo_r16.nr-MeasPRS-length-r16");
-    try b.encodeEnumerated(@as(i64, v.nr_meas_prs_length_r16), 8);
+    const _enum_int_292: i64 = @intFromEnum(v.nr_meas_prs_length_r16);
+    try b.encodeEnumerated(_enum_int_292, 8);
     if (has_extensions) {
         if (v.unknown_extension_raw.bit_len > 0) {
             try b.writeBitStringRaw(v.unknown_extension_raw);
@@ -72,11 +93,11 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!NR_PRS_MeasurementInfo_r16 
     var v: NR_PRS_MeasurementInfo_r16 = .{};
     const has_extensions = try b.decodeBoolean();
     b.setPath("NR_PRS_MeasurementInfo_r16.dl-PRS-PointA-r16");
-    v.dl_prs_point_a_r16 = try root.decode_ARFCN_ValueNR(b);
+    v.dl_prs_point_a_r16 = try internal.decode_ARFCN_ValueNR(b);
     b.setPath("NR_PRS_MeasurementInfo_r16.nr-MeasPRS-RepetitionAndOffset-r16");
-    v.nr_meas_prs_repetition_and_offset_r16 = try root.decode_NR_PRS_MeasurementInfo_r16_Nr_MeasPRS_RepetitionAndOffset_r16(b);
+    v.nr_meas_prs_repetition_and_offset_r16 = try internal.decode_NR_PRS_MeasurementInfo_r16_Nr_MeasPRS_RepetitionAndOffset_r16(b);
     b.setPath("NR_PRS_MeasurementInfo_r16.nr-MeasPRS-length-r16");
-    v.nr_meas_prs_length_r16 = try b.decodeEnumerated(8);
+    v.nr_meas_prs_length_r16 = @enumFromInt(try b.decodeEnumerated(8));
     v.unknown_extension_payloads = &.{};
     v.unknown_extension_raw = .{};
     if (has_extensions) {

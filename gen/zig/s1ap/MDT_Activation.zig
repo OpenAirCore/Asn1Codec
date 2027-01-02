@@ -3,18 +3,26 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // MDT_Activation is an ENUMERATED type
-pub const MDT_Activation = i64;
+pub const MDT_Activation = enum(i64) {
+    immediate_mdt_only = 0,
+    immediate_mdt_and_trace = 1,
+    logged_mdt_only = 2,
+    logged_mbsfn_mdt = 3,
+    _,
+};
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const MDT_Activation) runtime.Error!void {
     b.setPath("MDT_Activation");
-    if (v.* < 3) {
+    const _int: i64 = @intFromEnum(v.*);
+    if (_int < 3) {
         try b.encodeBoolean(false);
-        try b.encodeConstrainedInt(v.*, 0, 2);
+        try b.encodeConstrainedInt(_int, 0, 2);
     } else {
         try b.encodeBoolean(true);
-        try b.encodeNormallySmallLength(v.* - 3);
+        try b.encodeNormallySmallLength(_int - 3);
     }
 }
 
@@ -25,9 +33,16 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!MDT_Activation {
     const ext = try b.decodeBoolean();
     if (ext) {
         const ns = try b.decodeNormallySmallLength();
-        return 3 + ns;
+        const _raw = std.math.add(i64, 3, ns) catch return b.fail(error.ConstraintViolation);
+        return @enumFromInt(_raw);
     }
-    return try b.decodeConstrainedInt(0, 2);
+    const _raw = try b.decodeConstrainedInt(0, 2);
+    return switch (_raw) {
+        0 => .immediate_mdt_only,
+        1 => .immediate_mdt_and_trace,
+        2 => .logged_mdt_only,
+        else => return b.fail(error.InvalidEnum),
+    };
 }
 
 pub fn validateImpl(v: *const MDT_Activation) runtime.Error!void { _ = v; }

@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // SpatialRelationforResourceID is a SEQUENCE OF type
 pub const SpatialRelationforResourceID = []root.SpatialRelationforResourceIDItem;
@@ -11,7 +12,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const SpatialRelationforResourceID) r
     b.setPath("SpatialRelationforResourceID");
     try runtime.encodeList(b, root.SpatialRelationforResourceIDItem, v.*, 1, root.maxnoSpatialRelations, false, struct {
         fn item(enc: *runtime.Encoder, item_val: *const root.SpatialRelationforResourceIDItem) runtime.Error!void {
-            try root.encode_SpatialRelationforResourceIDItem(enc, &item_val.*);
+            try internal.encode_SpatialRelationforResourceIDItem(enc, &item_val.*);
         }
     }.item);
 }
@@ -22,7 +23,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SpatialRelationforResourceI
     b.setPath("SpatialRelationforResourceID");
     return try runtime.decodeList(b, root.SpatialRelationforResourceIDItem, 1, root.maxnoSpatialRelations, false, struct {
         fn item(dec: *runtime.Decoder) runtime.Error!root.SpatialRelationforResourceIDItem {
-            return try root.decode_SpatialRelationforResourceIDItem(dec);
+            return try internal.decode_SpatialRelationforResourceIDItem(dec);
         }
     }.item);
 }

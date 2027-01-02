@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // DRB_Setup_Mod_List_EUTRAN is a SEQUENCE OF type
 pub const DRB_Setup_Mod_List_EUTRAN = []root.DRB_Setup_Mod_Item_EUTRAN;
@@ -11,7 +12,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const DRB_Setup_Mod_List_EUTRAN) runt
     b.setPath("DRB_Setup_Mod_List_EUTRAN");
     try runtime.encodeList(b, root.DRB_Setup_Mod_Item_EUTRAN, v.*, 1, root.maxnoofDRBs, false, struct {
         fn item(enc: *runtime.Encoder, item_val: *const root.DRB_Setup_Mod_Item_EUTRAN) runtime.Error!void {
-            try root.encode_DRB_Setup_Mod_Item_EUTRAN(enc, &item_val.*);
+            try internal.encode_DRB_Setup_Mod_Item_EUTRAN(enc, &item_val.*);
         }
     }.item);
 }
@@ -22,7 +23,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!DRB_Setup_Mod_List_EUTRAN {
     b.setPath("DRB_Setup_Mod_List_EUTRAN");
     return try runtime.decodeList(b, root.DRB_Setup_Mod_Item_EUTRAN, 1, root.maxnoofDRBs, false, struct {
         fn item(dec: *runtime.Decoder) runtime.Error!root.DRB_Setup_Mod_Item_EUTRAN {
-            return try root.decode_DRB_Setup_Mod_Item_EUTRAN(dec);
+            return try internal.decode_DRB_Setup_Mod_Item_EUTRAN(dec);
         }
     }.item);
 }

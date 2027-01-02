@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // Tx_ConfigIndex_r14 is an INTEGER type
 pub const Tx_ConfigIndex_r14 = i64;

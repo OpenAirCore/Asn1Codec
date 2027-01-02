@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // DL_DataToUL_ACK_v1700 is a SEQUENCE OF type
 pub const DL_DataToUL_ACK_v1700 = []i64;

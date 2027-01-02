@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // EUTRA_FreqNeighHSDN_CellList_r17 is a SEQUENCE OF type
 pub const EUTRA_FreqNeighHSDN_CellList_r17 = []root.EUTRA_PhysCellIdRange;
@@ -11,7 +12,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const EUTRA_FreqNeighHSDN_CellList_r1
     b.setPath("EUTRA_FreqNeighHSDN_CellList_r17");
     try runtime.encodeList(b, root.EUTRA_PhysCellIdRange, v.*, 1, root.maxCellEUTRA, false, struct {
         fn item(enc: *runtime.Encoder, item_val: *const root.EUTRA_PhysCellIdRange) runtime.Error!void {
-            try root.encode_EUTRA_PhysCellIdRange(enc, &item_val.*);
+            try internal.encode_EUTRA_PhysCellIdRange(enc, &item_val.*);
         }
     }.item);
 }
@@ -22,7 +23,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!EUTRA_FreqNeighHSDN_CellLis
     b.setPath("EUTRA_FreqNeighHSDN_CellList_r17");
     return try runtime.decodeList(b, root.EUTRA_PhysCellIdRange, 1, root.maxCellEUTRA, false, struct {
         fn item(dec: *runtime.Decoder) runtime.Error!root.EUTRA_PhysCellIdRange {
-            return try root.decode_EUTRA_PhysCellIdRange(dec);
+            return try internal.decode_EUTRA_PhysCellIdRange(dec);
         }
     }.item);
 }

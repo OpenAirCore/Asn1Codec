@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // GNSS_SSR_ListOfCorrectionPoints_r16 is a SEQUENCE type
 pub const GNSS_SSR_ListOfCorrectionPoints_r16 = struct {
@@ -13,20 +14,37 @@ pub const GNSS_SSR_ListOfCorrectionPoints_r16 = struct {
     unknown_extension_raw: runtime.BitString = .{},
     pub fn useTypedExtensions(self: *@This()) void { self.unknown_extension_raw = .{}; }
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
@@ -39,7 +57,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const GNSS_SSR_ListOfCorrectionPoints
     b.setPath("GNSS_SSR_ListOfCorrectionPoints_r16.referencePointLongitude-r16");
     try b.encodeConstrainedInt(@as(i64, v.reference_point_longitude_r16), -32768, 32767);
     b.setPath("GNSS_SSR_ListOfCorrectionPoints_r16.relativeLocationsList-r16");
-    try runtime.encodeList(b, root.RelativeLocationElement_r16, v.relative_locations_list_r16, 0, 63, false, root.encode_RelativeLocationElement_r16);
+    try runtime.encodeList(b, root.RelativeLocationElement_r16, v.relative_locations_list_r16, 0, 63, false, internal.encode_RelativeLocationElement_r16);
     if (has_extensions) {
         if (v.unknown_extension_raw.bit_len > 0) {
             try b.writeBitStringRaw(v.unknown_extension_raw);
@@ -76,7 +94,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!GNSS_SSR_ListOfCorrectionPo
     b.setPath("GNSS_SSR_ListOfCorrectionPoints_r16.referencePointLongitude-r16");
     v.reference_point_longitude_r16 = try b.decodeConstrainedInt(-32768, 32767);
     b.setPath("GNSS_SSR_ListOfCorrectionPoints_r16.relativeLocationsList-r16");
-    v.relative_locations_list_r16 = try runtime.decodeList(b, root.RelativeLocationElement_r16, 0, 63, false, root.decode_RelativeLocationElement_r16);
+    v.relative_locations_list_r16 = try runtime.decodeList(b, root.RelativeLocationElement_r16, 0, 63, false, internal.decode_RelativeLocationElement_r16);
     v.unknown_extension_payloads = &.{};
     v.unknown_extension_raw = .{};
     if (has_extensions) {

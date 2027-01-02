@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // LTMHandoverInformationRequestAcknowledge is a SEQUENCE type
 pub const LTMHandoverInformationRequestAcknowledge = struct {
@@ -20,20 +21,37 @@ pub const LTMHandoverInformationRequestAcknowledge = struct {
     unknown_extension_raw: runtime.BitString = .{},
     pub fn useTypedExtensions(self: *@This()) void { self.unknown_extension_raw = .{}; }
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
@@ -48,53 +66,53 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const LTMHandoverInformationRequestAc
     try b.encodeBoolean(v.lt_ml2_reset_config != null);
     try b.encodeBoolean(v.ie_extensions != null);
     b.setPath("LTMHandoverInformationRequestAcknowledge.sSBInformation");
-    try root.encode_SSBInformation(b, &v.ssb_information);
+    try internal.encode_SSBInformation(b, &v.ssb_information);
     b.setPath("LTMHandoverInformationRequestAcknowledge.tCIStateConfigurationList");
     try b.encodeOctetString(v.tci_state_configuration_list, 0, -1);
     b.setPath("LTMHandoverInformationRequestAcknowledge.lTMCandidateConfiguration");
     try b.encodeOctetString(v.ltm_candidate_configuration, 0, -1);
     b.setPath("LTMHandoverInformationRequestAcknowledge.lTM-NoSecurityChangeID");
-    try root.encode_LTM_NoSecurityChangeID(b, &v.ltm_no_security_change_id);
+    try internal.encode_LTM_NoSecurityChangeID(b, &v.ltm_no_security_change_id);
     if (v.complete_candidate_configuration_indicator != null) {
         b.setPath("LTMHandoverInformationRequestAcknowledge.completeCandidateConfigurationIndicator");
         if (v.complete_candidate_configuration_indicator) |*val| {
             runtime.ignore(val);
-            try root.encode_CompleteCandidateConfigurationIndicator(b, &val.*);
+            try internal.encode_CompleteCandidateConfigurationIndicator(b, &val.*);
         }
     }
     if (v.csi_rs_resource_configuration_for_layer1_measurements != null) {
         b.setPath("LTMHandoverInformationRequestAcknowledge.cSI-RSResourceConfigurationForLayer1Measurements");
         if (v.csi_rs_resource_configuration_for_layer1_measurements) |*val| {
             runtime.ignore(val);
-            try root.encode_CSI_RSResourceConfiguration(b, &val.*);
+            try internal.encode_CSI_RSResourceConfiguration(b, &val.*);
         }
     }
     if (v.csi_rs_resource_configuration_for_early_csi_acquisition != null) {
         b.setPath("LTMHandoverInformationRequestAcknowledge.cSI-RSResourceConfigurationForEarlyCSIAcquisition");
         if (v.csi_rs_resource_configuration_for_early_csi_acquisition) |*val| {
             runtime.ignore(val);
-            try root.encode_CSI_RSResourceConfiguration(b, &val.*);
+            try internal.encode_CSI_RSResourceConfiguration(b, &val.*);
         }
     }
     if (v.ltmcfra_resource_information != null) {
         b.setPath("LTMHandoverInformationRequestAcknowledge.lTMCFRAResourceInformation");
         if (v.ltmcfra_resource_information) |*val| {
             runtime.ignore(val);
-            try root.encode_LTMCFRAResourceInformation(b, &val.*);
+            try internal.encode_LTMCFRAResourceInformation(b, &val.*);
         }
     }
     if (v.lt_ml2_reset_config != null) {
         b.setPath("LTMHandoverInformationRequestAcknowledge.ltML2ResetConfig");
         if (v.lt_ml2_reset_config) |*val| {
             runtime.ignore(val);
-            try root.encode_LTML2ResetConfig(b, &val.*);
+            try internal.encode_LTML2ResetConfig(b, &val.*);
         }
     }
     if (v.ie_extensions != null) {
         b.setPath("LTMHandoverInformationRequestAcknowledge.iE-Extensions");
         if (v.ie_extensions) |*val| {
             runtime.ignore(val);
-            try runtime.encodeList(b, root.LTMHandoverInformationAcknowledge_ExtIEs, val.*, 1, root.maxProtocolExtensions, false, root.encode_LTMHandoverInformationAcknowledge_ExtIEs);
+            try runtime.encodeList(b, root.LTMHandoverInformationAcknowledge_ExtIEs, val.*, 1, root.maxProtocolExtensions, false, internal.encode_LTMHandoverInformationAcknowledge_ExtIEs);
         }
     }
     if (has_extensions) {
@@ -135,46 +153,46 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!LTMHandoverInformationReque
     const _p_8 = try b.decodeBoolean();
     const _p_9 = try b.decodeBoolean();
     b.setPath("LTMHandoverInformationRequestAcknowledge.sSBInformation");
-    v.ssb_information = try root.decode_SSBInformation(b);
+    v.ssb_information = try internal.decode_SSBInformation(b);
     b.setPath("LTMHandoverInformationRequestAcknowledge.tCIStateConfigurationList");
     v.tci_state_configuration_list = try b.decodeOctetString(0, -1);
     b.setPath("LTMHandoverInformationRequestAcknowledge.lTMCandidateConfiguration");
     v.ltm_candidate_configuration = try b.decodeOctetString(0, -1);
     b.setPath("LTMHandoverInformationRequestAcknowledge.lTM-NoSecurityChangeID");
-    v.ltm_no_security_change_id = try root.decode_LTM_NoSecurityChangeID(b);
+    v.ltm_no_security_change_id = try internal.decode_LTM_NoSecurityChangeID(b);
     if (_p_4) {
         b.setPath("LTMHandoverInformationRequestAcknowledge.completeCandidateConfigurationIndicator");
-        v.complete_candidate_configuration_indicator = try root.decode_CompleteCandidateConfigurationIndicator(b);
+        v.complete_candidate_configuration_indicator = try internal.decode_CompleteCandidateConfigurationIndicator(b);
     } else {
         v.complete_candidate_configuration_indicator = null;
     }
     if (_p_5) {
         b.setPath("LTMHandoverInformationRequestAcknowledge.cSI-RSResourceConfigurationForLayer1Measurements");
-        v.csi_rs_resource_configuration_for_layer1_measurements = try root.decode_CSI_RSResourceConfiguration(b);
+        v.csi_rs_resource_configuration_for_layer1_measurements = try internal.decode_CSI_RSResourceConfiguration(b);
     } else {
         v.csi_rs_resource_configuration_for_layer1_measurements = null;
     }
     if (_p_6) {
         b.setPath("LTMHandoverInformationRequestAcknowledge.cSI-RSResourceConfigurationForEarlyCSIAcquisition");
-        v.csi_rs_resource_configuration_for_early_csi_acquisition = try root.decode_CSI_RSResourceConfiguration(b);
+        v.csi_rs_resource_configuration_for_early_csi_acquisition = try internal.decode_CSI_RSResourceConfiguration(b);
     } else {
         v.csi_rs_resource_configuration_for_early_csi_acquisition = null;
     }
     if (_p_7) {
         b.setPath("LTMHandoverInformationRequestAcknowledge.lTMCFRAResourceInformation");
-        v.ltmcfra_resource_information = try root.decode_LTMCFRAResourceInformation(b);
+        v.ltmcfra_resource_information = try internal.decode_LTMCFRAResourceInformation(b);
     } else {
         v.ltmcfra_resource_information = null;
     }
     if (_p_8) {
         b.setPath("LTMHandoverInformationRequestAcknowledge.ltML2ResetConfig");
-        v.lt_ml2_reset_config = try root.decode_LTML2ResetConfig(b);
+        v.lt_ml2_reset_config = try internal.decode_LTML2ResetConfig(b);
     } else {
         v.lt_ml2_reset_config = null;
     }
     if (_p_9) {
         b.setPath("LTMHandoverInformationRequestAcknowledge.iE-Extensions");
-        v.ie_extensions = try runtime.decodeList(b, root.LTMHandoverInformationAcknowledge_ExtIEs, 1, root.maxProtocolExtensions, false, root.decode_LTMHandoverInformationAcknowledge_ExtIEs);
+        v.ie_extensions = try runtime.decodeList(b, root.LTMHandoverInformationAcknowledge_ExtIEs, 1, root.maxProtocolExtensions, false, internal.decode_LTMHandoverInformationAcknowledge_ExtIEs);
     } else {
         v.ie_extensions = null;
     }
@@ -215,7 +233,7 @@ pub fn validateImpl(v: *const LTMHandoverInformationRequestAcknowledge) runtime.
             for (items[0..item_i]) |prev| {
                 if (prev.id == item.id) return error.ConstraintViolation;
             }
-            root.validate_LTMHandoverInformationAcknowledge_ExtIEs(&item) catch return error.ConstraintViolation;
+            internal.validate_LTMHandoverInformationAcknowledge_ExtIEs(&item) catch return error.ConstraintViolation;
         }
     }
     return;

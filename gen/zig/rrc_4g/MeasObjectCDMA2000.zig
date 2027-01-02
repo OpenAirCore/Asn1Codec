@@ -3,10 +3,11 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // MeasObjectCDMA2000 is a SEQUENCE type
 pub const MeasObjectCDMA2000 = struct {
-    cdma2000_type: root.CDMA2000_Type = 0,
+    cdma2000_type: root.CDMA2000_Type = @as(root.CDMA2000_Type, .type1_xrtt),
     carrier_freq: root.CarrierFreqCDMA2000 = .{},
     search_window_size: ?i64 = null,
     offset_freq: root.Q_OffsetRangeInterRAT = @as(root.Q_OffsetRangeInterRAT, 0),
@@ -17,20 +18,37 @@ pub const MeasObjectCDMA2000 = struct {
     unknown_extension_raw: runtime.BitString = .{},
     pub fn useTypedExtensions(self: *@This()) void { self.unknown_extension_raw = .{}; }
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
@@ -44,9 +62,9 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const MeasObjectCDMA2000) runtime.Err
     try b.encodeBoolean(v.cells_to_add_mod_list != null);
     try b.encodeBoolean(v.cell_for_which_to_report_cgi != null);
     b.setPath("MeasObjectCDMA2000.cdma2000-Type");
-    try root.encode_CDMA2000_Type(b, &v.cdma2000_type);
+    try internal.encode_CDMA2000_Type(b, &v.cdma2000_type);
     b.setPath("MeasObjectCDMA2000.carrierFreq");
-    try root.encode_CarrierFreqCDMA2000(b, &v.carrier_freq);
+    try internal.encode_CarrierFreqCDMA2000(b, &v.carrier_freq);
     if (v.search_window_size != null) {
         b.setPath("MeasObjectCDMA2000.searchWindowSize");
         if (v.search_window_size) |*val| {
@@ -56,27 +74,27 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const MeasObjectCDMA2000) runtime.Err
     }
     if (v.offset_freq != @as(root.Q_OffsetRangeInterRAT, 0)) {
         b.setPath("MeasObjectCDMA2000.offsetFreq");
-        try root.encode_Q_OffsetRangeInterRAT(b, &v.offset_freq);
+        try internal.encode_Q_OffsetRangeInterRAT(b, &v.offset_freq);
     }
     if (v.cells_to_remove_list != null) {
         b.setPath("MeasObjectCDMA2000.cellsToRemoveList");
         if (v.cells_to_remove_list) |*val| {
             runtime.ignore(val);
-            try root.encode_CellIndexList(b, &val.*);
+            try internal.encode_CellIndexList(b, &val.*);
         }
     }
     if (v.cells_to_add_mod_list != null) {
         b.setPath("MeasObjectCDMA2000.cellsToAddModList");
         if (v.cells_to_add_mod_list) |*val| {
             runtime.ignore(val);
-            try root.encode_CellsToAddModListCDMA2000(b, &val.*);
+            try internal.encode_CellsToAddModListCDMA2000(b, &val.*);
         }
     }
     if (v.cell_for_which_to_report_cgi != null) {
         b.setPath("MeasObjectCDMA2000.cellForWhichToReportCGI");
         if (v.cell_for_which_to_report_cgi) |*val| {
             runtime.ignore(val);
-            try root.encode_PhysCellIdCDMA2000(b, &val.*);
+            try internal.encode_PhysCellIdCDMA2000(b, &val.*);
         }
     }
     if (has_extensions) {
@@ -116,9 +134,9 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!MeasObjectCDMA2000 {
     const _p_5 = try b.decodeBoolean();
     const _p_6 = try b.decodeBoolean();
     b.setPath("MeasObjectCDMA2000.cdma2000-Type");
-    v.cdma2000_type = try root.decode_CDMA2000_Type(b);
+    v.cdma2000_type = try internal.decode_CDMA2000_Type(b);
     b.setPath("MeasObjectCDMA2000.carrierFreq");
-    v.carrier_freq = try root.decode_CarrierFreqCDMA2000(b);
+    v.carrier_freq = try internal.decode_CarrierFreqCDMA2000(b);
     if (_p_2) {
         b.setPath("MeasObjectCDMA2000.searchWindowSize");
         v.search_window_size = try b.decodeConstrainedInt(0, 15);
@@ -127,25 +145,25 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!MeasObjectCDMA2000 {
     }
     if (_p_3) {
         b.setPath("MeasObjectCDMA2000.offsetFreq");
-        v.offset_freq = try root.decode_Q_OffsetRangeInterRAT(b);
+        v.offset_freq = try internal.decode_Q_OffsetRangeInterRAT(b);
     } else {
         v.offset_freq = @as(root.Q_OffsetRangeInterRAT, 0);
     }
     if (_p_4) {
         b.setPath("MeasObjectCDMA2000.cellsToRemoveList");
-        v.cells_to_remove_list = try root.decode_CellIndexList(b);
+        v.cells_to_remove_list = try internal.decode_CellIndexList(b);
     } else {
         v.cells_to_remove_list = null;
     }
     if (_p_5) {
         b.setPath("MeasObjectCDMA2000.cellsToAddModList");
-        v.cells_to_add_mod_list = try root.decode_CellsToAddModListCDMA2000(b);
+        v.cells_to_add_mod_list = try internal.decode_CellsToAddModListCDMA2000(b);
     } else {
         v.cells_to_add_mod_list = null;
     }
     if (_p_6) {
         b.setPath("MeasObjectCDMA2000.cellForWhichToReportCGI");
-        v.cell_for_which_to_report_cgi = try root.decode_PhysCellIdCDMA2000(b);
+        v.cell_for_which_to_report_cgi = try internal.decode_PhysCellIdCDMA2000(b);
     } else {
         v.cell_for_which_to_report_cgi = null;
     }

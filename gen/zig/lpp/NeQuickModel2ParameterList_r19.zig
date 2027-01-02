@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // NeQuickModel2ParameterList_r19 is a SEQUENCE OF type
 pub const NeQuickModel2ParameterList_r19 = []root.NeQuickModel2ParameterElement_r19;
@@ -11,7 +12,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const NeQuickModel2ParameterList_r19)
     b.setPath("NeQuickModel2ParameterList_r19");
     try runtime.encodeList(b, root.NeQuickModel2ParameterElement_r19, v.*, 3, 3, false, struct {
         fn item(enc: *runtime.Encoder, item_val: *const root.NeQuickModel2ParameterElement_r19) runtime.Error!void {
-            try root.encode_NeQuickModel2ParameterElement_r19(enc, &item_val.*);
+            try internal.encode_NeQuickModel2ParameterElement_r19(enc, &item_val.*);
         }
     }.item);
 }
@@ -22,7 +23,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!NeQuickModel2ParameterList_
     b.setPath("NeQuickModel2ParameterList_r19");
     return try runtime.decodeList(b, root.NeQuickModel2ParameterElement_r19, 3, 3, false, struct {
         fn item(dec: *runtime.Decoder) runtime.Error!root.NeQuickModel2ParameterElement_r19 {
-            return try root.decode_NeQuickModel2ParameterElement_r19(dec);
+            return try internal.decode_NeQuickModel2ParameterElement_r19(dec);
         }
     }.item);
 }

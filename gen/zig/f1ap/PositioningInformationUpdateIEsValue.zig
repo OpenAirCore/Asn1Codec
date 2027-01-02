@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // PositioningInformationUpdateIEsValue is a CHOICE type for PositioningInformationUpdateIEs values
 pub const PositioningInformationUpdateIEsValue = union(enum) {
@@ -12,20 +13,37 @@ pub const PositioningInformationUpdateIEsValue = union(enum) {
     srs_configuration: *root.SRSConfiguration,
     relative_time1900: *root.RelativeTime1900,
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
@@ -42,16 +60,16 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const PositioningInformationUpdateIEs
     switch (v.*) {
         .none => {},
         .gnb_cu_ue_f1_ap_id => |payload| {
-            try root.encode_GNB_CU_UE_F1AP_ID(b, payload);
+            try internal.encode_GNB_CU_UE_F1AP_ID(b, payload);
         },
         .gnb_du_ue_f1_ap_id => |payload| {
-            try root.encode_GNB_DU_UE_F1AP_ID(b, payload);
+            try internal.encode_GNB_DU_UE_F1AP_ID(b, payload);
         },
         .srs_configuration => |payload| {
-            try root.encode_SRSConfiguration(b, payload);
+            try internal.encode_SRSConfiguration(b, payload);
         },
         .relative_time1900 => |payload| {
-            try root.encode_RelativeTime1900(b, payload);
+            try internal.encode_RelativeTime1900(b, payload);
         },
     }
 }
@@ -65,7 +83,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!PositioningInformationUpdat
         0 => {
             if (b.encoding == .aper) b.alignToByte();
             var val_tmp: root.GNB_CU_UE_F1AP_ID = undefined;
-            val_tmp = try root.decode_GNB_CU_UE_F1AP_ID(b);
+            val_tmp = try internal.decode_GNB_CU_UE_F1AP_ID(b);
             const ptr = try b.create(root.GNB_CU_UE_F1AP_ID);
             ptr.* = val_tmp;
             return .{ .gnb_cu_ue_f1_ap_id = ptr };
@@ -73,7 +91,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!PositioningInformationUpdat
         1 => {
             if (b.encoding == .aper) b.alignToByte();
             var val_tmp: root.GNB_DU_UE_F1AP_ID = undefined;
-            val_tmp = try root.decode_GNB_DU_UE_F1AP_ID(b);
+            val_tmp = try internal.decode_GNB_DU_UE_F1AP_ID(b);
             const ptr = try b.create(root.GNB_DU_UE_F1AP_ID);
             ptr.* = val_tmp;
             return .{ .gnb_du_ue_f1_ap_id = ptr };
@@ -81,7 +99,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!PositioningInformationUpdat
         2 => {
             if (b.encoding == .aper) b.alignToByte();
             var val_tmp: root.SRSConfiguration = undefined;
-            val_tmp = try root.decode_SRSConfiguration(b);
+            val_tmp = try internal.decode_SRSConfiguration(b);
             const ptr = try b.create(root.SRSConfiguration);
             ptr.* = val_tmp;
             return .{ .srs_configuration = ptr };
@@ -89,7 +107,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!PositioningInformationUpdat
         3 => {
             if (b.encoding == .aper) b.alignToByte();
             var val_tmp: root.RelativeTime1900 = undefined;
-            val_tmp = try root.decode_RelativeTime1900(b);
+            val_tmp = try internal.decode_RelativeTime1900(b);
             const ptr = try b.create(root.RelativeTime1900);
             ptr.* = val_tmp;
             return .{ .relative_time1900 = ptr };

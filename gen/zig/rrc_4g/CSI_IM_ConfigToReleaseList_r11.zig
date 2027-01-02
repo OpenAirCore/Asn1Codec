@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // CSI_IM_ConfigToReleaseList_r11 is a SEQUENCE OF type
 pub const CSI_IM_ConfigToReleaseList_r11 = []root.CSI_IM_ConfigId_r11;
@@ -11,7 +12,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const CSI_IM_ConfigToReleaseList_r11)
     b.setPath("CSI_IM_ConfigToReleaseList_r11");
     try runtime.encodeList(b, root.CSI_IM_ConfigId_r11, v.*, 1, 3, false, struct {
         fn item(enc: *runtime.Encoder, item_val: *const root.CSI_IM_ConfigId_r11) runtime.Error!void {
-            try root.encode_CSI_IM_ConfigId_r11(enc, &item_val.*);
+            try internal.encode_CSI_IM_ConfigId_r11(enc, &item_val.*);
         }
     }.item);
 }
@@ -22,7 +23,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!CSI_IM_ConfigToReleaseList_
     b.setPath("CSI_IM_ConfigToReleaseList_r11");
     return try runtime.decodeList(b, root.CSI_IM_ConfigId_r11, 1, 3, false, struct {
         fn item(dec: *runtime.Decoder) runtime.Error!root.CSI_IM_ConfigId_r11 {
-            return try root.decode_CSI_IM_ConfigId_r11(dec);
+            return try internal.decode_CSI_IM_ConfigId_r11(dec);
         }
     }.item);
 }

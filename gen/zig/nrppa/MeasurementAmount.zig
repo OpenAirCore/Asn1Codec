@@ -3,20 +3,42 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // MeasurementAmount is an ENUMERATED type
-pub const MeasurementAmount = i64;
+pub const MeasurementAmount = enum(i64) {
+    ma0 = 0,
+    ma1 = 1,
+    ma2 = 2,
+    ma4 = 3,
+    ma8 = 4,
+    ma16 = 5,
+    ma32 = 6,
+    ma64 = 7,
+};
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const MeasurementAmount) runtime.Error!void {
     b.setPath("MeasurementAmount");
-    try b.encodeEnumerated(v.*, 8);
+    const _int: i64 = @intFromEnum(v.*);
+    try b.encodeEnumerated(_int, 8);
 }
 
 pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!MeasurementAmount {
     try b.enter();
     defer b.leave();
     b.setPath("MeasurementAmount");
-    return try b.decodeEnumerated(8);
+    const _raw = try b.decodeEnumerated(8);
+    return switch (_raw) {
+        0 => .ma0,
+        1 => .ma1,
+        2 => .ma2,
+        3 => .ma4,
+        4 => .ma8,
+        5 => .ma16,
+        6 => .ma32,
+        7 => .ma64,
+        else => return b.fail(error.InvalidEnum),
+    };
 }
 
 pub fn validateImpl(v: *const MeasurementAmount) runtime.Error!void { _ = v; }

@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // SL_TxPoolToReleaseListExt_r13 is a SEQUENCE OF type
 pub const SL_TxPoolToReleaseListExt_r13 = []root.SL_TxPoolIdentity_v1310;
@@ -11,7 +12,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const SL_TxPoolToReleaseListExt_r13) 
     b.setPath("SL_TxPoolToReleaseListExt_r13");
     try runtime.encodeList(b, root.SL_TxPoolIdentity_v1310, v.*, 1, 4, false, struct {
         fn item(enc: *runtime.Encoder, item_val: *const root.SL_TxPoolIdentity_v1310) runtime.Error!void {
-            try root.encode_SL_TxPoolIdentity_v1310(enc, &item_val.*);
+            try internal.encode_SL_TxPoolIdentity_v1310(enc, &item_val.*);
         }
     }.item);
 }
@@ -22,7 +23,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SL_TxPoolToReleaseListExt_r
     b.setPath("SL_TxPoolToReleaseListExt_r13");
     return try runtime.decodeList(b, root.SL_TxPoolIdentity_v1310, 1, 4, false, struct {
         fn item(dec: *runtime.Decoder) runtime.Error!root.SL_TxPoolIdentity_v1310 {
-            return try root.decode_SL_TxPoolIdentity_v1310(dec);
+            return try internal.decode_SL_TxPoolIdentity_v1310(dec);
         }
     }.item);
 }

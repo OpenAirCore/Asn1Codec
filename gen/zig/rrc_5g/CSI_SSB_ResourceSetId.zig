@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // CSI_SSB_ResourceSetId is an INTEGER type
 pub const CSI_SSB_ResourceSetId = i64;

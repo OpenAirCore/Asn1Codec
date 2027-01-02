@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // ARFCN_ValueNR_r15 is an INTEGER type
 pub const ARFCN_ValueNR_r15 = i64;

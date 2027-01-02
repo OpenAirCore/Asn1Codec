@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // GridIonList_r12 is a SEQUENCE OF type
 pub const GridIonList_r12 = []root.GridIonElement_r12;
@@ -11,7 +12,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const GridIonList_r12) runtime.Error!
     b.setPath("GridIonList_r12");
     try runtime.encodeList(b, root.GridIonElement_r12, v.*, 1, 320, false, struct {
         fn item(enc: *runtime.Encoder, item_val: *const root.GridIonElement_r12) runtime.Error!void {
-            try root.encode_GridIonElement_r12(enc, &item_val.*);
+            try internal.encode_GridIonElement_r12(enc, &item_val.*);
         }
     }.item);
 }
@@ -22,7 +23,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!GridIonList_r12 {
     b.setPath("GridIonList_r12");
     return try runtime.decodeList(b, root.GridIonElement_r12, 1, 320, false, struct {
         fn item(dec: *runtime.Decoder) runtime.Error!root.GridIonElement_r12 {
-            return try root.decode_GridIonElement_r12(dec);
+            return try internal.decode_GridIonElement_r12(dec);
         }
     }.item);
 }

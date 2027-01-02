@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // ULUPTNLAddressToUpdateList is a SEQUENCE OF type
 pub const ULUPTNLAddressToUpdateList = []root.ULUPTNLAddressToUpdateItem;
@@ -11,7 +12,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const ULUPTNLAddressToUpdateList) run
     b.setPath("ULUPTNLAddressToUpdateList");
     try runtime.encodeList(b, root.ULUPTNLAddressToUpdateItem, v.*, 1, root.maxnoofTNLAddresses, false, struct {
         fn item(enc: *runtime.Encoder, item_val: *const root.ULUPTNLAddressToUpdateItem) runtime.Error!void {
-            try root.encode_ULUPTNLAddressToUpdateItem(enc, &item_val.*);
+            try internal.encode_ULUPTNLAddressToUpdateItem(enc, &item_val.*);
         }
     }.item);
 }
@@ -22,7 +23,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!ULUPTNLAddressToUpdateList 
     b.setPath("ULUPTNLAddressToUpdateList");
     return try runtime.decodeList(b, root.ULUPTNLAddressToUpdateItem, 1, root.maxnoofTNLAddresses, false, struct {
         fn item(dec: *runtime.Decoder) runtime.Error!root.ULUPTNLAddressToUpdateItem {
-            return try root.decode_ULUPTNLAddressToUpdateItem(dec);
+            return try internal.decode_ULUPTNLAddressToUpdateItem(dec);
         }
     }.item);
 }

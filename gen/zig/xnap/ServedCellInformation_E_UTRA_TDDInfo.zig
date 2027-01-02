@@ -3,32 +3,52 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
+
+pub const ServedCellInformation_E_UTRA_TDDInfo_SubframeAssignmnet = enum(i64) { sa0 = 0, sa1 = 1, sa2 = 2, sa3 = 3, sa4 = 4, sa5 = 5, sa6 = 6, _, };
 
 // ServedCellInformation_E_UTRA_TDDInfo is a SEQUENCE type
 pub const ServedCellInformation_E_UTRA_TDDInfo = struct {
     earfcn: root.E_UTRAARFCN = 0,
-    e_utra_tx_bw: root.E_UTRATransmissionBandwidth = 0,
-    subframe_assignmnet: i64 = 0,
+    e_utra_tx_bw: root.E_UTRATransmissionBandwidth = @as(root.E_UTRATransmissionBandwidth, .bw6),
+    subframe_assignmnet: ServedCellInformation_E_UTRA_TDDInfo_SubframeAssignmnet = @as(ServedCellInformation_E_UTRA_TDDInfo_SubframeAssignmnet, .sa0),
     special_subframe_info: root.SpecialSubframeInfo_E_UTRA = .{},
     ie_extensions: ?[]root.ServedCellInformation_E_UTRA_TDDInfo_ExtIEs = null,
     unknown_extension_payloads: []?[]u8 = &.{},
     unknown_extension_raw: runtime.BitString = .{},
     pub fn useTypedExtensions(self: *@This()) void { self.unknown_extension_raw = .{}; }
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
@@ -38,24 +58,25 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const ServedCellInformation_E_UTRA_TD
     try b.encodeBoolean(has_extensions);
     try b.encodeBoolean(v.ie_extensions != null);
     b.setPath("ServedCellInformation_E_UTRA_TDDInfo.earfcn");
-    try root.encode_E_UTRAARFCN(b, &v.earfcn);
+    try internal.encode_E_UTRAARFCN(b, &v.earfcn);
     b.setPath("ServedCellInformation_E_UTRA_TDDInfo.e-utraTxBW");
-    try root.encode_E_UTRATransmissionBandwidth(b, &v.e_utra_tx_bw);
+    try internal.encode_E_UTRATransmissionBandwidth(b, &v.e_utra_tx_bw);
     b.setPath("ServedCellInformation_E_UTRA_TDDInfo.subframeAssignmnet");
-    if (v.subframe_assignmnet < 7) {
+    const _enum_int_314: i64 = @intFromEnum(v.subframe_assignmnet);
+    if (_enum_int_314 < 7) {
         try b.encodeBoolean(false);
-        try b.encodeConstrainedInt(@as(i64, v.subframe_assignmnet), 0, 6);
+        try b.encodeConstrainedInt(_enum_int_314, 0, 6);
     } else {
         try b.encodeBoolean(true);
-        try b.encodeNormallySmallLength(@as(i64, v.subframe_assignmnet) - 7);
+        try b.encodeNormallySmallLength(_enum_int_314 - 7);
     }
     b.setPath("ServedCellInformation_E_UTRA_TDDInfo.specialSubframeInfo");
-    try root.encode_SpecialSubframeInfo_E_UTRA(b, &v.special_subframe_info);
+    try internal.encode_SpecialSubframeInfo_E_UTRA(b, &v.special_subframe_info);
     if (v.ie_extensions != null) {
         b.setPath("ServedCellInformation_E_UTRA_TDDInfo.iE-Extensions");
         if (v.ie_extensions) |*val| {
             runtime.ignore(val);
-            try runtime.encodeList(b, root.ServedCellInformation_E_UTRA_TDDInfo_ExtIEs, val.*, 1, root.maxProtocolExtensions, false, root.encode_ServedCellInformation_E_UTRA_TDDInfo_ExtIEs);
+            try runtime.encodeList(b, root.ServedCellInformation_E_UTRA_TDDInfo_ExtIEs, val.*, 1, root.maxProtocolExtensions, false, internal.encode_ServedCellInformation_E_UTRA_TDDInfo_ExtIEs);
         }
     }
     if (has_extensions) {
@@ -91,22 +112,23 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!ServedCellInformation_E_UTR
     const has_extensions = try b.decodeBoolean();
     const _p_4 = try b.decodeBoolean();
     b.setPath("ServedCellInformation_E_UTRA_TDDInfo.earfcn");
-    v.earfcn = try root.decode_E_UTRAARFCN(b);
+    v.earfcn = try internal.decode_E_UTRAARFCN(b);
     b.setPath("ServedCellInformation_E_UTRA_TDDInfo.e-utraTxBW");
-    v.e_utra_tx_bw = try root.decode_E_UTRATransmissionBandwidth(b);
+    v.e_utra_tx_bw = try internal.decode_E_UTRATransmissionBandwidth(b);
     b.setPath("ServedCellInformation_E_UTRA_TDDInfo.subframeAssignmnet");
-    const _ext_val_155 = try b.decodeBoolean();
-    if (_ext_val_155) {
-        const _ns_val_156 = try b.decodeNormallySmallLength();
-        v.subframe_assignmnet = 7 + _ns_val_156;
+    const _ext_val_315 = try b.decodeBoolean();
+    if (_ext_val_315) {
+        const _ns_val_316 = try b.decodeNormallySmallLength();
+        const _enum_raw_317 = std.math.add(i64, 7, _ns_val_316) catch return b.fail(error.ConstraintViolation);
+        v.subframe_assignmnet = @enumFromInt(_enum_raw_317);
     } else {
-        v.subframe_assignmnet = try b.decodeConstrainedInt(0, 6);
+        v.subframe_assignmnet = @enumFromInt(try b.decodeConstrainedInt(0, 6));
     }
     b.setPath("ServedCellInformation_E_UTRA_TDDInfo.specialSubframeInfo");
-    v.special_subframe_info = try root.decode_SpecialSubframeInfo_E_UTRA(b);
+    v.special_subframe_info = try internal.decode_SpecialSubframeInfo_E_UTRA(b);
     if (_p_4) {
         b.setPath("ServedCellInformation_E_UTRA_TDDInfo.iE-Extensions");
-        v.ie_extensions = try runtime.decodeList(b, root.ServedCellInformation_E_UTRA_TDDInfo_ExtIEs, 1, root.maxProtocolExtensions, false, root.decode_ServedCellInformation_E_UTRA_TDDInfo_ExtIEs);
+        v.ie_extensions = try runtime.decodeList(b, root.ServedCellInformation_E_UTRA_TDDInfo_ExtIEs, 1, root.maxProtocolExtensions, false, internal.decode_ServedCellInformation_E_UTRA_TDDInfo_ExtIEs);
     } else {
         v.ie_extensions = null;
     }
@@ -147,7 +169,7 @@ pub fn validateImpl(v: *const ServedCellInformation_E_UTRA_TDDInfo) runtime.Erro
             for (items[0..item_i]) |prev| {
                 if (prev.id == item.id) return error.ConstraintViolation;
             }
-            root.validate_ServedCellInformation_E_UTRA_TDDInfo_ExtIEs(&item) catch return error.ConstraintViolation;
+            internal.validate_ServedCellInformation_E_UTRA_TDDInfo_ExtIEs(&item) catch return error.ConstraintViolation;
         }
     }
     return;

@@ -3,26 +3,44 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // PDCP_Config_MoreThanOneRLC_PrimaryPath is a SEQUENCE type
 pub const PDCP_Config_MoreThanOneRLC_PrimaryPath = struct {
     cell_group: ?root.CellGroupId = null,
     logical_channel: ?root.LogicalChannelIdentity = null,
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
@@ -34,14 +52,14 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const PDCP_Config_MoreThanOneRLC_Prim
         b.setPath("PDCP_Config_MoreThanOneRLC_PrimaryPath.cellGroup");
         if (v.cell_group) |*val| {
             runtime.ignore(val);
-            try root.encode_CellGroupId(b, &val.*);
+            try internal.encode_CellGroupId(b, &val.*);
         }
     }
     if (v.logical_channel != null) {
         b.setPath("PDCP_Config_MoreThanOneRLC_PrimaryPath.logicalChannel");
         if (v.logical_channel) |*val| {
             runtime.ignore(val);
-            try root.encode_LogicalChannelIdentity(b, &val.*);
+            try internal.encode_LogicalChannelIdentity(b, &val.*);
         }
     }
 }
@@ -55,13 +73,13 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!PDCP_Config_MoreThanOneRLC_
     const _p_1 = try b.decodeBoolean();
     if (_p_0) {
         b.setPath("PDCP_Config_MoreThanOneRLC_PrimaryPath.cellGroup");
-        v.cell_group = try root.decode_CellGroupId(b);
+        v.cell_group = try internal.decode_CellGroupId(b);
     } else {
         v.cell_group = null;
     }
     if (_p_1) {
         b.setPath("PDCP_Config_MoreThanOneRLC_PrimaryPath.logicalChannel");
-        v.logical_channel = try root.decode_LogicalChannelIdentity(b);
+        v.logical_channel = try internal.decode_LogicalChannelIdentity(b);
     } else {
         v.logical_channel = null;
     }

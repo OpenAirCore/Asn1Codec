@@ -3,14 +3,15 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 pub const PrivateIE_ContainerPrivateMessageIEs = root.PrivateIE_Container;
 pub fn encodeImpl(b: *runtime.Encoder, v: *const PrivateIE_ContainerPrivateMessageIEs) runtime.Error!void {
-    return root.encode_PrivateIE_Container(b, v);
+    return internal.encode_PrivateIE_Container(b, v);
 }
 pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!PrivateIE_ContainerPrivateMessageIEs {
-    return root.decode_PrivateIE_Container(b);
+    return internal.decode_PrivateIE_Container(b);
 }
 pub fn validateImpl(v: *const PrivateIE_ContainerPrivateMessageIEs) runtime.Error!void {
-    return root.validate_PrivateIE_Container(v);
+    return internal.validate_PrivateIE_Container(v);
 }

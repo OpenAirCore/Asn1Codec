@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // UplinkHARQ_mode_r17 is a BIT STRING type
 pub const UplinkHARQ_mode_r17 = runtime.BitString;

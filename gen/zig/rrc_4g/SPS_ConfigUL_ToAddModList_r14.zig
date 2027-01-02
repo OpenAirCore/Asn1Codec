@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // SPS_ConfigUL_ToAddModList_r14 is a SEQUENCE OF type
 pub const SPS_ConfigUL_ToAddModList_r14 = []root.SPS_ConfigUL;
@@ -11,7 +12,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const SPS_ConfigUL_ToAddModList_r14) 
     b.setPath("SPS_ConfigUL_ToAddModList_r14");
     try runtime.encodeList(b, root.SPS_ConfigUL, v.*, 1, 8, false, struct {
         fn item(enc: *runtime.Encoder, item_val: *const root.SPS_ConfigUL) runtime.Error!void {
-            try root.encode_SPS_ConfigUL(enc, &item_val.*);
+            try internal.encode_SPS_ConfigUL(enc, &item_val.*);
         }
     }.item);
 }
@@ -22,7 +23,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SPS_ConfigUL_ToAddModList_r
     b.setPath("SPS_ConfigUL_ToAddModList_r14");
     return try runtime.decodeList(b, root.SPS_ConfigUL, 1, 8, false, struct {
         fn item(dec: *runtime.Decoder) runtime.Error!root.SPS_ConfigUL {
-            return try root.decode_SPS_ConfigUL(dec);
+            return try internal.decode_SPS_ConfigUL(dec);
         }
     }.item);
 }

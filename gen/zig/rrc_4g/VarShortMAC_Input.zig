@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // VarShortMAC_Input is a SEQUENCE type
 pub const VarShortMAC_Input = struct {
@@ -10,31 +11,48 @@ pub const VarShortMAC_Input = struct {
     phys_cell_id: root.PhysCellId = 0,
     c_rnti: root.C_RNTI = .{},
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const VarShortMAC_Input) runtime.Error!void {
     b.setPath("VarShortMAC_Input");
     b.setPath("VarShortMAC_Input.cellIdentity");
-    try root.encode_CellIdentity(b, &v.cell_identity);
+    try internal.encode_CellIdentity(b, &v.cell_identity);
     b.setPath("VarShortMAC_Input.physCellId");
-    try root.encode_PhysCellId(b, &v.phys_cell_id);
+    try internal.encode_PhysCellId(b, &v.phys_cell_id);
     b.setPath("VarShortMAC_Input.c-RNTI");
-    try root.encode_C_RNTI(b, &v.c_rnti);
+    try internal.encode_C_RNTI(b, &v.c_rnti);
 }
 
 pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!VarShortMAC_Input {
@@ -43,11 +61,11 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!VarShortMAC_Input {
     b.setPath("VarShortMAC_Input");
     var v: VarShortMAC_Input = .{};
     b.setPath("VarShortMAC_Input.cellIdentity");
-    v.cell_identity = try root.decode_CellIdentity(b);
+    v.cell_identity = try internal.decode_CellIdentity(b);
     b.setPath("VarShortMAC_Input.physCellId");
-    v.phys_cell_id = try root.decode_PhysCellId(b);
+    v.phys_cell_id = try internal.decode_PhysCellId(b);
     b.setPath("VarShortMAC_Input.c-RNTI");
-    v.c_rnti = try root.decode_C_RNTI(b);
+    v.c_rnti = try internal.decode_C_RNTI(b);
     return v;
 }
 

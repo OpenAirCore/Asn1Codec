@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // SL_TF_ResourceConfig_r12 is a SEQUENCE type
 pub const SL_TF_ResourceConfig_r12 = struct {
@@ -12,20 +13,37 @@ pub const SL_TF_ResourceConfig_r12 = struct {
     offset_indicator_r12: root.SL_OffsetIndicator_r12 = .{ .none = {} },
     subframe_bitmap_r12: root.SubframeBitmapSL_r12 = .{ .none = {} },
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
@@ -38,9 +56,9 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const SL_TF_ResourceConfig_r12) runti
     b.setPath("SL_TF_ResourceConfig_r12.prb-End-r12");
     try b.encodeConstrainedInt(@as(i64, v.prb_end_r12), 0, 99);
     b.setPath("SL_TF_ResourceConfig_r12.offsetIndicator-r12");
-    try root.encode_SL_OffsetIndicator_r12(b, &v.offset_indicator_r12);
+    try internal.encode_SL_OffsetIndicator_r12(b, &v.offset_indicator_r12);
     b.setPath("SL_TF_ResourceConfig_r12.subframeBitmap-r12");
-    try root.encode_SubframeBitmapSL_r12(b, &v.subframe_bitmap_r12);
+    try internal.encode_SubframeBitmapSL_r12(b, &v.subframe_bitmap_r12);
 }
 
 pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SL_TF_ResourceConfig_r12 {
@@ -55,9 +73,9 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SL_TF_ResourceConfig_r12 {
     b.setPath("SL_TF_ResourceConfig_r12.prb-End-r12");
     v.prb_end_r12 = try b.decodeConstrainedInt(0, 99);
     b.setPath("SL_TF_ResourceConfig_r12.offsetIndicator-r12");
-    v.offset_indicator_r12 = try root.decode_SL_OffsetIndicator_r12(b);
+    v.offset_indicator_r12 = try internal.decode_SL_OffsetIndicator_r12(b);
     b.setPath("SL_TF_ResourceConfig_r12.subframeBitmap-r12");
-    v.subframe_bitmap_r12 = try root.decode_SubframeBitmapSL_r12(b);
+    v.subframe_bitmap_r12 = try internal.decode_SubframeBitmapSL_r12(b);
     return v;
 }
 

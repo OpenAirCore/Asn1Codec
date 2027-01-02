@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // MultipleCandidateSNChangeRequired_List is a SEQUENCE OF type
 pub const MultipleCandidateSNChangeRequired_List = []root.MultipleCandidateSNChangeRequired_Item;
@@ -11,7 +12,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const MultipleCandidateSNChangeRequir
     b.setPath("MultipleCandidateSNChangeRequired_List");
     try runtime.encodeList(b, root.MultipleCandidateSNChangeRequired_Item, v.*, 1, root.maxnoofTargetSNs, false, struct {
         fn item(enc: *runtime.Encoder, item_val: *const root.MultipleCandidateSNChangeRequired_Item) runtime.Error!void {
-            try root.encode_MultipleCandidateSNChangeRequired_Item(enc, &item_val.*);
+            try internal.encode_MultipleCandidateSNChangeRequired_Item(enc, &item_val.*);
         }
     }.item);
 }
@@ -22,7 +23,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!MultipleCandidateSNChangeRe
     b.setPath("MultipleCandidateSNChangeRequired_List");
     return try runtime.decodeList(b, root.MultipleCandidateSNChangeRequired_Item, 1, root.maxnoofTargetSNs, false, struct {
         fn item(dec: *runtime.Decoder) runtime.Error!root.MultipleCandidateSNChangeRequired_Item {
-            return try root.decode_MultipleCandidateSNChangeRequired_Item(dec);
+            return try internal.decode_MultipleCandidateSNChangeRequired_Item(dec);
         }
     }.item);
 }

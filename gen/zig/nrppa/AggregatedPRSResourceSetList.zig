@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // AggregatedPRSResourceSetList is a SEQUENCE OF type
 pub const AggregatedPRSResourceSetList = []root.AggregatedPRSResourceSet_Item;
@@ -11,7 +12,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const AggregatedPRSResourceSetList) r
     b.setPath("AggregatedPRSResourceSetList");
     try runtime.encodeList(b, root.AggregatedPRSResourceSet_Item, v.*, 1, root.maxnoAggCombinations, false, struct {
         fn item(enc: *runtime.Encoder, item_val: *const root.AggregatedPRSResourceSet_Item) runtime.Error!void {
-            try root.encode_AggregatedPRSResourceSet_Item(enc, &item_val.*);
+            try internal.encode_AggregatedPRSResourceSet_Item(enc, &item_val.*);
         }
     }.item);
 }
@@ -22,7 +23,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!AggregatedPRSResourceSetLis
     b.setPath("AggregatedPRSResourceSetList");
     return try runtime.decodeList(b, root.AggregatedPRSResourceSet_Item, 1, root.maxnoAggCombinations, false, struct {
         fn item(dec: *runtime.Decoder) runtime.Error!root.AggregatedPRSResourceSet_Item {
-            return try root.decode_AggregatedPRSResourceSet_Item(dec);
+            return try internal.decode_AggregatedPRSResourceSet_Item(dec);
         }
     }.item);
 }

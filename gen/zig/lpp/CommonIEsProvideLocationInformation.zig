@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // CommonIEsProvideLocationInformation is a SEQUENCE type
 pub const CommonIEsProvideLocationInformation = struct {
@@ -18,20 +19,37 @@ pub const CommonIEsProvideLocationInformation = struct {
     unknown_extension_raw: runtime.BitString = .{},
     pub fn useTypedExtensions(self: *@This()) void { self.unknown_extension_raw = .{}; }
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
@@ -51,21 +69,21 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const CommonIEsProvideLocationInforma
         b.setPath("CommonIEsProvideLocationInformation.locationEstimate");
         if (v.location_estimate) |*val| {
             runtime.ignore(val);
-            try root.encode_LocationCoordinates(b, &val.*);
+            try internal.encode_LocationCoordinates(b, &val.*);
         }
     }
     if (v.velocity_estimate != null) {
         b.setPath("CommonIEsProvideLocationInformation.velocityEstimate");
         if (v.velocity_estimate) |*val| {
             runtime.ignore(val);
-            try root.encode_Velocity(b, &val.*);
+            try internal.encode_Velocity(b, &val.*);
         }
     }
     if (v.location_error != null) {
         b.setPath("CommonIEsProvideLocationInformation.locationError");
         if (v.location_error) |*val| {
             runtime.ignore(val);
-            try root.encode_LocationError(b, &val.*);
+            try internal.encode_LocationError(b, &val.*);
         }
     }
     if (has_extensions) {
@@ -95,7 +113,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const CommonIEsProvideLocationInforma
                 group_payload_0.setPath("CommonIEsProvideLocationInformation.earlyFixReport-r12");
                 if (v.early_fix_report_r12) |*val| {
                     runtime.ignore(val);
-                    try root.encode_EarlyFixReport_r12(group_payload_0, &val.*);
+                    try internal.encode_EarlyFixReport_r12(group_payload_0, &val.*);
                 }
             }
             const _group_bytes = group_payload_0.bytes();
@@ -117,7 +135,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const CommonIEsProvideLocationInforma
                 group_payload_1.setPath("CommonIEsProvideLocationInformation.locationSource-r13");
                 if (v.location_source_r13) |*val| {
                     runtime.ignore(val);
-                    try root.encode_LocationSource_r13(group_payload_1, &val.*);
+                    try internal.encode_LocationSource_r13(group_payload_1, &val.*);
                 }
             }
             if (v.location_timestamp_r13 != null) {
@@ -145,7 +163,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const CommonIEsProvideLocationInforma
                 group_payload_2.setPath("CommonIEsProvideLocationInformation.segmentationInfo-r14");
                 if (v.segmentation_info_r14) |*val| {
                     runtime.ignore(val);
-                    try root.encode_SegmentationInfo_r14(group_payload_2, &val.*);
+                    try internal.encode_SegmentationInfo_r14(group_payload_2, &val.*);
                 }
             }
             const _group_bytes = group_payload_2.bytes();
@@ -166,7 +184,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const CommonIEsProvideLocationInforma
                 group_payload_3.setPath("CommonIEsProvideLocationInformation.integrityInfo-r17");
                 if (v.integrity_info_r17) |*val| {
                     runtime.ignore(val);
-                    try root.encode_IntegrityInfo_r17(group_payload_3, &val.*);
+                    try internal.encode_IntegrityInfo_r17(group_payload_3, &val.*);
                 }
             }
             const _group_bytes = group_payload_3.bytes();
@@ -199,19 +217,19 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!CommonIEsProvideLocationInf
     const _p_2 = try b.decodeBoolean();
     if (_p_0) {
         b.setPath("CommonIEsProvideLocationInformation.locationEstimate");
-        v.location_estimate = try root.decode_LocationCoordinates(b);
+        v.location_estimate = try internal.decode_LocationCoordinates(b);
     } else {
         v.location_estimate = null;
     }
     if (_p_1) {
         b.setPath("CommonIEsProvideLocationInformation.velocityEstimate");
-        v.velocity_estimate = try root.decode_Velocity(b);
+        v.velocity_estimate = try internal.decode_Velocity(b);
     } else {
         v.velocity_estimate = null;
     }
     if (_p_2) {
         b.setPath("CommonIEsProvideLocationInformation.locationError");
-        v.location_error = try root.decode_LocationError(b);
+        v.location_error = try internal.decode_LocationError(b);
     } else {
         v.location_error = null;
     }
@@ -246,7 +264,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!CommonIEsProvideLocationInf
                     const p_0 = try payload.decodeBoolean();
                     if (p_0) {
                         payload.setPath("CommonIEsProvideLocationInformation.earlyFixReport-r12");
-                        v.early_fix_report_r12 = try root.decode_EarlyFixReport_r12(payload);
+                        v.early_fix_report_r12 = try internal.decode_EarlyFixReport_r12(payload);
                     } else {
                         v.early_fix_report_r12 = null;
                     }
@@ -256,7 +274,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!CommonIEsProvideLocationInf
                     const p_1 = try payload.decodeBoolean();
                     if (p_0) {
                         payload.setPath("CommonIEsProvideLocationInformation.locationSource-r13");
-                        v.location_source_r13 = try root.decode_LocationSource_r13(payload);
+                        v.location_source_r13 = try internal.decode_LocationSource_r13(payload);
                     } else {
                         v.location_source_r13 = null;
                     }
@@ -271,7 +289,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!CommonIEsProvideLocationInf
                     const p_0 = try payload.decodeBoolean();
                     if (p_0) {
                         payload.setPath("CommonIEsProvideLocationInformation.segmentationInfo-r14");
-                        v.segmentation_info_r14 = try root.decode_SegmentationInfo_r14(payload);
+                        v.segmentation_info_r14 = try internal.decode_SegmentationInfo_r14(payload);
                     } else {
                         v.segmentation_info_r14 = null;
                     }
@@ -280,7 +298,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!CommonIEsProvideLocationInf
                     const p_0 = try payload.decodeBoolean();
                     if (p_0) {
                         payload.setPath("CommonIEsProvideLocationInformation.integrityInfo-r17");
-                        v.integrity_info_r17 = try root.decode_IntegrityInfo_r17(payload);
+                        v.integrity_info_r17 = try internal.decode_IntegrityInfo_r17(payload);
                     } else {
                         v.integrity_info_r17 = null;
                     }

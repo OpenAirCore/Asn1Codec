@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // MeasCSI_RS_Id_r12 is an INTEGER type
 pub const MeasCSI_RS_Id_r12 = i64;

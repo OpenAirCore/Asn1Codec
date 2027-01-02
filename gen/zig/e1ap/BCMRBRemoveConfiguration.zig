@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // BCMRBRemoveConfiguration is a SEQUENCE OF type
 pub const BCMRBRemoveConfiguration = []root.MRB_ID;
@@ -11,7 +12,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const BCMRBRemoveConfiguration) runti
     b.setPath("BCMRBRemoveConfiguration");
     try runtime.encodeList(b, root.MRB_ID, v.*, 1, root.maxnoofMRBs, false, struct {
         fn item(enc: *runtime.Encoder, item_val: *const root.MRB_ID) runtime.Error!void {
-            try root.encode_MRB_ID(enc, &item_val.*);
+            try internal.encode_MRB_ID(enc, &item_val.*);
         }
     }.item);
 }
@@ -22,7 +23,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!BCMRBRemoveConfiguration {
     b.setPath("BCMRBRemoveConfiguration");
     return try runtime.decodeList(b, root.MRB_ID, 1, root.maxnoofMRBs, false, struct {
         fn item(dec: *runtime.Decoder) runtime.Error!root.MRB_ID {
-            return try root.decode_MRB_ID(dec);
+            return try internal.decode_MRB_ID(dec);
         }
     }.item);
 }

@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // UEIdentityIndexList_MBSGroupPaging is a SEQUENCE OF type
 pub const UEIdentityIndexList_MBSGroupPaging = []root.UEIdentityIndexList_MBSGroupPaging_Item;
@@ -11,7 +12,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const UEIdentityIndexList_MBSGroupPag
     b.setPath("UEIdentityIndexList_MBSGroupPaging");
     try runtime.encodeList(b, root.UEIdentityIndexList_MBSGroupPaging_Item, v.*, 1, root.maxnoofUEIDIndicesforMBSPaging, false, struct {
         fn item(enc: *runtime.Encoder, item_val: *const root.UEIdentityIndexList_MBSGroupPaging_Item) runtime.Error!void {
-            try root.encode_UEIdentityIndexList_MBSGroupPaging_Item(enc, &item_val.*);
+            try internal.encode_UEIdentityIndexList_MBSGroupPaging_Item(enc, &item_val.*);
         }
     }.item);
 }
@@ -22,7 +23,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!UEIdentityIndexList_MBSGrou
     b.setPath("UEIdentityIndexList_MBSGroupPaging");
     return try runtime.decodeList(b, root.UEIdentityIndexList_MBSGroupPaging_Item, 1, root.maxnoofUEIDIndicesforMBSPaging, false, struct {
         fn item(dec: *runtime.Decoder) runtime.Error!root.UEIdentityIndexList_MBSGroupPaging_Item {
-            return try root.decode_UEIdentityIndexList_MBSGroupPaging_Item(dec);
+            return try internal.decode_UEIdentityIndexList_MBSGroupPaging_Item(dec);
         }
     }.item);
 }

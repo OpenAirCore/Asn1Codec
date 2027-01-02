@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // ToBeActivatedNRCellsAndSSBsList is a SEQUENCE OF type
 pub const ToBeActivatedNRCellsAndSSBsList = []root.ToBeActivatedNRCellsAndSSBs_Item;
@@ -11,7 +12,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const ToBeActivatedNRCellsAndSSBsList
     b.setPath("ToBeActivatedNRCellsAndSSBsList");
     try runtime.encodeList(b, root.ToBeActivatedNRCellsAndSSBs_Item, v.*, 1, 16384, false, struct {
         fn item(enc: *runtime.Encoder, item_val: *const root.ToBeActivatedNRCellsAndSSBs_Item) runtime.Error!void {
-            try root.encode_ToBeActivatedNRCellsAndSSBs_Item(enc, &item_val.*);
+            try internal.encode_ToBeActivatedNRCellsAndSSBs_Item(enc, &item_val.*);
         }
     }.item);
 }
@@ -22,7 +23,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!ToBeActivatedNRCellsAndSSBs
     b.setPath("ToBeActivatedNRCellsAndSSBsList");
     return try runtime.decodeList(b, root.ToBeActivatedNRCellsAndSSBs_Item, 1, 16384, false, struct {
         fn item(dec: *runtime.Decoder) runtime.Error!root.ToBeActivatedNRCellsAndSSBs_Item {
-            return try root.decode_ToBeActivatedNRCellsAndSSBs_Item(dec);
+            return try internal.decode_ToBeActivatedNRCellsAndSSBs_Item(dec);
         }
     }.item);
 }

@@ -3,35 +3,58 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
+
+pub const NR_Multi_RTT_MeasurementCapability_r16_SupportOfRSRP_MeasFR1_r16 = enum(i64) { supported = 0, };
+pub const NR_Multi_RTT_MeasurementCapability_r16_SupportOfRSRP_MeasFR2_r16 = enum(i64) { supported = 0, };
+pub const NR_Multi_RTT_MeasurementCapability_r16_Srs_AssocPRS_MultiLayersFR1_r16 = enum(i64) { supported = 0, };
+pub const NR_Multi_RTT_MeasurementCapability_r16_Srs_AssocPRS_MultiLayersFR2_r16 = enum(i64) { supported = 0, };
 
 // NR_Multi_RTT_MeasurementCapability_r16 is a SEQUENCE type
 pub const NR_Multi_RTT_MeasurementCapability_r16 = struct {
     max_nr_of_rx_tx_meas_fr1_r16: ?i64 = null,
     max_nr_of_rx_tx_meas_fr2_r16: ?i64 = null,
-    support_of_rsrp_meas_fr1_r16: ?i64 = null,
-    support_of_rsrp_meas_fr2_r16: ?i64 = null,
-    srs_assoc_prs_multi_layers_fr1_r16: ?i64 = null,
-    srs_assoc_prs_multi_layers_fr2_r16: ?i64 = null,
+    support_of_rsrp_meas_fr1_r16: ?NR_Multi_RTT_MeasurementCapability_r16_SupportOfRSRP_MeasFR1_r16 = null,
+    support_of_rsrp_meas_fr2_r16: ?NR_Multi_RTT_MeasurementCapability_r16_SupportOfRSRP_MeasFR2_r16 = null,
+    srs_assoc_prs_multi_layers_fr1_r16: ?NR_Multi_RTT_MeasurementCapability_r16_Srs_AssocPRS_MultiLayersFR1_r16 = null,
+    srs_assoc_prs_multi_layers_fr2_r16: ?NR_Multi_RTT_MeasurementCapability_r16_Srs_AssocPRS_MultiLayersFR2_r16 = null,
     nr_ue_teg_capability_r17: ?root.NR_UE_TEG_Capability_r17 = null,
     multi_rtt_meas_capability_band_list_r17: ?[]root.Multi_RTT_MeasCapabilityPerBand_r17 = null,
     unknown_extension_payloads: []?[]u8 = &.{},
     unknown_extension_raw: runtime.BitString = .{},
     pub fn useTypedExtensions(self: *@This()) void { self.unknown_extension_raw = .{}; }
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
@@ -65,28 +88,32 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const NR_Multi_RTT_MeasurementCapabil
         b.setPath("NR_Multi_RTT_MeasurementCapability_r16.supportOfRSRP-MeasFR1-r16");
         if (v.support_of_rsrp_meas_fr1_r16) |*val| {
             runtime.ignore(val);
-            try b.encodeEnumerated(@as(i64, val.*), 1);
+            const _enum_int_710: i64 = @intFromEnum(val.*);
+            try b.encodeEnumerated(_enum_int_710, 1);
         }
     }
     if (v.support_of_rsrp_meas_fr2_r16 != null) {
         b.setPath("NR_Multi_RTT_MeasurementCapability_r16.supportOfRSRP-MeasFR2-r16");
         if (v.support_of_rsrp_meas_fr2_r16) |*val| {
             runtime.ignore(val);
-            try b.encodeEnumerated(@as(i64, val.*), 1);
+            const _enum_int_711: i64 = @intFromEnum(val.*);
+            try b.encodeEnumerated(_enum_int_711, 1);
         }
     }
     if (v.srs_assoc_prs_multi_layers_fr1_r16 != null) {
         b.setPath("NR_Multi_RTT_MeasurementCapability_r16.srs-AssocPRS-MultiLayersFR1-r16");
         if (v.srs_assoc_prs_multi_layers_fr1_r16) |*val| {
             runtime.ignore(val);
-            try b.encodeEnumerated(@as(i64, val.*), 1);
+            const _enum_int_712: i64 = @intFromEnum(val.*);
+            try b.encodeEnumerated(_enum_int_712, 1);
         }
     }
     if (v.srs_assoc_prs_multi_layers_fr2_r16 != null) {
         b.setPath("NR_Multi_RTT_MeasurementCapability_r16.srs-AssocPRS-MultiLayersFR2-r16");
         if (v.srs_assoc_prs_multi_layers_fr2_r16) |*val| {
             runtime.ignore(val);
-            try b.encodeEnumerated(@as(i64, val.*), 1);
+            const _enum_int_713: i64 = @intFromEnum(val.*);
+            try b.encodeEnumerated(_enum_int_713, 1);
         }
     }
     if (has_extensions) {
@@ -117,14 +144,14 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const NR_Multi_RTT_MeasurementCapabil
                 group_payload_0.setPath("NR_Multi_RTT_MeasurementCapability_r16.nr-UE-TEG-Capability-r17");
                 if (v.nr_ue_teg_capability_r17) |*val| {
                     runtime.ignore(val);
-                    try root.encode_NR_UE_TEG_Capability_r17(group_payload_0, &val.*);
+                    try internal.encode_NR_UE_TEG_Capability_r17(group_payload_0, &val.*);
                 }
             }
             if (v.multi_rtt_meas_capability_band_list_r17 != null) {
                 group_payload_0.setPath("NR_Multi_RTT_MeasurementCapability_r16.multi-RTT-MeasCapabilityBandList-r17");
                 if (v.multi_rtt_meas_capability_band_list_r17) |*val| {
                     runtime.ignore(val);
-                    try runtime.encodeList(group_payload_0, root.Multi_RTT_MeasCapabilityPerBand_r17, val.*, 1, 1024, false, root.encode_Multi_RTT_MeasCapabilityPerBand_r17);
+                    try runtime.encodeList(group_payload_0, root.Multi_RTT_MeasCapabilityPerBand_r17, val.*, 1, 1024, false, internal.encode_Multi_RTT_MeasCapabilityPerBand_r17);
                 }
             }
             const _group_bytes = group_payload_0.bytes();
@@ -172,25 +199,25 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!NR_Multi_RTT_MeasurementCap
     }
     if (_p_2) {
         b.setPath("NR_Multi_RTT_MeasurementCapability_r16.supportOfRSRP-MeasFR1-r16");
-        v.support_of_rsrp_meas_fr1_r16 = try b.decodeEnumerated(1);
+        v.support_of_rsrp_meas_fr1_r16 = @enumFromInt(try b.decodeEnumerated(1));
     } else {
         v.support_of_rsrp_meas_fr1_r16 = null;
     }
     if (_p_3) {
         b.setPath("NR_Multi_RTT_MeasurementCapability_r16.supportOfRSRP-MeasFR2-r16");
-        v.support_of_rsrp_meas_fr2_r16 = try b.decodeEnumerated(1);
+        v.support_of_rsrp_meas_fr2_r16 = @enumFromInt(try b.decodeEnumerated(1));
     } else {
         v.support_of_rsrp_meas_fr2_r16 = null;
     }
     if (_p_4) {
         b.setPath("NR_Multi_RTT_MeasurementCapability_r16.srs-AssocPRS-MultiLayersFR1-r16");
-        v.srs_assoc_prs_multi_layers_fr1_r16 = try b.decodeEnumerated(1);
+        v.srs_assoc_prs_multi_layers_fr1_r16 = @enumFromInt(try b.decodeEnumerated(1));
     } else {
         v.srs_assoc_prs_multi_layers_fr1_r16 = null;
     }
     if (_p_5) {
         b.setPath("NR_Multi_RTT_MeasurementCapability_r16.srs-AssocPRS-MultiLayersFR2-r16");
-        v.srs_assoc_prs_multi_layers_fr2_r16 = try b.decodeEnumerated(1);
+        v.srs_assoc_prs_multi_layers_fr2_r16 = @enumFromInt(try b.decodeEnumerated(1));
     } else {
         v.srs_assoc_prs_multi_layers_fr2_r16 = null;
     }
@@ -223,13 +250,13 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!NR_Multi_RTT_MeasurementCap
                     const p_1 = try payload.decodeBoolean();
                     if (p_0) {
                         payload.setPath("NR_Multi_RTT_MeasurementCapability_r16.nr-UE-TEG-Capability-r17");
-                        v.nr_ue_teg_capability_r17 = try root.decode_NR_UE_TEG_Capability_r17(payload);
+                        v.nr_ue_teg_capability_r17 = try internal.decode_NR_UE_TEG_Capability_r17(payload);
                     } else {
                         v.nr_ue_teg_capability_r17 = null;
                     }
                     if (p_1) {
                         payload.setPath("NR_Multi_RTT_MeasurementCapability_r16.multi-RTT-MeasCapabilityBandList-r17");
-                        v.multi_rtt_meas_capability_band_list_r17 = try runtime.decodeList(payload, root.Multi_RTT_MeasCapabilityPerBand_r17, 1, 1024, false, root.decode_Multi_RTT_MeasCapabilityPerBand_r17);
+                        v.multi_rtt_meas_capability_band_list_r17 = try runtime.decodeList(payload, root.Multi_RTT_MeasCapabilityPerBand_r17, 1, 1024, false, internal.decode_Multi_RTT_MeasCapabilityPerBand_r17);
                     } else {
                         v.multi_rtt_meas_capability_band_list_r17 = null;
                     }

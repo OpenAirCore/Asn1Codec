@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // CandidatePCIList is a SEQUENCE OF type
 pub const CandidatePCIList = []root.CandidatePCI;
@@ -11,7 +12,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const CandidatePCIList) runtime.Error
     b.setPath("CandidatePCIList");
     try runtime.encodeList(b, root.CandidatePCI, v.*, 1, root.maxnoofcandidateCells, false, struct {
         fn item(enc: *runtime.Encoder, item_val: *const root.CandidatePCI) runtime.Error!void {
-            try root.encode_CandidatePCI(enc, &item_val.*);
+            try internal.encode_CandidatePCI(enc, &item_val.*);
         }
     }.item);
 }
@@ -22,7 +23,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!CandidatePCIList {
     b.setPath("CandidatePCIList");
     return try runtime.decodeList(b, root.CandidatePCI, 1, root.maxnoofcandidateCells, false, struct {
         fn item(dec: *runtime.Decoder) runtime.Error!root.CandidatePCI {
-            return try root.decode_CandidatePCI(dec);
+            return try internal.decode_CandidatePCI(dec);
         }
     }.item);
 }

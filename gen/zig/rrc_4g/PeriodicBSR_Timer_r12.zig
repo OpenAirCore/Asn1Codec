@@ -3,20 +3,58 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // PeriodicBSR_Timer_r12 is an ENUMERATED type
-pub const PeriodicBSR_Timer_r12 = i64;
+pub const PeriodicBSR_Timer_r12 = enum(i64) {
+    sf5 = 0,
+    sf10 = 1,
+    sf16 = 2,
+    sf20 = 3,
+    sf32 = 4,
+    sf40 = 5,
+    sf64 = 6,
+    sf80 = 7,
+    sf128 = 8,
+    sf160 = 9,
+    sf320 = 10,
+    sf640 = 11,
+    sf1280 = 12,
+    sf2560 = 13,
+    infinity = 14,
+    spare1 = 15,
+};
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const PeriodicBSR_Timer_r12) runtime.Error!void {
     b.setPath("PeriodicBSR_Timer_r12");
-    try b.encodeEnumerated(v.*, 16);
+    const _int: i64 = @intFromEnum(v.*);
+    try b.encodeEnumerated(_int, 16);
 }
 
 pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!PeriodicBSR_Timer_r12 {
     try b.enter();
     defer b.leave();
     b.setPath("PeriodicBSR_Timer_r12");
-    return try b.decodeEnumerated(16);
+    const _raw = try b.decodeEnumerated(16);
+    return switch (_raw) {
+        0 => .sf5,
+        1 => .sf10,
+        2 => .sf16,
+        3 => .sf20,
+        4 => .sf32,
+        5 => .sf40,
+        6 => .sf64,
+        7 => .sf80,
+        8 => .sf128,
+        9 => .sf160,
+        10 => .sf320,
+        11 => .sf640,
+        12 => .sf1280,
+        13 => .sf2560,
+        14 => .infinity,
+        15 => .spare1,
+        else => return b.fail(error.InvalidEnum),
+    };
 }
 
 pub fn validateImpl(v: *const PeriodicBSR_Timer_r12) runtime.Error!void { _ = v; }

@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // NR_OnDemandDL_PRS_AggregationReqElement_r18 is a SEQUENCE OF type
 pub const NR_OnDemandDL_PRS_AggregationReqElement_r18 = []i64;

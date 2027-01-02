@@ -3,33 +3,56 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
+
+pub const SL_PSFCH_Config_r16_Sl_PSFCH_Period_r16 = enum(i64) { sl0 = 0, sl1 = 1, sl2 = 2, sl4 = 3, };
+pub const SL_PSFCH_Config_r16_Sl_NumMuxCS_Pair_r16 = enum(i64) { n1 = 0, n2 = 1, n3 = 2, n6 = 3, };
+pub const SL_PSFCH_Config_r16_Sl_MinTimeGapPSFCH_r16 = enum(i64) { sl2 = 0, sl3 = 1, };
+pub const SL_PSFCH_Config_r16_Sl_PSFCH_CandidateResourceType_r16 = enum(i64) { start_sub_ch = 0, alloc_sub_ch = 1, };
 
 // SL_PSFCH_Config_r16 is a SEQUENCE type
 pub const SL_PSFCH_Config_r16 = struct {
-    sl_psfch_period_r16: ?i64 = null,
+    sl_psfch_period_r16: ?SL_PSFCH_Config_r16_Sl_PSFCH_Period_r16 = null,
     sl_psfch_rb_set_r16: ?runtime.BitString = null,
-    sl_num_mux_cs_pair_r16: ?i64 = null,
-    sl_min_time_gap_psfch_r16: ?i64 = null,
+    sl_num_mux_cs_pair_r16: ?SL_PSFCH_Config_r16_Sl_NumMuxCS_Pair_r16 = null,
+    sl_min_time_gap_psfch_r16: ?SL_PSFCH_Config_r16_Sl_MinTimeGapPSFCH_r16 = null,
     sl_psfch_hop_id_r16: ?i64 = null,
-    sl_psfch_candidate_resource_type_r16: ?i64 = null,
+    sl_psfch_candidate_resource_type_r16: ?SL_PSFCH_Config_r16_Sl_PSFCH_CandidateResourceType_r16 = null,
     unknown_extension_payloads: []?[]u8 = &.{},
     unknown_extension_raw: runtime.BitString = .{},
     pub fn useTypedExtensions(self: *@This()) void { self.unknown_extension_raw = .{}; }
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
@@ -47,7 +70,8 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const SL_PSFCH_Config_r16) runtime.Er
         b.setPath("SL_PSFCH_Config_r16.sl-PSFCH-Period-r16");
         if (v.sl_psfch_period_r16) |*val| {
             runtime.ignore(val);
-            try b.encodeEnumerated(@as(i64, val.*), 4);
+            const _enum_int_1857: i64 = @intFromEnum(val.*);
+            try b.encodeEnumerated(_enum_int_1857, 4);
         }
     }
     if (v.sl_psfch_rb_set_r16 != null) {
@@ -61,14 +85,16 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const SL_PSFCH_Config_r16) runtime.Er
         b.setPath("SL_PSFCH_Config_r16.sl-NumMuxCS-Pair-r16");
         if (v.sl_num_mux_cs_pair_r16) |*val| {
             runtime.ignore(val);
-            try b.encodeEnumerated(@as(i64, val.*), 4);
+            const _enum_int_1858: i64 = @intFromEnum(val.*);
+            try b.encodeEnumerated(_enum_int_1858, 4);
         }
     }
     if (v.sl_min_time_gap_psfch_r16 != null) {
         b.setPath("SL_PSFCH_Config_r16.sl-MinTimeGapPSFCH-r16");
         if (v.sl_min_time_gap_psfch_r16) |*val| {
             runtime.ignore(val);
-            try b.encodeEnumerated(@as(i64, val.*), 2);
+            const _enum_int_1859: i64 = @intFromEnum(val.*);
+            try b.encodeEnumerated(_enum_int_1859, 2);
         }
     }
     if (v.sl_psfch_hop_id_r16 != null) {
@@ -82,7 +108,8 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const SL_PSFCH_Config_r16) runtime.Er
         b.setPath("SL_PSFCH_Config_r16.sl-PSFCH-CandidateResourceType-r16");
         if (v.sl_psfch_candidate_resource_type_r16) |*val| {
             runtime.ignore(val);
-            try b.encodeEnumerated(@as(i64, val.*), 2);
+            const _enum_int_1860: i64 = @intFromEnum(val.*);
+            try b.encodeEnumerated(_enum_int_1860, 2);
         }
     }
     if (has_extensions) {
@@ -124,7 +151,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SL_PSFCH_Config_r16 {
     const _p_5 = try b.decodeBoolean();
     if (_p_0) {
         b.setPath("SL_PSFCH_Config_r16.sl-PSFCH-Period-r16");
-        v.sl_psfch_period_r16 = try b.decodeEnumerated(4);
+        v.sl_psfch_period_r16 = @enumFromInt(try b.decodeEnumerated(4));
     } else {
         v.sl_psfch_period_r16 = null;
     }
@@ -136,13 +163,13 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SL_PSFCH_Config_r16 {
     }
     if (_p_2) {
         b.setPath("SL_PSFCH_Config_r16.sl-NumMuxCS-Pair-r16");
-        v.sl_num_mux_cs_pair_r16 = try b.decodeEnumerated(4);
+        v.sl_num_mux_cs_pair_r16 = @enumFromInt(try b.decodeEnumerated(4));
     } else {
         v.sl_num_mux_cs_pair_r16 = null;
     }
     if (_p_3) {
         b.setPath("SL_PSFCH_Config_r16.sl-MinTimeGapPSFCH-r16");
-        v.sl_min_time_gap_psfch_r16 = try b.decodeEnumerated(2);
+        v.sl_min_time_gap_psfch_r16 = @enumFromInt(try b.decodeEnumerated(2));
     } else {
         v.sl_min_time_gap_psfch_r16 = null;
     }
@@ -154,7 +181,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SL_PSFCH_Config_r16 {
     }
     if (_p_5) {
         b.setPath("SL_PSFCH_Config_r16.sl-PSFCH-CandidateResourceType-r16");
-        v.sl_psfch_candidate_resource_type_r16 = try b.decodeEnumerated(2);
+        v.sl_psfch_candidate_resource_type_r16 = @enumFromInt(try b.decodeEnumerated(2));
     } else {
         v.sl_psfch_candidate_resource_type_r16 = null;
     }

@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // AvailableBitrateReportThresholdList is a SEQUENCE OF type
 pub const AvailableBitrateReportThresholdList = []root.AvailableBitrateReportThresholdItem;
@@ -11,7 +12,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const AvailableBitrateReportThreshold
     b.setPath("AvailableBitrateReportThresholdList");
     try runtime.encodeList(b, root.AvailableBitrateReportThresholdItem, v.*, 1, root.maxnoofThresholds, false, struct {
         fn item(enc: *runtime.Encoder, item_val: *const root.AvailableBitrateReportThresholdItem) runtime.Error!void {
-            try root.encode_AvailableBitrateReportThresholdItem(enc, &item_val.*);
+            try internal.encode_AvailableBitrateReportThresholdItem(enc, &item_val.*);
         }
     }.item);
 }
@@ -22,7 +23,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!AvailableBitrateReportThres
     b.setPath("AvailableBitrateReportThresholdList");
     return try runtime.decodeList(b, root.AvailableBitrateReportThresholdItem, 1, root.maxnoofThresholds, false, struct {
         fn item(dec: *runtime.Decoder) runtime.Error!root.AvailableBitrateReportThresholdItem {
-            return try root.decode_AvailableBitrateReportThresholdItem(dec);
+            return try internal.decode_AvailableBitrateReportThresholdItem(dec);
         }
     }.item);
 }

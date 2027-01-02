@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // E_RABModifyListBearerModRes is a SEQUENCE OF type
 pub const E_RABModifyListBearerModRes = []root.E_RABModifyItemBearerModResIEs;
@@ -11,7 +12,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const E_RABModifyListBearerModRes) ru
     b.setPath("E_RABModifyListBearerModRes");
     try runtime.encodeList(b, root.E_RABModifyItemBearerModResIEs, v.*, 1, 256, false, struct {
         fn item(enc: *runtime.Encoder, item_val: *const root.E_RABModifyItemBearerModResIEs) runtime.Error!void {
-            try root.encode_E_RABModifyItemBearerModResIEs(enc, &item_val.*);
+            try internal.encode_E_RABModifyItemBearerModResIEs(enc, &item_val.*);
         }
     }.item);
 }
@@ -22,7 +23,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!E_RABModifyListBearerModRes
     b.setPath("E_RABModifyListBearerModRes");
     return try runtime.decodeList(b, root.E_RABModifyItemBearerModResIEs, 1, 256, false, struct {
         fn item(dec: *runtime.Decoder) runtime.Error!root.E_RABModifyItemBearerModResIEs {
-            return try root.decode_E_RABModifyItemBearerModResIEs(dec);
+            return try internal.decode_E_RABModifyItemBearerModResIEs(dec);
         }
     }.item);
 }

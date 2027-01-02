@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // PRSResource_List is a SEQUENCE OF type
 pub const PRSResource_List = []root.PRSResource_Item;
@@ -11,7 +12,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const PRSResource_List) runtime.Error
     b.setPath("PRSResource_List");
     try runtime.encodeList(b, root.PRSResource_Item, v.*, 1, root.maxnoofPRSresource, false, struct {
         fn item(enc: *runtime.Encoder, item_val: *const root.PRSResource_Item) runtime.Error!void {
-            try root.encode_PRSResource_Item(enc, &item_val.*);
+            try internal.encode_PRSResource_Item(enc, &item_val.*);
         }
     }.item);
 }
@@ -22,7 +23,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!PRSResource_List {
     b.setPath("PRSResource_List");
     return try runtime.decodeList(b, root.PRSResource_Item, 1, root.maxnoofPRSresource, false, struct {
         fn item(dec: *runtime.Decoder) runtime.Error!root.PRSResource_Item {
-            return try root.decode_PRSResource_Item(dec);
+            return try internal.decode_PRSResource_Item(dec);
         }
     }.item);
 }

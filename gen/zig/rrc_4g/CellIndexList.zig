@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // CellIndexList is a SEQUENCE OF type
 pub const CellIndexList = []root.CellIndex;
@@ -11,7 +12,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const CellIndexList) runtime.Error!vo
     b.setPath("CellIndexList");
     try runtime.encodeList(b, root.CellIndex, v.*, 1, root.maxCellMeas, false, struct {
         fn item(enc: *runtime.Encoder, item_val: *const root.CellIndex) runtime.Error!void {
-            try root.encode_CellIndex(enc, &item_val.*);
+            try internal.encode_CellIndex(enc, &item_val.*);
         }
     }.item);
 }
@@ -22,7 +23,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!CellIndexList {
     b.setPath("CellIndexList");
     return try runtime.decodeList(b, root.CellIndex, 1, root.maxCellMeas, false, struct {
         fn item(dec: *runtime.Decoder) runtime.Error!root.CellIndex {
-            return try root.decode_CellIndex(dec);
+            return try internal.decode_CellIndex(dec);
         }
     }.item);
 }

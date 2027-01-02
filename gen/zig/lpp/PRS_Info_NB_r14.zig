@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // PRS_Info_NB_r14 is a SEQUENCE OF type
 pub const PRS_Info_NB_r14 = []root.NPRS_Info_r14;
@@ -11,7 +12,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const PRS_Info_NB_r14) runtime.Error!
     b.setPath("PRS_Info_NB_r14");
     try runtime.encodeList(b, root.NPRS_Info_r14, v.*, 1, 5, false, struct {
         fn item(enc: *runtime.Encoder, item_val: *const root.NPRS_Info_r14) runtime.Error!void {
-            try root.encode_NPRS_Info_r14(enc, &item_val.*);
+            try internal.encode_NPRS_Info_r14(enc, &item_val.*);
         }
     }.item);
 }
@@ -22,7 +23,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!PRS_Info_NB_r14 {
     b.setPath("PRS_Info_NB_r14");
     return try runtime.decodeList(b, root.NPRS_Info_r14, 1, 5, false, struct {
         fn item(dec: *runtime.Decoder) runtime.Error!root.NPRS_Info_r14 {
-            return try root.decode_NPRS_Info_r14(dec);
+            return try internal.decode_NPRS_Info_r14(dec);
         }
     }.item);
 }

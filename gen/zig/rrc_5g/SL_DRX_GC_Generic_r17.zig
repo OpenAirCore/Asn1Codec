@@ -3,27 +3,49 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
+
+pub const SL_DRX_GC_Generic_r17_Sl_DRX_GC_HARQ_RTT_Timer1_r17 = enum(i64) { sl0 = 0, sl1 = 1, sl2 = 2, sl4 = 3, spare4 = 4, spare3 = 5, spare2 = 6, spare1 = 7, };
+pub const SL_DRX_GC_Generic_r17_Sl_DRX_GC_HARQ_RTT_Timer2_r17 = enum(i64) { sl0 = 0, sl1 = 1, sl2 = 2, sl4 = 3, spare4 = 4, spare3 = 5, spare2 = 6, spare1 = 7, };
+pub const SL_DRX_GC_Generic_r17_Sl_DRX_GC_RetransmissionTimer_r17 = enum(i64) { sl0 = 0, sl1 = 1, sl2 = 2, sl4 = 3, sl6 = 4, sl8 = 5, sl16 = 6, sl24 = 7, sl33 = 8, sl40 = 9, sl64 = 10, sl80 = 11, sl96 = 12, sl112 = 13, sl128 = 14, sl160 = 15, sl320 = 16, spare15 = 17, spare14 = 18, spare13 = 19, spare12 = 20, spare11 = 21, spare10 = 22, spare9 = 23, spare8 = 24, spare7 = 25, spare6 = 26, spare5 = 27, spare4 = 28, spare3 = 29, spare2 = 30, spare1 = 31, };
 
 // SL_DRX_GC_Generic_r17 is a SEQUENCE type
 pub const SL_DRX_GC_Generic_r17 = struct {
-    sl_drx_gc_harq_rtt_timer1_r17: ?i64 = null,
-    sl_drx_gc_harq_rtt_timer2_r17: ?i64 = null,
-    sl_drx_gc_retransmission_timer_r17: i64 = 0,
+    sl_drx_gc_harq_rtt_timer1_r17: ?SL_DRX_GC_Generic_r17_Sl_DRX_GC_HARQ_RTT_Timer1_r17 = null,
+    sl_drx_gc_harq_rtt_timer2_r17: ?SL_DRX_GC_Generic_r17_Sl_DRX_GC_HARQ_RTT_Timer2_r17 = null,
+    sl_drx_gc_retransmission_timer_r17: SL_DRX_GC_Generic_r17_Sl_DRX_GC_RetransmissionTimer_r17 = @as(SL_DRX_GC_Generic_r17_Sl_DRX_GC_RetransmissionTimer_r17, .sl0),
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
@@ -35,18 +57,21 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const SL_DRX_GC_Generic_r17) runtime.
         b.setPath("SL_DRX_GC_Generic_r17.sl-DRX-GC-HARQ-RTT-Timer1-r17");
         if (v.sl_drx_gc_harq_rtt_timer1_r17) |*val| {
             runtime.ignore(val);
-            try b.encodeEnumerated(@as(i64, val.*), 8);
+            const _enum_int_1807: i64 = @intFromEnum(val.*);
+            try b.encodeEnumerated(_enum_int_1807, 8);
         }
     }
     if (v.sl_drx_gc_harq_rtt_timer2_r17 != null) {
         b.setPath("SL_DRX_GC_Generic_r17.sl-DRX-GC-HARQ-RTT-Timer2-r17");
         if (v.sl_drx_gc_harq_rtt_timer2_r17) |*val| {
             runtime.ignore(val);
-            try b.encodeEnumerated(@as(i64, val.*), 8);
+            const _enum_int_1808: i64 = @intFromEnum(val.*);
+            try b.encodeEnumerated(_enum_int_1808, 8);
         }
     }
     b.setPath("SL_DRX_GC_Generic_r17.sl-DRX-GC-RetransmissionTimer-r17");
-    try b.encodeEnumerated(@as(i64, v.sl_drx_gc_retransmission_timer_r17), 32);
+    const _enum_int_1809: i64 = @intFromEnum(v.sl_drx_gc_retransmission_timer_r17);
+    try b.encodeEnumerated(_enum_int_1809, 32);
 }
 
 pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SL_DRX_GC_Generic_r17 {
@@ -58,18 +83,18 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SL_DRX_GC_Generic_r17 {
     const _p_1 = try b.decodeBoolean();
     if (_p_0) {
         b.setPath("SL_DRX_GC_Generic_r17.sl-DRX-GC-HARQ-RTT-Timer1-r17");
-        v.sl_drx_gc_harq_rtt_timer1_r17 = try b.decodeEnumerated(8);
+        v.sl_drx_gc_harq_rtt_timer1_r17 = @enumFromInt(try b.decodeEnumerated(8));
     } else {
         v.sl_drx_gc_harq_rtt_timer1_r17 = null;
     }
     if (_p_1) {
         b.setPath("SL_DRX_GC_Generic_r17.sl-DRX-GC-HARQ-RTT-Timer2-r17");
-        v.sl_drx_gc_harq_rtt_timer2_r17 = try b.decodeEnumerated(8);
+        v.sl_drx_gc_harq_rtt_timer2_r17 = @enumFromInt(try b.decodeEnumerated(8));
     } else {
         v.sl_drx_gc_harq_rtt_timer2_r17 = null;
     }
     b.setPath("SL_DRX_GC_Generic_r17.sl-DRX-GC-RetransmissionTimer-r17");
-    v.sl_drx_gc_retransmission_timer_r17 = try b.decodeEnumerated(32);
+    v.sl_drx_gc_retransmission_timer_r17 = @enumFromInt(try b.decodeEnumerated(32));
     return v;
 }
 

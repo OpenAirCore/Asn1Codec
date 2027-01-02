@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // PDUSessionResourceModRqdInfo_SNterminated is a SEQUENCE type
 pub const PDUSessionResourceModRqdInfo_SNterminated = struct {
@@ -17,20 +18,37 @@ pub const PDUSessionResourceModRqdInfo_SNterminated = struct {
     unknown_extension_raw: runtime.BitString = .{},
     pub fn useTypedExtensions(self: *@This()) void { self.unknown_extension_raw = .{}; }
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
@@ -49,49 +67,49 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const PDUSessionResourceModRqdInfo_SN
         b.setPath("PDUSessionResourceModRqdInfo_SNterminated.dL-NG-U-TNLatNG-RAN");
         if (v.dl_ng_u_tn_lat_ng_ran) |*val| {
             runtime.ignore(val);
-            try root.encode_UPTransportLayerInformation(b, &val.*);
+            try internal.encode_UPTransportLayerInformation(b, &val.*);
         }
     }
     if (v.qo_s_flows_to_be_released_list != null) {
         b.setPath("PDUSessionResourceModRqdInfo_SNterminated.qoSFlowsToBeReleased-List");
         if (v.qo_s_flows_to_be_released_list) |*val| {
             runtime.ignore(val);
-            try root.encode_QoSFlows_List_withCause(b, &val.*);
+            try internal.encode_QoSFlows_List_withCause(b, &val.*);
         }
     }
     if (v.dataforwardinginfofrom_source != null) {
         b.setPath("PDUSessionResourceModRqdInfo_SNterminated.dataforwardinginfofromSource");
         if (v.dataforwardinginfofrom_source) |*val| {
             runtime.ignore(val);
-            try root.encode_DataforwardingandOffloadingInfofromSource(b, &val.*);
+            try internal.encode_DataforwardingandOffloadingInfofromSource(b, &val.*);
         }
     }
     if (v.drbs_to_be_setup_list != null) {
         b.setPath("PDUSessionResourceModRqdInfo_SNterminated.drbsToBeSetupList");
         if (v.drbs_to_be_setup_list) |*val| {
             runtime.ignore(val);
-            try root.encode_DRBsToBeSetup_List_ModRqd_SNterminated(b, &val.*);
+            try internal.encode_DRBsToBeSetup_List_ModRqd_SNterminated(b, &val.*);
         }
     }
     if (v.drbs_to_be_modified_list != null) {
         b.setPath("PDUSessionResourceModRqdInfo_SNterminated.drbsToBeModifiedList");
         if (v.drbs_to_be_modified_list) |*val| {
             runtime.ignore(val);
-            try root.encode_DRBsToBeModified_List_ModRqd_SNterminated(b, &val.*);
+            try internal.encode_DRBsToBeModified_List_ModRqd_SNterminated(b, &val.*);
         }
     }
     if (v.dr_bs_to_be_released != null) {
         b.setPath("PDUSessionResourceModRqdInfo_SNterminated.dRBsToBeReleased");
         if (v.dr_bs_to_be_released) |*val| {
             runtime.ignore(val);
-            try root.encode_DRB_List_withCause(b, &val.*);
+            try internal.encode_DRB_List_withCause(b, &val.*);
         }
     }
     if (v.ie_extensions != null) {
         b.setPath("PDUSessionResourceModRqdInfo_SNterminated.iE-Extensions");
         if (v.ie_extensions) |*val| {
             runtime.ignore(val);
-            try runtime.encodeList(b, root.PDUSessionResourceModRqdInfo_SNterminated_ExtIEs, val.*, 1, root.maxProtocolExtensions, false, root.encode_PDUSessionResourceModRqdInfo_SNterminated_ExtIEs);
+            try runtime.encodeList(b, root.PDUSessionResourceModRqdInfo_SNterminated_ExtIEs, val.*, 1, root.maxProtocolExtensions, false, internal.encode_PDUSessionResourceModRqdInfo_SNterminated_ExtIEs);
         }
     }
     if (has_extensions) {
@@ -134,43 +152,43 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!PDUSessionResourceModRqdInf
     const _p_6 = try b.decodeBoolean();
     if (_p_0) {
         b.setPath("PDUSessionResourceModRqdInfo_SNterminated.dL-NG-U-TNLatNG-RAN");
-        v.dl_ng_u_tn_lat_ng_ran = try root.decode_UPTransportLayerInformation(b);
+        v.dl_ng_u_tn_lat_ng_ran = try internal.decode_UPTransportLayerInformation(b);
     } else {
         v.dl_ng_u_tn_lat_ng_ran = null;
     }
     if (_p_1) {
         b.setPath("PDUSessionResourceModRqdInfo_SNterminated.qoSFlowsToBeReleased-List");
-        v.qo_s_flows_to_be_released_list = try root.decode_QoSFlows_List_withCause(b);
+        v.qo_s_flows_to_be_released_list = try internal.decode_QoSFlows_List_withCause(b);
     } else {
         v.qo_s_flows_to_be_released_list = null;
     }
     if (_p_2) {
         b.setPath("PDUSessionResourceModRqdInfo_SNterminated.dataforwardinginfofromSource");
-        v.dataforwardinginfofrom_source = try root.decode_DataforwardingandOffloadingInfofromSource(b);
+        v.dataforwardinginfofrom_source = try internal.decode_DataforwardingandOffloadingInfofromSource(b);
     } else {
         v.dataforwardinginfofrom_source = null;
     }
     if (_p_3) {
         b.setPath("PDUSessionResourceModRqdInfo_SNterminated.drbsToBeSetupList");
-        v.drbs_to_be_setup_list = try root.decode_DRBsToBeSetup_List_ModRqd_SNterminated(b);
+        v.drbs_to_be_setup_list = try internal.decode_DRBsToBeSetup_List_ModRqd_SNterminated(b);
     } else {
         v.drbs_to_be_setup_list = null;
     }
     if (_p_4) {
         b.setPath("PDUSessionResourceModRqdInfo_SNterminated.drbsToBeModifiedList");
-        v.drbs_to_be_modified_list = try root.decode_DRBsToBeModified_List_ModRqd_SNterminated(b);
+        v.drbs_to_be_modified_list = try internal.decode_DRBsToBeModified_List_ModRqd_SNterminated(b);
     } else {
         v.drbs_to_be_modified_list = null;
     }
     if (_p_5) {
         b.setPath("PDUSessionResourceModRqdInfo_SNterminated.dRBsToBeReleased");
-        v.dr_bs_to_be_released = try root.decode_DRB_List_withCause(b);
+        v.dr_bs_to_be_released = try internal.decode_DRB_List_withCause(b);
     } else {
         v.dr_bs_to_be_released = null;
     }
     if (_p_6) {
         b.setPath("PDUSessionResourceModRqdInfo_SNterminated.iE-Extensions");
-        v.ie_extensions = try runtime.decodeList(b, root.PDUSessionResourceModRqdInfo_SNterminated_ExtIEs, 1, root.maxProtocolExtensions, false, root.decode_PDUSessionResourceModRqdInfo_SNterminated_ExtIEs);
+        v.ie_extensions = try runtime.decodeList(b, root.PDUSessionResourceModRqdInfo_SNterminated_ExtIEs, 1, root.maxProtocolExtensions, false, internal.decode_PDUSessionResourceModRqdInfo_SNterminated_ExtIEs);
     } else {
         v.ie_extensions = null;
     }
@@ -211,7 +229,7 @@ pub fn validateImpl(v: *const PDUSessionResourceModRqdInfo_SNterminated) runtime
             for (items[0..item_i]) |prev| {
                 if (prev.id == item.id) return error.ConstraintViolation;
             }
-            root.validate_PDUSessionResourceModRqdInfo_SNterminated_ExtIEs(&item) catch return error.ConstraintViolation;
+            internal.validate_PDUSessionResourceModRqdInfo_SNterminated_ExtIEs(&item) catch return error.ConstraintViolation;
         }
     }
     return;

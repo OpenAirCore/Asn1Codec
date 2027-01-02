@@ -3,18 +3,45 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // LongNonIntegerDRXCycleLength is an ENUMERATED type
-pub const LongNonIntegerDRXCycleLength = i64;
+pub const LongNonIntegerDRXCycleLength = enum(i64) {
+    ms1001over240 = 0,
+    ms25over6 = 1,
+    ms25over3 = 2,
+    ms1001over120 = 3,
+    ms100over9 = 4,
+    ms25over2 = 5,
+    ms40over3 = 6,
+    ms125over9 = 7,
+    ms50over3 = 8,
+    ms1001over60 = 9,
+    ms125over6 = 10,
+    ms200over9 = 11,
+    ms250over9 = 12,
+    ms100over3 = 13,
+    ms1001over30 = 14,
+    ms75over2 = 15,
+    ms125over3 = 16,
+    ms1001over24 = 17,
+    ms200over3 = 18,
+    ms1001over15 = 19,
+    ms250over3 = 20,
+    ms1001over12 = 21,
+    ms400over3 = 22,
+    _,
+};
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const LongNonIntegerDRXCycleLength) runtime.Error!void {
     b.setPath("LongNonIntegerDRXCycleLength");
-    if (v.* < 23) {
+    const _int: i64 = @intFromEnum(v.*);
+    if (_int < 23) {
         try b.encodeBoolean(false);
-        try b.encodeConstrainedInt(v.*, 0, 22);
+        try b.encodeConstrainedInt(_int, 0, 22);
     } else {
         try b.encodeBoolean(true);
-        try b.encodeNormallySmallLength(v.* - 23);
+        try b.encodeNormallySmallLength(_int - 23);
     }
 }
 
@@ -25,9 +52,36 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!LongNonIntegerDRXCycleLengt
     const ext = try b.decodeBoolean();
     if (ext) {
         const ns = try b.decodeNormallySmallLength();
-        return 23 + ns;
+        const _raw = std.math.add(i64, 23, ns) catch return b.fail(error.ConstraintViolation);
+        return @enumFromInt(_raw);
     }
-    return try b.decodeConstrainedInt(0, 22);
+    const _raw = try b.decodeConstrainedInt(0, 22);
+    return switch (_raw) {
+        0 => .ms1001over240,
+        1 => .ms25over6,
+        2 => .ms25over3,
+        3 => .ms1001over120,
+        4 => .ms100over9,
+        5 => .ms25over2,
+        6 => .ms40over3,
+        7 => .ms125over9,
+        8 => .ms50over3,
+        9 => .ms1001over60,
+        10 => .ms125over6,
+        11 => .ms200over9,
+        12 => .ms250over9,
+        13 => .ms100over3,
+        14 => .ms1001over30,
+        15 => .ms75over2,
+        16 => .ms125over3,
+        17 => .ms1001over24,
+        18 => .ms200over3,
+        19 => .ms1001over15,
+        20 => .ms250over3,
+        21 => .ms1001over12,
+        22 => .ms400over3,
+        else => return b.fail(error.InvalidEnum),
+    };
 }
 
 pub fn validateImpl(v: *const LongNonIntegerDRXCycleLength) runtime.Error!void { _ = v; }

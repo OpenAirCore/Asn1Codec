@@ -3,6 +3,9 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
+
+pub const SRS_Config_Tpc_Accumulation = enum(i64) { disabled = 0, };
 
 // SRS_Config is a SEQUENCE type
 pub const SRS_Config = struct {
@@ -10,7 +13,7 @@ pub const SRS_Config = struct {
     srs_resource_set_to_add_mod_list: ?[]root.SRS_ResourceSet = null,
     srs_resource_to_release_list: ?[]root.SRS_ResourceId = null,
     srs_resource_to_add_mod_list: ?[]root.SRS_Resource = null,
-    tpc_accumulation: ?i64 = null,
+    tpc_accumulation: ?SRS_Config_Tpc_Accumulation = null,
     srs_request_dci_1_2_r16: ?i64 = null,
     srs_request_dci_0_2_r16: ?i64 = null,
     srs_resource_set_to_add_mod_list_dci_0_2_r16: ?[]root.SRS_ResourceSet = null,
@@ -23,20 +26,37 @@ pub const SRS_Config = struct {
     unknown_extension_raw: runtime.BitString = .{},
     pub fn useTypedExtensions(self: *@This()) void { self.unknown_extension_raw = .{}; }
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
@@ -61,35 +81,36 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const SRS_Config) runtime.Error!void 
         b.setPath("SRS_Config.srs-ResourceSetToReleaseList");
         if (v.srs_resource_set_to_release_list) |*val| {
             runtime.ignore(val);
-            try runtime.encodeList(b, root.SRS_ResourceSetId, val.*, 1, 16, false, root.encode_SRS_ResourceSetId);
+            try runtime.encodeList(b, root.SRS_ResourceSetId, val.*, 1, 16, false, internal.encode_SRS_ResourceSetId);
         }
     }
     if (v.srs_resource_set_to_add_mod_list != null) {
         b.setPath("SRS_Config.srs-ResourceSetToAddModList");
         if (v.srs_resource_set_to_add_mod_list) |*val| {
             runtime.ignore(val);
-            try runtime.encodeList(b, root.SRS_ResourceSet, val.*, 1, 16, false, root.encode_SRS_ResourceSet);
+            try runtime.encodeList(b, root.SRS_ResourceSet, val.*, 1, 16, false, internal.encode_SRS_ResourceSet);
         }
     }
     if (v.srs_resource_to_release_list != null) {
         b.setPath("SRS_Config.srs-ResourceToReleaseList");
         if (v.srs_resource_to_release_list) |*val| {
             runtime.ignore(val);
-            try runtime.encodeList(b, root.SRS_ResourceId, val.*, 1, 64, false, root.encode_SRS_ResourceId);
+            try runtime.encodeList(b, root.SRS_ResourceId, val.*, 1, 64, false, internal.encode_SRS_ResourceId);
         }
     }
     if (v.srs_resource_to_add_mod_list != null) {
         b.setPath("SRS_Config.srs-ResourceToAddModList");
         if (v.srs_resource_to_add_mod_list) |*val| {
             runtime.ignore(val);
-            try runtime.encodeList(b, root.SRS_Resource, val.*, 1, 64, false, root.encode_SRS_Resource);
+            try runtime.encodeList(b, root.SRS_Resource, val.*, 1, 64, false, internal.encode_SRS_Resource);
         }
     }
     if (v.tpc_accumulation != null) {
         b.setPath("SRS_Config.tpc-Accumulation");
         if (v.tpc_accumulation) |*val| {
             runtime.ignore(val);
-            try b.encodeEnumerated(@as(i64, val.*), 1);
+            const _enum_int_672: i64 = @intFromEnum(val.*);
+            try b.encodeEnumerated(_enum_int_672, 1);
         }
     }
     if (has_extensions) {
@@ -140,42 +161,42 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const SRS_Config) runtime.Error!void 
                 group_payload_0.setPath("SRS_Config.srs-ResourceSetToAddModListDCI-0-2-r16");
                 if (v.srs_resource_set_to_add_mod_list_dci_0_2_r16) |*val| {
                     runtime.ignore(val);
-                    try runtime.encodeList(group_payload_0, root.SRS_ResourceSet, val.*, 1, 16, false, root.encode_SRS_ResourceSet);
+                    try runtime.encodeList(group_payload_0, root.SRS_ResourceSet, val.*, 1, 16, false, internal.encode_SRS_ResourceSet);
                 }
             }
             if (v.srs_resource_set_to_release_list_dci_0_2_r16 != null) {
                 group_payload_0.setPath("SRS_Config.srs-ResourceSetToReleaseListDCI-0-2-r16");
                 if (v.srs_resource_set_to_release_list_dci_0_2_r16) |*val| {
                     runtime.ignore(val);
-                    try runtime.encodeList(group_payload_0, root.SRS_ResourceSetId, val.*, 1, 16, false, root.encode_SRS_ResourceSetId);
+                    try runtime.encodeList(group_payload_0, root.SRS_ResourceSetId, val.*, 1, 16, false, internal.encode_SRS_ResourceSetId);
                 }
             }
             if (v.srs_pos_resource_set_to_release_list_r16 != null) {
                 group_payload_0.setPath("SRS_Config.srs-PosResourceSetToReleaseList-r16");
                 if (v.srs_pos_resource_set_to_release_list_r16) |*val| {
                     runtime.ignore(val);
-                    try runtime.encodeList(group_payload_0, root.SRS_PosResourceSetId_r16, val.*, 1, 16, false, root.encode_SRS_PosResourceSetId_r16);
+                    try runtime.encodeList(group_payload_0, root.SRS_PosResourceSetId_r16, val.*, 1, 16, false, internal.encode_SRS_PosResourceSetId_r16);
                 }
             }
             if (v.srs_pos_resource_set_to_add_mod_list_r16 != null) {
                 group_payload_0.setPath("SRS_Config.srs-PosResourceSetToAddModList-r16");
                 if (v.srs_pos_resource_set_to_add_mod_list_r16) |*val| {
                     runtime.ignore(val);
-                    try runtime.encodeList(group_payload_0, root.SRS_PosResourceSet_r16, val.*, 1, 16, false, root.encode_SRS_PosResourceSet_r16);
+                    try runtime.encodeList(group_payload_0, root.SRS_PosResourceSet_r16, val.*, 1, 16, false, internal.encode_SRS_PosResourceSet_r16);
                 }
             }
             if (v.srs_pos_resource_to_release_list_r16 != null) {
                 group_payload_0.setPath("SRS_Config.srs-PosResourceToReleaseList-r16");
                 if (v.srs_pos_resource_to_release_list_r16) |*val| {
                     runtime.ignore(val);
-                    try runtime.encodeList(group_payload_0, root.SRS_PosResourceId_r16, val.*, 1, 64, false, root.encode_SRS_PosResourceId_r16);
+                    try runtime.encodeList(group_payload_0, root.SRS_PosResourceId_r16, val.*, 1, 64, false, internal.encode_SRS_PosResourceId_r16);
                 }
             }
             if (v.srs_pos_resource_to_add_mod_list_r16 != null) {
                 group_payload_0.setPath("SRS_Config.srs-PosResourceToAddModList-r16");
                 if (v.srs_pos_resource_to_add_mod_list_r16) |*val| {
                     runtime.ignore(val);
-                    try runtime.encodeList(group_payload_0, root.SRS_PosResource_r16, val.*, 1, 64, false, root.encode_SRS_PosResource_r16);
+                    try runtime.encodeList(group_payload_0, root.SRS_PosResource_r16, val.*, 1, 64, false, internal.encode_SRS_PosResource_r16);
                 }
             }
             const _group_bytes = group_payload_0.bytes();
@@ -210,31 +231,31 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SRS_Config {
     const _p_4 = try b.decodeBoolean();
     if (_p_0) {
         b.setPath("SRS_Config.srs-ResourceSetToReleaseList");
-        v.srs_resource_set_to_release_list = try runtime.decodeList(b, root.SRS_ResourceSetId, 1, 16, false, root.decode_SRS_ResourceSetId);
+        v.srs_resource_set_to_release_list = try runtime.decodeList(b, root.SRS_ResourceSetId, 1, 16, false, internal.decode_SRS_ResourceSetId);
     } else {
         v.srs_resource_set_to_release_list = null;
     }
     if (_p_1) {
         b.setPath("SRS_Config.srs-ResourceSetToAddModList");
-        v.srs_resource_set_to_add_mod_list = try runtime.decodeList(b, root.SRS_ResourceSet, 1, 16, false, root.decode_SRS_ResourceSet);
+        v.srs_resource_set_to_add_mod_list = try runtime.decodeList(b, root.SRS_ResourceSet, 1, 16, false, internal.decode_SRS_ResourceSet);
     } else {
         v.srs_resource_set_to_add_mod_list = null;
     }
     if (_p_2) {
         b.setPath("SRS_Config.srs-ResourceToReleaseList");
-        v.srs_resource_to_release_list = try runtime.decodeList(b, root.SRS_ResourceId, 1, 64, false, root.decode_SRS_ResourceId);
+        v.srs_resource_to_release_list = try runtime.decodeList(b, root.SRS_ResourceId, 1, 64, false, internal.decode_SRS_ResourceId);
     } else {
         v.srs_resource_to_release_list = null;
     }
     if (_p_3) {
         b.setPath("SRS_Config.srs-ResourceToAddModList");
-        v.srs_resource_to_add_mod_list = try runtime.decodeList(b, root.SRS_Resource, 1, 64, false, root.decode_SRS_Resource);
+        v.srs_resource_to_add_mod_list = try runtime.decodeList(b, root.SRS_Resource, 1, 64, false, internal.decode_SRS_Resource);
     } else {
         v.srs_resource_to_add_mod_list = null;
     }
     if (_p_4) {
         b.setPath("SRS_Config.tpc-Accumulation");
-        v.tpc_accumulation = try b.decodeEnumerated(1);
+        v.tpc_accumulation = @enumFromInt(try b.decodeEnumerated(1));
     } else {
         v.tpc_accumulation = null;
     }
@@ -291,37 +312,37 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SRS_Config {
                     }
                     if (p_2) {
                         payload.setPath("SRS_Config.srs-ResourceSetToAddModListDCI-0-2-r16");
-                        v.srs_resource_set_to_add_mod_list_dci_0_2_r16 = try runtime.decodeList(payload, root.SRS_ResourceSet, 1, 16, false, root.decode_SRS_ResourceSet);
+                        v.srs_resource_set_to_add_mod_list_dci_0_2_r16 = try runtime.decodeList(payload, root.SRS_ResourceSet, 1, 16, false, internal.decode_SRS_ResourceSet);
                     } else {
                         v.srs_resource_set_to_add_mod_list_dci_0_2_r16 = null;
                     }
                     if (p_3) {
                         payload.setPath("SRS_Config.srs-ResourceSetToReleaseListDCI-0-2-r16");
-                        v.srs_resource_set_to_release_list_dci_0_2_r16 = try runtime.decodeList(payload, root.SRS_ResourceSetId, 1, 16, false, root.decode_SRS_ResourceSetId);
+                        v.srs_resource_set_to_release_list_dci_0_2_r16 = try runtime.decodeList(payload, root.SRS_ResourceSetId, 1, 16, false, internal.decode_SRS_ResourceSetId);
                     } else {
                         v.srs_resource_set_to_release_list_dci_0_2_r16 = null;
                     }
                     if (p_4) {
                         payload.setPath("SRS_Config.srs-PosResourceSetToReleaseList-r16");
-                        v.srs_pos_resource_set_to_release_list_r16 = try runtime.decodeList(payload, root.SRS_PosResourceSetId_r16, 1, 16, false, root.decode_SRS_PosResourceSetId_r16);
+                        v.srs_pos_resource_set_to_release_list_r16 = try runtime.decodeList(payload, root.SRS_PosResourceSetId_r16, 1, 16, false, internal.decode_SRS_PosResourceSetId_r16);
                     } else {
                         v.srs_pos_resource_set_to_release_list_r16 = null;
                     }
                     if (p_5) {
                         payload.setPath("SRS_Config.srs-PosResourceSetToAddModList-r16");
-                        v.srs_pos_resource_set_to_add_mod_list_r16 = try runtime.decodeList(payload, root.SRS_PosResourceSet_r16, 1, 16, false, root.decode_SRS_PosResourceSet_r16);
+                        v.srs_pos_resource_set_to_add_mod_list_r16 = try runtime.decodeList(payload, root.SRS_PosResourceSet_r16, 1, 16, false, internal.decode_SRS_PosResourceSet_r16);
                     } else {
                         v.srs_pos_resource_set_to_add_mod_list_r16 = null;
                     }
                     if (p_6) {
                         payload.setPath("SRS_Config.srs-PosResourceToReleaseList-r16");
-                        v.srs_pos_resource_to_release_list_r16 = try runtime.decodeList(payload, root.SRS_PosResourceId_r16, 1, 64, false, root.decode_SRS_PosResourceId_r16);
+                        v.srs_pos_resource_to_release_list_r16 = try runtime.decodeList(payload, root.SRS_PosResourceId_r16, 1, 64, false, internal.decode_SRS_PosResourceId_r16);
                     } else {
                         v.srs_pos_resource_to_release_list_r16 = null;
                     }
                     if (p_7) {
                         payload.setPath("SRS_Config.srs-PosResourceToAddModList-r16");
-                        v.srs_pos_resource_to_add_mod_list_r16 = try runtime.decodeList(payload, root.SRS_PosResource_r16, 1, 64, false, root.decode_SRS_PosResource_r16);
+                        v.srs_pos_resource_to_add_mod_list_r16 = try runtime.decodeList(payload, root.SRS_PosResource_r16, 1, 64, false, internal.decode_SRS_PosResource_r16);
                     } else {
                         v.srs_pos_resource_to_add_mod_list_r16 = null;
                     }

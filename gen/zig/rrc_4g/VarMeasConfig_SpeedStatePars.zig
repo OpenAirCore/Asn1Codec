@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // VarMeasConfig_SpeedStatePars is a CHOICE type
 pub const VarMeasConfig_SpeedStatePars = union(enum) {
@@ -10,20 +11,37 @@ pub const VarMeasConfig_SpeedStatePars = union(enum) {
     release: void,
     setup: *root.VarMeasConfig_SpeedStatePars_Setup,
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
@@ -49,7 +67,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const VarMeasConfig_SpeedStatePars) r
             runtime.ignore(payload);
             try b.encodeEnumerated(1, 2);
             b.setPath("VarMeasConfig_SpeedStatePars.setup");
-            try root.encode_VarMeasConfig_SpeedStatePars_Setup(b, payload);
+            try internal.encode_VarMeasConfig_SpeedStatePars_Setup(b, payload);
             return;
         },
     }
@@ -69,7 +87,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!VarMeasConfig_SpeedStatePar
         1 => {
             b.setPath("VarMeasConfig_SpeedStatePars.setup");
             var _val: root.VarMeasConfig_SpeedStatePars_Setup = undefined;
-            _val = try root.decode_VarMeasConfig_SpeedStatePars_Setup(b);
+            _val = try internal.decode_VarMeasConfig_SpeedStatePars_Setup(b);
             const _ptr = try b.create(root.VarMeasConfig_SpeedStatePars_Setup);
             _ptr.* = _val;
             return .{ .setup = _ptr };

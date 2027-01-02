@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // AdditionalQoSFlowMappedtoDRBSetupInfoList is a SEQUENCE OF type
 pub const AdditionalQoSFlowMappedtoDRBSetupInfoList = []root.AdditionalQoSFlowMappedtoDRBSetupInfoList_Item;
@@ -11,7 +12,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const AdditionalQoSFlowMappedtoDRBSet
     b.setPath("AdditionalQoSFlowMappedtoDRBSetupInfoList");
     try runtime.encodeList(b, root.AdditionalQoSFlowMappedtoDRBSetupInfoList_Item, v.*, 1, root.maxnoofQoSFlows, false, struct {
         fn item(enc: *runtime.Encoder, item_val: *const root.AdditionalQoSFlowMappedtoDRBSetupInfoList_Item) runtime.Error!void {
-            try root.encode_AdditionalQoSFlowMappedtoDRBSetupInfoList_Item(enc, &item_val.*);
+            try internal.encode_AdditionalQoSFlowMappedtoDRBSetupInfoList_Item(enc, &item_val.*);
         }
     }.item);
 }
@@ -22,7 +23,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!AdditionalQoSFlowMappedtoDR
     b.setPath("AdditionalQoSFlowMappedtoDRBSetupInfoList");
     return try runtime.decodeList(b, root.AdditionalQoSFlowMappedtoDRBSetupInfoList_Item, 1, root.maxnoofQoSFlows, false, struct {
         fn item(dec: *runtime.Decoder) runtime.Error!root.AdditionalQoSFlowMappedtoDRBSetupInfoList_Item {
-            return try root.decode_AdditionalQoSFlowMappedtoDRBSetupInfoList_Item(dec);
+            return try internal.decode_AdditionalQoSFlowMappedtoDRBSetupInfoList_Item(dec);
         }
     }.item);
 }

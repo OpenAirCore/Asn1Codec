@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // VarMeasReportList is a SEQUENCE OF type
 pub const VarMeasReportList = []root.VarMeasReport;
@@ -11,7 +12,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const VarMeasReportList) runtime.Erro
     b.setPath("VarMeasReportList");
     try runtime.encodeList(b, root.VarMeasReport, v.*, 1, root.maxMeasId, false, struct {
         fn item(enc: *runtime.Encoder, item_val: *const root.VarMeasReport) runtime.Error!void {
-            try root.encode_VarMeasReport(enc, &item_val.*);
+            try internal.encode_VarMeasReport(enc, &item_val.*);
         }
     }.item);
 }
@@ -22,7 +23,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!VarMeasReportList {
     b.setPath("VarMeasReportList");
     return try runtime.decodeList(b, root.VarMeasReport, 1, root.maxMeasId, false, struct {
         fn item(dec: *runtime.Decoder) runtime.Error!root.VarMeasReport {
-            return try root.decode_VarMeasReport(dec);
+            return try internal.decode_VarMeasReport(dec);
         }
     }.item);
 }

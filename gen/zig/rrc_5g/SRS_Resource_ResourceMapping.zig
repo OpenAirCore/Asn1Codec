@@ -3,27 +3,48 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
+
+pub const SRS_Resource_ResourceMapping_NrofSymbols = enum(i64) { n1 = 0, n2 = 1, n4 = 2, };
+pub const SRS_Resource_ResourceMapping_RepetitionFactor = enum(i64) { n1 = 0, n2 = 1, n4 = 2, };
 
 // SRS_Resource_ResourceMapping is a SEQUENCE type
 pub const SRS_Resource_ResourceMapping = struct {
     start_position: i64 = 0,
-    nrof_symbols: i64 = 0,
-    repetition_factor: i64 = 0,
+    nrof_symbols: SRS_Resource_ResourceMapping_NrofSymbols = @as(SRS_Resource_ResourceMapping_NrofSymbols, .n1),
+    repetition_factor: SRS_Resource_ResourceMapping_RepetitionFactor = @as(SRS_Resource_ResourceMapping_RepetitionFactor, .n1),
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
@@ -32,9 +53,11 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const SRS_Resource_ResourceMapping) r
     b.setPath("SRS_Resource_ResourceMapping.startPosition");
     try b.encodeConstrainedInt(@as(i64, v.start_position), 0, 5);
     b.setPath("SRS_Resource_ResourceMapping.nrofSymbols");
-    try b.encodeEnumerated(@as(i64, v.nrof_symbols), 3);
+    const _enum_int_2044: i64 = @intFromEnum(v.nrof_symbols);
+    try b.encodeEnumerated(_enum_int_2044, 3);
     b.setPath("SRS_Resource_ResourceMapping.repetitionFactor");
-    try b.encodeEnumerated(@as(i64, v.repetition_factor), 3);
+    const _enum_int_2045: i64 = @intFromEnum(v.repetition_factor);
+    try b.encodeEnumerated(_enum_int_2045, 3);
 }
 
 pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SRS_Resource_ResourceMapping {
@@ -45,9 +68,9 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SRS_Resource_ResourceMappin
     b.setPath("SRS_Resource_ResourceMapping.startPosition");
     v.start_position = try b.decodeConstrainedInt(0, 5);
     b.setPath("SRS_Resource_ResourceMapping.nrofSymbols");
-    v.nrof_symbols = try b.decodeEnumerated(3);
+    v.nrof_symbols = @enumFromInt(try b.decodeEnumerated(3));
     b.setPath("SRS_Resource_ResourceMapping.repetitionFactor");
-    v.repetition_factor = try b.decodeEnumerated(3);
+    v.repetition_factor = @enumFromInt(try b.decodeEnumerated(3));
     return v;
 }
 

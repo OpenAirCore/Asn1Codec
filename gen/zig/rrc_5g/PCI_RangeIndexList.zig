@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // PCI_RangeIndexList is a SEQUENCE OF type
 pub const PCI_RangeIndexList = []root.PCI_RangeIndex;
@@ -11,7 +12,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const PCI_RangeIndexList) runtime.Err
     b.setPath("PCI_RangeIndexList");
     try runtime.encodeList(b, root.PCI_RangeIndex, v.*, 1, 8, false, struct {
         fn item(enc: *runtime.Encoder, item_val: *const root.PCI_RangeIndex) runtime.Error!void {
-            try root.encode_PCI_RangeIndex(enc, &item_val.*);
+            try internal.encode_PCI_RangeIndex(enc, &item_val.*);
         }
     }.item);
 }
@@ -22,7 +23,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!PCI_RangeIndexList {
     b.setPath("PCI_RangeIndexList");
     return try runtime.decodeList(b, root.PCI_RangeIndex, 1, 8, false, struct {
         fn item(dec: *runtime.Decoder) runtime.Error!root.PCI_RangeIndex {
-            return try root.decode_PCI_RangeIndex(dec);
+            return try internal.decode_PCI_RangeIndex(dec);
         }
     }.item);
 }

@@ -3,33 +3,58 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
+
+pub const SlotOrSubslotPDSCH_Config_r15_Setup_AltCQI_TableSTTI_r15 = enum(i64) { all_subframes = 0, csi_subframe_set1 = 1, csi_subframe_set2 = 2, spare1 = 3, };
+pub const SlotOrSubslotPDSCH_Config_r15_Setup_AltCQI_Table1024QAM_STTI_r15 = enum(i64) { all_subframes = 0, csi_subframe_set1 = 1, csi_subframe_set2 = 2, spare1 = 3, };
+pub const SlotOrSubslotPDSCH_Config_r15_Setup_ResourceAllocation_r15 = enum(i64) { resource_allocation_type0 = 0, resource_allocation_type2 = 1, };
+pub const SlotOrSubslotPDSCH_Config_r15_Setup_TbsIndexAlt_STTI_r15 = enum(i64) { a33 = 0, };
+pub const SlotOrSubslotPDSCH_Config_r15_Setup_TbsIndexAlt2_STTI_r15 = enum(i64) { b33 = 0, };
+pub const SlotOrSubslotPDSCH_Config_r15_Setup_TbsIndexAlt3_STTI_r15 = enum(i64) { a37 = 0, };
 
 // SlotOrSubslotPDSCH_Config_r15_Setup is a SEQUENCE type
 pub const SlotOrSubslotPDSCH_Config_r15_Setup = struct {
-    alt_cqi_table_stti_r15: ?i64 = null,
-    alt_cqi_table1024_qam_stti_r15: ?i64 = null,
-    resource_allocation_r15: ?i64 = null,
-    tbs_index_alt_stti_r15: ?i64 = null,
-    tbs_index_alt2_stti_r15: ?i64 = null,
-    tbs_index_alt3_stti_r15: ?i64 = null,
+    alt_cqi_table_stti_r15: ?SlotOrSubslotPDSCH_Config_r15_Setup_AltCQI_TableSTTI_r15 = null,
+    alt_cqi_table1024_qam_stti_r15: ?SlotOrSubslotPDSCH_Config_r15_Setup_AltCQI_Table1024QAM_STTI_r15 = null,
+    resource_allocation_r15: ?SlotOrSubslotPDSCH_Config_r15_Setup_ResourceAllocation_r15 = null,
+    tbs_index_alt_stti_r15: ?SlotOrSubslotPDSCH_Config_r15_Setup_TbsIndexAlt_STTI_r15 = null,
+    tbs_index_alt2_stti_r15: ?SlotOrSubslotPDSCH_Config_r15_Setup_TbsIndexAlt2_STTI_r15 = null,
+    tbs_index_alt3_stti_r15: ?SlotOrSubslotPDSCH_Config_r15_Setup_TbsIndexAlt3_STTI_r15 = null,
     unknown_extension_payloads: []?[]u8 = &.{},
     unknown_extension_raw: runtime.BitString = .{},
     pub fn useTypedExtensions(self: *@This()) void { self.unknown_extension_raw = .{}; }
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
@@ -47,42 +72,48 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const SlotOrSubslotPDSCH_Config_r15_S
         b.setPath("SlotOrSubslotPDSCH_Config_r15_Setup.altCQI-TableSTTI-r15");
         if (v.alt_cqi_table_stti_r15) |*val| {
             runtime.ignore(val);
-            try b.encodeEnumerated(@as(i64, val.*), 4);
+            const _enum_int_1765: i64 = @intFromEnum(val.*);
+            try b.encodeEnumerated(_enum_int_1765, 4);
         }
     }
     if (v.alt_cqi_table1024_qam_stti_r15 != null) {
         b.setPath("SlotOrSubslotPDSCH_Config_r15_Setup.altCQI-Table1024QAM-STTI-r15");
         if (v.alt_cqi_table1024_qam_stti_r15) |*val| {
             runtime.ignore(val);
-            try b.encodeEnumerated(@as(i64, val.*), 4);
+            const _enum_int_1766: i64 = @intFromEnum(val.*);
+            try b.encodeEnumerated(_enum_int_1766, 4);
         }
     }
     if (v.resource_allocation_r15 != null) {
         b.setPath("SlotOrSubslotPDSCH_Config_r15_Setup.resourceAllocation-r15");
         if (v.resource_allocation_r15) |*val| {
             runtime.ignore(val);
-            try b.encodeEnumerated(@as(i64, val.*), 2);
+            const _enum_int_1767: i64 = @intFromEnum(val.*);
+            try b.encodeEnumerated(_enum_int_1767, 2);
         }
     }
     if (v.tbs_index_alt_stti_r15 != null) {
         b.setPath("SlotOrSubslotPDSCH_Config_r15_Setup.tbsIndexAlt-STTI-r15");
         if (v.tbs_index_alt_stti_r15) |*val| {
             runtime.ignore(val);
-            try b.encodeEnumerated(@as(i64, val.*), 1);
+            const _enum_int_1768: i64 = @intFromEnum(val.*);
+            try b.encodeEnumerated(_enum_int_1768, 1);
         }
     }
     if (v.tbs_index_alt2_stti_r15 != null) {
         b.setPath("SlotOrSubslotPDSCH_Config_r15_Setup.tbsIndexAlt2-STTI-r15");
         if (v.tbs_index_alt2_stti_r15) |*val| {
             runtime.ignore(val);
-            try b.encodeEnumerated(@as(i64, val.*), 1);
+            const _enum_int_1769: i64 = @intFromEnum(val.*);
+            try b.encodeEnumerated(_enum_int_1769, 1);
         }
     }
     if (v.tbs_index_alt3_stti_r15 != null) {
         b.setPath("SlotOrSubslotPDSCH_Config_r15_Setup.tbsIndexAlt3-STTI-r15");
         if (v.tbs_index_alt3_stti_r15) |*val| {
             runtime.ignore(val);
-            try b.encodeEnumerated(@as(i64, val.*), 1);
+            const _enum_int_1770: i64 = @intFromEnum(val.*);
+            try b.encodeEnumerated(_enum_int_1770, 1);
         }
     }
     if (has_extensions) {
@@ -124,37 +155,37 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SlotOrSubslotPDSCH_Config_r
     const _p_5 = try b.decodeBoolean();
     if (_p_0) {
         b.setPath("SlotOrSubslotPDSCH_Config_r15_Setup.altCQI-TableSTTI-r15");
-        v.alt_cqi_table_stti_r15 = try b.decodeEnumerated(4);
+        v.alt_cqi_table_stti_r15 = @enumFromInt(try b.decodeEnumerated(4));
     } else {
         v.alt_cqi_table_stti_r15 = null;
     }
     if (_p_1) {
         b.setPath("SlotOrSubslotPDSCH_Config_r15_Setup.altCQI-Table1024QAM-STTI-r15");
-        v.alt_cqi_table1024_qam_stti_r15 = try b.decodeEnumerated(4);
+        v.alt_cqi_table1024_qam_stti_r15 = @enumFromInt(try b.decodeEnumerated(4));
     } else {
         v.alt_cqi_table1024_qam_stti_r15 = null;
     }
     if (_p_2) {
         b.setPath("SlotOrSubslotPDSCH_Config_r15_Setup.resourceAllocation-r15");
-        v.resource_allocation_r15 = try b.decodeEnumerated(2);
+        v.resource_allocation_r15 = @enumFromInt(try b.decodeEnumerated(2));
     } else {
         v.resource_allocation_r15 = null;
     }
     if (_p_3) {
         b.setPath("SlotOrSubslotPDSCH_Config_r15_Setup.tbsIndexAlt-STTI-r15");
-        v.tbs_index_alt_stti_r15 = try b.decodeEnumerated(1);
+        v.tbs_index_alt_stti_r15 = @enumFromInt(try b.decodeEnumerated(1));
     } else {
         v.tbs_index_alt_stti_r15 = null;
     }
     if (_p_4) {
         b.setPath("SlotOrSubslotPDSCH_Config_r15_Setup.tbsIndexAlt2-STTI-r15");
-        v.tbs_index_alt2_stti_r15 = try b.decodeEnumerated(1);
+        v.tbs_index_alt2_stti_r15 = @enumFromInt(try b.decodeEnumerated(1));
     } else {
         v.tbs_index_alt2_stti_r15 = null;
     }
     if (_p_5) {
         b.setPath("SlotOrSubslotPDSCH_Config_r15_Setup.tbsIndexAlt3-STTI-r15");
-        v.tbs_index_alt3_stti_r15 = try b.decodeEnumerated(1);
+        v.tbs_index_alt3_stti_r15 = @enumFromInt(try b.decodeEnumerated(1));
     } else {
         v.tbs_index_alt3_stti_r15 = null;
     }

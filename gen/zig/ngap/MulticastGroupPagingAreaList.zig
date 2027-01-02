@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // MulticastGroupPagingAreaList is a SEQUENCE OF type
 pub const MulticastGroupPagingAreaList = []root.MulticastGroupPagingAreaItem;
@@ -11,7 +12,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const MulticastGroupPagingAreaList) r
     b.setPath("MulticastGroupPagingAreaList");
     try runtime.encodeList(b, root.MulticastGroupPagingAreaItem, v.*, 1, root.maxnoofPagingAreas, false, struct {
         fn item(enc: *runtime.Encoder, item_val: *const root.MulticastGroupPagingAreaItem) runtime.Error!void {
-            try root.encode_MulticastGroupPagingAreaItem(enc, &item_val.*);
+            try internal.encode_MulticastGroupPagingAreaItem(enc, &item_val.*);
         }
     }.item);
 }
@@ -22,7 +23,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!MulticastGroupPagingAreaLis
     b.setPath("MulticastGroupPagingAreaList");
     return try runtime.decodeList(b, root.MulticastGroupPagingAreaItem, 1, root.maxnoofPagingAreas, false, struct {
         fn item(dec: *runtime.Decoder) runtime.Error!root.MulticastGroupPagingAreaItem {
-            return try root.decode_MulticastGroupPagingAreaItem(dec);
+            return try internal.decode_MulticastGroupPagingAreaItem(dec);
         }
     }.item);
 }

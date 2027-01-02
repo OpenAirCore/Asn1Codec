@@ -3,30 +3,50 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
+
+pub const RRCConnectionResume_NB_r13_IEs_Drb_ContinueROHC_r13 = enum(i64) { true = 0, };
 
 // RRCConnectionResume_NB_r13_IEs is a SEQUENCE type
 pub const RRCConnectionResume_NB_r13_IEs = struct {
     radio_resource_config_dedicated_r13: ?root.RadioResourceConfigDedicated_NB_r13 = null,
     next_hop_chaining_count_r13: root.NextHopChainingCount = 0,
-    drb_continue_rohc_r13: ?i64 = null,
+    drb_continue_rohc_r13: ?RRCConnectionResume_NB_r13_IEs_Drb_ContinueROHC_r13 = null,
     late_non_critical_extension: ?[]u8 = null,
     non_critical_extension: ?root.RRCConnectionResume_NB_v1610_IEs = null,
     non_critical_extension_trailing_raw: ?runtime.BitString = null,
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
@@ -40,16 +60,17 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const RRCConnectionResume_NB_r13_IEs)
         b.setPath("RRCConnectionResume_NB_r13_IEs.radioResourceConfigDedicated-r13");
         if (v.radio_resource_config_dedicated_r13) |*val| {
             runtime.ignore(val);
-            try root.encode_RadioResourceConfigDedicated_NB_r13(b, &val.*);
+            try internal.encode_RadioResourceConfigDedicated_NB_r13(b, &val.*);
         }
     }
     b.setPath("RRCConnectionResume_NB_r13_IEs.nextHopChainingCount-r13");
-    try root.encode_NextHopChainingCount(b, &v.next_hop_chaining_count_r13);
+    try internal.encode_NextHopChainingCount(b, &v.next_hop_chaining_count_r13);
     if (v.drb_continue_rohc_r13 != null) {
         b.setPath("RRCConnectionResume_NB_r13_IEs.drb-ContinueROHC-r13");
         if (v.drb_continue_rohc_r13) |*val| {
             runtime.ignore(val);
-            try b.encodeEnumerated(@as(i64, val.*), 1);
+            const _enum_int_1335: i64 = @intFromEnum(val.*);
+            try b.encodeEnumerated(_enum_int_1335, 1);
         }
     }
     if (v.late_non_critical_extension != null) {
@@ -78,15 +99,15 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!RRCConnectionResume_NB_r13_
     const _p_4 = try b.decodeBoolean();
     if (_p_0) {
         b.setPath("RRCConnectionResume_NB_r13_IEs.radioResourceConfigDedicated-r13");
-        v.radio_resource_config_dedicated_r13 = try root.decode_RadioResourceConfigDedicated_NB_r13(b);
+        v.radio_resource_config_dedicated_r13 = try internal.decode_RadioResourceConfigDedicated_NB_r13(b);
     } else {
         v.radio_resource_config_dedicated_r13 = null;
     }
     b.setPath("RRCConnectionResume_NB_r13_IEs.nextHopChainingCount-r13");
-    v.next_hop_chaining_count_r13 = try root.decode_NextHopChainingCount(b);
+    v.next_hop_chaining_count_r13 = try internal.decode_NextHopChainingCount(b);
     if (_p_2) {
         b.setPath("RRCConnectionResume_NB_r13_IEs.drb-ContinueROHC-r13");
-        v.drb_continue_rohc_r13 = try b.decodeEnumerated(1);
+        v.drb_continue_rohc_r13 = @enumFromInt(try b.decodeEnumerated(1));
     } else {
         v.drb_continue_rohc_r13 = null;
     }

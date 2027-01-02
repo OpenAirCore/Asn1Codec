@@ -3,29 +3,47 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // RRCConnectionRelease_r8_IEs is a SEQUENCE type
 pub const RRCConnectionRelease_r8_IEs = struct {
-    release_cause: root.ReleaseCause = 0,
+    release_cause: root.ReleaseCause = @as(root.ReleaseCause, .load_balancing_ta_urequired),
     redirected_carrier_info: ?root.RedirectedCarrierInfo = null,
     idle_mode_mobility_control_info: ?root.IdleModeMobilityControlInfo = null,
     non_critical_extension: ?root.RRCConnectionRelease_v890_IEs = null,
     non_critical_extension_trailing_raw: ?runtime.BitString = null,
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
@@ -35,19 +53,19 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const RRCConnectionRelease_r8_IEs) ru
     try b.encodeBoolean(v.idle_mode_mobility_control_info != null);
     try b.encodeBoolean(v.non_critical_extension_trailing_raw != null);
     b.setPath("RRCConnectionRelease_r8_IEs.releaseCause");
-    try root.encode_ReleaseCause(b, &v.release_cause);
+    try internal.encode_ReleaseCause(b, &v.release_cause);
     if (v.redirected_carrier_info != null) {
         b.setPath("RRCConnectionRelease_r8_IEs.redirectedCarrierInfo");
         if (v.redirected_carrier_info) |*val| {
             runtime.ignore(val);
-            try root.encode_RedirectedCarrierInfo(b, &val.*);
+            try internal.encode_RedirectedCarrierInfo(b, &val.*);
         }
     }
     if (v.idle_mode_mobility_control_info != null) {
         b.setPath("RRCConnectionRelease_r8_IEs.idleModeMobilityControlInfo");
         if (v.idle_mode_mobility_control_info) |*val| {
             runtime.ignore(val);
-            try root.encode_IdleModeMobilityControlInfo(b, &val.*);
+            try internal.encode_IdleModeMobilityControlInfo(b, &val.*);
         }
     }
     if (v.non_critical_extension_trailing_raw != null) {
@@ -67,16 +85,16 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!RRCConnectionRelease_r8_IEs
     const _p_2 = try b.decodeBoolean();
     const _p_3 = try b.decodeBoolean();
     b.setPath("RRCConnectionRelease_r8_IEs.releaseCause");
-    v.release_cause = try root.decode_ReleaseCause(b);
+    v.release_cause = try internal.decode_ReleaseCause(b);
     if (_p_1) {
         b.setPath("RRCConnectionRelease_r8_IEs.redirectedCarrierInfo");
-        v.redirected_carrier_info = try root.decode_RedirectedCarrierInfo(b);
+        v.redirected_carrier_info = try internal.decode_RedirectedCarrierInfo(b);
     } else {
         v.redirected_carrier_info = null;
     }
     if (_p_2) {
         b.setPath("RRCConnectionRelease_r8_IEs.idleModeMobilityControlInfo");
-        v.idle_mode_mobility_control_info = try root.decode_IdleModeMobilityControlInfo(b);
+        v.idle_mode_mobility_control_info = try internal.decode_IdleModeMobilityControlInfo(b);
     } else {
         v.idle_mode_mobility_control_info = null;
     }

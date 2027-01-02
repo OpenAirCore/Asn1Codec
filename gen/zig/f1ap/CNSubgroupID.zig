@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // CNSubgroupID is an INTEGER type
 pub const CNSubgroupID = i64;

@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // CellsToAddMod_v1810 is a SEQUENCE type
 pub const CellsToAddMod_v1810 = struct {
@@ -11,20 +12,37 @@ pub const CellsToAddMod_v1810 = struct {
     epoch_time_r18: ?root.CellsToAddMod_v1810_EpochTime_r18 = null,
     reference_location_r18: ?root.ReferenceLocation_r18 = null,
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
@@ -38,28 +56,28 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const CellsToAddMod_v1810) runtime.Er
         b.setPath("CellsToAddMod_v1810.satelliteId-r18");
         if (v.satellite_id_r18) |*val| {
             runtime.ignore(val);
-            try root.encode_SatelliteId_r18(b, &val.*);
+            try internal.encode_SatelliteId_r18(b, &val.*);
         }
     }
     if (v.ephemeris_info_r18 != null) {
         b.setPath("CellsToAddMod_v1810.ephemerisInfo-r18");
         if (v.ephemeris_info_r18) |*val| {
             runtime.ignore(val);
-            try root.encode_CellsToAddMod_v1810_EphemerisInfo_r18(b, &val.*);
+            try internal.encode_CellsToAddMod_v1810_EphemerisInfo_r18(b, &val.*);
         }
     }
     if (v.epoch_time_r18 != null) {
         b.setPath("CellsToAddMod_v1810.epochTime-r18");
         if (v.epoch_time_r18) |*val| {
             runtime.ignore(val);
-            try root.encode_CellsToAddMod_v1810_EpochTime_r18(b, &val.*);
+            try internal.encode_CellsToAddMod_v1810_EpochTime_r18(b, &val.*);
         }
     }
     if (v.reference_location_r18 != null) {
         b.setPath("CellsToAddMod_v1810.referenceLocation-r18");
         if (v.reference_location_r18) |*val| {
             runtime.ignore(val);
-            try root.encode_ReferenceLocation_r18(b, &val.*);
+            try internal.encode_ReferenceLocation_r18(b, &val.*);
         }
     }
 }
@@ -75,25 +93,25 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!CellsToAddMod_v1810 {
     const _p_3 = try b.decodeBoolean();
     if (_p_0) {
         b.setPath("CellsToAddMod_v1810.satelliteId-r18");
-        v.satellite_id_r18 = try root.decode_SatelliteId_r18(b);
+        v.satellite_id_r18 = try internal.decode_SatelliteId_r18(b);
     } else {
         v.satellite_id_r18 = null;
     }
     if (_p_1) {
         b.setPath("CellsToAddMod_v1810.ephemerisInfo-r18");
-        v.ephemeris_info_r18 = try root.decode_CellsToAddMod_v1810_EphemerisInfo_r18(b);
+        v.ephemeris_info_r18 = try internal.decode_CellsToAddMod_v1810_EphemerisInfo_r18(b);
     } else {
         v.ephemeris_info_r18 = null;
     }
     if (_p_2) {
         b.setPath("CellsToAddMod_v1810.epochTime-r18");
-        v.epoch_time_r18 = try root.decode_CellsToAddMod_v1810_EpochTime_r18(b);
+        v.epoch_time_r18 = try internal.decode_CellsToAddMod_v1810_EpochTime_r18(b);
     } else {
         v.epoch_time_r18 = null;
     }
     if (_p_3) {
         b.setPath("CellsToAddMod_v1810.referenceLocation-r18");
-        v.reference_location_r18 = try root.decode_ReferenceLocation_r18(b);
+        v.reference_location_r18 = try internal.decode_ReferenceLocation_r18(b);
     } else {
         v.reference_location_r18 = null;
     }

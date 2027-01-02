@@ -63,13 +63,13 @@ test "rrc_5g containing raw passthrough and soft decode error" {
     try std.testing.expectEqualSlices(u8, input, out1);
     // Explicit raw override clears the typed value and preserves wire bytes.
     const raw_saved = try arena.allocator().dupe(u8, raw_copy);
-    try ies.setContainingRaw(raw_saved);
+    ies.setContainingRaw(raw_saved);
     try std.testing.expect(ies.master_cell_group == null);
     const out2 = try decoded.value.encodeAlloc(arena.allocator(), .{}, &diag);
     try std.testing.expectEqualSlices(u8, input, out2);
     // Invalid containing payload decodes with raw preserved and decode error.
     const bad = [_]u8{ 0xff, 0xff, 0xff };
-    try ies.setMasterCellGroupRaw(&bad);
+    ies.setMasterCellGroupRaw(&bad);
     const bad_msg = try decoded.value.encodeAlloc(arena.allocator(), .{}, &diag);
     var diag2: runtime.Diagnostic = .{};
     var decoded2 = try m.DL_CCCH_Message.decodeOwned(std.testing.allocator, bad_msg, .{}, &diag2);

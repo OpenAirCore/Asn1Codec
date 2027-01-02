@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // ReportConfigToAddModList is a SEQUENCE OF type
 pub const ReportConfigToAddModList = []root.ReportConfigToAddMod;
@@ -11,7 +12,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const ReportConfigToAddModList) runti
     b.setPath("ReportConfigToAddModList");
     try runtime.encodeList(b, root.ReportConfigToAddMod, v.*, 1, root.maxReportConfigId, false, struct {
         fn item(enc: *runtime.Encoder, item_val: *const root.ReportConfigToAddMod) runtime.Error!void {
-            try root.encode_ReportConfigToAddMod(enc, &item_val.*);
+            try internal.encode_ReportConfigToAddMod(enc, &item_val.*);
         }
     }.item);
 }
@@ -22,7 +23,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!ReportConfigToAddModList {
     b.setPath("ReportConfigToAddModList");
     return try runtime.decodeList(b, root.ReportConfigToAddMod, 1, root.maxReportConfigId, false, struct {
         fn item(dec: *runtime.Decoder) runtime.Error!root.ReportConfigToAddMod {
-            return try root.decode_ReportConfigToAddMod(dec);
+            return try internal.decode_ReportConfigToAddMod(dec);
         }
     }.item);
 }

@@ -3,6 +3,11 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
+
+pub const RadioResourceConfigDedicated_NB_r13_Gnss_AutonomousEnabled_r18 = enum(i64) { true = 0, };
+pub const RadioResourceConfigDedicated_NB_r13_Ul_TransmissionExtensionEnabled_r18 = enum(i64) { true = 0, };
+pub const RadioResourceConfigDedicated_NB_r13_Ul_TransmissionExtensionValue_r18 = enum(i64) { sf500 = 0, sf750 = 1, sf1280 = 2, sf1920 = 3, sf2560 = 4, sf5120 = 5, sf10240 = 6, spare1 = 7, };
 
 // RadioResourceConfigDedicated_NB_r13 is a SEQUENCE type
 pub const RadioResourceConfigDedicated_NB_r13 = struct {
@@ -14,27 +19,44 @@ pub const RadioResourceConfigDedicated_NB_r13 = struct {
     rlf_timers_and_constants_r13: ?root.RLF_TimersAndConstants_NB_r13 = null,
     scheduling_request_config_r15: ?root.SchedulingRequestConfig_NB_r15 = null,
     new_ue_identity_r16: ?root.C_RNTI = null,
-    gnss_autonomous_enabled_r18: ?i64 = null,
-    ul_transmission_extension_enabled_r18: ?i64 = null,
-    ul_transmission_extension_value_r18: ?i64 = null,
+    gnss_autonomous_enabled_r18: ?RadioResourceConfigDedicated_NB_r13_Gnss_AutonomousEnabled_r18 = null,
+    ul_transmission_extension_enabled_r18: ?RadioResourceConfigDedicated_NB_r13_Ul_TransmissionExtensionEnabled_r18 = null,
+    ul_transmission_extension_value_r18: ?RadioResourceConfigDedicated_NB_r13_Ul_TransmissionExtensionValue_r18 = null,
     unknown_extension_payloads: []?[]u8 = &.{},
     unknown_extension_raw: runtime.BitString = .{},
     pub fn useTypedExtensions(self: *@This()) void { self.unknown_extension_raw = .{}; }
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
@@ -57,42 +79,42 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const RadioResourceConfigDedicated_NB
         b.setPath("RadioResourceConfigDedicated_NB_r13.srb-ToAddModList-r13");
         if (v.srb_to_add_mod_list_r13) |*val| {
             runtime.ignore(val);
-            try root.encode_SRB_ToAddModList_NB_r13(b, &val.*);
+            try internal.encode_SRB_ToAddModList_NB_r13(b, &val.*);
         }
     }
     if (v.drb_to_add_mod_list_r13 != null) {
         b.setPath("RadioResourceConfigDedicated_NB_r13.drb-ToAddModList-r13");
         if (v.drb_to_add_mod_list_r13) |*val| {
             runtime.ignore(val);
-            try root.encode_DRB_ToAddModList_NB_r13(b, &val.*);
+            try internal.encode_DRB_ToAddModList_NB_r13(b, &val.*);
         }
     }
     if (v.drb_to_release_list_r13 != null) {
         b.setPath("RadioResourceConfigDedicated_NB_r13.drb-ToReleaseList-r13");
         if (v.drb_to_release_list_r13) |*val| {
             runtime.ignore(val);
-            try root.encode_DRB_ToReleaseList_NB_r13(b, &val.*);
+            try internal.encode_DRB_ToReleaseList_NB_r13(b, &val.*);
         }
     }
     if (v.mac_main_config_r13 != null) {
         b.setPath("RadioResourceConfigDedicated_NB_r13.mac-MainConfig-r13");
         if (v.mac_main_config_r13) |*val| {
             runtime.ignore(val);
-            try root.encode_RadioResourceConfigDedicated_NB_r13_Mac_MainConfig_r13(b, &val.*);
+            try internal.encode_RadioResourceConfigDedicated_NB_r13_Mac_MainConfig_r13(b, &val.*);
         }
     }
     if (v.physical_config_dedicated_r13 != null) {
         b.setPath("RadioResourceConfigDedicated_NB_r13.physicalConfigDedicated-r13");
         if (v.physical_config_dedicated_r13) |*val| {
             runtime.ignore(val);
-            try root.encode_PhysicalConfigDedicated_NB_r13(b, &val.*);
+            try internal.encode_PhysicalConfigDedicated_NB_r13(b, &val.*);
         }
     }
     if (v.rlf_timers_and_constants_r13 != null) {
         b.setPath("RadioResourceConfigDedicated_NB_r13.rlf-TimersAndConstants-r13");
         if (v.rlf_timers_and_constants_r13) |*val| {
             runtime.ignore(val);
-            try root.encode_RLF_TimersAndConstants_NB_r13(b, &val.*);
+            try internal.encode_RLF_TimersAndConstants_NB_r13(b, &val.*);
         }
     }
     if (has_extensions) {
@@ -122,7 +144,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const RadioResourceConfigDedicated_NB
                 group_payload_0.setPath("RadioResourceConfigDedicated_NB_r13.schedulingRequestConfig-r15");
                 if (v.scheduling_request_config_r15) |*val| {
                     runtime.ignore(val);
-                    try root.encode_SchedulingRequestConfig_NB_r15(group_payload_0, &val.*);
+                    try internal.encode_SchedulingRequestConfig_NB_r15(group_payload_0, &val.*);
                 }
             }
             const _group_bytes = group_payload_0.bytes();
@@ -143,7 +165,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const RadioResourceConfigDedicated_NB
                 group_payload_1.setPath("RadioResourceConfigDedicated_NB_r13.newUE-Identity-r16");
                 if (v.new_ue_identity_r16) |*val| {
                     runtime.ignore(val);
-                    try root.encode_C_RNTI(group_payload_1, &val.*);
+                    try internal.encode_C_RNTI(group_payload_1, &val.*);
                 }
             }
             const _group_bytes = group_payload_1.bytes();
@@ -166,21 +188,24 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const RadioResourceConfigDedicated_NB
                 group_payload_2.setPath("RadioResourceConfigDedicated_NB_r13.gnss-AutonomousEnabled-r18");
                 if (v.gnss_autonomous_enabled_r18) |*val| {
                     runtime.ignore(val);
-                    try group_payload_2.encodeEnumerated(@as(i64, val.*), 1);
+                    const _enum_int_1487: i64 = @intFromEnum(val.*);
+                    try group_payload_2.encodeEnumerated(_enum_int_1487, 1);
                 }
             }
             if (v.ul_transmission_extension_enabled_r18 != null) {
                 group_payload_2.setPath("RadioResourceConfigDedicated_NB_r13.ul-TransmissionExtensionEnabled-r18");
                 if (v.ul_transmission_extension_enabled_r18) |*val| {
                     runtime.ignore(val);
-                    try group_payload_2.encodeEnumerated(@as(i64, val.*), 1);
+                    const _enum_int_1488: i64 = @intFromEnum(val.*);
+                    try group_payload_2.encodeEnumerated(_enum_int_1488, 1);
                 }
             }
             if (v.ul_transmission_extension_value_r18 != null) {
                 group_payload_2.setPath("RadioResourceConfigDedicated_NB_r13.ul-TransmissionExtensionValue-r18");
                 if (v.ul_transmission_extension_value_r18) |*val| {
                     runtime.ignore(val);
-                    try group_payload_2.encodeEnumerated(@as(i64, val.*), 8);
+                    const _enum_int_1489: i64 = @intFromEnum(val.*);
+                    try group_payload_2.encodeEnumerated(_enum_int_1489, 8);
                 }
             }
             const _group_bytes = group_payload_2.bytes();
@@ -216,37 +241,37 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!RadioResourceConfigDedicate
     const _p_5 = try b.decodeBoolean();
     if (_p_0) {
         b.setPath("RadioResourceConfigDedicated_NB_r13.srb-ToAddModList-r13");
-        v.srb_to_add_mod_list_r13 = try root.decode_SRB_ToAddModList_NB_r13(b);
+        v.srb_to_add_mod_list_r13 = try internal.decode_SRB_ToAddModList_NB_r13(b);
     } else {
         v.srb_to_add_mod_list_r13 = null;
     }
     if (_p_1) {
         b.setPath("RadioResourceConfigDedicated_NB_r13.drb-ToAddModList-r13");
-        v.drb_to_add_mod_list_r13 = try root.decode_DRB_ToAddModList_NB_r13(b);
+        v.drb_to_add_mod_list_r13 = try internal.decode_DRB_ToAddModList_NB_r13(b);
     } else {
         v.drb_to_add_mod_list_r13 = null;
     }
     if (_p_2) {
         b.setPath("RadioResourceConfigDedicated_NB_r13.drb-ToReleaseList-r13");
-        v.drb_to_release_list_r13 = try root.decode_DRB_ToReleaseList_NB_r13(b);
+        v.drb_to_release_list_r13 = try internal.decode_DRB_ToReleaseList_NB_r13(b);
     } else {
         v.drb_to_release_list_r13 = null;
     }
     if (_p_3) {
         b.setPath("RadioResourceConfigDedicated_NB_r13.mac-MainConfig-r13");
-        v.mac_main_config_r13 = try root.decode_RadioResourceConfigDedicated_NB_r13_Mac_MainConfig_r13(b);
+        v.mac_main_config_r13 = try internal.decode_RadioResourceConfigDedicated_NB_r13_Mac_MainConfig_r13(b);
     } else {
         v.mac_main_config_r13 = null;
     }
     if (_p_4) {
         b.setPath("RadioResourceConfigDedicated_NB_r13.physicalConfigDedicated-r13");
-        v.physical_config_dedicated_r13 = try root.decode_PhysicalConfigDedicated_NB_r13(b);
+        v.physical_config_dedicated_r13 = try internal.decode_PhysicalConfigDedicated_NB_r13(b);
     } else {
         v.physical_config_dedicated_r13 = null;
     }
     if (_p_5) {
         b.setPath("RadioResourceConfigDedicated_NB_r13.rlf-TimersAndConstants-r13");
-        v.rlf_timers_and_constants_r13 = try root.decode_RLF_TimersAndConstants_NB_r13(b);
+        v.rlf_timers_and_constants_r13 = try internal.decode_RLF_TimersAndConstants_NB_r13(b);
     } else {
         v.rlf_timers_and_constants_r13 = null;
     }
@@ -281,7 +306,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!RadioResourceConfigDedicate
                     const p_0 = try payload.decodeBoolean();
                     if (p_0) {
                         payload.setPath("RadioResourceConfigDedicated_NB_r13.schedulingRequestConfig-r15");
-                        v.scheduling_request_config_r15 = try root.decode_SchedulingRequestConfig_NB_r15(payload);
+                        v.scheduling_request_config_r15 = try internal.decode_SchedulingRequestConfig_NB_r15(payload);
                     } else {
                         v.scheduling_request_config_r15 = null;
                     }
@@ -290,7 +315,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!RadioResourceConfigDedicate
                     const p_0 = try payload.decodeBoolean();
                     if (p_0) {
                         payload.setPath("RadioResourceConfigDedicated_NB_r13.newUE-Identity-r16");
-                        v.new_ue_identity_r16 = try root.decode_C_RNTI(payload);
+                        v.new_ue_identity_r16 = try internal.decode_C_RNTI(payload);
                     } else {
                         v.new_ue_identity_r16 = null;
                     }
@@ -301,19 +326,19 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!RadioResourceConfigDedicate
                     const p_2 = try payload.decodeBoolean();
                     if (p_0) {
                         payload.setPath("RadioResourceConfigDedicated_NB_r13.gnss-AutonomousEnabled-r18");
-                        v.gnss_autonomous_enabled_r18 = try payload.decodeEnumerated(1);
+                        v.gnss_autonomous_enabled_r18 = @enumFromInt(try payload.decodeEnumerated(1));
                     } else {
                         v.gnss_autonomous_enabled_r18 = null;
                     }
                     if (p_1) {
                         payload.setPath("RadioResourceConfigDedicated_NB_r13.ul-TransmissionExtensionEnabled-r18");
-                        v.ul_transmission_extension_enabled_r18 = try payload.decodeEnumerated(1);
+                        v.ul_transmission_extension_enabled_r18 = @enumFromInt(try payload.decodeEnumerated(1));
                     } else {
                         v.ul_transmission_extension_enabled_r18 = null;
                     }
                     if (p_2) {
                         payload.setPath("RadioResourceConfigDedicated_NB_r13.ul-TransmissionExtensionValue-r18");
-                        v.ul_transmission_extension_value_r18 = try payload.decodeEnumerated(8);
+                        v.ul_transmission_extension_value_r18 = @enumFromInt(try payload.decodeEnumerated(8));
                     } else {
                         v.ul_transmission_extension_value_r18 = null;
                     }

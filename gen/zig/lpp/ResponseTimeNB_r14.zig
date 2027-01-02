@@ -3,30 +3,50 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
+
+pub const ResponseTimeNB_r14_UnitNB_r15 = enum(i64) { ten_seconds = 0, _, };
 
 // ResponseTimeNB_r14 is a SEQUENCE type
 pub const ResponseTimeNB_r14 = struct {
     time_nb_r14: i64 = 0,
     response_time_early_fix_nb_r14: ?i64 = null,
-    unit_nb_r15: ?i64 = null,
+    unit_nb_r15: ?ResponseTimeNB_r14_UnitNB_r15 = null,
     unknown_extension_payloads: []?[]u8 = &.{},
     unknown_extension_raw: runtime.BitString = .{},
     pub fn useTypedExtensions(self: *@This()) void { self.unknown_extension_raw = .{}; }
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
@@ -72,12 +92,13 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const ResponseTimeNB_r14) runtime.Err
                 group_payload_0.setPath("ResponseTimeNB_r14.unitNB-r15");
                 if (v.unit_nb_r15) |*val| {
                     runtime.ignore(val);
-                    if (val.* < 1) {
+                    const _enum_int_41: i64 = @intFromEnum(val.*);
+                    if (_enum_int_41 < 1) {
                         try group_payload_0.encodeBoolean(false);
-                        try group_payload_0.encodeConstrainedInt(@as(i64, val.*), 0, 0);
+                        try group_payload_0.encodeConstrainedInt(_enum_int_41, 0, 0);
                     } else {
                         try group_payload_0.encodeBoolean(true);
-                        try group_payload_0.encodeNormallySmallLength(@as(i64, val.*) - 1);
+                        try group_payload_0.encodeNormallySmallLength(_enum_int_41 - 1);
                     }
                 }
             }
@@ -142,12 +163,13 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!ResponseTimeNB_r14 {
                     const p_0 = try payload.decodeBoolean();
                     if (p_0) {
                         payload.setPath("ResponseTimeNB_r14.unitNB-r15");
-                        const _ext_val_11 = try payload.decodeBoolean();
-                        if (_ext_val_11) {
-                            const _ns_val_12 = try payload.decodeNormallySmallLength();
-                            v.unit_nb_r15 = 1 + _ns_val_12;
+                        const _ext_val_42 = try payload.decodeBoolean();
+                        if (_ext_val_42) {
+                            const _ns_val_43 = try payload.decodeNormallySmallLength();
+                            const _enum_raw_44 = std.math.add(i64, 1, _ns_val_43) catch return payload.fail(error.ConstraintViolation);
+                            v.unit_nb_r15 = @enumFromInt(_enum_raw_44);
                         } else {
-                            v.unit_nb_r15 = try payload.decodeConstrainedInt(0, 0);
+                            v.unit_nb_r15 = @enumFromInt(try payload.decodeConstrainedInt(0, 0));
                         }
                     } else {
                         v.unit_nb_r15 = null;

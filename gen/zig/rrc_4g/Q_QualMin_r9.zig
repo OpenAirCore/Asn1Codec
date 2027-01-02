@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // Q_QualMin_r9 is an INTEGER type
 pub const Q_QualMin_r9 = i64;

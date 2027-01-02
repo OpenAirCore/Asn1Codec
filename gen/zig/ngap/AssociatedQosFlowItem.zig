@@ -3,30 +3,50 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
+
+pub const AssociatedQosFlowItem_QosFlowMappingIndication = enum(i64) { ul = 0, dl = 1, _, };
 
 // AssociatedQosFlowItem is a SEQUENCE type
 pub const AssociatedQosFlowItem = struct {
     qos_flow_identifier: root.QosFlowIdentifier = 0,
-    qos_flow_mapping_indication: ?i64 = null,
+    qos_flow_mapping_indication: ?AssociatedQosFlowItem_QosFlowMappingIndication = null,
     ie_extensions: ?[]root.AssociatedQosFlowItem_ExtIEs = null,
     unknown_extension_payloads: []?[]u8 = &.{},
     unknown_extension_raw: runtime.BitString = .{},
     pub fn useTypedExtensions(self: *@This()) void { self.unknown_extension_raw = .{}; }
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
@@ -37,17 +57,18 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const AssociatedQosFlowItem) runtime.
     try b.encodeBoolean(v.qos_flow_mapping_indication != null);
     try b.encodeBoolean(v.ie_extensions != null);
     b.setPath("AssociatedQosFlowItem.qosFlowIdentifier");
-    try root.encode_QosFlowIdentifier(b, &v.qos_flow_identifier);
+    try internal.encode_QosFlowIdentifier(b, &v.qos_flow_identifier);
     if (v.qos_flow_mapping_indication != null) {
         b.setPath("AssociatedQosFlowItem.qosFlowMappingIndication");
         if (v.qos_flow_mapping_indication) |*val| {
             runtime.ignore(val);
-            if (val.* < 2) {
+            const _enum_int_5: i64 = @intFromEnum(val.*);
+            if (_enum_int_5 < 2) {
                 try b.encodeBoolean(false);
-                try b.encodeConstrainedInt(@as(i64, val.*), 0, 1);
+                try b.encodeConstrainedInt(_enum_int_5, 0, 1);
             } else {
                 try b.encodeBoolean(true);
-                try b.encodeNormallySmallLength(@as(i64, val.*) - 2);
+                try b.encodeNormallySmallLength(_enum_int_5 - 2);
             }
         }
     }
@@ -55,7 +76,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const AssociatedQosFlowItem) runtime.
         b.setPath("AssociatedQosFlowItem.iE-Extensions");
         if (v.ie_extensions) |*val| {
             runtime.ignore(val);
-            try runtime.encodeList(b, root.AssociatedQosFlowItem_ExtIEs, val.*, 1, root.maxProtocolExtensions, false, root.encode_AssociatedQosFlowItem_ExtIEs);
+            try runtime.encodeList(b, root.AssociatedQosFlowItem_ExtIEs, val.*, 1, root.maxProtocolExtensions, false, internal.encode_AssociatedQosFlowItem_ExtIEs);
         }
     }
     if (has_extensions) {
@@ -92,22 +113,23 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!AssociatedQosFlowItem {
     const _p_1 = try b.decodeBoolean();
     const _p_2 = try b.decodeBoolean();
     b.setPath("AssociatedQosFlowItem.qosFlowIdentifier");
-    v.qos_flow_identifier = try root.decode_QosFlowIdentifier(b);
+    v.qos_flow_identifier = try internal.decode_QosFlowIdentifier(b);
     if (_p_1) {
         b.setPath("AssociatedQosFlowItem.qosFlowMappingIndication");
-        const _ext_val_3 = try b.decodeBoolean();
-        if (_ext_val_3) {
-            const _ns_val_4 = try b.decodeNormallySmallLength();
-            v.qos_flow_mapping_indication = 2 + _ns_val_4;
+        const _ext_val_6 = try b.decodeBoolean();
+        if (_ext_val_6) {
+            const _ns_val_7 = try b.decodeNormallySmallLength();
+            const _enum_raw_8 = std.math.add(i64, 2, _ns_val_7) catch return b.fail(error.ConstraintViolation);
+            v.qos_flow_mapping_indication = @enumFromInt(_enum_raw_8);
         } else {
-            v.qos_flow_mapping_indication = try b.decodeConstrainedInt(0, 1);
+            v.qos_flow_mapping_indication = @enumFromInt(try b.decodeConstrainedInt(0, 1));
         }
     } else {
         v.qos_flow_mapping_indication = null;
     }
     if (_p_2) {
         b.setPath("AssociatedQosFlowItem.iE-Extensions");
-        v.ie_extensions = try runtime.decodeList(b, root.AssociatedQosFlowItem_ExtIEs, 1, root.maxProtocolExtensions, false, root.decode_AssociatedQosFlowItem_ExtIEs);
+        v.ie_extensions = try runtime.decodeList(b, root.AssociatedQosFlowItem_ExtIEs, 1, root.maxProtocolExtensions, false, internal.decode_AssociatedQosFlowItem_ExtIEs);
     } else {
         v.ie_extensions = null;
     }
@@ -148,7 +170,7 @@ pub fn validateImpl(v: *const AssociatedQosFlowItem) runtime.Error!void {
             for (items[0..item_i]) |prev| {
                 if (prev.id == item.id) return error.ConstraintViolation;
             }
-            root.validate_AssociatedQosFlowItem_ExtIEs(&item) catch return error.ConstraintViolation;
+            internal.validate_AssociatedQosFlowItem_ExtIEs(&item) catch return error.ConstraintViolation;
         }
     }
     return;

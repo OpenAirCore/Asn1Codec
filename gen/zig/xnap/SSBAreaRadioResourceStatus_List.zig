@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // SSBAreaRadioResourceStatus_List is a SEQUENCE OF type
 pub const SSBAreaRadioResourceStatus_List = []root.SSBAreaRadioResourceStatus_List_Item;
@@ -11,7 +12,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const SSBAreaRadioResourceStatus_List
     b.setPath("SSBAreaRadioResourceStatus_List");
     try runtime.encodeList(b, root.SSBAreaRadioResourceStatus_List_Item, v.*, 1, root.maxnoofSSBAreas, false, struct {
         fn item(enc: *runtime.Encoder, item_val: *const root.SSBAreaRadioResourceStatus_List_Item) runtime.Error!void {
-            try root.encode_SSBAreaRadioResourceStatus_List_Item(enc, &item_val.*);
+            try internal.encode_SSBAreaRadioResourceStatus_List_Item(enc, &item_val.*);
         }
     }.item);
 }
@@ -22,7 +23,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SSBAreaRadioResourceStatus_
     b.setPath("SSBAreaRadioResourceStatus_List");
     return try runtime.decodeList(b, root.SSBAreaRadioResourceStatus_List_Item, 1, root.maxnoofSSBAreas, false, struct {
         fn item(dec: *runtime.Decoder) runtime.Error!root.SSBAreaRadioResourceStatus_List_Item {
-            return try root.decode_SSBAreaRadioResourceStatus_List_Item(dec);
+            return try internal.decode_SSBAreaRadioResourceStatus_List_Item(dec);
         }
     }.item);
 }

@@ -3,26 +3,47 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
+
+pub const SupportedBandEUTRA_v1320_IntraFreq_CE_NeedForGaps_r13 = enum(i64) { supported = 0, };
+pub const SupportedBandEUTRA_v1320_Ue_PowerClass_N_r13 = enum(i64) { class1 = 0, class2 = 1, class4 = 2, };
 
 // SupportedBandEUTRA_v1320 is a SEQUENCE type
 pub const SupportedBandEUTRA_v1320 = struct {
-    intra_freq_ce_need_for_gaps_r13: ?i64 = null,
-    ue_power_class_n_r13: ?i64 = null,
+    intra_freq_ce_need_for_gaps_r13: ?SupportedBandEUTRA_v1320_IntraFreq_CE_NeedForGaps_r13 = null,
+    ue_power_class_n_r13: ?SupportedBandEUTRA_v1320_Ue_PowerClass_N_r13 = null,
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
@@ -34,14 +55,16 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const SupportedBandEUTRA_v1320) runti
         b.setPath("SupportedBandEUTRA_v1320.intraFreq-CE-NeedForGaps-r13");
         if (v.intra_freq_ce_need_for_gaps_r13) |*val| {
             runtime.ignore(val);
-            try b.encodeEnumerated(@as(i64, val.*), 1);
+            const _enum_int_914: i64 = @intFromEnum(val.*);
+            try b.encodeEnumerated(_enum_int_914, 1);
         }
     }
     if (v.ue_power_class_n_r13 != null) {
         b.setPath("SupportedBandEUTRA_v1320.ue-PowerClass-N-r13");
         if (v.ue_power_class_n_r13) |*val| {
             runtime.ignore(val);
-            try b.encodeEnumerated(@as(i64, val.*), 3);
+            const _enum_int_915: i64 = @intFromEnum(val.*);
+            try b.encodeEnumerated(_enum_int_915, 3);
         }
     }
 }
@@ -55,13 +78,13 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SupportedBandEUTRA_v1320 {
     const _p_1 = try b.decodeBoolean();
     if (_p_0) {
         b.setPath("SupportedBandEUTRA_v1320.intraFreq-CE-NeedForGaps-r13");
-        v.intra_freq_ce_need_for_gaps_r13 = try b.decodeEnumerated(1);
+        v.intra_freq_ce_need_for_gaps_r13 = @enumFromInt(try b.decodeEnumerated(1));
     } else {
         v.intra_freq_ce_need_for_gaps_r13 = null;
     }
     if (_p_1) {
         b.setPath("SupportedBandEUTRA_v1320.ue-PowerClass-N-r13");
-        v.ue_power_class_n_r13 = try b.decodeEnumerated(3);
+        v.ue_power_class_n_r13 = @enumFromInt(try b.decodeEnumerated(3));
     } else {
         v.ue_power_class_n_r13 = null;
     }

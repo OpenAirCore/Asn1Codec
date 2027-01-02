@@ -3,30 +3,51 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
+
+pub const DRX_ConfigPTM_r17_Drx_InactivityTimerPTM_r17 = enum(i64) { ms0 = 0, ms1 = 1, ms2 = 2, ms3 = 3, ms4 = 4, ms5 = 5, ms6 = 6, ms8 = 7, ms10 = 8, ms20 = 9, ms30 = 10, ms40 = 11, ms50 = 12, ms60 = 13, ms80 = 14, ms100 = 15, ms200 = 16, ms300 = 17, ms500 = 18, ms750 = 19, ms1280 = 20, ms1920 = 21, ms2560 = 22, spare9 = 23, spare8 = 24, spare7 = 25, spare6 = 26, spare5 = 27, spare4 = 28, spare3 = 29, spare2 = 30, spare1 = 31, };
+pub const DRX_ConfigPTM_r17_Drx_RetransmissionTimerDL_PTM_r17 = enum(i64) { sl0 = 0, sl1 = 1, sl2 = 2, sl4 = 3, sl6 = 4, sl8 = 5, sl16 = 6, sl24 = 7, sl33 = 8, sl40 = 9, sl64 = 10, sl80 = 11, sl96 = 12, sl112 = 13, sl128 = 14, sl160 = 15, sl320 = 16, spare15 = 17, spare14 = 18, spare13 = 19, spare12 = 20, spare11 = 21, spare10 = 22, spare9 = 23, spare8 = 24, spare7 = 25, spare6 = 26, spare5 = 27, spare4 = 28, spare3 = 29, spare2 = 30, spare1 = 31, };
 
 // DRX_ConfigPTM_r17 is a SEQUENCE type
 pub const DRX_ConfigPTM_r17 = struct {
     drx_on_duration_timer_ptm_r17: root.DRX_ConfigPTM_r17_Drx_onDurationTimerPTM_r17 = .{ .none = {} },
-    drx_inactivity_timer_ptm_r17: i64 = 0,
+    drx_inactivity_timer_ptm_r17: DRX_ConfigPTM_r17_Drx_InactivityTimerPTM_r17 = @as(DRX_ConfigPTM_r17_Drx_InactivityTimerPTM_r17, .ms0),
     drx_harq_rtt_timer_dl_ptm_r17: ?i64 = null,
-    drx_retransmission_timer_dl_ptm_r17: ?i64 = null,
+    drx_retransmission_timer_dl_ptm_r17: ?DRX_ConfigPTM_r17_Drx_RetransmissionTimerDL_PTM_r17 = null,
     drx_long_cycle_start_offset_ptm_r17: root.DRX_ConfigPTM_r17_Drx_LongCycleStartOffsetPTM_r17 = .{ .none = {} },
     drx_slot_offset_ptm_r17: i64 = 0,
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
@@ -35,9 +56,10 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const DRX_ConfigPTM_r17) runtime.Erro
     try b.encodeBoolean(v.drx_harq_rtt_timer_dl_ptm_r17 != null);
     try b.encodeBoolean(v.drx_retransmission_timer_dl_ptm_r17 != null);
     b.setPath("DRX_ConfigPTM_r17.drx-onDurationTimerPTM-r17");
-    try root.encode_DRX_ConfigPTM_r17_Drx_onDurationTimerPTM_r17(b, &v.drx_on_duration_timer_ptm_r17);
+    try internal.encode_DRX_ConfigPTM_r17_Drx_onDurationTimerPTM_r17(b, &v.drx_on_duration_timer_ptm_r17);
     b.setPath("DRX_ConfigPTM_r17.drx-InactivityTimerPTM-r17");
-    try b.encodeEnumerated(@as(i64, v.drx_inactivity_timer_ptm_r17), 32);
+    const _enum_int_1882: i64 = @intFromEnum(v.drx_inactivity_timer_ptm_r17);
+    try b.encodeEnumerated(_enum_int_1882, 32);
     if (v.drx_harq_rtt_timer_dl_ptm_r17 != null) {
         b.setPath("DRX_ConfigPTM_r17.drx-HARQ-RTT-TimerDL-PTM-r17");
         if (v.drx_harq_rtt_timer_dl_ptm_r17) |*val| {
@@ -49,11 +71,12 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const DRX_ConfigPTM_r17) runtime.Erro
         b.setPath("DRX_ConfigPTM_r17.drx-RetransmissionTimerDL-PTM-r17");
         if (v.drx_retransmission_timer_dl_ptm_r17) |*val| {
             runtime.ignore(val);
-            try b.encodeEnumerated(@as(i64, val.*), 32);
+            const _enum_int_1883: i64 = @intFromEnum(val.*);
+            try b.encodeEnumerated(_enum_int_1883, 32);
         }
     }
     b.setPath("DRX_ConfigPTM_r17.drx-LongCycleStartOffsetPTM-r17");
-    try root.encode_DRX_ConfigPTM_r17_Drx_LongCycleStartOffsetPTM_r17(b, &v.drx_long_cycle_start_offset_ptm_r17);
+    try internal.encode_DRX_ConfigPTM_r17_Drx_LongCycleStartOffsetPTM_r17(b, &v.drx_long_cycle_start_offset_ptm_r17);
     b.setPath("DRX_ConfigPTM_r17.drx-SlotOffsetPTM-r17");
     try b.encodeConstrainedInt(@as(i64, v.drx_slot_offset_ptm_r17), 0, 31);
 }
@@ -66,9 +89,9 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!DRX_ConfigPTM_r17 {
     const _p_2 = try b.decodeBoolean();
     const _p_3 = try b.decodeBoolean();
     b.setPath("DRX_ConfigPTM_r17.drx-onDurationTimerPTM-r17");
-    v.drx_on_duration_timer_ptm_r17 = try root.decode_DRX_ConfigPTM_r17_Drx_onDurationTimerPTM_r17(b);
+    v.drx_on_duration_timer_ptm_r17 = try internal.decode_DRX_ConfigPTM_r17_Drx_onDurationTimerPTM_r17(b);
     b.setPath("DRX_ConfigPTM_r17.drx-InactivityTimerPTM-r17");
-    v.drx_inactivity_timer_ptm_r17 = try b.decodeEnumerated(32);
+    v.drx_inactivity_timer_ptm_r17 = @enumFromInt(try b.decodeEnumerated(32));
     if (_p_2) {
         b.setPath("DRX_ConfigPTM_r17.drx-HARQ-RTT-TimerDL-PTM-r17");
         v.drx_harq_rtt_timer_dl_ptm_r17 = try b.decodeConstrainedInt(0, 56);
@@ -77,12 +100,12 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!DRX_ConfigPTM_r17 {
     }
     if (_p_3) {
         b.setPath("DRX_ConfigPTM_r17.drx-RetransmissionTimerDL-PTM-r17");
-        v.drx_retransmission_timer_dl_ptm_r17 = try b.decodeEnumerated(32);
+        v.drx_retransmission_timer_dl_ptm_r17 = @enumFromInt(try b.decodeEnumerated(32));
     } else {
         v.drx_retransmission_timer_dl_ptm_r17 = null;
     }
     b.setPath("DRX_ConfigPTM_r17.drx-LongCycleStartOffsetPTM-r17");
-    v.drx_long_cycle_start_offset_ptm_r17 = try root.decode_DRX_ConfigPTM_r17_Drx_LongCycleStartOffsetPTM_r17(b);
+    v.drx_long_cycle_start_offset_ptm_r17 = try internal.decode_DRX_ConfigPTM_r17_Drx_LongCycleStartOffsetPTM_r17(b);
     b.setPath("DRX_ConfigPTM_r17.drx-SlotOffsetPTM-r17");
     v.drx_slot_offset_ptm_r17 = try b.decodeConstrainedInt(0, 31);
     return v;

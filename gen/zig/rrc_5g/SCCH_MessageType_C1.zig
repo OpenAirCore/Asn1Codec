@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // SCCH_MessageType_C1 is a CHOICE type
 pub const SCCH_MessageType_C1 = union(enum) {
@@ -16,20 +17,37 @@ pub const SCCH_MessageType_C1 = union(enum) {
     uu_message_transfer_sidelink_r17: *root.UuMessageTransferSidelink_r17,
     remote_ue_information_sidelink_r17: *root.RemoteUEInformationSidelink_r17,
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
@@ -55,56 +73,56 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const SCCH_MessageType_C1) runtime.Er
             runtime.ignore(payload);
             try b.encodeEnumerated(0, 8);
             b.setPath("SCCH_MessageType_C1.measurementReportSidelink");
-            try root.encode_MeasurementReportSidelink(b, &payload.*);
+            try internal.encode_MeasurementReportSidelink(b, &payload.*);
             return;
         },
         .rrc_reconfiguration_sidelink => |payload| {
             runtime.ignore(payload);
             try b.encodeEnumerated(1, 8);
             b.setPath("SCCH_MessageType_C1.rrcReconfigurationSidelink");
-            try root.encode_RRCReconfigurationSidelink(b, &payload.*);
+            try internal.encode_RRCReconfigurationSidelink(b, &payload.*);
             return;
         },
         .rrc_reconfiguration_complete_sidelink => |payload| {
             runtime.ignore(payload);
             try b.encodeEnumerated(2, 8);
             b.setPath("SCCH_MessageType_C1.rrcReconfigurationCompleteSidelink");
-            try root.encode_RRCReconfigurationCompleteSidelink(b, &payload.*);
+            try internal.encode_RRCReconfigurationCompleteSidelink(b, &payload.*);
             return;
         },
         .rrc_reconfiguration_failure_sidelink => |payload| {
             runtime.ignore(payload);
             try b.encodeEnumerated(3, 8);
             b.setPath("SCCH_MessageType_C1.rrcReconfigurationFailureSidelink");
-            try root.encode_RRCReconfigurationFailureSidelink(b, &payload.*);
+            try internal.encode_RRCReconfigurationFailureSidelink(b, &payload.*);
             return;
         },
         .ue_capability_enquiry_sidelink => |payload| {
             runtime.ignore(payload);
             try b.encodeEnumerated(4, 8);
             b.setPath("SCCH_MessageType_C1.ueCapabilityEnquirySidelink");
-            try root.encode_UECapabilityEnquirySidelink(b, &payload.*);
+            try internal.encode_UECapabilityEnquirySidelink(b, &payload.*);
             return;
         },
         .ue_capability_information_sidelink => |payload| {
             runtime.ignore(payload);
             try b.encodeEnumerated(5, 8);
             b.setPath("SCCH_MessageType_C1.ueCapabilityInformationSidelink");
-            try root.encode_UECapabilityInformationSidelink(b, &payload.*);
+            try internal.encode_UECapabilityInformationSidelink(b, &payload.*);
             return;
         },
         .uu_message_transfer_sidelink_r17 => |payload| {
             runtime.ignore(payload);
             try b.encodeEnumerated(6, 8);
             b.setPath("SCCH_MessageType_C1.uuMessageTransferSidelink-r17");
-            try root.encode_UuMessageTransferSidelink_r17(b, &payload.*);
+            try internal.encode_UuMessageTransferSidelink_r17(b, &payload.*);
             return;
         },
         .remote_ue_information_sidelink_r17 => |payload| {
             runtime.ignore(payload);
             try b.encodeEnumerated(7, 8);
             b.setPath("SCCH_MessageType_C1.remoteUEInformationSidelink-r17");
-            try root.encode_RemoteUEInformationSidelink_r17(b, &payload.*);
+            try internal.encode_RemoteUEInformationSidelink_r17(b, &payload.*);
             return;
         },
     }
@@ -119,7 +137,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SCCH_MessageType_C1 {
         0 => {
             b.setPath("SCCH_MessageType_C1.measurementReportSidelink");
             var _val: root.MeasurementReportSidelink = undefined;
-            _val = try root.decode_MeasurementReportSidelink(b);
+            _val = try internal.decode_MeasurementReportSidelink(b);
             const _ptr = try b.create(root.MeasurementReportSidelink);
             _ptr.* = _val;
             return .{ .measurement_report_sidelink = _ptr };
@@ -127,7 +145,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SCCH_MessageType_C1 {
         1 => {
             b.setPath("SCCH_MessageType_C1.rrcReconfigurationSidelink");
             var _val: root.RRCReconfigurationSidelink = undefined;
-            _val = try root.decode_RRCReconfigurationSidelink(b);
+            _val = try internal.decode_RRCReconfigurationSidelink(b);
             const _ptr = try b.create(root.RRCReconfigurationSidelink);
             _ptr.* = _val;
             return .{ .rrc_reconfiguration_sidelink = _ptr };
@@ -135,7 +153,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SCCH_MessageType_C1 {
         2 => {
             b.setPath("SCCH_MessageType_C1.rrcReconfigurationCompleteSidelink");
             var _val: root.RRCReconfigurationCompleteSidelink = undefined;
-            _val = try root.decode_RRCReconfigurationCompleteSidelink(b);
+            _val = try internal.decode_RRCReconfigurationCompleteSidelink(b);
             const _ptr = try b.create(root.RRCReconfigurationCompleteSidelink);
             _ptr.* = _val;
             return .{ .rrc_reconfiguration_complete_sidelink = _ptr };
@@ -143,7 +161,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SCCH_MessageType_C1 {
         3 => {
             b.setPath("SCCH_MessageType_C1.rrcReconfigurationFailureSidelink");
             var _val: root.RRCReconfigurationFailureSidelink = undefined;
-            _val = try root.decode_RRCReconfigurationFailureSidelink(b);
+            _val = try internal.decode_RRCReconfigurationFailureSidelink(b);
             const _ptr = try b.create(root.RRCReconfigurationFailureSidelink);
             _ptr.* = _val;
             return .{ .rrc_reconfiguration_failure_sidelink = _ptr };
@@ -151,7 +169,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SCCH_MessageType_C1 {
         4 => {
             b.setPath("SCCH_MessageType_C1.ueCapabilityEnquirySidelink");
             var _val: root.UECapabilityEnquirySidelink = undefined;
-            _val = try root.decode_UECapabilityEnquirySidelink(b);
+            _val = try internal.decode_UECapabilityEnquirySidelink(b);
             const _ptr = try b.create(root.UECapabilityEnquirySidelink);
             _ptr.* = _val;
             return .{ .ue_capability_enquiry_sidelink = _ptr };
@@ -159,7 +177,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SCCH_MessageType_C1 {
         5 => {
             b.setPath("SCCH_MessageType_C1.ueCapabilityInformationSidelink");
             var _val: root.UECapabilityInformationSidelink = undefined;
-            _val = try root.decode_UECapabilityInformationSidelink(b);
+            _val = try internal.decode_UECapabilityInformationSidelink(b);
             const _ptr = try b.create(root.UECapabilityInformationSidelink);
             _ptr.* = _val;
             return .{ .ue_capability_information_sidelink = _ptr };
@@ -167,7 +185,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SCCH_MessageType_C1 {
         6 => {
             b.setPath("SCCH_MessageType_C1.uuMessageTransferSidelink-r17");
             var _val: root.UuMessageTransferSidelink_r17 = undefined;
-            _val = try root.decode_UuMessageTransferSidelink_r17(b);
+            _val = try internal.decode_UuMessageTransferSidelink_r17(b);
             const _ptr = try b.create(root.UuMessageTransferSidelink_r17);
             _ptr.* = _val;
             return .{ .uu_message_transfer_sidelink_r17 = _ptr };
@@ -175,7 +193,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SCCH_MessageType_C1 {
         7 => {
             b.setPath("SCCH_MessageType_C1.remoteUEInformationSidelink-r17");
             var _val: root.RemoteUEInformationSidelink_r17 = undefined;
-            _val = try root.decode_RemoteUEInformationSidelink_r17(b);
+            _val = try internal.decode_RemoteUEInformationSidelink_r17(b);
             const _ptr = try b.create(root.RemoteUEInformationSidelink_r17);
             _ptr.* = _val;
             return .{ .remote_ue_information_sidelink_r17 = _ptr };

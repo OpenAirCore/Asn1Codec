@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // EUTRA_NS_PmaxList is a SEQUENCE OF type
 pub const EUTRA_NS_PmaxList = []root.EUTRA_NS_PmaxValue;
@@ -11,7 +12,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const EUTRA_NS_PmaxList) runtime.Erro
     b.setPath("EUTRA_NS_PmaxList");
     try runtime.encodeList(b, root.EUTRA_NS_PmaxValue, v.*, 1, 8, false, struct {
         fn item(enc: *runtime.Encoder, item_val: *const root.EUTRA_NS_PmaxValue) runtime.Error!void {
-            try root.encode_EUTRA_NS_PmaxValue(enc, &item_val.*);
+            try internal.encode_EUTRA_NS_PmaxValue(enc, &item_val.*);
         }
     }.item);
 }
@@ -22,7 +23,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!EUTRA_NS_PmaxList {
     b.setPath("EUTRA_NS_PmaxList");
     return try runtime.decodeList(b, root.EUTRA_NS_PmaxValue, 1, 8, false, struct {
         fn item(dec: *runtime.Decoder) runtime.Error!root.EUTRA_NS_PmaxValue {
-            return try root.decode_EUTRA_NS_PmaxValue(dec);
+            return try internal.decode_EUTRA_NS_PmaxValue(dec);
         }
     }.item);
 }

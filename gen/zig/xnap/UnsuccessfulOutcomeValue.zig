@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // UnsuccessfulOutcomeValue is a CHOICE type
 pub const UnsuccessfulOutcomeValue = union(enum) {
@@ -26,20 +27,37 @@ pub const UnsuccessfulOutcomeValue = union(enum) {
     odsib1_configuration_provision_failure: *root.ODSIB1ConfigurationProvisionFailure,
     ltm_configuration_update_failure: *root.LTMConfigurationUpdateFailure,
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
@@ -74,58 +92,58 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const UnsuccessfulOutcomeValue) runti
     switch (v.*) {
         .none => {},
         .handover_preparation_failure => |payload| {
-            try root.encode_HandoverPreparationFailure(b, payload);
+            try internal.encode_HandoverPreparationFailure(b, payload);
         },
         .retrieve_ue_context_failure => |payload| {
-            try root.encode_RetrieveUEContextFailure(b, payload);
+            try internal.encode_RetrieveUEContextFailure(b, payload);
         },
         .s_node_addition_request_reject => |payload| {
-            try root.encode_SNodeAdditionRequestReject(b, payload);
+            try internal.encode_SNodeAdditionRequestReject(b, payload);
         },
         .s_node_modification_request_reject => |payload| {
-            try root.encode_SNodeModificationRequestReject(b, payload);
+            try internal.encode_SNodeModificationRequestReject(b, payload);
         },
         .s_node_modification_refuse => |payload| {
-            try root.encode_SNodeModificationRefuse(b, payload);
+            try internal.encode_SNodeModificationRefuse(b, payload);
         },
         .s_node_release_reject => |payload| {
-            try root.encode_SNodeReleaseReject(b, payload);
+            try internal.encode_SNodeReleaseReject(b, payload);
         },
         .s_node_change_refuse => |payload| {
-            try root.encode_SNodeChangeRefuse(b, payload);
+            try internal.encode_SNodeChangeRefuse(b, payload);
         },
         .xn_removal_failure => |payload| {
-            try root.encode_XnRemovalFailure(b, payload);
+            try internal.encode_XnRemovalFailure(b, payload);
         },
         .xn_setup_failure => |payload| {
-            try root.encode_XnSetupFailure(b, payload);
+            try internal.encode_XnSetupFailure(b, payload);
         },
         .ngran_node_configuration_update_failure => |payload| {
-            try root.encode_NGRANNodeConfigurationUpdateFailure(b, payload);
+            try internal.encode_NGRANNodeConfigurationUpdateFailure(b, payload);
         },
         .partial_ue_context_transfer_failure => |payload| {
-            try root.encode_PartialUEContextTransferFailure(b, payload);
+            try internal.encode_PartialUEContextTransferFailure(b, payload);
         },
         .cell_activation_failure => |payload| {
-            try root.encode_CellActivationFailure(b, payload);
+            try internal.encode_CellActivationFailure(b, payload);
         },
         .resource_status_failure => |payload| {
-            try root.encode_ResourceStatusFailure(b, payload);
+            try internal.encode_ResourceStatusFailure(b, payload);
         },
         .mobility_change_failure => |payload| {
-            try root.encode_MobilityChangeFailure(b, payload);
+            try internal.encode_MobilityChangeFailure(b, payload);
         },
         .iab_transport_migration_management_reject => |payload| {
-            try root.encode_IABTransportMigrationManagementReject(b, payload);
+            try internal.encode_IABTransportMigrationManagementReject(b, payload);
         },
         .data_collection_failure => |payload| {
-            try root.encode_DataCollectionFailure(b, payload);
+            try internal.encode_DataCollectionFailure(b, payload);
         },
         .odsib1_configuration_provision_failure => |payload| {
-            try root.encode_ODSIB1ConfigurationProvisionFailure(b, payload);
+            try internal.encode_ODSIB1ConfigurationProvisionFailure(b, payload);
         },
         .ltm_configuration_update_failure => |payload| {
-            try root.encode_LTMConfigurationUpdateFailure(b, payload);
+            try internal.encode_LTMConfigurationUpdateFailure(b, payload);
         },
     }
 }
@@ -138,126 +156,126 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!UnsuccessfulOutcomeValue {
     switch (idx) {
         0 => {
             var val_tmp: root.HandoverPreparationFailure = undefined;
-            val_tmp = try root.decode_HandoverPreparationFailure(b);
+            val_tmp = try internal.decode_HandoverPreparationFailure(b);
             const ptr = try b.create(root.HandoverPreparationFailure);
             ptr.* = val_tmp;
             return .{ .handover_preparation_failure = ptr };
         },
         1 => {
             var val_tmp: root.RetrieveUEContextFailure = undefined;
-            val_tmp = try root.decode_RetrieveUEContextFailure(b);
+            val_tmp = try internal.decode_RetrieveUEContextFailure(b);
             const ptr = try b.create(root.RetrieveUEContextFailure);
             ptr.* = val_tmp;
             return .{ .retrieve_ue_context_failure = ptr };
         },
         2 => {
             var val_tmp: root.SNodeAdditionRequestReject = undefined;
-            val_tmp = try root.decode_SNodeAdditionRequestReject(b);
+            val_tmp = try internal.decode_SNodeAdditionRequestReject(b);
             const ptr = try b.create(root.SNodeAdditionRequestReject);
             ptr.* = val_tmp;
             return .{ .s_node_addition_request_reject = ptr };
         },
         3 => {
             var val_tmp: root.SNodeModificationRequestReject = undefined;
-            val_tmp = try root.decode_SNodeModificationRequestReject(b);
+            val_tmp = try internal.decode_SNodeModificationRequestReject(b);
             const ptr = try b.create(root.SNodeModificationRequestReject);
             ptr.* = val_tmp;
             return .{ .s_node_modification_request_reject = ptr };
         },
         4 => {
             var val_tmp: root.SNodeModificationRefuse = undefined;
-            val_tmp = try root.decode_SNodeModificationRefuse(b);
+            val_tmp = try internal.decode_SNodeModificationRefuse(b);
             const ptr = try b.create(root.SNodeModificationRefuse);
             ptr.* = val_tmp;
             return .{ .s_node_modification_refuse = ptr };
         },
         5 => {
             var val_tmp: root.SNodeReleaseReject = undefined;
-            val_tmp = try root.decode_SNodeReleaseReject(b);
+            val_tmp = try internal.decode_SNodeReleaseReject(b);
             const ptr = try b.create(root.SNodeReleaseReject);
             ptr.* = val_tmp;
             return .{ .s_node_release_reject = ptr };
         },
         6 => {
             var val_tmp: root.SNodeChangeRefuse = undefined;
-            val_tmp = try root.decode_SNodeChangeRefuse(b);
+            val_tmp = try internal.decode_SNodeChangeRefuse(b);
             const ptr = try b.create(root.SNodeChangeRefuse);
             ptr.* = val_tmp;
             return .{ .s_node_change_refuse = ptr };
         },
         7 => {
             var val_tmp: root.XnRemovalFailure = undefined;
-            val_tmp = try root.decode_XnRemovalFailure(b);
+            val_tmp = try internal.decode_XnRemovalFailure(b);
             const ptr = try b.create(root.XnRemovalFailure);
             ptr.* = val_tmp;
             return .{ .xn_removal_failure = ptr };
         },
         8 => {
             var val_tmp: root.XnSetupFailure = undefined;
-            val_tmp = try root.decode_XnSetupFailure(b);
+            val_tmp = try internal.decode_XnSetupFailure(b);
             const ptr = try b.create(root.XnSetupFailure);
             ptr.* = val_tmp;
             return .{ .xn_setup_failure = ptr };
         },
         9 => {
             var val_tmp: root.NGRANNodeConfigurationUpdateFailure = undefined;
-            val_tmp = try root.decode_NGRANNodeConfigurationUpdateFailure(b);
+            val_tmp = try internal.decode_NGRANNodeConfigurationUpdateFailure(b);
             const ptr = try b.create(root.NGRANNodeConfigurationUpdateFailure);
             ptr.* = val_tmp;
             return .{ .ngran_node_configuration_update_failure = ptr };
         },
         10 => {
             var val_tmp: root.PartialUEContextTransferFailure = undefined;
-            val_tmp = try root.decode_PartialUEContextTransferFailure(b);
+            val_tmp = try internal.decode_PartialUEContextTransferFailure(b);
             const ptr = try b.create(root.PartialUEContextTransferFailure);
             ptr.* = val_tmp;
             return .{ .partial_ue_context_transfer_failure = ptr };
         },
         11 => {
             var val_tmp: root.CellActivationFailure = undefined;
-            val_tmp = try root.decode_CellActivationFailure(b);
+            val_tmp = try internal.decode_CellActivationFailure(b);
             const ptr = try b.create(root.CellActivationFailure);
             ptr.* = val_tmp;
             return .{ .cell_activation_failure = ptr };
         },
         12 => {
             var val_tmp: root.ResourceStatusFailure = undefined;
-            val_tmp = try root.decode_ResourceStatusFailure(b);
+            val_tmp = try internal.decode_ResourceStatusFailure(b);
             const ptr = try b.create(root.ResourceStatusFailure);
             ptr.* = val_tmp;
             return .{ .resource_status_failure = ptr };
         },
         13 => {
             var val_tmp: root.MobilityChangeFailure = undefined;
-            val_tmp = try root.decode_MobilityChangeFailure(b);
+            val_tmp = try internal.decode_MobilityChangeFailure(b);
             const ptr = try b.create(root.MobilityChangeFailure);
             ptr.* = val_tmp;
             return .{ .mobility_change_failure = ptr };
         },
         14 => {
             var val_tmp: root.IABTransportMigrationManagementReject = undefined;
-            val_tmp = try root.decode_IABTransportMigrationManagementReject(b);
+            val_tmp = try internal.decode_IABTransportMigrationManagementReject(b);
             const ptr = try b.create(root.IABTransportMigrationManagementReject);
             ptr.* = val_tmp;
             return .{ .iab_transport_migration_management_reject = ptr };
         },
         15 => {
             var val_tmp: root.DataCollectionFailure = undefined;
-            val_tmp = try root.decode_DataCollectionFailure(b);
+            val_tmp = try internal.decode_DataCollectionFailure(b);
             const ptr = try b.create(root.DataCollectionFailure);
             ptr.* = val_tmp;
             return .{ .data_collection_failure = ptr };
         },
         16 => {
             var val_tmp: root.ODSIB1ConfigurationProvisionFailure = undefined;
-            val_tmp = try root.decode_ODSIB1ConfigurationProvisionFailure(b);
+            val_tmp = try internal.decode_ODSIB1ConfigurationProvisionFailure(b);
             const ptr = try b.create(root.ODSIB1ConfigurationProvisionFailure);
             ptr.* = val_tmp;
             return .{ .odsib1_configuration_provision_failure = ptr };
         },
         17 => {
             var val_tmp: root.LTMConfigurationUpdateFailure = undefined;
-            val_tmp = try root.decode_LTMConfigurationUpdateFailure(b);
+            val_tmp = try internal.decode_LTMConfigurationUpdateFailure(b);
             const ptr = try b.create(root.LTMConfigurationUpdateFailure);
             ptr.* = val_tmp;
             return .{ .ltm_configuration_update_failure = ptr };

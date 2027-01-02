@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // MulticastMBSSessionList is a SEQUENCE OF type
 pub const MulticastMBSSessionList = []root.MulticastMBSSessionList_Item;
@@ -11,7 +12,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const MulticastMBSSessionList) runtim
     b.setPath("MulticastMBSSessionList");
     try runtime.encodeList(b, root.MulticastMBSSessionList_Item, v.*, 1, root.maxnoofMBSSessionsofUE, false, struct {
         fn item(enc: *runtime.Encoder, item_val: *const root.MulticastMBSSessionList_Item) runtime.Error!void {
-            try root.encode_MulticastMBSSessionList_Item(enc, &item_val.*);
+            try internal.encode_MulticastMBSSessionList_Item(enc, &item_val.*);
         }
     }.item);
 }
@@ -22,7 +23,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!MulticastMBSSessionList {
     b.setPath("MulticastMBSSessionList");
     return try runtime.decodeList(b, root.MulticastMBSSessionList_Item, 1, root.maxnoofMBSSessionsofUE, false, struct {
         fn item(dec: *runtime.Decoder) runtime.Error!root.MulticastMBSSessionList_Item {
-            return try root.decode_MulticastMBSSessionList_Item(dec);
+            return try internal.decode_MulticastMBSSessionList_Item(dec);
         }
     }.item);
 }

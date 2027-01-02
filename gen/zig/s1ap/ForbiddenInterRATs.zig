@@ -3,18 +3,28 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // ForbiddenInterRATs is an ENUMERATED type
-pub const ForbiddenInterRATs = i64;
+pub const ForbiddenInterRATs = enum(i64) {
+    all = 0,
+    geran = 1,
+    utran = 2,
+    cdma2000 = 3,
+    geranandutran = 4,
+    cdma2000andutran = 5,
+    _,
+};
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const ForbiddenInterRATs) runtime.Error!void {
     b.setPath("ForbiddenInterRATs");
-    if (v.* < 4) {
+    const _int: i64 = @intFromEnum(v.*);
+    if (_int < 4) {
         try b.encodeBoolean(false);
-        try b.encodeConstrainedInt(v.*, 0, 3);
+        try b.encodeConstrainedInt(_int, 0, 3);
     } else {
         try b.encodeBoolean(true);
-        try b.encodeNormallySmallLength(v.* - 4);
+        try b.encodeNormallySmallLength(_int - 4);
     }
 }
 
@@ -25,9 +35,17 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!ForbiddenInterRATs {
     const ext = try b.decodeBoolean();
     if (ext) {
         const ns = try b.decodeNormallySmallLength();
-        return 4 + ns;
+        const _raw = std.math.add(i64, 4, ns) catch return b.fail(error.ConstraintViolation);
+        return @enumFromInt(_raw);
     }
-    return try b.decodeConstrainedInt(0, 3);
+    const _raw = try b.decodeConstrainedInt(0, 3);
+    return switch (_raw) {
+        0 => .all,
+        1 => .geran,
+        2 => .utran,
+        3 => .cdma2000,
+        else => return b.fail(error.InvalidEnum),
+    };
 }
 
 pub fn validateImpl(v: *const ForbiddenInterRATs) runtime.Error!void { _ = v; }

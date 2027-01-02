@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // SDT_DRBsToBeSetupList_Item is a SEQUENCE type
 pub const SDT_DRBsToBeSetupList_Item = struct {
@@ -10,7 +11,7 @@ pub const SDT_DRBsToBeSetupList_Item = struct {
     ul_tnl_info: root.UPTransportLayerInformation = .{ .none = {} },
     drb_rlc_bearer_configuration: []u8 = &.{},
     drb_qo_s: root.QoSFlowLevelQoSParameters = .{},
-    rlc_mode: root.RLCMode = 0,
+    rlc_mode: root.RLCMode = @as(root.RLCMode, .rlc_am),
     s_nssai: root.S_NSSAI = .{},
     pdcp_sn_length: root.PDCPSNLength = .{},
     flows_mapped_to_drb_list: root.Flows_Mapped_To_DRB_List = &.{},
@@ -19,20 +20,37 @@ pub const SDT_DRBsToBeSetupList_Item = struct {
     unknown_extension_raw: runtime.BitString = .{},
     pub fn useTypedExtensions(self: *@This()) void { self.unknown_extension_raw = .{}; }
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
@@ -42,26 +60,26 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const SDT_DRBsToBeSetupList_Item) run
     try b.encodeBoolean(has_extensions);
     try b.encodeBoolean(v.ie_extensions != null);
     b.setPath("SDT_DRBsToBeSetupList_Item.drb-ID");
-    try root.encode_DRB_ID(b, &v.drb_id);
+    try internal.encode_DRB_ID(b, &v.drb_id);
     b.setPath("SDT_DRBsToBeSetupList_Item.uL-TNLInfo");
-    try root.encode_UPTransportLayerInformation(b, &v.ul_tnl_info);
+    try internal.encode_UPTransportLayerInformation(b, &v.ul_tnl_info);
     b.setPath("SDT_DRBsToBeSetupList_Item.dRB-RLC-Bearer-Configuration");
     try b.encodeOctetString(v.drb_rlc_bearer_configuration, 0, -1);
     b.setPath("SDT_DRBsToBeSetupList_Item.dRB-QoS");
-    try root.encode_QoSFlowLevelQoSParameters(b, &v.drb_qo_s);
+    try internal.encode_QoSFlowLevelQoSParameters(b, &v.drb_qo_s);
     b.setPath("SDT_DRBsToBeSetupList_Item.rLC-Mode");
-    try root.encode_RLCMode(b, &v.rlc_mode);
+    try internal.encode_RLCMode(b, &v.rlc_mode);
     b.setPath("SDT_DRBsToBeSetupList_Item.s-nssai");
-    try root.encode_S_NSSAI(b, &v.s_nssai);
+    try internal.encode_S_NSSAI(b, &v.s_nssai);
     b.setPath("SDT_DRBsToBeSetupList_Item.pDCP-SNLength");
-    try root.encode_PDCPSNLength(b, &v.pdcp_sn_length);
+    try internal.encode_PDCPSNLength(b, &v.pdcp_sn_length);
     b.setPath("SDT_DRBsToBeSetupList_Item.flows-Mapped-To-DRB-List");
-    try root.encode_Flows_Mapped_To_DRB_List(b, &v.flows_mapped_to_drb_list);
+    try internal.encode_Flows_Mapped_To_DRB_List(b, &v.flows_mapped_to_drb_list);
     if (v.ie_extensions != null) {
         b.setPath("SDT_DRBsToBeSetupList_Item.iE-Extensions");
         if (v.ie_extensions) |*val| {
             runtime.ignore(val);
-            try runtime.encodeList(b, root.SDT_DRBsToBeSetupList_Item_ExtIEs, val.*, 1, root.maxProtocolExtensions, false, root.encode_SDT_DRBsToBeSetupList_Item_ExtIEs);
+            try runtime.encodeList(b, root.SDT_DRBsToBeSetupList_Item_ExtIEs, val.*, 1, root.maxProtocolExtensions, false, internal.encode_SDT_DRBsToBeSetupList_Item_ExtIEs);
         }
     }
     if (has_extensions) {
@@ -97,24 +115,24 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SDT_DRBsToBeSetupList_Item 
     const has_extensions = try b.decodeBoolean();
     const _p_8 = try b.decodeBoolean();
     b.setPath("SDT_DRBsToBeSetupList_Item.drb-ID");
-    v.drb_id = try root.decode_DRB_ID(b);
+    v.drb_id = try internal.decode_DRB_ID(b);
     b.setPath("SDT_DRBsToBeSetupList_Item.uL-TNLInfo");
-    v.ul_tnl_info = try root.decode_UPTransportLayerInformation(b);
+    v.ul_tnl_info = try internal.decode_UPTransportLayerInformation(b);
     b.setPath("SDT_DRBsToBeSetupList_Item.dRB-RLC-Bearer-Configuration");
     v.drb_rlc_bearer_configuration = try b.decodeOctetString(0, -1);
     b.setPath("SDT_DRBsToBeSetupList_Item.dRB-QoS");
-    v.drb_qo_s = try root.decode_QoSFlowLevelQoSParameters(b);
+    v.drb_qo_s = try internal.decode_QoSFlowLevelQoSParameters(b);
     b.setPath("SDT_DRBsToBeSetupList_Item.rLC-Mode");
-    v.rlc_mode = try root.decode_RLCMode(b);
+    v.rlc_mode = try internal.decode_RLCMode(b);
     b.setPath("SDT_DRBsToBeSetupList_Item.s-nssai");
-    v.s_nssai = try root.decode_S_NSSAI(b);
+    v.s_nssai = try internal.decode_S_NSSAI(b);
     b.setPath("SDT_DRBsToBeSetupList_Item.pDCP-SNLength");
-    v.pdcp_sn_length = try root.decode_PDCPSNLength(b);
+    v.pdcp_sn_length = try internal.decode_PDCPSNLength(b);
     b.setPath("SDT_DRBsToBeSetupList_Item.flows-Mapped-To-DRB-List");
-    v.flows_mapped_to_drb_list = try root.decode_Flows_Mapped_To_DRB_List(b);
+    v.flows_mapped_to_drb_list = try internal.decode_Flows_Mapped_To_DRB_List(b);
     if (_p_8) {
         b.setPath("SDT_DRBsToBeSetupList_Item.iE-Extensions");
-        v.ie_extensions = try runtime.decodeList(b, root.SDT_DRBsToBeSetupList_Item_ExtIEs, 1, root.maxProtocolExtensions, false, root.decode_SDT_DRBsToBeSetupList_Item_ExtIEs);
+        v.ie_extensions = try runtime.decodeList(b, root.SDT_DRBsToBeSetupList_Item_ExtIEs, 1, root.maxProtocolExtensions, false, internal.decode_SDT_DRBsToBeSetupList_Item_ExtIEs);
     } else {
         v.ie_extensions = null;
     }

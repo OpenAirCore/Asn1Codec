@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // AdditionalSIBMessageList is a SEQUENCE OF type
 pub const AdditionalSIBMessageList = []root.AdditionalSIBMessageList_Item;
@@ -11,7 +12,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const AdditionalSIBMessageList) runti
     b.setPath("AdditionalSIBMessageList");
     try runtime.encodeList(b, root.AdditionalSIBMessageList_Item, v.*, 1, root.maxnoofAdditionalSIBs, false, struct {
         fn item(enc: *runtime.Encoder, item_val: *const root.AdditionalSIBMessageList_Item) runtime.Error!void {
-            try root.encode_AdditionalSIBMessageList_Item(enc, &item_val.*);
+            try internal.encode_AdditionalSIBMessageList_Item(enc, &item_val.*);
         }
     }.item);
 }
@@ -22,7 +23,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!AdditionalSIBMessageList {
     b.setPath("AdditionalSIBMessageList");
     return try runtime.decodeList(b, root.AdditionalSIBMessageList_Item, 1, root.maxnoofAdditionalSIBs, false, struct {
         fn item(dec: *runtime.Decoder) runtime.Error!root.AdditionalSIBMessageList_Item {
-            return try root.decode_AdditionalSIBMessageList_Item(dec);
+            return try internal.decode_AdditionalSIBMessageList_Item(dec);
         }
     }.item);
 }

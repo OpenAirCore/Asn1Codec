@@ -3,30 +3,51 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
+
+pub const SegmentationInfo_r15_SegmentationOption_r15 = enum(i64) { pseudo_seg = 0, octet_string_seg = 1, };
+pub const SegmentationInfo_r15_AssistanceDataSegmentType_r15 = enum(i64) { not_last_segment = 0, last_segment = 1, };
 
 // SegmentationInfo_r15 is a SEQUENCE type
 pub const SegmentationInfo_r15 = struct {
-    segmentation_option_r15: i64 = 0,
-    assistance_data_segment_type_r15: i64 = 0,
+    segmentation_option_r15: SegmentationInfo_r15_SegmentationOption_r15 = @as(SegmentationInfo_r15_SegmentationOption_r15, .pseudo_seg),
+    assistance_data_segment_type_r15: SegmentationInfo_r15_AssistanceDataSegmentType_r15 = @as(SegmentationInfo_r15_AssistanceDataSegmentType_r15, .not_last_segment),
     assistance_data_segment_number_r15: i64 = 0,
     unknown_extension_payloads: []?[]u8 = &.{},
     unknown_extension_raw: runtime.BitString = .{},
     pub fn useTypedExtensions(self: *@This()) void { self.unknown_extension_raw = .{}; }
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
@@ -35,9 +56,11 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const SegmentationInfo_r15) runtime.E
     const has_extensions: bool = v.unknown_extension_payloads.len > 0 or v.unknown_extension_raw.bit_len > 0;
     try b.encodeBoolean(has_extensions);
     b.setPath("SegmentationInfo_r15.segmentationOption-r15");
-    try b.encodeEnumerated(@as(i64, v.segmentation_option_r15), 2);
+    const _enum_int_789: i64 = @intFromEnum(v.segmentation_option_r15);
+    try b.encodeEnumerated(_enum_int_789, 2);
     b.setPath("SegmentationInfo_r15.assistanceDataSegmentType-r15");
-    try b.encodeEnumerated(@as(i64, v.assistance_data_segment_type_r15), 2);
+    const _enum_int_790: i64 = @intFromEnum(v.assistance_data_segment_type_r15);
+    try b.encodeEnumerated(_enum_int_790, 2);
     b.setPath("SegmentationInfo_r15.assistanceDataSegmentNumber-r15");
     try b.encodeConstrainedInt(@as(i64, v.assistance_data_segment_number_r15), 0, 63);
     if (has_extensions) {
@@ -72,9 +95,9 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SegmentationInfo_r15 {
     var v: SegmentationInfo_r15 = .{};
     const has_extensions = try b.decodeBoolean();
     b.setPath("SegmentationInfo_r15.segmentationOption-r15");
-    v.segmentation_option_r15 = try b.decodeEnumerated(2);
+    v.segmentation_option_r15 = @enumFromInt(try b.decodeEnumerated(2));
     b.setPath("SegmentationInfo_r15.assistanceDataSegmentType-r15");
-    v.assistance_data_segment_type_r15 = try b.decodeEnumerated(2);
+    v.assistance_data_segment_type_r15 = @enumFromInt(try b.decodeEnumerated(2));
     b.setPath("SegmentationInfo_r15.assistanceDataSegmentNumber-r15");
     v.assistance_data_segment_number_r15 = try b.decodeConstrainedInt(0, 63);
     v.unknown_extension_payloads = &.{};

@@ -3,26 +3,46 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
+
+pub const DL_CarrierConfigCommon_NB_r14_InbandCarrierInfo_r14_EutraControlRegionSize_r14 = enum(i64) { n1 = 0, n2 = 1, n3 = 2, };
 
 // DL_CarrierConfigCommon_NB_r14_InbandCarrierInfo_r14 is a SEQUENCE type
 pub const DL_CarrierConfigCommon_NB_r14_InbandCarrierInfo_r14 = struct {
     same_pci_indicator_r14: ?root.DL_CarrierConfigCommon_NB_r14_InbandCarrierInfo_r14_SamePCI_Indicator_r14 = null,
-    eutra_control_region_size_r14: i64 = 0,
+    eutra_control_region_size_r14: DL_CarrierConfigCommon_NB_r14_InbandCarrierInfo_r14_EutraControlRegionSize_r14 = @as(DL_CarrierConfigCommon_NB_r14_InbandCarrierInfo_r14_EutraControlRegionSize_r14, .n1),
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
@@ -33,11 +53,12 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const DL_CarrierConfigCommon_NB_r14_I
         b.setPath("DL_CarrierConfigCommon_NB_r14_InbandCarrierInfo_r14.samePCI-Indicator-r14");
         if (v.same_pci_indicator_r14) |*val| {
             runtime.ignore(val);
-            try root.encode_DL_CarrierConfigCommon_NB_r14_InbandCarrierInfo_r14_SamePCI_Indicator_r14(b, &val.*);
+            try internal.encode_DL_CarrierConfigCommon_NB_r14_InbandCarrierInfo_r14_SamePCI_Indicator_r14(b, &val.*);
         }
     }
     b.setPath("DL_CarrierConfigCommon_NB_r14_InbandCarrierInfo_r14.eutraControlRegionSize-r14");
-    try b.encodeEnumerated(@as(i64, v.eutra_control_region_size_r14), 3);
+    const _enum_int_1969: i64 = @intFromEnum(v.eutra_control_region_size_r14);
+    try b.encodeEnumerated(_enum_int_1969, 3);
 }
 
 pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!DL_CarrierConfigCommon_NB_r14_InbandCarrierInfo_r14 {
@@ -48,12 +69,12 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!DL_CarrierConfigCommon_NB_r
     const _p_0 = try b.decodeBoolean();
     if (_p_0) {
         b.setPath("DL_CarrierConfigCommon_NB_r14_InbandCarrierInfo_r14.samePCI-Indicator-r14");
-        v.same_pci_indicator_r14 = try root.decode_DL_CarrierConfigCommon_NB_r14_InbandCarrierInfo_r14_SamePCI_Indicator_r14(b);
+        v.same_pci_indicator_r14 = try internal.decode_DL_CarrierConfigCommon_NB_r14_InbandCarrierInfo_r14_SamePCI_Indicator_r14(b);
     } else {
         v.same_pci_indicator_r14 = null;
     }
     b.setPath("DL_CarrierConfigCommon_NB_r14_InbandCarrierInfo_r14.eutraControlRegionSize-r14");
-    v.eutra_control_region_size_r14 = try b.decodeEnumerated(3);
+    v.eutra_control_region_size_r14 = @enumFromInt(try b.decodeEnumerated(3));
     return v;
 }
 

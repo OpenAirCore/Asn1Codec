@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // EPDU_Body is an OCTET STRING type
 pub const EPDU_Body = []u8;

@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // BroadcastCancelledAreaList is a CHOICE type
 pub const BroadcastCancelledAreaList = union(enum) {
@@ -15,20 +16,37 @@ pub const BroadcastCancelledAreaList = union(enum) {
     emergency_area_id_cancelled_nr: *root.EmergencyAreaIDCancelledNR,
     choice_extensions: []root.BroadcastCancelledAreaList_ExtIEs,
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
@@ -53,49 +71,49 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const BroadcastCancelledAreaList) run
             runtime.ignore(payload);
             try b.encodeEnumerated(0, 7);
             b.setPath("BroadcastCancelledAreaList.cellIDCancelledEUTRA");
-            try root.encode_CellIDCancelledEUTRA(b, &payload.*);
+            try internal.encode_CellIDCancelledEUTRA(b, &payload.*);
             return;
         },
         .tai_cancelled_eutra => |payload| {
             runtime.ignore(payload);
             try b.encodeEnumerated(1, 7);
             b.setPath("BroadcastCancelledAreaList.tAICancelledEUTRA");
-            try root.encode_TAICancelledEUTRA(b, &payload.*);
+            try internal.encode_TAICancelledEUTRA(b, &payload.*);
             return;
         },
         .emergency_area_id_cancelled_eutra => |payload| {
             runtime.ignore(payload);
             try b.encodeEnumerated(2, 7);
             b.setPath("BroadcastCancelledAreaList.emergencyAreaIDCancelledEUTRA");
-            try root.encode_EmergencyAreaIDCancelledEUTRA(b, &payload.*);
+            try internal.encode_EmergencyAreaIDCancelledEUTRA(b, &payload.*);
             return;
         },
         .cell_id_cancelled_nr => |payload| {
             runtime.ignore(payload);
             try b.encodeEnumerated(3, 7);
             b.setPath("BroadcastCancelledAreaList.cellIDCancelledNR");
-            try root.encode_CellIDCancelledNR(b, &payload.*);
+            try internal.encode_CellIDCancelledNR(b, &payload.*);
             return;
         },
         .tai_cancelled_nr => |payload| {
             runtime.ignore(payload);
             try b.encodeEnumerated(4, 7);
             b.setPath("BroadcastCancelledAreaList.tAICancelledNR");
-            try root.encode_TAICancelledNR(b, &payload.*);
+            try internal.encode_TAICancelledNR(b, &payload.*);
             return;
         },
         .emergency_area_id_cancelled_nr => |payload| {
             runtime.ignore(payload);
             try b.encodeEnumerated(5, 7);
             b.setPath("BroadcastCancelledAreaList.emergencyAreaIDCancelledNR");
-            try root.encode_EmergencyAreaIDCancelledNR(b, &payload.*);
+            try internal.encode_EmergencyAreaIDCancelledNR(b, &payload.*);
             return;
         },
         .choice_extensions => |payload| {
             runtime.ignore(payload);
             try b.encodeEnumerated(6, 7);
             b.setPath("BroadcastCancelledAreaList.choice-Extensions");
-            try runtime.encodeList(b, root.BroadcastCancelledAreaList_ExtIEs, payload, 0, -1, false, root.encode_BroadcastCancelledAreaList_ExtIEs);
+            try runtime.encodeList(b, root.BroadcastCancelledAreaList_ExtIEs, payload, 0, -1, false, internal.encode_BroadcastCancelledAreaList_ExtIEs);
             return;
         },
     }
@@ -110,7 +128,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!BroadcastCancelledAreaList 
         0 => {
             b.setPath("BroadcastCancelledAreaList.cellIDCancelledEUTRA");
             var _val: root.CellIDCancelledEUTRA = undefined;
-            _val = try root.decode_CellIDCancelledEUTRA(b);
+            _val = try internal.decode_CellIDCancelledEUTRA(b);
             const _ptr = try b.create(root.CellIDCancelledEUTRA);
             _ptr.* = _val;
             return .{ .cell_id_cancelled_eutra = _ptr };
@@ -118,7 +136,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!BroadcastCancelledAreaList 
         1 => {
             b.setPath("BroadcastCancelledAreaList.tAICancelledEUTRA");
             var _val: root.TAICancelledEUTRA = undefined;
-            _val = try root.decode_TAICancelledEUTRA(b);
+            _val = try internal.decode_TAICancelledEUTRA(b);
             const _ptr = try b.create(root.TAICancelledEUTRA);
             _ptr.* = _val;
             return .{ .tai_cancelled_eutra = _ptr };
@@ -126,7 +144,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!BroadcastCancelledAreaList 
         2 => {
             b.setPath("BroadcastCancelledAreaList.emergencyAreaIDCancelledEUTRA");
             var _val: root.EmergencyAreaIDCancelledEUTRA = undefined;
-            _val = try root.decode_EmergencyAreaIDCancelledEUTRA(b);
+            _val = try internal.decode_EmergencyAreaIDCancelledEUTRA(b);
             const _ptr = try b.create(root.EmergencyAreaIDCancelledEUTRA);
             _ptr.* = _val;
             return .{ .emergency_area_id_cancelled_eutra = _ptr };
@@ -134,7 +152,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!BroadcastCancelledAreaList 
         3 => {
             b.setPath("BroadcastCancelledAreaList.cellIDCancelledNR");
             var _val: root.CellIDCancelledNR = undefined;
-            _val = try root.decode_CellIDCancelledNR(b);
+            _val = try internal.decode_CellIDCancelledNR(b);
             const _ptr = try b.create(root.CellIDCancelledNR);
             _ptr.* = _val;
             return .{ .cell_id_cancelled_nr = _ptr };
@@ -142,7 +160,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!BroadcastCancelledAreaList 
         4 => {
             b.setPath("BroadcastCancelledAreaList.tAICancelledNR");
             var _val: root.TAICancelledNR = undefined;
-            _val = try root.decode_TAICancelledNR(b);
+            _val = try internal.decode_TAICancelledNR(b);
             const _ptr = try b.create(root.TAICancelledNR);
             _ptr.* = _val;
             return .{ .tai_cancelled_nr = _ptr };
@@ -150,7 +168,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!BroadcastCancelledAreaList 
         5 => {
             b.setPath("BroadcastCancelledAreaList.emergencyAreaIDCancelledNR");
             var _val: root.EmergencyAreaIDCancelledNR = undefined;
-            _val = try root.decode_EmergencyAreaIDCancelledNR(b);
+            _val = try internal.decode_EmergencyAreaIDCancelledNR(b);
             const _ptr = try b.create(root.EmergencyAreaIDCancelledNR);
             _ptr.* = _val;
             return .{ .emergency_area_id_cancelled_nr = _ptr };
@@ -158,7 +176,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!BroadcastCancelledAreaList 
         6 => {
             b.setPath("BroadcastCancelledAreaList.choice-Extensions");
             var _val: []root.BroadcastCancelledAreaList_ExtIEs = undefined;
-            _val = try runtime.decodeList(b, root.BroadcastCancelledAreaList_ExtIEs, 0, -1, false, root.decode_BroadcastCancelledAreaList_ExtIEs);
+            _val = try runtime.decodeList(b, root.BroadcastCancelledAreaList_ExtIEs, 0, -1, false, internal.decode_BroadcastCancelledAreaList_ExtIEs);
             return .{ .choice_extensions = _val };
         },
         else => return b.fail(error.ConstraintViolation),

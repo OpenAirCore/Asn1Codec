@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // ExcessPacketDelayThresholdConfiguration is a SEQUENCE OF type
 pub const ExcessPacketDelayThresholdConfiguration = []root.ExcessPacketDelayThresholdItem;
@@ -11,7 +12,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const ExcessPacketDelayThresholdConfi
     b.setPath("ExcessPacketDelayThresholdConfiguration");
     try runtime.encodeList(b, root.ExcessPacketDelayThresholdItem, v.*, 1, root.maxnoofThresholdsForExcessPacketDelay, false, struct {
         fn item(enc: *runtime.Encoder, item_val: *const root.ExcessPacketDelayThresholdItem) runtime.Error!void {
-            try root.encode_ExcessPacketDelayThresholdItem(enc, &item_val.*);
+            try internal.encode_ExcessPacketDelayThresholdItem(enc, &item_val.*);
         }
     }.item);
 }
@@ -22,7 +23,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!ExcessPacketDelayThresholdC
     b.setPath("ExcessPacketDelayThresholdConfiguration");
     return try runtime.decodeList(b, root.ExcessPacketDelayThresholdItem, 1, root.maxnoofThresholdsForExcessPacketDelay, false, struct {
         fn item(dec: *runtime.Decoder) runtime.Error!root.ExcessPacketDelayThresholdItem {
-            return try root.decode_ExcessPacketDelayThresholdItem(dec);
+            return try internal.decode_ExcessPacketDelayThresholdItem(dec);
         }
     }.item);
 }

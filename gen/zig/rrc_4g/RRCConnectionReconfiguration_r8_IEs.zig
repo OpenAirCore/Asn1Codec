@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // RRCConnectionReconfiguration_r8_IEs is a SEQUENCE type
 pub const RRCConnectionReconfiguration_r8_IEs = struct {
@@ -14,20 +15,37 @@ pub const RRCConnectionReconfiguration_r8_IEs = struct {
     non_critical_extension: ?root.RRCConnectionReconfiguration_v890_IEs = null,
     non_critical_extension_trailing_raw: ?runtime.BitString = null,
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
@@ -43,35 +61,35 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const RRCConnectionReconfiguration_r8
         b.setPath("RRCConnectionReconfiguration_r8_IEs.measConfig");
         if (v.meas_config) |*val| {
             runtime.ignore(val);
-            try root.encode_MeasConfig(b, &val.*);
+            try internal.encode_MeasConfig(b, &val.*);
         }
     }
     if (v.mobility_control_info != null) {
         b.setPath("RRCConnectionReconfiguration_r8_IEs.mobilityControlInfo");
         if (v.mobility_control_info) |*val| {
             runtime.ignore(val);
-            try root.encode_MobilityControlInfo(b, &val.*);
+            try internal.encode_MobilityControlInfo(b, &val.*);
         }
     }
     if (v.dedicated_info_nas_list != null) {
         b.setPath("RRCConnectionReconfiguration_r8_IEs.dedicatedInfoNASList");
         if (v.dedicated_info_nas_list) |*val| {
             runtime.ignore(val);
-            try runtime.encodeList(b, root.DedicatedInfoNAS, val.*, 1, root.maxDRB, false, root.encode_DedicatedInfoNAS);
+            try runtime.encodeList(b, root.DedicatedInfoNAS, val.*, 1, root.maxDRB, false, internal.encode_DedicatedInfoNAS);
         }
     }
     if (v.radio_resource_config_dedicated != null) {
         b.setPath("RRCConnectionReconfiguration_r8_IEs.radioResourceConfigDedicated");
         if (v.radio_resource_config_dedicated) |*val| {
             runtime.ignore(val);
-            try root.encode_RadioResourceConfigDedicated(b, &val.*);
+            try internal.encode_RadioResourceConfigDedicated(b, &val.*);
         }
     }
     if (v.security_config_ho != null) {
         b.setPath("RRCConnectionReconfiguration_r8_IEs.securityConfigHO");
         if (v.security_config_ho) |*val| {
             runtime.ignore(val);
-            try root.encode_SecurityConfigHO(b, &val.*);
+            try internal.encode_SecurityConfigHO(b, &val.*);
         }
     }
     if (v.non_critical_extension_trailing_raw != null) {
@@ -95,31 +113,31 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!RRCConnectionReconfiguratio
     const _p_5 = try b.decodeBoolean();
     if (_p_0) {
         b.setPath("RRCConnectionReconfiguration_r8_IEs.measConfig");
-        v.meas_config = try root.decode_MeasConfig(b);
+        v.meas_config = try internal.decode_MeasConfig(b);
     } else {
         v.meas_config = null;
     }
     if (_p_1) {
         b.setPath("RRCConnectionReconfiguration_r8_IEs.mobilityControlInfo");
-        v.mobility_control_info = try root.decode_MobilityControlInfo(b);
+        v.mobility_control_info = try internal.decode_MobilityControlInfo(b);
     } else {
         v.mobility_control_info = null;
     }
     if (_p_2) {
         b.setPath("RRCConnectionReconfiguration_r8_IEs.dedicatedInfoNASList");
-        v.dedicated_info_nas_list = try runtime.decodeList(b, root.DedicatedInfoNAS, 1, root.maxDRB, false, root.decode_DedicatedInfoNAS);
+        v.dedicated_info_nas_list = try runtime.decodeList(b, root.DedicatedInfoNAS, 1, root.maxDRB, false, internal.decode_DedicatedInfoNAS);
     } else {
         v.dedicated_info_nas_list = null;
     }
     if (_p_3) {
         b.setPath("RRCConnectionReconfiguration_r8_IEs.radioResourceConfigDedicated");
-        v.radio_resource_config_dedicated = try root.decode_RadioResourceConfigDedicated(b);
+        v.radio_resource_config_dedicated = try internal.decode_RadioResourceConfigDedicated(b);
     } else {
         v.radio_resource_config_dedicated = null;
     }
     if (_p_4) {
         b.setPath("RRCConnectionReconfiguration_r8_IEs.securityConfigHO");
-        v.security_config_ho = try root.decode_SecurityConfigHO(b);
+        v.security_config_ho = try internal.decode_SecurityConfigHO(b);
     } else {
         v.security_config_ho = null;
     }

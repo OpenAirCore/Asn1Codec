@@ -3,35 +3,56 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
+
+pub const SR_SPS_BSR_Config_NB_r15_Setup_SemiPersistSchedIntervalUL_r15 = enum(i64) { sf128 = 0, sf256 = 1, sf512 = 2, sf1024 = 3, sf1280 = 4, sf2048 = 5, sf2560 = 6, sf5120 = 7, };
 
 // SR_SPS_BSR_Config_NB_r15_Setup is a SEQUENCE type
 pub const SR_SPS_BSR_Config_NB_r15_Setup = struct {
     semi_persist_sched_c_rnti_r15: root.C_RNTI = .{},
-    semi_persist_sched_interval_ul_r15: i64 = 0,
+    semi_persist_sched_interval_ul_r15: SR_SPS_BSR_Config_NB_r15_Setup_SemiPersistSchedIntervalUL_r15 = @as(SR_SPS_BSR_Config_NB_r15_Setup_SemiPersistSchedIntervalUL_r15, .sf128),
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const SR_SPS_BSR_Config_NB_r15_Setup) runtime.Error!void {
     b.setPath("SR_SPS_BSR_Config_NB_r15_Setup");
     b.setPath("SR_SPS_BSR_Config_NB_r15_Setup.semiPersistSchedC-RNTI-r15");
-    try root.encode_C_RNTI(b, &v.semi_persist_sched_c_rnti_r15);
+    try internal.encode_C_RNTI(b, &v.semi_persist_sched_c_rnti_r15);
     b.setPath("SR_SPS_BSR_Config_NB_r15_Setup.semiPersistSchedIntervalUL-r15");
-    try b.encodeEnumerated(@as(i64, v.semi_persist_sched_interval_ul_r15), 8);
+    const _enum_int_2019: i64 = @intFromEnum(v.semi_persist_sched_interval_ul_r15);
+    try b.encodeEnumerated(_enum_int_2019, 8);
 }
 
 pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SR_SPS_BSR_Config_NB_r15_Setup {
@@ -40,9 +61,9 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SR_SPS_BSR_Config_NB_r15_Se
     b.setPath("SR_SPS_BSR_Config_NB_r15_Setup");
     var v: SR_SPS_BSR_Config_NB_r15_Setup = .{};
     b.setPath("SR_SPS_BSR_Config_NB_r15_Setup.semiPersistSchedC-RNTI-r15");
-    v.semi_persist_sched_c_rnti_r15 = try root.decode_C_RNTI(b);
+    v.semi_persist_sched_c_rnti_r15 = try internal.decode_C_RNTI(b);
     b.setPath("SR_SPS_BSR_Config_NB_r15_Setup.semiPersistSchedIntervalUL-r15");
-    v.semi_persist_sched_interval_ul_r15 = try b.decodeEnumerated(8);
+    v.semi_persist_sched_interval_ul_r15 = @enumFromInt(try b.decodeEnumerated(8));
     return v;
 }
 

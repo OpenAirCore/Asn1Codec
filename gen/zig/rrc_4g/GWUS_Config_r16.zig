@@ -3,11 +3,15 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
+
+pub const GWUS_Config_r16_GroupAlternation_r16 = enum(i64) { true = 0, };
+pub const GWUS_Config_r16_CommonSequence_r16 = enum(i64) { g0 = 0, g126 = 1, };
 
 // GWUS_Config_r16 is a SEQUENCE type
 pub const GWUS_Config_r16 = struct {
-    group_alternation_r16: ?i64 = null,
-    common_sequence_r16: ?i64 = null,
+    group_alternation_r16: ?GWUS_Config_r16_GroupAlternation_r16 = null,
+    common_sequence_r16: ?GWUS_Config_r16_CommonSequence_r16 = null,
     time_parameters_r16: ?root.GWUS_TimeParameters_r16 = null,
     resource_config_drx_r16: root.GWUS_ResourceConfig_r16 = .{},
     resource_config_e_drx_short_r16: ?root.GWUS_ResourceConfig_r16 = null,
@@ -15,20 +19,37 @@ pub const GWUS_Config_r16 = struct {
     prob_thresh_list_r16: ?root.GWUS_ProbThreshList_r16 = null,
     group_narrow_band_list_r16: ?root.GWUS_GroupNarrowBandList_r16 = null,
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
@@ -45,51 +66,53 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const GWUS_Config_r16) runtime.Error!
         b.setPath("GWUS_Config_r16.groupAlternation-r16");
         if (v.group_alternation_r16) |*val| {
             runtime.ignore(val);
-            try b.encodeEnumerated(@as(i64, val.*), 1);
+            const _enum_int_336: i64 = @intFromEnum(val.*);
+            try b.encodeEnumerated(_enum_int_336, 1);
         }
     }
     if (v.common_sequence_r16 != null) {
         b.setPath("GWUS_Config_r16.commonSequence-r16");
         if (v.common_sequence_r16) |*val| {
             runtime.ignore(val);
-            try b.encodeEnumerated(@as(i64, val.*), 2);
+            const _enum_int_337: i64 = @intFromEnum(val.*);
+            try b.encodeEnumerated(_enum_int_337, 2);
         }
     }
     if (v.time_parameters_r16 != null) {
         b.setPath("GWUS_Config_r16.timeParameters-r16");
         if (v.time_parameters_r16) |*val| {
             runtime.ignore(val);
-            try root.encode_GWUS_TimeParameters_r16(b, &val.*);
+            try internal.encode_GWUS_TimeParameters_r16(b, &val.*);
         }
     }
     b.setPath("GWUS_Config_r16.resourceConfigDRX-r16");
-    try root.encode_GWUS_ResourceConfig_r16(b, &v.resource_config_drx_r16);
+    try internal.encode_GWUS_ResourceConfig_r16(b, &v.resource_config_drx_r16);
     if (v.resource_config_e_drx_short_r16 != null) {
         b.setPath("GWUS_Config_r16.resourceConfig-eDRX-Short-r16");
         if (v.resource_config_e_drx_short_r16) |*val| {
             runtime.ignore(val);
-            try root.encode_GWUS_ResourceConfig_r16(b, &val.*);
+            try internal.encode_GWUS_ResourceConfig_r16(b, &val.*);
         }
     }
     if (v.resource_config_e_drx_long_r16 != null) {
         b.setPath("GWUS_Config_r16.resourceConfig-eDRX-Long-r16");
         if (v.resource_config_e_drx_long_r16) |*val| {
             runtime.ignore(val);
-            try root.encode_GWUS_ResourceConfig_r16(b, &val.*);
+            try internal.encode_GWUS_ResourceConfig_r16(b, &val.*);
         }
     }
     if (v.prob_thresh_list_r16 != null) {
         b.setPath("GWUS_Config_r16.probThreshList-r16");
         if (v.prob_thresh_list_r16) |*val| {
             runtime.ignore(val);
-            try root.encode_GWUS_ProbThreshList_r16(b, &val.*);
+            try internal.encode_GWUS_ProbThreshList_r16(b, &val.*);
         }
     }
     if (v.group_narrow_band_list_r16 != null) {
         b.setPath("GWUS_Config_r16.groupNarrowBandList-r16");
         if (v.group_narrow_band_list_r16) |*val| {
             runtime.ignore(val);
-            try root.encode_GWUS_GroupNarrowBandList_r16(b, &val.*);
+            try internal.encode_GWUS_GroupNarrowBandList_r16(b, &val.*);
         }
     }
 }
@@ -108,45 +131,45 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!GWUS_Config_r16 {
     const _p_7 = try b.decodeBoolean();
     if (_p_0) {
         b.setPath("GWUS_Config_r16.groupAlternation-r16");
-        v.group_alternation_r16 = try b.decodeEnumerated(1);
+        v.group_alternation_r16 = @enumFromInt(try b.decodeEnumerated(1));
     } else {
         v.group_alternation_r16 = null;
     }
     if (_p_1) {
         b.setPath("GWUS_Config_r16.commonSequence-r16");
-        v.common_sequence_r16 = try b.decodeEnumerated(2);
+        v.common_sequence_r16 = @enumFromInt(try b.decodeEnumerated(2));
     } else {
         v.common_sequence_r16 = null;
     }
     if (_p_2) {
         b.setPath("GWUS_Config_r16.timeParameters-r16");
-        v.time_parameters_r16 = try root.decode_GWUS_TimeParameters_r16(b);
+        v.time_parameters_r16 = try internal.decode_GWUS_TimeParameters_r16(b);
     } else {
         v.time_parameters_r16 = null;
     }
     b.setPath("GWUS_Config_r16.resourceConfigDRX-r16");
-    v.resource_config_drx_r16 = try root.decode_GWUS_ResourceConfig_r16(b);
+    v.resource_config_drx_r16 = try internal.decode_GWUS_ResourceConfig_r16(b);
     if (_p_4) {
         b.setPath("GWUS_Config_r16.resourceConfig-eDRX-Short-r16");
-        v.resource_config_e_drx_short_r16 = try root.decode_GWUS_ResourceConfig_r16(b);
+        v.resource_config_e_drx_short_r16 = try internal.decode_GWUS_ResourceConfig_r16(b);
     } else {
         v.resource_config_e_drx_short_r16 = null;
     }
     if (_p_5) {
         b.setPath("GWUS_Config_r16.resourceConfig-eDRX-Long-r16");
-        v.resource_config_e_drx_long_r16 = try root.decode_GWUS_ResourceConfig_r16(b);
+        v.resource_config_e_drx_long_r16 = try internal.decode_GWUS_ResourceConfig_r16(b);
     } else {
         v.resource_config_e_drx_long_r16 = null;
     }
     if (_p_6) {
         b.setPath("GWUS_Config_r16.probThreshList-r16");
-        v.prob_thresh_list_r16 = try root.decode_GWUS_ProbThreshList_r16(b);
+        v.prob_thresh_list_r16 = try internal.decode_GWUS_ProbThreshList_r16(b);
     } else {
         v.prob_thresh_list_r16 = null;
     }
     if (_p_7) {
         b.setPath("GWUS_Config_r16.groupNarrowBandList-r16");
-        v.group_narrow_band_list_r16 = try root.decode_GWUS_GroupNarrowBandList_r16(b);
+        v.group_narrow_band_list_r16 = try internal.decode_GWUS_GroupNarrowBandList_r16(b);
     } else {
         v.group_narrow_band_list_r16 = null;
     }

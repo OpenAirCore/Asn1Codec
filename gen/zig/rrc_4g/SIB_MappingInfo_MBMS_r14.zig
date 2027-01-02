@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // SIB_MappingInfo_MBMS_r14 is a SEQUENCE OF type
 pub const SIB_MappingInfo_MBMS_r14 = []root.SIB_Type_MBMS_r14;
@@ -11,7 +12,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const SIB_MappingInfo_MBMS_r14) runti
     b.setPath("SIB_MappingInfo_MBMS_r14");
     try runtime.encodeList(b, root.SIB_Type_MBMS_r14, v.*, 0, 31, false, struct {
         fn item(enc: *runtime.Encoder, item_val: *const root.SIB_Type_MBMS_r14) runtime.Error!void {
-            try root.encode_SIB_Type_MBMS_r14(enc, &item_val.*);
+            try internal.encode_SIB_Type_MBMS_r14(enc, &item_val.*);
         }
     }.item);
 }
@@ -22,7 +23,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SIB_MappingInfo_MBMS_r14 {
     b.setPath("SIB_MappingInfo_MBMS_r14");
     return try runtime.decodeList(b, root.SIB_Type_MBMS_r14, 0, 31, false, struct {
         fn item(dec: *runtime.Decoder) runtime.Error!root.SIB_Type_MBMS_r14 {
-            return try root.decode_SIB_Type_MBMS_r14(dec);
+            return try internal.decode_SIB_Type_MBMS_r14(dec);
         }
     }.item);
 }

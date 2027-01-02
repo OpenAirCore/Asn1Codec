@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // RSRP_RangeNR_r15 is an INTEGER type
 pub const RSRP_RangeNR_r15 = i64;

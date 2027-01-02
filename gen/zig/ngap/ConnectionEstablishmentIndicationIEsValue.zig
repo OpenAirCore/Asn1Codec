@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // ConnectionEstablishmentIndicationIEsValue is a CHOICE type for ConnectionEstablishmentIndicationIEs values
 pub const ConnectionEstablishmentIndicationIEsValue = union(enum) {
@@ -21,20 +22,37 @@ pub const ConnectionEstablishmentIndicationIEsValue = union(enum) {
     ue_radio_capability_id: *root.UERadioCapabilityID,
     masked_imeisv: *root.MaskedIMEISV,
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
@@ -60,43 +78,43 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const ConnectionEstablishmentIndicati
     switch (v.*) {
         .none => {},
         .amf_ue_ngap_id => |payload| {
-            try root.encode_AMF_UE_NGAP_ID(b, payload);
+            try internal.encode_AMF_UE_NGAP_ID(b, payload);
         },
         .ran_ue_ngap_id => |payload| {
-            try root.encode_RAN_UE_NGAP_ID(b, payload);
+            try internal.encode_RAN_UE_NGAP_ID(b, payload);
         },
         .ue_radio_capability => |payload| {
-            try root.encode_UERadioCapability(b, payload);
+            try internal.encode_UERadioCapability(b, payload);
         },
         .end_indication => |payload| {
-            try root.encode_EndIndication(b, payload);
+            try internal.encode_EndIndication(b, payload);
         },
         .s_nssai => |payload| {
-            try root.encode_S_NSSAI(b, payload);
+            try internal.encode_S_NSSAI(b, payload);
         },
         .allowed_nssai => |payload| {
-            try root.encode_AllowedNSSAI(b, payload);
+            try internal.encode_AllowedNSSAI(b, payload);
         },
         .ue_differentiation_info => |payload| {
-            try root.encode_UE_DifferentiationInfo(b, payload);
+            try internal.encode_UE_DifferentiationInfo(b, payload);
         },
         .dl_cp_security_information => |payload| {
-            try root.encode_DL_CP_SecurityInformation(b, payload);
+            try internal.encode_DL_CP_SecurityInformation(b, payload);
         },
         .nb_io_t_ue_priority => |payload| {
-            try root.encode_NB_IoT_UEPriority(b, payload);
+            try internal.encode_NB_IoT_UEPriority(b, payload);
         },
         .enhanced_coverage_restriction => |payload| {
-            try root.encode_Enhanced_CoverageRestriction(b, payload);
+            try internal.encode_Enhanced_CoverageRestriction(b, payload);
         },
         .c_emode_brestricted => |payload| {
-            try root.encode_CEmodeBrestricted(b, payload);
+            try internal.encode_CEmodeBrestricted(b, payload);
         },
         .ue_radio_capability_id => |payload| {
-            try root.encode_UERadioCapabilityID(b, payload);
+            try internal.encode_UERadioCapabilityID(b, payload);
         },
         .masked_imeisv => |payload| {
-            try root.encode_MaskedIMEISV(b, payload);
+            try internal.encode_MaskedIMEISV(b, payload);
         },
     }
 }
@@ -110,7 +128,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!ConnectionEstablishmentIndi
         0 => {
             if (b.encoding == .aper) b.alignToByte();
             var val_tmp: root.AMF_UE_NGAP_ID = undefined;
-            val_tmp = try root.decode_AMF_UE_NGAP_ID(b);
+            val_tmp = try internal.decode_AMF_UE_NGAP_ID(b);
             const ptr = try b.create(root.AMF_UE_NGAP_ID);
             ptr.* = val_tmp;
             return .{ .amf_ue_ngap_id = ptr };
@@ -118,7 +136,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!ConnectionEstablishmentIndi
         1 => {
             if (b.encoding == .aper) b.alignToByte();
             var val_tmp: root.RAN_UE_NGAP_ID = undefined;
-            val_tmp = try root.decode_RAN_UE_NGAP_ID(b);
+            val_tmp = try internal.decode_RAN_UE_NGAP_ID(b);
             const ptr = try b.create(root.RAN_UE_NGAP_ID);
             ptr.* = val_tmp;
             return .{ .ran_ue_ngap_id = ptr };
@@ -126,7 +144,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!ConnectionEstablishmentIndi
         2 => {
             if (b.encoding == .aper) b.alignToByte();
             var val_tmp: root.UERadioCapability = undefined;
-            val_tmp = try root.decode_UERadioCapability(b);
+            val_tmp = try internal.decode_UERadioCapability(b);
             const ptr = try b.create(root.UERadioCapability);
             ptr.* = val_tmp;
             return .{ .ue_radio_capability = ptr };
@@ -134,7 +152,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!ConnectionEstablishmentIndi
         3 => {
             if (b.encoding == .aper) b.alignToByte();
             var val_tmp: root.EndIndication = undefined;
-            val_tmp = try root.decode_EndIndication(b);
+            val_tmp = try internal.decode_EndIndication(b);
             const ptr = try b.create(root.EndIndication);
             ptr.* = val_tmp;
             return .{ .end_indication = ptr };
@@ -142,7 +160,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!ConnectionEstablishmentIndi
         4 => {
             if (b.encoding == .aper) b.alignToByte();
             var val_tmp: root.S_NSSAI = undefined;
-            val_tmp = try root.decode_S_NSSAI(b);
+            val_tmp = try internal.decode_S_NSSAI(b);
             const ptr = try b.create(root.S_NSSAI);
             ptr.* = val_tmp;
             return .{ .s_nssai = ptr };
@@ -150,7 +168,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!ConnectionEstablishmentIndi
         5 => {
             if (b.encoding == .aper) b.alignToByte();
             var val_tmp: root.AllowedNSSAI = undefined;
-            val_tmp = try root.decode_AllowedNSSAI(b);
+            val_tmp = try internal.decode_AllowedNSSAI(b);
             const ptr = try b.create(root.AllowedNSSAI);
             ptr.* = val_tmp;
             return .{ .allowed_nssai = ptr };
@@ -158,7 +176,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!ConnectionEstablishmentIndi
         6 => {
             if (b.encoding == .aper) b.alignToByte();
             var val_tmp: root.UE_DifferentiationInfo = undefined;
-            val_tmp = try root.decode_UE_DifferentiationInfo(b);
+            val_tmp = try internal.decode_UE_DifferentiationInfo(b);
             const ptr = try b.create(root.UE_DifferentiationInfo);
             ptr.* = val_tmp;
             return .{ .ue_differentiation_info = ptr };
@@ -166,7 +184,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!ConnectionEstablishmentIndi
         7 => {
             if (b.encoding == .aper) b.alignToByte();
             var val_tmp: root.DL_CP_SecurityInformation = undefined;
-            val_tmp = try root.decode_DL_CP_SecurityInformation(b);
+            val_tmp = try internal.decode_DL_CP_SecurityInformation(b);
             const ptr = try b.create(root.DL_CP_SecurityInformation);
             ptr.* = val_tmp;
             return .{ .dl_cp_security_information = ptr };
@@ -174,7 +192,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!ConnectionEstablishmentIndi
         8 => {
             if (b.encoding == .aper) b.alignToByte();
             var val_tmp: root.NB_IoT_UEPriority = undefined;
-            val_tmp = try root.decode_NB_IoT_UEPriority(b);
+            val_tmp = try internal.decode_NB_IoT_UEPriority(b);
             const ptr = try b.create(root.NB_IoT_UEPriority);
             ptr.* = val_tmp;
             return .{ .nb_io_t_ue_priority = ptr };
@@ -182,7 +200,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!ConnectionEstablishmentIndi
         9 => {
             if (b.encoding == .aper) b.alignToByte();
             var val_tmp: root.Enhanced_CoverageRestriction = undefined;
-            val_tmp = try root.decode_Enhanced_CoverageRestriction(b);
+            val_tmp = try internal.decode_Enhanced_CoverageRestriction(b);
             const ptr = try b.create(root.Enhanced_CoverageRestriction);
             ptr.* = val_tmp;
             return .{ .enhanced_coverage_restriction = ptr };
@@ -190,7 +208,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!ConnectionEstablishmentIndi
         10 => {
             if (b.encoding == .aper) b.alignToByte();
             var val_tmp: root.CEmodeBrestricted = undefined;
-            val_tmp = try root.decode_CEmodeBrestricted(b);
+            val_tmp = try internal.decode_CEmodeBrestricted(b);
             const ptr = try b.create(root.CEmodeBrestricted);
             ptr.* = val_tmp;
             return .{ .c_emode_brestricted = ptr };
@@ -198,7 +216,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!ConnectionEstablishmentIndi
         11 => {
             if (b.encoding == .aper) b.alignToByte();
             var val_tmp: root.UERadioCapabilityID = undefined;
-            val_tmp = try root.decode_UERadioCapabilityID(b);
+            val_tmp = try internal.decode_UERadioCapabilityID(b);
             const ptr = try b.create(root.UERadioCapabilityID);
             ptr.* = val_tmp;
             return .{ .ue_radio_capability_id = ptr };
@@ -206,7 +224,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!ConnectionEstablishmentIndi
         12 => {
             if (b.encoding == .aper) b.alignToByte();
             var val_tmp: root.MaskedIMEISV = undefined;
-            val_tmp = try root.decode_MaskedIMEISV(b);
+            val_tmp = try internal.decode_MaskedIMEISV(b);
             const ptr = try b.create(root.MaskedIMEISV);
             ptr.* = val_tmp;
             return .{ .masked_imeisv = ptr };

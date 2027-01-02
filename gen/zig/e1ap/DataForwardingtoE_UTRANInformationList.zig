@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // DataForwardingtoE_UTRANInformationList is a SEQUENCE OF type
 pub const DataForwardingtoE_UTRANInformationList = []root.DataForwardingtoE_UTRANInformationListItem;
@@ -11,7 +12,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const DataForwardingtoE_UTRANInformat
     b.setPath("DataForwardingtoE_UTRANInformationList");
     try runtime.encodeList(b, root.DataForwardingtoE_UTRANInformationListItem, v.*, 1, 256, false, struct {
         fn item(enc: *runtime.Encoder, item_val: *const root.DataForwardingtoE_UTRANInformationListItem) runtime.Error!void {
-            try root.encode_DataForwardingtoE_UTRANInformationListItem(enc, &item_val.*);
+            try internal.encode_DataForwardingtoE_UTRANInformationListItem(enc, &item_val.*);
         }
     }.item);
 }
@@ -22,7 +23,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!DataForwardingtoE_UTRANInfo
     b.setPath("DataForwardingtoE_UTRANInformationList");
     return try runtime.decodeList(b, root.DataForwardingtoE_UTRANInformationListItem, 1, 256, false, struct {
         fn item(dec: *runtime.Decoder) runtime.Error!root.DataForwardingtoE_UTRANInformationListItem {
-            return try root.decode_DataForwardingtoE_UTRANInformationListItem(dec);
+            return try internal.decode_DataForwardingtoE_UTRANInformationListItem(dec);
         }
     }.item);
 }

@@ -3,26 +3,46 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
+
+pub const MIMO_ParametersPerBand_UnifiedJointTCI_mTRP_InterCell_BM_r17_MaxNumSSB_ResourceL1_RSRP_AcrossCC_r17 = enum(i64) { n1 = 0, n2 = 1, n4 = 2, n8 = 3, };
 
 // MIMO_ParametersPerBand_UnifiedJointTCI_mTRP_InterCell_BM_r17 is a SEQUENCE type
 pub const MIMO_ParametersPerBand_UnifiedJointTCI_mTRP_InterCell_BM_r17 = struct {
     max_num_additional_pci_l1_rsrp_r17: i64 = 0,
-    max_num_ssb_resource_l1_rsrp_across_cc_r17: i64 = 0,
+    max_num_ssb_resource_l1_rsrp_across_cc_r17: MIMO_ParametersPerBand_UnifiedJointTCI_mTRP_InterCell_BM_r17_MaxNumSSB_ResourceL1_RSRP_AcrossCC_r17 = @as(MIMO_ParametersPerBand_UnifiedJointTCI_mTRP_InterCell_BM_r17_MaxNumSSB_ResourceL1_RSRP_AcrossCC_r17, .n1),
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
@@ -31,7 +51,8 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const MIMO_ParametersPerBand_UnifiedJ
     b.setPath("MIMO_ParametersPerBand_UnifiedJointTCI_mTRP_InterCell_BM_r17.maxNumAdditionalPCI-L1-RSRP-r17");
     try b.encodeConstrainedInt(@as(i64, v.max_num_additional_pci_l1_rsrp_r17), 1, 7);
     b.setPath("MIMO_ParametersPerBand_UnifiedJointTCI_mTRP_InterCell_BM_r17.maxNumSSB-ResourceL1-RSRP-AcrossCC-r17");
-    try b.encodeEnumerated(@as(i64, v.max_num_ssb_resource_l1_rsrp_across_cc_r17), 4);
+    const _enum_int_2235: i64 = @intFromEnum(v.max_num_ssb_resource_l1_rsrp_across_cc_r17);
+    try b.encodeEnumerated(_enum_int_2235, 4);
 }
 
 pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!MIMO_ParametersPerBand_UnifiedJointTCI_mTRP_InterCell_BM_r17 {
@@ -42,7 +63,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!MIMO_ParametersPerBand_Unif
     b.setPath("MIMO_ParametersPerBand_UnifiedJointTCI_mTRP_InterCell_BM_r17.maxNumAdditionalPCI-L1-RSRP-r17");
     v.max_num_additional_pci_l1_rsrp_r17 = try b.decodeConstrainedInt(1, 7);
     b.setPath("MIMO_ParametersPerBand_UnifiedJointTCI_mTRP_InterCell_BM_r17.maxNumSSB-ResourceL1-RSRP-AcrossCC-r17");
-    v.max_num_ssb_resource_l1_rsrp_across_cc_r17 = try b.decodeEnumerated(4);
+    v.max_num_ssb_resource_l1_rsrp_across_cc_r17 = @enumFromInt(try b.decodeEnumerated(4));
     return v;
 }
 

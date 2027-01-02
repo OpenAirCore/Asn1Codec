@@ -3,26 +3,44 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // SL_QoS_Info_r16 is a SEQUENCE type
 pub const SL_QoS_Info_r16 = struct {
     sl_qo_s_flow_identity_r16: root.SL_QoS_FlowIdentity_r16 = 0,
     sl_qo_s_profile_r16: ?root.SL_QoS_Profile_r16 = null,
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
@@ -30,12 +48,12 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const SL_QoS_Info_r16) runtime.Error!
     b.setPath("SL_QoS_Info_r16");
     try b.encodeBoolean(v.sl_qo_s_profile_r16 != null);
     b.setPath("SL_QoS_Info_r16.sl-QoS-FlowIdentity-r16");
-    try root.encode_SL_QoS_FlowIdentity_r16(b, &v.sl_qo_s_flow_identity_r16);
+    try internal.encode_SL_QoS_FlowIdentity_r16(b, &v.sl_qo_s_flow_identity_r16);
     if (v.sl_qo_s_profile_r16 != null) {
         b.setPath("SL_QoS_Info_r16.sl-QoS-Profile-r16");
         if (v.sl_qo_s_profile_r16) |*val| {
             runtime.ignore(val);
-            try root.encode_SL_QoS_Profile_r16(b, &val.*);
+            try internal.encode_SL_QoS_Profile_r16(b, &val.*);
         }
     }
 }
@@ -47,10 +65,10 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SL_QoS_Info_r16 {
     var v: SL_QoS_Info_r16 = .{};
     const _p_1 = try b.decodeBoolean();
     b.setPath("SL_QoS_Info_r16.sl-QoS-FlowIdentity-r16");
-    v.sl_qo_s_flow_identity_r16 = try root.decode_SL_QoS_FlowIdentity_r16(b);
+    v.sl_qo_s_flow_identity_r16 = try internal.decode_SL_QoS_FlowIdentity_r16(b);
     if (_p_1) {
         b.setPath("SL_QoS_Info_r16.sl-QoS-Profile-r16");
-        v.sl_qo_s_profile_r16 = try root.decode_SL_QoS_Profile_r16(b);
+        v.sl_qo_s_profile_r16 = try internal.decode_SL_QoS_Profile_r16(b);
     } else {
         v.sl_qo_s_profile_r16 = null;
     }

@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // FurtherExtended_UEIdentityIndexValue is a BIT STRING type
 pub const FurtherExtended_UEIdentityIndexValue = runtime.BitString;

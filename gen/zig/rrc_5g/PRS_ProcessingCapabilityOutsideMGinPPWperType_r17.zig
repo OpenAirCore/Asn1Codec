@@ -3,29 +3,50 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
+
+pub const PRS_ProcessingCapabilityOutsideMGinPPWperType_r17_PrsProcessingType_r17 = enum(i64) { type1_a = 0, type1_b = 1, type2 = 2, };
+pub const PRS_ProcessingCapabilityOutsideMGinPPWperType_r17_Ppw_dl_PRS_BufferType_r17 = enum(i64) { type1 = 0, type2 = 1, _, };
 
 // PRS_ProcessingCapabilityOutsideMGinPPWperType_r17 is a SEQUENCE type
 pub const PRS_ProcessingCapabilityOutsideMGinPPWperType_r17 = struct {
-    prs_processing_type_r17: i64 = 0,
-    ppw_dl_prs_buffer_type_r17: i64 = 0,
+    prs_processing_type_r17: PRS_ProcessingCapabilityOutsideMGinPPWperType_r17_PrsProcessingType_r17 = @as(PRS_ProcessingCapabilityOutsideMGinPPWperType_r17_PrsProcessingType_r17, .type1_a),
+    ppw_dl_prs_buffer_type_r17: PRS_ProcessingCapabilityOutsideMGinPPWperType_r17_Ppw_dl_PRS_BufferType_r17 = @as(PRS_ProcessingCapabilityOutsideMGinPPWperType_r17_Ppw_dl_PRS_BufferType_r17, .type1),
     ppw_duration_of_prs_processing_r17: ?root.PRS_ProcessingCapabilityOutsideMGinPPWperType_r17_Ppw_durationOfPRS_Processing_r17 = null,
     ppw_max_num_of_dl_prs_res_processed_per_slot_r17: root.PRS_ProcessingCapabilityOutsideMGinPPWperType_r17_Ppw_maxNumOfDL_PRS_ResProcessedPerSlot_r17 = .{},
     ppw_max_num_of_dl_bandwidth_r17: ?root.PRS_ProcessingCapabilityOutsideMGinPPWperType_r17_Ppw_maxNumOfDL_Bandwidth_r17 = null,
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
@@ -34,29 +55,31 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const PRS_ProcessingCapabilityOutside
     try b.encodeBoolean(v.ppw_duration_of_prs_processing_r17 != null);
     try b.encodeBoolean(v.ppw_max_num_of_dl_bandwidth_r17 != null);
     b.setPath("PRS_ProcessingCapabilityOutsideMGinPPWperType_r17.prsProcessingType-r17");
-    try b.encodeEnumerated(@as(i64, v.prs_processing_type_r17), 3);
+    const _enum_int_1478: i64 = @intFromEnum(v.prs_processing_type_r17);
+    try b.encodeEnumerated(_enum_int_1478, 3);
     b.setPath("PRS_ProcessingCapabilityOutsideMGinPPWperType_r17.ppw-dl-PRS-BufferType-r17");
-    if (v.ppw_dl_prs_buffer_type_r17 < 2) {
+    const _enum_int_1479: i64 = @intFromEnum(v.ppw_dl_prs_buffer_type_r17);
+    if (_enum_int_1479 < 2) {
         try b.encodeBoolean(false);
-        try b.encodeConstrainedInt(@as(i64, v.ppw_dl_prs_buffer_type_r17), 0, 1);
+        try b.encodeConstrainedInt(_enum_int_1479, 0, 1);
     } else {
         try b.encodeBoolean(true);
-        try b.encodeNormallySmallLength(@as(i64, v.ppw_dl_prs_buffer_type_r17) - 2);
+        try b.encodeNormallySmallLength(_enum_int_1479 - 2);
     }
     if (v.ppw_duration_of_prs_processing_r17 != null) {
         b.setPath("PRS_ProcessingCapabilityOutsideMGinPPWperType_r17.ppw-durationOfPRS-Processing-r17");
         if (v.ppw_duration_of_prs_processing_r17) |*val| {
             runtime.ignore(val);
-            try root.encode_PRS_ProcessingCapabilityOutsideMGinPPWperType_r17_Ppw_durationOfPRS_Processing_r17(b, &val.*);
+            try internal.encode_PRS_ProcessingCapabilityOutsideMGinPPWperType_r17_Ppw_durationOfPRS_Processing_r17(b, &val.*);
         }
     }
     b.setPath("PRS_ProcessingCapabilityOutsideMGinPPWperType_r17.ppw-maxNumOfDL-PRS-ResProcessedPerSlot-r17");
-    try root.encode_PRS_ProcessingCapabilityOutsideMGinPPWperType_r17_Ppw_maxNumOfDL_PRS_ResProcessedPerSlot_r17(b, &v.ppw_max_num_of_dl_prs_res_processed_per_slot_r17);
+    try internal.encode_PRS_ProcessingCapabilityOutsideMGinPPWperType_r17_Ppw_maxNumOfDL_PRS_ResProcessedPerSlot_r17(b, &v.ppw_max_num_of_dl_prs_res_processed_per_slot_r17);
     if (v.ppw_max_num_of_dl_bandwidth_r17 != null) {
         b.setPath("PRS_ProcessingCapabilityOutsideMGinPPWperType_r17.ppw-maxNumOfDL-Bandwidth-r17");
         if (v.ppw_max_num_of_dl_bandwidth_r17) |*val| {
             runtime.ignore(val);
-            try root.encode_PRS_ProcessingCapabilityOutsideMGinPPWperType_r17_Ppw_maxNumOfDL_Bandwidth_r17(b, &val.*);
+            try internal.encode_PRS_ProcessingCapabilityOutsideMGinPPWperType_r17_Ppw_maxNumOfDL_Bandwidth_r17(b, &val.*);
         }
     }
 }
@@ -69,26 +92,27 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!PRS_ProcessingCapabilityOut
     const _p_2 = try b.decodeBoolean();
     const _p_4 = try b.decodeBoolean();
     b.setPath("PRS_ProcessingCapabilityOutsideMGinPPWperType_r17.prsProcessingType-r17");
-    v.prs_processing_type_r17 = try b.decodeEnumerated(3);
+    v.prs_processing_type_r17 = @enumFromInt(try b.decodeEnumerated(3));
     b.setPath("PRS_ProcessingCapabilityOutsideMGinPPWperType_r17.ppw-dl-PRS-BufferType-r17");
-    const _ext_val_13 = try b.decodeBoolean();
-    if (_ext_val_13) {
-        const _ns_val_14 = try b.decodeNormallySmallLength();
-        v.ppw_dl_prs_buffer_type_r17 = 2 + _ns_val_14;
+    const _ext_val_1480 = try b.decodeBoolean();
+    if (_ext_val_1480) {
+        const _ns_val_1481 = try b.decodeNormallySmallLength();
+        const _enum_raw_1482 = std.math.add(i64, 2, _ns_val_1481) catch return b.fail(error.ConstraintViolation);
+        v.ppw_dl_prs_buffer_type_r17 = @enumFromInt(_enum_raw_1482);
     } else {
-        v.ppw_dl_prs_buffer_type_r17 = try b.decodeConstrainedInt(0, 1);
+        v.ppw_dl_prs_buffer_type_r17 = @enumFromInt(try b.decodeConstrainedInt(0, 1));
     }
     if (_p_2) {
         b.setPath("PRS_ProcessingCapabilityOutsideMGinPPWperType_r17.ppw-durationOfPRS-Processing-r17");
-        v.ppw_duration_of_prs_processing_r17 = try root.decode_PRS_ProcessingCapabilityOutsideMGinPPWperType_r17_Ppw_durationOfPRS_Processing_r17(b);
+        v.ppw_duration_of_prs_processing_r17 = try internal.decode_PRS_ProcessingCapabilityOutsideMGinPPWperType_r17_Ppw_durationOfPRS_Processing_r17(b);
     } else {
         v.ppw_duration_of_prs_processing_r17 = null;
     }
     b.setPath("PRS_ProcessingCapabilityOutsideMGinPPWperType_r17.ppw-maxNumOfDL-PRS-ResProcessedPerSlot-r17");
-    v.ppw_max_num_of_dl_prs_res_processed_per_slot_r17 = try root.decode_PRS_ProcessingCapabilityOutsideMGinPPWperType_r17_Ppw_maxNumOfDL_PRS_ResProcessedPerSlot_r17(b);
+    v.ppw_max_num_of_dl_prs_res_processed_per_slot_r17 = try internal.decode_PRS_ProcessingCapabilityOutsideMGinPPWperType_r17_Ppw_maxNumOfDL_PRS_ResProcessedPerSlot_r17(b);
     if (_p_4) {
         b.setPath("PRS_ProcessingCapabilityOutsideMGinPPWperType_r17.ppw-maxNumOfDL-Bandwidth-r17");
-        v.ppw_max_num_of_dl_bandwidth_r17 = try root.decode_PRS_ProcessingCapabilityOutsideMGinPPWperType_r17_Ppw_maxNumOfDL_Bandwidth_r17(b);
+        v.ppw_max_num_of_dl_bandwidth_r17 = try internal.decode_PRS_ProcessingCapabilityOutsideMGinPPWperType_r17_Ppw_maxNumOfDL_Bandwidth_r17(b);
     } else {
         v.ppw_max_num_of_dl_bandwidth_r17 = null;
     }

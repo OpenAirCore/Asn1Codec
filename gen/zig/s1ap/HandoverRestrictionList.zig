@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // HandoverRestrictionList is a SEQUENCE type
 pub const HandoverRestrictionList = struct {
@@ -16,20 +17,37 @@ pub const HandoverRestrictionList = struct {
     unknown_extension_raw: runtime.BitString = .{},
     pub fn useTypedExtensions(self: *@This()) void { self.unknown_extension_raw = .{}; }
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
@@ -43,40 +61,40 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const HandoverRestrictionList) runtim
     try b.encodeBoolean(v.forbidden_inter_ra_ts != null);
     try b.encodeBoolean(v.ie_extensions != null);
     b.setPath("HandoverRestrictionList.servingPLMN");
-    try root.encode_PLMNidentity(b, &v.serving_plmn);
+    try internal.encode_PLMNidentity(b, &v.serving_plmn);
     if (v.equivalent_plm_ns != null) {
         b.setPath("HandoverRestrictionList.equivalentPLMNs");
         if (v.equivalent_plm_ns) |*val| {
             runtime.ignore(val);
-            try root.encode_EPLMNs(b, &val.*);
+            try internal.encode_EPLMNs(b, &val.*);
         }
     }
     if (v.forbidden_t_as != null) {
         b.setPath("HandoverRestrictionList.forbiddenTAs");
         if (v.forbidden_t_as) |*val| {
             runtime.ignore(val);
-            try root.encode_ForbiddenTAs(b, &val.*);
+            try internal.encode_ForbiddenTAs(b, &val.*);
         }
     }
     if (v.forbidden_l_as != null) {
         b.setPath("HandoverRestrictionList.forbiddenLAs");
         if (v.forbidden_l_as) |*val| {
             runtime.ignore(val);
-            try root.encode_ForbiddenLAs(b, &val.*);
+            try internal.encode_ForbiddenLAs(b, &val.*);
         }
     }
     if (v.forbidden_inter_ra_ts != null) {
         b.setPath("HandoverRestrictionList.forbiddenInterRATs");
         if (v.forbidden_inter_ra_ts) |*val| {
             runtime.ignore(val);
-            try root.encode_ForbiddenInterRATs(b, &val.*);
+            try internal.encode_ForbiddenInterRATs(b, &val.*);
         }
     }
     if (v.ie_extensions != null) {
         b.setPath("HandoverRestrictionList.iE-Extensions");
         if (v.ie_extensions) |*val| {
             runtime.ignore(val);
-            try runtime.encodeList(b, root.HandoverRestrictionList_ExtIEs, val.*, 1, root.maxProtocolExtensions, false, root.encode_HandoverRestrictionList_ExtIEs);
+            try runtime.encodeList(b, root.HandoverRestrictionList_ExtIEs, val.*, 1, root.maxProtocolExtensions, false, internal.encode_HandoverRestrictionList_ExtIEs);
         }
     }
     if (has_extensions) {
@@ -116,34 +134,34 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!HandoverRestrictionList {
     const _p_4 = try b.decodeBoolean();
     const _p_5 = try b.decodeBoolean();
     b.setPath("HandoverRestrictionList.servingPLMN");
-    v.serving_plmn = try root.decode_PLMNidentity(b);
+    v.serving_plmn = try internal.decode_PLMNidentity(b);
     if (_p_1) {
         b.setPath("HandoverRestrictionList.equivalentPLMNs");
-        v.equivalent_plm_ns = try root.decode_EPLMNs(b);
+        v.equivalent_plm_ns = try internal.decode_EPLMNs(b);
     } else {
         v.equivalent_plm_ns = null;
     }
     if (_p_2) {
         b.setPath("HandoverRestrictionList.forbiddenTAs");
-        v.forbidden_t_as = try root.decode_ForbiddenTAs(b);
+        v.forbidden_t_as = try internal.decode_ForbiddenTAs(b);
     } else {
         v.forbidden_t_as = null;
     }
     if (_p_3) {
         b.setPath("HandoverRestrictionList.forbiddenLAs");
-        v.forbidden_l_as = try root.decode_ForbiddenLAs(b);
+        v.forbidden_l_as = try internal.decode_ForbiddenLAs(b);
     } else {
         v.forbidden_l_as = null;
     }
     if (_p_4) {
         b.setPath("HandoverRestrictionList.forbiddenInterRATs");
-        v.forbidden_inter_ra_ts = try root.decode_ForbiddenInterRATs(b);
+        v.forbidden_inter_ra_ts = try internal.decode_ForbiddenInterRATs(b);
     } else {
         v.forbidden_inter_ra_ts = null;
     }
     if (_p_5) {
         b.setPath("HandoverRestrictionList.iE-Extensions");
-        v.ie_extensions = try runtime.decodeList(b, root.HandoverRestrictionList_ExtIEs, 1, root.maxProtocolExtensions, false, root.decode_HandoverRestrictionList_ExtIEs);
+        v.ie_extensions = try runtime.decodeList(b, root.HandoverRestrictionList_ExtIEs, 1, root.maxProtocolExtensions, false, internal.decode_HandoverRestrictionList_ExtIEs);
     } else {
         v.ie_extensions = null;
     }
@@ -184,7 +202,7 @@ pub fn validateImpl(v: *const HandoverRestrictionList) runtime.Error!void {
             for (items[0..item_i]) |prev| {
                 if (prev.id == item.id) return error.ConstraintViolation;
             }
-            root.validate_HandoverRestrictionList_ExtIEs(&item) catch return error.ConstraintViolation;
+            internal.validate_HandoverRestrictionList_ExtIEs(&item) catch return error.ConstraintViolation;
         }
     }
     return;

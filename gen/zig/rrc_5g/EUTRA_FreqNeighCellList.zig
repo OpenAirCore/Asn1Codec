@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // EUTRA_FreqNeighCellList is a SEQUENCE OF type
 pub const EUTRA_FreqNeighCellList = []root.EUTRA_FreqNeighCellInfo;
@@ -11,7 +12,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const EUTRA_FreqNeighCellList) runtim
     b.setPath("EUTRA_FreqNeighCellList");
     try runtime.encodeList(b, root.EUTRA_FreqNeighCellInfo, v.*, 1, root.maxCellEUTRA, false, struct {
         fn item(enc: *runtime.Encoder, item_val: *const root.EUTRA_FreqNeighCellInfo) runtime.Error!void {
-            try root.encode_EUTRA_FreqNeighCellInfo(enc, &item_val.*);
+            try internal.encode_EUTRA_FreqNeighCellInfo(enc, &item_val.*);
         }
     }.item);
 }
@@ -22,7 +23,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!EUTRA_FreqNeighCellList {
     b.setPath("EUTRA_FreqNeighCellList");
     return try runtime.decodeList(b, root.EUTRA_FreqNeighCellInfo, 1, root.maxCellEUTRA, false, struct {
         fn item(dec: *runtime.Decoder) runtime.Error!root.EUTRA_FreqNeighCellInfo {
-            return try root.decode_EUTRA_FreqNeighCellInfo(dec);
+            return try internal.decode_EUTRA_FreqNeighCellInfo(dec);
         }
     }.item);
 }

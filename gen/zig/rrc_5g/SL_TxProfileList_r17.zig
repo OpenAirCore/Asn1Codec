@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // SL_TxProfileList_r17 is a SEQUENCE OF type
 pub const SL_TxProfileList_r17 = []root.SL_TxProfile_r17;
@@ -11,7 +12,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const SL_TxProfileList_r17) runtime.E
     b.setPath("SL_TxProfileList_r17");
     try runtime.encodeList(b, root.SL_TxProfile_r17, v.*, 1, 256, false, struct {
         fn item(enc: *runtime.Encoder, item_val: *const root.SL_TxProfile_r17) runtime.Error!void {
-            try root.encode_SL_TxProfile_r17(enc, &item_val.*);
+            try internal.encode_SL_TxProfile_r17(enc, &item_val.*);
         }
     }.item);
 }
@@ -22,7 +23,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SL_TxProfileList_r17 {
     b.setPath("SL_TxProfileList_r17");
     return try runtime.decodeList(b, root.SL_TxProfile_r17, 1, 256, false, struct {
         fn item(dec: *runtime.Decoder) runtime.Error!root.SL_TxProfile_r17 {
-            return try root.decode_SL_TxProfile_r17(dec);
+            return try internal.decode_SL_TxProfile_r17(dec);
         }
     }.item);
 }

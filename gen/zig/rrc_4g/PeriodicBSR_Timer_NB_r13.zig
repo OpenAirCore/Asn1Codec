@@ -3,20 +3,42 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // PeriodicBSR_Timer_NB_r13 is an ENUMERATED type
-pub const PeriodicBSR_Timer_NB_r13 = i64;
+pub const PeriodicBSR_Timer_NB_r13 = enum(i64) {
+    pp2 = 0,
+    pp4 = 1,
+    pp8 = 2,
+    pp16 = 3,
+    pp64 = 4,
+    pp128 = 5,
+    infinity = 6,
+    spare = 7,
+};
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const PeriodicBSR_Timer_NB_r13) runtime.Error!void {
     b.setPath("PeriodicBSR_Timer_NB_r13");
-    try b.encodeEnumerated(v.*, 8);
+    const _int: i64 = @intFromEnum(v.*);
+    try b.encodeEnumerated(_int, 8);
 }
 
 pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!PeriodicBSR_Timer_NB_r13 {
     try b.enter();
     defer b.leave();
     b.setPath("PeriodicBSR_Timer_NB_r13");
-    return try b.decodeEnumerated(8);
+    const _raw = try b.decodeEnumerated(8);
+    return switch (_raw) {
+        0 => .pp2,
+        1 => .pp4,
+        2 => .pp8,
+        3 => .pp16,
+        4 => .pp64,
+        5 => .pp128,
+        6 => .infinity,
+        7 => .spare,
+        else => return b.fail(error.InvalidEnum),
+    };
 }
 
 pub fn validateImpl(v: *const PeriodicBSR_Timer_NB_r13) runtime.Error!void { _ = v; }

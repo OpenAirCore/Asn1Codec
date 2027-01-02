@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // SNPN_TAIListforMDT is a SEQUENCE OF type
 pub const SNPN_TAIListforMDT = []root.SNPN_TAIforMDT_Item;
@@ -11,7 +12,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const SNPN_TAIListforMDT) runtime.Err
     b.setPath("SNPN_TAIListforMDT");
     try runtime.encodeList(b, root.SNPN_TAIforMDT_Item, v.*, 1, root.maxnoofTAforMDT, false, struct {
         fn item(enc: *runtime.Encoder, item_val: *const root.SNPN_TAIforMDT_Item) runtime.Error!void {
-            try root.encode_SNPN_TAIforMDT_Item(enc, &item_val.*);
+            try internal.encode_SNPN_TAIforMDT_Item(enc, &item_val.*);
         }
     }.item);
 }
@@ -22,7 +23,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SNPN_TAIListforMDT {
     b.setPath("SNPN_TAIListforMDT");
     return try runtime.decodeList(b, root.SNPN_TAIforMDT_Item, 1, root.maxnoofTAforMDT, false, struct {
         fn item(dec: *runtime.Decoder) runtime.Error!root.SNPN_TAIforMDT_Item {
-            return try root.decode_SNPN_TAIforMDT_Item(dec);
+            return try internal.decode_SNPN_TAIforMDT_Item(dec);
         }
     }.item);
 }

@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // UpdateCapabilities_r15 is a BIT STRING type
 pub const UpdateCapabilities_r15 = runtime.BitString;

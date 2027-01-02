@@ -3,18 +3,34 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // HSNATransmissionPeriodicity is an ENUMERATED type
-pub const HSNATransmissionPeriodicity = i64;
+pub const HSNATransmissionPeriodicity = enum(i64) {
+    ms0p5 = 0,
+    ms0p625 = 1,
+    ms1 = 2,
+    ms1p25 = 3,
+    ms2 = 4,
+    ms2p5 = 5,
+    ms5 = 6,
+    ms10 = 7,
+    ms20 = 8,
+    ms40 = 9,
+    ms80 = 10,
+    ms160 = 11,
+    _,
+};
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const HSNATransmissionPeriodicity) runtime.Error!void {
     b.setPath("HSNATransmissionPeriodicity");
-    if (v.* < 12) {
+    const _int: i64 = @intFromEnum(v.*);
+    if (_int < 12) {
         try b.encodeBoolean(false);
-        try b.encodeConstrainedInt(v.*, 0, 11);
+        try b.encodeConstrainedInt(_int, 0, 11);
     } else {
         try b.encodeBoolean(true);
-        try b.encodeNormallySmallLength(v.* - 12);
+        try b.encodeNormallySmallLength(_int - 12);
     }
 }
 
@@ -25,9 +41,25 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!HSNATransmissionPeriodicity
     const ext = try b.decodeBoolean();
     if (ext) {
         const ns = try b.decodeNormallySmallLength();
-        return 12 + ns;
+        const _raw = std.math.add(i64, 12, ns) catch return b.fail(error.ConstraintViolation);
+        return @enumFromInt(_raw);
     }
-    return try b.decodeConstrainedInt(0, 11);
+    const _raw = try b.decodeConstrainedInt(0, 11);
+    return switch (_raw) {
+        0 => .ms0p5,
+        1 => .ms0p625,
+        2 => .ms1,
+        3 => .ms1p25,
+        4 => .ms2,
+        5 => .ms2p5,
+        6 => .ms5,
+        7 => .ms10,
+        8 => .ms20,
+        9 => .ms40,
+        10 => .ms80,
+        11 => .ms160,
+        else => return b.fail(error.InvalidEnum),
+    };
 }
 
 pub fn validateImpl(v: *const HSNATransmissionPeriodicity) runtime.Error!void { _ = v; }

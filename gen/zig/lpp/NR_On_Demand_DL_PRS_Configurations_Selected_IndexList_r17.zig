@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // NR_On_Demand_DL_PRS_Configurations_Selected_IndexList_r17 is a SEQUENCE OF type
 pub const NR_On_Demand_DL_PRS_Configurations_Selected_IndexList_r17 = []root.DL_PRS_Configuration_ID_r17;
@@ -11,7 +12,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const NR_On_Demand_DL_PRS_Configurati
     b.setPath("NR_On_Demand_DL_PRS_Configurations_Selected_IndexList_r17");
     try runtime.encodeList(b, root.DL_PRS_Configuration_ID_r17, v.*, 1, 8, false, struct {
         fn item(enc: *runtime.Encoder, item_val: *const root.DL_PRS_Configuration_ID_r17) runtime.Error!void {
-            try root.encode_DL_PRS_Configuration_ID_r17(enc, &item_val.*);
+            try internal.encode_DL_PRS_Configuration_ID_r17(enc, &item_val.*);
         }
     }.item);
 }
@@ -22,7 +23,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!NR_On_Demand_DL_PRS_Configu
     b.setPath("NR_On_Demand_DL_PRS_Configurations_Selected_IndexList_r17");
     return try runtime.decodeList(b, root.DL_PRS_Configuration_ID_r17, 1, 8, false, struct {
         fn item(dec: *runtime.Decoder) runtime.Error!root.DL_PRS_Configuration_ID_r17 {
-            return try root.decode_DL_PRS_Configuration_ID_r17(dec);
+            return try internal.decode_DL_PRS_Configuration_ID_r17(dec);
         }
     }.item);
 }

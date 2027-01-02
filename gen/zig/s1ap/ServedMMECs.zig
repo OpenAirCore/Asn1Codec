@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // ServedMMECs is a SEQUENCE OF type
 pub const ServedMMECs = []root.MME_Code;
@@ -11,7 +12,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const ServedMMECs) runtime.Error!void
     b.setPath("ServedMMECs");
     try runtime.encodeList(b, root.MME_Code, v.*, 1, root.maxnoofMMECs, false, struct {
         fn item(enc: *runtime.Encoder, item_val: *const root.MME_Code) runtime.Error!void {
-            try root.encode_MME_Code(enc, &item_val.*);
+            try internal.encode_MME_Code(enc, &item_val.*);
         }
     }.item);
 }
@@ -22,7 +23,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!ServedMMECs {
     b.setPath("ServedMMECs");
     return try runtime.decodeList(b, root.MME_Code, 1, root.maxnoofMMECs, false, struct {
         fn item(dec: *runtime.Decoder) runtime.Error!root.MME_Code {
-            return try root.decode_MME_Code(dec);
+            return try internal.decode_MME_Code(dec);
         }
     }.item);
 }

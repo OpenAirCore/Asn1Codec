@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // LoggedMeasurementConfiguration_r16_IEs is a SEQUENCE type
 pub const LoggedMeasurementConfiguration_r16_IEs = struct {
@@ -15,26 +16,43 @@ pub const LoggedMeasurementConfiguration_r16_IEs = struct {
     bt_name_list_r16: ?root.SetupRelease = null,
     wlan_name_list_r16: ?root.SetupRelease = null,
     sensor_name_list_r16: ?root.SetupRelease = null,
-    logging_duration_r16: root.LoggingDuration_r16 = 0,
+    logging_duration_r16: root.LoggingDuration_r16 = @as(root.LoggingDuration_r16, .min10),
     report_type: root.LoggedMeasurementConfiguration_r16_IEs_ReportType = .{ .none = {} },
     late_non_critical_extension: ?[]u8 = null,
     non_critical_extension: ?root.LoggedMeasurementConfiguration_v1700_IEs = null,
     non_critical_extension_trailing_raw: ?runtime.BitString = null,
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
@@ -48,52 +66,52 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const LoggedMeasurementConfiguration_
     try b.encodeBoolean(v.late_non_critical_extension != null);
     try b.encodeBoolean(v.non_critical_extension_trailing_raw != null);
     b.setPath("LoggedMeasurementConfiguration_r16_IEs.traceReference-r16");
-    try root.encode_TraceReference_r16(b, &v.trace_reference_r16);
+    try internal.encode_TraceReference_r16(b, &v.trace_reference_r16);
     b.setPath("LoggedMeasurementConfiguration_r16_IEs.traceRecordingSessionRef-r16");
     try b.encodeOctetString(v.trace_recording_session_ref_r16, 2, 2);
     b.setPath("LoggedMeasurementConfiguration_r16_IEs.tce-Id-r16");
     try b.encodeOctetString(v.tce_id_r16, 1, 1);
     b.setPath("LoggedMeasurementConfiguration_r16_IEs.absoluteTimeInfo-r16");
-    try root.encode_AbsoluteTimeInfo_r16(b, &v.absolute_time_info_r16);
+    try internal.encode_AbsoluteTimeInfo_r16(b, &v.absolute_time_info_r16);
     if (v.area_configuration_r16 != null) {
         b.setPath("LoggedMeasurementConfiguration_r16_IEs.areaConfiguration-r16");
         if (v.area_configuration_r16) |*val| {
             runtime.ignore(val);
-            try root.encode_AreaConfiguration_r16(b, &val.*);
+            try internal.encode_AreaConfiguration_r16(b, &val.*);
         }
     }
     if (v.plmn_identity_list_r16 != null) {
         b.setPath("LoggedMeasurementConfiguration_r16_IEs.plmn-IdentityList-r16");
         if (v.plmn_identity_list_r16) |*val| {
             runtime.ignore(val);
-            try root.encode_PLMN_IdentityList2_r16(b, &val.*);
+            try internal.encode_PLMN_IdentityList2_r16(b, &val.*);
         }
     }
     if (v.bt_name_list_r16 != null) {
         b.setPath("LoggedMeasurementConfiguration_r16_IEs.bt-NameList-r16");
         if (v.bt_name_list_r16) |*val| {
             runtime.ignore(val);
-            try root.encode_SetupRelease(b, &val.*);
+            try internal.encode_SetupRelease(b, &val.*);
         }
     }
     if (v.wlan_name_list_r16 != null) {
         b.setPath("LoggedMeasurementConfiguration_r16_IEs.wlan-NameList-r16");
         if (v.wlan_name_list_r16) |*val| {
             runtime.ignore(val);
-            try root.encode_SetupRelease(b, &val.*);
+            try internal.encode_SetupRelease(b, &val.*);
         }
     }
     if (v.sensor_name_list_r16 != null) {
         b.setPath("LoggedMeasurementConfiguration_r16_IEs.sensor-NameList-r16");
         if (v.sensor_name_list_r16) |*val| {
             runtime.ignore(val);
-            try root.encode_SetupRelease(b, &val.*);
+            try internal.encode_SetupRelease(b, &val.*);
         }
     }
     b.setPath("LoggedMeasurementConfiguration_r16_IEs.loggingDuration-r16");
-    try root.encode_LoggingDuration_r16(b, &v.logging_duration_r16);
+    try internal.encode_LoggingDuration_r16(b, &v.logging_duration_r16);
     b.setPath("LoggedMeasurementConfiguration_r16_IEs.reportType");
-    try root.encode_LoggedMeasurementConfiguration_r16_IEs_ReportType(b, &v.report_type);
+    try internal.encode_LoggedMeasurementConfiguration_r16_IEs_ReportType(b, &v.report_type);
     if (v.late_non_critical_extension != null) {
         b.setPath("LoggedMeasurementConfiguration_r16_IEs.lateNonCriticalExtension");
         if (v.late_non_critical_extension) |*val| {
@@ -122,47 +140,47 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!LoggedMeasurementConfigurat
     const _p_11 = try b.decodeBoolean();
     const _p_12 = try b.decodeBoolean();
     b.setPath("LoggedMeasurementConfiguration_r16_IEs.traceReference-r16");
-    v.trace_reference_r16 = try root.decode_TraceReference_r16(b);
+    v.trace_reference_r16 = try internal.decode_TraceReference_r16(b);
     b.setPath("LoggedMeasurementConfiguration_r16_IEs.traceRecordingSessionRef-r16");
     v.trace_recording_session_ref_r16 = try b.decodeOctetString(2, 2);
     b.setPath("LoggedMeasurementConfiguration_r16_IEs.tce-Id-r16");
     v.tce_id_r16 = try b.decodeOctetString(1, 1);
     b.setPath("LoggedMeasurementConfiguration_r16_IEs.absoluteTimeInfo-r16");
-    v.absolute_time_info_r16 = try root.decode_AbsoluteTimeInfo_r16(b);
+    v.absolute_time_info_r16 = try internal.decode_AbsoluteTimeInfo_r16(b);
     if (_p_4) {
         b.setPath("LoggedMeasurementConfiguration_r16_IEs.areaConfiguration-r16");
-        v.area_configuration_r16 = try root.decode_AreaConfiguration_r16(b);
+        v.area_configuration_r16 = try internal.decode_AreaConfiguration_r16(b);
     } else {
         v.area_configuration_r16 = null;
     }
     if (_p_5) {
         b.setPath("LoggedMeasurementConfiguration_r16_IEs.plmn-IdentityList-r16");
-        v.plmn_identity_list_r16 = try root.decode_PLMN_IdentityList2_r16(b);
+        v.plmn_identity_list_r16 = try internal.decode_PLMN_IdentityList2_r16(b);
     } else {
         v.plmn_identity_list_r16 = null;
     }
     if (_p_6) {
         b.setPath("LoggedMeasurementConfiguration_r16_IEs.bt-NameList-r16");
-        v.bt_name_list_r16 = try root.decode_SetupRelease(b);
+        v.bt_name_list_r16 = try internal.decode_SetupRelease(b);
     } else {
         v.bt_name_list_r16 = null;
     }
     if (_p_7) {
         b.setPath("LoggedMeasurementConfiguration_r16_IEs.wlan-NameList-r16");
-        v.wlan_name_list_r16 = try root.decode_SetupRelease(b);
+        v.wlan_name_list_r16 = try internal.decode_SetupRelease(b);
     } else {
         v.wlan_name_list_r16 = null;
     }
     if (_p_8) {
         b.setPath("LoggedMeasurementConfiguration_r16_IEs.sensor-NameList-r16");
-        v.sensor_name_list_r16 = try root.decode_SetupRelease(b);
+        v.sensor_name_list_r16 = try internal.decode_SetupRelease(b);
     } else {
         v.sensor_name_list_r16 = null;
     }
     b.setPath("LoggedMeasurementConfiguration_r16_IEs.loggingDuration-r16");
-    v.logging_duration_r16 = try root.decode_LoggingDuration_r16(b);
+    v.logging_duration_r16 = try internal.decode_LoggingDuration_r16(b);
     b.setPath("LoggedMeasurementConfiguration_r16_IEs.reportType");
-    v.report_type = try root.decode_LoggedMeasurementConfiguration_r16_IEs_ReportType(b);
+    v.report_type = try internal.decode_LoggedMeasurementConfiguration_r16_IEs_ReportType(b);
     if (_p_11) {
         b.setPath("LoggedMeasurementConfiguration_r16_IEs.lateNonCriticalExtension");
         v.late_non_critical_extension = try b.decodeOctetString(0, -1);

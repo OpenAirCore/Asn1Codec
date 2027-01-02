@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // UEAppLayerMeasInfoList is a SEQUENCE OF type
 pub const UEAppLayerMeasInfoList = []root.UEAppLayerMeasInfoItem;
@@ -11,7 +12,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const UEAppLayerMeasInfoList) runtime
     b.setPath("UEAppLayerMeasInfoList");
     try runtime.encodeList(b, root.UEAppLayerMeasInfoItem, v.*, 1, root.maxnoofUEAppLayerMeas, false, struct {
         fn item(enc: *runtime.Encoder, item_val: *const root.UEAppLayerMeasInfoItem) runtime.Error!void {
-            try root.encode_UEAppLayerMeasInfoItem(enc, &item_val.*);
+            try internal.encode_UEAppLayerMeasInfoItem(enc, &item_val.*);
         }
     }.item);
 }
@@ -22,7 +23,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!UEAppLayerMeasInfoList {
     b.setPath("UEAppLayerMeasInfoList");
     return try runtime.decodeList(b, root.UEAppLayerMeasInfoItem, 1, root.maxnoofUEAppLayerMeas, false, struct {
         fn item(dec: *runtime.Decoder) runtime.Error!root.UEAppLayerMeasInfoItem {
-            return try root.decode_UEAppLayerMeasInfoItem(dec);
+            return try internal.decode_UEAppLayerMeasInfoItem(dec);
         }
     }.item);
 }

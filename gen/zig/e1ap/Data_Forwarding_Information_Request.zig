@@ -3,30 +3,48 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // Data_Forwarding_Information_Request is a SEQUENCE type
 pub const Data_Forwarding_Information_Request = struct {
-    data_forwarding_request: root.Data_Forwarding_Request = 0,
+    data_forwarding_request: root.Data_Forwarding_Request = @as(root.Data_Forwarding_Request, .ul),
     qo_s_flows_forwarded_on_fwd_tunnels: ?root.QoS_Flow_Mapping_List = null,
     ie_extensions: ?[]root.Data_Forwarding_Information_Request_ExtIEs = null,
     unknown_extension_payloads: []?[]u8 = &.{},
     unknown_extension_raw: runtime.BitString = .{},
     pub fn useTypedExtensions(self: *@This()) void { self.unknown_extension_raw = .{}; }
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
@@ -37,19 +55,19 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const Data_Forwarding_Information_Req
     try b.encodeBoolean(v.qo_s_flows_forwarded_on_fwd_tunnels != null);
     try b.encodeBoolean(v.ie_extensions != null);
     b.setPath("Data_Forwarding_Information_Request.data-Forwarding-Request");
-    try root.encode_Data_Forwarding_Request(b, &v.data_forwarding_request);
+    try internal.encode_Data_Forwarding_Request(b, &v.data_forwarding_request);
     if (v.qo_s_flows_forwarded_on_fwd_tunnels != null) {
         b.setPath("Data_Forwarding_Information_Request.qoS-Flows-Forwarded-On-Fwd-Tunnels");
         if (v.qo_s_flows_forwarded_on_fwd_tunnels) |*val| {
             runtime.ignore(val);
-            try root.encode_QoS_Flow_Mapping_List(b, &val.*);
+            try internal.encode_QoS_Flow_Mapping_List(b, &val.*);
         }
     }
     if (v.ie_extensions != null) {
         b.setPath("Data_Forwarding_Information_Request.iE-Extensions");
         if (v.ie_extensions) |*val| {
             runtime.ignore(val);
-            try runtime.encodeList(b, root.Data_Forwarding_Information_Request_ExtIEs, val.*, 1, root.maxProtocolExtensions, false, root.encode_Data_Forwarding_Information_Request_ExtIEs);
+            try runtime.encodeList(b, root.Data_Forwarding_Information_Request_ExtIEs, val.*, 1, root.maxProtocolExtensions, false, internal.encode_Data_Forwarding_Information_Request_ExtIEs);
         }
     }
     if (has_extensions) {
@@ -86,16 +104,16 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!Data_Forwarding_Information
     const _p_1 = try b.decodeBoolean();
     const _p_2 = try b.decodeBoolean();
     b.setPath("Data_Forwarding_Information_Request.data-Forwarding-Request");
-    v.data_forwarding_request = try root.decode_Data_Forwarding_Request(b);
+    v.data_forwarding_request = try internal.decode_Data_Forwarding_Request(b);
     if (_p_1) {
         b.setPath("Data_Forwarding_Information_Request.qoS-Flows-Forwarded-On-Fwd-Tunnels");
-        v.qo_s_flows_forwarded_on_fwd_tunnels = try root.decode_QoS_Flow_Mapping_List(b);
+        v.qo_s_flows_forwarded_on_fwd_tunnels = try internal.decode_QoS_Flow_Mapping_List(b);
     } else {
         v.qo_s_flows_forwarded_on_fwd_tunnels = null;
     }
     if (_p_2) {
         b.setPath("Data_Forwarding_Information_Request.iE-Extensions");
-        v.ie_extensions = try runtime.decodeList(b, root.Data_Forwarding_Information_Request_ExtIEs, 1, root.maxProtocolExtensions, false, root.decode_Data_Forwarding_Information_Request_ExtIEs);
+        v.ie_extensions = try runtime.decodeList(b, root.Data_Forwarding_Information_Request_ExtIEs, 1, root.maxProtocolExtensions, false, internal.decode_Data_Forwarding_Information_Request_ExtIEs);
     } else {
         v.ie_extensions = null;
     }

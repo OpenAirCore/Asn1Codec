@@ -3,33 +3,58 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
+
+pub const Phy_ParametersFR1_Pdcch_MonitoringSingleOccasion = enum(i64) { supported = 0, };
+pub const Phy_ParametersFR1_Scs_60kHz = enum(i64) { supported = 0, };
+pub const Phy_ParametersFR1_Pdsch_256QAM_FR1 = enum(i64) { supported = 0, };
+pub const Phy_ParametersFR1_Pdsch_RE_MappingFR1_PerSymbol = enum(i64) { n10 = 0, n20 = 1, };
+pub const Phy_ParametersFR1_Pdsch_RE_MappingFR1_PerSlot = enum(i64) { n16 = 0, n32 = 1, n48 = 2, n64 = 3, n80 = 4, n96 = 5, n112 = 6, n128 = 7, n144 = 8, n160 = 9, n176 = 10, n192 = 11, n208 = 12, n224 = 13, n240 = 14, n256 = 15, };
+pub const Phy_ParametersFR1_Pdcch_MonitoringSingleSpanFirst4Sym_r16 = enum(i64) { supported = 0, };
 
 // Phy_ParametersFR1 is a SEQUENCE type
 pub const Phy_ParametersFR1 = struct {
-    pdcch_monitoring_single_occasion: ?i64 = null,
-    scs_60k_hz: ?i64 = null,
-    pdsch_256_qam_fr1: ?i64 = null,
-    pdsch_re_mapping_fr1_per_symbol: ?i64 = null,
-    pdsch_re_mapping_fr1_per_slot: ?i64 = null,
-    pdcch_monitoring_single_span_first4_sym_r16: ?i64 = null,
+    pdcch_monitoring_single_occasion: ?Phy_ParametersFR1_Pdcch_MonitoringSingleOccasion = null,
+    scs_60k_hz: ?Phy_ParametersFR1_Scs_60kHz = null,
+    pdsch_256_qam_fr1: ?Phy_ParametersFR1_Pdsch_256QAM_FR1 = null,
+    pdsch_re_mapping_fr1_per_symbol: ?Phy_ParametersFR1_Pdsch_RE_MappingFR1_PerSymbol = null,
+    pdsch_re_mapping_fr1_per_slot: ?Phy_ParametersFR1_Pdsch_RE_MappingFR1_PerSlot = null,
+    pdcch_monitoring_single_span_first4_sym_r16: ?Phy_ParametersFR1_Pdcch_MonitoringSingleSpanFirst4Sym_r16 = null,
     unknown_extension_payloads: []?[]u8 = &.{},
     unknown_extension_raw: runtime.BitString = .{},
     pub fn useTypedExtensions(self: *@This()) void { self.unknown_extension_raw = .{}; }
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
@@ -47,28 +72,32 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const Phy_ParametersFR1) runtime.Erro
         b.setPath("Phy_ParametersFR1.pdcch-MonitoringSingleOccasion");
         if (v.pdcch_monitoring_single_occasion) |*val| {
             runtime.ignore(val);
-            try b.encodeEnumerated(@as(i64, val.*), 1);
+            const _enum_int_1424: i64 = @intFromEnum(val.*);
+            try b.encodeEnumerated(_enum_int_1424, 1);
         }
     }
     if (v.scs_60k_hz != null) {
         b.setPath("Phy_ParametersFR1.scs-60kHz");
         if (v.scs_60k_hz) |*val| {
             runtime.ignore(val);
-            try b.encodeEnumerated(@as(i64, val.*), 1);
+            const _enum_int_1425: i64 = @intFromEnum(val.*);
+            try b.encodeEnumerated(_enum_int_1425, 1);
         }
     }
     if (v.pdsch_256_qam_fr1 != null) {
         b.setPath("Phy_ParametersFR1.pdsch-256QAM-FR1");
         if (v.pdsch_256_qam_fr1) |*val| {
             runtime.ignore(val);
-            try b.encodeEnumerated(@as(i64, val.*), 1);
+            const _enum_int_1426: i64 = @intFromEnum(val.*);
+            try b.encodeEnumerated(_enum_int_1426, 1);
         }
     }
     if (v.pdsch_re_mapping_fr1_per_symbol != null) {
         b.setPath("Phy_ParametersFR1.pdsch-RE-MappingFR1-PerSymbol");
         if (v.pdsch_re_mapping_fr1_per_symbol) |*val| {
             runtime.ignore(val);
-            try b.encodeEnumerated(@as(i64, val.*), 2);
+            const _enum_int_1427: i64 = @intFromEnum(val.*);
+            try b.encodeEnumerated(_enum_int_1427, 2);
         }
     }
     if (has_extensions) {
@@ -98,7 +127,8 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const Phy_ParametersFR1) runtime.Erro
                 group_payload_0.setPath("Phy_ParametersFR1.pdsch-RE-MappingFR1-PerSlot");
                 if (v.pdsch_re_mapping_fr1_per_slot) |*val| {
                     runtime.ignore(val);
-                    try group_payload_0.encodeEnumerated(@as(i64, val.*), 16);
+                    const _enum_int_1428: i64 = @intFromEnum(val.*);
+                    try group_payload_0.encodeEnumerated(_enum_int_1428, 16);
                 }
             }
             const _group_bytes = group_payload_0.bytes();
@@ -119,7 +149,8 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const Phy_ParametersFR1) runtime.Erro
                 group_payload_1.setPath("Phy_ParametersFR1.pdcch-MonitoringSingleSpanFirst4Sym-r16");
                 if (v.pdcch_monitoring_single_span_first4_sym_r16) |*val| {
                     runtime.ignore(val);
-                    try group_payload_1.encodeEnumerated(@as(i64, val.*), 1);
+                    const _enum_int_1429: i64 = @intFromEnum(val.*);
+                    try group_payload_1.encodeEnumerated(_enum_int_1429, 1);
                 }
             }
             const _group_bytes = group_payload_1.bytes();
@@ -153,25 +184,25 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!Phy_ParametersFR1 {
     const _p_3 = try b.decodeBoolean();
     if (_p_0) {
         b.setPath("Phy_ParametersFR1.pdcch-MonitoringSingleOccasion");
-        v.pdcch_monitoring_single_occasion = try b.decodeEnumerated(1);
+        v.pdcch_monitoring_single_occasion = @enumFromInt(try b.decodeEnumerated(1));
     } else {
         v.pdcch_monitoring_single_occasion = null;
     }
     if (_p_1) {
         b.setPath("Phy_ParametersFR1.scs-60kHz");
-        v.scs_60k_hz = try b.decodeEnumerated(1);
+        v.scs_60k_hz = @enumFromInt(try b.decodeEnumerated(1));
     } else {
         v.scs_60k_hz = null;
     }
     if (_p_2) {
         b.setPath("Phy_ParametersFR1.pdsch-256QAM-FR1");
-        v.pdsch_256_qam_fr1 = try b.decodeEnumerated(1);
+        v.pdsch_256_qam_fr1 = @enumFromInt(try b.decodeEnumerated(1));
     } else {
         v.pdsch_256_qam_fr1 = null;
     }
     if (_p_3) {
         b.setPath("Phy_ParametersFR1.pdsch-RE-MappingFR1-PerSymbol");
-        v.pdsch_re_mapping_fr1_per_symbol = try b.decodeEnumerated(2);
+        v.pdsch_re_mapping_fr1_per_symbol = @enumFromInt(try b.decodeEnumerated(2));
     } else {
         v.pdsch_re_mapping_fr1_per_symbol = null;
     }
@@ -203,7 +234,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!Phy_ParametersFR1 {
                     const p_0 = try payload.decodeBoolean();
                     if (p_0) {
                         payload.setPath("Phy_ParametersFR1.pdsch-RE-MappingFR1-PerSlot");
-                        v.pdsch_re_mapping_fr1_per_slot = try payload.decodeEnumerated(16);
+                        v.pdsch_re_mapping_fr1_per_slot = @enumFromInt(try payload.decodeEnumerated(16));
                     } else {
                         v.pdsch_re_mapping_fr1_per_slot = null;
                     }
@@ -212,7 +243,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!Phy_ParametersFR1 {
                     const p_0 = try payload.decodeBoolean();
                     if (p_0) {
                         payload.setPath("Phy_ParametersFR1.pdcch-MonitoringSingleSpanFirst4Sym-r16");
-                        v.pdcch_monitoring_single_span_first4_sym_r16 = try payload.decodeEnumerated(1);
+                        v.pdcch_monitoring_single_span_first4_sym_r16 = @enumFromInt(try payload.decodeEnumerated(1));
                     } else {
                         v.pdcch_monitoring_single_span_first4_sym_r16 = null;
                     }

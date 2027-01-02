@@ -3,22 +3,23 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // AI_RNTI_r16 is a reference to RNTI_Value
 pub const AI_RNTI_r16 = root.RNTI_Value;
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const AI_RNTI_r16) runtime.Error!void {
     b.setPath("AI_RNTI_r16");
-    return root.encode_RNTI_Value(b, v);
+    return internal.encode_RNTI_Value(b, v);
 }
 
 pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!AI_RNTI_r16 {
     try b.enter();
     defer b.leave();
     b.setPath("AI_RNTI_r16");
-    return root.decode_RNTI_Value(b);
+    return internal.decode_RNTI_Value(b);
 }
 
 pub fn validateImpl(v: *const AI_RNTI_r16) runtime.Error!void {
-    return root.validate_RNTI_Value(v);
+    return internal.validate_RNTI_Value(v);
 }

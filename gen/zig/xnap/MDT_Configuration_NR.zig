@@ -3,10 +3,11 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // MDT_Configuration_NR is a SEQUENCE type
 pub const MDT_Configuration_NR = struct {
-    mdt_activation: root.MDT_Activation = 0,
+    mdt_activation: root.MDT_Activation = @as(root.MDT_Activation, .immediate_mdt_only),
     area_scope_of_mdt_nr: ?root.AreaScopeOfMDT_NR = null,
     mdt_mode_nr: root.MDTMode_NR = .{ .none = {} },
     signalling_based_mdtplmn_list: ?root.MDTPLMNList = null,
@@ -15,20 +16,37 @@ pub const MDT_Configuration_NR = struct {
     unknown_extension_raw: runtime.BitString = .{},
     pub fn useTypedExtensions(self: *@This()) void { self.unknown_extension_raw = .{}; }
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
@@ -40,28 +58,28 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const MDT_Configuration_NR) runtime.E
     try b.encodeBoolean(v.signalling_based_mdtplmn_list != null);
     try b.encodeBoolean(v.ie_extensions != null);
     b.setPath("MDT_Configuration_NR.mdt-Activation");
-    try root.encode_MDT_Activation(b, &v.mdt_activation);
+    try internal.encode_MDT_Activation(b, &v.mdt_activation);
     if (v.area_scope_of_mdt_nr != null) {
         b.setPath("MDT_Configuration_NR.areaScopeOfMDT-NR");
         if (v.area_scope_of_mdt_nr) |*val| {
             runtime.ignore(val);
-            try root.encode_AreaScopeOfMDT_NR(b, &val.*);
+            try internal.encode_AreaScopeOfMDT_NR(b, &val.*);
         }
     }
     b.setPath("MDT_Configuration_NR.mDTMode-NR");
-    try root.encode_MDTMode_NR(b, &v.mdt_mode_nr);
+    try internal.encode_MDTMode_NR(b, &v.mdt_mode_nr);
     if (v.signalling_based_mdtplmn_list != null) {
         b.setPath("MDT_Configuration_NR.signallingBasedMDTPLMNList");
         if (v.signalling_based_mdtplmn_list) |*val| {
             runtime.ignore(val);
-            try root.encode_MDTPLMNList(b, &val.*);
+            try internal.encode_MDTPLMNList(b, &val.*);
         }
     }
     if (v.ie_extensions != null) {
         b.setPath("MDT_Configuration_NR.iE-Extensions");
         if (v.ie_extensions) |*val| {
             runtime.ignore(val);
-            try runtime.encodeList(b, root.MDT_Configuration_NR_ExtIEs, val.*, 1, root.maxProtocolExtensions, false, root.encode_MDT_Configuration_NR_ExtIEs);
+            try runtime.encodeList(b, root.MDT_Configuration_NR_ExtIEs, val.*, 1, root.maxProtocolExtensions, false, internal.encode_MDT_Configuration_NR_ExtIEs);
         }
     }
     if (has_extensions) {
@@ -99,24 +117,24 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!MDT_Configuration_NR {
     const _p_3 = try b.decodeBoolean();
     const _p_4 = try b.decodeBoolean();
     b.setPath("MDT_Configuration_NR.mdt-Activation");
-    v.mdt_activation = try root.decode_MDT_Activation(b);
+    v.mdt_activation = try internal.decode_MDT_Activation(b);
     if (_p_1) {
         b.setPath("MDT_Configuration_NR.areaScopeOfMDT-NR");
-        v.area_scope_of_mdt_nr = try root.decode_AreaScopeOfMDT_NR(b);
+        v.area_scope_of_mdt_nr = try internal.decode_AreaScopeOfMDT_NR(b);
     } else {
         v.area_scope_of_mdt_nr = null;
     }
     b.setPath("MDT_Configuration_NR.mDTMode-NR");
-    v.mdt_mode_nr = try root.decode_MDTMode_NR(b);
+    v.mdt_mode_nr = try internal.decode_MDTMode_NR(b);
     if (_p_3) {
         b.setPath("MDT_Configuration_NR.signallingBasedMDTPLMNList");
-        v.signalling_based_mdtplmn_list = try root.decode_MDTPLMNList(b);
+        v.signalling_based_mdtplmn_list = try internal.decode_MDTPLMNList(b);
     } else {
         v.signalling_based_mdtplmn_list = null;
     }
     if (_p_4) {
         b.setPath("MDT_Configuration_NR.iE-Extensions");
-        v.ie_extensions = try runtime.decodeList(b, root.MDT_Configuration_NR_ExtIEs, 1, root.maxProtocolExtensions, false, root.decode_MDT_Configuration_NR_ExtIEs);
+        v.ie_extensions = try runtime.decodeList(b, root.MDT_Configuration_NR_ExtIEs, 1, root.maxProtocolExtensions, false, internal.decode_MDT_Configuration_NR_ExtIEs);
     } else {
         v.ie_extensions = null;
     }
@@ -157,7 +175,7 @@ pub fn validateImpl(v: *const MDT_Configuration_NR) runtime.Error!void {
             for (items[0..item_i]) |prev| {
                 if (prev.id == item.id) return error.ConstraintViolation;
             }
-            root.validate_MDT_Configuration_NR_ExtIEs(&item) catch return error.ConstraintViolation;
+            internal.validate_MDT_Configuration_NR_ExtIEs(&item) catch return error.ConstraintViolation;
         }
     }
     return;

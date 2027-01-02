@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // BCMRBSetupResponseList is a SEQUENCE OF type
 pub const BCMRBSetupResponseList = []root.BCMRBSetupResponseList_Item;
@@ -11,7 +12,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const BCMRBSetupResponseList) runtime
     b.setPath("BCMRBSetupResponseList");
     try runtime.encodeList(b, root.BCMRBSetupResponseList_Item, v.*, 1, root.maxnoofMRBs, false, struct {
         fn item(enc: *runtime.Encoder, item_val: *const root.BCMRBSetupResponseList_Item) runtime.Error!void {
-            try root.encode_BCMRBSetupResponseList_Item(enc, &item_val.*);
+            try internal.encode_BCMRBSetupResponseList_Item(enc, &item_val.*);
         }
     }.item);
 }
@@ -22,7 +23,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!BCMRBSetupResponseList {
     b.setPath("BCMRBSetupResponseList");
     return try runtime.decodeList(b, root.BCMRBSetupResponseList_Item, 1, root.maxnoofMRBs, false, struct {
         fn item(dec: *runtime.Decoder) runtime.Error!root.BCMRBSetupResponseList_Item {
-            return try root.decode_BCMRBSetupResponseList_Item(dec);
+            return try internal.decode_BCMRBSetupResponseList_Item(dec);
         }
     }.item);
 }

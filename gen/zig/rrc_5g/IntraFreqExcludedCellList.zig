@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // IntraFreqExcludedCellList is a SEQUENCE OF type
 pub const IntraFreqExcludedCellList = []root.PCI_Range;
@@ -11,7 +12,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const IntraFreqExcludedCellList) runt
     b.setPath("IntraFreqExcludedCellList");
     try runtime.encodeList(b, root.PCI_Range, v.*, 1, root.maxCellExcluded, false, struct {
         fn item(enc: *runtime.Encoder, item_val: *const root.PCI_Range) runtime.Error!void {
-            try root.encode_PCI_Range(enc, &item_val.*);
+            try internal.encode_PCI_Range(enc, &item_val.*);
         }
     }.item);
 }
@@ -22,7 +23,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!IntraFreqExcludedCellList {
     b.setPath("IntraFreqExcludedCellList");
     return try runtime.decodeList(b, root.PCI_Range, 1, root.maxCellExcluded, false, struct {
         fn item(dec: *runtime.Decoder) runtime.Error!root.PCI_Range {
-            return try root.decode_PCI_Range(dec);
+            return try internal.decode_PCI_Range(dec);
         }
     }.item);
 }

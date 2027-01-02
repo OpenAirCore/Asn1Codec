@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // GNB_CU_UP_TNLA_To_Remove_List is a SEQUENCE OF type
 pub const GNB_CU_UP_TNLA_To_Remove_List = []root.GNB_CU_UP_TNLA_To_Remove_Item;
@@ -11,7 +12,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const GNB_CU_UP_TNLA_To_Remove_List) 
     b.setPath("GNB_CU_UP_TNLA_To_Remove_List");
     try runtime.encodeList(b, root.GNB_CU_UP_TNLA_To_Remove_Item, v.*, 1, root.maxnoofTNLAssociations, false, struct {
         fn item(enc: *runtime.Encoder, item_val: *const root.GNB_CU_UP_TNLA_To_Remove_Item) runtime.Error!void {
-            try root.encode_GNB_CU_UP_TNLA_To_Remove_Item(enc, &item_val.*);
+            try internal.encode_GNB_CU_UP_TNLA_To_Remove_Item(enc, &item_val.*);
         }
     }.item);
 }
@@ -22,7 +23,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!GNB_CU_UP_TNLA_To_Remove_Li
     b.setPath("GNB_CU_UP_TNLA_To_Remove_List");
     return try runtime.decodeList(b, root.GNB_CU_UP_TNLA_To_Remove_Item, 1, root.maxnoofTNLAssociations, false, struct {
         fn item(dec: *runtime.Decoder) runtime.Error!root.GNB_CU_UP_TNLA_To_Remove_Item {
-            return try root.decode_GNB_CU_UP_TNLA_To_Remove_Item(dec);
+            return try internal.decode_GNB_CU_UP_TNLA_To_Remove_Item(dec);
         }
     }.item);
 }

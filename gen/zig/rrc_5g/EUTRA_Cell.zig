@@ -3,38 +3,56 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // EUTRA_Cell is a SEQUENCE type
 pub const EUTRA_Cell = struct {
     cell_index_eutra: root.EUTRA_CellIndex = 0,
     phys_cell_id: root.EUTRA_PhysCellId = 0,
-    cell_individual_offset: root.EUTRA_Q_OffsetRange = 0,
+    cell_individual_offset: root.EUTRA_Q_OffsetRange = @as(root.EUTRA_Q_OffsetRange, .db_24),
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const EUTRA_Cell) runtime.Error!void {
     b.setPath("EUTRA_Cell");
     b.setPath("EUTRA_Cell.cellIndexEUTRA");
-    try root.encode_EUTRA_CellIndex(b, &v.cell_index_eutra);
+    try internal.encode_EUTRA_CellIndex(b, &v.cell_index_eutra);
     b.setPath("EUTRA_Cell.physCellId");
-    try root.encode_EUTRA_PhysCellId(b, &v.phys_cell_id);
+    try internal.encode_EUTRA_PhysCellId(b, &v.phys_cell_id);
     b.setPath("EUTRA_Cell.cellIndividualOffset");
-    try root.encode_EUTRA_Q_OffsetRange(b, &v.cell_individual_offset);
+    try internal.encode_EUTRA_Q_OffsetRange(b, &v.cell_individual_offset);
 }
 
 pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!EUTRA_Cell {
@@ -43,11 +61,11 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!EUTRA_Cell {
     b.setPath("EUTRA_Cell");
     var v: EUTRA_Cell = .{};
     b.setPath("EUTRA_Cell.cellIndexEUTRA");
-    v.cell_index_eutra = try root.decode_EUTRA_CellIndex(b);
+    v.cell_index_eutra = try internal.decode_EUTRA_CellIndex(b);
     b.setPath("EUTRA_Cell.physCellId");
-    v.phys_cell_id = try root.decode_EUTRA_PhysCellId(b);
+    v.phys_cell_id = try internal.decode_EUTRA_PhysCellId(b);
     b.setPath("EUTRA_Cell.cellIndividualOffset");
-    v.cell_individual_offset = try root.decode_EUTRA_Q_OffsetRange(b);
+    v.cell_individual_offset = try internal.decode_EUTRA_Q_OffsetRange(b);
     return v;
 }
 

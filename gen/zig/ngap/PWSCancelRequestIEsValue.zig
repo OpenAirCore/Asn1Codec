@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // PWSCancelRequestIEsValue is a CHOICE type for PWSCancelRequestIEs values
 pub const PWSCancelRequestIEsValue = union(enum) {
@@ -12,20 +13,37 @@ pub const PWSCancelRequestIEsValue = union(enum) {
     warning_area_list: *root.WarningAreaList,
     cancel_all_warning_messages: *root.CancelAllWarningMessages,
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
@@ -42,16 +60,16 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const PWSCancelRequestIEsValue) runti
     switch (v.*) {
         .none => {},
         .message_identifier => |payload| {
-            try root.encode_MessageIdentifier(b, payload);
+            try internal.encode_MessageIdentifier(b, payload);
         },
         .serial_number => |payload| {
-            try root.encode_SerialNumber(b, payload);
+            try internal.encode_SerialNumber(b, payload);
         },
         .warning_area_list => |payload| {
-            try root.encode_WarningAreaList(b, payload);
+            try internal.encode_WarningAreaList(b, payload);
         },
         .cancel_all_warning_messages => |payload| {
-            try root.encode_CancelAllWarningMessages(b, payload);
+            try internal.encode_CancelAllWarningMessages(b, payload);
         },
     }
 }
@@ -65,7 +83,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!PWSCancelRequestIEsValue {
         0 => {
             if (b.encoding == .aper) b.alignToByte();
             var val_tmp: root.MessageIdentifier = undefined;
-            val_tmp = try root.decode_MessageIdentifier(b);
+            val_tmp = try internal.decode_MessageIdentifier(b);
             const ptr = try b.create(root.MessageIdentifier);
             ptr.* = val_tmp;
             return .{ .message_identifier = ptr };
@@ -73,7 +91,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!PWSCancelRequestIEsValue {
         1 => {
             if (b.encoding == .aper) b.alignToByte();
             var val_tmp: root.SerialNumber = undefined;
-            val_tmp = try root.decode_SerialNumber(b);
+            val_tmp = try internal.decode_SerialNumber(b);
             const ptr = try b.create(root.SerialNumber);
             ptr.* = val_tmp;
             return .{ .serial_number = ptr };
@@ -81,7 +99,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!PWSCancelRequestIEsValue {
         2 => {
             if (b.encoding == .aper) b.alignToByte();
             var val_tmp: root.WarningAreaList = undefined;
-            val_tmp = try root.decode_WarningAreaList(b);
+            val_tmp = try internal.decode_WarningAreaList(b);
             const ptr = try b.create(root.WarningAreaList);
             ptr.* = val_tmp;
             return .{ .warning_area_list = ptr };
@@ -89,7 +107,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!PWSCancelRequestIEsValue {
         3 => {
             if (b.encoding == .aper) b.alignToByte();
             var val_tmp: root.CancelAllWarningMessages = undefined;
-            val_tmp = try root.decode_CancelAllWarningMessages(b);
+            val_tmp = try internal.decode_CancelAllWarningMessages(b);
             const ptr = try b.create(root.CancelAllWarningMessages);
             ptr.* = val_tmp;
             return .{ .cancel_all_warning_messages = ptr };

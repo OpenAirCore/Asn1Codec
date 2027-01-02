@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // CoreNetworkAssistanceInformationForInactive is a SEQUENCE type
 pub const CoreNetworkAssistanceInformationForInactive = struct {
@@ -17,20 +18,37 @@ pub const CoreNetworkAssistanceInformationForInactive = struct {
     unknown_extension_raw: runtime.BitString = .{},
     pub fn useTypedExtensions(self: *@This()) void { self.unknown_extension_raw = .{}; }
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
@@ -43,37 +61,37 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const CoreNetworkAssistanceInformatio
     try b.encodeBoolean(v.expected_ue_behaviour != null);
     try b.encodeBoolean(v.ie_extensions != null);
     b.setPath("CoreNetworkAssistanceInformationForInactive.uEIdentityIndexValue");
-    try root.encode_UEIdentityIndexValue(b, &v.ue_identity_index_value);
+    try internal.encode_UEIdentityIndexValue(b, &v.ue_identity_index_value);
     if (v.ue_specific_drx != null) {
         b.setPath("CoreNetworkAssistanceInformationForInactive.uESpecificDRX");
         if (v.ue_specific_drx) |*val| {
             runtime.ignore(val);
-            try root.encode_PagingDRX(b, &val.*);
+            try internal.encode_PagingDRX(b, &val.*);
         }
     }
     b.setPath("CoreNetworkAssistanceInformationForInactive.periodicRegistrationUpdateTimer");
-    try root.encode_PeriodicRegistrationUpdateTimer(b, &v.periodic_registration_update_timer);
+    try internal.encode_PeriodicRegistrationUpdateTimer(b, &v.periodic_registration_update_timer);
     if (v.mico_mode_indication != null) {
         b.setPath("CoreNetworkAssistanceInformationForInactive.mICOModeIndication");
         if (v.mico_mode_indication) |*val| {
             runtime.ignore(val);
-            try root.encode_MICOModeIndication(b, &val.*);
+            try internal.encode_MICOModeIndication(b, &val.*);
         }
     }
     b.setPath("CoreNetworkAssistanceInformationForInactive.tAIListForInactive");
-    try root.encode_TAIListForInactive(b, &v.tai_list_for_inactive);
+    try internal.encode_TAIListForInactive(b, &v.tai_list_for_inactive);
     if (v.expected_ue_behaviour != null) {
         b.setPath("CoreNetworkAssistanceInformationForInactive.expectedUEBehaviour");
         if (v.expected_ue_behaviour) |*val| {
             runtime.ignore(val);
-            try root.encode_ExpectedUEBehaviour(b, &val.*);
+            try internal.encode_ExpectedUEBehaviour(b, &val.*);
         }
     }
     if (v.ie_extensions != null) {
         b.setPath("CoreNetworkAssistanceInformationForInactive.iE-Extensions");
         if (v.ie_extensions) |*val| {
             runtime.ignore(val);
-            try runtime.encodeList(b, root.CoreNetworkAssistanceInformationForInactive_ExtIEs, val.*, 1, root.maxProtocolExtensions, false, root.encode_CoreNetworkAssistanceInformationForInactive_ExtIEs);
+            try runtime.encodeList(b, root.CoreNetworkAssistanceInformationForInactive_ExtIEs, val.*, 1, root.maxProtocolExtensions, false, internal.encode_CoreNetworkAssistanceInformationForInactive_ExtIEs);
         }
     }
     if (has_extensions) {
@@ -112,32 +130,32 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!CoreNetworkAssistanceInform
     const _p_5 = try b.decodeBoolean();
     const _p_6 = try b.decodeBoolean();
     b.setPath("CoreNetworkAssistanceInformationForInactive.uEIdentityIndexValue");
-    v.ue_identity_index_value = try root.decode_UEIdentityIndexValue(b);
+    v.ue_identity_index_value = try internal.decode_UEIdentityIndexValue(b);
     if (_p_1) {
         b.setPath("CoreNetworkAssistanceInformationForInactive.uESpecificDRX");
-        v.ue_specific_drx = try root.decode_PagingDRX(b);
+        v.ue_specific_drx = try internal.decode_PagingDRX(b);
     } else {
         v.ue_specific_drx = null;
     }
     b.setPath("CoreNetworkAssistanceInformationForInactive.periodicRegistrationUpdateTimer");
-    v.periodic_registration_update_timer = try root.decode_PeriodicRegistrationUpdateTimer(b);
+    v.periodic_registration_update_timer = try internal.decode_PeriodicRegistrationUpdateTimer(b);
     if (_p_3) {
         b.setPath("CoreNetworkAssistanceInformationForInactive.mICOModeIndication");
-        v.mico_mode_indication = try root.decode_MICOModeIndication(b);
+        v.mico_mode_indication = try internal.decode_MICOModeIndication(b);
     } else {
         v.mico_mode_indication = null;
     }
     b.setPath("CoreNetworkAssistanceInformationForInactive.tAIListForInactive");
-    v.tai_list_for_inactive = try root.decode_TAIListForInactive(b);
+    v.tai_list_for_inactive = try internal.decode_TAIListForInactive(b);
     if (_p_5) {
         b.setPath("CoreNetworkAssistanceInformationForInactive.expectedUEBehaviour");
-        v.expected_ue_behaviour = try root.decode_ExpectedUEBehaviour(b);
+        v.expected_ue_behaviour = try internal.decode_ExpectedUEBehaviour(b);
     } else {
         v.expected_ue_behaviour = null;
     }
     if (_p_6) {
         b.setPath("CoreNetworkAssistanceInformationForInactive.iE-Extensions");
-        v.ie_extensions = try runtime.decodeList(b, root.CoreNetworkAssistanceInformationForInactive_ExtIEs, 1, root.maxProtocolExtensions, false, root.decode_CoreNetworkAssistanceInformationForInactive_ExtIEs);
+        v.ie_extensions = try runtime.decodeList(b, root.CoreNetworkAssistanceInformationForInactive_ExtIEs, 1, root.maxProtocolExtensions, false, internal.decode_CoreNetworkAssistanceInformationForInactive_ExtIEs);
     } else {
         v.ie_extensions = null;
     }
@@ -178,7 +196,7 @@ pub fn validateImpl(v: *const CoreNetworkAssistanceInformationForInactive) runti
             for (items[0..item_i]) |prev| {
                 if (prev.id == item.id) return error.ConstraintViolation;
             }
-            root.validate_CoreNetworkAssistanceInformationForInactive_ExtIEs(&item) catch return error.ConstraintViolation;
+            internal.validate_CoreNetworkAssistanceInformationForInactive_ExtIEs(&item) catch return error.ConstraintViolation;
         }
     }
     return;

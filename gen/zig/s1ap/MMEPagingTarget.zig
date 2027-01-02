@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // MMEPagingTarget is a CHOICE type
 pub const MMEPagingTargetUnknownExtension = struct {
@@ -16,20 +17,37 @@ pub const MMEPagingTarget = union(enum) {
     tai: *root.TAI,
     unknown_extension: MMEPagingTargetUnknownExtension,
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
@@ -57,7 +75,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const MMEPagingTarget) runtime.Error!
             try b.encodeBoolean(false);
             try b.encodeEnumerated(0, 2);
             b.setPath("MMEPagingTarget.global-ENB-ID");
-            try root.encode_Global_ENB_ID(b, &payload.*);
+            try internal.encode_Global_ENB_ID(b, &payload.*);
             return;
         },
         .tai => |payload| {
@@ -65,7 +83,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const MMEPagingTarget) runtime.Error!
             try b.encodeBoolean(false);
             try b.encodeEnumerated(1, 2);
             b.setPath("MMEPagingTarget.tAI");
-            try root.encode_TAI(b, &payload.*);
+            try internal.encode_TAI(b, &payload.*);
             return;
         },
     }
@@ -86,7 +104,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!MMEPagingTarget {
         0 => {
             b.setPath("MMEPagingTarget.global-ENB-ID");
             var _val: root.Global_ENB_ID = undefined;
-            _val = try root.decode_Global_ENB_ID(b);
+            _val = try internal.decode_Global_ENB_ID(b);
             const _ptr = try b.create(root.Global_ENB_ID);
             _ptr.* = _val;
             return .{ .global_enb_id = _ptr };
@@ -94,7 +112,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!MMEPagingTarget {
         1 => {
             b.setPath("MMEPagingTarget.tAI");
             var _val: root.TAI = undefined;
-            _val = try root.decode_TAI(b);
+            _val = try internal.decode_TAI(b);
             const _ptr = try b.create(root.TAI);
             _ptr.* = _val;
             return .{ .tai = _ptr };

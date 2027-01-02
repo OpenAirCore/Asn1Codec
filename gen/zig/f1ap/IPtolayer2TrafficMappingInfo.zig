@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // IPtolayer2TrafficMappingInfo is a SEQUENCE type
 pub const IPtolayer2TrafficMappingInfo = struct {
@@ -13,20 +14,37 @@ pub const IPtolayer2TrafficMappingInfo = struct {
     unknown_extension_raw: runtime.BitString = .{},
     pub fn useTypedExtensions(self: *@This()) void { self.unknown_extension_raw = .{}; }
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
@@ -41,21 +59,21 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const IPtolayer2TrafficMappingInfo) r
         b.setPath("IPtolayer2TrafficMappingInfo.iPtolayer2TrafficMappingInfoToAdd");
         if (v.i_ptolayer2_traffic_mapping_info_to_add) |*val| {
             runtime.ignore(val);
-            try root.encode_IPtolayer2TrafficMappingInfoList(b, &val.*);
+            try internal.encode_IPtolayer2TrafficMappingInfoList(b, &val.*);
         }
     }
     if (v.i_ptolayer2_traffic_mapping_info_to_remove != null) {
         b.setPath("IPtolayer2TrafficMappingInfo.iPtolayer2TrafficMappingInfoToRemove");
         if (v.i_ptolayer2_traffic_mapping_info_to_remove) |*val| {
             runtime.ignore(val);
-            try root.encode_MappingInformationtoRemove(b, &val.*);
+            try internal.encode_MappingInformationtoRemove(b, &val.*);
         }
     }
     if (v.ie_extensions != null) {
         b.setPath("IPtolayer2TrafficMappingInfo.iE-Extensions");
         if (v.ie_extensions) |*val| {
             runtime.ignore(val);
-            try runtime.encodeList(b, root.IPtolayer2TrafficMappingInfo_ItemExtIEs, val.*, 1, root.maxProtocolExtensions, false, root.encode_IPtolayer2TrafficMappingInfo_ItemExtIEs);
+            try runtime.encodeList(b, root.IPtolayer2TrafficMappingInfo_ItemExtIEs, val.*, 1, root.maxProtocolExtensions, false, internal.encode_IPtolayer2TrafficMappingInfo_ItemExtIEs);
         }
     }
     if (has_extensions) {
@@ -94,19 +112,19 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!IPtolayer2TrafficMappingInf
     const _p_2 = try b.decodeBoolean();
     if (_p_0) {
         b.setPath("IPtolayer2TrafficMappingInfo.iPtolayer2TrafficMappingInfoToAdd");
-        v.i_ptolayer2_traffic_mapping_info_to_add = try root.decode_IPtolayer2TrafficMappingInfoList(b);
+        v.i_ptolayer2_traffic_mapping_info_to_add = try internal.decode_IPtolayer2TrafficMappingInfoList(b);
     } else {
         v.i_ptolayer2_traffic_mapping_info_to_add = null;
     }
     if (_p_1) {
         b.setPath("IPtolayer2TrafficMappingInfo.iPtolayer2TrafficMappingInfoToRemove");
-        v.i_ptolayer2_traffic_mapping_info_to_remove = try root.decode_MappingInformationtoRemove(b);
+        v.i_ptolayer2_traffic_mapping_info_to_remove = try internal.decode_MappingInformationtoRemove(b);
     } else {
         v.i_ptolayer2_traffic_mapping_info_to_remove = null;
     }
     if (_p_2) {
         b.setPath("IPtolayer2TrafficMappingInfo.iE-Extensions");
-        v.ie_extensions = try runtime.decodeList(b, root.IPtolayer2TrafficMappingInfo_ItemExtIEs, 1, root.maxProtocolExtensions, false, root.decode_IPtolayer2TrafficMappingInfo_ItemExtIEs);
+        v.ie_extensions = try runtime.decodeList(b, root.IPtolayer2TrafficMappingInfo_ItemExtIEs, 1, root.maxProtocolExtensions, false, internal.decode_IPtolayer2TrafficMappingInfo_ItemExtIEs);
     } else {
         v.ie_extensions = null;
     }

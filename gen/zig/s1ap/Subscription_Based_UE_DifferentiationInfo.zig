@@ -3,34 +3,57 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
+
+pub const Subscription_Based_UE_DifferentiationInfo_PeriodicCommunicationIndicator = enum(i64) { periodically = 0, ondemand = 1, _, };
+pub const Subscription_Based_UE_DifferentiationInfo_StationaryIndication = enum(i64) { stationary = 0, mobile = 1, _, };
+pub const Subscription_Based_UE_DifferentiationInfo_TrafficProfile = enum(i64) { single_packet = 0, dual_packets = 1, multiple_packets = 2, _, };
+pub const Subscription_Based_UE_DifferentiationInfo_BatteryIndication = enum(i64) { battery_powered = 0, battery_powered_not_rechargeable_or_replaceable = 1, not_battery_powered = 2, _, };
 
 // Subscription_Based_UE_DifferentiationInfo is a SEQUENCE type
 pub const Subscription_Based_UE_DifferentiationInfo = struct {
-    periodic_communication_indicator: ?i64 = null,
+    periodic_communication_indicator: ?Subscription_Based_UE_DifferentiationInfo_PeriodicCommunicationIndicator = null,
     periodic_time: ?i64 = null,
     scheduled_communication_time: ?root.ScheduledCommunicationTime = null,
-    stationary_indication: ?i64 = null,
-    traffic_profile: ?i64 = null,
-    battery_indication: ?i64 = null,
+    stationary_indication: ?Subscription_Based_UE_DifferentiationInfo_StationaryIndication = null,
+    traffic_profile: ?Subscription_Based_UE_DifferentiationInfo_TrafficProfile = null,
+    battery_indication: ?Subscription_Based_UE_DifferentiationInfo_BatteryIndication = null,
     ie_extensions: ?[]root.Subscription_Based_UE_DifferentiationInfo_ExtIEs = null,
     unknown_extension_payloads: []?[]u8 = &.{},
     unknown_extension_raw: runtime.BitString = .{},
     pub fn useTypedExtensions(self: *@This()) void { self.unknown_extension_raw = .{}; }
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
@@ -49,12 +72,13 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const Subscription_Based_UE_Different
         b.setPath("Subscription_Based_UE_DifferentiationInfo.periodicCommunicationIndicator");
         if (v.periodic_communication_indicator) |*val| {
             runtime.ignore(val);
-            if (val.* < 2) {
+            const _enum_int_33: i64 = @intFromEnum(val.*);
+            if (_enum_int_33 < 2) {
                 try b.encodeBoolean(false);
-                try b.encodeConstrainedInt(@as(i64, val.*), 0, 1);
+                try b.encodeConstrainedInt(_enum_int_33, 0, 1);
             } else {
                 try b.encodeBoolean(true);
-                try b.encodeNormallySmallLength(@as(i64, val.*) - 2);
+                try b.encodeNormallySmallLength(_enum_int_33 - 2);
             }
         }
     }
@@ -69,19 +93,20 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const Subscription_Based_UE_Different
         b.setPath("Subscription_Based_UE_DifferentiationInfo.scheduledCommunicationTime");
         if (v.scheduled_communication_time) |*val| {
             runtime.ignore(val);
-            try root.encode_ScheduledCommunicationTime(b, &val.*);
+            try internal.encode_ScheduledCommunicationTime(b, &val.*);
         }
     }
     if (v.stationary_indication != null) {
         b.setPath("Subscription_Based_UE_DifferentiationInfo.stationaryIndication");
         if (v.stationary_indication) |*val| {
             runtime.ignore(val);
-            if (val.* < 2) {
+            const _enum_int_34: i64 = @intFromEnum(val.*);
+            if (_enum_int_34 < 2) {
                 try b.encodeBoolean(false);
-                try b.encodeConstrainedInt(@as(i64, val.*), 0, 1);
+                try b.encodeConstrainedInt(_enum_int_34, 0, 1);
             } else {
                 try b.encodeBoolean(true);
-                try b.encodeNormallySmallLength(@as(i64, val.*) - 2);
+                try b.encodeNormallySmallLength(_enum_int_34 - 2);
             }
         }
     }
@@ -89,12 +114,13 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const Subscription_Based_UE_Different
         b.setPath("Subscription_Based_UE_DifferentiationInfo.trafficProfile");
         if (v.traffic_profile) |*val| {
             runtime.ignore(val);
-            if (val.* < 3) {
+            const _enum_int_35: i64 = @intFromEnum(val.*);
+            if (_enum_int_35 < 3) {
                 try b.encodeBoolean(false);
-                try b.encodeConstrainedInt(@as(i64, val.*), 0, 2);
+                try b.encodeConstrainedInt(_enum_int_35, 0, 2);
             } else {
                 try b.encodeBoolean(true);
-                try b.encodeNormallySmallLength(@as(i64, val.*) - 3);
+                try b.encodeNormallySmallLength(_enum_int_35 - 3);
             }
         }
     }
@@ -102,12 +128,13 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const Subscription_Based_UE_Different
         b.setPath("Subscription_Based_UE_DifferentiationInfo.batteryIndication");
         if (v.battery_indication) |*val| {
             runtime.ignore(val);
-            if (val.* < 3) {
+            const _enum_int_36: i64 = @intFromEnum(val.*);
+            if (_enum_int_36 < 3) {
                 try b.encodeBoolean(false);
-                try b.encodeConstrainedInt(@as(i64, val.*), 0, 2);
+                try b.encodeConstrainedInt(_enum_int_36, 0, 2);
             } else {
                 try b.encodeBoolean(true);
-                try b.encodeNormallySmallLength(@as(i64, val.*) - 3);
+                try b.encodeNormallySmallLength(_enum_int_36 - 3);
             }
         }
     }
@@ -115,7 +142,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const Subscription_Based_UE_Different
         b.setPath("Subscription_Based_UE_DifferentiationInfo.iE-Extensions");
         if (v.ie_extensions) |*val| {
             runtime.ignore(val);
-            try runtime.encodeList(b, root.Subscription_Based_UE_DifferentiationInfo_ExtIEs, val.*, 1, root.maxProtocolExtensions, false, root.encode_Subscription_Based_UE_DifferentiationInfo_ExtIEs);
+            try runtime.encodeList(b, root.Subscription_Based_UE_DifferentiationInfo_ExtIEs, val.*, 1, root.maxProtocolExtensions, false, internal.encode_Subscription_Based_UE_DifferentiationInfo_ExtIEs);
         }
     }
     if (has_extensions) {
@@ -158,12 +185,13 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!Subscription_Based_UE_Diffe
     const _p_6 = try b.decodeBoolean();
     if (_p_0) {
         b.setPath("Subscription_Based_UE_DifferentiationInfo.periodicCommunicationIndicator");
-        const _ext_val_17 = try b.decodeBoolean();
-        if (_ext_val_17) {
-            const _ns_val_18 = try b.decodeNormallySmallLength();
-            v.periodic_communication_indicator = 2 + _ns_val_18;
+        const _ext_val_37 = try b.decodeBoolean();
+        if (_ext_val_37) {
+            const _ns_val_38 = try b.decodeNormallySmallLength();
+            const _enum_raw_39 = std.math.add(i64, 2, _ns_val_38) catch return b.fail(error.ConstraintViolation);
+            v.periodic_communication_indicator = @enumFromInt(_enum_raw_39);
         } else {
-            v.periodic_communication_indicator = try b.decodeConstrainedInt(0, 1);
+            v.periodic_communication_indicator = @enumFromInt(try b.decodeConstrainedInt(0, 1));
         }
     } else {
         v.periodic_communication_indicator = null;
@@ -176,49 +204,52 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!Subscription_Based_UE_Diffe
     }
     if (_p_2) {
         b.setPath("Subscription_Based_UE_DifferentiationInfo.scheduledCommunicationTime");
-        v.scheduled_communication_time = try root.decode_ScheduledCommunicationTime(b);
+        v.scheduled_communication_time = try internal.decode_ScheduledCommunicationTime(b);
     } else {
         v.scheduled_communication_time = null;
     }
     if (_p_3) {
         b.setPath("Subscription_Based_UE_DifferentiationInfo.stationaryIndication");
-        const _ext_val_19 = try b.decodeBoolean();
-        if (_ext_val_19) {
-            const _ns_val_20 = try b.decodeNormallySmallLength();
-            v.stationary_indication = 2 + _ns_val_20;
+        const _ext_val_40 = try b.decodeBoolean();
+        if (_ext_val_40) {
+            const _ns_val_41 = try b.decodeNormallySmallLength();
+            const _enum_raw_42 = std.math.add(i64, 2, _ns_val_41) catch return b.fail(error.ConstraintViolation);
+            v.stationary_indication = @enumFromInt(_enum_raw_42);
         } else {
-            v.stationary_indication = try b.decodeConstrainedInt(0, 1);
+            v.stationary_indication = @enumFromInt(try b.decodeConstrainedInt(0, 1));
         }
     } else {
         v.stationary_indication = null;
     }
     if (_p_4) {
         b.setPath("Subscription_Based_UE_DifferentiationInfo.trafficProfile");
-        const _ext_val_21 = try b.decodeBoolean();
-        if (_ext_val_21) {
-            const _ns_val_22 = try b.decodeNormallySmallLength();
-            v.traffic_profile = 3 + _ns_val_22;
+        const _ext_val_43 = try b.decodeBoolean();
+        if (_ext_val_43) {
+            const _ns_val_44 = try b.decodeNormallySmallLength();
+            const _enum_raw_45 = std.math.add(i64, 3, _ns_val_44) catch return b.fail(error.ConstraintViolation);
+            v.traffic_profile = @enumFromInt(_enum_raw_45);
         } else {
-            v.traffic_profile = try b.decodeConstrainedInt(0, 2);
+            v.traffic_profile = @enumFromInt(try b.decodeConstrainedInt(0, 2));
         }
     } else {
         v.traffic_profile = null;
     }
     if (_p_5) {
         b.setPath("Subscription_Based_UE_DifferentiationInfo.batteryIndication");
-        const _ext_val_23 = try b.decodeBoolean();
-        if (_ext_val_23) {
-            const _ns_val_24 = try b.decodeNormallySmallLength();
-            v.battery_indication = 3 + _ns_val_24;
+        const _ext_val_46 = try b.decodeBoolean();
+        if (_ext_val_46) {
+            const _ns_val_47 = try b.decodeNormallySmallLength();
+            const _enum_raw_48 = std.math.add(i64, 3, _ns_val_47) catch return b.fail(error.ConstraintViolation);
+            v.battery_indication = @enumFromInt(_enum_raw_48);
         } else {
-            v.battery_indication = try b.decodeConstrainedInt(0, 2);
+            v.battery_indication = @enumFromInt(try b.decodeConstrainedInt(0, 2));
         }
     } else {
         v.battery_indication = null;
     }
     if (_p_6) {
         b.setPath("Subscription_Based_UE_DifferentiationInfo.iE-Extensions");
-        v.ie_extensions = try runtime.decodeList(b, root.Subscription_Based_UE_DifferentiationInfo_ExtIEs, 1, root.maxProtocolExtensions, false, root.decode_Subscription_Based_UE_DifferentiationInfo_ExtIEs);
+        v.ie_extensions = try runtime.decodeList(b, root.Subscription_Based_UE_DifferentiationInfo_ExtIEs, 1, root.maxProtocolExtensions, false, internal.decode_Subscription_Based_UE_DifferentiationInfo_ExtIEs);
     } else {
         v.ie_extensions = null;
     }

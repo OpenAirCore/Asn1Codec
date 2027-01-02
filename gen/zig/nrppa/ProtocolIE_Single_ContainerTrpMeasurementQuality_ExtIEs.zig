@@ -3,14 +3,15 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 pub const ProtocolIE_Single_ContainerTrpMeasurementQuality_ExtIEs = root.ProtocolIE_Single_Container;
 pub fn encodeImpl(b: *runtime.Encoder, v: *const ProtocolIE_Single_ContainerTrpMeasurementQuality_ExtIEs) runtime.Error!void {
-    return root.encode_ProtocolIE_Single_Container(b, v);
+    return internal.encode_ProtocolIE_Single_Container(b, v);
 }
 pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!ProtocolIE_Single_ContainerTrpMeasurementQuality_ExtIEs {
-    return root.decode_ProtocolIE_Single_Container(b);
+    return internal.decode_ProtocolIE_Single_Container(b);
 }
 pub fn validateImpl(v: *const ProtocolIE_Single_ContainerTrpMeasurementQuality_ExtIEs) runtime.Error!void {
-    return root.validate_ProtocolIE_Single_Container(v);
+    return internal.validate_ProtocolIE_Single_Container(v);
 }

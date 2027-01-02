@@ -3,35 +3,58 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
+
+pub const PRS_ProcessingCapabilityOutsideMGinPPWperType_r17_Ppw_durationOfPRS_Processing_r17_Ppw_durationOfPRS_Processing2_r17_Ppw_durationOfPRS_ProcessingSymbolsN2_r17 = enum(i64) { ms_dot125 = 0, ms_dot25 = 1, ms_dot5 = 2, ms1 = 3, ms2 = 4, ms3 = 5, ms4 = 6, ms5 = 7, ms6 = 8, ms8 = 9, ms12 = 10, };
+pub const PRS_ProcessingCapabilityOutsideMGinPPWperType_r17_Ppw_durationOfPRS_Processing_r17_Ppw_durationOfPRS_Processing2_r17_Ppw_durationOfPRS_ProcessingSymbolsT2_r17 = enum(i64) { ms4 = 0, ms5 = 1, ms6 = 2, ms8 = 3, };
 
 // PRS_ProcessingCapabilityOutsideMGinPPWperType_r17_Ppw_durationOfPRS_Processing_r17_Ppw_durationOfPRS_Processing2_r17 is a SEQUENCE type
 pub const PRS_ProcessingCapabilityOutsideMGinPPWperType_r17_Ppw_durationOfPRS_Processing_r17_Ppw_durationOfPRS_Processing2_r17 = struct {
-    ppw_duration_of_prs_processing_symbols_n2_r17: i64 = 0,
-    ppw_duration_of_prs_processing_symbols_t2_r17: i64 = 0,
+    ppw_duration_of_prs_processing_symbols_n2_r17: PRS_ProcessingCapabilityOutsideMGinPPWperType_r17_Ppw_durationOfPRS_Processing_r17_Ppw_durationOfPRS_Processing2_r17_Ppw_durationOfPRS_ProcessingSymbolsN2_r17 = @as(PRS_ProcessingCapabilityOutsideMGinPPWperType_r17_Ppw_durationOfPRS_Processing_r17_Ppw_durationOfPRS_Processing2_r17_Ppw_durationOfPRS_ProcessingSymbolsN2_r17, .ms_dot125),
+    ppw_duration_of_prs_processing_symbols_t2_r17: PRS_ProcessingCapabilityOutsideMGinPPWperType_r17_Ppw_durationOfPRS_Processing_r17_Ppw_durationOfPRS_Processing2_r17_Ppw_durationOfPRS_ProcessingSymbolsT2_r17 = @as(PRS_ProcessingCapabilityOutsideMGinPPWperType_r17_Ppw_durationOfPRS_Processing_r17_Ppw_durationOfPRS_Processing2_r17_Ppw_durationOfPRS_ProcessingSymbolsT2_r17, .ms4),
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const PRS_ProcessingCapabilityOutsideMGinPPWperType_r17_Ppw_durationOfPRS_Processing_r17_Ppw_durationOfPRS_Processing2_r17) runtime.Error!void {
     b.setPath("PRS_ProcessingCapabilityOutsideMGinPPWperType_r17_Ppw_durationOfPRS_Processing_r17_Ppw_durationOfPRS_Processing2_r17");
     b.setPath("PRS_ProcessingCapabilityOutsideMGinPPWperType_r17_Ppw_durationOfPRS_Processing_r17_Ppw_durationOfPRS_Processing2_r17.ppw-durationOfPRS-ProcessingSymbolsN2-r17");
-    try b.encodeEnumerated(@as(i64, v.ppw_duration_of_prs_processing_symbols_n2_r17), 11);
+    const _enum_int_2413: i64 = @intFromEnum(v.ppw_duration_of_prs_processing_symbols_n2_r17);
+    try b.encodeEnumerated(_enum_int_2413, 11);
     b.setPath("PRS_ProcessingCapabilityOutsideMGinPPWperType_r17_Ppw_durationOfPRS_Processing_r17_Ppw_durationOfPRS_Processing2_r17.ppw-durationOfPRS-ProcessingSymbolsT2-r17");
-    try b.encodeEnumerated(@as(i64, v.ppw_duration_of_prs_processing_symbols_t2_r17), 4);
+    const _enum_int_2414: i64 = @intFromEnum(v.ppw_duration_of_prs_processing_symbols_t2_r17);
+    try b.encodeEnumerated(_enum_int_2414, 4);
 }
 
 pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!PRS_ProcessingCapabilityOutsideMGinPPWperType_r17_Ppw_durationOfPRS_Processing_r17_Ppw_durationOfPRS_Processing2_r17 {
@@ -40,9 +63,9 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!PRS_ProcessingCapabilityOut
     b.setPath("PRS_ProcessingCapabilityOutsideMGinPPWperType_r17_Ppw_durationOfPRS_Processing_r17_Ppw_durationOfPRS_Processing2_r17");
     var v: PRS_ProcessingCapabilityOutsideMGinPPWperType_r17_Ppw_durationOfPRS_Processing_r17_Ppw_durationOfPRS_Processing2_r17 = .{};
     b.setPath("PRS_ProcessingCapabilityOutsideMGinPPWperType_r17_Ppw_durationOfPRS_Processing_r17_Ppw_durationOfPRS_Processing2_r17.ppw-durationOfPRS-ProcessingSymbolsN2-r17");
-    v.ppw_duration_of_prs_processing_symbols_n2_r17 = try b.decodeEnumerated(11);
+    v.ppw_duration_of_prs_processing_symbols_n2_r17 = @enumFromInt(try b.decodeEnumerated(11));
     b.setPath("PRS_ProcessingCapabilityOutsideMGinPPWperType_r17_Ppw_durationOfPRS_Processing_r17_Ppw_durationOfPRS_Processing2_r17.ppw-durationOfPRS-ProcessingSymbolsT2-r17");
-    v.ppw_duration_of_prs_processing_symbols_t2_r17 = try b.decodeEnumerated(4);
+    v.ppw_duration_of_prs_processing_symbols_t2_r17 = @enumFromInt(try b.decodeEnumerated(4));
     return v;
 }
 

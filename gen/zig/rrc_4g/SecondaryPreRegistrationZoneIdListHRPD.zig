@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // SecondaryPreRegistrationZoneIdListHRPD is a SEQUENCE OF type
 pub const SecondaryPreRegistrationZoneIdListHRPD = []root.PreRegistrationZoneIdHRPD;
@@ -11,7 +12,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const SecondaryPreRegistrationZoneIdL
     b.setPath("SecondaryPreRegistrationZoneIdListHRPD");
     try runtime.encodeList(b, root.PreRegistrationZoneIdHRPD, v.*, 1, 2, false, struct {
         fn item(enc: *runtime.Encoder, item_val: *const root.PreRegistrationZoneIdHRPD) runtime.Error!void {
-            try root.encode_PreRegistrationZoneIdHRPD(enc, &item_val.*);
+            try internal.encode_PreRegistrationZoneIdHRPD(enc, &item_val.*);
         }
     }.item);
 }
@@ -22,7 +23,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SecondaryPreRegistrationZon
     b.setPath("SecondaryPreRegistrationZoneIdListHRPD");
     return try runtime.decodeList(b, root.PreRegistrationZoneIdHRPD, 1, 2, false, struct {
         fn item(dec: *runtime.Decoder) runtime.Error!root.PreRegistrationZoneIdHRPD {
-            return try root.decode_PreRegistrationZoneIdHRPD(dec);
+            return try internal.decode_PreRegistrationZoneIdHRPD(dec);
         }
     }.item);
 }

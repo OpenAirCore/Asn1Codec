@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // TimeWindowInformation_SRS_List is a SEQUENCE OF type
 pub const TimeWindowInformation_SRS_List = []root.TimeWindowInformation_SRS_Item;
@@ -11,7 +12,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const TimeWindowInformation_SRS_List)
     b.setPath("TimeWindowInformation_SRS_List");
     try runtime.encodeList(b, root.TimeWindowInformation_SRS_Item, v.*, 1, root.maxnoofTimeWindowSRS, false, struct {
         fn item(enc: *runtime.Encoder, item_val: *const root.TimeWindowInformation_SRS_Item) runtime.Error!void {
-            try root.encode_TimeWindowInformation_SRS_Item(enc, &item_val.*);
+            try internal.encode_TimeWindowInformation_SRS_Item(enc, &item_val.*);
         }
     }.item);
 }
@@ -22,7 +23,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!TimeWindowInformation_SRS_L
     b.setPath("TimeWindowInformation_SRS_List");
     return try runtime.decodeList(b, root.TimeWindowInformation_SRS_Item, 1, root.maxnoofTimeWindowSRS, false, struct {
         fn item(dec: *runtime.Decoder) runtime.Error!root.TimeWindowInformation_SRS_Item {
-            return try root.decode_TimeWindowInformation_SRS_Item(dec);
+            return try internal.decode_TimeWindowInformation_SRS_Item(dec);
         }
     }.item);
 }

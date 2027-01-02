@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // NCGI_to_be_Updated_List is a SEQUENCE OF type
 pub const NCGI_to_be_Updated_List = []root.NCGI_to_be_Updated_List_ItemIEs;
@@ -11,7 +12,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const NCGI_to_be_Updated_List) runtim
     b.setPath("NCGI_to_be_Updated_List");
     try runtime.encodeList(b, root.NCGI_to_be_Updated_List_ItemIEs, v.*, 1, root.maxCellingNBDU, false, struct {
         fn item(enc: *runtime.Encoder, item_val: *const root.NCGI_to_be_Updated_List_ItemIEs) runtime.Error!void {
-            try root.encode_NCGI_to_be_Updated_List_ItemIEs(enc, &item_val.*);
+            try internal.encode_NCGI_to_be_Updated_List_ItemIEs(enc, &item_val.*);
         }
     }.item);
 }
@@ -22,7 +23,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!NCGI_to_be_Updated_List {
     b.setPath("NCGI_to_be_Updated_List");
     return try runtime.decodeList(b, root.NCGI_to_be_Updated_List_ItemIEs, 1, root.maxCellingNBDU, false, struct {
         fn item(dec: *runtime.Decoder) runtime.Error!root.NCGI_to_be_Updated_List_ItemIEs {
-            return try root.decode_NCGI_to_be_Updated_List_ItemIEs(dec);
+            return try internal.decode_NCGI_to_be_Updated_List_ItemIEs(dec);
         }
     }.item);
 }

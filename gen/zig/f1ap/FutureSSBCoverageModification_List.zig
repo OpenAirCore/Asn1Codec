@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // FutureSSBCoverageModification_List is a SEQUENCE OF type
 pub const FutureSSBCoverageModification_List = []root.FutureSSBCoverageModification_Item;
@@ -11,7 +12,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const FutureSSBCoverageModification_L
     b.setPath("FutureSSBCoverageModification_List");
     try runtime.encodeList(b, root.FutureSSBCoverageModification_Item, v.*, 1, root.maxnoofSSBAreas, false, struct {
         fn item(enc: *runtime.Encoder, item_val: *const root.FutureSSBCoverageModification_Item) runtime.Error!void {
-            try root.encode_FutureSSBCoverageModification_Item(enc, &item_val.*);
+            try internal.encode_FutureSSBCoverageModification_Item(enc, &item_val.*);
         }
     }.item);
 }
@@ -22,7 +23,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!FutureSSBCoverageModificati
     b.setPath("FutureSSBCoverageModification_List");
     return try runtime.decodeList(b, root.FutureSSBCoverageModification_Item, 1, root.maxnoofSSBAreas, false, struct {
         fn item(dec: *runtime.Decoder) runtime.Error!root.FutureSSBCoverageModification_Item {
-            return try root.decode_FutureSSBCoverageModification_Item(dec);
+            return try internal.decode_FutureSSBCoverageModification_Item(dec);
         }
     }.item);
 }

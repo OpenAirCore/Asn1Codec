@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // AMF_Region_Information is a SEQUENCE OF type
 pub const AMF_Region_Information = []root.GlobalAMF_Region_Information;
@@ -11,7 +12,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const AMF_Region_Information) runtime
     b.setPath("AMF_Region_Information");
     try runtime.encodeList(b, root.GlobalAMF_Region_Information, v.*, 1, root.maxnoofAMFRegions, false, struct {
         fn item(enc: *runtime.Encoder, item_val: *const root.GlobalAMF_Region_Information) runtime.Error!void {
-            try root.encode_GlobalAMF_Region_Information(enc, &item_val.*);
+            try internal.encode_GlobalAMF_Region_Information(enc, &item_val.*);
         }
     }.item);
 }
@@ -22,7 +23,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!AMF_Region_Information {
     b.setPath("AMF_Region_Information");
     return try runtime.decodeList(b, root.GlobalAMF_Region_Information, 1, root.maxnoofAMFRegions, false, struct {
         fn item(dec: *runtime.Decoder) runtime.Error!root.GlobalAMF_Region_Information {
-            return try root.decode_GlobalAMF_Region_Information(dec);
+            return try internal.decode_GlobalAMF_Region_Information(dec);
         }
     }.item);
 }

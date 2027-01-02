@@ -3,30 +3,52 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
+
+pub const BSR_Config_PeriodicBSR_Timer = enum(i64) { sf1 = 0, sf5 = 1, sf10 = 2, sf16 = 3, sf20 = 4, sf32 = 5, sf40 = 6, sf64 = 7, sf80 = 8, sf128 = 9, sf160 = 10, sf320 = 11, sf640 = 12, sf1280 = 13, sf2560 = 14, infinity = 15, };
+pub const BSR_Config_RetxBSR_Timer = enum(i64) { sf10 = 0, sf20 = 1, sf40 = 2, sf80 = 3, sf160 = 4, sf320 = 5, sf640 = 6, sf1280 = 7, sf2560 = 8, sf5120 = 9, sf10240 = 10, spare5 = 11, spare4 = 12, spare3 = 13, spare2 = 14, spare1 = 15, };
+pub const BSR_Config_LogicalChannelSR_DelayTimer = enum(i64) { sf20 = 0, sf40 = 1, sf64 = 2, sf128 = 3, sf512 = 4, sf1024 = 5, sf2560 = 6, spare1 = 7, };
 
 // BSR_Config is a SEQUENCE type
 pub const BSR_Config = struct {
-    periodic_bsr_timer: i64 = 0,
-    retx_bsr_timer: i64 = 0,
-    logical_channel_sr_delay_timer: ?i64 = null,
+    periodic_bsr_timer: BSR_Config_PeriodicBSR_Timer = @as(BSR_Config_PeriodicBSR_Timer, .sf1),
+    retx_bsr_timer: BSR_Config_RetxBSR_Timer = @as(BSR_Config_RetxBSR_Timer, .sf10),
+    logical_channel_sr_delay_timer: ?BSR_Config_LogicalChannelSR_DelayTimer = null,
     unknown_extension_payloads: []?[]u8 = &.{},
     unknown_extension_raw: runtime.BitString = .{},
     pub fn useTypedExtensions(self: *@This()) void { self.unknown_extension_raw = .{}; }
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
@@ -36,14 +58,17 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const BSR_Config) runtime.Error!void 
     try b.encodeBoolean(has_extensions);
     try b.encodeBoolean(v.logical_channel_sr_delay_timer != null);
     b.setPath("BSR_Config.periodicBSR-Timer");
-    try b.encodeEnumerated(@as(i64, v.periodic_bsr_timer), 16);
+    const _enum_int_174: i64 = @intFromEnum(v.periodic_bsr_timer);
+    try b.encodeEnumerated(_enum_int_174, 16);
     b.setPath("BSR_Config.retxBSR-Timer");
-    try b.encodeEnumerated(@as(i64, v.retx_bsr_timer), 16);
+    const _enum_int_175: i64 = @intFromEnum(v.retx_bsr_timer);
+    try b.encodeEnumerated(_enum_int_175, 16);
     if (v.logical_channel_sr_delay_timer != null) {
         b.setPath("BSR_Config.logicalChannelSR-DelayTimer");
         if (v.logical_channel_sr_delay_timer) |*val| {
             runtime.ignore(val);
-            try b.encodeEnumerated(@as(i64, val.*), 8);
+            const _enum_int_176: i64 = @intFromEnum(val.*);
+            try b.encodeEnumerated(_enum_int_176, 8);
         }
     }
     if (has_extensions) {
@@ -79,12 +104,12 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!BSR_Config {
     const has_extensions = try b.decodeBoolean();
     const _p_2 = try b.decodeBoolean();
     b.setPath("BSR_Config.periodicBSR-Timer");
-    v.periodic_bsr_timer = try b.decodeEnumerated(16);
+    v.periodic_bsr_timer = @enumFromInt(try b.decodeEnumerated(16));
     b.setPath("BSR_Config.retxBSR-Timer");
-    v.retx_bsr_timer = try b.decodeEnumerated(16);
+    v.retx_bsr_timer = @enumFromInt(try b.decodeEnumerated(16));
     if (_p_2) {
         b.setPath("BSR_Config.logicalChannelSR-DelayTimer");
-        v.logical_channel_sr_delay_timer = try b.decodeEnumerated(8);
+        v.logical_channel_sr_delay_timer = @enumFromInt(try b.decodeEnumerated(8));
     } else {
         v.logical_channel_sr_delay_timer = null;
     }

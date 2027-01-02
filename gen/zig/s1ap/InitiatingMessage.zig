@@ -3,35 +3,53 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // InitiatingMessage is a SEQUENCE type
 pub const InitiatingMessage = struct {
     procedure_code: root.ProcedureCode = 0,
-    criticality: root.Criticality = 0,
+    criticality: root.Criticality = @as(root.Criticality, .reject),
     value: root.InitiatingMessageValue = .{ .none = {} },
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const InitiatingMessage) runtime.Error!void {
     b.setPath("InitiatingMessage");
-    b.setProcedureContext(@as(i64, v.procedure_code), @as(i64, v.criticality));
-    try root.encode_ProcedureCode(b, &v.procedure_code);
-    try root.encode_Criticality(b, &v.criticality);
+    b.setProcedureContext(@as(i64, v.procedure_code), @as(i64, @intFromEnum(v.criticality)));
+    try internal.encode_ProcedureCode(b, &v.procedure_code);
+    try internal.encode_Criticality(b, &v.criticality);
     if (b.encoding == .aper) b.alignToByte();
     var payload = b.newChild();
     defer payload.deinit();
@@ -40,7 +58,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const InitiatingMessage) runtime.Erro
             b.setPath("InitiatingMessage.Value.CellTrafficTrace");
             switch (v.value) {
                 .cell_traffic_trace => |payload_val| {
-                    try root.encode_CellTrafficTrace(&payload, payload_val);
+                    try internal.encode_CellTrafficTrace(&payload, payload_val);
                 },
                 else => return b.fail(error.ConstraintViolation),
             }
@@ -49,7 +67,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const InitiatingMessage) runtime.Erro
             b.setPath("InitiatingMessage.Value.ConnectionEstablishmentIndication");
             switch (v.value) {
                 .connection_establishment_indication => |payload_val| {
-                    try root.encode_ConnectionEstablishmentIndication(&payload, payload_val);
+                    try internal.encode_ConnectionEstablishmentIndication(&payload, payload_val);
                 },
                 else => return b.fail(error.ConstraintViolation),
             }
@@ -58,7 +76,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const InitiatingMessage) runtime.Erro
             b.setPath("InitiatingMessage.Value.DeactivateTrace");
             switch (v.value) {
                 .deactivate_trace => |payload_val| {
-                    try root.encode_DeactivateTrace(&payload, payload_val);
+                    try internal.encode_DeactivateTrace(&payload, payload_val);
                 },
                 else => return b.fail(error.ConstraintViolation),
             }
@@ -67,7 +85,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const InitiatingMessage) runtime.Erro
             b.setPath("InitiatingMessage.Value.DownlinkS1cdma2000tunnelling");
             switch (v.value) {
                 .downlink_s1cdma2000tunnelling => |payload_val| {
-                    try root.encode_DownlinkS1cdma2000tunnelling(&payload, payload_val);
+                    try internal.encode_DownlinkS1cdma2000tunnelling(&payload, payload_val);
                 },
                 else => return b.fail(error.ConstraintViolation),
             }
@@ -76,7 +94,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const InitiatingMessage) runtime.Erro
             b.setPath("InitiatingMessage.Value.ENBConfigurationUpdate");
             switch (v.value) {
                 .enb_configuration_update => |payload_val| {
-                    try root.encode_ENBConfigurationUpdate(&payload, payload_val);
+                    try internal.encode_ENBConfigurationUpdate(&payload, payload_val);
                 },
                 else => return b.fail(error.ConstraintViolation),
             }
@@ -85,7 +103,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const InitiatingMessage) runtime.Erro
             b.setPath("InitiatingMessage.Value.E_RABModificationIndication");
             switch (v.value) {
                 .e_rab_modification_indication => |payload_val| {
-                    try root.encode_E_RABModificationIndication(&payload, payload_val);
+                    try internal.encode_E_RABModificationIndication(&payload, payload_val);
                 },
                 else => return b.fail(error.ConstraintViolation),
             }
@@ -94,7 +112,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const InitiatingMessage) runtime.Erro
             b.setPath("InitiatingMessage.Value.E_RABModifyRequest");
             switch (v.value) {
                 .e_rab_modify_request => |payload_val| {
-                    try root.encode_E_RABModifyRequest(&payload, payload_val);
+                    try internal.encode_E_RABModifyRequest(&payload, payload_val);
                 },
                 else => return b.fail(error.ConstraintViolation),
             }
@@ -103,7 +121,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const InitiatingMessage) runtime.Erro
             b.setPath("InitiatingMessage.Value.E_RABReleaseCommand");
             switch (v.value) {
                 .e_rab_release_command => |payload_val| {
-                    try root.encode_E_RABReleaseCommand(&payload, payload_val);
+                    try internal.encode_E_RABReleaseCommand(&payload, payload_val);
                 },
                 else => return b.fail(error.ConstraintViolation),
             }
@@ -112,7 +130,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const InitiatingMessage) runtime.Erro
             b.setPath("InitiatingMessage.Value.E_RABReleaseIndication");
             switch (v.value) {
                 .e_rab_release_indication => |payload_val| {
-                    try root.encode_E_RABReleaseIndication(&payload, payload_val);
+                    try internal.encode_E_RABReleaseIndication(&payload, payload_val);
                 },
                 else => return b.fail(error.ConstraintViolation),
             }
@@ -121,7 +139,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const InitiatingMessage) runtime.Erro
             b.setPath("InitiatingMessage.Value.E_RABSetupRequest");
             switch (v.value) {
                 .e_rab_setup_request => |payload_val| {
-                    try root.encode_E_RABSetupRequest(&payload, payload_val);
+                    try internal.encode_E_RABSetupRequest(&payload, payload_val);
                 },
                 else => return b.fail(error.ConstraintViolation),
             }
@@ -130,7 +148,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const InitiatingMessage) runtime.Erro
             b.setPath("InitiatingMessage.Value.ErrorIndication");
             switch (v.value) {
                 .error_indication => |payload_val| {
-                    try root.encode_ErrorIndication(&payload, payload_val);
+                    try internal.encode_ErrorIndication(&payload, payload_val);
                 },
                 else => return b.fail(error.ConstraintViolation),
             }
@@ -139,7 +157,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const InitiatingMessage) runtime.Erro
             b.setPath("InitiatingMessage.Value.HandoverCancel");
             switch (v.value) {
                 .handover_cancel => |payload_val| {
-                    try root.encode_HandoverCancel(&payload, payload_val);
+                    try internal.encode_HandoverCancel(&payload, payload_val);
                 },
                 else => return b.fail(error.ConstraintViolation),
             }
@@ -148,7 +166,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const InitiatingMessage) runtime.Erro
             b.setPath("InitiatingMessage.Value.HandoverNotify");
             switch (v.value) {
                 .handover_notify => |payload_val| {
-                    try root.encode_HandoverNotify(&payload, payload_val);
+                    try internal.encode_HandoverNotify(&payload, payload_val);
                 },
                 else => return b.fail(error.ConstraintViolation),
             }
@@ -157,7 +175,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const InitiatingMessage) runtime.Erro
             b.setPath("InitiatingMessage.Value.HandoverRequired");
             switch (v.value) {
                 .handover_required => |payload_val| {
-                    try root.encode_HandoverRequired(&payload, payload_val);
+                    try internal.encode_HandoverRequired(&payload, payload_val);
                 },
                 else => return b.fail(error.ConstraintViolation),
             }
@@ -166,7 +184,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const InitiatingMessage) runtime.Erro
             b.setPath("InitiatingMessage.Value.HandoverRequest");
             switch (v.value) {
                 .handover_request => |payload_val| {
-                    try root.encode_HandoverRequest(&payload, payload_val);
+                    try internal.encode_HandoverRequest(&payload, payload_val);
                 },
                 else => return b.fail(error.ConstraintViolation),
             }
@@ -175,7 +193,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const InitiatingMessage) runtime.Erro
             b.setPath("InitiatingMessage.Value.HandoverSuccess");
             switch (v.value) {
                 .handover_success => |payload_val| {
-                    try root.encode_HandoverSuccess(&payload, payload_val);
+                    try internal.encode_HandoverSuccess(&payload, payload_val);
                 },
                 else => return b.fail(error.ConstraintViolation),
             }
@@ -184,7 +202,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const InitiatingMessage) runtime.Erro
             b.setPath("InitiatingMessage.Value.InitialContextSetupRequest");
             switch (v.value) {
                 .initial_context_setup_request => |payload_val| {
-                    try root.encode_InitialContextSetupRequest(&payload, payload_val);
+                    try internal.encode_InitialContextSetupRequest(&payload, payload_val);
                 },
                 else => return b.fail(error.ConstraintViolation),
             }
@@ -193,7 +211,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const InitiatingMessage) runtime.Erro
             b.setPath("InitiatingMessage.Value.KillRequest");
             switch (v.value) {
                 .kill_request => |payload_val| {
-                    try root.encode_KillRequest(&payload, payload_val);
+                    try internal.encode_KillRequest(&payload, payload_val);
                 },
                 else => return b.fail(error.ConstraintViolation),
             }
@@ -202,7 +220,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const InitiatingMessage) runtime.Erro
             b.setPath("InitiatingMessage.Value.LocationReport");
             switch (v.value) {
                 .location_report => |payload_val| {
-                    try root.encode_LocationReport(&payload, payload_val);
+                    try internal.encode_LocationReport(&payload, payload_val);
                 },
                 else => return b.fail(error.ConstraintViolation),
             }
@@ -211,7 +229,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const InitiatingMessage) runtime.Erro
             b.setPath("InitiatingMessage.Value.LocationReportingControl");
             switch (v.value) {
                 .location_reporting_control => |payload_val| {
-                    try root.encode_LocationReportingControl(&payload, payload_val);
+                    try internal.encode_LocationReportingControl(&payload, payload_val);
                 },
                 else => return b.fail(error.ConstraintViolation),
             }
@@ -220,7 +238,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const InitiatingMessage) runtime.Erro
             b.setPath("InitiatingMessage.Value.LocationReportingFailureIndication");
             switch (v.value) {
                 .location_reporting_failure_indication => |payload_val| {
-                    try root.encode_LocationReportingFailureIndication(&payload, payload_val);
+                    try internal.encode_LocationReportingFailureIndication(&payload, payload_val);
                 },
                 else => return b.fail(error.ConstraintViolation),
             }
@@ -229,7 +247,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const InitiatingMessage) runtime.Erro
             b.setPath("InitiatingMessage.Value.MMECPRelocationIndication");
             switch (v.value) {
                 .mmecp_relocation_indication => |payload_val| {
-                    try root.encode_MMECPRelocationIndication(&payload, payload_val);
+                    try internal.encode_MMECPRelocationIndication(&payload, payload_val);
                 },
                 else => return b.fail(error.ConstraintViolation),
             }
@@ -238,7 +256,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const InitiatingMessage) runtime.Erro
             b.setPath("InitiatingMessage.Value.MMEConfigurationTransfer");
             switch (v.value) {
                 .mme_configuration_transfer => |payload_val| {
-                    try root.encode_MMEConfigurationTransfer(&payload, payload_val);
+                    try internal.encode_MMEConfigurationTransfer(&payload, payload_val);
                 },
                 else => return b.fail(error.ConstraintViolation),
             }
@@ -247,7 +265,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const InitiatingMessage) runtime.Erro
             b.setPath("InitiatingMessage.Value.MMEConfigurationUpdate");
             switch (v.value) {
                 .mme_configuration_update => |payload_val| {
-                    try root.encode_MMEConfigurationUpdate(&payload, payload_val);
+                    try internal.encode_MMEConfigurationUpdate(&payload, payload_val);
                 },
                 else => return b.fail(error.ConstraintViolation),
             }
@@ -256,7 +274,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const InitiatingMessage) runtime.Erro
             b.setPath("InitiatingMessage.Value.MMEDirectInformationTransfer");
             switch (v.value) {
                 .mme_direct_information_transfer => |payload_val| {
-                    try root.encode_MMEDirectInformationTransfer(&payload, payload_val);
+                    try internal.encode_MMEDirectInformationTransfer(&payload, payload_val);
                 },
                 else => return b.fail(error.ConstraintViolation),
             }
@@ -265,7 +283,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const InitiatingMessage) runtime.Erro
             b.setPath("InitiatingMessage.Value.MMEEarlyStatusTransfer");
             switch (v.value) {
                 .mme_early_status_transfer => |payload_val| {
-                    try root.encode_MMEEarlyStatusTransfer(&payload, payload_val);
+                    try internal.encode_MMEEarlyStatusTransfer(&payload, payload_val);
                 },
                 else => return b.fail(error.ConstraintViolation),
             }
@@ -274,7 +292,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const InitiatingMessage) runtime.Erro
             b.setPath("InitiatingMessage.Value.MMEStatusTransfer");
             switch (v.value) {
                 .mme_status_transfer => |payload_val| {
-                    try root.encode_MMEStatusTransfer(&payload, payload_val);
+                    try internal.encode_MMEStatusTransfer(&payload, payload_val);
                 },
                 else => return b.fail(error.ConstraintViolation),
             }
@@ -283,7 +301,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const InitiatingMessage) runtime.Erro
             b.setPath("InitiatingMessage.Value.NASDeliveryIndication");
             switch (v.value) {
                 .nas_delivery_indication => |payload_val| {
-                    try root.encode_NASDeliveryIndication(&payload, payload_val);
+                    try internal.encode_NASDeliveryIndication(&payload, payload_val);
                 },
                 else => return b.fail(error.ConstraintViolation),
             }
@@ -292,7 +310,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const InitiatingMessage) runtime.Erro
             b.setPath("InitiatingMessage.Value.NASNonDeliveryIndication");
             switch (v.value) {
                 .nas_non_delivery_indication => |payload_val| {
-                    try root.encode_NASNonDeliveryIndication(&payload, payload_val);
+                    try internal.encode_NASNonDeliveryIndication(&payload, payload_val);
                 },
                 else => return b.fail(error.ConstraintViolation),
             }
@@ -301,7 +319,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const InitiatingMessage) runtime.Erro
             b.setPath("InitiatingMessage.Value.OverloadStart");
             switch (v.value) {
                 .overload_start => |payload_val| {
-                    try root.encode_OverloadStart(&payload, payload_val);
+                    try internal.encode_OverloadStart(&payload, payload_val);
                 },
                 else => return b.fail(error.ConstraintViolation),
             }
@@ -310,7 +328,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const InitiatingMessage) runtime.Erro
             b.setPath("InitiatingMessage.Value.OverloadStop");
             switch (v.value) {
                 .overload_stop => |payload_val| {
-                    try root.encode_OverloadStop(&payload, payload_val);
+                    try internal.encode_OverloadStop(&payload, payload_val);
                 },
                 else => return b.fail(error.ConstraintViolation),
             }
@@ -319,7 +337,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const InitiatingMessage) runtime.Erro
             b.setPath("InitiatingMessage.Value.PWSFailureIndication");
             switch (v.value) {
                 .pws_failure_indication => |payload_val| {
-                    try root.encode_PWSFailureIndication(&payload, payload_val);
+                    try internal.encode_PWSFailureIndication(&payload, payload_val);
                 },
                 else => return b.fail(error.ConstraintViolation),
             }
@@ -328,7 +346,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const InitiatingMessage) runtime.Erro
             b.setPath("InitiatingMessage.Value.PWSRestartIndication");
             switch (v.value) {
                 .pws_restart_indication => |payload_val| {
-                    try root.encode_PWSRestartIndication(&payload, payload_val);
+                    try internal.encode_PWSRestartIndication(&payload, payload_val);
                 },
                 else => return b.fail(error.ConstraintViolation),
             }
@@ -337,7 +355,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const InitiatingMessage) runtime.Erro
             b.setPath("InitiatingMessage.Value.Paging");
             switch (v.value) {
                 .paging => |payload_val| {
-                    try root.encode_Paging(&payload, payload_val);
+                    try internal.encode_Paging(&payload, payload_val);
                 },
                 else => return b.fail(error.ConstraintViolation),
             }
@@ -346,7 +364,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const InitiatingMessage) runtime.Erro
             b.setPath("InitiatingMessage.Value.PathSwitchRequest");
             switch (v.value) {
                 .path_switch_request => |payload_val| {
-                    try root.encode_PathSwitchRequest(&payload, payload_val);
+                    try internal.encode_PathSwitchRequest(&payload, payload_val);
                 },
                 else => return b.fail(error.ConstraintViolation),
             }
@@ -355,7 +373,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const InitiatingMessage) runtime.Erro
             b.setPath("InitiatingMessage.Value.PrivateMessage");
             switch (v.value) {
                 .private_message => |payload_val| {
-                    try root.encode_PrivateMessage(&payload, payload_val);
+                    try internal.encode_PrivateMessage(&payload, payload_val);
                 },
                 else => return b.fail(error.ConstraintViolation),
             }
@@ -364,7 +382,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const InitiatingMessage) runtime.Erro
             b.setPath("InitiatingMessage.Value.RerouteNASRequest");
             switch (v.value) {
                 .reroute_nas_request => |payload_val| {
-                    try root.encode_RerouteNASRequest(&payload, payload_val);
+                    try internal.encode_RerouteNASRequest(&payload, payload_val);
                 },
                 else => return b.fail(error.ConstraintViolation),
             }
@@ -373,7 +391,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const InitiatingMessage) runtime.Erro
             b.setPath("InitiatingMessage.Value.Reset");
             switch (v.value) {
                 .reset => |payload_val| {
-                    try root.encode_Reset(&payload, payload_val);
+                    try internal.encode_Reset(&payload, payload_val);
                 },
                 else => return b.fail(error.ConstraintViolation),
             }
@@ -382,7 +400,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const InitiatingMessage) runtime.Erro
             b.setPath("InitiatingMessage.Value.RetrieveUEInformation");
             switch (v.value) {
                 .retrieve_ue_information => |payload_val| {
-                    try root.encode_RetrieveUEInformation(&payload, payload_val);
+                    try internal.encode_RetrieveUEInformation(&payload, payload_val);
                 },
                 else => return b.fail(error.ConstraintViolation),
             }
@@ -391,7 +409,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const InitiatingMessage) runtime.Erro
             b.setPath("InitiatingMessage.Value.S1RemovalRequest");
             switch (v.value) {
                 .s1_removal_request => |payload_val| {
-                    try root.encode_S1RemovalRequest(&payload, payload_val);
+                    try internal.encode_S1RemovalRequest(&payload, payload_val);
                 },
                 else => return b.fail(error.ConstraintViolation),
             }
@@ -400,7 +418,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const InitiatingMessage) runtime.Erro
             b.setPath("InitiatingMessage.Value.S1SetupRequest");
             switch (v.value) {
                 .s1_setup_request => |payload_val| {
-                    try root.encode_S1SetupRequest(&payload, payload_val);
+                    try internal.encode_S1SetupRequest(&payload, payload_val);
                 },
                 else => return b.fail(error.ConstraintViolation),
             }
@@ -409,7 +427,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const InitiatingMessage) runtime.Erro
             b.setPath("InitiatingMessage.Value.SecondaryRATDataUsageReport");
             switch (v.value) {
                 .secondary_rat_data_usage_report => |payload_val| {
-                    try root.encode_SecondaryRATDataUsageReport(&payload, payload_val);
+                    try internal.encode_SecondaryRATDataUsageReport(&payload, payload_val);
                 },
                 else => return b.fail(error.ConstraintViolation),
             }
@@ -418,7 +436,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const InitiatingMessage) runtime.Erro
             b.setPath("InitiatingMessage.Value.TraceFailureIndication");
             switch (v.value) {
                 .trace_failure_indication => |payload_val| {
-                    try root.encode_TraceFailureIndication(&payload, payload_val);
+                    try internal.encode_TraceFailureIndication(&payload, payload_val);
                 },
                 else => return b.fail(error.ConstraintViolation),
             }
@@ -427,7 +445,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const InitiatingMessage) runtime.Erro
             b.setPath("InitiatingMessage.Value.TraceStart");
             switch (v.value) {
                 .trace_start => |payload_val| {
-                    try root.encode_TraceStart(&payload, payload_val);
+                    try internal.encode_TraceStart(&payload, payload_val);
                 },
                 else => return b.fail(error.ConstraintViolation),
             }
@@ -436,7 +454,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const InitiatingMessage) runtime.Erro
             b.setPath("InitiatingMessage.Value.UECapabilityInfoIndication");
             switch (v.value) {
                 .ue_capability_info_indication => |payload_val| {
-                    try root.encode_UECapabilityInfoIndication(&payload, payload_val);
+                    try internal.encode_UECapabilityInfoIndication(&payload, payload_val);
                 },
                 else => return b.fail(error.ConstraintViolation),
             }
@@ -445,7 +463,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const InitiatingMessage) runtime.Erro
             b.setPath("InitiatingMessage.Value.UEContextModificationRequest");
             switch (v.value) {
                 .ue_context_modification_request => |payload_val| {
-                    try root.encode_UEContextModificationRequest(&payload, payload_val);
+                    try internal.encode_UEContextModificationRequest(&payload, payload_val);
                 },
                 else => return b.fail(error.ConstraintViolation),
             }
@@ -454,7 +472,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const InitiatingMessage) runtime.Erro
             b.setPath("InitiatingMessage.Value.UEContextModificationIndication");
             switch (v.value) {
                 .ue_context_modification_indication => |payload_val| {
-                    try root.encode_UEContextModificationIndication(&payload, payload_val);
+                    try internal.encode_UEContextModificationIndication(&payload, payload_val);
                 },
                 else => return b.fail(error.ConstraintViolation),
             }
@@ -463,7 +481,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const InitiatingMessage) runtime.Erro
             b.setPath("InitiatingMessage.Value.UEContextReleaseCommand");
             switch (v.value) {
                 .ue_context_release_command => |payload_val| {
-                    try root.encode_UEContextReleaseCommand(&payload, payload_val);
+                    try internal.encode_UEContextReleaseCommand(&payload, payload_val);
                 },
                 else => return b.fail(error.ConstraintViolation),
             }
@@ -472,7 +490,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const InitiatingMessage) runtime.Erro
             b.setPath("InitiatingMessage.Value.UEContextReleaseRequest");
             switch (v.value) {
                 .ue_context_release_request => |payload_val| {
-                    try root.encode_UEContextReleaseRequest(&payload, payload_val);
+                    try internal.encode_UEContextReleaseRequest(&payload, payload_val);
                 },
                 else => return b.fail(error.ConstraintViolation),
             }
@@ -481,7 +499,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const InitiatingMessage) runtime.Erro
             b.setPath("InitiatingMessage.Value.UEContextResumeRequest");
             switch (v.value) {
                 .ue_context_resume_request => |payload_val| {
-                    try root.encode_UEContextResumeRequest(&payload, payload_val);
+                    try internal.encode_UEContextResumeRequest(&payload, payload_val);
                 },
                 else => return b.fail(error.ConstraintViolation),
             }
@@ -490,7 +508,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const InitiatingMessage) runtime.Erro
             b.setPath("InitiatingMessage.Value.UEContextSuspendRequest");
             switch (v.value) {
                 .ue_context_suspend_request => |payload_val| {
-                    try root.encode_UEContextSuspendRequest(&payload, payload_val);
+                    try internal.encode_UEContextSuspendRequest(&payload, payload_val);
                 },
                 else => return b.fail(error.ConstraintViolation),
             }
@@ -499,7 +517,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const InitiatingMessage) runtime.Erro
             b.setPath("InitiatingMessage.Value.UEInformationTransfer");
             switch (v.value) {
                 .ue_information_transfer => |payload_val| {
-                    try root.encode_UEInformationTransfer(&payload, payload_val);
+                    try internal.encode_UEInformationTransfer(&payload, payload_val);
                 },
                 else => return b.fail(error.ConstraintViolation),
             }
@@ -508,7 +526,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const InitiatingMessage) runtime.Erro
             b.setPath("InitiatingMessage.Value.UERadioCapabilityIDMappingRequest");
             switch (v.value) {
                 .ue_radio_capability_id_mapping_request => |payload_val| {
-                    try root.encode_UERadioCapabilityIDMappingRequest(&payload, payload_val);
+                    try internal.encode_UERadioCapabilityIDMappingRequest(&payload, payload_val);
                 },
                 else => return b.fail(error.ConstraintViolation),
             }
@@ -517,7 +535,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const InitiatingMessage) runtime.Erro
             b.setPath("InitiatingMessage.Value.UERadioCapabilityMatchRequest");
             switch (v.value) {
                 .ue_radio_capability_match_request => |payload_val| {
-                    try root.encode_UERadioCapabilityMatchRequest(&payload, payload_val);
+                    try internal.encode_UERadioCapabilityMatchRequest(&payload, payload_val);
                 },
                 else => return b.fail(error.ConstraintViolation),
             }
@@ -526,7 +544,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const InitiatingMessage) runtime.Erro
             b.setPath("InitiatingMessage.Value.UplinkS1cdma2000tunnelling");
             switch (v.value) {
                 .uplink_s1cdma2000tunnelling => |payload_val| {
-                    try root.encode_UplinkS1cdma2000tunnelling(&payload, payload_val);
+                    try internal.encode_UplinkS1cdma2000tunnelling(&payload, payload_val);
                 },
                 else => return b.fail(error.ConstraintViolation),
             }
@@ -535,7 +553,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const InitiatingMessage) runtime.Erro
             b.setPath("InitiatingMessage.Value.WriteReplaceWarningRequest");
             switch (v.value) {
                 .write_replace_warning_request => |payload_val| {
-                    try root.encode_WriteReplaceWarningRequest(&payload, payload_val);
+                    try internal.encode_WriteReplaceWarningRequest(&payload, payload_val);
                 },
                 else => return b.fail(error.ConstraintViolation),
             }
@@ -544,7 +562,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const InitiatingMessage) runtime.Erro
             b.setPath("InitiatingMessage.Value.DownlinkNASTransport");
             switch (v.value) {
                 .downlink_nas_transport => |payload_val| {
-                    try root.encode_DownlinkNASTransport(&payload, payload_val);
+                    try internal.encode_DownlinkNASTransport(&payload, payload_val);
                 },
                 else => return b.fail(error.ConstraintViolation),
             }
@@ -553,7 +571,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const InitiatingMessage) runtime.Erro
             b.setPath("InitiatingMessage.Value.DownlinkNonUEAssociatedLPPaTransport");
             switch (v.value) {
                 .downlink_non_ue_associated_lp_pa_transport => |payload_val| {
-                    try root.encode_DownlinkNonUEAssociatedLPPaTransport(&payload, payload_val);
+                    try internal.encode_DownlinkNonUEAssociatedLPPaTransport(&payload, payload_val);
                 },
                 else => return b.fail(error.ConstraintViolation),
             }
@@ -562,7 +580,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const InitiatingMessage) runtime.Erro
             b.setPath("InitiatingMessage.Value.DownlinkUEAssociatedLPPaTransport");
             switch (v.value) {
                 .downlink_ue_associated_lp_pa_transport => |payload_val| {
-                    try root.encode_DownlinkUEAssociatedLPPaTransport(&payload, payload_val);
+                    try internal.encode_DownlinkUEAssociatedLPPaTransport(&payload, payload_val);
                 },
                 else => return b.fail(error.ConstraintViolation),
             }
@@ -571,7 +589,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const InitiatingMessage) runtime.Erro
             b.setPath("InitiatingMessage.Value.ENBCPRelocationIndication");
             switch (v.value) {
                 .enbcp_relocation_indication => |payload_val| {
-                    try root.encode_ENBCPRelocationIndication(&payload, payload_val);
+                    try internal.encode_ENBCPRelocationIndication(&payload, payload_val);
                 },
                 else => return b.fail(error.ConstraintViolation),
             }
@@ -580,7 +598,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const InitiatingMessage) runtime.Erro
             b.setPath("InitiatingMessage.Value.ENBConfigurationTransfer");
             switch (v.value) {
                 .enb_configuration_transfer => |payload_val| {
-                    try root.encode_ENBConfigurationTransfer(&payload, payload_val);
+                    try internal.encode_ENBConfigurationTransfer(&payload, payload_val);
                 },
                 else => return b.fail(error.ConstraintViolation),
             }
@@ -589,7 +607,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const InitiatingMessage) runtime.Erro
             b.setPath("InitiatingMessage.Value.ENBDirectInformationTransfer");
             switch (v.value) {
                 .enb_direct_information_transfer => |payload_val| {
-                    try root.encode_ENBDirectInformationTransfer(&payload, payload_val);
+                    try internal.encode_ENBDirectInformationTransfer(&payload, payload_val);
                 },
                 else => return b.fail(error.ConstraintViolation),
             }
@@ -598,7 +616,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const InitiatingMessage) runtime.Erro
             b.setPath("InitiatingMessage.Value.ENBEarlyStatusTransfer");
             switch (v.value) {
                 .enb_early_status_transfer => |payload_val| {
-                    try root.encode_ENBEarlyStatusTransfer(&payload, payload_val);
+                    try internal.encode_ENBEarlyStatusTransfer(&payload, payload_val);
                 },
                 else => return b.fail(error.ConstraintViolation),
             }
@@ -607,7 +625,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const InitiatingMessage) runtime.Erro
             b.setPath("InitiatingMessage.Value.ENBStatusTransfer");
             switch (v.value) {
                 .enb_status_transfer => |payload_val| {
-                    try root.encode_ENBStatusTransfer(&payload, payload_val);
+                    try internal.encode_ENBStatusTransfer(&payload, payload_val);
                 },
                 else => return b.fail(error.ConstraintViolation),
             }
@@ -616,7 +634,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const InitiatingMessage) runtime.Erro
             b.setPath("InitiatingMessage.Value.InitialUEMessage");
             switch (v.value) {
                 .initial_ue_message => |payload_val| {
-                    try root.encode_InitialUEMessage(&payload, payload_val);
+                    try internal.encode_InitialUEMessage(&payload, payload_val);
                 },
                 else => return b.fail(error.ConstraintViolation),
             }
@@ -625,7 +643,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const InitiatingMessage) runtime.Erro
             b.setPath("InitiatingMessage.Value.UplinkNASTransport");
             switch (v.value) {
                 .uplink_nas_transport => |payload_val| {
-                    try root.encode_UplinkNASTransport(&payload, payload_val);
+                    try internal.encode_UplinkNASTransport(&payload, payload_val);
                 },
                 else => return b.fail(error.ConstraintViolation),
             }
@@ -634,7 +652,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const InitiatingMessage) runtime.Erro
             b.setPath("InitiatingMessage.Value.UplinkNonUEAssociatedLPPaTransport");
             switch (v.value) {
                 .uplink_non_ue_associated_lp_pa_transport => |payload_val| {
-                    try root.encode_UplinkNonUEAssociatedLPPaTransport(&payload, payload_val);
+                    try internal.encode_UplinkNonUEAssociatedLPPaTransport(&payload, payload_val);
                 },
                 else => return b.fail(error.ConstraintViolation),
             }
@@ -643,7 +661,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const InitiatingMessage) runtime.Erro
             b.setPath("InitiatingMessage.Value.UplinkUEAssociatedLPPaTransport");
             switch (v.value) {
                 .uplink_ue_associated_lp_pa_transport => |payload_val| {
-                    try root.encode_UplinkUEAssociatedLPPaTransport(&payload, payload_val);
+                    try internal.encode_UplinkUEAssociatedLPPaTransport(&payload, payload_val);
                 },
                 else => return b.fail(error.ConstraintViolation),
             }
@@ -658,621 +676,621 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!InitiatingMessage {
     defer b.leave();
     b.setPath("InitiatingMessage");
     var v: InitiatingMessage = .{};
-    v.procedure_code = try root.decode_ProcedureCode(b);
-    v.criticality = try root.decode_Criticality(b);
-    b.setProcedureContext(@as(i64, v.procedure_code), @as(i64, v.criticality));
+    v.procedure_code = try internal.decode_ProcedureCode(b);
+    v.criticality = try internal.decode_Criticality(b);
+    b.setProcedureContext(@as(i64, v.procedure_code), @as(i64, @intFromEnum(v.criticality)));
     if (b.encoding == .aper) b.alignToByte();
     const data = try b.decodeOctetString(0, -1);
     var payload = b.child(data);
     switch (@as(i64, v.procedure_code)) {
         root.ProcedureCode_id_CellTrafficTrace => {
-            if (@as(i64, v.criticality) != root.CriticalityIgnore) return b.fail(error.ConstraintViolation);
+            if (v.criticality != root.CriticalityIgnore) return b.fail(error.ConstraintViolation);
             b.setPath("InitiatingMessage.Value.CellTrafficTrace");
             var val_tmp: root.CellTrafficTrace = undefined;
-            val_tmp = try root.decode_CellTrafficTrace(&payload);
+            val_tmp = try internal.decode_CellTrafficTrace(&payload);
             const ptr = try b.create(root.CellTrafficTrace);
             ptr.* = val_tmp;
             v.value = .{ .cell_traffic_trace = ptr };
         },
         root.ProcedureCode_id_ConnectionEstablishmentIndication => {
-            if (@as(i64, v.criticality) != root.CriticalityReject) return b.fail(error.ConstraintViolation);
+            if (v.criticality != root.CriticalityReject) return b.fail(error.ConstraintViolation);
             b.setPath("InitiatingMessage.Value.ConnectionEstablishmentIndication");
             var val_tmp: root.ConnectionEstablishmentIndication = undefined;
-            val_tmp = try root.decode_ConnectionEstablishmentIndication(&payload);
+            val_tmp = try internal.decode_ConnectionEstablishmentIndication(&payload);
             const ptr = try b.create(root.ConnectionEstablishmentIndication);
             ptr.* = val_tmp;
             v.value = .{ .connection_establishment_indication = ptr };
         },
         root.ProcedureCode_id_DeactivateTrace => {
-            if (@as(i64, v.criticality) != root.CriticalityIgnore) return b.fail(error.ConstraintViolation);
+            if (v.criticality != root.CriticalityIgnore) return b.fail(error.ConstraintViolation);
             b.setPath("InitiatingMessage.Value.DeactivateTrace");
             var val_tmp: root.DeactivateTrace = undefined;
-            val_tmp = try root.decode_DeactivateTrace(&payload);
+            val_tmp = try internal.decode_DeactivateTrace(&payload);
             const ptr = try b.create(root.DeactivateTrace);
             ptr.* = val_tmp;
             v.value = .{ .deactivate_trace = ptr };
         },
         root.ProcedureCode_id_DownlinkS1cdma2000tunnelling => {
-            if (@as(i64, v.criticality) != root.CriticalityIgnore) return b.fail(error.ConstraintViolation);
+            if (v.criticality != root.CriticalityIgnore) return b.fail(error.ConstraintViolation);
             b.setPath("InitiatingMessage.Value.DownlinkS1cdma2000tunnelling");
             var val_tmp: root.DownlinkS1cdma2000tunnelling = undefined;
-            val_tmp = try root.decode_DownlinkS1cdma2000tunnelling(&payload);
+            val_tmp = try internal.decode_DownlinkS1cdma2000tunnelling(&payload);
             const ptr = try b.create(root.DownlinkS1cdma2000tunnelling);
             ptr.* = val_tmp;
             v.value = .{ .downlink_s1cdma2000tunnelling = ptr };
         },
         root.ProcedureCode_id_ENBConfigurationUpdate => {
-            if (@as(i64, v.criticality) != root.CriticalityReject) return b.fail(error.ConstraintViolation);
+            if (v.criticality != root.CriticalityReject) return b.fail(error.ConstraintViolation);
             b.setPath("InitiatingMessage.Value.ENBConfigurationUpdate");
             var val_tmp: root.ENBConfigurationUpdate = undefined;
-            val_tmp = try root.decode_ENBConfigurationUpdate(&payload);
+            val_tmp = try internal.decode_ENBConfigurationUpdate(&payload);
             const ptr = try b.create(root.ENBConfigurationUpdate);
             ptr.* = val_tmp;
             v.value = .{ .enb_configuration_update = ptr };
         },
         root.ProcedureCode_id_E_RABModificationIndication => {
-            if (@as(i64, v.criticality) != root.CriticalityReject) return b.fail(error.ConstraintViolation);
+            if (v.criticality != root.CriticalityReject) return b.fail(error.ConstraintViolation);
             b.setPath("InitiatingMessage.Value.E_RABModificationIndication");
             var val_tmp: root.E_RABModificationIndication = undefined;
-            val_tmp = try root.decode_E_RABModificationIndication(&payload);
+            val_tmp = try internal.decode_E_RABModificationIndication(&payload);
             const ptr = try b.create(root.E_RABModificationIndication);
             ptr.* = val_tmp;
             v.value = .{ .e_rab_modification_indication = ptr };
         },
         root.ProcedureCode_id_E_RABModify => {
-            if (@as(i64, v.criticality) != root.CriticalityReject) return b.fail(error.ConstraintViolation);
+            if (v.criticality != root.CriticalityReject) return b.fail(error.ConstraintViolation);
             b.setPath("InitiatingMessage.Value.E_RABModifyRequest");
             var val_tmp: root.E_RABModifyRequest = undefined;
-            val_tmp = try root.decode_E_RABModifyRequest(&payload);
+            val_tmp = try internal.decode_E_RABModifyRequest(&payload);
             const ptr = try b.create(root.E_RABModifyRequest);
             ptr.* = val_tmp;
             v.value = .{ .e_rab_modify_request = ptr };
         },
         root.ProcedureCode_id_E_RABRelease => {
-            if (@as(i64, v.criticality) != root.CriticalityReject) return b.fail(error.ConstraintViolation);
+            if (v.criticality != root.CriticalityReject) return b.fail(error.ConstraintViolation);
             b.setPath("InitiatingMessage.Value.E_RABReleaseCommand");
             var val_tmp: root.E_RABReleaseCommand = undefined;
-            val_tmp = try root.decode_E_RABReleaseCommand(&payload);
+            val_tmp = try internal.decode_E_RABReleaseCommand(&payload);
             const ptr = try b.create(root.E_RABReleaseCommand);
             ptr.* = val_tmp;
             v.value = .{ .e_rab_release_command = ptr };
         },
         root.ProcedureCode_id_E_RABReleaseIndication => {
-            if (@as(i64, v.criticality) != root.CriticalityIgnore) return b.fail(error.ConstraintViolation);
+            if (v.criticality != root.CriticalityIgnore) return b.fail(error.ConstraintViolation);
             b.setPath("InitiatingMessage.Value.E_RABReleaseIndication");
             var val_tmp: root.E_RABReleaseIndication = undefined;
-            val_tmp = try root.decode_E_RABReleaseIndication(&payload);
+            val_tmp = try internal.decode_E_RABReleaseIndication(&payload);
             const ptr = try b.create(root.E_RABReleaseIndication);
             ptr.* = val_tmp;
             v.value = .{ .e_rab_release_indication = ptr };
         },
         root.ProcedureCode_id_E_RABSetup => {
-            if (@as(i64, v.criticality) != root.CriticalityReject) return b.fail(error.ConstraintViolation);
+            if (v.criticality != root.CriticalityReject) return b.fail(error.ConstraintViolation);
             b.setPath("InitiatingMessage.Value.E_RABSetupRequest");
             var val_tmp: root.E_RABSetupRequest = undefined;
-            val_tmp = try root.decode_E_RABSetupRequest(&payload);
+            val_tmp = try internal.decode_E_RABSetupRequest(&payload);
             const ptr = try b.create(root.E_RABSetupRequest);
             ptr.* = val_tmp;
             v.value = .{ .e_rab_setup_request = ptr };
         },
         root.ProcedureCode_id_ErrorIndication => {
-            if (@as(i64, v.criticality) != root.CriticalityIgnore) return b.fail(error.ConstraintViolation);
+            if (v.criticality != root.CriticalityIgnore) return b.fail(error.ConstraintViolation);
             b.setPath("InitiatingMessage.Value.ErrorIndication");
             var val_tmp: root.ErrorIndication = undefined;
-            val_tmp = try root.decode_ErrorIndication(&payload);
+            val_tmp = try internal.decode_ErrorIndication(&payload);
             const ptr = try b.create(root.ErrorIndication);
             ptr.* = val_tmp;
             v.value = .{ .error_indication = ptr };
         },
         root.ProcedureCode_id_HandoverCancel => {
-            if (@as(i64, v.criticality) != root.CriticalityReject) return b.fail(error.ConstraintViolation);
+            if (v.criticality != root.CriticalityReject) return b.fail(error.ConstraintViolation);
             b.setPath("InitiatingMessage.Value.HandoverCancel");
             var val_tmp: root.HandoverCancel = undefined;
-            val_tmp = try root.decode_HandoverCancel(&payload);
+            val_tmp = try internal.decode_HandoverCancel(&payload);
             const ptr = try b.create(root.HandoverCancel);
             ptr.* = val_tmp;
             v.value = .{ .handover_cancel = ptr };
         },
         root.ProcedureCode_id_HandoverNotification => {
-            if (@as(i64, v.criticality) != root.CriticalityIgnore) return b.fail(error.ConstraintViolation);
+            if (v.criticality != root.CriticalityIgnore) return b.fail(error.ConstraintViolation);
             b.setPath("InitiatingMessage.Value.HandoverNotify");
             var val_tmp: root.HandoverNotify = undefined;
-            val_tmp = try root.decode_HandoverNotify(&payload);
+            val_tmp = try internal.decode_HandoverNotify(&payload);
             const ptr = try b.create(root.HandoverNotify);
             ptr.* = val_tmp;
             v.value = .{ .handover_notify = ptr };
         },
         root.ProcedureCode_id_HandoverPreparation => {
-            if (@as(i64, v.criticality) != root.CriticalityReject) return b.fail(error.ConstraintViolation);
+            if (v.criticality != root.CriticalityReject) return b.fail(error.ConstraintViolation);
             b.setPath("InitiatingMessage.Value.HandoverRequired");
             var val_tmp: root.HandoverRequired = undefined;
-            val_tmp = try root.decode_HandoverRequired(&payload);
+            val_tmp = try internal.decode_HandoverRequired(&payload);
             const ptr = try b.create(root.HandoverRequired);
             ptr.* = val_tmp;
             v.value = .{ .handover_required = ptr };
         },
         root.ProcedureCode_id_HandoverResourceAllocation => {
-            if (@as(i64, v.criticality) != root.CriticalityReject) return b.fail(error.ConstraintViolation);
+            if (v.criticality != root.CriticalityReject) return b.fail(error.ConstraintViolation);
             b.setPath("InitiatingMessage.Value.HandoverRequest");
             var val_tmp: root.HandoverRequest = undefined;
-            val_tmp = try root.decode_HandoverRequest(&payload);
+            val_tmp = try internal.decode_HandoverRequest(&payload);
             const ptr = try b.create(root.HandoverRequest);
             ptr.* = val_tmp;
             v.value = .{ .handover_request = ptr };
         },
         root.ProcedureCode_id_HandoverSuccess => {
-            if (@as(i64, v.criticality) != root.CriticalityIgnore) return b.fail(error.ConstraintViolation);
+            if (v.criticality != root.CriticalityIgnore) return b.fail(error.ConstraintViolation);
             b.setPath("InitiatingMessage.Value.HandoverSuccess");
             var val_tmp: root.HandoverSuccess = undefined;
-            val_tmp = try root.decode_HandoverSuccess(&payload);
+            val_tmp = try internal.decode_HandoverSuccess(&payload);
             const ptr = try b.create(root.HandoverSuccess);
             ptr.* = val_tmp;
             v.value = .{ .handover_success = ptr };
         },
         root.ProcedureCode_id_InitialContextSetup => {
-            if (@as(i64, v.criticality) != root.CriticalityReject) return b.fail(error.ConstraintViolation);
+            if (v.criticality != root.CriticalityReject) return b.fail(error.ConstraintViolation);
             b.setPath("InitiatingMessage.Value.InitialContextSetupRequest");
             var val_tmp: root.InitialContextSetupRequest = undefined;
-            val_tmp = try root.decode_InitialContextSetupRequest(&payload);
+            val_tmp = try internal.decode_InitialContextSetupRequest(&payload);
             const ptr = try b.create(root.InitialContextSetupRequest);
             ptr.* = val_tmp;
             v.value = .{ .initial_context_setup_request = ptr };
         },
         root.ProcedureCode_id_Kill => {
-            if (@as(i64, v.criticality) != root.CriticalityReject) return b.fail(error.ConstraintViolation);
+            if (v.criticality != root.CriticalityReject) return b.fail(error.ConstraintViolation);
             b.setPath("InitiatingMessage.Value.KillRequest");
             var val_tmp: root.KillRequest = undefined;
-            val_tmp = try root.decode_KillRequest(&payload);
+            val_tmp = try internal.decode_KillRequest(&payload);
             const ptr = try b.create(root.KillRequest);
             ptr.* = val_tmp;
             v.value = .{ .kill_request = ptr };
         },
         root.ProcedureCode_id_LocationReport => {
-            if (@as(i64, v.criticality) != root.CriticalityIgnore) return b.fail(error.ConstraintViolation);
+            if (v.criticality != root.CriticalityIgnore) return b.fail(error.ConstraintViolation);
             b.setPath("InitiatingMessage.Value.LocationReport");
             var val_tmp: root.LocationReport = undefined;
-            val_tmp = try root.decode_LocationReport(&payload);
+            val_tmp = try internal.decode_LocationReport(&payload);
             const ptr = try b.create(root.LocationReport);
             ptr.* = val_tmp;
             v.value = .{ .location_report = ptr };
         },
         root.ProcedureCode_id_LocationReportingControl => {
-            if (@as(i64, v.criticality) != root.CriticalityIgnore) return b.fail(error.ConstraintViolation);
+            if (v.criticality != root.CriticalityIgnore) return b.fail(error.ConstraintViolation);
             b.setPath("InitiatingMessage.Value.LocationReportingControl");
             var val_tmp: root.LocationReportingControl = undefined;
-            val_tmp = try root.decode_LocationReportingControl(&payload);
+            val_tmp = try internal.decode_LocationReportingControl(&payload);
             const ptr = try b.create(root.LocationReportingControl);
             ptr.* = val_tmp;
             v.value = .{ .location_reporting_control = ptr };
         },
         root.ProcedureCode_id_LocationReportingFailureIndication => {
-            if (@as(i64, v.criticality) != root.CriticalityIgnore) return b.fail(error.ConstraintViolation);
+            if (v.criticality != root.CriticalityIgnore) return b.fail(error.ConstraintViolation);
             b.setPath("InitiatingMessage.Value.LocationReportingFailureIndication");
             var val_tmp: root.LocationReportingFailureIndication = undefined;
-            val_tmp = try root.decode_LocationReportingFailureIndication(&payload);
+            val_tmp = try internal.decode_LocationReportingFailureIndication(&payload);
             const ptr = try b.create(root.LocationReportingFailureIndication);
             ptr.* = val_tmp;
             v.value = .{ .location_reporting_failure_indication = ptr };
         },
         root.ProcedureCode_id_MMECPRelocationIndication => {
-            if (@as(i64, v.criticality) != root.CriticalityReject) return b.fail(error.ConstraintViolation);
+            if (v.criticality != root.CriticalityReject) return b.fail(error.ConstraintViolation);
             b.setPath("InitiatingMessage.Value.MMECPRelocationIndication");
             var val_tmp: root.MMECPRelocationIndication = undefined;
-            val_tmp = try root.decode_MMECPRelocationIndication(&payload);
+            val_tmp = try internal.decode_MMECPRelocationIndication(&payload);
             const ptr = try b.create(root.MMECPRelocationIndication);
             ptr.* = val_tmp;
             v.value = .{ .mmecp_relocation_indication = ptr };
         },
         root.ProcedureCode_id_MMEConfigurationTransfer => {
-            if (@as(i64, v.criticality) != root.CriticalityIgnore) return b.fail(error.ConstraintViolation);
+            if (v.criticality != root.CriticalityIgnore) return b.fail(error.ConstraintViolation);
             b.setPath("InitiatingMessage.Value.MMEConfigurationTransfer");
             var val_tmp: root.MMEConfigurationTransfer = undefined;
-            val_tmp = try root.decode_MMEConfigurationTransfer(&payload);
+            val_tmp = try internal.decode_MMEConfigurationTransfer(&payload);
             const ptr = try b.create(root.MMEConfigurationTransfer);
             ptr.* = val_tmp;
             v.value = .{ .mme_configuration_transfer = ptr };
         },
         root.ProcedureCode_id_MMEConfigurationUpdate => {
-            if (@as(i64, v.criticality) != root.CriticalityReject) return b.fail(error.ConstraintViolation);
+            if (v.criticality != root.CriticalityReject) return b.fail(error.ConstraintViolation);
             b.setPath("InitiatingMessage.Value.MMEConfigurationUpdate");
             var val_tmp: root.MMEConfigurationUpdate = undefined;
-            val_tmp = try root.decode_MMEConfigurationUpdate(&payload);
+            val_tmp = try internal.decode_MMEConfigurationUpdate(&payload);
             const ptr = try b.create(root.MMEConfigurationUpdate);
             ptr.* = val_tmp;
             v.value = .{ .mme_configuration_update = ptr };
         },
         root.ProcedureCode_id_MMEDirectInformationTransfer => {
-            if (@as(i64, v.criticality) != root.CriticalityIgnore) return b.fail(error.ConstraintViolation);
+            if (v.criticality != root.CriticalityIgnore) return b.fail(error.ConstraintViolation);
             b.setPath("InitiatingMessage.Value.MMEDirectInformationTransfer");
             var val_tmp: root.MMEDirectInformationTransfer = undefined;
-            val_tmp = try root.decode_MMEDirectInformationTransfer(&payload);
+            val_tmp = try internal.decode_MMEDirectInformationTransfer(&payload);
             const ptr = try b.create(root.MMEDirectInformationTransfer);
             ptr.* = val_tmp;
             v.value = .{ .mme_direct_information_transfer = ptr };
         },
         root.ProcedureCode_id_MMEEarlyStatusTransfer => {
-            if (@as(i64, v.criticality) != root.CriticalityIgnore) return b.fail(error.ConstraintViolation);
+            if (v.criticality != root.CriticalityIgnore) return b.fail(error.ConstraintViolation);
             b.setPath("InitiatingMessage.Value.MMEEarlyStatusTransfer");
             var val_tmp: root.MMEEarlyStatusTransfer = undefined;
-            val_tmp = try root.decode_MMEEarlyStatusTransfer(&payload);
+            val_tmp = try internal.decode_MMEEarlyStatusTransfer(&payload);
             const ptr = try b.create(root.MMEEarlyStatusTransfer);
             ptr.* = val_tmp;
             v.value = .{ .mme_early_status_transfer = ptr };
         },
         root.ProcedureCode_id_MMEStatusTransfer => {
-            if (@as(i64, v.criticality) != root.CriticalityIgnore) return b.fail(error.ConstraintViolation);
+            if (v.criticality != root.CriticalityIgnore) return b.fail(error.ConstraintViolation);
             b.setPath("InitiatingMessage.Value.MMEStatusTransfer");
             var val_tmp: root.MMEStatusTransfer = undefined;
-            val_tmp = try root.decode_MMEStatusTransfer(&payload);
+            val_tmp = try internal.decode_MMEStatusTransfer(&payload);
             const ptr = try b.create(root.MMEStatusTransfer);
             ptr.* = val_tmp;
             v.value = .{ .mme_status_transfer = ptr };
         },
         root.ProcedureCode_id_NASDeliveryIndication => {
-            if (@as(i64, v.criticality) != root.CriticalityIgnore) return b.fail(error.ConstraintViolation);
+            if (v.criticality != root.CriticalityIgnore) return b.fail(error.ConstraintViolation);
             b.setPath("InitiatingMessage.Value.NASDeliveryIndication");
             var val_tmp: root.NASDeliveryIndication = undefined;
-            val_tmp = try root.decode_NASDeliveryIndication(&payload);
+            val_tmp = try internal.decode_NASDeliveryIndication(&payload);
             const ptr = try b.create(root.NASDeliveryIndication);
             ptr.* = val_tmp;
             v.value = .{ .nas_delivery_indication = ptr };
         },
         root.ProcedureCode_id_NASNonDeliveryIndication => {
-            if (@as(i64, v.criticality) != root.CriticalityIgnore) return b.fail(error.ConstraintViolation);
+            if (v.criticality != root.CriticalityIgnore) return b.fail(error.ConstraintViolation);
             b.setPath("InitiatingMessage.Value.NASNonDeliveryIndication");
             var val_tmp: root.NASNonDeliveryIndication = undefined;
-            val_tmp = try root.decode_NASNonDeliveryIndication(&payload);
+            val_tmp = try internal.decode_NASNonDeliveryIndication(&payload);
             const ptr = try b.create(root.NASNonDeliveryIndication);
             ptr.* = val_tmp;
             v.value = .{ .nas_non_delivery_indication = ptr };
         },
         root.ProcedureCode_id_OverloadStart => {
-            if (@as(i64, v.criticality) != root.CriticalityIgnore) return b.fail(error.ConstraintViolation);
+            if (v.criticality != root.CriticalityIgnore) return b.fail(error.ConstraintViolation);
             b.setPath("InitiatingMessage.Value.OverloadStart");
             var val_tmp: root.OverloadStart = undefined;
-            val_tmp = try root.decode_OverloadStart(&payload);
+            val_tmp = try internal.decode_OverloadStart(&payload);
             const ptr = try b.create(root.OverloadStart);
             ptr.* = val_tmp;
             v.value = .{ .overload_start = ptr };
         },
         root.ProcedureCode_id_OverloadStop => {
-            if (@as(i64, v.criticality) != root.CriticalityReject) return b.fail(error.ConstraintViolation);
+            if (v.criticality != root.CriticalityReject) return b.fail(error.ConstraintViolation);
             b.setPath("InitiatingMessage.Value.OverloadStop");
             var val_tmp: root.OverloadStop = undefined;
-            val_tmp = try root.decode_OverloadStop(&payload);
+            val_tmp = try internal.decode_OverloadStop(&payload);
             const ptr = try b.create(root.OverloadStop);
             ptr.* = val_tmp;
             v.value = .{ .overload_stop = ptr };
         },
         root.ProcedureCode_id_PWSFailureIndication => {
-            if (@as(i64, v.criticality) != root.CriticalityIgnore) return b.fail(error.ConstraintViolation);
+            if (v.criticality != root.CriticalityIgnore) return b.fail(error.ConstraintViolation);
             b.setPath("InitiatingMessage.Value.PWSFailureIndication");
             var val_tmp: root.PWSFailureIndication = undefined;
-            val_tmp = try root.decode_PWSFailureIndication(&payload);
+            val_tmp = try internal.decode_PWSFailureIndication(&payload);
             const ptr = try b.create(root.PWSFailureIndication);
             ptr.* = val_tmp;
             v.value = .{ .pws_failure_indication = ptr };
         },
         root.ProcedureCode_id_PWSRestartIndication => {
-            if (@as(i64, v.criticality) != root.CriticalityIgnore) return b.fail(error.ConstraintViolation);
+            if (v.criticality != root.CriticalityIgnore) return b.fail(error.ConstraintViolation);
             b.setPath("InitiatingMessage.Value.PWSRestartIndication");
             var val_tmp: root.PWSRestartIndication = undefined;
-            val_tmp = try root.decode_PWSRestartIndication(&payload);
+            val_tmp = try internal.decode_PWSRestartIndication(&payload);
             const ptr = try b.create(root.PWSRestartIndication);
             ptr.* = val_tmp;
             v.value = .{ .pws_restart_indication = ptr };
         },
         root.ProcedureCode_id_Paging => {
-            if (@as(i64, v.criticality) != root.CriticalityIgnore) return b.fail(error.ConstraintViolation);
+            if (v.criticality != root.CriticalityIgnore) return b.fail(error.ConstraintViolation);
             b.setPath("InitiatingMessage.Value.Paging");
             var val_tmp: root.Paging = undefined;
-            val_tmp = try root.decode_Paging(&payload);
+            val_tmp = try internal.decode_Paging(&payload);
             const ptr = try b.create(root.Paging);
             ptr.* = val_tmp;
             v.value = .{ .paging = ptr };
         },
         root.ProcedureCode_id_PathSwitchRequest => {
-            if (@as(i64, v.criticality) != root.CriticalityReject) return b.fail(error.ConstraintViolation);
+            if (v.criticality != root.CriticalityReject) return b.fail(error.ConstraintViolation);
             b.setPath("InitiatingMessage.Value.PathSwitchRequest");
             var val_tmp: root.PathSwitchRequest = undefined;
-            val_tmp = try root.decode_PathSwitchRequest(&payload);
+            val_tmp = try internal.decode_PathSwitchRequest(&payload);
             const ptr = try b.create(root.PathSwitchRequest);
             ptr.* = val_tmp;
             v.value = .{ .path_switch_request = ptr };
         },
         root.ProcedureCode_id_PrivateMessage => {
-            if (@as(i64, v.criticality) != root.CriticalityIgnore) return b.fail(error.ConstraintViolation);
+            if (v.criticality != root.CriticalityIgnore) return b.fail(error.ConstraintViolation);
             b.setPath("InitiatingMessage.Value.PrivateMessage");
             var val_tmp: root.PrivateMessage = undefined;
-            val_tmp = try root.decode_PrivateMessage(&payload);
+            val_tmp = try internal.decode_PrivateMessage(&payload);
             const ptr = try b.create(root.PrivateMessage);
             ptr.* = val_tmp;
             v.value = .{ .private_message = ptr };
         },
         root.ProcedureCode_id_RerouteNASRequest => {
-            if (@as(i64, v.criticality) != root.CriticalityReject) return b.fail(error.ConstraintViolation);
+            if (v.criticality != root.CriticalityReject) return b.fail(error.ConstraintViolation);
             b.setPath("InitiatingMessage.Value.RerouteNASRequest");
             var val_tmp: root.RerouteNASRequest = undefined;
-            val_tmp = try root.decode_RerouteNASRequest(&payload);
+            val_tmp = try internal.decode_RerouteNASRequest(&payload);
             const ptr = try b.create(root.RerouteNASRequest);
             ptr.* = val_tmp;
             v.value = .{ .reroute_nas_request = ptr };
         },
         root.ProcedureCode_id_Reset => {
-            if (@as(i64, v.criticality) != root.CriticalityReject) return b.fail(error.ConstraintViolation);
+            if (v.criticality != root.CriticalityReject) return b.fail(error.ConstraintViolation);
             b.setPath("InitiatingMessage.Value.Reset");
             var val_tmp: root.Reset = undefined;
-            val_tmp = try root.decode_Reset(&payload);
+            val_tmp = try internal.decode_Reset(&payload);
             const ptr = try b.create(root.Reset);
             ptr.* = val_tmp;
             v.value = .{ .reset = ptr };
         },
         root.ProcedureCode_id_RetrieveUEInformation => {
-            if (@as(i64, v.criticality) != root.CriticalityReject) return b.fail(error.ConstraintViolation);
+            if (v.criticality != root.CriticalityReject) return b.fail(error.ConstraintViolation);
             b.setPath("InitiatingMessage.Value.RetrieveUEInformation");
             var val_tmp: root.RetrieveUEInformation = undefined;
-            val_tmp = try root.decode_RetrieveUEInformation(&payload);
+            val_tmp = try internal.decode_RetrieveUEInformation(&payload);
             const ptr = try b.create(root.RetrieveUEInformation);
             ptr.* = val_tmp;
             v.value = .{ .retrieve_ue_information = ptr };
         },
         root.ProcedureCode_id_S1Removal => {
-            if (@as(i64, v.criticality) != root.CriticalityReject) return b.fail(error.ConstraintViolation);
+            if (v.criticality != root.CriticalityReject) return b.fail(error.ConstraintViolation);
             b.setPath("InitiatingMessage.Value.S1RemovalRequest");
             var val_tmp: root.S1RemovalRequest = undefined;
-            val_tmp = try root.decode_S1RemovalRequest(&payload);
+            val_tmp = try internal.decode_S1RemovalRequest(&payload);
             const ptr = try b.create(root.S1RemovalRequest);
             ptr.* = val_tmp;
             v.value = .{ .s1_removal_request = ptr };
         },
         root.ProcedureCode_id_S1Setup => {
-            if (@as(i64, v.criticality) != root.CriticalityReject) return b.fail(error.ConstraintViolation);
+            if (v.criticality != root.CriticalityReject) return b.fail(error.ConstraintViolation);
             b.setPath("InitiatingMessage.Value.S1SetupRequest");
             var val_tmp: root.S1SetupRequest = undefined;
-            val_tmp = try root.decode_S1SetupRequest(&payload);
+            val_tmp = try internal.decode_S1SetupRequest(&payload);
             const ptr = try b.create(root.S1SetupRequest);
             ptr.* = val_tmp;
             v.value = .{ .s1_setup_request = ptr };
         },
         root.ProcedureCode_id_SecondaryRATDataUsageReport => {
-            if (@as(i64, v.criticality) != root.CriticalityIgnore) return b.fail(error.ConstraintViolation);
+            if (v.criticality != root.CriticalityIgnore) return b.fail(error.ConstraintViolation);
             b.setPath("InitiatingMessage.Value.SecondaryRATDataUsageReport");
             var val_tmp: root.SecondaryRATDataUsageReport = undefined;
-            val_tmp = try root.decode_SecondaryRATDataUsageReport(&payload);
+            val_tmp = try internal.decode_SecondaryRATDataUsageReport(&payload);
             const ptr = try b.create(root.SecondaryRATDataUsageReport);
             ptr.* = val_tmp;
             v.value = .{ .secondary_rat_data_usage_report = ptr };
         },
         root.ProcedureCode_id_TraceFailureIndication => {
-            if (@as(i64, v.criticality) != root.CriticalityIgnore) return b.fail(error.ConstraintViolation);
+            if (v.criticality != root.CriticalityIgnore) return b.fail(error.ConstraintViolation);
             b.setPath("InitiatingMessage.Value.TraceFailureIndication");
             var val_tmp: root.TraceFailureIndication = undefined;
-            val_tmp = try root.decode_TraceFailureIndication(&payload);
+            val_tmp = try internal.decode_TraceFailureIndication(&payload);
             const ptr = try b.create(root.TraceFailureIndication);
             ptr.* = val_tmp;
             v.value = .{ .trace_failure_indication = ptr };
         },
         root.ProcedureCode_id_TraceStart => {
-            if (@as(i64, v.criticality) != root.CriticalityIgnore) return b.fail(error.ConstraintViolation);
+            if (v.criticality != root.CriticalityIgnore) return b.fail(error.ConstraintViolation);
             b.setPath("InitiatingMessage.Value.TraceStart");
             var val_tmp: root.TraceStart = undefined;
-            val_tmp = try root.decode_TraceStart(&payload);
+            val_tmp = try internal.decode_TraceStart(&payload);
             const ptr = try b.create(root.TraceStart);
             ptr.* = val_tmp;
             v.value = .{ .trace_start = ptr };
         },
         root.ProcedureCode_id_UECapabilityInfoIndication => {
-            if (@as(i64, v.criticality) != root.CriticalityIgnore) return b.fail(error.ConstraintViolation);
+            if (v.criticality != root.CriticalityIgnore) return b.fail(error.ConstraintViolation);
             b.setPath("InitiatingMessage.Value.UECapabilityInfoIndication");
             var val_tmp: root.UECapabilityInfoIndication = undefined;
-            val_tmp = try root.decode_UECapabilityInfoIndication(&payload);
+            val_tmp = try internal.decode_UECapabilityInfoIndication(&payload);
             const ptr = try b.create(root.UECapabilityInfoIndication);
             ptr.* = val_tmp;
             v.value = .{ .ue_capability_info_indication = ptr };
         },
         root.ProcedureCode_id_UEContextModification => {
-            if (@as(i64, v.criticality) != root.CriticalityReject) return b.fail(error.ConstraintViolation);
+            if (v.criticality != root.CriticalityReject) return b.fail(error.ConstraintViolation);
             b.setPath("InitiatingMessage.Value.UEContextModificationRequest");
             var val_tmp: root.UEContextModificationRequest = undefined;
-            val_tmp = try root.decode_UEContextModificationRequest(&payload);
+            val_tmp = try internal.decode_UEContextModificationRequest(&payload);
             const ptr = try b.create(root.UEContextModificationRequest);
             ptr.* = val_tmp;
             v.value = .{ .ue_context_modification_request = ptr };
         },
         root.ProcedureCode_id_UEContextModificationIndication => {
-            if (@as(i64, v.criticality) != root.CriticalityReject) return b.fail(error.ConstraintViolation);
+            if (v.criticality != root.CriticalityReject) return b.fail(error.ConstraintViolation);
             b.setPath("InitiatingMessage.Value.UEContextModificationIndication");
             var val_tmp: root.UEContextModificationIndication = undefined;
-            val_tmp = try root.decode_UEContextModificationIndication(&payload);
+            val_tmp = try internal.decode_UEContextModificationIndication(&payload);
             const ptr = try b.create(root.UEContextModificationIndication);
             ptr.* = val_tmp;
             v.value = .{ .ue_context_modification_indication = ptr };
         },
         root.ProcedureCode_id_UEContextRelease => {
-            if (@as(i64, v.criticality) != root.CriticalityReject) return b.fail(error.ConstraintViolation);
+            if (v.criticality != root.CriticalityReject) return b.fail(error.ConstraintViolation);
             b.setPath("InitiatingMessage.Value.UEContextReleaseCommand");
             var val_tmp: root.UEContextReleaseCommand = undefined;
-            val_tmp = try root.decode_UEContextReleaseCommand(&payload);
+            val_tmp = try internal.decode_UEContextReleaseCommand(&payload);
             const ptr = try b.create(root.UEContextReleaseCommand);
             ptr.* = val_tmp;
             v.value = .{ .ue_context_release_command = ptr };
         },
         root.ProcedureCode_id_UEContextReleaseRequest => {
-            if (@as(i64, v.criticality) != root.CriticalityIgnore) return b.fail(error.ConstraintViolation);
+            if (v.criticality != root.CriticalityIgnore) return b.fail(error.ConstraintViolation);
             b.setPath("InitiatingMessage.Value.UEContextReleaseRequest");
             var val_tmp: root.UEContextReleaseRequest = undefined;
-            val_tmp = try root.decode_UEContextReleaseRequest(&payload);
+            val_tmp = try internal.decode_UEContextReleaseRequest(&payload);
             const ptr = try b.create(root.UEContextReleaseRequest);
             ptr.* = val_tmp;
             v.value = .{ .ue_context_release_request = ptr };
         },
         root.ProcedureCode_id_UEContextResume => {
-            if (@as(i64, v.criticality) != root.CriticalityReject) return b.fail(error.ConstraintViolation);
+            if (v.criticality != root.CriticalityReject) return b.fail(error.ConstraintViolation);
             b.setPath("InitiatingMessage.Value.UEContextResumeRequest");
             var val_tmp: root.UEContextResumeRequest = undefined;
-            val_tmp = try root.decode_UEContextResumeRequest(&payload);
+            val_tmp = try internal.decode_UEContextResumeRequest(&payload);
             const ptr = try b.create(root.UEContextResumeRequest);
             ptr.* = val_tmp;
             v.value = .{ .ue_context_resume_request = ptr };
         },
         root.ProcedureCode_id_UEContextSuspend => {
-            if (@as(i64, v.criticality) != root.CriticalityReject) return b.fail(error.ConstraintViolation);
+            if (v.criticality != root.CriticalityReject) return b.fail(error.ConstraintViolation);
             b.setPath("InitiatingMessage.Value.UEContextSuspendRequest");
             var val_tmp: root.UEContextSuspendRequest = undefined;
-            val_tmp = try root.decode_UEContextSuspendRequest(&payload);
+            val_tmp = try internal.decode_UEContextSuspendRequest(&payload);
             const ptr = try b.create(root.UEContextSuspendRequest);
             ptr.* = val_tmp;
             v.value = .{ .ue_context_suspend_request = ptr };
         },
         root.ProcedureCode_id_UEInformationTransfer => {
-            if (@as(i64, v.criticality) != root.CriticalityReject) return b.fail(error.ConstraintViolation);
+            if (v.criticality != root.CriticalityReject) return b.fail(error.ConstraintViolation);
             b.setPath("InitiatingMessage.Value.UEInformationTransfer");
             var val_tmp: root.UEInformationTransfer = undefined;
-            val_tmp = try root.decode_UEInformationTransfer(&payload);
+            val_tmp = try internal.decode_UEInformationTransfer(&payload);
             const ptr = try b.create(root.UEInformationTransfer);
             ptr.* = val_tmp;
             v.value = .{ .ue_information_transfer = ptr };
         },
         root.ProcedureCode_id_UERadioCapabilityIDMapping => {
-            if (@as(i64, v.criticality) != root.CriticalityReject) return b.fail(error.ConstraintViolation);
+            if (v.criticality != root.CriticalityReject) return b.fail(error.ConstraintViolation);
             b.setPath("InitiatingMessage.Value.UERadioCapabilityIDMappingRequest");
             var val_tmp: root.UERadioCapabilityIDMappingRequest = undefined;
-            val_tmp = try root.decode_UERadioCapabilityIDMappingRequest(&payload);
+            val_tmp = try internal.decode_UERadioCapabilityIDMappingRequest(&payload);
             const ptr = try b.create(root.UERadioCapabilityIDMappingRequest);
             ptr.* = val_tmp;
             v.value = .{ .ue_radio_capability_id_mapping_request = ptr };
         },
         root.ProcedureCode_id_UERadioCapabilityMatch => {
-            if (@as(i64, v.criticality) != root.CriticalityReject) return b.fail(error.ConstraintViolation);
+            if (v.criticality != root.CriticalityReject) return b.fail(error.ConstraintViolation);
             b.setPath("InitiatingMessage.Value.UERadioCapabilityMatchRequest");
             var val_tmp: root.UERadioCapabilityMatchRequest = undefined;
-            val_tmp = try root.decode_UERadioCapabilityMatchRequest(&payload);
+            val_tmp = try internal.decode_UERadioCapabilityMatchRequest(&payload);
             const ptr = try b.create(root.UERadioCapabilityMatchRequest);
             ptr.* = val_tmp;
             v.value = .{ .ue_radio_capability_match_request = ptr };
         },
         root.ProcedureCode_id_UplinkS1cdma2000tunnelling => {
-            if (@as(i64, v.criticality) != root.CriticalityIgnore) return b.fail(error.ConstraintViolation);
+            if (v.criticality != root.CriticalityIgnore) return b.fail(error.ConstraintViolation);
             b.setPath("InitiatingMessage.Value.UplinkS1cdma2000tunnelling");
             var val_tmp: root.UplinkS1cdma2000tunnelling = undefined;
-            val_tmp = try root.decode_UplinkS1cdma2000tunnelling(&payload);
+            val_tmp = try internal.decode_UplinkS1cdma2000tunnelling(&payload);
             const ptr = try b.create(root.UplinkS1cdma2000tunnelling);
             ptr.* = val_tmp;
             v.value = .{ .uplink_s1cdma2000tunnelling = ptr };
         },
         root.ProcedureCode_id_WriteReplaceWarning => {
-            if (@as(i64, v.criticality) != root.CriticalityReject) return b.fail(error.ConstraintViolation);
+            if (v.criticality != root.CriticalityReject) return b.fail(error.ConstraintViolation);
             b.setPath("InitiatingMessage.Value.WriteReplaceWarningRequest");
             var val_tmp: root.WriteReplaceWarningRequest = undefined;
-            val_tmp = try root.decode_WriteReplaceWarningRequest(&payload);
+            val_tmp = try internal.decode_WriteReplaceWarningRequest(&payload);
             const ptr = try b.create(root.WriteReplaceWarningRequest);
             ptr.* = val_tmp;
             v.value = .{ .write_replace_warning_request = ptr };
         },
         root.ProcedureCode_id_downlinkNASTransport => {
-            if (@as(i64, v.criticality) != root.CriticalityIgnore) return b.fail(error.ConstraintViolation);
+            if (v.criticality != root.CriticalityIgnore) return b.fail(error.ConstraintViolation);
             b.setPath("InitiatingMessage.Value.DownlinkNASTransport");
             var val_tmp: root.DownlinkNASTransport = undefined;
-            val_tmp = try root.decode_DownlinkNASTransport(&payload);
+            val_tmp = try internal.decode_DownlinkNASTransport(&payload);
             const ptr = try b.create(root.DownlinkNASTransport);
             ptr.* = val_tmp;
             v.value = .{ .downlink_nas_transport = ptr };
         },
         root.ProcedureCode_id_downlinkNonUEAssociatedLPPaTransport => {
-            if (@as(i64, v.criticality) != root.CriticalityIgnore) return b.fail(error.ConstraintViolation);
+            if (v.criticality != root.CriticalityIgnore) return b.fail(error.ConstraintViolation);
             b.setPath("InitiatingMessage.Value.DownlinkNonUEAssociatedLPPaTransport");
             var val_tmp: root.DownlinkNonUEAssociatedLPPaTransport = undefined;
-            val_tmp = try root.decode_DownlinkNonUEAssociatedLPPaTransport(&payload);
+            val_tmp = try internal.decode_DownlinkNonUEAssociatedLPPaTransport(&payload);
             const ptr = try b.create(root.DownlinkNonUEAssociatedLPPaTransport);
             ptr.* = val_tmp;
             v.value = .{ .downlink_non_ue_associated_lp_pa_transport = ptr };
         },
         root.ProcedureCode_id_downlinkUEAssociatedLPPaTransport => {
-            if (@as(i64, v.criticality) != root.CriticalityIgnore) return b.fail(error.ConstraintViolation);
+            if (v.criticality != root.CriticalityIgnore) return b.fail(error.ConstraintViolation);
             b.setPath("InitiatingMessage.Value.DownlinkUEAssociatedLPPaTransport");
             var val_tmp: root.DownlinkUEAssociatedLPPaTransport = undefined;
-            val_tmp = try root.decode_DownlinkUEAssociatedLPPaTransport(&payload);
+            val_tmp = try internal.decode_DownlinkUEAssociatedLPPaTransport(&payload);
             const ptr = try b.create(root.DownlinkUEAssociatedLPPaTransport);
             ptr.* = val_tmp;
             v.value = .{ .downlink_ue_associated_lp_pa_transport = ptr };
         },
         root.ProcedureCode_id_eNBCPRelocationIndication => {
-            if (@as(i64, v.criticality) != root.CriticalityReject) return b.fail(error.ConstraintViolation);
+            if (v.criticality != root.CriticalityReject) return b.fail(error.ConstraintViolation);
             b.setPath("InitiatingMessage.Value.ENBCPRelocationIndication");
             var val_tmp: root.ENBCPRelocationIndication = undefined;
-            val_tmp = try root.decode_ENBCPRelocationIndication(&payload);
+            val_tmp = try internal.decode_ENBCPRelocationIndication(&payload);
             const ptr = try b.create(root.ENBCPRelocationIndication);
             ptr.* = val_tmp;
             v.value = .{ .enbcp_relocation_indication = ptr };
         },
         root.ProcedureCode_id_eNBConfigurationTransfer => {
-            if (@as(i64, v.criticality) != root.CriticalityIgnore) return b.fail(error.ConstraintViolation);
+            if (v.criticality != root.CriticalityIgnore) return b.fail(error.ConstraintViolation);
             b.setPath("InitiatingMessage.Value.ENBConfigurationTransfer");
             var val_tmp: root.ENBConfigurationTransfer = undefined;
-            val_tmp = try root.decode_ENBConfigurationTransfer(&payload);
+            val_tmp = try internal.decode_ENBConfigurationTransfer(&payload);
             const ptr = try b.create(root.ENBConfigurationTransfer);
             ptr.* = val_tmp;
             v.value = .{ .enb_configuration_transfer = ptr };
         },
         root.ProcedureCode_id_eNBDirectInformationTransfer => {
-            if (@as(i64, v.criticality) != root.CriticalityIgnore) return b.fail(error.ConstraintViolation);
+            if (v.criticality != root.CriticalityIgnore) return b.fail(error.ConstraintViolation);
             b.setPath("InitiatingMessage.Value.ENBDirectInformationTransfer");
             var val_tmp: root.ENBDirectInformationTransfer = undefined;
-            val_tmp = try root.decode_ENBDirectInformationTransfer(&payload);
+            val_tmp = try internal.decode_ENBDirectInformationTransfer(&payload);
             const ptr = try b.create(root.ENBDirectInformationTransfer);
             ptr.* = val_tmp;
             v.value = .{ .enb_direct_information_transfer = ptr };
         },
         root.ProcedureCode_id_eNBEarlyStatusTransfer => {
-            if (@as(i64, v.criticality) != root.CriticalityReject) return b.fail(error.ConstraintViolation);
+            if (v.criticality != root.CriticalityReject) return b.fail(error.ConstraintViolation);
             b.setPath("InitiatingMessage.Value.ENBEarlyStatusTransfer");
             var val_tmp: root.ENBEarlyStatusTransfer = undefined;
-            val_tmp = try root.decode_ENBEarlyStatusTransfer(&payload);
+            val_tmp = try internal.decode_ENBEarlyStatusTransfer(&payload);
             const ptr = try b.create(root.ENBEarlyStatusTransfer);
             ptr.* = val_tmp;
             v.value = .{ .enb_early_status_transfer = ptr };
         },
         root.ProcedureCode_id_eNBStatusTransfer => {
-            if (@as(i64, v.criticality) != root.CriticalityIgnore) return b.fail(error.ConstraintViolation);
+            if (v.criticality != root.CriticalityIgnore) return b.fail(error.ConstraintViolation);
             b.setPath("InitiatingMessage.Value.ENBStatusTransfer");
             var val_tmp: root.ENBStatusTransfer = undefined;
-            val_tmp = try root.decode_ENBStatusTransfer(&payload);
+            val_tmp = try internal.decode_ENBStatusTransfer(&payload);
             const ptr = try b.create(root.ENBStatusTransfer);
             ptr.* = val_tmp;
             v.value = .{ .enb_status_transfer = ptr };
         },
         root.ProcedureCode_id_initialUEMessage => {
-            if (@as(i64, v.criticality) != root.CriticalityIgnore) return b.fail(error.ConstraintViolation);
+            if (v.criticality != root.CriticalityIgnore) return b.fail(error.ConstraintViolation);
             b.setPath("InitiatingMessage.Value.InitialUEMessage");
             var val_tmp: root.InitialUEMessage = undefined;
-            val_tmp = try root.decode_InitialUEMessage(&payload);
+            val_tmp = try internal.decode_InitialUEMessage(&payload);
             const ptr = try b.create(root.InitialUEMessage);
             ptr.* = val_tmp;
             v.value = .{ .initial_ue_message = ptr };
         },
         root.ProcedureCode_id_uplinkNASTransport => {
-            if (@as(i64, v.criticality) != root.CriticalityIgnore) return b.fail(error.ConstraintViolation);
+            if (v.criticality != root.CriticalityIgnore) return b.fail(error.ConstraintViolation);
             b.setPath("InitiatingMessage.Value.UplinkNASTransport");
             var val_tmp: root.UplinkNASTransport = undefined;
-            val_tmp = try root.decode_UplinkNASTransport(&payload);
+            val_tmp = try internal.decode_UplinkNASTransport(&payload);
             const ptr = try b.create(root.UplinkNASTransport);
             ptr.* = val_tmp;
             v.value = .{ .uplink_nas_transport = ptr };
         },
         root.ProcedureCode_id_uplinkNonUEAssociatedLPPaTransport => {
-            if (@as(i64, v.criticality) != root.CriticalityIgnore) return b.fail(error.ConstraintViolation);
+            if (v.criticality != root.CriticalityIgnore) return b.fail(error.ConstraintViolation);
             b.setPath("InitiatingMessage.Value.UplinkNonUEAssociatedLPPaTransport");
             var val_tmp: root.UplinkNonUEAssociatedLPPaTransport = undefined;
-            val_tmp = try root.decode_UplinkNonUEAssociatedLPPaTransport(&payload);
+            val_tmp = try internal.decode_UplinkNonUEAssociatedLPPaTransport(&payload);
             const ptr = try b.create(root.UplinkNonUEAssociatedLPPaTransport);
             ptr.* = val_tmp;
             v.value = .{ .uplink_non_ue_associated_lp_pa_transport = ptr };
         },
         root.ProcedureCode_id_uplinkUEAssociatedLPPaTransport => {
-            if (@as(i64, v.criticality) != root.CriticalityIgnore) return b.fail(error.ConstraintViolation);
+            if (v.criticality != root.CriticalityIgnore) return b.fail(error.ConstraintViolation);
             b.setPath("InitiatingMessage.Value.UplinkUEAssociatedLPPaTransport");
             var val_tmp: root.UplinkUEAssociatedLPPaTransport = undefined;
-            val_tmp = try root.decode_UplinkUEAssociatedLPPaTransport(&payload);
+            val_tmp = try internal.decode_UplinkUEAssociatedLPPaTransport(&payload);
             const ptr = try b.create(root.UplinkUEAssociatedLPPaTransport);
             ptr.* = val_tmp;
             v.value = .{ .uplink_ue_associated_lp_pa_transport = ptr };

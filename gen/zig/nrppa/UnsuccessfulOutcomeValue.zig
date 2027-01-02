@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // UnsuccessfulOutcomeValue is a CHOICE type
 pub const UnsuccessfulOutcomeValue = union(enum) {
@@ -16,20 +17,37 @@ pub const UnsuccessfulOutcomeValue = union(enum) {
     prs_configuration_failure: *root.PRSConfigurationFailure,
     measurement_preconfiguration_refuse: *root.MeasurementPreconfigurationRefuse,
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
@@ -54,28 +72,28 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const UnsuccessfulOutcomeValue) runti
     switch (v.*) {
         .none => {},
         .e_cid_measurement_initiation_failure => |payload| {
-            try root.encode_E_CIDMeasurementInitiationFailure(b, payload);
+            try internal.encode_E_CIDMeasurementInitiationFailure(b, payload);
         },
         .otdoa_information_failure => |payload| {
-            try root.encode_OTDOAInformationFailure(b, payload);
+            try internal.encode_OTDOAInformationFailure(b, payload);
         },
         .positioning_information_failure => |payload| {
-            try root.encode_PositioningInformationFailure(b, payload);
+            try internal.encode_PositioningInformationFailure(b, payload);
         },
         .measurement_failure => |payload| {
-            try root.encode_MeasurementFailure(b, payload);
+            try internal.encode_MeasurementFailure(b, payload);
         },
         .trp_information_failure => |payload| {
-            try root.encode_TRPInformationFailure(b, payload);
+            try internal.encode_TRPInformationFailure(b, payload);
         },
         .positioning_activation_failure => |payload| {
-            try root.encode_PositioningActivationFailure(b, payload);
+            try internal.encode_PositioningActivationFailure(b, payload);
         },
         .prs_configuration_failure => |payload| {
-            try root.encode_PRSConfigurationFailure(b, payload);
+            try internal.encode_PRSConfigurationFailure(b, payload);
         },
         .measurement_preconfiguration_refuse => |payload| {
-            try root.encode_MeasurementPreconfigurationRefuse(b, payload);
+            try internal.encode_MeasurementPreconfigurationRefuse(b, payload);
         },
     }
 }
@@ -88,56 +106,56 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!UnsuccessfulOutcomeValue {
     switch (idx) {
         0 => {
             var val_tmp: root.E_CIDMeasurementInitiationFailure = undefined;
-            val_tmp = try root.decode_E_CIDMeasurementInitiationFailure(b);
+            val_tmp = try internal.decode_E_CIDMeasurementInitiationFailure(b);
             const ptr = try b.create(root.E_CIDMeasurementInitiationFailure);
             ptr.* = val_tmp;
             return .{ .e_cid_measurement_initiation_failure = ptr };
         },
         1 => {
             var val_tmp: root.OTDOAInformationFailure = undefined;
-            val_tmp = try root.decode_OTDOAInformationFailure(b);
+            val_tmp = try internal.decode_OTDOAInformationFailure(b);
             const ptr = try b.create(root.OTDOAInformationFailure);
             ptr.* = val_tmp;
             return .{ .otdoa_information_failure = ptr };
         },
         2 => {
             var val_tmp: root.PositioningInformationFailure = undefined;
-            val_tmp = try root.decode_PositioningInformationFailure(b);
+            val_tmp = try internal.decode_PositioningInformationFailure(b);
             const ptr = try b.create(root.PositioningInformationFailure);
             ptr.* = val_tmp;
             return .{ .positioning_information_failure = ptr };
         },
         3 => {
             var val_tmp: root.MeasurementFailure = undefined;
-            val_tmp = try root.decode_MeasurementFailure(b);
+            val_tmp = try internal.decode_MeasurementFailure(b);
             const ptr = try b.create(root.MeasurementFailure);
             ptr.* = val_tmp;
             return .{ .measurement_failure = ptr };
         },
         4 => {
             var val_tmp: root.TRPInformationFailure = undefined;
-            val_tmp = try root.decode_TRPInformationFailure(b);
+            val_tmp = try internal.decode_TRPInformationFailure(b);
             const ptr = try b.create(root.TRPInformationFailure);
             ptr.* = val_tmp;
             return .{ .trp_information_failure = ptr };
         },
         5 => {
             var val_tmp: root.PositioningActivationFailure = undefined;
-            val_tmp = try root.decode_PositioningActivationFailure(b);
+            val_tmp = try internal.decode_PositioningActivationFailure(b);
             const ptr = try b.create(root.PositioningActivationFailure);
             ptr.* = val_tmp;
             return .{ .positioning_activation_failure = ptr };
         },
         6 => {
             var val_tmp: root.PRSConfigurationFailure = undefined;
-            val_tmp = try root.decode_PRSConfigurationFailure(b);
+            val_tmp = try internal.decode_PRSConfigurationFailure(b);
             const ptr = try b.create(root.PRSConfigurationFailure);
             ptr.* = val_tmp;
             return .{ .prs_configuration_failure = ptr };
         },
         7 => {
             var val_tmp: root.MeasurementPreconfigurationRefuse = undefined;
-            val_tmp = try root.decode_MeasurementPreconfigurationRefuse(b);
+            val_tmp = try internal.decode_MeasurementPreconfigurationRefuse(b);
             const ptr = try b.create(root.MeasurementPreconfigurationRefuse);
             ptr.* = val_tmp;
             return .{ .measurement_preconfiguration_refuse = ptr };

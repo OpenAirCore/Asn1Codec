@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // SPS_ConfigMulticastToReleaseList_r17 is a SEQUENCE OF type
 pub const SPS_ConfigMulticastToReleaseList_r17 = []root.SPS_ConfigIndex_r16;
@@ -11,7 +12,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const SPS_ConfigMulticastToReleaseLis
     b.setPath("SPS_ConfigMulticastToReleaseList_r17");
     try runtime.encodeList(b, root.SPS_ConfigIndex_r16, v.*, 1, 8, false, struct {
         fn item(enc: *runtime.Encoder, item_val: *const root.SPS_ConfigIndex_r16) runtime.Error!void {
-            try root.encode_SPS_ConfigIndex_r16(enc, &item_val.*);
+            try internal.encode_SPS_ConfigIndex_r16(enc, &item_val.*);
         }
     }.item);
 }
@@ -22,7 +23,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SPS_ConfigMulticastToReleas
     b.setPath("SPS_ConfigMulticastToReleaseList_r17");
     return try runtime.decodeList(b, root.SPS_ConfigIndex_r16, 1, 8, false, struct {
         fn item(dec: *runtime.Decoder) runtime.Error!root.SPS_ConfigIndex_r16 {
-            return try root.decode_SPS_ConfigIndex_r16(dec);
+            return try internal.decode_SPS_ConfigIndex_r16(dec);
         }
     }.item);
 }

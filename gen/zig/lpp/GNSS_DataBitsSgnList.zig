@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // GNSS_DataBitsSgnList is a SEQUENCE OF type
 pub const GNSS_DataBitsSgnList = []root.GNSS_DataBitsSgnElement;
@@ -11,7 +12,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const GNSS_DataBitsSgnList) runtime.E
     b.setPath("GNSS_DataBitsSgnList");
     try runtime.encodeList(b, root.GNSS_DataBitsSgnElement, v.*, 1, 8, false, struct {
         fn item(enc: *runtime.Encoder, item_val: *const root.GNSS_DataBitsSgnElement) runtime.Error!void {
-            try root.encode_GNSS_DataBitsSgnElement(enc, &item_val.*);
+            try internal.encode_GNSS_DataBitsSgnElement(enc, &item_val.*);
         }
     }.item);
 }
@@ -22,7 +23,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!GNSS_DataBitsSgnList {
     b.setPath("GNSS_DataBitsSgnList");
     return try runtime.decodeList(b, root.GNSS_DataBitsSgnElement, 1, 8, false, struct {
         fn item(dec: *runtime.Decoder) runtime.Error!root.GNSS_DataBitsSgnElement {
-            return try root.decode_GNSS_DataBitsSgnElement(dec);
+            return try internal.decode_GNSS_DataBitsSgnElement(dec);
         }
     }.item);
 }

@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // Bearers_SubjectToDLDiscardingList is a SEQUENCE OF type
 pub const Bearers_SubjectToDLDiscardingList = []root.Bearers_SubjectToDLDiscarding_ItemIEs;
@@ -11,7 +12,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const Bearers_SubjectToDLDiscardingLi
     b.setPath("Bearers_SubjectToDLDiscardingList");
     try runtime.encodeList(b, root.Bearers_SubjectToDLDiscarding_ItemIEs, v.*, 1, 256, false, struct {
         fn item(enc: *runtime.Encoder, item_val: *const root.Bearers_SubjectToDLDiscarding_ItemIEs) runtime.Error!void {
-            try root.encode_Bearers_SubjectToDLDiscarding_ItemIEs(enc, &item_val.*);
+            try internal.encode_Bearers_SubjectToDLDiscarding_ItemIEs(enc, &item_val.*);
         }
     }.item);
 }
@@ -22,7 +23,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!Bearers_SubjectToDLDiscardi
     b.setPath("Bearers_SubjectToDLDiscardingList");
     return try runtime.decodeList(b, root.Bearers_SubjectToDLDiscarding_ItemIEs, 1, 256, false, struct {
         fn item(dec: *runtime.Decoder) runtime.Error!root.Bearers_SubjectToDLDiscarding_ItemIEs {
-            return try root.decode_Bearers_SubjectToDLDiscarding_ItemIEs(dec);
+            return try internal.decode_Bearers_SubjectToDLDiscarding_ItemIEs(dec);
         }
     }.item);
 }

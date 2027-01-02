@@ -3,20 +3,30 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // SN_FieldLengthUM is an ENUMERATED type
-pub const SN_FieldLengthUM = i64;
+pub const SN_FieldLengthUM = enum(i64) {
+    size6 = 0,
+    size12 = 1,
+};
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const SN_FieldLengthUM) runtime.Error!void {
     b.setPath("SN_FieldLengthUM");
-    try b.encodeEnumerated(v.*, 2);
+    const _int: i64 = @intFromEnum(v.*);
+    try b.encodeEnumerated(_int, 2);
 }
 
 pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SN_FieldLengthUM {
     try b.enter();
     defer b.leave();
     b.setPath("SN_FieldLengthUM");
-    return try b.decodeEnumerated(2);
+    const _raw = try b.decodeEnumerated(2);
+    return switch (_raw) {
+        0 => .size6,
+        1 => .size12,
+        else => return b.fail(error.InvalidEnum),
+    };
 }
 
 pub fn validateImpl(v: *const SN_FieldLengthUM) runtime.Error!void { _ = v; }

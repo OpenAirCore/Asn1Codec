@@ -3,27 +3,47 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
+
+pub const SL_DRX_GC_BC_QoS_r17_Sl_DRX_GC_BC_OnDurationTimer_r17_MilliSeconds = enum(i64) { ms1 = 0, ms2 = 1, ms3 = 2, ms4 = 3, ms5 = 4, ms6 = 5, ms8 = 6, ms10 = 7, ms20 = 8, ms30 = 9, ms40 = 10, ms50 = 11, ms60 = 12, ms80 = 13, ms100 = 14, ms200 = 15, ms300 = 16, ms400 = 17, ms500 = 18, ms600 = 19, ms800 = 20, ms1000 = 21, ms1200 = 22, ms1600 = 23, spare8 = 24, spare7 = 25, spare6 = 26, spare5 = 27, spare4 = 28, spare3 = 29, spare2 = 30, spare1 = 31, };
 
 // SL_DRX_GC_BC_QoS_r17_Sl_DRX_GC_BC_OnDurationTimer_r17 is a CHOICE type
 pub const SL_DRX_GC_BC_QoS_r17_Sl_DRX_GC_BC_OnDurationTimer_r17 = union(enum) {
     none: void,
     sub_milli_seconds: i64,
-    milli_seconds: i64,
+    milli_seconds: SL_DRX_GC_BC_QoS_r17_Sl_DRX_GC_BC_OnDurationTimer_r17_MilliSeconds,
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
@@ -50,7 +70,8 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const SL_DRX_GC_BC_QoS_r17_Sl_DRX_GC_
             runtime.ignore(payload);
             try b.encodeEnumerated(1, 2);
             b.setPath("SL_DRX_GC_BC_QoS_r17_Sl_DRX_GC_BC_OnDurationTimer_r17.milliSeconds");
-            try b.encodeEnumerated(@as(i64, payload), 32);
+            const _enum_int_2342: i64 = @intFromEnum(payload);
+            try b.encodeEnumerated(_enum_int_2342, 32);
             return;
         },
     }
@@ -70,8 +91,8 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SL_DRX_GC_BC_QoS_r17_Sl_DRX
         },
         1 => {
             b.setPath("SL_DRX_GC_BC_QoS_r17_Sl_DRX_GC_BC_OnDurationTimer_r17.milliSeconds");
-            var _val: i64 = undefined;
-            _val = try b.decodeEnumerated(32);
+            var _val: SL_DRX_GC_BC_QoS_r17_Sl_DRX_GC_BC_OnDurationTimer_r17_MilliSeconds = undefined;
+            _val = @enumFromInt(try b.decodeEnumerated(32));
             return .{ .milli_seconds = _val };
         },
         else => return b.fail(error.ConstraintViolation),

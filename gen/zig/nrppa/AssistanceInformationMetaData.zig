@@ -3,31 +3,53 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
+
+pub const AssistanceInformationMetaData_Encrypted = enum(i64) { true = 0, _, };
+pub const AssistanceInformationMetaData_GNSSID = enum(i64) { gps = 0, sbas = 1, qzss = 2, galileo = 3, glonass = 4, bds = 5, navic = 6, _, };
+pub const AssistanceInformationMetaData_SBASID = enum(i64) { waas = 0, egnos = 1, msas = 2, gagan = 3, _, };
 
 // AssistanceInformationMetaData is a SEQUENCE type
 pub const AssistanceInformationMetaData = struct {
-    encrypted: ?i64 = null,
-    gnssid: ?i64 = null,
-    sbasid: ?i64 = null,
+    encrypted: ?AssistanceInformationMetaData_Encrypted = null,
+    gnssid: ?AssistanceInformationMetaData_GNSSID = null,
+    sbasid: ?AssistanceInformationMetaData_SBASID = null,
     ie_extensions: ?[]root.AssistanceInformationMetaData_ExtIEs = null,
     unknown_extension_payloads: []?[]u8 = &.{},
     unknown_extension_raw: runtime.BitString = .{},
     pub fn useTypedExtensions(self: *@This()) void { self.unknown_extension_raw = .{}; }
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
@@ -43,12 +65,13 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const AssistanceInformationMetaData) 
         b.setPath("AssistanceInformationMetaData.encrypted");
         if (v.encrypted) |*val| {
             runtime.ignore(val);
-            if (val.* < 1) {
+            const _enum_int_14: i64 = @intFromEnum(val.*);
+            if (_enum_int_14 < 1) {
                 try b.encodeBoolean(false);
-                try b.encodeConstrainedInt(@as(i64, val.*), 0, 0);
+                try b.encodeConstrainedInt(_enum_int_14, 0, 0);
             } else {
                 try b.encodeBoolean(true);
-                try b.encodeNormallySmallLength(@as(i64, val.*) - 1);
+                try b.encodeNormallySmallLength(_enum_int_14 - 1);
             }
         }
     }
@@ -56,12 +79,13 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const AssistanceInformationMetaData) 
         b.setPath("AssistanceInformationMetaData.gNSSID");
         if (v.gnssid) |*val| {
             runtime.ignore(val);
-            if (val.* < 7) {
+            const _enum_int_15: i64 = @intFromEnum(val.*);
+            if (_enum_int_15 < 7) {
                 try b.encodeBoolean(false);
-                try b.encodeConstrainedInt(@as(i64, val.*), 0, 6);
+                try b.encodeConstrainedInt(_enum_int_15, 0, 6);
             } else {
                 try b.encodeBoolean(true);
-                try b.encodeNormallySmallLength(@as(i64, val.*) - 7);
+                try b.encodeNormallySmallLength(_enum_int_15 - 7);
             }
         }
     }
@@ -69,12 +93,13 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const AssistanceInformationMetaData) 
         b.setPath("AssistanceInformationMetaData.sBASID");
         if (v.sbasid) |*val| {
             runtime.ignore(val);
-            if (val.* < 4) {
+            const _enum_int_16: i64 = @intFromEnum(val.*);
+            if (_enum_int_16 < 4) {
                 try b.encodeBoolean(false);
-                try b.encodeConstrainedInt(@as(i64, val.*), 0, 3);
+                try b.encodeConstrainedInt(_enum_int_16, 0, 3);
             } else {
                 try b.encodeBoolean(true);
-                try b.encodeNormallySmallLength(@as(i64, val.*) - 4);
+                try b.encodeNormallySmallLength(_enum_int_16 - 4);
             }
         }
     }
@@ -82,7 +107,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const AssistanceInformationMetaData) 
         b.setPath("AssistanceInformationMetaData.iE-Extensions");
         if (v.ie_extensions) |*val| {
             runtime.ignore(val);
-            try runtime.encodeList(b, root.AssistanceInformationMetaData_ExtIEs, val.*, 1, root.maxProtocolExtensions, false, root.encode_AssistanceInformationMetaData_ExtIEs);
+            try runtime.encodeList(b, root.AssistanceInformationMetaData_ExtIEs, val.*, 1, root.maxProtocolExtensions, false, internal.encode_AssistanceInformationMetaData_ExtIEs);
         }
     }
     if (has_extensions) {
@@ -122,43 +147,46 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!AssistanceInformationMetaDa
     const _p_3 = try b.decodeBoolean();
     if (_p_0) {
         b.setPath("AssistanceInformationMetaData.encrypted");
-        const _ext_val_7 = try b.decodeBoolean();
-        if (_ext_val_7) {
-            const _ns_val_8 = try b.decodeNormallySmallLength();
-            v.encrypted = 1 + _ns_val_8;
+        const _ext_val_17 = try b.decodeBoolean();
+        if (_ext_val_17) {
+            const _ns_val_18 = try b.decodeNormallySmallLength();
+            const _enum_raw_19 = std.math.add(i64, 1, _ns_val_18) catch return b.fail(error.ConstraintViolation);
+            v.encrypted = @enumFromInt(_enum_raw_19);
         } else {
-            v.encrypted = try b.decodeConstrainedInt(0, 0);
+            v.encrypted = @enumFromInt(try b.decodeConstrainedInt(0, 0));
         }
     } else {
         v.encrypted = null;
     }
     if (_p_1) {
         b.setPath("AssistanceInformationMetaData.gNSSID");
-        const _ext_val_9 = try b.decodeBoolean();
-        if (_ext_val_9) {
-            const _ns_val_10 = try b.decodeNormallySmallLength();
-            v.gnssid = 7 + _ns_val_10;
+        const _ext_val_20 = try b.decodeBoolean();
+        if (_ext_val_20) {
+            const _ns_val_21 = try b.decodeNormallySmallLength();
+            const _enum_raw_22 = std.math.add(i64, 7, _ns_val_21) catch return b.fail(error.ConstraintViolation);
+            v.gnssid = @enumFromInt(_enum_raw_22);
         } else {
-            v.gnssid = try b.decodeConstrainedInt(0, 6);
+            v.gnssid = @enumFromInt(try b.decodeConstrainedInt(0, 6));
         }
     } else {
         v.gnssid = null;
     }
     if (_p_2) {
         b.setPath("AssistanceInformationMetaData.sBASID");
-        const _ext_val_11 = try b.decodeBoolean();
-        if (_ext_val_11) {
-            const _ns_val_12 = try b.decodeNormallySmallLength();
-            v.sbasid = 4 + _ns_val_12;
+        const _ext_val_23 = try b.decodeBoolean();
+        if (_ext_val_23) {
+            const _ns_val_24 = try b.decodeNormallySmallLength();
+            const _enum_raw_25 = std.math.add(i64, 4, _ns_val_24) catch return b.fail(error.ConstraintViolation);
+            v.sbasid = @enumFromInt(_enum_raw_25);
         } else {
-            v.sbasid = try b.decodeConstrainedInt(0, 3);
+            v.sbasid = @enumFromInt(try b.decodeConstrainedInt(0, 3));
         }
     } else {
         v.sbasid = null;
     }
     if (_p_3) {
         b.setPath("AssistanceInformationMetaData.iE-Extensions");
-        v.ie_extensions = try runtime.decodeList(b, root.AssistanceInformationMetaData_ExtIEs, 1, root.maxProtocolExtensions, false, root.decode_AssistanceInformationMetaData_ExtIEs);
+        v.ie_extensions = try runtime.decodeList(b, root.AssistanceInformationMetaData_ExtIEs, 1, root.maxProtocolExtensions, false, internal.decode_AssistanceInformationMetaData_ExtIEs);
     } else {
         v.ie_extensions = null;
     }

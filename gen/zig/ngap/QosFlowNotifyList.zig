@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // QosFlowNotifyList is a SEQUENCE OF type
 pub const QosFlowNotifyList = []root.QosFlowNotifyItem;
@@ -11,7 +12,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const QosFlowNotifyList) runtime.Erro
     b.setPath("QosFlowNotifyList");
     try runtime.encodeList(b, root.QosFlowNotifyItem, v.*, 1, root.maxnoofQosFlows, false, struct {
         fn item(enc: *runtime.Encoder, item_val: *const root.QosFlowNotifyItem) runtime.Error!void {
-            try root.encode_QosFlowNotifyItem(enc, &item_val.*);
+            try internal.encode_QosFlowNotifyItem(enc, &item_val.*);
         }
     }.item);
 }
@@ -22,7 +23,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!QosFlowNotifyList {
     b.setPath("QosFlowNotifyList");
     return try runtime.decodeList(b, root.QosFlowNotifyItem, 1, root.maxnoofQosFlows, false, struct {
         fn item(dec: *runtime.Decoder) runtime.Error!root.QosFlowNotifyItem {
-            return try root.decode_QosFlowNotifyItem(dec);
+            return try internal.decode_QosFlowNotifyItem(dec);
         }
     }.item);
 }

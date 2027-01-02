@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // DLLBTFailureInformationList is a SEQUENCE OF type
 pub const DLLBTFailureInformationList = []root.DLLBTFailureInformationList_Item;
@@ -11,7 +12,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const DLLBTFailureInformationList) ru
     b.setPath("DLLBTFailureInformationList");
     try runtime.encodeList(b, root.DLLBTFailureInformationList_Item, v.*, 1, root.maxnoofLBTFailureInformation, false, struct {
         fn item(enc: *runtime.Encoder, item_val: *const root.DLLBTFailureInformationList_Item) runtime.Error!void {
-            try root.encode_DLLBTFailureInformationList_Item(enc, &item_val.*);
+            try internal.encode_DLLBTFailureInformationList_Item(enc, &item_val.*);
         }
     }.item);
 }
@@ -22,7 +23,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!DLLBTFailureInformationList
     b.setPath("DLLBTFailureInformationList");
     return try runtime.decodeList(b, root.DLLBTFailureInformationList_Item, 1, root.maxnoofLBTFailureInformation, false, struct {
         fn item(dec: *runtime.Decoder) runtime.Error!root.DLLBTFailureInformationList_Item {
-            return try root.decode_DLLBTFailureInformationList_Item(dec);
+            return try internal.decode_DLLBTFailureInformationList_Item(dec);
         }
     }.item);
 }

@@ -3,36 +3,54 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // DRBsToBeSetupList_Setup_MNterminated_Item_ExtIEs is an IE type of CLASS XNAP_PROTOCOL_EXTENSION
 pub const DRBsToBeSetupList_Setup_MNterminated_Item_ExtIEs = struct {
     id: root.ProtocolIE_ID = 0,
-    criticality: root.Criticality = 0,
+    criticality: root.Criticality = @as(root.Criticality, .reject),
     extension: root.DRBsToBeSetupList_Setup_MNterminated_Item_ExtIEsValue = .{ .none = {} },
     unknown_value: ?[]u8 = null,
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const DRBsToBeSetupList_Setup_MNterminated_Item_ExtIEs) runtime.Error!void {
     b.setPath("DRBsToBeSetupList_Setup_MNterminated_Item_ExtIEs");
-    b.setIeContext(@as(i64, v.id), @as(i64, v.criticality));
-    try root.encode_ProtocolIE_ID(b, &v.id);
-    try root.encode_Criticality(b, &v.criticality);
+    b.setIeContext(@as(i64, v.id), @as(i64, @intFromEnum(v.criticality)));
+    try internal.encode_ProtocolIE_ID(b, &v.id);
+    try internal.encode_Criticality(b, &v.criticality);
     if (v.unknown_value) |data| {
         try b.encodeOctetString(data, 0, -1);
         return;
@@ -44,7 +62,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const DRBsToBeSetupList_Setup_MNtermi
             var child_storage = b.newChild();
             defer child_storage.deinit();
             const child = &child_storage;
-            try root.encode_Additional_PDCP_Duplication_TNL_List(child, payload);
+            try internal.encode_Additional_PDCP_Duplication_TNL_List(child, payload);
             if (b.encoding == .aper) b.alignToByte();
             try b.encodeOctetString(child.bytes(), 0, -1);
         },
@@ -53,7 +71,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const DRBsToBeSetupList_Setup_MNtermi
             var child_storage = b.newChild();
             defer child_storage.deinit();
             const child = &child_storage;
-            try root.encode_RLCDuplicationInformation(child, payload);
+            try internal.encode_RLCDuplicationInformation(child, payload);
             if (b.encoding == .aper) b.alignToByte();
             try b.encodeOctetString(child.bytes(), 0, -1);
         },
@@ -62,7 +80,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const DRBsToBeSetupList_Setup_MNtermi
             var child_storage = b.newChild();
             defer child_storage.deinit();
             const child = &child_storage;
-            try root.encode_ECNMarkingorCongestionInformationReportingRequest(child, payload);
+            try internal.encode_ECNMarkingorCongestionInformationReportingRequest(child, payload);
             if (b.encoding == .aper) b.alignToByte();
             try b.encodeOctetString(child.bytes(), 0, -1);
         },
@@ -71,7 +89,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const DRBsToBeSetupList_Setup_MNtermi
             var child_storage = b.newChild();
             defer child_storage.deinit();
             const child = &child_storage;
-            try root.encode_PSIbasedSDUdiscardUL(child, payload);
+            try internal.encode_PSIbasedSDUdiscardUL(child, payload);
             if (b.encoding == .aper) b.alignToByte();
             try b.encodeOctetString(child.bytes(), 0, -1);
         },
@@ -80,7 +98,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const DRBsToBeSetupList_Setup_MNtermi
             var child_storage = b.newChild();
             defer child_storage.deinit();
             const child = &child_storage;
-            try root.encode_PSIbasedSDUdiscardDL(child, payload);
+            try internal.encode_PSIbasedSDUdiscardDL(child, payload);
             if (b.encoding == .aper) b.alignToByte();
             try b.encodeOctetString(child.bytes(), 0, -1);
         },
@@ -92,10 +110,10 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!DRBsToBeSetupList_Setup_MNt
     defer b.leave();
     b.setPath("DRBsToBeSetupList_Setup_MNterminated_Item_ExtIEs");
     var v: DRBsToBeSetupList_Setup_MNterminated_Item_ExtIEs = .{};
-    v.id = try root.decode_ProtocolIE_ID(b);
-    v.criticality = try root.decode_Criticality(b);
-    b.setIeContext(@as(i64, v.id), @as(i64, v.criticality));
-    switch (@as(i64, v.id)) {
+    v.id = try internal.decode_ProtocolIE_ID(b);
+    v.criticality = try internal.decode_Criticality(b);
+    b.setIeContext(@as(i64, v.id), @as(i64, @intFromEnum(v.criticality)));
+    switch (v.id) {
         root.ProtocolIEID_id_Additional_PDCP_Duplication_TNL_List => {
             b.setPath("DRBsToBeSetupList_Setup_MNterminated_Item_ExtIEs.extension.Additional_PDCP_Duplication_TNL_List");
             if (b.encoding == .aper) b.alignToByte();
@@ -103,7 +121,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!DRBsToBeSetupList_Setup_MNt
             var child_storage = b.child(data);
             const child = &child_storage;
             var val_tmp: root.Additional_PDCP_Duplication_TNL_List = undefined;
-            val_tmp = try root.decode_Additional_PDCP_Duplication_TNL_List(child);
+            val_tmp = try internal.decode_Additional_PDCP_Duplication_TNL_List(child);
             const ptr = try b.create(root.Additional_PDCP_Duplication_TNL_List);
             ptr.* = val_tmp;
             v.extension = .{ .additional_pdcp_duplication_tnl_list = ptr };
@@ -115,7 +133,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!DRBsToBeSetupList_Setup_MNt
             var child_storage = b.child(data);
             const child = &child_storage;
             var val_tmp: root.RLCDuplicationInformation = undefined;
-            val_tmp = try root.decode_RLCDuplicationInformation(child);
+            val_tmp = try internal.decode_RLCDuplicationInformation(child);
             const ptr = try b.create(root.RLCDuplicationInformation);
             ptr.* = val_tmp;
             v.extension = .{ .rlc_duplication_information = ptr };
@@ -127,7 +145,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!DRBsToBeSetupList_Setup_MNt
             var child_storage = b.child(data);
             const child = &child_storage;
             var val_tmp: root.ECNMarkingorCongestionInformationReportingRequest = undefined;
-            val_tmp = try root.decode_ECNMarkingorCongestionInformationReportingRequest(child);
+            val_tmp = try internal.decode_ECNMarkingorCongestionInformationReportingRequest(child);
             const ptr = try b.create(root.ECNMarkingorCongestionInformationReportingRequest);
             ptr.* = val_tmp;
             v.extension = .{ .ecn_markingor_congestion_information_reporting_request = ptr };
@@ -139,7 +157,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!DRBsToBeSetupList_Setup_MNt
             var child_storage = b.child(data);
             const child = &child_storage;
             var val_tmp: root.PSIbasedSDUdiscardUL = undefined;
-            val_tmp = try root.decode_PSIbasedSDUdiscardUL(child);
+            val_tmp = try internal.decode_PSIbasedSDUdiscardUL(child);
             const ptr = try b.create(root.PSIbasedSDUdiscardUL);
             ptr.* = val_tmp;
             v.extension = .{ .ps_ibased_sd_udiscard_ul = ptr };
@@ -151,7 +169,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!DRBsToBeSetupList_Setup_MNt
             var child_storage = b.child(data);
             const child = &child_storage;
             var val_tmp: root.PSIbasedSDUdiscardDL = undefined;
-            val_tmp = try root.decode_PSIbasedSDUdiscardDL(child);
+            val_tmp = try internal.decode_PSIbasedSDUdiscardDL(child);
             const ptr = try b.create(root.PSIbasedSDUdiscardDL);
             ptr.* = val_tmp;
             v.extension = .{ .ps_ibased_sd_udiscard_dl = ptr };
@@ -164,55 +182,55 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!DRBsToBeSetupList_Setup_MNt
 }
 
 pub fn validateImpl(v: *const DRBsToBeSetupList_Setup_MNterminated_Item_ExtIEs) runtime.Error!void {
-    switch (@as(i64, v.id)) {
+    switch (v.id) {
         root.ProtocolIEID_id_Additional_PDCP_Duplication_TNL_List => {
             switch (v.extension) {
                 .additional_pdcp_duplication_tnl_list => |payload| {
-                    root.validate_Additional_PDCP_Duplication_TNL_List(payload) catch return error.ConstraintViolation;
+                    internal.validate_Additional_PDCP_Duplication_TNL_List(payload) catch return error.ConstraintViolation;
                 },
                 else => return error.ConstraintViolation,
             }
-            if (@as(i64, v.criticality) != root.CriticalityIgnore) return error.ConstraintViolation;
+            if (v.criticality != root.CriticalityIgnore) return error.ConstraintViolation;
             return;
         },
         root.ProtocolIEID_id_RLCDuplicationInformation => {
             switch (v.extension) {
                 .rlc_duplication_information => |payload| {
-                    root.validate_RLCDuplicationInformation(payload) catch return error.ConstraintViolation;
+                    internal.validate_RLCDuplicationInformation(payload) catch return error.ConstraintViolation;
                 },
                 else => return error.ConstraintViolation,
             }
-            if (@as(i64, v.criticality) != root.CriticalityIgnore) return error.ConstraintViolation;
+            if (v.criticality != root.CriticalityIgnore) return error.ConstraintViolation;
             return;
         },
         root.ProtocolIEID_id_ECNMarkingorCongestionInformationReportingRequest => {
             switch (v.extension) {
                 .ecn_markingor_congestion_information_reporting_request => |payload| {
-                    root.validate_ECNMarkingorCongestionInformationReportingRequest(payload) catch return error.ConstraintViolation;
+                    internal.validate_ECNMarkingorCongestionInformationReportingRequest(payload) catch return error.ConstraintViolation;
                 },
                 else => return error.ConstraintViolation,
             }
-            if (@as(i64, v.criticality) != root.CriticalityIgnore) return error.ConstraintViolation;
+            if (v.criticality != root.CriticalityIgnore) return error.ConstraintViolation;
             return;
         },
         root.ProtocolIEID_id_PSIbasedSDUdiscardUL => {
             switch (v.extension) {
                 .ps_ibased_sd_udiscard_ul => |payload| {
-                    root.validate_PSIbasedSDUdiscardUL(payload) catch return error.ConstraintViolation;
+                    internal.validate_PSIbasedSDUdiscardUL(payload) catch return error.ConstraintViolation;
                 },
                 else => return error.ConstraintViolation,
             }
-            if (@as(i64, v.criticality) != root.CriticalityIgnore) return error.ConstraintViolation;
+            if (v.criticality != root.CriticalityIgnore) return error.ConstraintViolation;
             return;
         },
         root.ProtocolIEID_id_PSIbasedSDUdiscardDL => {
             switch (v.extension) {
                 .ps_ibased_sd_udiscard_dl => |payload| {
-                    root.validate_PSIbasedSDUdiscardDL(payload) catch return error.ConstraintViolation;
+                    internal.validate_PSIbasedSDUdiscardDL(payload) catch return error.ConstraintViolation;
                 },
                 else => return error.ConstraintViolation,
             }
-            if (@as(i64, v.criticality) != root.CriticalityIgnore) return error.ConstraintViolation;
+            if (v.criticality != root.CriticalityIgnore) return error.ConstraintViolation;
             return;
         },
         else => {

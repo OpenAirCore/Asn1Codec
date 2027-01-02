@@ -3,20 +3,42 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // T_StatusProhibit_v1610 is an ENUMERATED type
-pub const T_StatusProhibit_v1610 = i64;
+pub const T_StatusProhibit_v1610 = enum(i64) {
+    ms1 = 0,
+    ms2 = 1,
+    ms3 = 2,
+    ms4 = 3,
+    spare4 = 4,
+    spare3 = 5,
+    spare2 = 6,
+    spare1 = 7,
+};
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const T_StatusProhibit_v1610) runtime.Error!void {
     b.setPath("T_StatusProhibit_v1610");
-    try b.encodeEnumerated(v.*, 8);
+    const _int: i64 = @intFromEnum(v.*);
+    try b.encodeEnumerated(_int, 8);
 }
 
 pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!T_StatusProhibit_v1610 {
     try b.enter();
     defer b.leave();
     b.setPath("T_StatusProhibit_v1610");
-    return try b.decodeEnumerated(8);
+    const _raw = try b.decodeEnumerated(8);
+    return switch (_raw) {
+        0 => .ms1,
+        1 => .ms2,
+        2 => .ms3,
+        3 => .ms4,
+        4 => .spare4,
+        5 => .spare3,
+        6 => .spare2,
+        7 => .spare1,
+        else => return b.fail(error.InvalidEnum),
+    };
 }
 
 pub fn validateImpl(v: *const T_StatusProhibit_v1610) runtime.Error!void { _ = v; }

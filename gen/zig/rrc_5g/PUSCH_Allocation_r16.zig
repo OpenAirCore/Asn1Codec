@@ -3,35 +3,58 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
+
+pub const PUSCH_Allocation_r16_MappingType_r16 = enum(i64) { type_a = 0, type_b = 1, };
+pub const PUSCH_Allocation_r16_NumberOfRepetitions_r16 = enum(i64) { n1 = 0, n2 = 1, n3 = 2, n4 = 3, n7 = 4, n8 = 5, n12 = 6, n16 = 7, };
+pub const PUSCH_Allocation_r16_NumberOfRepetitionsExt_r17 = enum(i64) { n1 = 0, n2 = 1, n3 = 2, n4 = 3, n7 = 4, n8 = 5, n12 = 6, n16 = 7, n20 = 8, n24 = 9, n28 = 10, n32 = 11, spare4 = 12, spare3 = 13, spare2 = 14, spare1 = 15, };
+pub const PUSCH_Allocation_r16_NumberOfSlotsTBoMS_r17 = enum(i64) { n1 = 0, n2 = 1, n4 = 2, n8 = 3, spare4 = 4, spare3 = 5, spare2 = 6, spare1 = 7, };
 
 // PUSCH_Allocation_r16 is a SEQUENCE type
 pub const PUSCH_Allocation_r16 = struct {
-    mapping_type_r16: ?i64 = null,
+    mapping_type_r16: ?PUSCH_Allocation_r16_MappingType_r16 = null,
     start_symbol_and_length_r16: ?i64 = null,
     start_symbol_r16: ?i64 = null,
     length_r16: ?i64 = null,
-    number_of_repetitions_r16: ?i64 = null,
-    number_of_repetitions_ext_r17: ?i64 = null,
-    number_of_slots_t_bo_ms_r17: ?i64 = null,
+    number_of_repetitions_r16: ?PUSCH_Allocation_r16_NumberOfRepetitions_r16 = null,
+    number_of_repetitions_ext_r17: ?PUSCH_Allocation_r16_NumberOfRepetitionsExt_r17 = null,
+    number_of_slots_t_bo_ms_r17: ?PUSCH_Allocation_r16_NumberOfSlotsTBoMS_r17 = null,
     extended_k2_r17: ?i64 = null,
     unknown_extension_payloads: []?[]u8 = &.{},
     unknown_extension_raw: runtime.BitString = .{},
     pub fn useTypedExtensions(self: *@This()) void { self.unknown_extension_raw = .{}; }
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
@@ -51,7 +74,8 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const PUSCH_Allocation_r16) runtime.E
         b.setPath("PUSCH_Allocation_r16.mappingType-r16");
         if (v.mapping_type_r16) |*val| {
             runtime.ignore(val);
-            try b.encodeEnumerated(@as(i64, val.*), 2);
+            const _enum_int_525: i64 = @intFromEnum(val.*);
+            try b.encodeEnumerated(_enum_int_525, 2);
         }
     }
     if (v.start_symbol_and_length_r16 != null) {
@@ -79,7 +103,8 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const PUSCH_Allocation_r16) runtime.E
         b.setPath("PUSCH_Allocation_r16.numberOfRepetitions-r16");
         if (v.number_of_repetitions_r16) |*val| {
             runtime.ignore(val);
-            try b.encodeEnumerated(@as(i64, val.*), 8);
+            const _enum_int_526: i64 = @intFromEnum(val.*);
+            try b.encodeEnumerated(_enum_int_526, 8);
         }
     }
     if (has_extensions) {
@@ -111,14 +136,16 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const PUSCH_Allocation_r16) runtime.E
                 group_payload_0.setPath("PUSCH_Allocation_r16.numberOfRepetitionsExt-r17");
                 if (v.number_of_repetitions_ext_r17) |*val| {
                     runtime.ignore(val);
-                    try group_payload_0.encodeEnumerated(@as(i64, val.*), 16);
+                    const _enum_int_527: i64 = @intFromEnum(val.*);
+                    try group_payload_0.encodeEnumerated(_enum_int_527, 16);
                 }
             }
             if (v.number_of_slots_t_bo_ms_r17 != null) {
                 group_payload_0.setPath("PUSCH_Allocation_r16.numberOfSlotsTBoMS-r17");
                 if (v.number_of_slots_t_bo_ms_r17) |*val| {
                     runtime.ignore(val);
-                    try group_payload_0.encodeEnumerated(@as(i64, val.*), 8);
+                    const _enum_int_528: i64 = @intFromEnum(val.*);
+                    try group_payload_0.encodeEnumerated(_enum_int_528, 8);
                 }
             }
             if (v.extended_k2_r17 != null) {
@@ -160,7 +187,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!PUSCH_Allocation_r16 {
     const _p_4 = try b.decodeBoolean();
     if (_p_0) {
         b.setPath("PUSCH_Allocation_r16.mappingType-r16");
-        v.mapping_type_r16 = try b.decodeEnumerated(2);
+        v.mapping_type_r16 = @enumFromInt(try b.decodeEnumerated(2));
     } else {
         v.mapping_type_r16 = null;
     }
@@ -184,7 +211,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!PUSCH_Allocation_r16 {
     }
     if (_p_4) {
         b.setPath("PUSCH_Allocation_r16.numberOfRepetitions-r16");
-        v.number_of_repetitions_r16 = try b.decodeEnumerated(8);
+        v.number_of_repetitions_r16 = @enumFromInt(try b.decodeEnumerated(8));
     } else {
         v.number_of_repetitions_r16 = null;
     }
@@ -219,13 +246,13 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!PUSCH_Allocation_r16 {
                     const p_2 = try payload.decodeBoolean();
                     if (p_0) {
                         payload.setPath("PUSCH_Allocation_r16.numberOfRepetitionsExt-r17");
-                        v.number_of_repetitions_ext_r17 = try payload.decodeEnumerated(16);
+                        v.number_of_repetitions_ext_r17 = @enumFromInt(try payload.decodeEnumerated(16));
                     } else {
                         v.number_of_repetitions_ext_r17 = null;
                     }
                     if (p_1) {
                         payload.setPath("PUSCH_Allocation_r16.numberOfSlotsTBoMS-r17");
-                        v.number_of_slots_t_bo_ms_r17 = try payload.decodeEnumerated(8);
+                        v.number_of_slots_t_bo_ms_r17 = @enumFromInt(try payload.decodeEnumerated(8));
                     } else {
                         v.number_of_slots_t_bo_ms_r17 = null;
                     }

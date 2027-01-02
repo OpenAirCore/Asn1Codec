@@ -3,33 +3,51 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // AS_Config_v1550_Tdm_PatternConfig_r15 is a SEQUENCE type
 pub const AS_Config_v1550_Tdm_PatternConfig_r15 = struct {
-    subframe_assignment_r15: root.SubframeAssignment_r15 = 0,
+    subframe_assignment_r15: root.SubframeAssignment_r15 = @as(root.SubframeAssignment_r15, .sa0),
     harq_offset_r15: i64 = 0,
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const AS_Config_v1550_Tdm_PatternConfig_r15) runtime.Error!void {
     b.setPath("AS_Config_v1550_Tdm_PatternConfig_r15");
     b.setPath("AS_Config_v1550_Tdm_PatternConfig_r15.subframeAssignment-r15");
-    try root.encode_SubframeAssignment_r15(b, &v.subframe_assignment_r15);
+    try internal.encode_SubframeAssignment_r15(b, &v.subframe_assignment_r15);
     b.setPath("AS_Config_v1550_Tdm_PatternConfig_r15.harq-Offset-r15");
     try b.encodeConstrainedInt(@as(i64, v.harq_offset_r15), 0, 9);
 }
@@ -40,7 +58,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!AS_Config_v1550_Tdm_Pattern
     b.setPath("AS_Config_v1550_Tdm_PatternConfig_r15");
     var v: AS_Config_v1550_Tdm_PatternConfig_r15 = .{};
     b.setPath("AS_Config_v1550_Tdm_PatternConfig_r15.subframeAssignment-r15");
-    v.subframe_assignment_r15 = try root.decode_SubframeAssignment_r15(b);
+    v.subframe_assignment_r15 = try internal.decode_SubframeAssignment_r15(b);
     b.setPath("AS_Config_v1550_Tdm_PatternConfig_r15.harq-Offset-r15");
     v.harq_offset_r15 = try b.decodeConstrainedInt(0, 9);
     return v;

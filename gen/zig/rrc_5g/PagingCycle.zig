@@ -3,20 +3,34 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // PagingCycle is an ENUMERATED type
-pub const PagingCycle = i64;
+pub const PagingCycle = enum(i64) {
+    rf32 = 0,
+    rf64 = 1,
+    rf128 = 2,
+    rf256 = 3,
+};
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const PagingCycle) runtime.Error!void {
     b.setPath("PagingCycle");
-    try b.encodeEnumerated(v.*, 4);
+    const _int: i64 = @intFromEnum(v.*);
+    try b.encodeEnumerated(_int, 4);
 }
 
 pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!PagingCycle {
     try b.enter();
     defer b.leave();
     b.setPath("PagingCycle");
-    return try b.decodeEnumerated(4);
+    const _raw = try b.decodeEnumerated(4);
+    return switch (_raw) {
+        0 => .rf32,
+        1 => .rf64,
+        2 => .rf128,
+        3 => .rf256,
+        else => return b.fail(error.InvalidEnum),
+    };
 }
 
 pub fn validateImpl(v: *const PagingCycle) runtime.Error!void { _ = v; }

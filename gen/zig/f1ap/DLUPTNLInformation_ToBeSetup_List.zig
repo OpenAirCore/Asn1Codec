@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // DLUPTNLInformation_ToBeSetup_List is a SEQUENCE OF type
 pub const DLUPTNLInformation_ToBeSetup_List = []root.DLUPTNLInformation_ToBeSetup_Item;
@@ -11,7 +12,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const DLUPTNLInformation_ToBeSetup_Li
     b.setPath("DLUPTNLInformation_ToBeSetup_List");
     try runtime.encodeList(b, root.DLUPTNLInformation_ToBeSetup_Item, v.*, 1, root.maxnoofDLUPTNLInformation, false, struct {
         fn item(enc: *runtime.Encoder, item_val: *const root.DLUPTNLInformation_ToBeSetup_Item) runtime.Error!void {
-            try root.encode_DLUPTNLInformation_ToBeSetup_Item(enc, &item_val.*);
+            try internal.encode_DLUPTNLInformation_ToBeSetup_Item(enc, &item_val.*);
         }
     }.item);
 }
@@ -22,7 +23,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!DLUPTNLInformation_ToBeSetu
     b.setPath("DLUPTNLInformation_ToBeSetup_List");
     return try runtime.decodeList(b, root.DLUPTNLInformation_ToBeSetup_Item, 1, root.maxnoofDLUPTNLInformation, false, struct {
         fn item(dec: *runtime.Decoder) runtime.Error!root.DLUPTNLInformation_ToBeSetup_Item {
-            return try root.decode_DLUPTNLInformation_ToBeSetup_Item(dec);
+            return try internal.decode_DLUPTNLInformation_ToBeSetup_Item(dec);
         }
     }.item);
 }

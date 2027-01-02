@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // SystemInformationBlockType3_IntraFreqCellReselectionInfo is a SEQUENCE type
 pub const SystemInformationBlockType3_IntraFreqCellReselectionInfo = struct {
@@ -15,20 +16,37 @@ pub const SystemInformationBlockType3_IntraFreqCellReselectionInfo = struct {
     t_reselection_eutra: root.T_Reselection = 0,
     t_reselection_eutra_sf: ?root.SpeedStateScaleFactors = null,
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
@@ -39,39 +57,39 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const SystemInformationBlockType3_Int
     try b.encodeBoolean(v.allowed_meas_bandwidth != null);
     try b.encodeBoolean(v.t_reselection_eutra_sf != null);
     b.setPath("SystemInformationBlockType3_IntraFreqCellReselectionInfo.q-RxLevMin");
-    try root.encode_Q_RxLevMin(b, &v.q_rx_lev_min);
+    try internal.encode_Q_RxLevMin(b, &v.q_rx_lev_min);
     if (v.p_max != null) {
         b.setPath("SystemInformationBlockType3_IntraFreqCellReselectionInfo.p-Max");
         if (v.p_max) |*val| {
             runtime.ignore(val);
-            try root.encode_P_Max(b, &val.*);
+            try internal.encode_P_Max(b, &val.*);
         }
     }
     if (v.s_intra_search != null) {
         b.setPath("SystemInformationBlockType3_IntraFreqCellReselectionInfo.s-IntraSearch");
         if (v.s_intra_search) |*val| {
             runtime.ignore(val);
-            try root.encode_ReselectionThreshold(b, &val.*);
+            try internal.encode_ReselectionThreshold(b, &val.*);
         }
     }
     if (v.allowed_meas_bandwidth != null) {
         b.setPath("SystemInformationBlockType3_IntraFreqCellReselectionInfo.allowedMeasBandwidth");
         if (v.allowed_meas_bandwidth) |*val| {
             runtime.ignore(val);
-            try root.encode_AllowedMeasBandwidth(b, &val.*);
+            try internal.encode_AllowedMeasBandwidth(b, &val.*);
         }
     }
     b.setPath("SystemInformationBlockType3_IntraFreqCellReselectionInfo.presenceAntennaPort1");
-    try root.encode_PresenceAntennaPort1(b, &v.presence_antenna_port1);
+    try internal.encode_PresenceAntennaPort1(b, &v.presence_antenna_port1);
     b.setPath("SystemInformationBlockType3_IntraFreqCellReselectionInfo.neighCellConfig");
-    try root.encode_NeighCellConfig(b, &v.neigh_cell_config);
+    try internal.encode_NeighCellConfig(b, &v.neigh_cell_config);
     b.setPath("SystemInformationBlockType3_IntraFreqCellReselectionInfo.t-ReselectionEUTRA");
-    try root.encode_T_Reselection(b, &v.t_reselection_eutra);
+    try internal.encode_T_Reselection(b, &v.t_reselection_eutra);
     if (v.t_reselection_eutra_sf != null) {
         b.setPath("SystemInformationBlockType3_IntraFreqCellReselectionInfo.t-ReselectionEUTRA-SF");
         if (v.t_reselection_eutra_sf) |*val| {
             runtime.ignore(val);
-            try root.encode_SpeedStateScaleFactors(b, &val.*);
+            try internal.encode_SpeedStateScaleFactors(b, &val.*);
         }
     }
 }
@@ -86,34 +104,34 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SystemInformationBlockType3
     const _p_3 = try b.decodeBoolean();
     const _p_7 = try b.decodeBoolean();
     b.setPath("SystemInformationBlockType3_IntraFreqCellReselectionInfo.q-RxLevMin");
-    v.q_rx_lev_min = try root.decode_Q_RxLevMin(b);
+    v.q_rx_lev_min = try internal.decode_Q_RxLevMin(b);
     if (_p_1) {
         b.setPath("SystemInformationBlockType3_IntraFreqCellReselectionInfo.p-Max");
-        v.p_max = try root.decode_P_Max(b);
+        v.p_max = try internal.decode_P_Max(b);
     } else {
         v.p_max = null;
     }
     if (_p_2) {
         b.setPath("SystemInformationBlockType3_IntraFreqCellReselectionInfo.s-IntraSearch");
-        v.s_intra_search = try root.decode_ReselectionThreshold(b);
+        v.s_intra_search = try internal.decode_ReselectionThreshold(b);
     } else {
         v.s_intra_search = null;
     }
     if (_p_3) {
         b.setPath("SystemInformationBlockType3_IntraFreqCellReselectionInfo.allowedMeasBandwidth");
-        v.allowed_meas_bandwidth = try root.decode_AllowedMeasBandwidth(b);
+        v.allowed_meas_bandwidth = try internal.decode_AllowedMeasBandwidth(b);
     } else {
         v.allowed_meas_bandwidth = null;
     }
     b.setPath("SystemInformationBlockType3_IntraFreqCellReselectionInfo.presenceAntennaPort1");
-    v.presence_antenna_port1 = try root.decode_PresenceAntennaPort1(b);
+    v.presence_antenna_port1 = try internal.decode_PresenceAntennaPort1(b);
     b.setPath("SystemInformationBlockType3_IntraFreqCellReselectionInfo.neighCellConfig");
-    v.neigh_cell_config = try root.decode_NeighCellConfig(b);
+    v.neigh_cell_config = try internal.decode_NeighCellConfig(b);
     b.setPath("SystemInformationBlockType3_IntraFreqCellReselectionInfo.t-ReselectionEUTRA");
-    v.t_reselection_eutra = try root.decode_T_Reselection(b);
+    v.t_reselection_eutra = try internal.decode_T_Reselection(b);
     if (_p_7) {
         b.setPath("SystemInformationBlockType3_IntraFreqCellReselectionInfo.t-ReselectionEUTRA-SF");
-        v.t_reselection_eutra_sf = try root.decode_SpeedStateScaleFactors(b);
+        v.t_reselection_eutra_sf = try internal.decode_SpeedStateScaleFactors(b);
     } else {
         v.t_reselection_eutra_sf = null;
     }

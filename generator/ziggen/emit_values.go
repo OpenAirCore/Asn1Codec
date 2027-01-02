@@ -38,7 +38,7 @@ func (z *zigGen) emitEncodeValueStmts(b *zbuf, t ast.Type, expr, indent, ownerNa
 
 func (z *zigGen) emitEncodeValueWithBuf(b *zbuf, t ast.Type, expr, indent, ownerName, synthName, bvar string) {
 	if synthName != "" {
-		b.add("%stry root.encode_%s(%s, &%s);", indent, synthName, bvar, expr)
+		b.add("%stry internal.encode_%s(%s, &%s);", indent, synthName, bvar, expr)
 		return
 	}
 	switch t.Kind {
@@ -80,21 +80,23 @@ func (z *zigGen) emitEncodeValueWithBuf(b *zbuf, t ast.Type, expr, indent, owner
 			b.add("%stry %s.encodeBitString((%s).data, @intCast((%s).bit_len), %s, %s);", indent, bvar, expr, expr, minA, maxA)
 		}
 	case ast.KindEnumerated:
+		intName := z.nextTmp("_enum_int")
+		b.add("%sconst %s: i64 = @intFromEnum(%s);", indent, intName, expr)
 		if t.Extensible && t.RootFieldCount > 0 {
 			rc := t.RootFieldCount
-			b.add("%sif (%s < %d) {", indent, expr, rc)
+			b.add("%sif (%s < %d) {", indent, intName, rc)
 			b.add("%s    try %s.encodeBoolean(false);", indent, bvar)
-			b.add("%s    try %s.encodeConstrainedInt(@as(i64, %s), 0, %d);", indent, bvar, expr, rc-1)
+			b.add("%s    try %s.encodeConstrainedInt(%s, 0, %d);", indent, bvar, intName, rc-1)
 			b.add("%s} else {", indent)
 			b.add("%s    try %s.encodeBoolean(true);", indent, bvar)
-			b.add("%s    try %s.encodeNormallySmallLength(@as(i64, %s) - %d);", indent, bvar, expr, rc)
+			b.add("%s    try %s.encodeNormallySmallLength(%s - %d);", indent, bvar, intName, rc)
 			b.add("%s}", indent)
 		} else {
 			n := len(t.EnumValues)
 			if n == 0 {
 				n = 1
 			}
-			b.add("%stry %s.encodeEnumerated(@as(i64, %s), %d);", indent, bvar, expr, n)
+			b.add("%stry %s.encodeEnumerated(%s, %d);", indent, bvar, intName, n)
 		}
 	case ast.KindRef:
 		if semantic.BuiltinGoType(t.Name) != "" {
@@ -115,7 +117,7 @@ func (z *zigGen) emitEncodeValueWithBuf(b *zbuf, t ast.Type, expr, indent, owner
 			z.emitUnsupportedStmt(b, indent, bvar)
 			return
 		}
-		b.add("%stry root.encode_%s(%s, &%s);", indent, safe, bvar, expr)
+		b.add("%stry internal.encode_%s(%s, &%s);", indent, safe, bvar, expr)
 	case ast.KindClassRef:
 		rt := z.sem.ResolveClassRefType(t.Name)
 		switch rt {
@@ -130,7 +132,7 @@ func (z *zigGen) emitEncodeValueWithBuf(b *zbuf, t ast.Type, expr, indent, owner
 			if bvar == "_payload" {
 				// handled by caller; still delegate to named type
 			}
-			b.add("%stry root.encode_%s(%s, &%s);", indent, safe, bvar, expr)
+			b.add("%stry internal.encode_%s(%s, &%s);", indent, safe, bvar, expr)
 		}
 	case ast.KindChoice, ast.KindSequence:
 		// This can only happen when an inline synthetic type name was not
@@ -212,7 +214,7 @@ func (z *zigGen) emitDecodeValueTo(b *zbuf, t ast.Type, target string, returnMod
 		}
 	}
 	if synthName != "" {
-		emitAssign(fmt.Sprintf("try root.decode_%s(%s)", synthName, bvar))
+		emitAssign(fmt.Sprintf("try internal.decode_%s(%s)", synthName, bvar))
 		return
 	}
 	switch t.Kind {
@@ -275,19 +277,21 @@ func (z *zigGen) emitDecodeValueTo(b *zbuf, t ast.Type, target string, returnMod
 			rc := t.RootFieldCount
 			extName := z.nextTmp("_ext_val")
 			nsName := z.nextTmp("_ns_val")
+			rawName := z.nextTmp("_enum_raw")
 			b.add("%sconst %s = try %s.decodeBoolean();", indent, extName, bvar)
 			b.add("%sif (%s) {", indent, extName)
 			b.add("%s    const %s = try %s.decodeNormallySmallLength();", indent, nsName, bvar)
+			b.add("%s    const %s = std.math.add(i64, %d, %s) catch return %s.fail(error.ConstraintViolation);", indent, rawName, rc, nsName, bvar)
 			if returnMode {
-				b.add("%s    return %d + %s;", indent, rc, nsName)
+				b.add("%s    return @enumFromInt(%s);", indent, rawName)
 			} else {
-				b.add("%s    %s = %d + %s;", indent, target, rc, nsName)
+				b.add("%s    %s = @enumFromInt(%s);", indent, target, rawName)
 			}
 			b.add("%s} else {", indent)
 			if returnMode {
-				b.add("%s    return try %s.decodeConstrainedInt(0, %d);", indent, bvar, rc-1)
+				b.add("%s    return @enumFromInt(try %s.decodeConstrainedInt(0, %d));", indent, bvar, rc-1)
 			} else {
-				b.add("%s    %s = try %s.decodeConstrainedInt(0, %d);", indent, target, bvar, rc-1)
+				b.add("%s    %s = @enumFromInt(try %s.decodeConstrainedInt(0, %d));", indent, target, bvar, rc-1)
 			}
 			b.add("%s}", indent)
 		} else {
@@ -295,7 +299,7 @@ func (z *zigGen) emitDecodeValueTo(b *zbuf, t ast.Type, target string, returnMod
 			if n == 0 {
 				n = 1
 			}
-			emitAssign(fmt.Sprintf("try %s.decodeEnumerated(%d)", bvar, n))
+			emitAssign(fmt.Sprintf("@enumFromInt(try %s.decodeEnumerated(%d))", bvar, n))
 		}
 	case ast.KindRef:
 		if semantic.BuiltinGoType(t.Name) != "" {
@@ -318,7 +322,7 @@ func (z *zigGen) emitDecodeValueTo(b *zbuf, t ast.Type, target string, returnMod
 			}
 			return
 		}
-		emitAssign(fmt.Sprintf("try root.decode_%s(%s)", safe, bvar))
+		emitAssign(fmt.Sprintf("try internal.decode_%s(%s)", safe, bvar))
 	case ast.KindClassRef:
 		rt := z.sem.ResolveClassRefType(t.Name)
 		switch rt {
@@ -331,7 +335,7 @@ func (z *zigGen) emitDecodeValueTo(b *zbuf, t ast.Type, target string, returnMod
 		case "int64":
 			emitAssign(fmt.Sprintf("try %s.decodeSemiConstrainedInt(0)", bvar))
 		default:
-			emitAssign(fmt.Sprintf("try root.decode_%s(%s)", semantic.SanitizeGoIdent(rt), bvar))
+			emitAssign(fmt.Sprintf("try internal.decode_%s(%s)", semantic.SanitizeGoIdent(rt), bvar))
 		}
 	case ast.KindChoice, ast.KindSequence:
 		if t.Kind == ast.KindSequence && len(t.Fields) == 0 {
@@ -393,7 +397,7 @@ func (z *zigGen) emitDecodeSequenceOfTo(b *zbuf, t ast.Type, target string, retu
 		if isIESet {
 			name = strings.TrimPrefix(elemZig, "root.")
 		}
-		b.add("%s%s try runtime.decodeList(%s, %s, %s, %s, %t, root.decode_%s);", indent, assignPrefix, bvar, elemZig, minA, maxA, ext, name)
+		b.add("%s%s try runtime.decodeList(%s, %s, %s, %s, %t, internal.decode_%s);", indent, assignPrefix, bvar, elemZig, minA, maxA, ext, name)
 		return
 	}
 	b.add("%s%s try runtime.decodeList(%s, %s, %s, %s, %t, struct {", indent, assignPrefix, bvar, elemZig, minA, maxA, ext)

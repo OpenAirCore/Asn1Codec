@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // UECapabilityEnquiry_IEs is a SEQUENCE type
 pub const UECapabilityEnquiry_IEs = struct {
@@ -11,27 +12,44 @@ pub const UECapabilityEnquiry_IEs = struct {
     ue_capability_enquiry_ext: ?*root.UECapabilityEnquiry_v1560_IEs = null,
     ue_capability_enquiry_ext_raw: ?[]const u8 = null,
     ue_capability_enquiry_ext_raw_decode_error: ?runtime.Error = null,
-    pub fn setUe_CapabilityEnquiryExtRaw(self: *@This(), data: []const u8) runtime.Error!void { self.ue_capability_enquiry_ext_raw = data; self.ue_capability_enquiry_ext = null; }
+    pub fn setUe_CapabilityEnquiryExtRaw(self: *@This(), data: []const u8) void { self.ue_capability_enquiry_ext_raw = data; self.ue_capability_enquiry_ext = null; }
     pub fn getUe_CapabilityEnquiryExtRaw(self: *const @This()) ?[]const u8 { return self.ue_capability_enquiry_ext_raw; }
     pub fn useUe_CapabilityEnquiryExtTyped(self: *@This()) void { self.ue_capability_enquiry_ext_raw = null; self.ue_capability_enquiry_ext_raw_decode_error = null; }
     pub fn Ue_CapabilityEnquiryExtDecodeError(self: *const @This()) ?runtime.Error { return self.ue_capability_enquiry_ext_raw_decode_error; }
-    pub fn setContainingRaw(self: *@This(), data: []const u8) runtime.Error!void { return self.setUe_CapabilityEnquiryExtRaw(data); }
+    pub fn setContainingRaw(self: *@This(), data: []const u8) void { self.setUe_CapabilityEnquiryExtRaw(data); }
     pub fn getContainingRaw(self: *const @This()) ?[]const u8 { return self.getUe_CapabilityEnquiryExtRaw(); }
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
@@ -40,7 +58,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const UECapabilityEnquiry_IEs) runtim
     try b.encodeBoolean(v.late_non_critical_extension != null);
     try b.encodeBoolean((v.ue_capability_enquiry_ext != null or v.ue_capability_enquiry_ext_raw != null));
     b.setPath("UECapabilityEnquiry_IEs.ue-CapabilityRAT-RequestList");
-    try root.encode_UE_CapabilityRAT_RequestList(b, &v.ue_capability_rat_request_list);
+    try internal.encode_UE_CapabilityRAT_RequestList(b, &v.ue_capability_rat_request_list);
     if (v.late_non_critical_extension != null) {
         b.setPath("UECapabilityEnquiry_IEs.lateNonCriticalExtension");
         if (v.late_non_critical_extension) |*val| {
@@ -55,7 +73,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const UECapabilityEnquiry_IEs) runtim
         } else if (v.ue_capability_enquiry_ext) |typed_val| {
             var child_ue_capability_enquiry_ext = b.newChild();
             defer child_ue_capability_enquiry_ext.deinit();
-            try root.encode_UECapabilityEnquiry_v1560_IEs(&child_ue_capability_enquiry_ext, typed_val);
+            try internal.encode_UECapabilityEnquiry_v1560_IEs(&child_ue_capability_enquiry_ext, typed_val);
             try b.encodeOctetString(child_ue_capability_enquiry_ext.bytes(), 0, -1);
         } else {
             return b.fail(error.ConstraintViolation);
@@ -71,7 +89,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!UECapabilityEnquiry_IEs {
     const _p_1 = try b.decodeBoolean();
     const _p_2 = try b.decodeBoolean();
     b.setPath("UECapabilityEnquiry_IEs.ue-CapabilityRAT-RequestList");
-    v.ue_capability_rat_request_list = try root.decode_UE_CapabilityRAT_RequestList(b);
+    v.ue_capability_rat_request_list = try internal.decode_UE_CapabilityRAT_RequestList(b);
     if (_p_1) {
         b.setPath("UECapabilityEnquiry_IEs.lateNonCriticalExtension");
         v.late_non_critical_extension = try b.decodeOctetString(0, -1);
@@ -84,7 +102,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!UECapabilityEnquiry_IEs {
         v.ue_capability_enquiry_ext_raw = data_ue_capability_enquiry_ext;
         v.ue_capability_enquiry_ext_raw_decode_error = null;
         var payload_ue_capability_enquiry_ext = b.childNoDiag(data_ue_capability_enquiry_ext);
-        const ptr_ue_capability_enquiry_ext_val = root.decode_UECapabilityEnquiry_v1560_IEs(&payload_ue_capability_enquiry_ext) catch |err| blk: {
+        const ptr_ue_capability_enquiry_ext_val = internal.decode_UECapabilityEnquiry_v1560_IEs(&payload_ue_capability_enquiry_ext) catch |err| blk: {
                 v.ue_capability_enquiry_ext_raw_decode_error = err;
                 v.ue_capability_enquiry_ext = null;
             break :blk null;

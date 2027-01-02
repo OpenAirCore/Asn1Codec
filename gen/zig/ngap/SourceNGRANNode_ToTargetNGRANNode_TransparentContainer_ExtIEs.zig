@@ -3,36 +3,54 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // SourceNGRANNode_ToTargetNGRANNode_TransparentContainer_ExtIEs is an IE type of CLASS NGAP_PROTOCOL_EXTENSION
 pub const SourceNGRANNode_ToTargetNGRANNode_TransparentContainer_ExtIEs = struct {
     id: root.ProtocolExtensionID = 0,
-    criticality: root.Criticality = 0,
+    criticality: root.Criticality = @as(root.Criticality, .reject),
     extension: root.SourceNGRANNode_ToTargetNGRANNode_TransparentContainer_ExtIEsValue = .{ .none = {} },
     unknown_value: ?[]u8 = null,
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const SourceNGRANNode_ToTargetNGRANNode_TransparentContainer_ExtIEs) runtime.Error!void {
     b.setPath("SourceNGRANNode_ToTargetNGRANNode_TransparentContainer_ExtIEs");
-    b.setIeContext(@as(i64, v.id), @as(i64, v.criticality));
-    try root.encode_ProtocolExtensionID(b, &v.id);
-    try root.encode_Criticality(b, &v.criticality);
+    b.setIeContext(@as(i64, v.id), @as(i64, @intFromEnum(v.criticality)));
+    try internal.encode_ProtocolExtensionID(b, &v.id);
+    try internal.encode_Criticality(b, &v.criticality);
     if (v.unknown_value) |data| {
         try b.encodeOctetString(data, 0, -1);
         return;
@@ -44,7 +62,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const SourceNGRANNode_ToTargetNGRANNo
             var child_storage = b.newChild();
             defer child_storage.deinit();
             const child = &child_storage;
-            try root.encode_SgNB_UE_X2AP_ID(child, payload);
+            try internal.encode_SgNB_UE_X2AP_ID(child, payload);
             if (b.encoding == .aper) b.alignToByte();
             try b.encodeOctetString(child.bytes(), 0, -1);
         },
@@ -53,7 +71,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const SourceNGRANNode_ToTargetNGRANNo
             var child_storage = b.newChild();
             defer child_storage.deinit();
             const child = &child_storage;
-            try root.encode_UEHistoryInformationFromTheUE(child, payload);
+            try internal.encode_UEHistoryInformationFromTheUE(child, payload);
             if (b.encoding == .aper) b.alignToByte();
             try b.encodeOctetString(child.bytes(), 0, -1);
         },
@@ -62,7 +80,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const SourceNGRANNode_ToTargetNGRANNo
             var child_storage = b.newChild();
             defer child_storage.deinit();
             const child = &child_storage;
-            try root.encode_SourceNodeID(child, payload);
+            try internal.encode_SourceNodeID(child, payload);
             if (b.encoding == .aper) b.alignToByte();
             try b.encodeOctetString(child.bytes(), 0, -1);
         },
@@ -71,7 +89,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const SourceNGRANNode_ToTargetNGRANNo
             var child_storage = b.newChild();
             defer child_storage.deinit();
             const child = &child_storage;
-            try root.encode_RAN_UE_NGAP_ID(child, payload);
+            try internal.encode_RAN_UE_NGAP_ID(child, payload);
             if (b.encoding == .aper) b.alignToByte();
             try b.encodeOctetString(child.bytes(), 0, -1);
         },
@@ -80,7 +98,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const SourceNGRANNode_ToTargetNGRANNo
             var child_storage = b.newChild();
             defer child_storage.deinit();
             const child = &child_storage;
-            try root.encode_MBS_ActiveSessionInformation_SourcetoTargetList(child, payload);
+            try internal.encode_MBS_ActiveSessionInformation_SourcetoTargetList(child, payload);
             if (b.encoding == .aper) b.alignToByte();
             try b.encodeOctetString(child.bytes(), 0, -1);
         },
@@ -89,7 +107,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const SourceNGRANNode_ToTargetNGRANNo
             var child_storage = b.newChild();
             defer child_storage.deinit();
             const child = &child_storage;
-            try root.encode_QMCConfigInfo(child, payload);
+            try internal.encode_QMCConfigInfo(child, payload);
             if (b.encoding == .aper) b.alignToByte();
             try b.encodeOctetString(child.bytes(), 0, -1);
         },
@@ -98,7 +116,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const SourceNGRANNode_ToTargetNGRANNo
             var child_storage = b.newChild();
             defer child_storage.deinit();
             const child = &child_storage;
-            try root.encode_NGAPIESupportInformationRequestList(child, payload);
+            try internal.encode_NGAPIESupportInformationRequestList(child, payload);
             if (b.encoding == .aper) b.alignToByte();
             try b.encodeOctetString(child.bytes(), 0, -1);
         },
@@ -110,10 +128,10 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SourceNGRANNode_ToTargetNGR
     defer b.leave();
     b.setPath("SourceNGRANNode_ToTargetNGRANNode_TransparentContainer_ExtIEs");
     var v: SourceNGRANNode_ToTargetNGRANNode_TransparentContainer_ExtIEs = .{};
-    v.id = try root.decode_ProtocolExtensionID(b);
-    v.criticality = try root.decode_Criticality(b);
-    b.setIeContext(@as(i64, v.id), @as(i64, v.criticality));
-    switch (@as(i64, v.id)) {
+    v.id = try internal.decode_ProtocolExtensionID(b);
+    v.criticality = try internal.decode_Criticality(b);
+    b.setIeContext(@as(i64, v.id), @as(i64, @intFromEnum(v.criticality)));
+    switch (v.id) {
         root.ProtocolIEID_id_SgNB_UE_X2AP_ID => {
             b.setPath("SourceNGRANNode_ToTargetNGRANNode_TransparentContainer_ExtIEs.extension.SgNB_UE_X2AP_ID");
             if (b.encoding == .aper) b.alignToByte();
@@ -121,7 +139,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SourceNGRANNode_ToTargetNGR
             var child_storage = b.child(data);
             const child = &child_storage;
             var val_tmp: root.SgNB_UE_X2AP_ID = undefined;
-            val_tmp = try root.decode_SgNB_UE_X2AP_ID(child);
+            val_tmp = try internal.decode_SgNB_UE_X2AP_ID(child);
             const ptr = try b.create(root.SgNB_UE_X2AP_ID);
             ptr.* = val_tmp;
             v.extension = .{ .sg_nb_ue_x2_ap_id = ptr };
@@ -133,7 +151,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SourceNGRANNode_ToTargetNGR
             var child_storage = b.child(data);
             const child = &child_storage;
             var val_tmp: root.UEHistoryInformationFromTheUE = undefined;
-            val_tmp = try root.decode_UEHistoryInformationFromTheUE(child);
+            val_tmp = try internal.decode_UEHistoryInformationFromTheUE(child);
             const ptr = try b.create(root.UEHistoryInformationFromTheUE);
             ptr.* = val_tmp;
             v.extension = .{ .ue_history_information_from_the_ue = ptr };
@@ -145,7 +163,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SourceNGRANNode_ToTargetNGR
             var child_storage = b.child(data);
             const child = &child_storage;
             var val_tmp: root.SourceNodeID = undefined;
-            val_tmp = try root.decode_SourceNodeID(child);
+            val_tmp = try internal.decode_SourceNodeID(child);
             const ptr = try b.create(root.SourceNodeID);
             ptr.* = val_tmp;
             v.extension = .{ .source_node_id = ptr };
@@ -157,7 +175,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SourceNGRANNode_ToTargetNGR
             var child_storage = b.child(data);
             const child = &child_storage;
             var val_tmp: root.RAN_UE_NGAP_ID = undefined;
-            val_tmp = try root.decode_RAN_UE_NGAP_ID(child);
+            val_tmp = try internal.decode_RAN_UE_NGAP_ID(child);
             const ptr = try b.create(root.RAN_UE_NGAP_ID);
             ptr.* = val_tmp;
             v.extension = .{ .ran_ue_ngap_id = ptr };
@@ -169,7 +187,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SourceNGRANNode_ToTargetNGR
             var child_storage = b.child(data);
             const child = &child_storage;
             var val_tmp: root.MBS_ActiveSessionInformation_SourcetoTargetList = undefined;
-            val_tmp = try root.decode_MBS_ActiveSessionInformation_SourcetoTargetList(child);
+            val_tmp = try internal.decode_MBS_ActiveSessionInformation_SourcetoTargetList(child);
             const ptr = try b.create(root.MBS_ActiveSessionInformation_SourcetoTargetList);
             ptr.* = val_tmp;
             v.extension = .{ .mbs_active_session_information_sourceto_target_list = ptr };
@@ -181,7 +199,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SourceNGRANNode_ToTargetNGR
             var child_storage = b.child(data);
             const child = &child_storage;
             var val_tmp: root.QMCConfigInfo = undefined;
-            val_tmp = try root.decode_QMCConfigInfo(child);
+            val_tmp = try internal.decode_QMCConfigInfo(child);
             const ptr = try b.create(root.QMCConfigInfo);
             ptr.* = val_tmp;
             v.extension = .{ .qmc_config_info = ptr };
@@ -193,7 +211,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SourceNGRANNode_ToTargetNGR
             var child_storage = b.child(data);
             const child = &child_storage;
             var val_tmp: root.NGAPIESupportInformationRequestList = undefined;
-            val_tmp = try root.decode_NGAPIESupportInformationRequestList(child);
+            val_tmp = try internal.decode_NGAPIESupportInformationRequestList(child);
             const ptr = try b.create(root.NGAPIESupportInformationRequestList);
             ptr.* = val_tmp;
             v.extension = .{ .ngapie_support_information_request_list = ptr };
@@ -206,75 +224,75 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SourceNGRANNode_ToTargetNGR
 }
 
 pub fn validateImpl(v: *const SourceNGRANNode_ToTargetNGRANNode_TransparentContainer_ExtIEs) runtime.Error!void {
-    switch (@as(i64, v.id)) {
+    switch (v.id) {
         root.ProtocolIEID_id_SgNB_UE_X2AP_ID => {
             switch (v.extension) {
                 .sg_nb_ue_x2_ap_id => |payload| {
-                    root.validate_SgNB_UE_X2AP_ID(payload) catch return error.ConstraintViolation;
+                    internal.validate_SgNB_UE_X2AP_ID(payload) catch return error.ConstraintViolation;
                 },
                 else => return error.ConstraintViolation,
             }
-            if (@as(i64, v.criticality) != root.CriticalityIgnore) return error.ConstraintViolation;
+            if (v.criticality != root.CriticalityIgnore) return error.ConstraintViolation;
             return;
         },
         root.ProtocolIEID_id_UEHistoryInformationFromTheUE => {
             switch (v.extension) {
                 .ue_history_information_from_the_ue => |payload| {
-                    root.validate_UEHistoryInformationFromTheUE(payload) catch return error.ConstraintViolation;
+                    internal.validate_UEHistoryInformationFromTheUE(payload) catch return error.ConstraintViolation;
                 },
                 else => return error.ConstraintViolation,
             }
-            if (@as(i64, v.criticality) != root.CriticalityIgnore) return error.ConstraintViolation;
+            if (v.criticality != root.CriticalityIgnore) return error.ConstraintViolation;
             return;
         },
         root.ProtocolIEID_id_SourceNodeID => {
             switch (v.extension) {
                 .source_node_id => |payload| {
-                    root.validate_SourceNodeID(payload) catch return error.ConstraintViolation;
+                    internal.validate_SourceNodeID(payload) catch return error.ConstraintViolation;
                 },
                 else => return error.ConstraintViolation,
             }
-            if (@as(i64, v.criticality) != root.CriticalityIgnore) return error.ConstraintViolation;
+            if (v.criticality != root.CriticalityIgnore) return error.ConstraintViolation;
             return;
         },
         root.ProtocolIEID_id_UEContextReferenceAtSource => {
             switch (v.extension) {
                 .ran_ue_ngap_id => |payload| {
-                    root.validate_RAN_UE_NGAP_ID(payload) catch return error.ConstraintViolation;
+                    internal.validate_RAN_UE_NGAP_ID(payload) catch return error.ConstraintViolation;
                 },
                 else => return error.ConstraintViolation,
             }
-            if (@as(i64, v.criticality) != root.CriticalityIgnore) return error.ConstraintViolation;
+            if (v.criticality != root.CriticalityIgnore) return error.ConstraintViolation;
             return;
         },
         root.ProtocolIEID_id_MBS_ActiveSessionInformation_SourcetoTargetList => {
             switch (v.extension) {
                 .mbs_active_session_information_sourceto_target_list => |payload| {
-                    root.validate_MBS_ActiveSessionInformation_SourcetoTargetList(payload) catch return error.ConstraintViolation;
+                    internal.validate_MBS_ActiveSessionInformation_SourcetoTargetList(payload) catch return error.ConstraintViolation;
                 },
                 else => return error.ConstraintViolation,
             }
-            if (@as(i64, v.criticality) != root.CriticalityIgnore) return error.ConstraintViolation;
+            if (v.criticality != root.CriticalityIgnore) return error.ConstraintViolation;
             return;
         },
         root.ProtocolIEID_id_QMCConfigInfo => {
             switch (v.extension) {
                 .qmc_config_info => |payload| {
-                    root.validate_QMCConfigInfo(payload) catch return error.ConstraintViolation;
+                    internal.validate_QMCConfigInfo(payload) catch return error.ConstraintViolation;
                 },
                 else => return error.ConstraintViolation,
             }
-            if (@as(i64, v.criticality) != root.CriticalityIgnore) return error.ConstraintViolation;
+            if (v.criticality != root.CriticalityIgnore) return error.ConstraintViolation;
             return;
         },
         root.ProtocolIEID_id_NGAPIESupportInformationRequestList => {
             switch (v.extension) {
                 .ngapie_support_information_request_list => |payload| {
-                    root.validate_NGAPIESupportInformationRequestList(payload) catch return error.ConstraintViolation;
+                    internal.validate_NGAPIESupportInformationRequestList(payload) catch return error.ConstraintViolation;
                 },
                 else => return error.ConstraintViolation,
             }
-            if (@as(i64, v.criticality) != root.CriticalityIgnore) return error.ConstraintViolation;
+            if (v.criticality != root.CriticalityIgnore) return error.ConstraintViolation;
             return;
         },
         else => {

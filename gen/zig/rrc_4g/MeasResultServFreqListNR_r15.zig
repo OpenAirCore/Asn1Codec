@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // MeasResultServFreqListNR_r15 is a SEQUENCE OF type
 pub const MeasResultServFreqListNR_r15 = []root.MeasResultServFreqNR_r15;
@@ -11,7 +12,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const MeasResultServFreqListNR_r15) r
     b.setPath("MeasResultServFreqListNR_r15");
     try runtime.encodeList(b, root.MeasResultServFreqNR_r15, v.*, 1, 32, false, struct {
         fn item(enc: *runtime.Encoder, item_val: *const root.MeasResultServFreqNR_r15) runtime.Error!void {
-            try root.encode_MeasResultServFreqNR_r15(enc, &item_val.*);
+            try internal.encode_MeasResultServFreqNR_r15(enc, &item_val.*);
         }
     }.item);
 }
@@ -22,7 +23,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!MeasResultServFreqListNR_r1
     b.setPath("MeasResultServFreqListNR_r15");
     return try runtime.decodeList(b, root.MeasResultServFreqNR_r15, 1, 32, false, struct {
         fn item(dec: *runtime.Decoder) runtime.Error!root.MeasResultServFreqNR_r15 {
-            return try root.decode_MeasResultServFreqNR_r15(dec);
+            return try internal.decode_MeasResultServFreqNR_r15(dec);
         }
     }.item);
 }

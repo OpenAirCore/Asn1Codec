@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // AssociatedSessionID is an OCTET STRING type
 pub const AssociatedSessionID = []u8;

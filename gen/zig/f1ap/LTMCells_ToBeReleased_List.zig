@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // LTMCells_ToBeReleased_List is a SEQUENCE OF type
 pub const LTMCells_ToBeReleased_List = []root.LTMCells_ToBeReleased_Item;
@@ -11,7 +12,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const LTMCells_ToBeReleased_List) run
     b.setPath("LTMCells_ToBeReleased_List");
     try runtime.encodeList(b, root.LTMCells_ToBeReleased_Item, v.*, 1, root.maxnoofLTMCells, false, struct {
         fn item(enc: *runtime.Encoder, item_val: *const root.LTMCells_ToBeReleased_Item) runtime.Error!void {
-            try root.encode_LTMCells_ToBeReleased_Item(enc, &item_val.*);
+            try internal.encode_LTMCells_ToBeReleased_Item(enc, &item_val.*);
         }
     }.item);
 }
@@ -22,7 +23,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!LTMCells_ToBeReleased_List 
     b.setPath("LTMCells_ToBeReleased_List");
     return try runtime.decodeList(b, root.LTMCells_ToBeReleased_Item, 1, root.maxnoofLTMCells, false, struct {
         fn item(dec: *runtime.Decoder) runtime.Error!root.LTMCells_ToBeReleased_Item {
-            return try root.decode_LTMCells_ToBeReleased_Item(dec);
+            return try internal.decode_LTMCells_ToBeReleased_Item(dec);
         }
     }.item);
 }

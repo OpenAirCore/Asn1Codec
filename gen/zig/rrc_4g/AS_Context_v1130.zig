@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // AS_Context_v1130 is a SEQUENCE type
 pub const AS_Context_v1130 = struct {
@@ -22,38 +23,55 @@ pub const AS_Context_v1130 = struct {
     selectedband_combination_info_en_dc_v1540: ?[]u8 = null,
     unknown_extension_payloads: []?[]u8 = &.{},
     unknown_extension_raw: runtime.BitString = .{},
-    pub fn setIdc_Indication_r11Raw(self: *@This(), data: []const u8) runtime.Error!void { self.idc_indication_r11_raw = data; self.idc_indication_r11 = null; }
+    pub fn setIdc_Indication_r11Raw(self: *@This(), data: []const u8) void { self.idc_indication_r11_raw = data; self.idc_indication_r11 = null; }
     pub fn getIdc_Indication_r11Raw(self: *const @This()) ?[]const u8 { return self.idc_indication_r11_raw; }
     pub fn useIdc_Indication_r11Typed(self: *@This()) void { self.idc_indication_r11_raw = null; self.idc_indication_r11_raw_decode_error = null; }
     pub fn Idc_Indication_r11DecodeError(self: *const @This()) ?runtime.Error { return self.idc_indication_r11_raw_decode_error; }
-    pub fn setMbmsInterestIndication_r11Raw(self: *@This(), data: []const u8) runtime.Error!void { self.mbms_interest_indication_r11_raw = data; self.mbms_interest_indication_r11 = null; }
+    pub fn setMbmsInterestIndication_r11Raw(self: *@This(), data: []const u8) void { self.mbms_interest_indication_r11_raw = data; self.mbms_interest_indication_r11 = null; }
     pub fn getMbmsInterestIndication_r11Raw(self: *const @This()) ?[]const u8 { return self.mbms_interest_indication_r11_raw; }
     pub fn useMbmsInterestIndication_r11Typed(self: *@This()) void { self.mbms_interest_indication_r11_raw = null; self.mbms_interest_indication_r11_raw_decode_error = null; }
     pub fn MbmsInterestIndication_r11DecodeError(self: *const @This()) ?runtime.Error { return self.mbms_interest_indication_r11_raw_decode_error; }
-    pub fn setUeAssistanceInformation_r11Raw(self: *@This(), data: []const u8) runtime.Error!void { self.ue_assistance_information_r11_raw = data; self.ue_assistance_information_r11 = null; }
+    pub fn setUeAssistanceInformation_r11Raw(self: *@This(), data: []const u8) void { self.ue_assistance_information_r11_raw = data; self.ue_assistance_information_r11 = null; }
     pub fn getUeAssistanceInformation_r11Raw(self: *const @This()) ?[]const u8 { return self.ue_assistance_information_r11_raw; }
     pub fn useUeAssistanceInformation_r11Typed(self: *@This()) void { self.ue_assistance_information_r11_raw = null; self.ue_assistance_information_r11_raw_decode_error = null; }
     pub fn UeAssistanceInformation_r11DecodeError(self: *const @This()) ?runtime.Error { return self.ue_assistance_information_r11_raw_decode_error; }
-    pub fn setSidelinkUEInformation_r12Raw(self: *@This(), data: []const u8) runtime.Error!void { self.sidelink_ue_information_r12_raw = data; self.sidelink_ue_information_r12 = null; }
+    pub fn setSidelinkUEInformation_r12Raw(self: *@This(), data: []const u8) void { self.sidelink_ue_information_r12_raw = data; self.sidelink_ue_information_r12 = null; }
     pub fn getSidelinkUEInformation_r12Raw(self: *const @This()) ?[]const u8 { return self.sidelink_ue_information_r12_raw; }
     pub fn useSidelinkUEInformation_r12Typed(self: *@This()) void { self.sidelink_ue_information_r12_raw = null; self.sidelink_ue_information_r12_raw_decode_error = null; }
     pub fn SidelinkUEInformation_r12DecodeError(self: *const @This()) ?runtime.Error { return self.sidelink_ue_information_r12_raw_decode_error; }
     pub fn useTypedExtensions(self: *@This()) void { self.unknown_extension_raw = .{}; }
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
@@ -74,7 +92,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const AS_Context_v1130) runtime.Error
         } else if (v.idc_indication_r11) |typed_val| {
             var child_idc_indication_r11 = b.newChild();
             defer child_idc_indication_r11.deinit();
-            try root.encode_InDeviceCoexIndication_r11(&child_idc_indication_r11, typed_val);
+            try internal.encode_InDeviceCoexIndication_r11(&child_idc_indication_r11, typed_val);
             try b.encodeOctetString(child_idc_indication_r11.bytes(), 0, -1);
         } else {
             return b.fail(error.ConstraintViolation);
@@ -87,7 +105,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const AS_Context_v1130) runtime.Error
         } else if (v.mbms_interest_indication_r11) |typed_val| {
             var child_mbms_interest_indication_r11 = b.newChild();
             defer child_mbms_interest_indication_r11.deinit();
-            try root.encode_MBMSInterestIndication_r11(&child_mbms_interest_indication_r11, typed_val);
+            try internal.encode_MBMSInterestIndication_r11(&child_mbms_interest_indication_r11, typed_val);
             try b.encodeOctetString(child_mbms_interest_indication_r11.bytes(), 0, -1);
         } else {
             return b.fail(error.ConstraintViolation);
@@ -100,7 +118,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const AS_Context_v1130) runtime.Error
         } else if (v.ue_assistance_information_r11) |typed_val| {
             var child_ue_assistance_information_r11 = b.newChild();
             defer child_ue_assistance_information_r11.deinit();
-            try root.encode_UEAssistanceInformation_r11(&child_ue_assistance_information_r11, typed_val);
+            try internal.encode_UEAssistanceInformation_r11(&child_ue_assistance_information_r11, typed_val);
             try b.encodeOctetString(child_ue_assistance_information_r11.bytes(), 0, -1);
         } else {
             return b.fail(error.ConstraintViolation);
@@ -132,7 +150,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const AS_Context_v1130) runtime.Error
             if ((v.sidelink_ue_information_r12 != null or v.sidelink_ue_information_r12_raw != null)) {
                 group_payload_0.setPath("AS_Context_v1130.sidelinkUEInformation-r12");
                 if (v.sidelink_ue_information_r12 != null) {
-                    try root.encode_SidelinkUEInformation_r12(group_payload_0, v.sidelink_ue_information_r12.?);
+                    try internal.encode_SidelinkUEInformation_r12(group_payload_0, v.sidelink_ue_information_r12.?);
                 } else if (v.sidelink_ue_information_r12_raw) |raw_data| {
                     try group_payload_0.encodeOctetString(raw_data, 0, -1);
                 } else {
@@ -215,7 +233,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!AS_Context_v1130 {
         v.idc_indication_r11_raw = data_idc_indication_r11;
         v.idc_indication_r11_raw_decode_error = null;
         var payload_idc_indication_r11 = b.childNoDiag(data_idc_indication_r11);
-        const ptr_idc_indication_r11_val = root.decode_InDeviceCoexIndication_r11(&payload_idc_indication_r11) catch |err| blk: {
+        const ptr_idc_indication_r11_val = internal.decode_InDeviceCoexIndication_r11(&payload_idc_indication_r11) catch |err| blk: {
                 v.idc_indication_r11_raw_decode_error = err;
                 v.idc_indication_r11 = null;
             break :blk null;
@@ -238,7 +256,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!AS_Context_v1130 {
         v.mbms_interest_indication_r11_raw = data_mbms_interest_indication_r11;
         v.mbms_interest_indication_r11_raw_decode_error = null;
         var payload_mbms_interest_indication_r11 = b.childNoDiag(data_mbms_interest_indication_r11);
-        const ptr_mbms_interest_indication_r11_val = root.decode_MBMSInterestIndication_r11(&payload_mbms_interest_indication_r11) catch |err| blk: {
+        const ptr_mbms_interest_indication_r11_val = internal.decode_MBMSInterestIndication_r11(&payload_mbms_interest_indication_r11) catch |err| blk: {
                 v.mbms_interest_indication_r11_raw_decode_error = err;
                 v.mbms_interest_indication_r11 = null;
             break :blk null;
@@ -261,7 +279,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!AS_Context_v1130 {
         v.ue_assistance_information_r11_raw = data_ue_assistance_information_r11;
         v.ue_assistance_information_r11_raw_decode_error = null;
         var payload_ue_assistance_information_r11 = b.childNoDiag(data_ue_assistance_information_r11);
-        const ptr_ue_assistance_information_r11_val = root.decode_UEAssistanceInformation_r11(&payload_ue_assistance_information_r11) catch |err| blk: {
+        const ptr_ue_assistance_information_r11_val = internal.decode_UEAssistanceInformation_r11(&payload_ue_assistance_information_r11) catch |err| blk: {
                 v.ue_assistance_information_r11_raw_decode_error = err;
                 v.ue_assistance_information_r11 = null;
             break :blk null;
@@ -310,7 +328,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!AS_Context_v1130 {
                     if (p_0) {
                         payload.setPath("AS_Context_v1130.sidelinkUEInformation-r12");
                         payload.setPath("AS_Context_v1130.sidelinkUEInformation-r12");
-                        const const_val_sidelink_ue_information_r12 = try root.decode_SidelinkUEInformation_r12(payload);
+                        const const_val_sidelink_ue_information_r12 = try internal.decode_SidelinkUEInformation_r12(payload);
                         const const_val_sidelink_ue_information_r12_ptr = try payload.create(root.SidelinkUEInformation_r12);
                         const_val_sidelink_ue_information_r12_ptr.* = const_val_sidelink_ue_information_r12;
                         v.sidelink_ue_information_r12 = const_val_sidelink_ue_information_r12_ptr;

@@ -3,30 +3,55 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
+
+pub const PhyLayerParameters_NB_v1530_MixedOperationMode_r15 = enum(i64) { supported = 0, };
+pub const PhyLayerParameters_NB_v1530_Sr_WithHARQ_ACK_r15 = enum(i64) { supported = 0, };
+pub const PhyLayerParameters_NB_v1530_Sr_WithoutHARQ_ACK_r15 = enum(i64) { supported = 0, };
+pub const PhyLayerParameters_NB_v1530_Nprach_Format2_r15 = enum(i64) { supported = 0, };
+pub const PhyLayerParameters_NB_v1530_AdditionalTransmissionSIB1_r15 = enum(i64) { supported = 0, };
+pub const PhyLayerParameters_NB_v1530_Npusch_3dot75kHz_SCS_TDD_r15 = enum(i64) { supported = 0, };
 
 // PhyLayerParameters_NB_v1530 is a SEQUENCE type
 pub const PhyLayerParameters_NB_v1530 = struct {
-    mixed_operation_mode_r15: ?i64 = null,
-    sr_with_harq_ack_r15: ?i64 = null,
-    sr_without_harq_ack_r15: ?i64 = null,
-    nprach_format2_r15: ?i64 = null,
-    additional_transmission_sib1_r15: ?i64 = null,
-    npusch_3dot75k_hz_scs_tdd_r15: ?i64 = null,
+    mixed_operation_mode_r15: ?PhyLayerParameters_NB_v1530_MixedOperationMode_r15 = null,
+    sr_with_harq_ack_r15: ?PhyLayerParameters_NB_v1530_Sr_WithHARQ_ACK_r15 = null,
+    sr_without_harq_ack_r15: ?PhyLayerParameters_NB_v1530_Sr_WithoutHARQ_ACK_r15 = null,
+    nprach_format2_r15: ?PhyLayerParameters_NB_v1530_Nprach_Format2_r15 = null,
+    additional_transmission_sib1_r15: ?PhyLayerParameters_NB_v1530_AdditionalTransmissionSIB1_r15 = null,
+    npusch_3dot75k_hz_scs_tdd_r15: ?PhyLayerParameters_NB_v1530_Npusch_3dot75kHz_SCS_TDD_r15 = null,
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
@@ -42,42 +67,48 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const PhyLayerParameters_NB_v1530) ru
         b.setPath("PhyLayerParameters_NB_v1530.mixedOperationMode-r15");
         if (v.mixed_operation_mode_r15) |*val| {
             runtime.ignore(val);
-            try b.encodeEnumerated(@as(i64, val.*), 1);
+            const _enum_int_1561: i64 = @intFromEnum(val.*);
+            try b.encodeEnumerated(_enum_int_1561, 1);
         }
     }
     if (v.sr_with_harq_ack_r15 != null) {
         b.setPath("PhyLayerParameters_NB_v1530.sr-WithHARQ-ACK-r15");
         if (v.sr_with_harq_ack_r15) |*val| {
             runtime.ignore(val);
-            try b.encodeEnumerated(@as(i64, val.*), 1);
+            const _enum_int_1562: i64 = @intFromEnum(val.*);
+            try b.encodeEnumerated(_enum_int_1562, 1);
         }
     }
     if (v.sr_without_harq_ack_r15 != null) {
         b.setPath("PhyLayerParameters_NB_v1530.sr-WithoutHARQ-ACK-r15");
         if (v.sr_without_harq_ack_r15) |*val| {
             runtime.ignore(val);
-            try b.encodeEnumerated(@as(i64, val.*), 1);
+            const _enum_int_1563: i64 = @intFromEnum(val.*);
+            try b.encodeEnumerated(_enum_int_1563, 1);
         }
     }
     if (v.nprach_format2_r15 != null) {
         b.setPath("PhyLayerParameters_NB_v1530.nprach-Format2-r15");
         if (v.nprach_format2_r15) |*val| {
             runtime.ignore(val);
-            try b.encodeEnumerated(@as(i64, val.*), 1);
+            const _enum_int_1564: i64 = @intFromEnum(val.*);
+            try b.encodeEnumerated(_enum_int_1564, 1);
         }
     }
     if (v.additional_transmission_sib1_r15 != null) {
         b.setPath("PhyLayerParameters_NB_v1530.additionalTransmissionSIB1-r15");
         if (v.additional_transmission_sib1_r15) |*val| {
             runtime.ignore(val);
-            try b.encodeEnumerated(@as(i64, val.*), 1);
+            const _enum_int_1565: i64 = @intFromEnum(val.*);
+            try b.encodeEnumerated(_enum_int_1565, 1);
         }
     }
     if (v.npusch_3dot75k_hz_scs_tdd_r15 != null) {
         b.setPath("PhyLayerParameters_NB_v1530.npusch-3dot75kHz-SCS-TDD-r15");
         if (v.npusch_3dot75k_hz_scs_tdd_r15) |*val| {
             runtime.ignore(val);
-            try b.encodeEnumerated(@as(i64, val.*), 1);
+            const _enum_int_1566: i64 = @intFromEnum(val.*);
+            try b.encodeEnumerated(_enum_int_1566, 1);
         }
     }
 }
@@ -95,37 +126,37 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!PhyLayerParameters_NB_v1530
     const _p_5 = try b.decodeBoolean();
     if (_p_0) {
         b.setPath("PhyLayerParameters_NB_v1530.mixedOperationMode-r15");
-        v.mixed_operation_mode_r15 = try b.decodeEnumerated(1);
+        v.mixed_operation_mode_r15 = @enumFromInt(try b.decodeEnumerated(1));
     } else {
         v.mixed_operation_mode_r15 = null;
     }
     if (_p_1) {
         b.setPath("PhyLayerParameters_NB_v1530.sr-WithHARQ-ACK-r15");
-        v.sr_with_harq_ack_r15 = try b.decodeEnumerated(1);
+        v.sr_with_harq_ack_r15 = @enumFromInt(try b.decodeEnumerated(1));
     } else {
         v.sr_with_harq_ack_r15 = null;
     }
     if (_p_2) {
         b.setPath("PhyLayerParameters_NB_v1530.sr-WithoutHARQ-ACK-r15");
-        v.sr_without_harq_ack_r15 = try b.decodeEnumerated(1);
+        v.sr_without_harq_ack_r15 = @enumFromInt(try b.decodeEnumerated(1));
     } else {
         v.sr_without_harq_ack_r15 = null;
     }
     if (_p_3) {
         b.setPath("PhyLayerParameters_NB_v1530.nprach-Format2-r15");
-        v.nprach_format2_r15 = try b.decodeEnumerated(1);
+        v.nprach_format2_r15 = @enumFromInt(try b.decodeEnumerated(1));
     } else {
         v.nprach_format2_r15 = null;
     }
     if (_p_4) {
         b.setPath("PhyLayerParameters_NB_v1530.additionalTransmissionSIB1-r15");
-        v.additional_transmission_sib1_r15 = try b.decodeEnumerated(1);
+        v.additional_transmission_sib1_r15 = @enumFromInt(try b.decodeEnumerated(1));
     } else {
         v.additional_transmission_sib1_r15 = null;
     }
     if (_p_5) {
         b.setPath("PhyLayerParameters_NB_v1530.npusch-3dot75kHz-SCS-TDD-r15");
-        v.npusch_3dot75k_hz_scs_tdd_r15 = try b.decodeEnumerated(1);
+        v.npusch_3dot75k_hz_scs_tdd_r15 = @enumFromInt(try b.decodeEnumerated(1));
     } else {
         v.npusch_3dot75k_hz_scs_tdd_r15 = null;
     }

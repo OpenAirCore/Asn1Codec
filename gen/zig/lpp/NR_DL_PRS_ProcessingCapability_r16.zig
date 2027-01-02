@@ -3,31 +3,52 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
+
+pub const NR_DL_PRS_ProcessingCapability_r16_SimulLTE_NR_PRS_r16 = enum(i64) { supported = 0, };
+pub const NR_DL_PRS_ProcessingCapability_r16_Dummy = enum(i64) { m1 = 0, m2 = 1, _, };
 
 // NR_DL_PRS_ProcessingCapability_r16 is a SEQUENCE type
 pub const NR_DL_PRS_ProcessingCapability_r16 = struct {
     prs_processing_capability_band_list_r16: []root.PRS_ProcessingCapabilityPerBand_r16 = &.{},
     max_supported_freq_layers_r16: i64 = 0,
-    simul_lte_nr_prs_r16: ?i64 = null,
-    dummy: ?i64 = null,
+    simul_lte_nr_prs_r16: ?NR_DL_PRS_ProcessingCapability_r16_SimulLTE_NR_PRS_r16 = null,
+    dummy: ?NR_DL_PRS_ProcessingCapability_r16_Dummy = null,
     unknown_extension_payloads: []?[]u8 = &.{},
     unknown_extension_raw: runtime.BitString = .{},
     pub fn useTypedExtensions(self: *@This()) void { self.unknown_extension_raw = .{}; }
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
@@ -38,14 +59,15 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const NR_DL_PRS_ProcessingCapability_
     try b.encodeBoolean(has_extensions);
     try b.encodeBoolean(v.simul_lte_nr_prs_r16 != null);
     b.setPath("NR_DL_PRS_ProcessingCapability_r16.prs-ProcessingCapabilityBandList-r16");
-    try runtime.encodeList(b, root.PRS_ProcessingCapabilityPerBand_r16, v.prs_processing_capability_band_list_r16, 1, 1024, false, root.encode_PRS_ProcessingCapabilityPerBand_r16);
+    try runtime.encodeList(b, root.PRS_ProcessingCapabilityPerBand_r16, v.prs_processing_capability_band_list_r16, 1, 1024, false, internal.encode_PRS_ProcessingCapabilityPerBand_r16);
     b.setPath("NR_DL_PRS_ProcessingCapability_r16.maxSupportedFreqLayers-r16");
     try b.encodeConstrainedInt(@as(i64, v.max_supported_freq_layers_r16), 1, 4);
     if (v.simul_lte_nr_prs_r16 != null) {
         b.setPath("NR_DL_PRS_ProcessingCapability_r16.simulLTE-NR-PRS-r16");
         if (v.simul_lte_nr_prs_r16) |*val| {
             runtime.ignore(val);
-            try b.encodeEnumerated(@as(i64, val.*), 1);
+            const _enum_int_86: i64 = @intFromEnum(val.*);
+            try b.encodeEnumerated(_enum_int_86, 1);
         }
     }
     if (has_extensions) {
@@ -75,12 +97,13 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const NR_DL_PRS_ProcessingCapability_
                 group_payload_0.setPath("NR_DL_PRS_ProcessingCapability_r16.dummy");
                 if (v.dummy) |*val| {
                     runtime.ignore(val);
-                    if (val.* < 2) {
+                    const _enum_int_87: i64 = @intFromEnum(val.*);
+                    if (_enum_int_87 < 2) {
                         try group_payload_0.encodeBoolean(false);
-                        try group_payload_0.encodeConstrainedInt(@as(i64, val.*), 0, 1);
+                        try group_payload_0.encodeConstrainedInt(_enum_int_87, 0, 1);
                     } else {
                         try group_payload_0.encodeBoolean(true);
-                        try group_payload_0.encodeNormallySmallLength(@as(i64, val.*) - 2);
+                        try group_payload_0.encodeNormallySmallLength(_enum_int_87 - 2);
                     }
                 }
             }
@@ -111,12 +134,12 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!NR_DL_PRS_ProcessingCapabil
     const has_extensions = try b.decodeBoolean();
     const _p_2 = try b.decodeBoolean();
     b.setPath("NR_DL_PRS_ProcessingCapability_r16.prs-ProcessingCapabilityBandList-r16");
-    v.prs_processing_capability_band_list_r16 = try runtime.decodeList(b, root.PRS_ProcessingCapabilityPerBand_r16, 1, 1024, false, root.decode_PRS_ProcessingCapabilityPerBand_r16);
+    v.prs_processing_capability_band_list_r16 = try runtime.decodeList(b, root.PRS_ProcessingCapabilityPerBand_r16, 1, 1024, false, internal.decode_PRS_ProcessingCapabilityPerBand_r16);
     b.setPath("NR_DL_PRS_ProcessingCapability_r16.maxSupportedFreqLayers-r16");
     v.max_supported_freq_layers_r16 = try b.decodeConstrainedInt(1, 4);
     if (_p_2) {
         b.setPath("NR_DL_PRS_ProcessingCapability_r16.simulLTE-NR-PRS-r16");
-        v.simul_lte_nr_prs_r16 = try b.decodeEnumerated(1);
+        v.simul_lte_nr_prs_r16 = @enumFromInt(try b.decodeEnumerated(1));
     } else {
         v.simul_lte_nr_prs_r16 = null;
     }
@@ -147,12 +170,13 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!NR_DL_PRS_ProcessingCapabil
                     const p_0 = try payload.decodeBoolean();
                     if (p_0) {
                         payload.setPath("NR_DL_PRS_ProcessingCapability_r16.dummy");
-                        const _ext_val_33 = try payload.decodeBoolean();
-                        if (_ext_val_33) {
-                            const _ns_val_34 = try payload.decodeNormallySmallLength();
-                            v.dummy = 2 + _ns_val_34;
+                        const _ext_val_88 = try payload.decodeBoolean();
+                        if (_ext_val_88) {
+                            const _ns_val_89 = try payload.decodeNormallySmallLength();
+                            const _enum_raw_90 = std.math.add(i64, 2, _ns_val_89) catch return payload.fail(error.ConstraintViolation);
+                            v.dummy = @enumFromInt(_enum_raw_90);
                         } else {
-                            v.dummy = try payload.decodeConstrainedInt(0, 1);
+                            v.dummy = @enumFromInt(try payload.decodeConstrainedInt(0, 1));
                         }
                     } else {
                         v.dummy = null;

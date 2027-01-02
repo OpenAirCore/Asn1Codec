@@ -3,11 +3,14 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
+
+pub const NR_Multi_RTT_SignalMeasurementInformation_r16_Nr_NTA_Offset_r16 = enum(i64) { nta1 = 0, nta2 = 1, nta3 = 2, nta4 = 3, _, };
 
 // NR_Multi_RTT_SignalMeasurementInformation_r16 is a SEQUENCE type
 pub const NR_Multi_RTT_SignalMeasurementInformation_r16 = struct {
     nr_multi_rtt_meas_list_r16: root.NR_Multi_RTT_MeasList_r16 = &.{},
-    nr_nta_offset_r16: ?i64 = null,
+    nr_nta_offset_r16: ?NR_Multi_RTT_SignalMeasurementInformation_r16_Nr_NTA_Offset_r16 = null,
     nr_srs_tx_teg_set_r17: ?[]root.NR_SRS_TxTEG_Element_r17 = null,
     nr_ue_rx_teg_timing_error_margin_r17: ?root.TEG_TimingErrorMargin_r17 = null,
     nr_ue_tx_teg_timing_error_margin_r17: ?root.TEG_TimingErrorMargin_r17 = null,
@@ -16,20 +19,37 @@ pub const NR_Multi_RTT_SignalMeasurementInformation_r16 = struct {
     unknown_extension_raw: runtime.BitString = .{},
     pub fn useTypedExtensions(self: *@This()) void { self.unknown_extension_raw = .{}; }
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
@@ -43,17 +63,18 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const NR_Multi_RTT_SignalMeasurementI
     try b.encodeBoolean(has_extensions);
     try b.encodeBoolean(v.nr_nta_offset_r16 != null);
     b.setPath("NR_Multi_RTT_SignalMeasurementInformation_r16.nr-Multi-RTT-MeasList-r16");
-    try root.encode_NR_Multi_RTT_MeasList_r16(b, &v.nr_multi_rtt_meas_list_r16);
+    try internal.encode_NR_Multi_RTT_MeasList_r16(b, &v.nr_multi_rtt_meas_list_r16);
     if (v.nr_nta_offset_r16 != null) {
         b.setPath("NR_Multi_RTT_SignalMeasurementInformation_r16.nr-NTA-Offset-r16");
         if (v.nr_nta_offset_r16) |*val| {
             runtime.ignore(val);
-            if (val.* < 4) {
+            const _enum_int_671: i64 = @intFromEnum(val.*);
+            if (_enum_int_671 < 4) {
                 try b.encodeBoolean(false);
-                try b.encodeConstrainedInt(@as(i64, val.*), 0, 3);
+                try b.encodeConstrainedInt(_enum_int_671, 0, 3);
             } else {
                 try b.encodeBoolean(true);
-                try b.encodeNormallySmallLength(@as(i64, val.*) - 4);
+                try b.encodeNormallySmallLength(_enum_int_671 - 4);
             }
         }
     }
@@ -84,7 +105,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const NR_Multi_RTT_SignalMeasurementI
                 group_payload_0.setPath("NR_Multi_RTT_SignalMeasurementInformation_r16.nr-SRS-TxTEG-Set-r17");
                 if (v.nr_srs_tx_teg_set_r17) |*val| {
                     runtime.ignore(val);
-                    try runtime.encodeList(group_payload_0, root.NR_SRS_TxTEG_Element_r17, val.*, 1, 256, false, root.encode_NR_SRS_TxTEG_Element_r17);
+                    try runtime.encodeList(group_payload_0, root.NR_SRS_TxTEG_Element_r17, val.*, 1, 256, false, internal.encode_NR_SRS_TxTEG_Element_r17);
                 }
             }
             const _group_bytes = group_payload_0.bytes();
@@ -107,21 +128,21 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const NR_Multi_RTT_SignalMeasurementI
                 group_payload_1.setPath("NR_Multi_RTT_SignalMeasurementInformation_r16.nr-UE-RxTEG-TimingErrorMargin-r17");
                 if (v.nr_ue_rx_teg_timing_error_margin_r17) |*val| {
                     runtime.ignore(val);
-                    try root.encode_TEG_TimingErrorMargin_r17(group_payload_1, &val.*);
+                    try internal.encode_TEG_TimingErrorMargin_r17(group_payload_1, &val.*);
                 }
             }
             if (v.nr_ue_tx_teg_timing_error_margin_r17 != null) {
                 group_payload_1.setPath("NR_Multi_RTT_SignalMeasurementInformation_r16.nr-UE-TxTEG-TimingErrorMargin-r17");
                 if (v.nr_ue_tx_teg_timing_error_margin_r17) |*val| {
                     runtime.ignore(val);
-                    try root.encode_TEG_TimingErrorMargin_r17(group_payload_1, &val.*);
+                    try internal.encode_TEG_TimingErrorMargin_r17(group_payload_1, &val.*);
                 }
             }
             if (v.nr_ue_rx_tx_teg_timing_error_margin_r17 != null) {
                 group_payload_1.setPath("NR_Multi_RTT_SignalMeasurementInformation_r16.nr-UE-RxTxTEG-TimingErrorMargin-r17");
                 if (v.nr_ue_rx_tx_teg_timing_error_margin_r17) |*val| {
                     runtime.ignore(val);
-                    try root.encode_RxTxTEG_TimingErrorMargin_r17(group_payload_1, &val.*);
+                    try internal.encode_RxTxTEG_TimingErrorMargin_r17(group_payload_1, &val.*);
                 }
             }
             const _group_bytes = group_payload_1.bytes();
@@ -151,15 +172,16 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!NR_Multi_RTT_SignalMeasurem
     const has_extensions = try b.decodeBoolean();
     const _p_1 = try b.decodeBoolean();
     b.setPath("NR_Multi_RTT_SignalMeasurementInformation_r16.nr-Multi-RTT-MeasList-r16");
-    v.nr_multi_rtt_meas_list_r16 = try root.decode_NR_Multi_RTT_MeasList_r16(b);
+    v.nr_multi_rtt_meas_list_r16 = try internal.decode_NR_Multi_RTT_MeasList_r16(b);
     if (_p_1) {
         b.setPath("NR_Multi_RTT_SignalMeasurementInformation_r16.nr-NTA-Offset-r16");
-        const _ext_val_175 = try b.decodeBoolean();
-        if (_ext_val_175) {
-            const _ns_val_176 = try b.decodeNormallySmallLength();
-            v.nr_nta_offset_r16 = 4 + _ns_val_176;
+        const _ext_val_672 = try b.decodeBoolean();
+        if (_ext_val_672) {
+            const _ns_val_673 = try b.decodeNormallySmallLength();
+            const _enum_raw_674 = std.math.add(i64, 4, _ns_val_673) catch return b.fail(error.ConstraintViolation);
+            v.nr_nta_offset_r16 = @enumFromInt(_enum_raw_674);
         } else {
-            v.nr_nta_offset_r16 = try b.decodeConstrainedInt(0, 3);
+            v.nr_nta_offset_r16 = @enumFromInt(try b.decodeConstrainedInt(0, 3));
         }
     } else {
         v.nr_nta_offset_r16 = null;
@@ -194,7 +216,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!NR_Multi_RTT_SignalMeasurem
                     const p_0 = try payload.decodeBoolean();
                     if (p_0) {
                         payload.setPath("NR_Multi_RTT_SignalMeasurementInformation_r16.nr-SRS-TxTEG-Set-r17");
-                        v.nr_srs_tx_teg_set_r17 = try runtime.decodeList(payload, root.NR_SRS_TxTEG_Element_r17, 1, 256, false, root.decode_NR_SRS_TxTEG_Element_r17);
+                        v.nr_srs_tx_teg_set_r17 = try runtime.decodeList(payload, root.NR_SRS_TxTEG_Element_r17, 1, 256, false, internal.decode_NR_SRS_TxTEG_Element_r17);
                     } else {
                         v.nr_srs_tx_teg_set_r17 = null;
                     }
@@ -205,19 +227,19 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!NR_Multi_RTT_SignalMeasurem
                     const p_2 = try payload.decodeBoolean();
                     if (p_0) {
                         payload.setPath("NR_Multi_RTT_SignalMeasurementInformation_r16.nr-UE-RxTEG-TimingErrorMargin-r17");
-                        v.nr_ue_rx_teg_timing_error_margin_r17 = try root.decode_TEG_TimingErrorMargin_r17(payload);
+                        v.nr_ue_rx_teg_timing_error_margin_r17 = try internal.decode_TEG_TimingErrorMargin_r17(payload);
                     } else {
                         v.nr_ue_rx_teg_timing_error_margin_r17 = null;
                     }
                     if (p_1) {
                         payload.setPath("NR_Multi_RTT_SignalMeasurementInformation_r16.nr-UE-TxTEG-TimingErrorMargin-r17");
-                        v.nr_ue_tx_teg_timing_error_margin_r17 = try root.decode_TEG_TimingErrorMargin_r17(payload);
+                        v.nr_ue_tx_teg_timing_error_margin_r17 = try internal.decode_TEG_TimingErrorMargin_r17(payload);
                     } else {
                         v.nr_ue_tx_teg_timing_error_margin_r17 = null;
                     }
                     if (p_2) {
                         payload.setPath("NR_Multi_RTT_SignalMeasurementInformation_r16.nr-UE-RxTxTEG-TimingErrorMargin-r17");
-                        v.nr_ue_rx_tx_teg_timing_error_margin_r17 = try root.decode_RxTxTEG_TimingErrorMargin_r17(payload);
+                        v.nr_ue_rx_tx_teg_timing_error_margin_r17 = try internal.decode_RxTxTEG_TimingErrorMargin_r17(payload);
                     } else {
                         v.nr_ue_rx_tx_teg_timing_error_margin_r17 = null;
                     }

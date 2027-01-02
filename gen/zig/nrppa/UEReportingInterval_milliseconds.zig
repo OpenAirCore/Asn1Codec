@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // UEReportingInterval_milliseconds is an INTEGER type
 pub const UEReportingInterval_milliseconds = i64;

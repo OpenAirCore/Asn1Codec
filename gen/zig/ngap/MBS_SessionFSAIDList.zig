@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // MBS_SessionFSAIDList is a SEQUENCE OF type
 pub const MBS_SessionFSAIDList = []root.MBS_SessionFSAID;
@@ -11,7 +12,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const MBS_SessionFSAIDList) runtime.E
     b.setPath("MBS_SessionFSAIDList");
     try runtime.encodeList(b, root.MBS_SessionFSAID, v.*, 1, root.maxnoofMBSFSAs, false, struct {
         fn item(enc: *runtime.Encoder, item_val: *const root.MBS_SessionFSAID) runtime.Error!void {
-            try root.encode_MBS_SessionFSAID(enc, &item_val.*);
+            try internal.encode_MBS_SessionFSAID(enc, &item_val.*);
         }
     }.item);
 }
@@ -22,7 +23,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!MBS_SessionFSAIDList {
     b.setPath("MBS_SessionFSAIDList");
     return try runtime.decodeList(b, root.MBS_SessionFSAID, 1, root.maxnoofMBSFSAs, false, struct {
         fn item(dec: *runtime.Decoder) runtime.Error!root.MBS_SessionFSAID {
-            return try root.decode_MBS_SessionFSAID(dec);
+            return try internal.decode_MBS_SessionFSAID(dec);
         }
     }.item);
 }

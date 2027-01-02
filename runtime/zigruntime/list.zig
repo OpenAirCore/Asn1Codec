@@ -76,6 +76,20 @@ pub fn decodeList(
             max = -1;
         }
     }
+    if (max >= 0 and max < 65536) {
+        const n = try dec.decodeConstrainedInt(min, max);
+        if (n < 0) return dec.fail(error.ConstraintViolation);
+        const count: usize = std.math.cast(usize, n) orelse return dec.fail(error.ConstraintViolation);
+        const out = try dec.allocSlice(T, count);
+        errdefer dec.allocator.free(out);
+        var i: usize = 0;
+        while (i < count) : (i += 1) {
+            dec.current_list_index = i;
+            out[i] = decodeFn(dec) catch |e| return e;
+        }
+        dec.current_list_index = null;
+        return out;
+    }
     var out: std.ArrayList(T) = .empty;
     errdefer out.deinit(dec.allocator);
     while (true) {

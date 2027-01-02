@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // CellSwitchNotification_IEsValue is a CHOICE type for CellSwitchNotification_IEs values
 pub const CellSwitchNotification_IEsValue = union(enum) {
@@ -13,20 +14,37 @@ pub const CellSwitchNotification_IEsValue = union(enum) {
     ltmue_association_information_list: *root.LTMUEAssociationInformation_List,
     cell_switch_ta_information_list: *root.CellSwitchTAInformation_List,
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
@@ -44,19 +62,19 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const CellSwitchNotification_IEsValue
     switch (v.*) {
         .none => {},
         .ng_ra_nnode_ue_xn_apid => |payload| {
-            try root.encode_NG_RANnodeUEXnAPID(b, payload);
+            try internal.encode_NG_RANnodeUEXnAPID(b, payload);
         },
         .target_cgi => |payload| {
-            try root.encode_Target_CGI(b, payload);
+            try internal.encode_Target_CGI(b, payload);
         },
         .ltm_cell_switch_information => |payload| {
-            try root.encode_LTMCellSwitchInformation(b, payload);
+            try internal.encode_LTMCellSwitchInformation(b, payload);
         },
         .ltmue_association_information_list => |payload| {
-            try root.encode_LTMUEAssociationInformation_List(b, payload);
+            try internal.encode_LTMUEAssociationInformation_List(b, payload);
         },
         .cell_switch_ta_information_list => |payload| {
-            try root.encode_CellSwitchTAInformation_List(b, payload);
+            try internal.encode_CellSwitchTAInformation_List(b, payload);
         },
     }
 }
@@ -70,7 +88,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!CellSwitchNotification_IEsV
         0 => {
             if (b.encoding == .aper) b.alignToByte();
             var val_tmp: root.NG_RANnodeUEXnAPID = undefined;
-            val_tmp = try root.decode_NG_RANnodeUEXnAPID(b);
+            val_tmp = try internal.decode_NG_RANnodeUEXnAPID(b);
             const ptr = try b.create(root.NG_RANnodeUEXnAPID);
             ptr.* = val_tmp;
             return .{ .ng_ra_nnode_ue_xn_apid = ptr };
@@ -78,7 +96,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!CellSwitchNotification_IEsV
         1 => {
             if (b.encoding == .aper) b.alignToByte();
             var val_tmp: root.Target_CGI = undefined;
-            val_tmp = try root.decode_Target_CGI(b);
+            val_tmp = try internal.decode_Target_CGI(b);
             const ptr = try b.create(root.Target_CGI);
             ptr.* = val_tmp;
             return .{ .target_cgi = ptr };
@@ -86,7 +104,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!CellSwitchNotification_IEsV
         2 => {
             if (b.encoding == .aper) b.alignToByte();
             var val_tmp: root.LTMCellSwitchInformation = undefined;
-            val_tmp = try root.decode_LTMCellSwitchInformation(b);
+            val_tmp = try internal.decode_LTMCellSwitchInformation(b);
             const ptr = try b.create(root.LTMCellSwitchInformation);
             ptr.* = val_tmp;
             return .{ .ltm_cell_switch_information = ptr };
@@ -94,7 +112,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!CellSwitchNotification_IEsV
         3 => {
             if (b.encoding == .aper) b.alignToByte();
             var val_tmp: root.LTMUEAssociationInformation_List = undefined;
-            val_tmp = try root.decode_LTMUEAssociationInformation_List(b);
+            val_tmp = try internal.decode_LTMUEAssociationInformation_List(b);
             const ptr = try b.create(root.LTMUEAssociationInformation_List);
             ptr.* = val_tmp;
             return .{ .ltmue_association_information_list = ptr };
@@ -102,7 +120,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!CellSwitchNotification_IEsV
         4 => {
             if (b.encoding == .aper) b.alignToByte();
             var val_tmp: root.CellSwitchTAInformation_List = undefined;
-            val_tmp = try root.decode_CellSwitchTAInformation_List(b);
+            val_tmp = try internal.decode_CellSwitchTAInformation_List(b);
             const ptr = try b.create(root.CellSwitchTAInformation_List);
             ptr.* = val_tmp;
             return .{ .cell_switch_ta_information_list = ptr };

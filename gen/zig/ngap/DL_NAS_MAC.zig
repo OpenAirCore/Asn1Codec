@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // DL_NAS_MAC is a BIT STRING type
 pub const DL_NAS_MAC = runtime.BitString;

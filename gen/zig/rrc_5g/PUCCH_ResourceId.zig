@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // PUCCH_ResourceId is an INTEGER type
 pub const PUCCH_ResourceId = i64;

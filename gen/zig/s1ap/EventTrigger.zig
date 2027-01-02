@@ -3,28 +3,48 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
+
+pub const EventTrigger_OutOfCoverage = enum(i64) { true = 0, _, };
 
 // EventTrigger is a CHOICE type
 pub const EventTrigger = union(enum) {
     none: void,
-    out_of_coverage: i64,
+    out_of_coverage: EventTrigger_OutOfCoverage,
     event_l1_logged_mdt_config: *root.EventL1LoggedMDTConfig,
     choice_extensions: []root.EventTrigger_ExtIEs,
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
@@ -45,12 +65,13 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const EventTrigger) runtime.Error!voi
             runtime.ignore(payload);
             try b.encodeEnumerated(0, 3);
             b.setPath("EventTrigger.outOfCoverage");
-            if (payload < 1) {
+            const _enum_int_13: i64 = @intFromEnum(payload);
+            if (_enum_int_13 < 1) {
                 try b.encodeBoolean(false);
-                try b.encodeConstrainedInt(@as(i64, payload), 0, 0);
+                try b.encodeConstrainedInt(_enum_int_13, 0, 0);
             } else {
                 try b.encodeBoolean(true);
-                try b.encodeNormallySmallLength(@as(i64, payload) - 1);
+                try b.encodeNormallySmallLength(_enum_int_13 - 1);
             }
             return;
         },
@@ -58,14 +79,14 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const EventTrigger) runtime.Error!voi
             runtime.ignore(payload);
             try b.encodeEnumerated(1, 3);
             b.setPath("EventTrigger.eventL1LoggedMDTConfig");
-            try root.encode_EventL1LoggedMDTConfig(b, &payload.*);
+            try internal.encode_EventL1LoggedMDTConfig(b, &payload.*);
             return;
         },
         .choice_extensions => |payload| {
             runtime.ignore(payload);
             try b.encodeEnumerated(2, 3);
             b.setPath("EventTrigger.choice-Extensions");
-            try runtime.encodeList(b, root.EventTrigger_ExtIEs, payload, 0, -1, false, root.encode_EventTrigger_ExtIEs);
+            try runtime.encodeList(b, root.EventTrigger_ExtIEs, payload, 0, -1, false, internal.encode_EventTrigger_ExtIEs);
             return;
         },
     }
@@ -79,20 +100,21 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!EventTrigger {
     switch (idx) {
         0 => {
             b.setPath("EventTrigger.outOfCoverage");
-            var _val: i64 = undefined;
-            const _ext_val_7 = try b.decodeBoolean();
-            if (_ext_val_7) {
-                const _ns_val_8 = try b.decodeNormallySmallLength();
-                _val = 1 + _ns_val_8;
+            var _val: EventTrigger_OutOfCoverage = undefined;
+            const _ext_val_14 = try b.decodeBoolean();
+            if (_ext_val_14) {
+                const _ns_val_15 = try b.decodeNormallySmallLength();
+                const _enum_raw_16 = std.math.add(i64, 1, _ns_val_15) catch return b.fail(error.ConstraintViolation);
+                _val = @enumFromInt(_enum_raw_16);
             } else {
-                _val = try b.decodeConstrainedInt(0, 0);
+                _val = @enumFromInt(try b.decodeConstrainedInt(0, 0));
             }
             return .{ .out_of_coverage = _val };
         },
         1 => {
             b.setPath("EventTrigger.eventL1LoggedMDTConfig");
             var _val: root.EventL1LoggedMDTConfig = undefined;
-            _val = try root.decode_EventL1LoggedMDTConfig(b);
+            _val = try internal.decode_EventL1LoggedMDTConfig(b);
             const _ptr = try b.create(root.EventL1LoggedMDTConfig);
             _ptr.* = _val;
             return .{ .event_l1_logged_mdt_config = _ptr };
@@ -100,7 +122,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!EventTrigger {
         2 => {
             b.setPath("EventTrigger.choice-Extensions");
             var _val: []root.EventTrigger_ExtIEs = undefined;
-            _val = try runtime.decodeList(b, root.EventTrigger_ExtIEs, 0, -1, false, root.decode_EventTrigger_ExtIEs);
+            _val = try runtime.decodeList(b, root.EventTrigger_ExtIEs, 0, -1, false, internal.decode_EventTrigger_ExtIEs);
             return .{ .choice_extensions = _val };
         },
         else => return b.fail(error.ConstraintViolation),

@@ -3,36 +3,54 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // BroadcastContextSetupRequestIEs is an IE type of CLASS F1AP_PROTOCOL_IES
 pub const BroadcastContextSetupRequestIEs = struct {
     id: root.ProtocolIE_ID = 0,
-    criticality: root.Criticality = 0,
+    criticality: root.Criticality = @as(root.Criticality, .reject),
     value: root.BroadcastContextSetupRequestIEsValue = .{ .none = {} },
     unknown_value: ?[]u8 = null,
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const BroadcastContextSetupRequestIEs) runtime.Error!void {
     b.setPath("BroadcastContextSetupRequestIEs");
-    b.setIeContext(@as(i64, v.id), @as(i64, v.criticality));
-    try root.encode_ProtocolIE_ID(b, &v.id);
-    try root.encode_Criticality(b, &v.criticality);
+    b.setIeContext(@as(i64, v.id), @as(i64, @intFromEnum(v.criticality)));
+    try internal.encode_ProtocolIE_ID(b, &v.id);
+    try internal.encode_Criticality(b, &v.criticality);
     if (v.unknown_value) |data| {
         try b.encodeOctetString(data, 0, -1);
         return;
@@ -44,7 +62,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const BroadcastContextSetupRequestIEs
             var child_storage = b.newChild();
             defer child_storage.deinit();
             const child = &child_storage;
-            try root.encode_GNB_CU_MBS_F1AP_ID(child, payload);
+            try internal.encode_GNB_CU_MBS_F1AP_ID(child, payload);
             if (b.encoding == .aper) b.alignToByte();
             try b.encodeOctetString(child.bytes(), 0, -1);
         },
@@ -53,7 +71,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const BroadcastContextSetupRequestIEs
             var child_storage = b.newChild();
             defer child_storage.deinit();
             const child = &child_storage;
-            try root.encode_MBS_Session_ID(child, payload);
+            try internal.encode_MBS_Session_ID(child, payload);
             if (b.encoding == .aper) b.alignToByte();
             try b.encodeOctetString(child.bytes(), 0, -1);
         },
@@ -62,7 +80,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const BroadcastContextSetupRequestIEs
             var child_storage = b.newChild();
             defer child_storage.deinit();
             const child = &child_storage;
-            try root.encode_MBS_ServiceArea(child, payload);
+            try internal.encode_MBS_ServiceArea(child, payload);
             if (b.encoding == .aper) b.alignToByte();
             try b.encodeOctetString(child.bytes(), 0, -1);
         },
@@ -71,7 +89,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const BroadcastContextSetupRequestIEs
             var child_storage = b.newChild();
             defer child_storage.deinit();
             const child = &child_storage;
-            try root.encode_MBS_CUtoDURRCInformation(child, payload);
+            try internal.encode_MBS_CUtoDURRCInformation(child, payload);
             if (b.encoding == .aper) b.alignToByte();
             try b.encodeOctetString(child.bytes(), 0, -1);
         },
@@ -80,7 +98,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const BroadcastContextSetupRequestIEs
             var child_storage = b.newChild();
             defer child_storage.deinit();
             const child = &child_storage;
-            try root.encode_SNSSAI(child, payload);
+            try internal.encode_SNSSAI(child, payload);
             if (b.encoding == .aper) b.alignToByte();
             try b.encodeOctetString(child.bytes(), 0, -1);
         },
@@ -89,7 +107,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const BroadcastContextSetupRequestIEs
             var child_storage = b.newChild();
             defer child_storage.deinit();
             const child = &child_storage;
-            try root.encode_BroadcastMRBs_ToBeSetup_List(child, payload);
+            try internal.encode_BroadcastMRBs_ToBeSetup_List(child, payload);
             if (b.encoding == .aper) b.alignToByte();
             try b.encodeOctetString(child.bytes(), 0, -1);
         },
@@ -98,7 +116,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const BroadcastContextSetupRequestIEs
             var child_storage = b.newChild();
             defer child_storage.deinit();
             const child = &child_storage;
-            try root.encode_SupportedUETypeList(child, payload);
+            try internal.encode_SupportedUETypeList(child, payload);
             if (b.encoding == .aper) b.alignToByte();
             try b.encodeOctetString(child.bytes(), 0, -1);
         },
@@ -107,7 +125,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const BroadcastContextSetupRequestIEs
             var child_storage = b.newChild();
             defer child_storage.deinit();
             const child = &child_storage;
-            try root.encode_AssociatedSessionID(child, payload);
+            try internal.encode_AssociatedSessionID(child, payload);
             if (b.encoding == .aper) b.alignToByte();
             try b.encodeOctetString(child.bytes(), 0, -1);
         },
@@ -116,7 +134,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const BroadcastContextSetupRequestIEs
             var child_storage = b.newChild();
             defer child_storage.deinit();
             const child = &child_storage;
-            try root.encode_RANSharingAssistanceInformation(child, payload);
+            try internal.encode_RANSharingAssistanceInformation(child, payload);
             if (b.encoding == .aper) b.alignToByte();
             try b.encodeOctetString(child.bytes(), 0, -1);
         },
@@ -128,10 +146,10 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!BroadcastContextSetupReques
     defer b.leave();
     b.setPath("BroadcastContextSetupRequestIEs");
     var v: BroadcastContextSetupRequestIEs = .{};
-    v.id = try root.decode_ProtocolIE_ID(b);
-    v.criticality = try root.decode_Criticality(b);
-    b.setIeContext(@as(i64, v.id), @as(i64, v.criticality));
-    switch (@as(i64, v.id)) {
+    v.id = try internal.decode_ProtocolIE_ID(b);
+    v.criticality = try internal.decode_Criticality(b);
+    b.setIeContext(@as(i64, v.id), @as(i64, @intFromEnum(v.criticality)));
+    switch (v.id) {
         root.ProtocolIEID_id_gNB_CU_MBS_F1AP_ID => {
             b.setPath("BroadcastContextSetupRequestIEs.value.GNB_CU_MBS_F1AP_ID");
             if (b.encoding == .aper) b.alignToByte();
@@ -139,7 +157,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!BroadcastContextSetupReques
             var child_storage = b.child(data);
             const child = &child_storage;
             var val_tmp: root.GNB_CU_MBS_F1AP_ID = undefined;
-            val_tmp = try root.decode_GNB_CU_MBS_F1AP_ID(child);
+            val_tmp = try internal.decode_GNB_CU_MBS_F1AP_ID(child);
             const ptr = try b.create(root.GNB_CU_MBS_F1AP_ID);
             ptr.* = val_tmp;
             v.value = .{ .gnb_cu_mbs_f1_ap_id = ptr };
@@ -151,7 +169,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!BroadcastContextSetupReques
             var child_storage = b.child(data);
             const child = &child_storage;
             var val_tmp: root.MBS_Session_ID = undefined;
-            val_tmp = try root.decode_MBS_Session_ID(child);
+            val_tmp = try internal.decode_MBS_Session_ID(child);
             const ptr = try b.create(root.MBS_Session_ID);
             ptr.* = val_tmp;
             v.value = .{ .mbs_session_id = ptr };
@@ -163,7 +181,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!BroadcastContextSetupReques
             var child_storage = b.child(data);
             const child = &child_storage;
             var val_tmp: root.MBS_ServiceArea = undefined;
-            val_tmp = try root.decode_MBS_ServiceArea(child);
+            val_tmp = try internal.decode_MBS_ServiceArea(child);
             const ptr = try b.create(root.MBS_ServiceArea);
             ptr.* = val_tmp;
             v.value = .{ .mbs_service_area = ptr };
@@ -175,7 +193,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!BroadcastContextSetupReques
             var child_storage = b.child(data);
             const child = &child_storage;
             var val_tmp: root.MBS_CUtoDURRCInformation = undefined;
-            val_tmp = try root.decode_MBS_CUtoDURRCInformation(child);
+            val_tmp = try internal.decode_MBS_CUtoDURRCInformation(child);
             const ptr = try b.create(root.MBS_CUtoDURRCInformation);
             ptr.* = val_tmp;
             v.value = .{ .mbs_c_uto_durrc_information = ptr };
@@ -187,7 +205,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!BroadcastContextSetupReques
             var child_storage = b.child(data);
             const child = &child_storage;
             var val_tmp: root.SNSSAI = undefined;
-            val_tmp = try root.decode_SNSSAI(child);
+            val_tmp = try internal.decode_SNSSAI(child);
             const ptr = try b.create(root.SNSSAI);
             ptr.* = val_tmp;
             v.value = .{ .snssai = ptr };
@@ -199,7 +217,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!BroadcastContextSetupReques
             var child_storage = b.child(data);
             const child = &child_storage;
             var val_tmp: root.BroadcastMRBs_ToBeSetup_List = undefined;
-            val_tmp = try root.decode_BroadcastMRBs_ToBeSetup_List(child);
+            val_tmp = try internal.decode_BroadcastMRBs_ToBeSetup_List(child);
             const ptr = try b.create(root.BroadcastMRBs_ToBeSetup_List);
             ptr.* = val_tmp;
             v.value = .{ .broadcast_mr_bs_to_be_setup_list = ptr };
@@ -211,7 +229,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!BroadcastContextSetupReques
             var child_storage = b.child(data);
             const child = &child_storage;
             var val_tmp: root.SupportedUETypeList = undefined;
-            val_tmp = try root.decode_SupportedUETypeList(child);
+            val_tmp = try internal.decode_SupportedUETypeList(child);
             const ptr = try b.create(root.SupportedUETypeList);
             ptr.* = val_tmp;
             v.value = .{ .supported_ue_type_list = ptr };
@@ -223,7 +241,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!BroadcastContextSetupReques
             var child_storage = b.child(data);
             const child = &child_storage;
             var val_tmp: root.AssociatedSessionID = undefined;
-            val_tmp = try root.decode_AssociatedSessionID(child);
+            val_tmp = try internal.decode_AssociatedSessionID(child);
             const ptr = try b.create(root.AssociatedSessionID);
             ptr.* = val_tmp;
             v.value = .{ .associated_session_id = ptr };
@@ -235,7 +253,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!BroadcastContextSetupReques
             var child_storage = b.child(data);
             const child = &child_storage;
             var val_tmp: root.RANSharingAssistanceInformation = undefined;
-            val_tmp = try root.decode_RANSharingAssistanceInformation(child);
+            val_tmp = try internal.decode_RANSharingAssistanceInformation(child);
             const ptr = try b.create(root.RANSharingAssistanceInformation);
             ptr.* = val_tmp;
             v.value = .{ .ran_sharing_assistance_information = ptr };
@@ -248,95 +266,95 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!BroadcastContextSetupReques
 }
 
 pub fn validateImpl(v: *const BroadcastContextSetupRequestIEs) runtime.Error!void {
-    switch (@as(i64, v.id)) {
+    switch (v.id) {
         root.ProtocolIEID_id_gNB_CU_MBS_F1AP_ID => {
             switch (v.value) {
                 .gnb_cu_mbs_f1_ap_id => |payload| {
-                    root.validate_GNB_CU_MBS_F1AP_ID(payload) catch return error.ConstraintViolation;
+                    internal.validate_GNB_CU_MBS_F1AP_ID(payload) catch return error.ConstraintViolation;
                 },
                 else => return error.ConstraintViolation,
             }
-            if (@as(i64, v.criticality) != root.CriticalityReject) return error.ConstraintViolation;
+            if (v.criticality != root.CriticalityReject) return error.ConstraintViolation;
             return;
         },
         root.ProtocolIEID_id_MBS_Session_ID => {
             switch (v.value) {
                 .mbs_session_id => |payload| {
-                    root.validate_MBS_Session_ID(payload) catch return error.ConstraintViolation;
+                    internal.validate_MBS_Session_ID(payload) catch return error.ConstraintViolation;
                 },
                 else => return error.ConstraintViolation,
             }
-            if (@as(i64, v.criticality) != root.CriticalityReject) return error.ConstraintViolation;
+            if (v.criticality != root.CriticalityReject) return error.ConstraintViolation;
             return;
         },
         root.ProtocolIEID_id_MBS_ServiceArea => {
             switch (v.value) {
                 .mbs_service_area => |payload| {
-                    root.validate_MBS_ServiceArea(payload) catch return error.ConstraintViolation;
+                    internal.validate_MBS_ServiceArea(payload) catch return error.ConstraintViolation;
                 },
                 else => return error.ConstraintViolation,
             }
-            if (@as(i64, v.criticality) != root.CriticalityReject) return error.ConstraintViolation;
+            if (v.criticality != root.CriticalityReject) return error.ConstraintViolation;
             return;
         },
         root.ProtocolIEID_id_MBS_CUtoDURRCInformation => {
             switch (v.value) {
                 .mbs_c_uto_durrc_information => |payload| {
-                    root.validate_MBS_CUtoDURRCInformation(payload) catch return error.ConstraintViolation;
+                    internal.validate_MBS_CUtoDURRCInformation(payload) catch return error.ConstraintViolation;
                 },
                 else => return error.ConstraintViolation,
             }
-            if (@as(i64, v.criticality) != root.CriticalityReject) return error.ConstraintViolation;
+            if (v.criticality != root.CriticalityReject) return error.ConstraintViolation;
             return;
         },
         root.ProtocolIEID_id_SNSSAI => {
             switch (v.value) {
                 .snssai => |payload| {
-                    root.validate_SNSSAI(payload) catch return error.ConstraintViolation;
+                    internal.validate_SNSSAI(payload) catch return error.ConstraintViolation;
                 },
                 else => return error.ConstraintViolation,
             }
-            if (@as(i64, v.criticality) != root.CriticalityReject) return error.ConstraintViolation;
+            if (v.criticality != root.CriticalityReject) return error.ConstraintViolation;
             return;
         },
         root.ProtocolIEID_id_BroadcastMRBs_ToBeSetup_List => {
             switch (v.value) {
                 .broadcast_mr_bs_to_be_setup_list => |payload| {
-                    root.validate_BroadcastMRBs_ToBeSetup_List(payload) catch return error.ConstraintViolation;
+                    internal.validate_BroadcastMRBs_ToBeSetup_List(payload) catch return error.ConstraintViolation;
                 },
                 else => return error.ConstraintViolation,
             }
-            if (@as(i64, v.criticality) != root.CriticalityReject) return error.ConstraintViolation;
+            if (v.criticality != root.CriticalityReject) return error.ConstraintViolation;
             return;
         },
         root.ProtocolIEID_id_SupportedUETypeList => {
             switch (v.value) {
                 .supported_ue_type_list => |payload| {
-                    root.validate_SupportedUETypeList(payload) catch return error.ConstraintViolation;
+                    internal.validate_SupportedUETypeList(payload) catch return error.ConstraintViolation;
                 },
                 else => return error.ConstraintViolation,
             }
-            if (@as(i64, v.criticality) != root.CriticalityIgnore) return error.ConstraintViolation;
+            if (v.criticality != root.CriticalityIgnore) return error.ConstraintViolation;
             return;
         },
         root.ProtocolIEID_id_AssociatedSessionID => {
             switch (v.value) {
                 .associated_session_id => |payload| {
-                    root.validate_AssociatedSessionID(payload) catch return error.ConstraintViolation;
+                    internal.validate_AssociatedSessionID(payload) catch return error.ConstraintViolation;
                 },
                 else => return error.ConstraintViolation,
             }
-            if (@as(i64, v.criticality) != root.CriticalityIgnore) return error.ConstraintViolation;
+            if (v.criticality != root.CriticalityIgnore) return error.ConstraintViolation;
             return;
         },
         root.ProtocolIEID_id_RANSharingAssistanceInformation => {
             switch (v.value) {
                 .ran_sharing_assistance_information => |payload| {
-                    root.validate_RANSharingAssistanceInformation(payload) catch return error.ConstraintViolation;
+                    internal.validate_RANSharingAssistanceInformation(payload) catch return error.ConstraintViolation;
                 },
                 else => return error.ConstraintViolation,
             }
-            if (@as(i64, v.criticality) != root.CriticalityIgnore) return error.ConstraintViolation;
+            if (v.criticality != root.CriticalityIgnore) return error.ConstraintViolation;
             return;
         },
         else => {

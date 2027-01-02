@@ -3,36 +3,54 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // PDUSessionResourceSetupInfo_SNterminated_ExtIEs is an IE type of CLASS XNAP_PROTOCOL_EXTENSION
 pub const PDUSessionResourceSetupInfo_SNterminated_ExtIEs = struct {
     id: root.ProtocolIE_ID = 0,
-    criticality: root.Criticality = 0,
+    criticality: root.Criticality = @as(root.Criticality, .reject),
     extension: root.PDUSessionResourceSetupInfo_SNterminated_ExtIEsValue = .{ .none = {} },
     unknown_value: ?[]u8 = null,
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const PDUSessionResourceSetupInfo_SNterminated_ExtIEs) runtime.Error!void {
     b.setPath("PDUSessionResourceSetupInfo_SNterminated_ExtIEs");
-    b.setIeContext(@as(i64, v.id), @as(i64, v.criticality));
-    try root.encode_ProtocolIE_ID(b, &v.id);
-    try root.encode_Criticality(b, &v.criticality);
+    b.setIeContext(@as(i64, v.id), @as(i64, @intFromEnum(v.criticality)));
+    try internal.encode_ProtocolIE_ID(b, &v.id);
+    try internal.encode_Criticality(b, &v.criticality);
     if (v.unknown_value) |data| {
         try b.encodeOctetString(data, 0, -1);
         return;
@@ -44,7 +62,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const PDUSessionResourceSetupInfo_SNt
             var child_storage = b.newChild();
             defer child_storage.deinit();
             const child = &child_storage;
-            try root.encode_SecurityResult(child, payload);
+            try internal.encode_SecurityResult(child, payload);
             if (b.encoding == .aper) b.alignToByte();
             try b.encodeOctetString(child.bytes(), 0, -1);
         },
@@ -53,7 +71,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const PDUSessionResourceSetupInfo_SNt
             var child_storage = b.newChild();
             defer child_storage.deinit();
             const child = &child_storage;
-            try root.encode_PDUSessionCommonNetworkInstance(child, payload);
+            try internal.encode_PDUSessionCommonNetworkInstance(child, payload);
             if (b.encoding == .aper) b.alignToByte();
             try b.encodeOctetString(child.bytes(), 0, -1);
         },
@@ -62,7 +80,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const PDUSessionResourceSetupInfo_SNt
             var child_storage = b.newChild();
             defer child_storage.deinit();
             const child = &child_storage;
-            try root.encode_DefaultDRB_Allowed(child, payload);
+            try internal.encode_DefaultDRB_Allowed(child, payload);
             if (b.encoding == .aper) b.alignToByte();
             try b.encodeOctetString(child.bytes(), 0, -1);
         },
@@ -71,7 +89,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const PDUSessionResourceSetupInfo_SNt
             var child_storage = b.newChild();
             defer child_storage.deinit();
             const child = &child_storage;
-            try root.encode_SplitSessionIndicator(child, payload);
+            try internal.encode_SplitSessionIndicator(child, payload);
             if (b.encoding == .aper) b.alignToByte();
             try b.encodeOctetString(child.bytes(), 0, -1);
         },
@@ -80,7 +98,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const PDUSessionResourceSetupInfo_SNt
             var child_storage = b.newChild();
             defer child_storage.deinit();
             const child = &child_storage;
-            try root.encode_NonGBRResources_Offered(child, payload);
+            try internal.encode_NonGBRResources_Offered(child, payload);
             if (b.encoding == .aper) b.alignToByte();
             try b.encodeOctetString(child.bytes(), 0, -1);
         },
@@ -89,7 +107,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const PDUSessionResourceSetupInfo_SNt
             var child_storage = b.newChild();
             defer child_storage.deinit();
             const child = &child_storage;
-            try root.encode_UPTransportLayerInformation(child, payload);
+            try internal.encode_UPTransportLayerInformation(child, payload);
             if (b.encoding == .aper) b.alignToByte();
             try b.encodeOctetString(child.bytes(), 0, -1);
         },
@@ -98,7 +116,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const PDUSessionResourceSetupInfo_SNt
             var child_storage = b.newChild();
             defer child_storage.deinit();
             const child = &child_storage;
-            try root.encode_RedundantPDUSessionInformation(child, payload);
+            try internal.encode_RedundantPDUSessionInformation(child, payload);
             if (b.encoding == .aper) b.alignToByte();
             try b.encodeOctetString(child.bytes(), 0, -1);
         },
@@ -110,10 +128,10 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!PDUSessionResourceSetupInfo
     defer b.leave();
     b.setPath("PDUSessionResourceSetupInfo_SNterminated_ExtIEs");
     var v: PDUSessionResourceSetupInfo_SNterminated_ExtIEs = .{};
-    v.id = try root.decode_ProtocolIE_ID(b);
-    v.criticality = try root.decode_Criticality(b);
-    b.setIeContext(@as(i64, v.id), @as(i64, v.criticality));
-    switch (@as(i64, v.id)) {
+    v.id = try internal.decode_ProtocolIE_ID(b);
+    v.criticality = try internal.decode_Criticality(b);
+    b.setIeContext(@as(i64, v.id), @as(i64, @intFromEnum(v.criticality)));
+    switch (v.id) {
         root.ProtocolIEID_id_SecurityResult => {
             b.setPath("PDUSessionResourceSetupInfo_SNterminated_ExtIEs.extension.SecurityResult");
             if (b.encoding == .aper) b.alignToByte();
@@ -121,7 +139,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!PDUSessionResourceSetupInfo
             var child_storage = b.child(data);
             const child = &child_storage;
             var val_tmp: root.SecurityResult = undefined;
-            val_tmp = try root.decode_SecurityResult(child);
+            val_tmp = try internal.decode_SecurityResult(child);
             const ptr = try b.create(root.SecurityResult);
             ptr.* = val_tmp;
             v.extension = .{ .security_result = ptr };
@@ -133,7 +151,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!PDUSessionResourceSetupInfo
             var child_storage = b.child(data);
             const child = &child_storage;
             var val_tmp: root.PDUSessionCommonNetworkInstance = undefined;
-            val_tmp = try root.decode_PDUSessionCommonNetworkInstance(child);
+            val_tmp = try internal.decode_PDUSessionCommonNetworkInstance(child);
             const ptr = try b.create(root.PDUSessionCommonNetworkInstance);
             ptr.* = val_tmp;
             v.extension = .{ .pdu_session_common_network_instance = ptr };
@@ -145,7 +163,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!PDUSessionResourceSetupInfo
             var child_storage = b.child(data);
             const child = &child_storage;
             var val_tmp: root.DefaultDRB_Allowed = undefined;
-            val_tmp = try root.decode_DefaultDRB_Allowed(child);
+            val_tmp = try internal.decode_DefaultDRB_Allowed(child);
             const ptr = try b.create(root.DefaultDRB_Allowed);
             ptr.* = val_tmp;
             v.extension = .{ .default_drb_allowed = ptr };
@@ -157,7 +175,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!PDUSessionResourceSetupInfo
             var child_storage = b.child(data);
             const child = &child_storage;
             var val_tmp: root.SplitSessionIndicator = undefined;
-            val_tmp = try root.decode_SplitSessionIndicator(child);
+            val_tmp = try internal.decode_SplitSessionIndicator(child);
             const ptr = try b.create(root.SplitSessionIndicator);
             ptr.* = val_tmp;
             v.extension = .{ .split_session_indicator = ptr };
@@ -169,7 +187,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!PDUSessionResourceSetupInfo
             var child_storage = b.child(data);
             const child = &child_storage;
             var val_tmp: root.NonGBRResources_Offered = undefined;
-            val_tmp = try root.decode_NonGBRResources_Offered(child);
+            val_tmp = try internal.decode_NonGBRResources_Offered(child);
             const ptr = try b.create(root.NonGBRResources_Offered);
             ptr.* = val_tmp;
             v.extension = .{ .non_gbr_resources_offered = ptr };
@@ -181,7 +199,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!PDUSessionResourceSetupInfo
             var child_storage = b.child(data);
             const child = &child_storage;
             var val_tmp: root.UPTransportLayerInformation = undefined;
-            val_tmp = try root.decode_UPTransportLayerInformation(child);
+            val_tmp = try internal.decode_UPTransportLayerInformation(child);
             const ptr = try b.create(root.UPTransportLayerInformation);
             ptr.* = val_tmp;
             v.extension = .{ .up_transport_layer_information = ptr };
@@ -193,7 +211,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!PDUSessionResourceSetupInfo
             var child_storage = b.child(data);
             const child = &child_storage;
             var val_tmp: root.PDUSessionCommonNetworkInstance = undefined;
-            val_tmp = try root.decode_PDUSessionCommonNetworkInstance(child);
+            val_tmp = try internal.decode_PDUSessionCommonNetworkInstance(child);
             const ptr = try b.create(root.PDUSessionCommonNetworkInstance);
             ptr.* = val_tmp;
             v.extension = .{ .pdu_session_common_network_instance = ptr };
@@ -205,7 +223,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!PDUSessionResourceSetupInfo
             var child_storage = b.child(data);
             const child = &child_storage;
             var val_tmp: root.RedundantPDUSessionInformation = undefined;
-            val_tmp = try root.decode_RedundantPDUSessionInformation(child);
+            val_tmp = try internal.decode_RedundantPDUSessionInformation(child);
             const ptr = try b.create(root.RedundantPDUSessionInformation);
             ptr.* = val_tmp;
             v.extension = .{ .redundant_pdu_session_information = ptr };
@@ -218,85 +236,85 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!PDUSessionResourceSetupInfo
 }
 
 pub fn validateImpl(v: *const PDUSessionResourceSetupInfo_SNterminated_ExtIEs) runtime.Error!void {
-    switch (@as(i64, v.id)) {
+    switch (v.id) {
         root.ProtocolIEID_id_SecurityResult => {
             switch (v.extension) {
                 .security_result => |payload| {
-                    root.validate_SecurityResult(payload) catch return error.ConstraintViolation;
+                    internal.validate_SecurityResult(payload) catch return error.ConstraintViolation;
                 },
                 else => return error.ConstraintViolation,
             }
-            if (@as(i64, v.criticality) != root.CriticalityReject) return error.ConstraintViolation;
+            if (v.criticality != root.CriticalityReject) return error.ConstraintViolation;
             return;
         },
         root.ProtocolIEID_id_PDUSessionCommonNetworkInstance => {
             switch (v.extension) {
                 .pdu_session_common_network_instance => |payload| {
-                    root.validate_PDUSessionCommonNetworkInstance(payload) catch return error.ConstraintViolation;
+                    internal.validate_PDUSessionCommonNetworkInstance(payload) catch return error.ConstraintViolation;
                 },
                 else => return error.ConstraintViolation,
             }
-            if (@as(i64, v.criticality) != root.CriticalityIgnore) return error.ConstraintViolation;
+            if (v.criticality != root.CriticalityIgnore) return error.ConstraintViolation;
             return;
         },
         root.ProtocolIEID_id_DefaultDRB_Allowed => {
             switch (v.extension) {
                 .default_drb_allowed => |payload| {
-                    root.validate_DefaultDRB_Allowed(payload) catch return error.ConstraintViolation;
+                    internal.validate_DefaultDRB_Allowed(payload) catch return error.ConstraintViolation;
                 },
                 else => return error.ConstraintViolation,
             }
-            if (@as(i64, v.criticality) != root.CriticalityIgnore) return error.ConstraintViolation;
+            if (v.criticality != root.CriticalityIgnore) return error.ConstraintViolation;
             return;
         },
         root.ProtocolIEID_id_SplitSessionIndicator => {
             switch (v.extension) {
                 .split_session_indicator => |payload| {
-                    root.validate_SplitSessionIndicator(payload) catch return error.ConstraintViolation;
+                    internal.validate_SplitSessionIndicator(payload) catch return error.ConstraintViolation;
                 },
                 else => return error.ConstraintViolation,
             }
-            if (@as(i64, v.criticality) != root.CriticalityReject) return error.ConstraintViolation;
+            if (v.criticality != root.CriticalityReject) return error.ConstraintViolation;
             return;
         },
         root.ProtocolIEID_id_NonGBRResources_Offered => {
             switch (v.extension) {
                 .non_gbr_resources_offered => |payload| {
-                    root.validate_NonGBRResources_Offered(payload) catch return error.ConstraintViolation;
+                    internal.validate_NonGBRResources_Offered(payload) catch return error.ConstraintViolation;
                 },
                 else => return error.ConstraintViolation,
             }
-            if (@as(i64, v.criticality) != root.CriticalityIgnore) return error.ConstraintViolation;
+            if (v.criticality != root.CriticalityIgnore) return error.ConstraintViolation;
             return;
         },
         root.ProtocolIEID_id_Redundant_UL_NG_U_TNLatUPF => {
             switch (v.extension) {
                 .up_transport_layer_information => |payload| {
-                    root.validate_UPTransportLayerInformation(payload) catch return error.ConstraintViolation;
+                    internal.validate_UPTransportLayerInformation(payload) catch return error.ConstraintViolation;
                 },
                 else => return error.ConstraintViolation,
             }
-            if (@as(i64, v.criticality) != root.CriticalityIgnore) return error.ConstraintViolation;
+            if (v.criticality != root.CriticalityIgnore) return error.ConstraintViolation;
             return;
         },
         root.ProtocolIEID_id_RedundantCommonNetworkInstance => {
             switch (v.extension) {
                 .pdu_session_common_network_instance => |payload| {
-                    root.validate_PDUSessionCommonNetworkInstance(payload) catch return error.ConstraintViolation;
+                    internal.validate_PDUSessionCommonNetworkInstance(payload) catch return error.ConstraintViolation;
                 },
                 else => return error.ConstraintViolation,
             }
-            if (@as(i64, v.criticality) != root.CriticalityIgnore) return error.ConstraintViolation;
+            if (v.criticality != root.CriticalityIgnore) return error.ConstraintViolation;
             return;
         },
         root.ProtocolIEID_id_RedundantPDUSessionInformation => {
             switch (v.extension) {
                 .redundant_pdu_session_information => |payload| {
-                    root.validate_RedundantPDUSessionInformation(payload) catch return error.ConstraintViolation;
+                    internal.validate_RedundantPDUSessionInformation(payload) catch return error.ConstraintViolation;
                 },
                 else => return error.ConstraintViolation,
             }
-            if (@as(i64, v.criticality) != root.CriticalityIgnore) return error.ConstraintViolation;
+            if (v.criticality != root.CriticalityIgnore) return error.ConstraintViolation;
             return;
         },
         else => {

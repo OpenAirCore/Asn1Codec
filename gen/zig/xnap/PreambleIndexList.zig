@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // PreambleIndexList is a SEQUENCE OF type
 pub const PreambleIndexList = []root.PreambleIndex;
@@ -11,7 +12,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const PreambleIndexList) runtime.Erro
     b.setPath("PreambleIndexList");
     try runtime.encodeList(b, root.PreambleIndex, v.*, 1, root.maxnoofPreambleIndexes, false, struct {
         fn item(enc: *runtime.Encoder, item_val: *const root.PreambleIndex) runtime.Error!void {
-            try root.encode_PreambleIndex(enc, &item_val.*);
+            try internal.encode_PreambleIndex(enc, &item_val.*);
         }
     }.item);
 }
@@ -22,7 +23,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!PreambleIndexList {
     b.setPath("PreambleIndexList");
     return try runtime.decodeList(b, root.PreambleIndex, 1, root.maxnoofPreambleIndexes, false, struct {
         fn item(dec: *runtime.Decoder) runtime.Error!root.PreambleIndex {
-            return try root.decode_PreambleIndex(dec);
+            return try internal.decode_PreambleIndex(dec);
         }
     }.item);
 }

@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // MBMS_SAI_InterFreqList_v1140 is a SEQUENCE OF type
 pub const MBMS_SAI_InterFreqList_v1140 = []root.MBMS_SAI_InterFreq_v1140;
@@ -11,7 +12,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const MBMS_SAI_InterFreqList_v1140) r
     b.setPath("MBMS_SAI_InterFreqList_v1140");
     try runtime.encodeList(b, root.MBMS_SAI_InterFreq_v1140, v.*, 1, root.maxFreq, false, struct {
         fn item(enc: *runtime.Encoder, item_val: *const root.MBMS_SAI_InterFreq_v1140) runtime.Error!void {
-            try root.encode_MBMS_SAI_InterFreq_v1140(enc, &item_val.*);
+            try internal.encode_MBMS_SAI_InterFreq_v1140(enc, &item_val.*);
         }
     }.item);
 }
@@ -22,7 +23,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!MBMS_SAI_InterFreqList_v114
     b.setPath("MBMS_SAI_InterFreqList_v1140");
     return try runtime.decodeList(b, root.MBMS_SAI_InterFreq_v1140, 1, root.maxFreq, false, struct {
         fn item(dec: *runtime.Decoder) runtime.Error!root.MBMS_SAI_InterFreq_v1140 {
-            return try root.decode_MBMS_SAI_InterFreq_v1140(dec);
+            return try internal.decode_MBMS_SAI_InterFreq_v1140(dec);
         }
     }.item);
 }

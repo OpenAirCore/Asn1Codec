@@ -3,21 +3,27 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
+
+pub const NR_DL_AIML_ProvideCapabilities_r19_PeriodicalReporting_r19 = enum(i64) { supported = 0, };
+pub const NR_DL_AIML_ProvideCapabilities_r19_Ten_ms_unit_ResponseTime_r19 = enum(i64) { supported = 0, };
+pub const NR_DL_AIML_ProvideCapabilities_r19_Nr_DL_AIML_On_Demand_DL_PRS_ForBWA_Support_r19 = enum(i64) { supported = 0, };
+pub const NR_DL_AIML_ProvideCapabilities_r19_MultiLocationEstimateInSameMeasReport_r19 = enum(i64) { supported = 0, };
 
 // NR_DL_AIML_ProvideCapabilities_r19 is a SEQUENCE type
 pub const NR_DL_AIML_ProvideCapabilities_r19 = struct {
     location_coordinate_types_r19: ?root.LocationCoordinateTypes = null,
-    periodical_reporting_r19: ?i64 = null,
+    periodical_reporting_r19: ?NR_DL_AIML_ProvideCapabilities_r19_PeriodicalReporting_r19 = null,
     periodic_reporting_interval_ms_support_r19: ?root.PeriodicReportingIntervalMsSupport_r18 = null,
-    ten_ms_unit_response_time_r19: ?i64 = null,
+    ten_ms_unit_response_time_r19: ?NR_DL_AIML_ProvideCapabilities_r19_Ten_ms_unit_ResponseTime_r19 = null,
     scheduled_location_request_supported_r19: ?root.ScheduledLocationTimeSupport_r17 = null,
     nr_pos_calc_assistance_support_r19: ?runtime.BitString = null,
     nr_los_nlos_assistance_data_support_r19: ?root.NR_DL_AIML_ProvideCapabilities_r19_Nr_los_nlos_AssistanceDataSupport_r19 = null,
     nr_dl_prs_expected_ao_d_or_ao_a_sup_r19: ?runtime.BitString = null,
     nr_dl_aiml_on_demand_dl_prs_support_r19: ?root.NR_On_Demand_DL_PRS_Support_r17 = null,
-    nr_dl_aiml_on_demand_dl_prs_for_bwa_support_r19: ?i64 = null,
+    nr_dl_aiml_on_demand_dl_prs_for_bwa_support_r19: ?NR_DL_AIML_ProvideCapabilities_r19_Nr_DL_AIML_On_Demand_DL_PRS_ForBWA_Support_r19 = null,
     nr_dl_prs_assistance_data_validity_r19: ?root.NR_DL_AIML_ProvideCapabilities_r19_Nr_dl_prs_AssistanceDataValidity_r19 = null,
-    multi_location_estimate_in_same_meas_report_r19: ?i64 = null,
+    multi_location_estimate_in_same_meas_report_r19: ?NR_DL_AIML_ProvideCapabilities_r19_MultiLocationEstimateInSameMeasReport_r19 = null,
     nr_integrity_assistance_support_r19: ?runtime.BitString = null,
     nr_dl_aiml_capability_per_band_list_r19: ?[]root.NR_DL_AIML_CapabilityPerBand_r19 = null,
     nr_dl_aiml_prs_capability_r19: root.NR_DL_PRS_ResourcesCapability_r16 = .{},
@@ -27,20 +33,37 @@ pub const NR_DL_AIML_ProvideCapabilities_r19 = struct {
     unknown_extension_raw: runtime.BitString = .{},
     pub fn useTypedExtensions(self: *@This()) void { self.unknown_extension_raw = .{}; }
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
@@ -66,35 +89,37 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const NR_DL_AIML_ProvideCapabilities_
         b.setPath("NR_DL_AIML_ProvideCapabilities_r19.locationCoordinateTypes-r19");
         if (v.location_coordinate_types_r19) |*val| {
             runtime.ignore(val);
-            try root.encode_LocationCoordinateTypes(b, &val.*);
+            try internal.encode_LocationCoordinateTypes(b, &val.*);
         }
     }
     if (v.periodical_reporting_r19 != null) {
         b.setPath("NR_DL_AIML_ProvideCapabilities_r19.periodicalReporting-r19");
         if (v.periodical_reporting_r19) |*val| {
             runtime.ignore(val);
-            try b.encodeEnumerated(@as(i64, val.*), 1);
+            const _enum_int_737: i64 = @intFromEnum(val.*);
+            try b.encodeEnumerated(_enum_int_737, 1);
         }
     }
     if (v.periodic_reporting_interval_ms_support_r19 != null) {
         b.setPath("NR_DL_AIML_ProvideCapabilities_r19.periodicReportingIntervalMsSupport-r19");
         if (v.periodic_reporting_interval_ms_support_r19) |*val| {
             runtime.ignore(val);
-            try root.encode_PeriodicReportingIntervalMsSupport_r18(b, &val.*);
+            try internal.encode_PeriodicReportingIntervalMsSupport_r18(b, &val.*);
         }
     }
     if (v.ten_ms_unit_response_time_r19 != null) {
         b.setPath("NR_DL_AIML_ProvideCapabilities_r19.ten-ms-unit-ResponseTime-r19");
         if (v.ten_ms_unit_response_time_r19) |*val| {
             runtime.ignore(val);
-            try b.encodeEnumerated(@as(i64, val.*), 1);
+            const _enum_int_738: i64 = @intFromEnum(val.*);
+            try b.encodeEnumerated(_enum_int_738, 1);
         }
     }
     if (v.scheduled_location_request_supported_r19 != null) {
         b.setPath("NR_DL_AIML_ProvideCapabilities_r19.scheduledLocationRequestSupported-r19");
         if (v.scheduled_location_request_supported_r19) |*val| {
             runtime.ignore(val);
-            try root.encode_ScheduledLocationTimeSupport_r17(b, &val.*);
+            try internal.encode_ScheduledLocationTimeSupport_r17(b, &val.*);
         }
     }
     if (v.nr_pos_calc_assistance_support_r19 != null) {
@@ -108,7 +133,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const NR_DL_AIML_ProvideCapabilities_
         b.setPath("NR_DL_AIML_ProvideCapabilities_r19.nr-los-nlos-AssistanceDataSupport-r19");
         if (v.nr_los_nlos_assistance_data_support_r19) |*val| {
             runtime.ignore(val);
-            try root.encode_NR_DL_AIML_ProvideCapabilities_r19_Nr_los_nlos_AssistanceDataSupport_r19(b, &val.*);
+            try internal.encode_NR_DL_AIML_ProvideCapabilities_r19_Nr_los_nlos_AssistanceDataSupport_r19(b, &val.*);
         }
     }
     if (v.nr_dl_prs_expected_ao_d_or_ao_a_sup_r19 != null) {
@@ -122,28 +147,30 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const NR_DL_AIML_ProvideCapabilities_
         b.setPath("NR_DL_AIML_ProvideCapabilities_r19.nr-DL-AIML-On-Demand-DL-PRS-Support-r19");
         if (v.nr_dl_aiml_on_demand_dl_prs_support_r19) |*val| {
             runtime.ignore(val);
-            try root.encode_NR_On_Demand_DL_PRS_Support_r17(b, &val.*);
+            try internal.encode_NR_On_Demand_DL_PRS_Support_r17(b, &val.*);
         }
     }
     if (v.nr_dl_aiml_on_demand_dl_prs_for_bwa_support_r19 != null) {
         b.setPath("NR_DL_AIML_ProvideCapabilities_r19.nr-DL-AIML-On-Demand-DL-PRS-ForBWA-Support-r19");
         if (v.nr_dl_aiml_on_demand_dl_prs_for_bwa_support_r19) |*val| {
             runtime.ignore(val);
-            try b.encodeEnumerated(@as(i64, val.*), 1);
+            const _enum_int_739: i64 = @intFromEnum(val.*);
+            try b.encodeEnumerated(_enum_int_739, 1);
         }
     }
     if (v.nr_dl_prs_assistance_data_validity_r19 != null) {
         b.setPath("NR_DL_AIML_ProvideCapabilities_r19.nr-dl-prs-AssistanceDataValidity-r19");
         if (v.nr_dl_prs_assistance_data_validity_r19) |*val| {
             runtime.ignore(val);
-            try root.encode_NR_DL_AIML_ProvideCapabilities_r19_Nr_dl_prs_AssistanceDataValidity_r19(b, &val.*);
+            try internal.encode_NR_DL_AIML_ProvideCapabilities_r19_Nr_dl_prs_AssistanceDataValidity_r19(b, &val.*);
         }
     }
     if (v.multi_location_estimate_in_same_meas_report_r19 != null) {
         b.setPath("NR_DL_AIML_ProvideCapabilities_r19.multiLocationEstimateInSameMeasReport-r19");
         if (v.multi_location_estimate_in_same_meas_report_r19) |*val| {
             runtime.ignore(val);
-            try b.encodeEnumerated(@as(i64, val.*), 1);
+            const _enum_int_740: i64 = @intFromEnum(val.*);
+            try b.encodeEnumerated(_enum_int_740, 1);
         }
     }
     if (v.nr_integrity_assistance_support_r19 != null) {
@@ -157,15 +184,15 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const NR_DL_AIML_ProvideCapabilities_
         b.setPath("NR_DL_AIML_ProvideCapabilities_r19.nr-DL-AIML-CapabilityPerBandList-r19");
         if (v.nr_dl_aiml_capability_per_band_list_r19) |*val| {
             runtime.ignore(val);
-            try runtime.encodeList(b, root.NR_DL_AIML_CapabilityPerBand_r19, val.*, 1, 1024, false, root.encode_NR_DL_AIML_CapabilityPerBand_r19);
+            try runtime.encodeList(b, root.NR_DL_AIML_CapabilityPerBand_r19, val.*, 1, 1024, false, internal.encode_NR_DL_AIML_CapabilityPerBand_r19);
         }
     }
     b.setPath("NR_DL_AIML_ProvideCapabilities_r19.nr-DL-AIML-PRS-Capability-r19");
-    try root.encode_NR_DL_PRS_ResourcesCapability_r16(b, &v.nr_dl_aiml_prs_capability_r19);
+    try internal.encode_NR_DL_PRS_ResourcesCapability_r16(b, &v.nr_dl_aiml_prs_capability_r19);
     b.setPath("NR_DL_AIML_ProvideCapabilities_r19.nr-DL-AIML-QCL-ProcessingCapability-r19");
-    try root.encode_NR_DL_PRS_QCL_ProcessingCapability_r16(b, &v.nr_dl_aiml_qcl_processing_capability_r19);
+    try internal.encode_NR_DL_PRS_QCL_ProcessingCapability_r16(b, &v.nr_dl_aiml_qcl_processing_capability_r19);
     b.setPath("NR_DL_AIML_ProvideCapabilities_r19.nr-DL-AIML-PRS-ProcessingCapability-r19");
-    try root.encode_NR_DL_AIML_PRS_ProcessingCapability_r19(b, &v.nr_dl_aiml_prs_processing_capability_r19);
+    try internal.encode_NR_DL_AIML_PRS_ProcessingCapability_r19(b, &v.nr_dl_aiml_prs_processing_capability_r19);
     if (has_extensions) {
         if (v.unknown_extension_raw.bit_len > 0) {
             try b.writeBitStringRaw(v.unknown_extension_raw);
@@ -213,31 +240,31 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!NR_DL_AIML_ProvideCapabilit
     const _p_13 = try b.decodeBoolean();
     if (_p_0) {
         b.setPath("NR_DL_AIML_ProvideCapabilities_r19.locationCoordinateTypes-r19");
-        v.location_coordinate_types_r19 = try root.decode_LocationCoordinateTypes(b);
+        v.location_coordinate_types_r19 = try internal.decode_LocationCoordinateTypes(b);
     } else {
         v.location_coordinate_types_r19 = null;
     }
     if (_p_1) {
         b.setPath("NR_DL_AIML_ProvideCapabilities_r19.periodicalReporting-r19");
-        v.periodical_reporting_r19 = try b.decodeEnumerated(1);
+        v.periodical_reporting_r19 = @enumFromInt(try b.decodeEnumerated(1));
     } else {
         v.periodical_reporting_r19 = null;
     }
     if (_p_2) {
         b.setPath("NR_DL_AIML_ProvideCapabilities_r19.periodicReportingIntervalMsSupport-r19");
-        v.periodic_reporting_interval_ms_support_r19 = try root.decode_PeriodicReportingIntervalMsSupport_r18(b);
+        v.periodic_reporting_interval_ms_support_r19 = try internal.decode_PeriodicReportingIntervalMsSupport_r18(b);
     } else {
         v.periodic_reporting_interval_ms_support_r19 = null;
     }
     if (_p_3) {
         b.setPath("NR_DL_AIML_ProvideCapabilities_r19.ten-ms-unit-ResponseTime-r19");
-        v.ten_ms_unit_response_time_r19 = try b.decodeEnumerated(1);
+        v.ten_ms_unit_response_time_r19 = @enumFromInt(try b.decodeEnumerated(1));
     } else {
         v.ten_ms_unit_response_time_r19 = null;
     }
     if (_p_4) {
         b.setPath("NR_DL_AIML_ProvideCapabilities_r19.scheduledLocationRequestSupported-r19");
-        v.scheduled_location_request_supported_r19 = try root.decode_ScheduledLocationTimeSupport_r17(b);
+        v.scheduled_location_request_supported_r19 = try internal.decode_ScheduledLocationTimeSupport_r17(b);
     } else {
         v.scheduled_location_request_supported_r19 = null;
     }
@@ -249,7 +276,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!NR_DL_AIML_ProvideCapabilit
     }
     if (_p_6) {
         b.setPath("NR_DL_AIML_ProvideCapabilities_r19.nr-los-nlos-AssistanceDataSupport-r19");
-        v.nr_los_nlos_assistance_data_support_r19 = try root.decode_NR_DL_AIML_ProvideCapabilities_r19_Nr_los_nlos_AssistanceDataSupport_r19(b);
+        v.nr_los_nlos_assistance_data_support_r19 = try internal.decode_NR_DL_AIML_ProvideCapabilities_r19_Nr_los_nlos_AssistanceDataSupport_r19(b);
     } else {
         v.nr_los_nlos_assistance_data_support_r19 = null;
     }
@@ -261,25 +288,25 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!NR_DL_AIML_ProvideCapabilit
     }
     if (_p_8) {
         b.setPath("NR_DL_AIML_ProvideCapabilities_r19.nr-DL-AIML-On-Demand-DL-PRS-Support-r19");
-        v.nr_dl_aiml_on_demand_dl_prs_support_r19 = try root.decode_NR_On_Demand_DL_PRS_Support_r17(b);
+        v.nr_dl_aiml_on_demand_dl_prs_support_r19 = try internal.decode_NR_On_Demand_DL_PRS_Support_r17(b);
     } else {
         v.nr_dl_aiml_on_demand_dl_prs_support_r19 = null;
     }
     if (_p_9) {
         b.setPath("NR_DL_AIML_ProvideCapabilities_r19.nr-DL-AIML-On-Demand-DL-PRS-ForBWA-Support-r19");
-        v.nr_dl_aiml_on_demand_dl_prs_for_bwa_support_r19 = try b.decodeEnumerated(1);
+        v.nr_dl_aiml_on_demand_dl_prs_for_bwa_support_r19 = @enumFromInt(try b.decodeEnumerated(1));
     } else {
         v.nr_dl_aiml_on_demand_dl_prs_for_bwa_support_r19 = null;
     }
     if (_p_10) {
         b.setPath("NR_DL_AIML_ProvideCapabilities_r19.nr-dl-prs-AssistanceDataValidity-r19");
-        v.nr_dl_prs_assistance_data_validity_r19 = try root.decode_NR_DL_AIML_ProvideCapabilities_r19_Nr_dl_prs_AssistanceDataValidity_r19(b);
+        v.nr_dl_prs_assistance_data_validity_r19 = try internal.decode_NR_DL_AIML_ProvideCapabilities_r19_Nr_dl_prs_AssistanceDataValidity_r19(b);
     } else {
         v.nr_dl_prs_assistance_data_validity_r19 = null;
     }
     if (_p_11) {
         b.setPath("NR_DL_AIML_ProvideCapabilities_r19.multiLocationEstimateInSameMeasReport-r19");
-        v.multi_location_estimate_in_same_meas_report_r19 = try b.decodeEnumerated(1);
+        v.multi_location_estimate_in_same_meas_report_r19 = @enumFromInt(try b.decodeEnumerated(1));
     } else {
         v.multi_location_estimate_in_same_meas_report_r19 = null;
     }
@@ -291,16 +318,16 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!NR_DL_AIML_ProvideCapabilit
     }
     if (_p_13) {
         b.setPath("NR_DL_AIML_ProvideCapabilities_r19.nr-DL-AIML-CapabilityPerBandList-r19");
-        v.nr_dl_aiml_capability_per_band_list_r19 = try runtime.decodeList(b, root.NR_DL_AIML_CapabilityPerBand_r19, 1, 1024, false, root.decode_NR_DL_AIML_CapabilityPerBand_r19);
+        v.nr_dl_aiml_capability_per_band_list_r19 = try runtime.decodeList(b, root.NR_DL_AIML_CapabilityPerBand_r19, 1, 1024, false, internal.decode_NR_DL_AIML_CapabilityPerBand_r19);
     } else {
         v.nr_dl_aiml_capability_per_band_list_r19 = null;
     }
     b.setPath("NR_DL_AIML_ProvideCapabilities_r19.nr-DL-AIML-PRS-Capability-r19");
-    v.nr_dl_aiml_prs_capability_r19 = try root.decode_NR_DL_PRS_ResourcesCapability_r16(b);
+    v.nr_dl_aiml_prs_capability_r19 = try internal.decode_NR_DL_PRS_ResourcesCapability_r16(b);
     b.setPath("NR_DL_AIML_ProvideCapabilities_r19.nr-DL-AIML-QCL-ProcessingCapability-r19");
-    v.nr_dl_aiml_qcl_processing_capability_r19 = try root.decode_NR_DL_PRS_QCL_ProcessingCapability_r16(b);
+    v.nr_dl_aiml_qcl_processing_capability_r19 = try internal.decode_NR_DL_PRS_QCL_ProcessingCapability_r16(b);
     b.setPath("NR_DL_AIML_ProvideCapabilities_r19.nr-DL-AIML-PRS-ProcessingCapability-r19");
-    v.nr_dl_aiml_prs_processing_capability_r19 = try root.decode_NR_DL_AIML_PRS_ProcessingCapability_r19(b);
+    v.nr_dl_aiml_prs_processing_capability_r19 = try internal.decode_NR_DL_AIML_PRS_ProcessingCapability_r19(b);
     v.unknown_extension_payloads = &.{};
     v.unknown_extension_raw = .{};
     if (has_extensions) {

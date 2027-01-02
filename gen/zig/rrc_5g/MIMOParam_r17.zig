@@ -3,31 +3,53 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
+
+pub const MIMOParam_r17_UnifiedTCI_StateType_r17 = enum(i64) { separate = 0, joint = 1, };
+pub const MIMOParam_r17_SfnSchemePDCCH_r17 = enum(i64) { sfn_scheme_a = 0, sfn_scheme_b = 1, };
+pub const MIMOParam_r17_SfnSchemePDSCH_r17 = enum(i64) { sfn_scheme_a = 0, sfn_scheme_b = 1, };
 
 // MIMOParam_r17 is a SEQUENCE type
 pub const MIMOParam_r17 = struct {
     additional_pci_to_add_mod_list_r17: ?[]root.SSB_MTC_AdditionalPCI_r17 = null,
     additional_pci_to_release_list_r17: ?[]root.AdditionalPCIIndex_r17 = null,
-    unified_tci_state_type_r17: ?i64 = null,
+    unified_tci_state_type_r17: ?MIMOParam_r17_UnifiedTCI_StateType_r17 = null,
     uplink_power_control_to_add_mod_list_r17: ?[]root.Uplink_powerControl_r17 = null,
     uplink_power_control_to_release_list_r17: ?[]root.Uplink_powerControlId_r17 = null,
-    sfn_scheme_pdcch_r17: ?i64 = null,
-    sfn_scheme_pdsch_r17: ?i64 = null,
+    sfn_scheme_pdcch_r17: ?MIMOParam_r17_SfnSchemePDCCH_r17 = null,
+    sfn_scheme_pdsch_r17: ?MIMOParam_r17_SfnSchemePDSCH_r17 = null,
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
@@ -44,49 +66,52 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const MIMOParam_r17) runtime.Error!vo
         b.setPath("MIMOParam_r17.additionalPCI-ToAddModList-r17");
         if (v.additional_pci_to_add_mod_list_r17) |*val| {
             runtime.ignore(val);
-            try runtime.encodeList(b, root.SSB_MTC_AdditionalPCI_r17, val.*, 1, 7, false, root.encode_SSB_MTC_AdditionalPCI_r17);
+            try runtime.encodeList(b, root.SSB_MTC_AdditionalPCI_r17, val.*, 1, 7, false, internal.encode_SSB_MTC_AdditionalPCI_r17);
         }
     }
     if (v.additional_pci_to_release_list_r17 != null) {
         b.setPath("MIMOParam_r17.additionalPCI-ToReleaseList-r17");
         if (v.additional_pci_to_release_list_r17) |*val| {
             runtime.ignore(val);
-            try runtime.encodeList(b, root.AdditionalPCIIndex_r17, val.*, 1, 7, false, root.encode_AdditionalPCIIndex_r17);
+            try runtime.encodeList(b, root.AdditionalPCIIndex_r17, val.*, 1, 7, false, internal.encode_AdditionalPCIIndex_r17);
         }
     }
     if (v.unified_tci_state_type_r17 != null) {
         b.setPath("MIMOParam_r17.unifiedTCI-StateType-r17");
         if (v.unified_tci_state_type_r17) |*val| {
             runtime.ignore(val);
-            try b.encodeEnumerated(@as(i64, val.*), 2);
+            const _enum_int_639: i64 = @intFromEnum(val.*);
+            try b.encodeEnumerated(_enum_int_639, 2);
         }
     }
     if (v.uplink_power_control_to_add_mod_list_r17 != null) {
         b.setPath("MIMOParam_r17.uplink-PowerControlToAddModList-r17");
         if (v.uplink_power_control_to_add_mod_list_r17) |*val| {
             runtime.ignore(val);
-            try runtime.encodeList(b, root.Uplink_powerControl_r17, val.*, 1, 64, false, root.encode_Uplink_powerControl_r17);
+            try runtime.encodeList(b, root.Uplink_powerControl_r17, val.*, 1, 64, false, internal.encode_Uplink_powerControl_r17);
         }
     }
     if (v.uplink_power_control_to_release_list_r17 != null) {
         b.setPath("MIMOParam_r17.uplink-PowerControlToReleaseList-r17");
         if (v.uplink_power_control_to_release_list_r17) |*val| {
             runtime.ignore(val);
-            try runtime.encodeList(b, root.Uplink_powerControlId_r17, val.*, 1, 64, false, root.encode_Uplink_powerControlId_r17);
+            try runtime.encodeList(b, root.Uplink_powerControlId_r17, val.*, 1, 64, false, internal.encode_Uplink_powerControlId_r17);
         }
     }
     if (v.sfn_scheme_pdcch_r17 != null) {
         b.setPath("MIMOParam_r17.sfnSchemePDCCH-r17");
         if (v.sfn_scheme_pdcch_r17) |*val| {
             runtime.ignore(val);
-            try b.encodeEnumerated(@as(i64, val.*), 2);
+            const _enum_int_640: i64 = @intFromEnum(val.*);
+            try b.encodeEnumerated(_enum_int_640, 2);
         }
     }
     if (v.sfn_scheme_pdsch_r17 != null) {
         b.setPath("MIMOParam_r17.sfnSchemePDSCH-r17");
         if (v.sfn_scheme_pdsch_r17) |*val| {
             runtime.ignore(val);
-            try b.encodeEnumerated(@as(i64, val.*), 2);
+            const _enum_int_641: i64 = @intFromEnum(val.*);
+            try b.encodeEnumerated(_enum_int_641, 2);
         }
     }
 }
@@ -105,43 +130,43 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!MIMOParam_r17 {
     const _p_6 = try b.decodeBoolean();
     if (_p_0) {
         b.setPath("MIMOParam_r17.additionalPCI-ToAddModList-r17");
-        v.additional_pci_to_add_mod_list_r17 = try runtime.decodeList(b, root.SSB_MTC_AdditionalPCI_r17, 1, 7, false, root.decode_SSB_MTC_AdditionalPCI_r17);
+        v.additional_pci_to_add_mod_list_r17 = try runtime.decodeList(b, root.SSB_MTC_AdditionalPCI_r17, 1, 7, false, internal.decode_SSB_MTC_AdditionalPCI_r17);
     } else {
         v.additional_pci_to_add_mod_list_r17 = null;
     }
     if (_p_1) {
         b.setPath("MIMOParam_r17.additionalPCI-ToReleaseList-r17");
-        v.additional_pci_to_release_list_r17 = try runtime.decodeList(b, root.AdditionalPCIIndex_r17, 1, 7, false, root.decode_AdditionalPCIIndex_r17);
+        v.additional_pci_to_release_list_r17 = try runtime.decodeList(b, root.AdditionalPCIIndex_r17, 1, 7, false, internal.decode_AdditionalPCIIndex_r17);
     } else {
         v.additional_pci_to_release_list_r17 = null;
     }
     if (_p_2) {
         b.setPath("MIMOParam_r17.unifiedTCI-StateType-r17");
-        v.unified_tci_state_type_r17 = try b.decodeEnumerated(2);
+        v.unified_tci_state_type_r17 = @enumFromInt(try b.decodeEnumerated(2));
     } else {
         v.unified_tci_state_type_r17 = null;
     }
     if (_p_3) {
         b.setPath("MIMOParam_r17.uplink-PowerControlToAddModList-r17");
-        v.uplink_power_control_to_add_mod_list_r17 = try runtime.decodeList(b, root.Uplink_powerControl_r17, 1, 64, false, root.decode_Uplink_powerControl_r17);
+        v.uplink_power_control_to_add_mod_list_r17 = try runtime.decodeList(b, root.Uplink_powerControl_r17, 1, 64, false, internal.decode_Uplink_powerControl_r17);
     } else {
         v.uplink_power_control_to_add_mod_list_r17 = null;
     }
     if (_p_4) {
         b.setPath("MIMOParam_r17.uplink-PowerControlToReleaseList-r17");
-        v.uplink_power_control_to_release_list_r17 = try runtime.decodeList(b, root.Uplink_powerControlId_r17, 1, 64, false, root.decode_Uplink_powerControlId_r17);
+        v.uplink_power_control_to_release_list_r17 = try runtime.decodeList(b, root.Uplink_powerControlId_r17, 1, 64, false, internal.decode_Uplink_powerControlId_r17);
     } else {
         v.uplink_power_control_to_release_list_r17 = null;
     }
     if (_p_5) {
         b.setPath("MIMOParam_r17.sfnSchemePDCCH-r17");
-        v.sfn_scheme_pdcch_r17 = try b.decodeEnumerated(2);
+        v.sfn_scheme_pdcch_r17 = @enumFromInt(try b.decodeEnumerated(2));
     } else {
         v.sfn_scheme_pdcch_r17 = null;
     }
     if (_p_6) {
         b.setPath("MIMOParam_r17.sfnSchemePDSCH-r17");
-        v.sfn_scheme_pdsch_r17 = try b.decodeEnumerated(2);
+        v.sfn_scheme_pdsch_r17 = @enumFromInt(try b.decodeEnumerated(2));
     } else {
         v.sfn_scheme_pdsch_r17 = null;
     }

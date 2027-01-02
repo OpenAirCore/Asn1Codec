@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // PDUSessionAdmittedAddedAddReqAck is a SEQUENCE OF type
 pub const PDUSessionAdmittedAddedAddReqAck = []root.PDUSessionAdmittedAddedAddReqAck_Item;
@@ -11,7 +12,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const PDUSessionAdmittedAddedAddReqAc
     b.setPath("PDUSessionAdmittedAddedAddReqAck");
     try runtime.encodeList(b, root.PDUSessionAdmittedAddedAddReqAck_Item, v.*, 1, root.maxnoofPDUSessions, false, struct {
         fn item(enc: *runtime.Encoder, item_val: *const root.PDUSessionAdmittedAddedAddReqAck_Item) runtime.Error!void {
-            try root.encode_PDUSessionAdmittedAddedAddReqAck_Item(enc, &item_val.*);
+            try internal.encode_PDUSessionAdmittedAddedAddReqAck_Item(enc, &item_val.*);
         }
     }.item);
 }
@@ -22,7 +23,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!PDUSessionAdmittedAddedAddR
     b.setPath("PDUSessionAdmittedAddedAddReqAck");
     return try runtime.decodeList(b, root.PDUSessionAdmittedAddedAddReqAck_Item, 1, root.maxnoofPDUSessions, false, struct {
         fn item(dec: *runtime.Decoder) runtime.Error!root.PDUSessionAdmittedAddedAddReqAck_Item {
-            return try root.decode_PDUSessionAdmittedAddedAddReqAck_Item(dec);
+            return try internal.decode_PDUSessionAdmittedAddedAddReqAck_Item(dec);
         }
     }.item);
 }

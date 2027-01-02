@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // CPACExecutionCondition_List is a SEQUENCE OF type
 pub const CPACExecutionCondition_List = []root.CPACExecutionCondition_Item;
@@ -11,7 +12,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const CPACExecutionCondition_List) ru
     b.setPath("CPACExecutionCondition_List");
     try runtime.encodeList(b, root.CPACExecutionCondition_Item, v.*, 1, root.maxnoofCPACexecutioncond, false, struct {
         fn item(enc: *runtime.Encoder, item_val: *const root.CPACExecutionCondition_Item) runtime.Error!void {
-            try root.encode_CPACExecutionCondition_Item(enc, &item_val.*);
+            try internal.encode_CPACExecutionCondition_Item(enc, &item_val.*);
         }
     }.item);
 }
@@ -22,7 +23,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!CPACExecutionCondition_List
     b.setPath("CPACExecutionCondition_List");
     return try runtime.decodeList(b, root.CPACExecutionCondition_Item, 1, root.maxnoofCPACexecutioncond, false, struct {
         fn item(dec: *runtime.Decoder) runtime.Error!root.CPACExecutionCondition_Item {
-            return try root.decode_CPACExecutionCondition_Item(dec);
+            return try internal.decode_CPACExecutionCondition_Item(dec);
         }
     }.item);
 }

@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // S_NG_RANnode_SecurityKey is a BIT STRING type
 pub const S_NG_RANnode_SecurityKey = runtime.BitString;

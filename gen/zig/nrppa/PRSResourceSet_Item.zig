@@ -3,21 +3,30 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
+
+pub const PRSResourceSet_Item_SubcarrierSpacing = enum(i64) { k_hz15 = 0, k_hz30 = 1, k_hz60 = 2, k_hz120 = 3, _, };
+pub const PRSResourceSet_Item_CombSize = enum(i64) { n2 = 0, n4 = 1, n6 = 2, n12 = 3, _, };
+pub const PRSResourceSet_Item_CPType = enum(i64) { normal = 0, extended = 1, _, };
+pub const PRSResourceSet_Item_ResourceSetPeriodicity = enum(i64) { n4 = 0, n5 = 1, n8 = 2, n10 = 3, n16 = 4, n20 = 5, n32 = 6, n40 = 7, n64 = 8, n80 = 9, n160 = 10, n320 = 11, n640 = 12, n1280 = 13, n2560 = 14, n5120 = 15, n10240 = 16, n20480 = 17, n40960 = 18, n81920 = 19, n128 = 20, n256 = 21, n512 = 22, _, };
+pub const PRSResourceSet_Item_ResourceRepetitionFactor = enum(i64) { rf1 = 0, rf2 = 1, rf4 = 2, rf6 = 3, rf8 = 4, rf16 = 5, rf32 = 6, _, };
+pub const PRSResourceSet_Item_ResourceTimeGap = enum(i64) { tg1 = 0, tg2 = 1, tg4 = 2, tg8 = 3, tg16 = 4, tg32 = 5, _, };
+pub const PRSResourceSet_Item_ResourceNumberofSymbols = enum(i64) { n2 = 0, n4 = 1, n6 = 2, n12 = 3, n1 = 4, _, };
 
 // PRSResourceSet_Item is a SEQUENCE type
 pub const PRSResourceSet_Item = struct {
     prs_resource_set_id: root.PRS_Resource_Set_ID = 0,
-    subcarrier_spacing: i64 = 0,
+    subcarrier_spacing: PRSResourceSet_Item_SubcarrierSpacing = @as(PRSResourceSet_Item_SubcarrierSpacing, .k_hz15),
     pr_sbandwidth: i64 = 0,
     start_prb: i64 = 0,
     point_a: i64 = 0,
-    comb_size: i64 = 0,
-    cp_type: i64 = 0,
-    resource_set_periodicity: i64 = 0,
+    comb_size: PRSResourceSet_Item_CombSize = @as(PRSResourceSet_Item_CombSize, .n2),
+    cp_type: PRSResourceSet_Item_CPType = @as(PRSResourceSet_Item_CPType, .normal),
+    resource_set_periodicity: PRSResourceSet_Item_ResourceSetPeriodicity = @as(PRSResourceSet_Item_ResourceSetPeriodicity, .n4),
     resource_set_slot_offset: i64 = 0,
-    resource_repetition_factor: i64 = 0,
-    resource_time_gap: i64 = 0,
-    resource_numberof_symbols: i64 = 0,
+    resource_repetition_factor: PRSResourceSet_Item_ResourceRepetitionFactor = @as(PRSResourceSet_Item_ResourceRepetitionFactor, .rf1),
+    resource_time_gap: PRSResourceSet_Item_ResourceTimeGap = @as(PRSResourceSet_Item_ResourceTimeGap, .tg1),
+    resource_numberof_symbols: PRSResourceSet_Item_ResourceNumberofSymbols = @as(PRSResourceSet_Item_ResourceNumberofSymbols, .n2),
     prs_muting: ?root.PRSMuting = null,
     prs_resource_transmit_power: i64 = 0,
     prs_resource_list: root.PRSResource_List = &.{},
@@ -26,20 +35,37 @@ pub const PRSResourceSet_Item = struct {
     unknown_extension_raw: runtime.BitString = .{},
     pub fn useTypedExtensions(self: *@This()) void { self.unknown_extension_raw = .{}; }
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
@@ -50,14 +76,15 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const PRSResourceSet_Item) runtime.Er
     try b.encodeBoolean(v.prs_muting != null);
     try b.encodeBoolean(v.ie_extensions != null);
     b.setPath("PRSResourceSet_Item.pRSResourceSetID");
-    try root.encode_PRS_Resource_Set_ID(b, &v.prs_resource_set_id);
+    try internal.encode_PRS_Resource_Set_ID(b, &v.prs_resource_set_id);
     b.setPath("PRSResourceSet_Item.subcarrierSpacing");
-    if (v.subcarrier_spacing < 4) {
+    const _enum_int_55: i64 = @intFromEnum(v.subcarrier_spacing);
+    if (_enum_int_55 < 4) {
         try b.encodeBoolean(false);
-        try b.encodeConstrainedInt(@as(i64, v.subcarrier_spacing), 0, 3);
+        try b.encodeConstrainedInt(_enum_int_55, 0, 3);
     } else {
         try b.encodeBoolean(true);
-        try b.encodeNormallySmallLength(@as(i64, v.subcarrier_spacing) - 4);
+        try b.encodeNormallySmallLength(_enum_int_55 - 4);
     }
     b.setPath("PRSResourceSet_Item.pRSbandwidth");
     try b.encodeConstrainedInt(@as(i64, v.pr_sbandwidth), 1, 63);
@@ -66,71 +93,77 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const PRSResourceSet_Item) runtime.Er
     b.setPath("PRSResourceSet_Item.pointA");
     try b.encodeConstrainedInt(@as(i64, v.point_a), 0, 3279165);
     b.setPath("PRSResourceSet_Item.combSize");
-    if (v.comb_size < 4) {
+    const _enum_int_56: i64 = @intFromEnum(v.comb_size);
+    if (_enum_int_56 < 4) {
         try b.encodeBoolean(false);
-        try b.encodeConstrainedInt(@as(i64, v.comb_size), 0, 3);
+        try b.encodeConstrainedInt(_enum_int_56, 0, 3);
     } else {
         try b.encodeBoolean(true);
-        try b.encodeNormallySmallLength(@as(i64, v.comb_size) - 4);
+        try b.encodeNormallySmallLength(_enum_int_56 - 4);
     }
     b.setPath("PRSResourceSet_Item.cPType");
-    if (v.cp_type < 2) {
+    const _enum_int_57: i64 = @intFromEnum(v.cp_type);
+    if (_enum_int_57 < 2) {
         try b.encodeBoolean(false);
-        try b.encodeConstrainedInt(@as(i64, v.cp_type), 0, 1);
+        try b.encodeConstrainedInt(_enum_int_57, 0, 1);
     } else {
         try b.encodeBoolean(true);
-        try b.encodeNormallySmallLength(@as(i64, v.cp_type) - 2);
+        try b.encodeNormallySmallLength(_enum_int_57 - 2);
     }
     b.setPath("PRSResourceSet_Item.resourceSetPeriodicity");
-    if (v.resource_set_periodicity < 20) {
+    const _enum_int_58: i64 = @intFromEnum(v.resource_set_periodicity);
+    if (_enum_int_58 < 20) {
         try b.encodeBoolean(false);
-        try b.encodeConstrainedInt(@as(i64, v.resource_set_periodicity), 0, 19);
+        try b.encodeConstrainedInt(_enum_int_58, 0, 19);
     } else {
         try b.encodeBoolean(true);
-        try b.encodeNormallySmallLength(@as(i64, v.resource_set_periodicity) - 20);
+        try b.encodeNormallySmallLength(_enum_int_58 - 20);
     }
     b.setPath("PRSResourceSet_Item.resourceSetSlotOffset");
     try b.encodeExtensibleInt(@as(i64, v.resource_set_slot_offset), 0, 81919);
     b.setPath("PRSResourceSet_Item.resourceRepetitionFactor");
-    if (v.resource_repetition_factor < 7) {
+    const _enum_int_59: i64 = @intFromEnum(v.resource_repetition_factor);
+    if (_enum_int_59 < 7) {
         try b.encodeBoolean(false);
-        try b.encodeConstrainedInt(@as(i64, v.resource_repetition_factor), 0, 6);
+        try b.encodeConstrainedInt(_enum_int_59, 0, 6);
     } else {
         try b.encodeBoolean(true);
-        try b.encodeNormallySmallLength(@as(i64, v.resource_repetition_factor) - 7);
+        try b.encodeNormallySmallLength(_enum_int_59 - 7);
     }
     b.setPath("PRSResourceSet_Item.resourceTimeGap");
-    if (v.resource_time_gap < 6) {
+    const _enum_int_60: i64 = @intFromEnum(v.resource_time_gap);
+    if (_enum_int_60 < 6) {
         try b.encodeBoolean(false);
-        try b.encodeConstrainedInt(@as(i64, v.resource_time_gap), 0, 5);
+        try b.encodeConstrainedInt(_enum_int_60, 0, 5);
     } else {
         try b.encodeBoolean(true);
-        try b.encodeNormallySmallLength(@as(i64, v.resource_time_gap) - 6);
+        try b.encodeNormallySmallLength(_enum_int_60 - 6);
     }
     b.setPath("PRSResourceSet_Item.resourceNumberofSymbols");
-    if (v.resource_numberof_symbols < 4) {
+    const _enum_int_61: i64 = @intFromEnum(v.resource_numberof_symbols);
+    if (_enum_int_61 < 4) {
         try b.encodeBoolean(false);
-        try b.encodeConstrainedInt(@as(i64, v.resource_numberof_symbols), 0, 3);
+        try b.encodeConstrainedInt(_enum_int_61, 0, 3);
     } else {
         try b.encodeBoolean(true);
-        try b.encodeNormallySmallLength(@as(i64, v.resource_numberof_symbols) - 4);
+        try b.encodeNormallySmallLength(_enum_int_61 - 4);
     }
     if (v.prs_muting != null) {
         b.setPath("PRSResourceSet_Item.pRSMuting");
         if (v.prs_muting) |*val| {
             runtime.ignore(val);
-            try root.encode_PRSMuting(b, &val.*);
+            try internal.encode_PRSMuting(b, &val.*);
         }
     }
     b.setPath("PRSResourceSet_Item.pRSResourceTransmitPower");
     try b.encodeConstrainedInt(@as(i64, v.prs_resource_transmit_power), -60, 50);
     b.setPath("PRSResourceSet_Item.pRSResource-List");
-    try root.encode_PRSResource_List(b, &v.prs_resource_list);
+    try internal.encode_PRSResource_List(b, &v.prs_resource_list);
     if (v.ie_extensions != null) {
         b.setPath("PRSResourceSet_Item.iE-Extensions");
         if (v.ie_extensions) |*val| {
             runtime.ignore(val);
-            try runtime.encodeList(b, root.PRSResourceSet_Item_ExtIEs, val.*, 1, root.maxProtocolExtensions, false, root.encode_PRSResourceSet_Item_ExtIEs);
+            try runtime.encodeList(b, root.PRSResourceSet_Item_ExtIEs, val.*, 1, root.maxProtocolExtensions, false, internal.encode_PRSResourceSet_Item_ExtIEs);
         }
     }
     if (has_extensions) {
@@ -167,14 +200,15 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!PRSResourceSet_Item {
     const _p_12 = try b.decodeBoolean();
     const _p_15 = try b.decodeBoolean();
     b.setPath("PRSResourceSet_Item.pRSResourceSetID");
-    v.prs_resource_set_id = try root.decode_PRS_Resource_Set_ID(b);
+    v.prs_resource_set_id = try internal.decode_PRS_Resource_Set_ID(b);
     b.setPath("PRSResourceSet_Item.subcarrierSpacing");
-    const _ext_val_25 = try b.decodeBoolean();
-    if (_ext_val_25) {
-        const _ns_val_26 = try b.decodeNormallySmallLength();
-        v.subcarrier_spacing = 4 + _ns_val_26;
+    const _ext_val_62 = try b.decodeBoolean();
+    if (_ext_val_62) {
+        const _ns_val_63 = try b.decodeNormallySmallLength();
+        const _enum_raw_64 = std.math.add(i64, 4, _ns_val_63) catch return b.fail(error.ConstraintViolation);
+        v.subcarrier_spacing = @enumFromInt(_enum_raw_64);
     } else {
-        v.subcarrier_spacing = try b.decodeConstrainedInt(0, 3);
+        v.subcarrier_spacing = @enumFromInt(try b.decodeConstrainedInt(0, 3));
     }
     b.setPath("PRSResourceSet_Item.pRSbandwidth");
     v.pr_sbandwidth = try b.decodeConstrainedInt(1, 63);
@@ -183,68 +217,74 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!PRSResourceSet_Item {
     b.setPath("PRSResourceSet_Item.pointA");
     v.point_a = try b.decodeConstrainedInt(0, 3279165);
     b.setPath("PRSResourceSet_Item.combSize");
-    const _ext_val_27 = try b.decodeBoolean();
-    if (_ext_val_27) {
-        const _ns_val_28 = try b.decodeNormallySmallLength();
-        v.comb_size = 4 + _ns_val_28;
+    const _ext_val_65 = try b.decodeBoolean();
+    if (_ext_val_65) {
+        const _ns_val_66 = try b.decodeNormallySmallLength();
+        const _enum_raw_67 = std.math.add(i64, 4, _ns_val_66) catch return b.fail(error.ConstraintViolation);
+        v.comb_size = @enumFromInt(_enum_raw_67);
     } else {
-        v.comb_size = try b.decodeConstrainedInt(0, 3);
+        v.comb_size = @enumFromInt(try b.decodeConstrainedInt(0, 3));
     }
     b.setPath("PRSResourceSet_Item.cPType");
-    const _ext_val_29 = try b.decodeBoolean();
-    if (_ext_val_29) {
-        const _ns_val_30 = try b.decodeNormallySmallLength();
-        v.cp_type = 2 + _ns_val_30;
+    const _ext_val_68 = try b.decodeBoolean();
+    if (_ext_val_68) {
+        const _ns_val_69 = try b.decodeNormallySmallLength();
+        const _enum_raw_70 = std.math.add(i64, 2, _ns_val_69) catch return b.fail(error.ConstraintViolation);
+        v.cp_type = @enumFromInt(_enum_raw_70);
     } else {
-        v.cp_type = try b.decodeConstrainedInt(0, 1);
+        v.cp_type = @enumFromInt(try b.decodeConstrainedInt(0, 1));
     }
     b.setPath("PRSResourceSet_Item.resourceSetPeriodicity");
-    const _ext_val_31 = try b.decodeBoolean();
-    if (_ext_val_31) {
-        const _ns_val_32 = try b.decodeNormallySmallLength();
-        v.resource_set_periodicity = 20 + _ns_val_32;
+    const _ext_val_71 = try b.decodeBoolean();
+    if (_ext_val_71) {
+        const _ns_val_72 = try b.decodeNormallySmallLength();
+        const _enum_raw_73 = std.math.add(i64, 20, _ns_val_72) catch return b.fail(error.ConstraintViolation);
+        v.resource_set_periodicity = @enumFromInt(_enum_raw_73);
     } else {
-        v.resource_set_periodicity = try b.decodeConstrainedInt(0, 19);
+        v.resource_set_periodicity = @enumFromInt(try b.decodeConstrainedInt(0, 19));
     }
     b.setPath("PRSResourceSet_Item.resourceSetSlotOffset");
     v.resource_set_slot_offset = try b.decodeExtensibleInt(0, 81919);
     b.setPath("PRSResourceSet_Item.resourceRepetitionFactor");
-    const _ext_val_33 = try b.decodeBoolean();
-    if (_ext_val_33) {
-        const _ns_val_34 = try b.decodeNormallySmallLength();
-        v.resource_repetition_factor = 7 + _ns_val_34;
+    const _ext_val_74 = try b.decodeBoolean();
+    if (_ext_val_74) {
+        const _ns_val_75 = try b.decodeNormallySmallLength();
+        const _enum_raw_76 = std.math.add(i64, 7, _ns_val_75) catch return b.fail(error.ConstraintViolation);
+        v.resource_repetition_factor = @enumFromInt(_enum_raw_76);
     } else {
-        v.resource_repetition_factor = try b.decodeConstrainedInt(0, 6);
+        v.resource_repetition_factor = @enumFromInt(try b.decodeConstrainedInt(0, 6));
     }
     b.setPath("PRSResourceSet_Item.resourceTimeGap");
-    const _ext_val_35 = try b.decodeBoolean();
-    if (_ext_val_35) {
-        const _ns_val_36 = try b.decodeNormallySmallLength();
-        v.resource_time_gap = 6 + _ns_val_36;
+    const _ext_val_77 = try b.decodeBoolean();
+    if (_ext_val_77) {
+        const _ns_val_78 = try b.decodeNormallySmallLength();
+        const _enum_raw_79 = std.math.add(i64, 6, _ns_val_78) catch return b.fail(error.ConstraintViolation);
+        v.resource_time_gap = @enumFromInt(_enum_raw_79);
     } else {
-        v.resource_time_gap = try b.decodeConstrainedInt(0, 5);
+        v.resource_time_gap = @enumFromInt(try b.decodeConstrainedInt(0, 5));
     }
     b.setPath("PRSResourceSet_Item.resourceNumberofSymbols");
-    const _ext_val_37 = try b.decodeBoolean();
-    if (_ext_val_37) {
-        const _ns_val_38 = try b.decodeNormallySmallLength();
-        v.resource_numberof_symbols = 4 + _ns_val_38;
+    const _ext_val_80 = try b.decodeBoolean();
+    if (_ext_val_80) {
+        const _ns_val_81 = try b.decodeNormallySmallLength();
+        const _enum_raw_82 = std.math.add(i64, 4, _ns_val_81) catch return b.fail(error.ConstraintViolation);
+        v.resource_numberof_symbols = @enumFromInt(_enum_raw_82);
     } else {
-        v.resource_numberof_symbols = try b.decodeConstrainedInt(0, 3);
+        v.resource_numberof_symbols = @enumFromInt(try b.decodeConstrainedInt(0, 3));
     }
     if (_p_12) {
         b.setPath("PRSResourceSet_Item.pRSMuting");
-        v.prs_muting = try root.decode_PRSMuting(b);
+        v.prs_muting = try internal.decode_PRSMuting(b);
     } else {
         v.prs_muting = null;
     }
     b.setPath("PRSResourceSet_Item.pRSResourceTransmitPower");
     v.prs_resource_transmit_power = try b.decodeConstrainedInt(-60, 50);
     b.setPath("PRSResourceSet_Item.pRSResource-List");
-    v.prs_resource_list = try root.decode_PRSResource_List(b);
+    v.prs_resource_list = try internal.decode_PRSResource_List(b);
     if (_p_15) {
         b.setPath("PRSResourceSet_Item.iE-Extensions");
-        v.ie_extensions = try runtime.decodeList(b, root.PRSResourceSet_Item_ExtIEs, 1, root.maxProtocolExtensions, false, root.decode_PRSResourceSet_Item_ExtIEs);
+        v.ie_extensions = try runtime.decodeList(b, root.PRSResourceSet_Item_ExtIEs, 1, root.maxProtocolExtensions, false, internal.decode_PRSResourceSet_Item_ExtIEs);
     } else {
         v.ie_extensions = null;
     }

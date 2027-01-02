@@ -3,28 +3,49 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
+
+pub const UE_EUTRA_Capability_v1350_IEs_Ue_CategoryDL_v1350 = enum(i64) { one_bis = 0, };
+pub const UE_EUTRA_Capability_v1350_IEs_Ue_CategoryUL_v1350 = enum(i64) { one_bis = 0, };
 
 // UE_EUTRA_Capability_v1350_IEs is a SEQUENCE type
 pub const UE_EUTRA_Capability_v1350_IEs = struct {
-    ue_category_dl_v1350: ?i64 = null,
-    ue_category_ul_v1350: ?i64 = null,
+    ue_category_dl_v1350: ?UE_EUTRA_Capability_v1350_IEs_Ue_CategoryDL_v1350 = null,
+    ue_category_ul_v1350: ?UE_EUTRA_Capability_v1350_IEs_Ue_CategoryUL_v1350 = null,
     ce_parameters_v1350: root.CE_Parameters_v1350 = .{},
     non_critical_extension: ?root.UE_EUTRA_Capability_v1360_IEs = null,
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
@@ -37,23 +58,25 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const UE_EUTRA_Capability_v1350_IEs) 
         b.setPath("UE_EUTRA_Capability_v1350_IEs.ue-CategoryDL-v1350");
         if (v.ue_category_dl_v1350) |*val| {
             runtime.ignore(val);
-            try b.encodeEnumerated(@as(i64, val.*), 1);
+            const _enum_int_652: i64 = @intFromEnum(val.*);
+            try b.encodeEnumerated(_enum_int_652, 1);
         }
     }
     if (v.ue_category_ul_v1350 != null) {
         b.setPath("UE_EUTRA_Capability_v1350_IEs.ue-CategoryUL-v1350");
         if (v.ue_category_ul_v1350) |*val| {
             runtime.ignore(val);
-            try b.encodeEnumerated(@as(i64, val.*), 1);
+            const _enum_int_653: i64 = @intFromEnum(val.*);
+            try b.encodeEnumerated(_enum_int_653, 1);
         }
     }
     b.setPath("UE_EUTRA_Capability_v1350_IEs.ce-Parameters-v1350");
-    try root.encode_CE_Parameters_v1350(b, &v.ce_parameters_v1350);
+    try internal.encode_CE_Parameters_v1350(b, &v.ce_parameters_v1350);
     if (v.non_critical_extension != null) {
         b.setPath("UE_EUTRA_Capability_v1350_IEs.nonCriticalExtension");
         if (v.non_critical_extension) |*val| {
             runtime.ignore(val);
-            try root.encode_UE_EUTRA_Capability_v1360_IEs(b, &val.*);
+            try internal.encode_UE_EUTRA_Capability_v1360_IEs(b, &val.*);
         }
     }
 }
@@ -68,21 +91,21 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!UE_EUTRA_Capability_v1350_I
     const _p_3 = try b.decodeBoolean();
     if (_p_0) {
         b.setPath("UE_EUTRA_Capability_v1350_IEs.ue-CategoryDL-v1350");
-        v.ue_category_dl_v1350 = try b.decodeEnumerated(1);
+        v.ue_category_dl_v1350 = @enumFromInt(try b.decodeEnumerated(1));
     } else {
         v.ue_category_dl_v1350 = null;
     }
     if (_p_1) {
         b.setPath("UE_EUTRA_Capability_v1350_IEs.ue-CategoryUL-v1350");
-        v.ue_category_ul_v1350 = try b.decodeEnumerated(1);
+        v.ue_category_ul_v1350 = @enumFromInt(try b.decodeEnumerated(1));
     } else {
         v.ue_category_ul_v1350 = null;
     }
     b.setPath("UE_EUTRA_Capability_v1350_IEs.ce-Parameters-v1350");
-    v.ce_parameters_v1350 = try root.decode_CE_Parameters_v1350(b);
+    v.ce_parameters_v1350 = try internal.decode_CE_Parameters_v1350(b);
     if (_p_3) {
         b.setPath("UE_EUTRA_Capability_v1350_IEs.nonCriticalExtension");
-        v.non_critical_extension = try root.decode_UE_EUTRA_Capability_v1360_IEs(b);
+        v.non_critical_extension = try internal.decode_UE_EUTRA_Capability_v1360_IEs(b);
     } else {
         v.non_critical_extension = null;
     }

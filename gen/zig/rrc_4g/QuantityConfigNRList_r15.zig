@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // QuantityConfigNRList_r15 is a SEQUENCE OF type
 pub const QuantityConfigNRList_r15 = []root.QuantityConfigNR_r15;
@@ -11,7 +12,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const QuantityConfigNRList_r15) runti
     b.setPath("QuantityConfigNRList_r15");
     try runtime.encodeList(b, root.QuantityConfigNR_r15, v.*, 1, 2, false, struct {
         fn item(enc: *runtime.Encoder, item_val: *const root.QuantityConfigNR_r15) runtime.Error!void {
-            try root.encode_QuantityConfigNR_r15(enc, &item_val.*);
+            try internal.encode_QuantityConfigNR_r15(enc, &item_val.*);
         }
     }.item);
 }
@@ -22,7 +23,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!QuantityConfigNRList_r15 {
     b.setPath("QuantityConfigNRList_r15");
     return try runtime.decodeList(b, root.QuantityConfigNR_r15, 1, 2, false, struct {
         fn item(dec: *runtime.Decoder) runtime.Error!root.QuantityConfigNR_r15 {
-            return try root.decode_QuantityConfigNR_r15(dec);
+            return try internal.decode_QuantityConfigNR_r15(dec);
         }
     }.item);
 }

@@ -3,28 +3,50 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
+
+pub const BandSidelinkPC5_r16_Sl_Reception_r16_Harq_RxProcessSidelink_r16 = enum(i64) { n16 = 0, n24 = 1, n32 = 2, n64 = 3, };
+pub const BandSidelinkPC5_r16_Sl_Reception_r16_Pscch_RxSidelink_r16 = enum(i64) { value1 = 0, value2 = 1, };
+pub const BandSidelinkPC5_r16_Sl_Reception_r16_ExtendedCP_RxSidelink_r16 = enum(i64) { supported = 0, };
 
 // BandSidelinkPC5_r16_Sl_Reception_r16 is a SEQUENCE type
 pub const BandSidelinkPC5_r16_Sl_Reception_r16 = struct {
-    harq_rx_process_sidelink_r16: i64 = 0,
-    pscch_rx_sidelink_r16: i64 = 0,
+    harq_rx_process_sidelink_r16: BandSidelinkPC5_r16_Sl_Reception_r16_Harq_RxProcessSidelink_r16 = @as(BandSidelinkPC5_r16_Sl_Reception_r16_Harq_RxProcessSidelink_r16, .n16),
+    pscch_rx_sidelink_r16: BandSidelinkPC5_r16_Sl_Reception_r16_Pscch_RxSidelink_r16 = @as(BandSidelinkPC5_r16_Sl_Reception_r16_Pscch_RxSidelink_r16, .value1),
     scs_cp_pattern_rx_sidelink_r16: ?root.BandSidelinkPC5_r16_Sl_Reception_r16_Scs_CP_PatternRxSidelink_r16 = null,
-    extended_cp_rx_sidelink_r16: ?i64 = null,
+    extended_cp_rx_sidelink_r16: ?BandSidelinkPC5_r16_Sl_Reception_r16_ExtendedCP_RxSidelink_r16 = null,
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
@@ -33,21 +55,24 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const BandSidelinkPC5_r16_Sl_Receptio
     try b.encodeBoolean(v.scs_cp_pattern_rx_sidelink_r16 != null);
     try b.encodeBoolean(v.extended_cp_rx_sidelink_r16 != null);
     b.setPath("BandSidelinkPC5_r16_Sl_Reception_r16.harq-RxProcessSidelink-r16");
-    try b.encodeEnumerated(@as(i64, v.harq_rx_process_sidelink_r16), 4);
+    const _enum_int_2348: i64 = @intFromEnum(v.harq_rx_process_sidelink_r16);
+    try b.encodeEnumerated(_enum_int_2348, 4);
     b.setPath("BandSidelinkPC5_r16_Sl_Reception_r16.pscch-RxSidelink-r16");
-    try b.encodeEnumerated(@as(i64, v.pscch_rx_sidelink_r16), 2);
+    const _enum_int_2349: i64 = @intFromEnum(v.pscch_rx_sidelink_r16);
+    try b.encodeEnumerated(_enum_int_2349, 2);
     if (v.scs_cp_pattern_rx_sidelink_r16 != null) {
         b.setPath("BandSidelinkPC5_r16_Sl_Reception_r16.scs-CP-PatternRxSidelink-r16");
         if (v.scs_cp_pattern_rx_sidelink_r16) |*val| {
             runtime.ignore(val);
-            try root.encode_BandSidelinkPC5_r16_Sl_Reception_r16_Scs_CP_PatternRxSidelink_r16(b, &val.*);
+            try internal.encode_BandSidelinkPC5_r16_Sl_Reception_r16_Scs_CP_PatternRxSidelink_r16(b, &val.*);
         }
     }
     if (v.extended_cp_rx_sidelink_r16 != null) {
         b.setPath("BandSidelinkPC5_r16_Sl_Reception_r16.extendedCP-RxSidelink-r16");
         if (v.extended_cp_rx_sidelink_r16) |*val| {
             runtime.ignore(val);
-            try b.encodeEnumerated(@as(i64, val.*), 1);
+            const _enum_int_2350: i64 = @intFromEnum(val.*);
+            try b.encodeEnumerated(_enum_int_2350, 1);
         }
     }
 }
@@ -60,18 +85,18 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!BandSidelinkPC5_r16_Sl_Rece
     const _p_2 = try b.decodeBoolean();
     const _p_3 = try b.decodeBoolean();
     b.setPath("BandSidelinkPC5_r16_Sl_Reception_r16.harq-RxProcessSidelink-r16");
-    v.harq_rx_process_sidelink_r16 = try b.decodeEnumerated(4);
+    v.harq_rx_process_sidelink_r16 = @enumFromInt(try b.decodeEnumerated(4));
     b.setPath("BandSidelinkPC5_r16_Sl_Reception_r16.pscch-RxSidelink-r16");
-    v.pscch_rx_sidelink_r16 = try b.decodeEnumerated(2);
+    v.pscch_rx_sidelink_r16 = @enumFromInt(try b.decodeEnumerated(2));
     if (_p_2) {
         b.setPath("BandSidelinkPC5_r16_Sl_Reception_r16.scs-CP-PatternRxSidelink-r16");
-        v.scs_cp_pattern_rx_sidelink_r16 = try root.decode_BandSidelinkPC5_r16_Sl_Reception_r16_Scs_CP_PatternRxSidelink_r16(b);
+        v.scs_cp_pattern_rx_sidelink_r16 = try internal.decode_BandSidelinkPC5_r16_Sl_Reception_r16_Scs_CP_PatternRxSidelink_r16(b);
     } else {
         v.scs_cp_pattern_rx_sidelink_r16 = null;
     }
     if (_p_3) {
         b.setPath("BandSidelinkPC5_r16_Sl_Reception_r16.extendedCP-RxSidelink-r16");
-        v.extended_cp_rx_sidelink_r16 = try b.decodeEnumerated(1);
+        v.extended_cp_rx_sidelink_r16 = @enumFromInt(try b.decodeEnumerated(1));
     } else {
         v.extended_cp_rx_sidelink_r16 = null;
     }

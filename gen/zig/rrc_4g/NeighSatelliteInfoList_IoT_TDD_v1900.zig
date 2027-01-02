@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // NeighSatelliteInfoList_IoT_TDD_v1900 is a SEQUENCE OF type
 pub const NeighSatelliteInfoList_IoT_TDD_v1900 = []root.NeighSatelliteInfo_IoT_TDD_v1900;
@@ -11,7 +12,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const NeighSatelliteInfoList_IoT_TDD_
     b.setPath("NeighSatelliteInfoList_IoT_TDD_v1900");
     try runtime.encodeList(b, root.NeighSatelliteInfo_IoT_TDD_v1900, v.*, 1, 4, false, struct {
         fn item(enc: *runtime.Encoder, item_val: *const root.NeighSatelliteInfo_IoT_TDD_v1900) runtime.Error!void {
-            try root.encode_NeighSatelliteInfo_IoT_TDD_v1900(enc, &item_val.*);
+            try internal.encode_NeighSatelliteInfo_IoT_TDD_v1900(enc, &item_val.*);
         }
     }.item);
 }
@@ -22,7 +23,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!NeighSatelliteInfoList_IoT_
     b.setPath("NeighSatelliteInfoList_IoT_TDD_v1900");
     return try runtime.decodeList(b, root.NeighSatelliteInfo_IoT_TDD_v1900, 1, 4, false, struct {
         fn item(dec: *runtime.Decoder) runtime.Error!root.NeighSatelliteInfo_IoT_TDD_v1900 {
-            return try root.decode_NeighSatelliteInfo_IoT_TDD_v1900(dec);
+            return try internal.decode_NeighSatelliteInfo_IoT_TDD_v1900(dec);
         }
     }.item);
 }

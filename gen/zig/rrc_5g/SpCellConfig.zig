@@ -3,13 +3,16 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
+
+pub const SpCellConfig_RlmInSyncOutOfSyncThreshold = enum(i64) { n1 = 0, };
 
 // SpCellConfig is a SEQUENCE type
 pub const SpCellConfig = struct {
     serv_cell_index: ?root.ServCellIndex = null,
     reconfiguration_with_sync: ?root.ReconfigurationWithSync = null,
     rlf_timers_and_constants: ?root.SetupRelease = null,
-    rlm_in_sync_out_of_sync_threshold: ?i64 = null,
+    rlm_in_sync_out_of_sync_threshold: ?SpCellConfig_RlmInSyncOutOfSyncThreshold = null,
     sp_cell_config_dedicated: ?root.ServingCellConfig = null,
     low_mobility_evaluation_connected_r17: ?root.SpCellConfig_LowMobilityEvaluationConnected_r17 = null,
     good_serving_cell_evaluation_rlm_r17: ?root.GoodServingCellEvaluation_r17 = null,
@@ -19,20 +22,37 @@ pub const SpCellConfig = struct {
     unknown_extension_raw: runtime.BitString = .{},
     pub fn useTypedExtensions(self: *@This()) void { self.unknown_extension_raw = .{}; }
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
@@ -53,35 +73,36 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const SpCellConfig) runtime.Error!voi
         b.setPath("SpCellConfig.servCellIndex");
         if (v.serv_cell_index) |*val| {
             runtime.ignore(val);
-            try root.encode_ServCellIndex(b, &val.*);
+            try internal.encode_ServCellIndex(b, &val.*);
         }
     }
     if (v.reconfiguration_with_sync != null) {
         b.setPath("SpCellConfig.reconfigurationWithSync");
         if (v.reconfiguration_with_sync) |*val| {
             runtime.ignore(val);
-            try root.encode_ReconfigurationWithSync(b, &val.*);
+            try internal.encode_ReconfigurationWithSync(b, &val.*);
         }
     }
     if (v.rlf_timers_and_constants != null) {
         b.setPath("SpCellConfig.rlf-TimersAndConstants");
         if (v.rlf_timers_and_constants) |*val| {
             runtime.ignore(val);
-            try root.encode_SetupRelease(b, &val.*);
+            try internal.encode_SetupRelease(b, &val.*);
         }
     }
     if (v.rlm_in_sync_out_of_sync_threshold != null) {
         b.setPath("SpCellConfig.rlmInSyncOutOfSyncThreshold");
         if (v.rlm_in_sync_out_of_sync_threshold) |*val| {
             runtime.ignore(val);
-            try b.encodeEnumerated(@as(i64, val.*), 1);
+            const _enum_int_194: i64 = @intFromEnum(val.*);
+            try b.encodeEnumerated(_enum_int_194, 1);
         }
     }
     if (v.sp_cell_config_dedicated != null) {
         b.setPath("SpCellConfig.spCellConfigDedicated");
         if (v.sp_cell_config_dedicated) |*val| {
             runtime.ignore(val);
-            try root.encode_ServingCellConfig(b, &val.*);
+            try internal.encode_ServingCellConfig(b, &val.*);
         }
     }
     if (has_extensions) {
@@ -114,28 +135,28 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const SpCellConfig) runtime.Error!voi
                 group_payload_0.setPath("SpCellConfig.lowMobilityEvaluationConnected-r17");
                 if (v.low_mobility_evaluation_connected_r17) |*val| {
                     runtime.ignore(val);
-                    try root.encode_SpCellConfig_LowMobilityEvaluationConnected_r17(group_payload_0, &val.*);
+                    try internal.encode_SpCellConfig_LowMobilityEvaluationConnected_r17(group_payload_0, &val.*);
                 }
             }
             if (v.good_serving_cell_evaluation_rlm_r17 != null) {
                 group_payload_0.setPath("SpCellConfig.goodServingCellEvaluationRLM-r17");
                 if (v.good_serving_cell_evaluation_rlm_r17) |*val| {
                     runtime.ignore(val);
-                    try root.encode_GoodServingCellEvaluation_r17(group_payload_0, &val.*);
+                    try internal.encode_GoodServingCellEvaluation_r17(group_payload_0, &val.*);
                 }
             }
             if (v.good_serving_cell_evaluation_bfd_r17 != null) {
                 group_payload_0.setPath("SpCellConfig.goodServingCellEvaluationBFD-r17");
                 if (v.good_serving_cell_evaluation_bfd_r17) |*val| {
                     runtime.ignore(val);
-                    try root.encode_GoodServingCellEvaluation_r17(group_payload_0, &val.*);
+                    try internal.encode_GoodServingCellEvaluation_r17(group_payload_0, &val.*);
                 }
             }
             if (v.deactivated_scg_config_r17 != null) {
                 group_payload_0.setPath("SpCellConfig.deactivatedSCG-Config-r17");
                 if (v.deactivated_scg_config_r17) |*val| {
                     runtime.ignore(val);
-                    try root.encode_SetupRelease(group_payload_0, &val.*);
+                    try internal.encode_SetupRelease(group_payload_0, &val.*);
                 }
             }
             const _group_bytes = group_payload_0.bytes();
@@ -170,31 +191,31 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SpCellConfig {
     const _p_4 = try b.decodeBoolean();
     if (_p_0) {
         b.setPath("SpCellConfig.servCellIndex");
-        v.serv_cell_index = try root.decode_ServCellIndex(b);
+        v.serv_cell_index = try internal.decode_ServCellIndex(b);
     } else {
         v.serv_cell_index = null;
     }
     if (_p_1) {
         b.setPath("SpCellConfig.reconfigurationWithSync");
-        v.reconfiguration_with_sync = try root.decode_ReconfigurationWithSync(b);
+        v.reconfiguration_with_sync = try internal.decode_ReconfigurationWithSync(b);
     } else {
         v.reconfiguration_with_sync = null;
     }
     if (_p_2) {
         b.setPath("SpCellConfig.rlf-TimersAndConstants");
-        v.rlf_timers_and_constants = try root.decode_SetupRelease(b);
+        v.rlf_timers_and_constants = try internal.decode_SetupRelease(b);
     } else {
         v.rlf_timers_and_constants = null;
     }
     if (_p_3) {
         b.setPath("SpCellConfig.rlmInSyncOutOfSyncThreshold");
-        v.rlm_in_sync_out_of_sync_threshold = try b.decodeEnumerated(1);
+        v.rlm_in_sync_out_of_sync_threshold = @enumFromInt(try b.decodeEnumerated(1));
     } else {
         v.rlm_in_sync_out_of_sync_threshold = null;
     }
     if (_p_4) {
         b.setPath("SpCellConfig.spCellConfigDedicated");
-        v.sp_cell_config_dedicated = try root.decode_ServingCellConfig(b);
+        v.sp_cell_config_dedicated = try internal.decode_ServingCellConfig(b);
     } else {
         v.sp_cell_config_dedicated = null;
     }
@@ -231,25 +252,25 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SpCellConfig {
                     const p_3 = try payload.decodeBoolean();
                     if (p_0) {
                         payload.setPath("SpCellConfig.lowMobilityEvaluationConnected-r17");
-                        v.low_mobility_evaluation_connected_r17 = try root.decode_SpCellConfig_LowMobilityEvaluationConnected_r17(payload);
+                        v.low_mobility_evaluation_connected_r17 = try internal.decode_SpCellConfig_LowMobilityEvaluationConnected_r17(payload);
                     } else {
                         v.low_mobility_evaluation_connected_r17 = null;
                     }
                     if (p_1) {
                         payload.setPath("SpCellConfig.goodServingCellEvaluationRLM-r17");
-                        v.good_serving_cell_evaluation_rlm_r17 = try root.decode_GoodServingCellEvaluation_r17(payload);
+                        v.good_serving_cell_evaluation_rlm_r17 = try internal.decode_GoodServingCellEvaluation_r17(payload);
                     } else {
                         v.good_serving_cell_evaluation_rlm_r17 = null;
                     }
                     if (p_2) {
                         payload.setPath("SpCellConfig.goodServingCellEvaluationBFD-r17");
-                        v.good_serving_cell_evaluation_bfd_r17 = try root.decode_GoodServingCellEvaluation_r17(payload);
+                        v.good_serving_cell_evaluation_bfd_r17 = try internal.decode_GoodServingCellEvaluation_r17(payload);
                     } else {
                         v.good_serving_cell_evaluation_bfd_r17 = null;
                     }
                     if (p_3) {
                         payload.setPath("SpCellConfig.deactivatedSCG-Config-r17");
-                        v.deactivated_scg_config_r17 = try root.decode_SetupRelease(payload);
+                        v.deactivated_scg_config_r17 = try internal.decode_SetupRelease(payload);
                     } else {
                         v.deactivated_scg_config_r17 = null;
                     }

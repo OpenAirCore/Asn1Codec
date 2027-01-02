@@ -3,20 +3,32 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // Presence is an ENUMERATED type
-pub const Presence = i64;
+pub const Presence = enum(i64) {
+    optional = 0,
+    conditional = 1,
+    mandatory = 2,
+};
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const Presence) runtime.Error!void {
     b.setPath("Presence");
-    try b.encodeEnumerated(v.*, 3);
+    const _int: i64 = @intFromEnum(v.*);
+    try b.encodeEnumerated(_int, 3);
 }
 
 pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!Presence {
     try b.enter();
     defer b.leave();
     b.setPath("Presence");
-    return try b.decodeEnumerated(3);
+    const _raw = try b.decodeEnumerated(3);
+    return switch (_raw) {
+        0 => .optional,
+        1 => .conditional,
+        2 => .mandatory,
+        else => return b.fail(error.InvalidEnum),
+    };
 }
 
 pub fn validateImpl(v: *const Presence) runtime.Error!void { _ = v; }

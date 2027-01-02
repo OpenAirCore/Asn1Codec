@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // AuxiliaryStationElement_r15 is a SEQUENCE type
 pub const AuxiliaryStationElement_r15 = struct {
@@ -15,20 +16,37 @@ pub const AuxiliaryStationElement_r15 = struct {
     unknown_extension_raw: runtime.BitString = .{},
     pub fn useTypedExtensions(self: *@This()) void { self.unknown_extension_raw = .{}; }
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
@@ -38,7 +56,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const AuxiliaryStationElement_r15) ru
     try b.encodeBoolean(has_extensions);
     try b.encodeBoolean(v.aux_arp_unc_r15 != null);
     b.setPath("AuxiliaryStationElement_r15.aux-referenceStationID-r15");
-    try root.encode_GNSS_ReferenceStationID_r15(b, &v.aux_reference_station_id_r15);
+    try internal.encode_GNSS_ReferenceStationID_r15(b, &v.aux_reference_station_id_r15);
     b.setPath("AuxiliaryStationElement_r15.aux-master-delta-latitude-r15");
     try b.encodeConstrainedInt(@as(i64, v.aux_master_delta_latitude_r15), -524288, 524287);
     b.setPath("AuxiliaryStationElement_r15.aux-master-delta-longitude-r15");
@@ -49,7 +67,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const AuxiliaryStationElement_r15) ru
         b.setPath("AuxiliaryStationElement_r15.aux-ARP-unc-r15");
         if (v.aux_arp_unc_r15) |*val| {
             runtime.ignore(val);
-            try root.encode_Aux_ARP_Unc_r15(b, &val.*);
+            try internal.encode_Aux_ARP_Unc_r15(b, &val.*);
         }
     }
     if (has_extensions) {
@@ -85,7 +103,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!AuxiliaryStationElement_r15
     const has_extensions = try b.decodeBoolean();
     const _p_4 = try b.decodeBoolean();
     b.setPath("AuxiliaryStationElement_r15.aux-referenceStationID-r15");
-    v.aux_reference_station_id_r15 = try root.decode_GNSS_ReferenceStationID_r15(b);
+    v.aux_reference_station_id_r15 = try internal.decode_GNSS_ReferenceStationID_r15(b);
     b.setPath("AuxiliaryStationElement_r15.aux-master-delta-latitude-r15");
     v.aux_master_delta_latitude_r15 = try b.decodeConstrainedInt(-524288, 524287);
     b.setPath("AuxiliaryStationElement_r15.aux-master-delta-longitude-r15");
@@ -94,7 +112,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!AuxiliaryStationElement_r15
     v.aux_master_delta_height_r15 = try b.decodeConstrainedInt(-4194304, 4194303);
     if (_p_4) {
         b.setPath("AuxiliaryStationElement_r15.aux-ARP-unc-r15");
-        v.aux_arp_unc_r15 = try root.decode_Aux_ARP_Unc_r15(b);
+        v.aux_arp_unc_r15 = try internal.decode_Aux_ARP_Unc_r15(b);
     } else {
         v.aux_arp_unc_r15 = null;
     }

@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // AbsoluteTimeInfo_r10 is a BIT STRING type
 pub const AbsoluteTimeInfo_r10 = runtime.BitString;

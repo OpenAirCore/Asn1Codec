@@ -3,20 +3,90 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // PollPDU is an ENUMERATED type
-pub const PollPDU = i64;
+pub const PollPDU = enum(i64) {
+    p4 = 0,
+    p8 = 1,
+    p16 = 2,
+    p32 = 3,
+    p64 = 4,
+    p128 = 5,
+    p256 = 6,
+    p512 = 7,
+    p1024 = 8,
+    p2048 = 9,
+    p4096 = 10,
+    p6144 = 11,
+    p8192 = 12,
+    p12288 = 13,
+    p16384 = 14,
+    p20480 = 15,
+    p24576 = 16,
+    p28672 = 17,
+    p32768 = 18,
+    p40960 = 19,
+    p49152 = 20,
+    p57344 = 21,
+    p65536 = 22,
+    infinity = 23,
+    spare8 = 24,
+    spare7 = 25,
+    spare6 = 26,
+    spare5 = 27,
+    spare4 = 28,
+    spare3 = 29,
+    spare2 = 30,
+    spare1 = 31,
+};
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const PollPDU) runtime.Error!void {
     b.setPath("PollPDU");
-    try b.encodeEnumerated(v.*, 32);
+    const _int: i64 = @intFromEnum(v.*);
+    try b.encodeEnumerated(_int, 32);
 }
 
 pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!PollPDU {
     try b.enter();
     defer b.leave();
     b.setPath("PollPDU");
-    return try b.decodeEnumerated(32);
+    const _raw = try b.decodeEnumerated(32);
+    return switch (_raw) {
+        0 => .p4,
+        1 => .p8,
+        2 => .p16,
+        3 => .p32,
+        4 => .p64,
+        5 => .p128,
+        6 => .p256,
+        7 => .p512,
+        8 => .p1024,
+        9 => .p2048,
+        10 => .p4096,
+        11 => .p6144,
+        12 => .p8192,
+        13 => .p12288,
+        14 => .p16384,
+        15 => .p20480,
+        16 => .p24576,
+        17 => .p28672,
+        18 => .p32768,
+        19 => .p40960,
+        20 => .p49152,
+        21 => .p57344,
+        22 => .p65536,
+        23 => .infinity,
+        24 => .spare8,
+        25 => .spare7,
+        26 => .spare6,
+        27 => .spare5,
+        28 => .spare4,
+        29 => .spare3,
+        30 => .spare2,
+        31 => .spare1,
+        else => return b.fail(error.InvalidEnum),
+    };
 }
 
 pub fn validateImpl(v: *const PollPDU) runtime.Error!void { _ = v; }

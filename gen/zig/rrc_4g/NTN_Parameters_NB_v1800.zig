@@ -3,40 +3,75 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
+
+pub const NTN_Parameters_NB_v1800_Ntn_LocationBasedMeasTrigger_EFC_r18 = enum(i64) { supported = 0, };
+pub const NTN_Parameters_NB_v1800_Ntn_LocationBasedMeasTrigger_EMC_r18 = enum(i64) { supported = 0, };
+pub const NTN_Parameters_NB_v1800_Ntn_TimeBasedMeasTrigger_r18 = enum(i64) { supported = 0, };
+pub const NTN_Parameters_NB_v1800_Ntn_RRC_HarqDisableSingleTB_r18 = enum(i64) { supported = 0, };
+pub const NTN_Parameters_NB_v1800_Ntn_OverriddenHarqDisableSingleTB_r18 = enum(i64) { supported = 0, };
+pub const NTN_Parameters_NB_v1800_Ntn_DCI_HarqDisableSingleTB_r18 = enum(i64) { supported = 0, };
+pub const NTN_Parameters_NB_v1800_Ntn_RRC_HarqDisableMultiTB_r18 = enum(i64) { supported = 0, };
+pub const NTN_Parameters_NB_v1800_Ntn_OverriddenHarqDisableMultiTB_r18 = enum(i64) { supported = 0, };
+pub const NTN_Parameters_NB_v1800_Ntn_DCI_HarqDisableMultiTB_r18 = enum(i64) { supported = 0, };
+pub const NTN_Parameters_NB_v1800_Ntn_UplinkHarq_ModeB_SingleTB_r18 = enum(i64) { supported = 0, };
+pub const NTN_Parameters_NB_v1800_Ntn_UplinkHarq_ModeB_MultiTB_r18 = enum(i64) { supported = 0, };
+pub const NTN_Parameters_NB_v1800_Ntn_HarqEnhScenarioSupport_r18 = enum(i64) { ngso = 0, gso = 1, };
+pub const NTN_Parameters_NB_v1800_Ntn_Triggered_GNSS_Fix_r18 = enum(i64) { supported = 0, };
+pub const NTN_Parameters_NB_v1800_Ntn_Autonomous_GNSS_Fix_r18 = enum(i64) { supported = 0, };
+pub const NTN_Parameters_NB_v1800_Ntn_UplinkTxExtension_r18 = enum(i64) { supported = 0, };
+pub const NTN_Parameters_NB_v1800_Ntn_GNSS_EnhScenarioSupport_r18 = enum(i64) { ngso = 0, gso = 1, };
 
 // NTN_Parameters_NB_v1800 is a SEQUENCE type
 pub const NTN_Parameters_NB_v1800 = struct {
-    ntn_location_based_meas_trigger_efc_r18: ?i64 = null,
-    ntn_location_based_meas_trigger_emc_r18: ?i64 = null,
-    ntn_time_based_meas_trigger_r18: ?i64 = null,
-    ntn_rrc_harq_disable_single_tb_r18: ?i64 = null,
-    ntn_overridden_harq_disable_single_tb_r18: ?i64 = null,
-    ntn_dci_harq_disable_single_tb_r18: ?i64 = null,
-    ntn_rrc_harq_disable_multi_tb_r18: ?i64 = null,
-    ntn_overridden_harq_disable_multi_tb_r18: ?i64 = null,
-    ntn_dci_harq_disable_multi_tb_r18: ?i64 = null,
-    ntn_uplink_harq_mode_b_single_tb_r18: ?i64 = null,
-    ntn_uplink_harq_mode_b_multi_tb_r18: ?i64 = null,
-    ntn_harq_enh_scenario_support_r18: ?i64 = null,
-    ntn_triggered_gnss_fix_r18: ?i64 = null,
-    ntn_autonomous_gnss_fix_r18: ?i64 = null,
-    ntn_uplink_tx_extension_r18: ?i64 = null,
-    ntn_gnss_enh_scenario_support_r18: ?i64 = null,
+    ntn_location_based_meas_trigger_efc_r18: ?NTN_Parameters_NB_v1800_Ntn_LocationBasedMeasTrigger_EFC_r18 = null,
+    ntn_location_based_meas_trigger_emc_r18: ?NTN_Parameters_NB_v1800_Ntn_LocationBasedMeasTrigger_EMC_r18 = null,
+    ntn_time_based_meas_trigger_r18: ?NTN_Parameters_NB_v1800_Ntn_TimeBasedMeasTrigger_r18 = null,
+    ntn_rrc_harq_disable_single_tb_r18: ?NTN_Parameters_NB_v1800_Ntn_RRC_HarqDisableSingleTB_r18 = null,
+    ntn_overridden_harq_disable_single_tb_r18: ?NTN_Parameters_NB_v1800_Ntn_OverriddenHarqDisableSingleTB_r18 = null,
+    ntn_dci_harq_disable_single_tb_r18: ?NTN_Parameters_NB_v1800_Ntn_DCI_HarqDisableSingleTB_r18 = null,
+    ntn_rrc_harq_disable_multi_tb_r18: ?NTN_Parameters_NB_v1800_Ntn_RRC_HarqDisableMultiTB_r18 = null,
+    ntn_overridden_harq_disable_multi_tb_r18: ?NTN_Parameters_NB_v1800_Ntn_OverriddenHarqDisableMultiTB_r18 = null,
+    ntn_dci_harq_disable_multi_tb_r18: ?NTN_Parameters_NB_v1800_Ntn_DCI_HarqDisableMultiTB_r18 = null,
+    ntn_uplink_harq_mode_b_single_tb_r18: ?NTN_Parameters_NB_v1800_Ntn_UplinkHarq_ModeB_SingleTB_r18 = null,
+    ntn_uplink_harq_mode_b_multi_tb_r18: ?NTN_Parameters_NB_v1800_Ntn_UplinkHarq_ModeB_MultiTB_r18 = null,
+    ntn_harq_enh_scenario_support_r18: ?NTN_Parameters_NB_v1800_Ntn_HarqEnhScenarioSupport_r18 = null,
+    ntn_triggered_gnss_fix_r18: ?NTN_Parameters_NB_v1800_Ntn_Triggered_GNSS_Fix_r18 = null,
+    ntn_autonomous_gnss_fix_r18: ?NTN_Parameters_NB_v1800_Ntn_Autonomous_GNSS_Fix_r18 = null,
+    ntn_uplink_tx_extension_r18: ?NTN_Parameters_NB_v1800_Ntn_UplinkTxExtension_r18 = null,
+    ntn_gnss_enh_scenario_support_r18: ?NTN_Parameters_NB_v1800_Ntn_GNSS_EnhScenarioSupport_r18 = null,
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
@@ -62,112 +97,128 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const NTN_Parameters_NB_v1800) runtim
         b.setPath("NTN_Parameters_NB_v1800.ntn-LocationBasedMeasTrigger-EFC-r18");
         if (v.ntn_location_based_meas_trigger_efc_r18) |*val| {
             runtime.ignore(val);
-            try b.encodeEnumerated(@as(i64, val.*), 1);
+            const _enum_int_1532: i64 = @intFromEnum(val.*);
+            try b.encodeEnumerated(_enum_int_1532, 1);
         }
     }
     if (v.ntn_location_based_meas_trigger_emc_r18 != null) {
         b.setPath("NTN_Parameters_NB_v1800.ntn-LocationBasedMeasTrigger-EMC-r18");
         if (v.ntn_location_based_meas_trigger_emc_r18) |*val| {
             runtime.ignore(val);
-            try b.encodeEnumerated(@as(i64, val.*), 1);
+            const _enum_int_1533: i64 = @intFromEnum(val.*);
+            try b.encodeEnumerated(_enum_int_1533, 1);
         }
     }
     if (v.ntn_time_based_meas_trigger_r18 != null) {
         b.setPath("NTN_Parameters_NB_v1800.ntn-TimeBasedMeasTrigger-r18");
         if (v.ntn_time_based_meas_trigger_r18) |*val| {
             runtime.ignore(val);
-            try b.encodeEnumerated(@as(i64, val.*), 1);
+            const _enum_int_1534: i64 = @intFromEnum(val.*);
+            try b.encodeEnumerated(_enum_int_1534, 1);
         }
     }
     if (v.ntn_rrc_harq_disable_single_tb_r18 != null) {
         b.setPath("NTN_Parameters_NB_v1800.ntn-RRC-HarqDisableSingleTB-r18");
         if (v.ntn_rrc_harq_disable_single_tb_r18) |*val| {
             runtime.ignore(val);
-            try b.encodeEnumerated(@as(i64, val.*), 1);
+            const _enum_int_1535: i64 = @intFromEnum(val.*);
+            try b.encodeEnumerated(_enum_int_1535, 1);
         }
     }
     if (v.ntn_overridden_harq_disable_single_tb_r18 != null) {
         b.setPath("NTN_Parameters_NB_v1800.ntn-OverriddenHarqDisableSingleTB-r18");
         if (v.ntn_overridden_harq_disable_single_tb_r18) |*val| {
             runtime.ignore(val);
-            try b.encodeEnumerated(@as(i64, val.*), 1);
+            const _enum_int_1536: i64 = @intFromEnum(val.*);
+            try b.encodeEnumerated(_enum_int_1536, 1);
         }
     }
     if (v.ntn_dci_harq_disable_single_tb_r18 != null) {
         b.setPath("NTN_Parameters_NB_v1800.ntn-DCI-HarqDisableSingleTB-r18");
         if (v.ntn_dci_harq_disable_single_tb_r18) |*val| {
             runtime.ignore(val);
-            try b.encodeEnumerated(@as(i64, val.*), 1);
+            const _enum_int_1537: i64 = @intFromEnum(val.*);
+            try b.encodeEnumerated(_enum_int_1537, 1);
         }
     }
     if (v.ntn_rrc_harq_disable_multi_tb_r18 != null) {
         b.setPath("NTN_Parameters_NB_v1800.ntn-RRC-HarqDisableMultiTB-r18");
         if (v.ntn_rrc_harq_disable_multi_tb_r18) |*val| {
             runtime.ignore(val);
-            try b.encodeEnumerated(@as(i64, val.*), 1);
+            const _enum_int_1538: i64 = @intFromEnum(val.*);
+            try b.encodeEnumerated(_enum_int_1538, 1);
         }
     }
     if (v.ntn_overridden_harq_disable_multi_tb_r18 != null) {
         b.setPath("NTN_Parameters_NB_v1800.ntn-OverriddenHarqDisableMultiTB-r18");
         if (v.ntn_overridden_harq_disable_multi_tb_r18) |*val| {
             runtime.ignore(val);
-            try b.encodeEnumerated(@as(i64, val.*), 1);
+            const _enum_int_1539: i64 = @intFromEnum(val.*);
+            try b.encodeEnumerated(_enum_int_1539, 1);
         }
     }
     if (v.ntn_dci_harq_disable_multi_tb_r18 != null) {
         b.setPath("NTN_Parameters_NB_v1800.ntn-DCI-HarqDisableMultiTB-r18");
         if (v.ntn_dci_harq_disable_multi_tb_r18) |*val| {
             runtime.ignore(val);
-            try b.encodeEnumerated(@as(i64, val.*), 1);
+            const _enum_int_1540: i64 = @intFromEnum(val.*);
+            try b.encodeEnumerated(_enum_int_1540, 1);
         }
     }
     if (v.ntn_uplink_harq_mode_b_single_tb_r18 != null) {
         b.setPath("NTN_Parameters_NB_v1800.ntn-UplinkHarq-ModeB-SingleTB-r18");
         if (v.ntn_uplink_harq_mode_b_single_tb_r18) |*val| {
             runtime.ignore(val);
-            try b.encodeEnumerated(@as(i64, val.*), 1);
+            const _enum_int_1541: i64 = @intFromEnum(val.*);
+            try b.encodeEnumerated(_enum_int_1541, 1);
         }
     }
     if (v.ntn_uplink_harq_mode_b_multi_tb_r18 != null) {
         b.setPath("NTN_Parameters_NB_v1800.ntn-UplinkHarq-ModeB-MultiTB-r18");
         if (v.ntn_uplink_harq_mode_b_multi_tb_r18) |*val| {
             runtime.ignore(val);
-            try b.encodeEnumerated(@as(i64, val.*), 1);
+            const _enum_int_1542: i64 = @intFromEnum(val.*);
+            try b.encodeEnumerated(_enum_int_1542, 1);
         }
     }
     if (v.ntn_harq_enh_scenario_support_r18 != null) {
         b.setPath("NTN_Parameters_NB_v1800.ntn-HarqEnhScenarioSupport-r18");
         if (v.ntn_harq_enh_scenario_support_r18) |*val| {
             runtime.ignore(val);
-            try b.encodeEnumerated(@as(i64, val.*), 2);
+            const _enum_int_1543: i64 = @intFromEnum(val.*);
+            try b.encodeEnumerated(_enum_int_1543, 2);
         }
     }
     if (v.ntn_triggered_gnss_fix_r18 != null) {
         b.setPath("NTN_Parameters_NB_v1800.ntn-Triggered-GNSS-Fix-r18");
         if (v.ntn_triggered_gnss_fix_r18) |*val| {
             runtime.ignore(val);
-            try b.encodeEnumerated(@as(i64, val.*), 1);
+            const _enum_int_1544: i64 = @intFromEnum(val.*);
+            try b.encodeEnumerated(_enum_int_1544, 1);
         }
     }
     if (v.ntn_autonomous_gnss_fix_r18 != null) {
         b.setPath("NTN_Parameters_NB_v1800.ntn-Autonomous-GNSS-Fix-r18");
         if (v.ntn_autonomous_gnss_fix_r18) |*val| {
             runtime.ignore(val);
-            try b.encodeEnumerated(@as(i64, val.*), 1);
+            const _enum_int_1545: i64 = @intFromEnum(val.*);
+            try b.encodeEnumerated(_enum_int_1545, 1);
         }
     }
     if (v.ntn_uplink_tx_extension_r18 != null) {
         b.setPath("NTN_Parameters_NB_v1800.ntn-UplinkTxExtension-r18");
         if (v.ntn_uplink_tx_extension_r18) |*val| {
             runtime.ignore(val);
-            try b.encodeEnumerated(@as(i64, val.*), 1);
+            const _enum_int_1546: i64 = @intFromEnum(val.*);
+            try b.encodeEnumerated(_enum_int_1546, 1);
         }
     }
     if (v.ntn_gnss_enh_scenario_support_r18 != null) {
         b.setPath("NTN_Parameters_NB_v1800.ntn-GNSS-EnhScenarioSupport-r18");
         if (v.ntn_gnss_enh_scenario_support_r18) |*val| {
             runtime.ignore(val);
-            try b.encodeEnumerated(@as(i64, val.*), 2);
+            const _enum_int_1547: i64 = @intFromEnum(val.*);
+            try b.encodeEnumerated(_enum_int_1547, 2);
         }
     }
 }
@@ -195,97 +246,97 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!NTN_Parameters_NB_v1800 {
     const _p_15 = try b.decodeBoolean();
     if (_p_0) {
         b.setPath("NTN_Parameters_NB_v1800.ntn-LocationBasedMeasTrigger-EFC-r18");
-        v.ntn_location_based_meas_trigger_efc_r18 = try b.decodeEnumerated(1);
+        v.ntn_location_based_meas_trigger_efc_r18 = @enumFromInt(try b.decodeEnumerated(1));
     } else {
         v.ntn_location_based_meas_trigger_efc_r18 = null;
     }
     if (_p_1) {
         b.setPath("NTN_Parameters_NB_v1800.ntn-LocationBasedMeasTrigger-EMC-r18");
-        v.ntn_location_based_meas_trigger_emc_r18 = try b.decodeEnumerated(1);
+        v.ntn_location_based_meas_trigger_emc_r18 = @enumFromInt(try b.decodeEnumerated(1));
     } else {
         v.ntn_location_based_meas_trigger_emc_r18 = null;
     }
     if (_p_2) {
         b.setPath("NTN_Parameters_NB_v1800.ntn-TimeBasedMeasTrigger-r18");
-        v.ntn_time_based_meas_trigger_r18 = try b.decodeEnumerated(1);
+        v.ntn_time_based_meas_trigger_r18 = @enumFromInt(try b.decodeEnumerated(1));
     } else {
         v.ntn_time_based_meas_trigger_r18 = null;
     }
     if (_p_3) {
         b.setPath("NTN_Parameters_NB_v1800.ntn-RRC-HarqDisableSingleTB-r18");
-        v.ntn_rrc_harq_disable_single_tb_r18 = try b.decodeEnumerated(1);
+        v.ntn_rrc_harq_disable_single_tb_r18 = @enumFromInt(try b.decodeEnumerated(1));
     } else {
         v.ntn_rrc_harq_disable_single_tb_r18 = null;
     }
     if (_p_4) {
         b.setPath("NTN_Parameters_NB_v1800.ntn-OverriddenHarqDisableSingleTB-r18");
-        v.ntn_overridden_harq_disable_single_tb_r18 = try b.decodeEnumerated(1);
+        v.ntn_overridden_harq_disable_single_tb_r18 = @enumFromInt(try b.decodeEnumerated(1));
     } else {
         v.ntn_overridden_harq_disable_single_tb_r18 = null;
     }
     if (_p_5) {
         b.setPath("NTN_Parameters_NB_v1800.ntn-DCI-HarqDisableSingleTB-r18");
-        v.ntn_dci_harq_disable_single_tb_r18 = try b.decodeEnumerated(1);
+        v.ntn_dci_harq_disable_single_tb_r18 = @enumFromInt(try b.decodeEnumerated(1));
     } else {
         v.ntn_dci_harq_disable_single_tb_r18 = null;
     }
     if (_p_6) {
         b.setPath("NTN_Parameters_NB_v1800.ntn-RRC-HarqDisableMultiTB-r18");
-        v.ntn_rrc_harq_disable_multi_tb_r18 = try b.decodeEnumerated(1);
+        v.ntn_rrc_harq_disable_multi_tb_r18 = @enumFromInt(try b.decodeEnumerated(1));
     } else {
         v.ntn_rrc_harq_disable_multi_tb_r18 = null;
     }
     if (_p_7) {
         b.setPath("NTN_Parameters_NB_v1800.ntn-OverriddenHarqDisableMultiTB-r18");
-        v.ntn_overridden_harq_disable_multi_tb_r18 = try b.decodeEnumerated(1);
+        v.ntn_overridden_harq_disable_multi_tb_r18 = @enumFromInt(try b.decodeEnumerated(1));
     } else {
         v.ntn_overridden_harq_disable_multi_tb_r18 = null;
     }
     if (_p_8) {
         b.setPath("NTN_Parameters_NB_v1800.ntn-DCI-HarqDisableMultiTB-r18");
-        v.ntn_dci_harq_disable_multi_tb_r18 = try b.decodeEnumerated(1);
+        v.ntn_dci_harq_disable_multi_tb_r18 = @enumFromInt(try b.decodeEnumerated(1));
     } else {
         v.ntn_dci_harq_disable_multi_tb_r18 = null;
     }
     if (_p_9) {
         b.setPath("NTN_Parameters_NB_v1800.ntn-UplinkHarq-ModeB-SingleTB-r18");
-        v.ntn_uplink_harq_mode_b_single_tb_r18 = try b.decodeEnumerated(1);
+        v.ntn_uplink_harq_mode_b_single_tb_r18 = @enumFromInt(try b.decodeEnumerated(1));
     } else {
         v.ntn_uplink_harq_mode_b_single_tb_r18 = null;
     }
     if (_p_10) {
         b.setPath("NTN_Parameters_NB_v1800.ntn-UplinkHarq-ModeB-MultiTB-r18");
-        v.ntn_uplink_harq_mode_b_multi_tb_r18 = try b.decodeEnumerated(1);
+        v.ntn_uplink_harq_mode_b_multi_tb_r18 = @enumFromInt(try b.decodeEnumerated(1));
     } else {
         v.ntn_uplink_harq_mode_b_multi_tb_r18 = null;
     }
     if (_p_11) {
         b.setPath("NTN_Parameters_NB_v1800.ntn-HarqEnhScenarioSupport-r18");
-        v.ntn_harq_enh_scenario_support_r18 = try b.decodeEnumerated(2);
+        v.ntn_harq_enh_scenario_support_r18 = @enumFromInt(try b.decodeEnumerated(2));
     } else {
         v.ntn_harq_enh_scenario_support_r18 = null;
     }
     if (_p_12) {
         b.setPath("NTN_Parameters_NB_v1800.ntn-Triggered-GNSS-Fix-r18");
-        v.ntn_triggered_gnss_fix_r18 = try b.decodeEnumerated(1);
+        v.ntn_triggered_gnss_fix_r18 = @enumFromInt(try b.decodeEnumerated(1));
     } else {
         v.ntn_triggered_gnss_fix_r18 = null;
     }
     if (_p_13) {
         b.setPath("NTN_Parameters_NB_v1800.ntn-Autonomous-GNSS-Fix-r18");
-        v.ntn_autonomous_gnss_fix_r18 = try b.decodeEnumerated(1);
+        v.ntn_autonomous_gnss_fix_r18 = @enumFromInt(try b.decodeEnumerated(1));
     } else {
         v.ntn_autonomous_gnss_fix_r18 = null;
     }
     if (_p_14) {
         b.setPath("NTN_Parameters_NB_v1800.ntn-UplinkTxExtension-r18");
-        v.ntn_uplink_tx_extension_r18 = try b.decodeEnumerated(1);
+        v.ntn_uplink_tx_extension_r18 = @enumFromInt(try b.decodeEnumerated(1));
     } else {
         v.ntn_uplink_tx_extension_r18 = null;
     }
     if (_p_15) {
         b.setPath("NTN_Parameters_NB_v1800.ntn-GNSS-EnhScenarioSupport-r18");
-        v.ntn_gnss_enh_scenario_support_r18 = try b.decodeEnumerated(2);
+        v.ntn_gnss_enh_scenario_support_r18 = @enumFromInt(try b.decodeEnumerated(2));
     } else {
         v.ntn_gnss_enh_scenario_support_r18 = null;
     }

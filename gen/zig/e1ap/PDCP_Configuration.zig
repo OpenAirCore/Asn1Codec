@@ -3,12 +3,13 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // PDCP_Configuration is a SEQUENCE type
 pub const PDCP_Configuration = struct {
-    pdcp_sn_size_ul: root.PDCP_SN_Size = 0,
-    pdcp_sn_size_dl: root.PDCP_SN_Size = 0,
-    rlc_mode: root.RLC_Mode = 0,
+    pdcp_sn_size_ul: root.PDCP_SN_Size = @as(root.PDCP_SN_Size, .s_12),
+    pdcp_sn_size_dl: root.PDCP_SN_Size = @as(root.PDCP_SN_Size, .s_12),
+    rlc_mode: root.RLC_Mode = @as(root.RLC_Mode, .rlc_tm),
     rohc_parameters: ?root.ROHC_Parameters = null,
     t_reordering_timer: ?root.T_ReorderingTimer = null,
     discard_timer: ?root.DiscardTimer = null,
@@ -23,20 +24,37 @@ pub const PDCP_Configuration = struct {
     unknown_extension_raw: runtime.BitString = .{},
     pub fn useTypedExtensions(self: *@This()) void { self.unknown_extension_raw = .{}; }
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
@@ -55,79 +73,79 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const PDCP_Configuration) runtime.Err
     try b.encodeBoolean(v.out_of_order_delivery != null);
     try b.encodeBoolean(v.ie_extensions != null);
     b.setPath("PDCP_Configuration.pDCP-SN-Size-UL");
-    try root.encode_PDCP_SN_Size(b, &v.pdcp_sn_size_ul);
+    try internal.encode_PDCP_SN_Size(b, &v.pdcp_sn_size_ul);
     b.setPath("PDCP_Configuration.pDCP-SN-Size-DL");
-    try root.encode_PDCP_SN_Size(b, &v.pdcp_sn_size_dl);
+    try internal.encode_PDCP_SN_Size(b, &v.pdcp_sn_size_dl);
     b.setPath("PDCP_Configuration.rLC-Mode");
-    try root.encode_RLC_Mode(b, &v.rlc_mode);
+    try internal.encode_RLC_Mode(b, &v.rlc_mode);
     if (v.rohc_parameters != null) {
         b.setPath("PDCP_Configuration.rOHC-Parameters");
         if (v.rohc_parameters) |*val| {
             runtime.ignore(val);
-            try root.encode_ROHC_Parameters(b, &val.*);
+            try internal.encode_ROHC_Parameters(b, &val.*);
         }
     }
     if (v.t_reordering_timer != null) {
         b.setPath("PDCP_Configuration.t-ReorderingTimer");
         if (v.t_reordering_timer) |*val| {
             runtime.ignore(val);
-            try root.encode_T_ReorderingTimer(b, &val.*);
+            try internal.encode_T_ReorderingTimer(b, &val.*);
         }
     }
     if (v.discard_timer != null) {
         b.setPath("PDCP_Configuration.discardTimer");
         if (v.discard_timer) |*val| {
             runtime.ignore(val);
-            try root.encode_DiscardTimer(b, &val.*);
+            try internal.encode_DiscardTimer(b, &val.*);
         }
     }
     if (v.ul_data_split_threshold != null) {
         b.setPath("PDCP_Configuration.uLDataSplitThreshold");
         if (v.ul_data_split_threshold) |*val| {
             runtime.ignore(val);
-            try root.encode_ULDataSplitThreshold(b, &val.*);
+            try internal.encode_ULDataSplitThreshold(b, &val.*);
         }
     }
     if (v.pdcp_duplication != null) {
         b.setPath("PDCP_Configuration.pDCP-Duplication");
         if (v.pdcp_duplication) |*val| {
             runtime.ignore(val);
-            try root.encode_PDCP_Duplication(b, &val.*);
+            try internal.encode_PDCP_Duplication(b, &val.*);
         }
     }
     if (v.pdcp_reestablishment != null) {
         b.setPath("PDCP_Configuration.pDCP-Reestablishment");
         if (v.pdcp_reestablishment) |*val| {
             runtime.ignore(val);
-            try root.encode_PDCP_Reestablishment(b, &val.*);
+            try internal.encode_PDCP_Reestablishment(b, &val.*);
         }
     }
     if (v.pdcp_data_recovery != null) {
         b.setPath("PDCP_Configuration.pDCP-DataRecovery");
         if (v.pdcp_data_recovery) |*val| {
             runtime.ignore(val);
-            try root.encode_PDCP_DataRecovery(b, &val.*);
+            try internal.encode_PDCP_DataRecovery(b, &val.*);
         }
     }
     if (v.duplication_activation != null) {
         b.setPath("PDCP_Configuration.duplication-Activation");
         if (v.duplication_activation) |*val| {
             runtime.ignore(val);
-            try root.encode_Duplication_Activation(b, &val.*);
+            try internal.encode_Duplication_Activation(b, &val.*);
         }
     }
     if (v.out_of_order_delivery != null) {
         b.setPath("PDCP_Configuration.outOfOrderDelivery");
         if (v.out_of_order_delivery) |*val| {
             runtime.ignore(val);
-            try root.encode_OutOfOrderDelivery(b, &val.*);
+            try internal.encode_OutOfOrderDelivery(b, &val.*);
         }
     }
     if (v.ie_extensions != null) {
         b.setPath("PDCP_Configuration.iE-Extensions");
         if (v.ie_extensions) |*val| {
             runtime.ignore(val);
-            try runtime.encodeList(b, root.PDCP_Configuration_ExtIEs, val.*, 1, root.maxProtocolExtensions, false, root.encode_PDCP_Configuration_ExtIEs);
+            try runtime.encodeList(b, root.PDCP_Configuration_ExtIEs, val.*, 1, root.maxProtocolExtensions, false, internal.encode_PDCP_Configuration_ExtIEs);
         }
     }
     if (has_extensions) {
@@ -172,68 +190,68 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!PDCP_Configuration {
     const _p_11 = try b.decodeBoolean();
     const _p_12 = try b.decodeBoolean();
     b.setPath("PDCP_Configuration.pDCP-SN-Size-UL");
-    v.pdcp_sn_size_ul = try root.decode_PDCP_SN_Size(b);
+    v.pdcp_sn_size_ul = try internal.decode_PDCP_SN_Size(b);
     b.setPath("PDCP_Configuration.pDCP-SN-Size-DL");
-    v.pdcp_sn_size_dl = try root.decode_PDCP_SN_Size(b);
+    v.pdcp_sn_size_dl = try internal.decode_PDCP_SN_Size(b);
     b.setPath("PDCP_Configuration.rLC-Mode");
-    v.rlc_mode = try root.decode_RLC_Mode(b);
+    v.rlc_mode = try internal.decode_RLC_Mode(b);
     if (_p_3) {
         b.setPath("PDCP_Configuration.rOHC-Parameters");
-        v.rohc_parameters = try root.decode_ROHC_Parameters(b);
+        v.rohc_parameters = try internal.decode_ROHC_Parameters(b);
     } else {
         v.rohc_parameters = null;
     }
     if (_p_4) {
         b.setPath("PDCP_Configuration.t-ReorderingTimer");
-        v.t_reordering_timer = try root.decode_T_ReorderingTimer(b);
+        v.t_reordering_timer = try internal.decode_T_ReorderingTimer(b);
     } else {
         v.t_reordering_timer = null;
     }
     if (_p_5) {
         b.setPath("PDCP_Configuration.discardTimer");
-        v.discard_timer = try root.decode_DiscardTimer(b);
+        v.discard_timer = try internal.decode_DiscardTimer(b);
     } else {
         v.discard_timer = null;
     }
     if (_p_6) {
         b.setPath("PDCP_Configuration.uLDataSplitThreshold");
-        v.ul_data_split_threshold = try root.decode_ULDataSplitThreshold(b);
+        v.ul_data_split_threshold = try internal.decode_ULDataSplitThreshold(b);
     } else {
         v.ul_data_split_threshold = null;
     }
     if (_p_7) {
         b.setPath("PDCP_Configuration.pDCP-Duplication");
-        v.pdcp_duplication = try root.decode_PDCP_Duplication(b);
+        v.pdcp_duplication = try internal.decode_PDCP_Duplication(b);
     } else {
         v.pdcp_duplication = null;
     }
     if (_p_8) {
         b.setPath("PDCP_Configuration.pDCP-Reestablishment");
-        v.pdcp_reestablishment = try root.decode_PDCP_Reestablishment(b);
+        v.pdcp_reestablishment = try internal.decode_PDCP_Reestablishment(b);
     } else {
         v.pdcp_reestablishment = null;
     }
     if (_p_9) {
         b.setPath("PDCP_Configuration.pDCP-DataRecovery");
-        v.pdcp_data_recovery = try root.decode_PDCP_DataRecovery(b);
+        v.pdcp_data_recovery = try internal.decode_PDCP_DataRecovery(b);
     } else {
         v.pdcp_data_recovery = null;
     }
     if (_p_10) {
         b.setPath("PDCP_Configuration.duplication-Activation");
-        v.duplication_activation = try root.decode_Duplication_Activation(b);
+        v.duplication_activation = try internal.decode_Duplication_Activation(b);
     } else {
         v.duplication_activation = null;
     }
     if (_p_11) {
         b.setPath("PDCP_Configuration.outOfOrderDelivery");
-        v.out_of_order_delivery = try root.decode_OutOfOrderDelivery(b);
+        v.out_of_order_delivery = try internal.decode_OutOfOrderDelivery(b);
     } else {
         v.out_of_order_delivery = null;
     }
     if (_p_12) {
         b.setPath("PDCP_Configuration.iE-Extensions");
-        v.ie_extensions = try runtime.decodeList(b, root.PDCP_Configuration_ExtIEs, 1, root.maxProtocolExtensions, false, root.decode_PDCP_Configuration_ExtIEs);
+        v.ie_extensions = try runtime.decodeList(b, root.PDCP_Configuration_ExtIEs, 1, root.maxProtocolExtensions, false, internal.decode_PDCP_Configuration_ExtIEs);
     } else {
         v.ie_extensions = null;
     }
@@ -274,7 +292,7 @@ pub fn validateImpl(v: *const PDCP_Configuration) runtime.Error!void {
             for (items[0..item_i]) |prev| {
                 if (prev.id == item.id) return error.ConstraintViolation;
             }
-            root.validate_PDCP_Configuration_ExtIEs(&item) catch return error.ConstraintViolation;
+            internal.validate_PDCP_Configuration_ExtIEs(&item) catch return error.ConstraintViolation;
         }
     }
     return;

@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // CSI_RS_Resource_Mobility is a SEQUENCE type
 pub const CSI_RS_Resource_Mobility = struct {
@@ -17,20 +18,37 @@ pub const CSI_RS_Resource_Mobility = struct {
     unknown_extension_raw: runtime.BitString = .{},
     pub fn useTypedExtensions(self: *@This()) void { self.unknown_extension_raw = .{}; }
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
@@ -41,18 +59,18 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const CSI_RS_Resource_Mobility) runti
     try b.encodeBoolean(has_extensions);
     try b.encodeBoolean(v.associated_ssb != null);
     b.setPath("CSI_RS_Resource_Mobility.csi-RS-Index");
-    try root.encode_CSI_RS_Index(b, &v.csi_rs_index);
+    try internal.encode_CSI_RS_Index(b, &v.csi_rs_index);
     b.setPath("CSI_RS_Resource_Mobility.slotConfig");
-    try root.encode_CSI_RS_Resource_Mobility_SlotConfig(b, &v.slot_config);
+    try internal.encode_CSI_RS_Resource_Mobility_SlotConfig(b, &v.slot_config);
     if (v.associated_ssb != null) {
         b.setPath("CSI_RS_Resource_Mobility.associatedSSB");
         if (v.associated_ssb) |*val| {
             runtime.ignore(val);
-            try root.encode_CSI_RS_Resource_Mobility_AssociatedSSB(b, &val.*);
+            try internal.encode_CSI_RS_Resource_Mobility_AssociatedSSB(b, &val.*);
         }
     }
     b.setPath("CSI_RS_Resource_Mobility.frequencyDomainAllocation");
-    try root.encode_CSI_RS_Resource_Mobility_FrequencyDomainAllocation(b, &v.frequency_domain_allocation);
+    try internal.encode_CSI_RS_Resource_Mobility_FrequencyDomainAllocation(b, &v.frequency_domain_allocation);
     b.setPath("CSI_RS_Resource_Mobility.firstOFDMSymbolInTimeDomain");
     try b.encodeConstrainedInt(@as(i64, v.first_ofdm_symbol_in_time_domain), 0, 13);
     b.setPath("CSI_RS_Resource_Mobility.sequenceGenerationConfig");
@@ -84,7 +102,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const CSI_RS_Resource_Mobility) runti
                 group_payload_0.setPath("CSI_RS_Resource_Mobility.slotConfig-r17");
                 if (v.slot_config_r17) |*val| {
                     runtime.ignore(val);
-                    try root.encode_CSI_RS_Resource_Mobility_SlotConfig_r17(group_payload_0, &val.*);
+                    try internal.encode_CSI_RS_Resource_Mobility_SlotConfig_r17(group_payload_0, &val.*);
                 }
             }
             const _group_bytes = group_payload_0.bytes();
@@ -114,17 +132,17 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!CSI_RS_Resource_Mobility {
     const has_extensions = try b.decodeBoolean();
     const _p_2 = try b.decodeBoolean();
     b.setPath("CSI_RS_Resource_Mobility.csi-RS-Index");
-    v.csi_rs_index = try root.decode_CSI_RS_Index(b);
+    v.csi_rs_index = try internal.decode_CSI_RS_Index(b);
     b.setPath("CSI_RS_Resource_Mobility.slotConfig");
-    v.slot_config = try root.decode_CSI_RS_Resource_Mobility_SlotConfig(b);
+    v.slot_config = try internal.decode_CSI_RS_Resource_Mobility_SlotConfig(b);
     if (_p_2) {
         b.setPath("CSI_RS_Resource_Mobility.associatedSSB");
-        v.associated_ssb = try root.decode_CSI_RS_Resource_Mobility_AssociatedSSB(b);
+        v.associated_ssb = try internal.decode_CSI_RS_Resource_Mobility_AssociatedSSB(b);
     } else {
         v.associated_ssb = null;
     }
     b.setPath("CSI_RS_Resource_Mobility.frequencyDomainAllocation");
-    v.frequency_domain_allocation = try root.decode_CSI_RS_Resource_Mobility_FrequencyDomainAllocation(b);
+    v.frequency_domain_allocation = try internal.decode_CSI_RS_Resource_Mobility_FrequencyDomainAllocation(b);
     b.setPath("CSI_RS_Resource_Mobility.firstOFDMSymbolInTimeDomain");
     v.first_ofdm_symbol_in_time_domain = try b.decodeConstrainedInt(0, 13);
     b.setPath("CSI_RS_Resource_Mobility.sequenceGenerationConfig");
@@ -156,7 +174,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!CSI_RS_Resource_Mobility {
                     const p_0 = try payload.decodeBoolean();
                     if (p_0) {
                         payload.setPath("CSI_RS_Resource_Mobility.slotConfig-r17");
-                        v.slot_config_r17 = try root.decode_CSI_RS_Resource_Mobility_SlotConfig_r17(payload);
+                        v.slot_config_r17 = try internal.decode_CSI_RS_Resource_Mobility_SlotConfig_r17(payload);
                     } else {
                         v.slot_config_r17 = null;
                     }

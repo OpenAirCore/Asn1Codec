@@ -3,33 +3,54 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
+
+pub const TDD_UL_DL_Pattern_Dl_UL_TransmissionPeriodicity = enum(i64) { ms0p5 = 0, ms0p625 = 1, ms1 = 2, ms1p25 = 3, ms2 = 4, ms2p5 = 5, ms5 = 6, ms10 = 7, };
+pub const TDD_UL_DL_Pattern_Dl_UL_TransmissionPeriodicity_v1530 = enum(i64) { ms3 = 0, ms4 = 1, };
 
 // TDD_UL_DL_Pattern is a SEQUENCE type
 pub const TDD_UL_DL_Pattern = struct {
-    dl_ul_transmission_periodicity: i64 = 0,
+    dl_ul_transmission_periodicity: TDD_UL_DL_Pattern_Dl_UL_TransmissionPeriodicity = @as(TDD_UL_DL_Pattern_Dl_UL_TransmissionPeriodicity, .ms0p5),
     nrof_downlink_slots: i64 = 0,
     nrof_downlink_symbols: i64 = 0,
     nrof_uplink_slots: i64 = 0,
     nrof_uplink_symbols: i64 = 0,
-    dl_ul_transmission_periodicity_v1530: ?i64 = null,
+    dl_ul_transmission_periodicity_v1530: ?TDD_UL_DL_Pattern_Dl_UL_TransmissionPeriodicity_v1530 = null,
     unknown_extension_payloads: []?[]u8 = &.{},
     unknown_extension_raw: runtime.BitString = .{},
     pub fn useTypedExtensions(self: *@This()) void { self.unknown_extension_raw = .{}; }
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
@@ -39,7 +60,8 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const TDD_UL_DL_Pattern) runtime.Erro
     if (!has_extensions) has_extensions = v.dl_ul_transmission_periodicity_v1530 != null;
     try b.encodeBoolean(has_extensions);
     b.setPath("TDD_UL_DL_Pattern.dl-UL-TransmissionPeriodicity");
-    try b.encodeEnumerated(@as(i64, v.dl_ul_transmission_periodicity), 8);
+    const _enum_int_691: i64 = @intFromEnum(v.dl_ul_transmission_periodicity);
+    try b.encodeEnumerated(_enum_int_691, 8);
     b.setPath("TDD_UL_DL_Pattern.nrofDownlinkSlots");
     try b.encodeConstrainedInt(@as(i64, v.nrof_downlink_slots), 0, root.maxNrofSlots);
     b.setPath("TDD_UL_DL_Pattern.nrofDownlinkSymbols");
@@ -75,7 +97,8 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const TDD_UL_DL_Pattern) runtime.Erro
                 group_payload_0.setPath("TDD_UL_DL_Pattern.dl-UL-TransmissionPeriodicity-v1530");
                 if (v.dl_ul_transmission_periodicity_v1530) |*val| {
                     runtime.ignore(val);
-                    try group_payload_0.encodeEnumerated(@as(i64, val.*), 2);
+                    const _enum_int_692: i64 = @intFromEnum(val.*);
+                    try group_payload_0.encodeEnumerated(_enum_int_692, 2);
                 }
             }
             const _group_bytes = group_payload_0.bytes();
@@ -104,7 +127,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!TDD_UL_DL_Pattern {
     var v: TDD_UL_DL_Pattern = .{};
     const has_extensions = try b.decodeBoolean();
     b.setPath("TDD_UL_DL_Pattern.dl-UL-TransmissionPeriodicity");
-    v.dl_ul_transmission_periodicity = try b.decodeEnumerated(8);
+    v.dl_ul_transmission_periodicity = @enumFromInt(try b.decodeEnumerated(8));
     b.setPath("TDD_UL_DL_Pattern.nrofDownlinkSlots");
     v.nrof_downlink_slots = try b.decodeConstrainedInt(0, root.maxNrofSlots);
     b.setPath("TDD_UL_DL_Pattern.nrofDownlinkSymbols");
@@ -140,7 +163,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!TDD_UL_DL_Pattern {
                     const p_0 = try payload.decodeBoolean();
                     if (p_0) {
                         payload.setPath("TDD_UL_DL_Pattern.dl-UL-TransmissionPeriodicity-v1530");
-                        v.dl_ul_transmission_periodicity_v1530 = try payload.decodeEnumerated(2);
+                        v.dl_ul_transmission_periodicity_v1530 = @enumFromInt(try payload.decodeEnumerated(2));
                     } else {
                         v.dl_ul_transmission_periodicity_v1530 = null;
                     }

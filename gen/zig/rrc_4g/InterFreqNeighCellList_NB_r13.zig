@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // InterFreqNeighCellList_NB_r13 is a SEQUENCE OF type
 pub const InterFreqNeighCellList_NB_r13 = []root.PhysCellId;
@@ -11,7 +12,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const InterFreqNeighCellList_NB_r13) 
     b.setPath("InterFreqNeighCellList_NB_r13");
     try runtime.encodeList(b, root.PhysCellId, v.*, 1, root.maxCellInter, false, struct {
         fn item(enc: *runtime.Encoder, item_val: *const root.PhysCellId) runtime.Error!void {
-            try root.encode_PhysCellId(enc, &item_val.*);
+            try internal.encode_PhysCellId(enc, &item_val.*);
         }
     }.item);
 }
@@ -22,7 +23,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!InterFreqNeighCellList_NB_r
     b.setPath("InterFreqNeighCellList_NB_r13");
     return try runtime.decodeList(b, root.PhysCellId, 1, root.maxCellInter, false, struct {
         fn item(dec: *runtime.Decoder) runtime.Error!root.PhysCellId {
-            return try root.decode_PhysCellId(dec);
+            return try internal.decode_PhysCellId(dec);
         }
     }.item);
 }

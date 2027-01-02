@@ -3,64 +3,82 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // Q_OffsetRangeList is a SEQUENCE type
 pub const Q_OffsetRangeList = struct {
-    rsrp_offset_ssb: root.Q_OffsetRange = @as(root.Q_OffsetRange, 15),
-    rsrq_offset_ssb: root.Q_OffsetRange = @as(root.Q_OffsetRange, 15),
-    sinr_offset_ssb: root.Q_OffsetRange = @as(root.Q_OffsetRange, 15),
-    rsrp_offset_csi_rs: root.Q_OffsetRange = @as(root.Q_OffsetRange, 15),
-    rsrq_offset_csi_rs: root.Q_OffsetRange = @as(root.Q_OffsetRange, 15),
-    sinr_offset_csi_rs: root.Q_OffsetRange = @as(root.Q_OffsetRange, 15),
+    rsrp_offset_ssb: root.Q_OffsetRange = @as(root.Q_OffsetRange, .db0),
+    rsrq_offset_ssb: root.Q_OffsetRange = @as(root.Q_OffsetRange, .db0),
+    sinr_offset_ssb: root.Q_OffsetRange = @as(root.Q_OffsetRange, .db0),
+    rsrp_offset_csi_rs: root.Q_OffsetRange = @as(root.Q_OffsetRange, .db0),
+    rsrq_offset_csi_rs: root.Q_OffsetRange = @as(root.Q_OffsetRange, .db0),
+    sinr_offset_csi_rs: root.Q_OffsetRange = @as(root.Q_OffsetRange, .db0),
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const Q_OffsetRangeList) runtime.Error!void {
     b.setPath("Q_OffsetRangeList");
-    try b.encodeBoolean(v.rsrp_offset_ssb != @as(root.Q_OffsetRange, 15));
-    try b.encodeBoolean(v.rsrq_offset_ssb != @as(root.Q_OffsetRange, 15));
-    try b.encodeBoolean(v.sinr_offset_ssb != @as(root.Q_OffsetRange, 15));
-    try b.encodeBoolean(v.rsrp_offset_csi_rs != @as(root.Q_OffsetRange, 15));
-    try b.encodeBoolean(v.rsrq_offset_csi_rs != @as(root.Q_OffsetRange, 15));
-    try b.encodeBoolean(v.sinr_offset_csi_rs != @as(root.Q_OffsetRange, 15));
-    if (v.rsrp_offset_ssb != @as(root.Q_OffsetRange, 15)) {
+    try b.encodeBoolean(v.rsrp_offset_ssb != @as(root.Q_OffsetRange, .db0));
+    try b.encodeBoolean(v.rsrq_offset_ssb != @as(root.Q_OffsetRange, .db0));
+    try b.encodeBoolean(v.sinr_offset_ssb != @as(root.Q_OffsetRange, .db0));
+    try b.encodeBoolean(v.rsrp_offset_csi_rs != @as(root.Q_OffsetRange, .db0));
+    try b.encodeBoolean(v.rsrq_offset_csi_rs != @as(root.Q_OffsetRange, .db0));
+    try b.encodeBoolean(v.sinr_offset_csi_rs != @as(root.Q_OffsetRange, .db0));
+    if (v.rsrp_offset_ssb != @as(root.Q_OffsetRange, .db0)) {
         b.setPath("Q_OffsetRangeList.rsrpOffsetSSB");
-        try root.encode_Q_OffsetRange(b, &v.rsrp_offset_ssb);
+        try internal.encode_Q_OffsetRange(b, &v.rsrp_offset_ssb);
     }
-    if (v.rsrq_offset_ssb != @as(root.Q_OffsetRange, 15)) {
+    if (v.rsrq_offset_ssb != @as(root.Q_OffsetRange, .db0)) {
         b.setPath("Q_OffsetRangeList.rsrqOffsetSSB");
-        try root.encode_Q_OffsetRange(b, &v.rsrq_offset_ssb);
+        try internal.encode_Q_OffsetRange(b, &v.rsrq_offset_ssb);
     }
-    if (v.sinr_offset_ssb != @as(root.Q_OffsetRange, 15)) {
+    if (v.sinr_offset_ssb != @as(root.Q_OffsetRange, .db0)) {
         b.setPath("Q_OffsetRangeList.sinrOffsetSSB");
-        try root.encode_Q_OffsetRange(b, &v.sinr_offset_ssb);
+        try internal.encode_Q_OffsetRange(b, &v.sinr_offset_ssb);
     }
-    if (v.rsrp_offset_csi_rs != @as(root.Q_OffsetRange, 15)) {
+    if (v.rsrp_offset_csi_rs != @as(root.Q_OffsetRange, .db0)) {
         b.setPath("Q_OffsetRangeList.rsrpOffsetCSI-RS");
-        try root.encode_Q_OffsetRange(b, &v.rsrp_offset_csi_rs);
+        try internal.encode_Q_OffsetRange(b, &v.rsrp_offset_csi_rs);
     }
-    if (v.rsrq_offset_csi_rs != @as(root.Q_OffsetRange, 15)) {
+    if (v.rsrq_offset_csi_rs != @as(root.Q_OffsetRange, .db0)) {
         b.setPath("Q_OffsetRangeList.rsrqOffsetCSI-RS");
-        try root.encode_Q_OffsetRange(b, &v.rsrq_offset_csi_rs);
+        try internal.encode_Q_OffsetRange(b, &v.rsrq_offset_csi_rs);
     }
-    if (v.sinr_offset_csi_rs != @as(root.Q_OffsetRange, 15)) {
+    if (v.sinr_offset_csi_rs != @as(root.Q_OffsetRange, .db0)) {
         b.setPath("Q_OffsetRangeList.sinrOffsetCSI-RS");
-        try root.encode_Q_OffsetRange(b, &v.sinr_offset_csi_rs);
+        try internal.encode_Q_OffsetRange(b, &v.sinr_offset_csi_rs);
     }
 }
 
@@ -77,39 +95,39 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!Q_OffsetRangeList {
     const _p_5 = try b.decodeBoolean();
     if (_p_0) {
         b.setPath("Q_OffsetRangeList.rsrpOffsetSSB");
-        v.rsrp_offset_ssb = try root.decode_Q_OffsetRange(b);
+        v.rsrp_offset_ssb = try internal.decode_Q_OffsetRange(b);
     } else {
-        v.rsrp_offset_ssb = @as(root.Q_OffsetRange, 15);
+        v.rsrp_offset_ssb = @as(root.Q_OffsetRange, .db0);
     }
     if (_p_1) {
         b.setPath("Q_OffsetRangeList.rsrqOffsetSSB");
-        v.rsrq_offset_ssb = try root.decode_Q_OffsetRange(b);
+        v.rsrq_offset_ssb = try internal.decode_Q_OffsetRange(b);
     } else {
-        v.rsrq_offset_ssb = @as(root.Q_OffsetRange, 15);
+        v.rsrq_offset_ssb = @as(root.Q_OffsetRange, .db0);
     }
     if (_p_2) {
         b.setPath("Q_OffsetRangeList.sinrOffsetSSB");
-        v.sinr_offset_ssb = try root.decode_Q_OffsetRange(b);
+        v.sinr_offset_ssb = try internal.decode_Q_OffsetRange(b);
     } else {
-        v.sinr_offset_ssb = @as(root.Q_OffsetRange, 15);
+        v.sinr_offset_ssb = @as(root.Q_OffsetRange, .db0);
     }
     if (_p_3) {
         b.setPath("Q_OffsetRangeList.rsrpOffsetCSI-RS");
-        v.rsrp_offset_csi_rs = try root.decode_Q_OffsetRange(b);
+        v.rsrp_offset_csi_rs = try internal.decode_Q_OffsetRange(b);
     } else {
-        v.rsrp_offset_csi_rs = @as(root.Q_OffsetRange, 15);
+        v.rsrp_offset_csi_rs = @as(root.Q_OffsetRange, .db0);
     }
     if (_p_4) {
         b.setPath("Q_OffsetRangeList.rsrqOffsetCSI-RS");
-        v.rsrq_offset_csi_rs = try root.decode_Q_OffsetRange(b);
+        v.rsrq_offset_csi_rs = try internal.decode_Q_OffsetRange(b);
     } else {
-        v.rsrq_offset_csi_rs = @as(root.Q_OffsetRange, 15);
+        v.rsrq_offset_csi_rs = @as(root.Q_OffsetRange, .db0);
     }
     if (_p_5) {
         b.setPath("Q_OffsetRangeList.sinrOffsetCSI-RS");
-        v.sinr_offset_csi_rs = try root.decode_Q_OffsetRange(b);
+        v.sinr_offset_csi_rs = try internal.decode_Q_OffsetRange(b);
     } else {
-        v.sinr_offset_csi_rs = @as(root.Q_OffsetRange, 15);
+        v.sinr_offset_csi_rs = @as(root.Q_OffsetRange, .db0);
     }
     return v;
 }

@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // SystemInformation is a SEQUENCE OF type
 pub const SystemInformation = []root.SystemInformation_Item;
@@ -11,7 +12,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const SystemInformation) runtime.Erro
     b.setPath("SystemInformation");
     try runtime.encodeList(b, root.SystemInformation_Item, v.*, 1, root.maxNrOfPosSImessage, false, struct {
         fn item(enc: *runtime.Encoder, item_val: *const root.SystemInformation_Item) runtime.Error!void {
-            try root.encode_SystemInformation_Item(enc, &item_val.*);
+            try internal.encode_SystemInformation_Item(enc, &item_val.*);
         }
     }.item);
 }
@@ -22,7 +23,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SystemInformation {
     b.setPath("SystemInformation");
     return try runtime.decodeList(b, root.SystemInformation_Item, 1, root.maxNrOfPosSImessage, false, struct {
         fn item(dec: *runtime.Decoder) runtime.Error!root.SystemInformation_Item {
-            return try root.decode_SystemInformation_Item(dec);
+            return try internal.decode_SystemInformation_Item(dec);
         }
     }.item);
 }

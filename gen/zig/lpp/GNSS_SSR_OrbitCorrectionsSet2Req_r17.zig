@@ -3,29 +3,49 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
+
+pub const GNSS_SSR_OrbitCorrectionsSet2Req_r17_RefEphReq_r17 = enum(i64) { b1c = 0, navic_l1_v1900 = 1, _, };
 
 // GNSS_SSR_OrbitCorrectionsSet2Req_r17 is a SEQUENCE type
 pub const GNSS_SSR_OrbitCorrectionsSet2Req_r17 = struct {
-    ref_eph_req_r17: i64 = 0,
+    ref_eph_req_r17: GNSS_SSR_OrbitCorrectionsSet2Req_r17_RefEphReq_r17 = @as(GNSS_SSR_OrbitCorrectionsSet2Req_r17_RefEphReq_r17, .b1c),
     gnss_ssr_orbit_corrections_set2_req_r17: ?root.GNSS_SSR_OrbitCorrectionsReq_r15 = null,
     unknown_extension_payloads: []?[]u8 = &.{},
     unknown_extension_raw: runtime.BitString = .{},
     pub fn useTypedExtensions(self: *@This()) void { self.unknown_extension_raw = .{}; }
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
@@ -35,18 +55,19 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const GNSS_SSR_OrbitCorrectionsSet2Re
     try b.encodeBoolean(has_extensions);
     try b.encodeBoolean(v.gnss_ssr_orbit_corrections_set2_req_r17 != null);
     b.setPath("GNSS_SSR_OrbitCorrectionsSet2Req_r17.refEphReq-r17");
-    if (v.ref_eph_req_r17 < 1) {
+    const _enum_int_449: i64 = @intFromEnum(v.ref_eph_req_r17);
+    if (_enum_int_449 < 1) {
         try b.encodeBoolean(false);
-        try b.encodeConstrainedInt(@as(i64, v.ref_eph_req_r17), 0, 0);
+        try b.encodeConstrainedInt(_enum_int_449, 0, 0);
     } else {
         try b.encodeBoolean(true);
-        try b.encodeNormallySmallLength(@as(i64, v.ref_eph_req_r17) - 1);
+        try b.encodeNormallySmallLength(_enum_int_449 - 1);
     }
     if (v.gnss_ssr_orbit_corrections_set2_req_r17 != null) {
         b.setPath("GNSS_SSR_OrbitCorrectionsSet2Req_r17.gnss-SSR-OrbitCorrectionsSet2Req-r17");
         if (v.gnss_ssr_orbit_corrections_set2_req_r17) |*val| {
             runtime.ignore(val);
-            try root.encode_GNSS_SSR_OrbitCorrectionsReq_r15(b, &val.*);
+            try internal.encode_GNSS_SSR_OrbitCorrectionsReq_r15(b, &val.*);
         }
     }
     if (has_extensions) {
@@ -82,16 +103,17 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!GNSS_SSR_OrbitCorrectionsSe
     const has_extensions = try b.decodeBoolean();
     const _p_1 = try b.decodeBoolean();
     b.setPath("GNSS_SSR_OrbitCorrectionsSet2Req_r17.refEphReq-r17");
-    const _ext_val_115 = try b.decodeBoolean();
-    if (_ext_val_115) {
-        const _ns_val_116 = try b.decodeNormallySmallLength();
-        v.ref_eph_req_r17 = 1 + _ns_val_116;
+    const _ext_val_450 = try b.decodeBoolean();
+    if (_ext_val_450) {
+        const _ns_val_451 = try b.decodeNormallySmallLength();
+        const _enum_raw_452 = std.math.add(i64, 1, _ns_val_451) catch return b.fail(error.ConstraintViolation);
+        v.ref_eph_req_r17 = @enumFromInt(_enum_raw_452);
     } else {
-        v.ref_eph_req_r17 = try b.decodeConstrainedInt(0, 0);
+        v.ref_eph_req_r17 = @enumFromInt(try b.decodeConstrainedInt(0, 0));
     }
     if (_p_1) {
         b.setPath("GNSS_SSR_OrbitCorrectionsSet2Req_r17.gnss-SSR-OrbitCorrectionsSet2Req-r17");
-        v.gnss_ssr_orbit_corrections_set2_req_r17 = try root.decode_GNSS_SSR_OrbitCorrectionsReq_r15(b);
+        v.gnss_ssr_orbit_corrections_set2_req_r17 = try internal.decode_GNSS_SSR_OrbitCorrectionsReq_r15(b);
     } else {
         v.gnss_ssr_orbit_corrections_set2_req_r17 = null;
     }

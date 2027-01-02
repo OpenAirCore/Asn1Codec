@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // NeighSatelliteInfoListNR_r19 is a SEQUENCE OF type
 pub const NeighSatelliteInfoListNR_r19 = []root.NeighSatelliteInfoNR_r19;
@@ -11,7 +12,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const NeighSatelliteInfoListNR_r19) r
     b.setPath("NeighSatelliteInfoListNR_r19");
     try runtime.encodeList(b, root.NeighSatelliteInfoNR_r19, v.*, 1, 4, false, struct {
         fn item(enc: *runtime.Encoder, item_val: *const root.NeighSatelliteInfoNR_r19) runtime.Error!void {
-            try root.encode_NeighSatelliteInfoNR_r19(enc, &item_val.*);
+            try internal.encode_NeighSatelliteInfoNR_r19(enc, &item_val.*);
         }
     }.item);
 }
@@ -22,7 +23,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!NeighSatelliteInfoListNR_r1
     b.setPath("NeighSatelliteInfoListNR_r19");
     return try runtime.decodeList(b, root.NeighSatelliteInfoNR_r19, 1, 4, false, struct {
         fn item(dec: *runtime.Decoder) runtime.Error!root.NeighSatelliteInfoNR_r19 {
-            return try root.decode_NeighSatelliteInfoNR_r19(dec);
+            return try internal.decode_NeighSatelliteInfoNR_r19(dec);
         }
     }.item);
 }

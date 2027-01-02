@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // SRSInformationReservationNotification_IEsValue is a CHOICE type for SRSInformationReservationNotification_IEs values
 pub const SRSInformationReservationNotification_IEsValue = union(enum) {
@@ -11,20 +12,37 @@ pub const SRSInformationReservationNotification_IEsValue = union(enum) {
     requested_srs_transmission_characteristics: *root.RequestedSRSTransmissionCharacteristics,
     requested_srs_preconfiguration_characteristics_list: *root.RequestedSRSPreconfigurationCharacteristics_List,
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
@@ -40,13 +58,13 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const SRSInformationReservationNotifi
     switch (v.*) {
         .none => {},
         .srs_reservation_type => |payload| {
-            try root.encode_SRSReservationType(b, payload);
+            try internal.encode_SRSReservationType(b, payload);
         },
         .requested_srs_transmission_characteristics => |payload| {
-            try root.encode_RequestedSRSTransmissionCharacteristics(b, payload);
+            try internal.encode_RequestedSRSTransmissionCharacteristics(b, payload);
         },
         .requested_srs_preconfiguration_characteristics_list => |payload| {
-            try root.encode_RequestedSRSPreconfigurationCharacteristics_List(b, payload);
+            try internal.encode_RequestedSRSPreconfigurationCharacteristics_List(b, payload);
         },
     }
 }
@@ -60,7 +78,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SRSInformationReservationNo
         0 => {
             if (b.encoding == .aper) b.alignToByte();
             var val_tmp: root.SRSReservationType = undefined;
-            val_tmp = try root.decode_SRSReservationType(b);
+            val_tmp = try internal.decode_SRSReservationType(b);
             const ptr = try b.create(root.SRSReservationType);
             ptr.* = val_tmp;
             return .{ .srs_reservation_type = ptr };
@@ -68,7 +86,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SRSInformationReservationNo
         1 => {
             if (b.encoding == .aper) b.alignToByte();
             var val_tmp: root.RequestedSRSTransmissionCharacteristics = undefined;
-            val_tmp = try root.decode_RequestedSRSTransmissionCharacteristics(b);
+            val_tmp = try internal.decode_RequestedSRSTransmissionCharacteristics(b);
             const ptr = try b.create(root.RequestedSRSTransmissionCharacteristics);
             ptr.* = val_tmp;
             return .{ .requested_srs_transmission_characteristics = ptr };
@@ -76,7 +94,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SRSInformationReservationNo
         2 => {
             if (b.encoding == .aper) b.alignToByte();
             var val_tmp: root.RequestedSRSPreconfigurationCharacteristics_List = undefined;
-            val_tmp = try root.decode_RequestedSRSPreconfigurationCharacteristics_List(b);
+            val_tmp = try internal.decode_RequestedSRSPreconfigurationCharacteristics_List(b);
             const ptr = try b.create(root.RequestedSRSPreconfigurationCharacteristics_List);
             ptr.* = val_tmp;
             return .{ .requested_srs_preconfiguration_characteristics_list = ptr };

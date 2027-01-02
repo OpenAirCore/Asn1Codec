@@ -3,18 +3,26 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // IABTNLAddressUsage is an ENUMERATED type
-pub const IABTNLAddressUsage = i64;
+pub const IABTNLAddressUsage = enum(i64) {
+    f1_c = 0,
+    f1_u = 1,
+    non_f1 = 2,
+    all = 3,
+    _,
+};
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const IABTNLAddressUsage) runtime.Error!void {
     b.setPath("IABTNLAddressUsage");
-    if (v.* < 3) {
+    const _int: i64 = @intFromEnum(v.*);
+    if (_int < 3) {
         try b.encodeBoolean(false);
-        try b.encodeConstrainedInt(v.*, 0, 2);
+        try b.encodeConstrainedInt(_int, 0, 2);
     } else {
         try b.encodeBoolean(true);
-        try b.encodeNormallySmallLength(v.* - 3);
+        try b.encodeNormallySmallLength(_int - 3);
     }
 }
 
@@ -25,9 +33,16 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!IABTNLAddressUsage {
     const ext = try b.decodeBoolean();
     if (ext) {
         const ns = try b.decodeNormallySmallLength();
-        return 3 + ns;
+        const _raw = std.math.add(i64, 3, ns) catch return b.fail(error.ConstraintViolation);
+        return @enumFromInt(_raw);
     }
-    return try b.decodeConstrainedInt(0, 2);
+    const _raw = try b.decodeConstrainedInt(0, 2);
+    return switch (_raw) {
+        0 => .f1_c,
+        1 => .f1_u,
+        2 => .non_f1,
+        else => return b.fail(error.InvalidEnum),
+    };
 }
 
 pub fn validateImpl(v: *const IABTNLAddressUsage) runtime.Error!void { _ = v; }

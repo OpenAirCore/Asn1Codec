@@ -3,28 +3,50 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
+
+pub const BandParametersSidelinkEUTRA_NR_v1710_Nr_Rx_sidelinkPSFCH_r17 = enum(i64) { n5 = 0, n15 = 1, n25 = 2, n32 = 3, n35 = 4, n45 = 5, n50 = 6, n64 = 7, };
+pub const BandParametersSidelinkEUTRA_NR_v1710_Nr_Tx_IUC_Scheme1_Mode2Sidelink_r17 = enum(i64) { supported = 0, };
+pub const BandParametersSidelinkEUTRA_NR_v1710_Nr_Tx_IUC_Scheme2_Mode2Sidelink_r17 = enum(i64) { n4 = 0, n8 = 1, n16 = 2, };
 
 // BandParametersSidelinkEUTRA_NR_v1710_Nr is a SEQUENCE type
 pub const BandParametersSidelinkEUTRA_NR_v1710_Nr = struct {
     sl_transmission_mode2_partial_sensing_r17: ?root.BandParametersSidelinkEUTRA_NR_v1710_Nr_Sl_TransmissionMode2_PartialSensing_r17 = null,
-    rx_sidelink_psfch_r17: ?i64 = null,
-    tx_iuc_scheme1_mode2_sidelink_r17: ?i64 = null,
-    tx_iuc_scheme2_mode2_sidelink_r17: ?i64 = null,
+    rx_sidelink_psfch_r17: ?BandParametersSidelinkEUTRA_NR_v1710_Nr_Rx_sidelinkPSFCH_r17 = null,
+    tx_iuc_scheme1_mode2_sidelink_r17: ?BandParametersSidelinkEUTRA_NR_v1710_Nr_Tx_IUC_Scheme1_Mode2Sidelink_r17 = null,
+    tx_iuc_scheme2_mode2_sidelink_r17: ?BandParametersSidelinkEUTRA_NR_v1710_Nr_Tx_IUC_Scheme2_Mode2Sidelink_r17 = null,
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
@@ -38,28 +60,31 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const BandParametersSidelinkEUTRA_NR_
         b.setPath("BandParametersSidelinkEUTRA_NR_v1710_Nr.sl-TransmissionMode2-PartialSensing-r17");
         if (v.sl_transmission_mode2_partial_sensing_r17) |*val| {
             runtime.ignore(val);
-            try root.encode_BandParametersSidelinkEUTRA_NR_v1710_Nr_Sl_TransmissionMode2_PartialSensing_r17(b, &val.*);
+            try internal.encode_BandParametersSidelinkEUTRA_NR_v1710_Nr_Sl_TransmissionMode2_PartialSensing_r17(b, &val.*);
         }
     }
     if (v.rx_sidelink_psfch_r17 != null) {
         b.setPath("BandParametersSidelinkEUTRA_NR_v1710_Nr.rx-sidelinkPSFCH-r17");
         if (v.rx_sidelink_psfch_r17) |*val| {
             runtime.ignore(val);
-            try b.encodeEnumerated(@as(i64, val.*), 8);
+            const _enum_int_2060: i64 = @intFromEnum(val.*);
+            try b.encodeEnumerated(_enum_int_2060, 8);
         }
     }
     if (v.tx_iuc_scheme1_mode2_sidelink_r17 != null) {
         b.setPath("BandParametersSidelinkEUTRA_NR_v1710_Nr.tx-IUC-Scheme1-Mode2Sidelink-r17");
         if (v.tx_iuc_scheme1_mode2_sidelink_r17) |*val| {
             runtime.ignore(val);
-            try b.encodeEnumerated(@as(i64, val.*), 1);
+            const _enum_int_2061: i64 = @intFromEnum(val.*);
+            try b.encodeEnumerated(_enum_int_2061, 1);
         }
     }
     if (v.tx_iuc_scheme2_mode2_sidelink_r17 != null) {
         b.setPath("BandParametersSidelinkEUTRA_NR_v1710_Nr.tx-IUC-Scheme2-Mode2Sidelink-r17");
         if (v.tx_iuc_scheme2_mode2_sidelink_r17) |*val| {
             runtime.ignore(val);
-            try b.encodeEnumerated(@as(i64, val.*), 3);
+            const _enum_int_2062: i64 = @intFromEnum(val.*);
+            try b.encodeEnumerated(_enum_int_2062, 3);
         }
     }
 }
@@ -75,25 +100,25 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!BandParametersSidelinkEUTRA
     const _p_3 = try b.decodeBoolean();
     if (_p_0) {
         b.setPath("BandParametersSidelinkEUTRA_NR_v1710_Nr.sl-TransmissionMode2-PartialSensing-r17");
-        v.sl_transmission_mode2_partial_sensing_r17 = try root.decode_BandParametersSidelinkEUTRA_NR_v1710_Nr_Sl_TransmissionMode2_PartialSensing_r17(b);
+        v.sl_transmission_mode2_partial_sensing_r17 = try internal.decode_BandParametersSidelinkEUTRA_NR_v1710_Nr_Sl_TransmissionMode2_PartialSensing_r17(b);
     } else {
         v.sl_transmission_mode2_partial_sensing_r17 = null;
     }
     if (_p_1) {
         b.setPath("BandParametersSidelinkEUTRA_NR_v1710_Nr.rx-sidelinkPSFCH-r17");
-        v.rx_sidelink_psfch_r17 = try b.decodeEnumerated(8);
+        v.rx_sidelink_psfch_r17 = @enumFromInt(try b.decodeEnumerated(8));
     } else {
         v.rx_sidelink_psfch_r17 = null;
     }
     if (_p_2) {
         b.setPath("BandParametersSidelinkEUTRA_NR_v1710_Nr.tx-IUC-Scheme1-Mode2Sidelink-r17");
-        v.tx_iuc_scheme1_mode2_sidelink_r17 = try b.decodeEnumerated(1);
+        v.tx_iuc_scheme1_mode2_sidelink_r17 = @enumFromInt(try b.decodeEnumerated(1));
     } else {
         v.tx_iuc_scheme1_mode2_sidelink_r17 = null;
     }
     if (_p_3) {
         b.setPath("BandParametersSidelinkEUTRA_NR_v1710_Nr.tx-IUC-Scheme2-Mode2Sidelink-r17");
-        v.tx_iuc_scheme2_mode2_sidelink_r17 = try b.decodeEnumerated(3);
+        v.tx_iuc_scheme2_mode2_sidelink_r17 = @enumFromInt(try b.decodeEnumerated(3));
     } else {
         v.tx_iuc_scheme2_mode2_sidelink_r17 = null;
     }

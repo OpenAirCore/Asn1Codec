@@ -3,44 +3,67 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
+
+pub const SRS_ConfigAp_r10_Srs_BandwidthAp_r10 = enum(i64) { bw0 = 0, bw1 = 1, bw2 = 2, bw3 = 3, };
+pub const SRS_ConfigAp_r10_CyclicShiftAp_r10 = enum(i64) { cs0 = 0, cs1 = 1, cs2 = 2, cs3 = 3, cs4 = 4, cs5 = 5, cs6 = 6, cs7 = 7, };
 
 // SRS_ConfigAp_r10 is a SEQUENCE type
 pub const SRS_ConfigAp_r10 = struct {
-    srs_antenna_port_ap_r10: root.SRS_AntennaPort = 0,
-    srs_bandwidth_ap_r10: i64 = 0,
+    srs_antenna_port_ap_r10: root.SRS_AntennaPort = @as(root.SRS_AntennaPort, .an1),
+    srs_bandwidth_ap_r10: SRS_ConfigAp_r10_Srs_BandwidthAp_r10 = @as(SRS_ConfigAp_r10_Srs_BandwidthAp_r10, .bw0),
     freq_domain_position_ap_r10: i64 = 0,
     transmission_comb_ap_r10: i64 = 0,
-    cyclic_shift_ap_r10: i64 = 0,
+    cyclic_shift_ap_r10: SRS_ConfigAp_r10_CyclicShiftAp_r10 = @as(SRS_ConfigAp_r10_CyclicShiftAp_r10, .cs0),
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const SRS_ConfigAp_r10) runtime.Error!void {
     b.setPath("SRS_ConfigAp_r10");
     b.setPath("SRS_ConfigAp_r10.srs-AntennaPortAp-r10");
-    try root.encode_SRS_AntennaPort(b, &v.srs_antenna_port_ap_r10);
+    try internal.encode_SRS_AntennaPort(b, &v.srs_antenna_port_ap_r10);
     b.setPath("SRS_ConfigAp_r10.srs-BandwidthAp-r10");
-    try b.encodeEnumerated(@as(i64, v.srs_bandwidth_ap_r10), 4);
+    const _enum_int_487: i64 = @intFromEnum(v.srs_bandwidth_ap_r10);
+    try b.encodeEnumerated(_enum_int_487, 4);
     b.setPath("SRS_ConfigAp_r10.freqDomainPositionAp-r10");
     try b.encodeConstrainedInt(@as(i64, v.freq_domain_position_ap_r10), 0, 23);
     b.setPath("SRS_ConfigAp_r10.transmissionCombAp-r10");
     try b.encodeConstrainedInt(@as(i64, v.transmission_comb_ap_r10), 0, 1);
     b.setPath("SRS_ConfigAp_r10.cyclicShiftAp-r10");
-    try b.encodeEnumerated(@as(i64, v.cyclic_shift_ap_r10), 8);
+    const _enum_int_488: i64 = @intFromEnum(v.cyclic_shift_ap_r10);
+    try b.encodeEnumerated(_enum_int_488, 8);
 }
 
 pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SRS_ConfigAp_r10 {
@@ -49,15 +72,15 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SRS_ConfigAp_r10 {
     b.setPath("SRS_ConfigAp_r10");
     var v: SRS_ConfigAp_r10 = .{};
     b.setPath("SRS_ConfigAp_r10.srs-AntennaPortAp-r10");
-    v.srs_antenna_port_ap_r10 = try root.decode_SRS_AntennaPort(b);
+    v.srs_antenna_port_ap_r10 = try internal.decode_SRS_AntennaPort(b);
     b.setPath("SRS_ConfigAp_r10.srs-BandwidthAp-r10");
-    v.srs_bandwidth_ap_r10 = try b.decodeEnumerated(4);
+    v.srs_bandwidth_ap_r10 = @enumFromInt(try b.decodeEnumerated(4));
     b.setPath("SRS_ConfigAp_r10.freqDomainPositionAp-r10");
     v.freq_domain_position_ap_r10 = try b.decodeConstrainedInt(0, 23);
     b.setPath("SRS_ConfigAp_r10.transmissionCombAp-r10");
     v.transmission_comb_ap_r10 = try b.decodeConstrainedInt(0, 1);
     b.setPath("SRS_ConfigAp_r10.cyclicShiftAp-r10");
-    v.cyclic_shift_ap_r10 = try b.decodeEnumerated(8);
+    v.cyclic_shift_ap_r10 = @enumFromInt(try b.decodeEnumerated(8));
     return v;
 }
 

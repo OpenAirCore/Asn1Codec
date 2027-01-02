@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // CPACcandidatePSCells_list is a SEQUENCE OF type
 pub const CPACcandidatePSCells_list = []root.CPACcandidatePSCells_item;
@@ -11,7 +12,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const CPACcandidatePSCells_list) runt
     b.setPath("CPACcandidatePSCells_list");
     try runtime.encodeList(b, root.CPACcandidatePSCells_item, v.*, 1, root.maxnoofPSCellCandidates, false, struct {
         fn item(enc: *runtime.Encoder, item_val: *const root.CPACcandidatePSCells_item) runtime.Error!void {
-            try root.encode_CPACcandidatePSCells_item(enc, &item_val.*);
+            try internal.encode_CPACcandidatePSCells_item(enc, &item_val.*);
         }
     }.item);
 }
@@ -22,7 +23,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!CPACcandidatePSCells_list {
     b.setPath("CPACcandidatePSCells_list");
     return try runtime.decodeList(b, root.CPACcandidatePSCells_item, 1, root.maxnoofPSCellCandidates, false, struct {
         fn item(dec: *runtime.Decoder) runtime.Error!root.CPACcandidatePSCells_item {
-            return try root.decode_CPACcandidatePSCells_item(dec);
+            return try internal.decode_CPACcandidatePSCells_item(dec);
         }
     }.item);
 }

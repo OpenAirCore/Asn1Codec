@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // CHOExecutionCondition_List is a SEQUENCE OF type
 pub const CHOExecutionCondition_List = []root.CHOExecutionCondition_Item;
@@ -11,7 +12,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const CHOExecutionCondition_List) run
     b.setPath("CHOExecutionCondition_List");
     try runtime.encodeList(b, root.CHOExecutionCondition_Item, v.*, 1, root.maxnoofCHOexecutioncond, false, struct {
         fn item(enc: *runtime.Encoder, item_val: *const root.CHOExecutionCondition_Item) runtime.Error!void {
-            try root.encode_CHOExecutionCondition_Item(enc, &item_val.*);
+            try internal.encode_CHOExecutionCondition_Item(enc, &item_val.*);
         }
     }.item);
 }
@@ -22,7 +23,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!CHOExecutionCondition_List 
     b.setPath("CHOExecutionCondition_List");
     return try runtime.decodeList(b, root.CHOExecutionCondition_Item, 1, root.maxnoofCHOexecutioncond, false, struct {
         fn item(dec: *runtime.Decoder) runtime.Error!root.CHOExecutionCondition_Item {
-            return try root.decode_CHOExecutionCondition_Item(dec);
+            return try internal.decode_CHOExecutionCondition_Item(dec);
         }
     }.item);
 }

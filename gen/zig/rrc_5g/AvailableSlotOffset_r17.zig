@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // AvailableSlotOffset_r17 is an INTEGER type
 pub const AvailableSlotOffset_r17 = i64;

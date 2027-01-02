@@ -3,36 +3,54 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // TRP_MeasurementRequestItem_ExtIEs is an IE type of CLASS NRPPA_PROTOCOL_EXTENSION
 pub const TRP_MeasurementRequestItem_ExtIEs = struct {
     id: root.ProtocolIE_ID = 0,
-    criticality: root.Criticality = 0,
+    criticality: root.Criticality = @as(root.Criticality, .reject),
     extension: root.TRP_MeasurementRequestItem_ExtIEsValue = .{ .none = {} },
     unknown_value: ?[]u8 = null,
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const TRP_MeasurementRequestItem_ExtIEs) runtime.Error!void {
     b.setPath("TRP_MeasurementRequestItem_ExtIEs");
-    b.setIeContext(@as(i64, v.id), @as(i64, v.criticality));
-    try root.encode_ProtocolIE_ID(b, &v.id);
-    try root.encode_Criticality(b, &v.criticality);
+    b.setIeContext(@as(i64, v.id), @as(i64, @intFromEnum(v.criticality)));
+    try internal.encode_ProtocolIE_ID(b, &v.id);
+    try internal.encode_Criticality(b, &v.criticality);
     if (v.unknown_value) |data| {
         try b.encodeOctetString(data, 0, -1);
         return;
@@ -44,7 +62,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const TRP_MeasurementRequestItem_ExtI
             var child_storage = b.newChild();
             defer child_storage.deinit();
             const child = &child_storage;
-            try root.encode_CGI_NR(child, payload);
+            try internal.encode_CGI_NR(child, payload);
             if (b.encoding == .aper) b.alignToByte();
             try b.encodeOctetString(child.bytes(), 0, -1);
         },
@@ -53,7 +71,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const TRP_MeasurementRequestItem_ExtI
             var child_storage = b.newChild();
             defer child_storage.deinit();
             const child = &child_storage;
-            try root.encode_AoA_AssistanceInfo(child, payload);
+            try internal.encode_AoA_AssistanceInfo(child, payload);
             if (b.encoding == .aper) b.alignToByte();
             try b.encodeOctetString(child.bytes(), 0, -1);
         },
@@ -62,7 +80,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const TRP_MeasurementRequestItem_ExtI
             var child_storage = b.newChild();
             defer child_storage.deinit();
             const child = &child_storage;
-            try root.encode_NumberOfTRPRxTEG(child, payload);
+            try internal.encode_NumberOfTRPRxTEG(child, payload);
             if (b.encoding == .aper) b.alignToByte();
             try b.encodeOctetString(child.bytes(), 0, -1);
         },
@@ -71,7 +89,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const TRP_MeasurementRequestItem_ExtI
             var child_storage = b.newChild();
             defer child_storage.deinit();
             const child = &child_storage;
-            try root.encode_NumberOfTRPRxTxTEG(child, payload);
+            try internal.encode_NumberOfTRPRxTxTEG(child, payload);
             if (b.encoding == .aper) b.alignToByte();
             try b.encodeOctetString(child.bytes(), 0, -1);
         },
@@ -83,10 +101,10 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!TRP_MeasurementRequestItem_
     defer b.leave();
     b.setPath("TRP_MeasurementRequestItem_ExtIEs");
     var v: TRP_MeasurementRequestItem_ExtIEs = .{};
-    v.id = try root.decode_ProtocolIE_ID(b);
-    v.criticality = try root.decode_Criticality(b);
-    b.setIeContext(@as(i64, v.id), @as(i64, v.criticality));
-    switch (@as(i64, v.id)) {
+    v.id = try internal.decode_ProtocolIE_ID(b);
+    v.criticality = try internal.decode_Criticality(b);
+    b.setIeContext(@as(i64, v.id), @as(i64, @intFromEnum(v.criticality)));
+    switch (v.id) {
         root.ProtocolIEID_id_Cell_ID => {
             b.setPath("TRP_MeasurementRequestItem_ExtIEs.extension.CGI_NR");
             if (b.encoding == .aper) b.alignToByte();
@@ -94,7 +112,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!TRP_MeasurementRequestItem_
             var child_storage = b.child(data);
             const child = &child_storage;
             var val_tmp: root.CGI_NR = undefined;
-            val_tmp = try root.decode_CGI_NR(child);
+            val_tmp = try internal.decode_CGI_NR(child);
             const ptr = try b.create(root.CGI_NR);
             ptr.* = val_tmp;
             v.extension = .{ .cgi_nr = ptr };
@@ -106,7 +124,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!TRP_MeasurementRequestItem_
             var child_storage = b.child(data);
             const child = &child_storage;
             var val_tmp: root.AoA_AssistanceInfo = undefined;
-            val_tmp = try root.decode_AoA_AssistanceInfo(child);
+            val_tmp = try internal.decode_AoA_AssistanceInfo(child);
             const ptr = try b.create(root.AoA_AssistanceInfo);
             ptr.* = val_tmp;
             v.extension = .{ .ao_a_assistance_info = ptr };
@@ -118,7 +136,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!TRP_MeasurementRequestItem_
             var child_storage = b.child(data);
             const child = &child_storage;
             var val_tmp: root.NumberOfTRPRxTEG = undefined;
-            val_tmp = try root.decode_NumberOfTRPRxTEG(child);
+            val_tmp = try internal.decode_NumberOfTRPRxTEG(child);
             const ptr = try b.create(root.NumberOfTRPRxTEG);
             ptr.* = val_tmp;
             v.extension = .{ .number_of_trp_rx_teg = ptr };
@@ -130,7 +148,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!TRP_MeasurementRequestItem_
             var child_storage = b.child(data);
             const child = &child_storage;
             var val_tmp: root.NumberOfTRPRxTxTEG = undefined;
-            val_tmp = try root.decode_NumberOfTRPRxTxTEG(child);
+            val_tmp = try internal.decode_NumberOfTRPRxTxTEG(child);
             const ptr = try b.create(root.NumberOfTRPRxTxTEG);
             ptr.* = val_tmp;
             v.extension = .{ .number_of_trp_rx_tx_teg = ptr };
@@ -143,45 +161,45 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!TRP_MeasurementRequestItem_
 }
 
 pub fn validateImpl(v: *const TRP_MeasurementRequestItem_ExtIEs) runtime.Error!void {
-    switch (@as(i64, v.id)) {
+    switch (v.id) {
         root.ProtocolIEID_id_Cell_ID => {
             switch (v.extension) {
                 .cgi_nr => |payload| {
-                    root.validate_CGI_NR(payload) catch return error.ConstraintViolation;
+                    internal.validate_CGI_NR(payload) catch return error.ConstraintViolation;
                 },
                 else => return error.ConstraintViolation,
             }
-            if (@as(i64, v.criticality) != root.CriticalityIgnore) return error.ConstraintViolation;
+            if (v.criticality != root.CriticalityIgnore) return error.ConstraintViolation;
             return;
         },
         root.ProtocolIEID_id_AoA_SearchWindow => {
             switch (v.extension) {
                 .ao_a_assistance_info => |payload| {
-                    root.validate_AoA_AssistanceInfo(payload) catch return error.ConstraintViolation;
+                    internal.validate_AoA_AssistanceInfo(payload) catch return error.ConstraintViolation;
                 },
                 else => return error.ConstraintViolation,
             }
-            if (@as(i64, v.criticality) != root.CriticalityIgnore) return error.ConstraintViolation;
+            if (v.criticality != root.CriticalityIgnore) return error.ConstraintViolation;
             return;
         },
         root.ProtocolIEID_id_NumberOfTRPRxTEG => {
             switch (v.extension) {
                 .number_of_trp_rx_teg => |payload| {
-                    root.validate_NumberOfTRPRxTEG(payload) catch return error.ConstraintViolation;
+                    internal.validate_NumberOfTRPRxTEG(payload) catch return error.ConstraintViolation;
                 },
                 else => return error.ConstraintViolation,
             }
-            if (@as(i64, v.criticality) != root.CriticalityIgnore) return error.ConstraintViolation;
+            if (v.criticality != root.CriticalityIgnore) return error.ConstraintViolation;
             return;
         },
         root.ProtocolIEID_id_NumberOfTRPRxTxTEG => {
             switch (v.extension) {
                 .number_of_trp_rx_tx_teg => |payload| {
-                    root.validate_NumberOfTRPRxTxTEG(payload) catch return error.ConstraintViolation;
+                    internal.validate_NumberOfTRPRxTxTEG(payload) catch return error.ConstraintViolation;
                 },
                 else => return error.ConstraintViolation,
             }
-            if (@as(i64, v.criticality) != root.CriticalityIgnore) return error.ConstraintViolation;
+            if (v.criticality != root.CriticalityIgnore) return error.ConstraintViolation;
             return;
         },
         else => {

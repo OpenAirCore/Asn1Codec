@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // RadioResourceConfigCommonPSCell_r12 is a SEQUENCE type
 pub const RadioResourceConfigCommonPSCell_r12 = struct {
@@ -16,20 +17,37 @@ pub const RadioResourceConfigCommonPSCell_r12 = struct {
     unknown_extension_raw: runtime.BitString = .{},
     pub fn useTypedExtensions(self: *@This()) void { self.unknown_extension_raw = .{}; }
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
@@ -40,13 +58,13 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const RadioResourceConfigCommonPSCell
     if (!has_extensions) has_extensions = v.uplink_power_control_common_ps_cell_v1530 != null;
     try b.encodeBoolean(has_extensions);
     b.setPath("RadioResourceConfigCommonPSCell_r12.basicFields-r12");
-    try root.encode_RadioResourceConfigCommonSCell_r10(b, &v.basic_fields_r12);
+    try internal.encode_RadioResourceConfigCommonSCell_r10(b, &v.basic_fields_r12);
     b.setPath("RadioResourceConfigCommonPSCell_r12.pucch-ConfigCommon-r12");
-    try root.encode_PUCCH_ConfigCommon(b, &v.pucch_config_common_r12);
+    try internal.encode_PUCCH_ConfigCommon(b, &v.pucch_config_common_r12);
     b.setPath("RadioResourceConfigCommonPSCell_r12.rach-ConfigCommon-r12");
-    try root.encode_RACH_ConfigCommon(b, &v.rach_config_common_r12);
+    try internal.encode_RACH_ConfigCommon(b, &v.rach_config_common_r12);
     b.setPath("RadioResourceConfigCommonPSCell_r12.uplinkPowerControlCommonPSCell-r12");
-    try root.encode_UplinkPowerControlCommonPSCell_r12(b, &v.uplink_power_control_common_ps_cell_r12);
+    try internal.encode_UplinkPowerControlCommonPSCell_r12(b, &v.uplink_power_control_common_ps_cell_r12);
     if (has_extensions) {
         var ext_count: usize = 2;
         if (v.unknown_extension_payloads.len > ext_count) ext_count = v.unknown_extension_payloads.len;
@@ -74,7 +92,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const RadioResourceConfigCommonPSCell
                 group_payload_0.setPath("RadioResourceConfigCommonPSCell_r12.uplinkPowerControlCommonPSCell-v1310");
                 if (v.uplink_power_control_common_ps_cell_v1310) |*val| {
                     runtime.ignore(val);
-                    try root.encode_UplinkPowerControlCommon_v1310(group_payload_0, &val.*);
+                    try internal.encode_UplinkPowerControlCommon_v1310(group_payload_0, &val.*);
                 }
             }
             const _group_bytes = group_payload_0.bytes();
@@ -95,7 +113,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const RadioResourceConfigCommonPSCell
                 group_payload_1.setPath("RadioResourceConfigCommonPSCell_r12.uplinkPowerControlCommonPSCell-v1530");
                 if (v.uplink_power_control_common_ps_cell_v1530) |*val| {
                     runtime.ignore(val);
-                    try root.encode_UplinkPowerControlCommon_v1530(group_payload_1, &val.*);
+                    try internal.encode_UplinkPowerControlCommon_v1530(group_payload_1, &val.*);
                 }
             }
             const _group_bytes = group_payload_1.bytes();
@@ -124,13 +142,13 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!RadioResourceConfigCommonPS
     var v: RadioResourceConfigCommonPSCell_r12 = .{};
     const has_extensions = try b.decodeBoolean();
     b.setPath("RadioResourceConfigCommonPSCell_r12.basicFields-r12");
-    v.basic_fields_r12 = try root.decode_RadioResourceConfigCommonSCell_r10(b);
+    v.basic_fields_r12 = try internal.decode_RadioResourceConfigCommonSCell_r10(b);
     b.setPath("RadioResourceConfigCommonPSCell_r12.pucch-ConfigCommon-r12");
-    v.pucch_config_common_r12 = try root.decode_PUCCH_ConfigCommon(b);
+    v.pucch_config_common_r12 = try internal.decode_PUCCH_ConfigCommon(b);
     b.setPath("RadioResourceConfigCommonPSCell_r12.rach-ConfigCommon-r12");
-    v.rach_config_common_r12 = try root.decode_RACH_ConfigCommon(b);
+    v.rach_config_common_r12 = try internal.decode_RACH_ConfigCommon(b);
     b.setPath("RadioResourceConfigCommonPSCell_r12.uplinkPowerControlCommonPSCell-r12");
-    v.uplink_power_control_common_ps_cell_r12 = try root.decode_UplinkPowerControlCommonPSCell_r12(b);
+    v.uplink_power_control_common_ps_cell_r12 = try internal.decode_UplinkPowerControlCommonPSCell_r12(b);
     v.unknown_extension_payloads = &.{};
     v.unknown_extension_raw = .{};
     v.uplink_power_control_common_ps_cell_v1310 = null;
@@ -159,7 +177,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!RadioResourceConfigCommonPS
                     const p_0 = try payload.decodeBoolean();
                     if (p_0) {
                         payload.setPath("RadioResourceConfigCommonPSCell_r12.uplinkPowerControlCommonPSCell-v1310");
-                        v.uplink_power_control_common_ps_cell_v1310 = try root.decode_UplinkPowerControlCommon_v1310(payload);
+                        v.uplink_power_control_common_ps_cell_v1310 = try internal.decode_UplinkPowerControlCommon_v1310(payload);
                     } else {
                         v.uplink_power_control_common_ps_cell_v1310 = null;
                     }
@@ -168,7 +186,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!RadioResourceConfigCommonPS
                     const p_0 = try payload.decodeBoolean();
                     if (p_0) {
                         payload.setPath("RadioResourceConfigCommonPSCell_r12.uplinkPowerControlCommonPSCell-v1530");
-                        v.uplink_power_control_common_ps_cell_v1530 = try root.decode_UplinkPowerControlCommon_v1530(payload);
+                        v.uplink_power_control_common_ps_cell_v1530 = try internal.decode_UplinkPowerControlCommon_v1530(payload);
                     } else {
                         v.uplink_power_control_common_ps_cell_v1530 = null;
                     }

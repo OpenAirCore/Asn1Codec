@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // UL_Total_PRB_usage_for_MIMO is an INTEGER type
 pub const UL_Total_PRB_usage_for_MIMO = i64;

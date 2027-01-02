@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // OverloadStartNSSAIList is a SEQUENCE OF type
 pub const OverloadStartNSSAIList = []root.OverloadStartNSSAIItem;
@@ -11,7 +12,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const OverloadStartNSSAIList) runtime
     b.setPath("OverloadStartNSSAIList");
     try runtime.encodeList(b, root.OverloadStartNSSAIItem, v.*, 1, root.maxnoofSliceItems, false, struct {
         fn item(enc: *runtime.Encoder, item_val: *const root.OverloadStartNSSAIItem) runtime.Error!void {
-            try root.encode_OverloadStartNSSAIItem(enc, &item_val.*);
+            try internal.encode_OverloadStartNSSAIItem(enc, &item_val.*);
         }
     }.item);
 }
@@ -22,7 +23,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!OverloadStartNSSAIList {
     b.setPath("OverloadStartNSSAIList");
     return try runtime.decodeList(b, root.OverloadStartNSSAIItem, 1, root.maxnoofSliceItems, false, struct {
         fn item(dec: *runtime.Decoder) runtime.Error!root.OverloadStartNSSAIItem {
-            return try root.decode_OverloadStartNSSAIItem(dec);
+            return try internal.decode_OverloadStartNSSAIItem(dec);
         }
     }.item);
 }

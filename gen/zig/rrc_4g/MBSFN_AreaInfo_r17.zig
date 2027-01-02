@@ -3,29 +3,49 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
+
+pub const MBSFN_AreaInfo_r17_Pmch_Bandwidth_r17 = enum(i64) { n40 = 0, n35 = 1, n30 = 2, spare1 = 3, };
 
 // MBSFN_AreaInfo_r17 is a SEQUENCE type
 pub const MBSFN_AreaInfo_r17 = struct {
     mbsfn_area_info_r17: root.MBSFN_AreaInfo_r16 = .{},
-    pmch_bandwidth_r17: i64 = 0,
+    pmch_bandwidth_r17: MBSFN_AreaInfo_r17_Pmch_Bandwidth_r17 = @as(MBSFN_AreaInfo_r17_Pmch_Bandwidth_r17, .n40),
     unknown_extension_payloads: []?[]u8 = &.{},
     unknown_extension_raw: runtime.BitString = .{},
     pub fn useTypedExtensions(self: *@This()) void { self.unknown_extension_raw = .{}; }
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
@@ -34,9 +54,10 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const MBSFN_AreaInfo_r17) runtime.Err
     const has_extensions: bool = v.unknown_extension_payloads.len > 0 or v.unknown_extension_raw.bit_len > 0;
     try b.encodeBoolean(has_extensions);
     b.setPath("MBSFN_AreaInfo_r17.mbsfn-AreaInfo-r17");
-    try root.encode_MBSFN_AreaInfo_r16(b, &v.mbsfn_area_info_r17);
+    try internal.encode_MBSFN_AreaInfo_r16(b, &v.mbsfn_area_info_r17);
     b.setPath("MBSFN_AreaInfo_r17.pmch-Bandwidth-r17");
-    try b.encodeEnumerated(@as(i64, v.pmch_bandwidth_r17), 4);
+    const _enum_int_1262: i64 = @intFromEnum(v.pmch_bandwidth_r17);
+    try b.encodeEnumerated(_enum_int_1262, 4);
     if (has_extensions) {
         if (v.unknown_extension_raw.bit_len > 0) {
             try b.writeBitStringRaw(v.unknown_extension_raw);
@@ -69,9 +90,9 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!MBSFN_AreaInfo_r17 {
     var v: MBSFN_AreaInfo_r17 = .{};
     const has_extensions = try b.decodeBoolean();
     b.setPath("MBSFN_AreaInfo_r17.mbsfn-AreaInfo-r17");
-    v.mbsfn_area_info_r17 = try root.decode_MBSFN_AreaInfo_r16(b);
+    v.mbsfn_area_info_r17 = try internal.decode_MBSFN_AreaInfo_r16(b);
     b.setPath("MBSFN_AreaInfo_r17.pmch-Bandwidth-r17");
-    v.pmch_bandwidth_r17 = try b.decodeEnumerated(4);
+    v.pmch_bandwidth_r17 = @enumFromInt(try b.decodeEnumerated(4));
     v.unknown_extension_payloads = &.{};
     v.unknown_extension_raw = .{};
     if (has_extensions) {

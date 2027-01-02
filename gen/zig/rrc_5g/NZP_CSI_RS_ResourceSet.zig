@@ -3,16 +3,21 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
+
+pub const NZP_CSI_RS_ResourceSet_Repetition = enum(i64) { on = 0, off = 1, };
+pub const NZP_CSI_RS_ResourceSet_Trs_Info = enum(i64) { true = 0, };
+pub const NZP_CSI_RS_ResourceSet_Pdc_Info_r17 = enum(i64) { true = 0, };
 
 // NZP_CSI_RS_ResourceSet is a SEQUENCE type
 pub const NZP_CSI_RS_ResourceSet = struct {
     nzp_csi_resource_set_id: root.NZP_CSI_RS_ResourceSetId = 0,
     nzp_csi_rs_resources: []root.NZP_CSI_RS_ResourceId = &.{},
-    repetition: ?i64 = null,
+    repetition: ?NZP_CSI_RS_ResourceSet_Repetition = null,
     aperiodic_triggering_offset: ?i64 = null,
-    trs_info: ?i64 = null,
+    trs_info: ?NZP_CSI_RS_ResourceSet_Trs_Info = null,
     aperiodic_triggering_offset_r16: ?i64 = null,
-    pdc_info_r17: ?i64 = null,
+    pdc_info_r17: ?NZP_CSI_RS_ResourceSet_Pdc_Info_r17 = null,
     cmr_grouping_and_pairing_r17: ?root.CMRGroupingAndPairing_r17 = null,
     aperiodic_triggering_offset_r17: ?i64 = null,
     aperiodic_triggering_offset_l2_r17: ?i64 = null,
@@ -20,20 +25,37 @@ pub const NZP_CSI_RS_ResourceSet = struct {
     unknown_extension_raw: runtime.BitString = .{},
     pub fn useTypedExtensions(self: *@This()) void { self.unknown_extension_raw = .{}; }
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
@@ -50,14 +72,15 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const NZP_CSI_RS_ResourceSet) runtime
     try b.encodeBoolean(v.aperiodic_triggering_offset != null);
     try b.encodeBoolean(v.trs_info != null);
     b.setPath("NZP_CSI_RS_ResourceSet.nzp-CSI-ResourceSetId");
-    try root.encode_NZP_CSI_RS_ResourceSetId(b, &v.nzp_csi_resource_set_id);
+    try internal.encode_NZP_CSI_RS_ResourceSetId(b, &v.nzp_csi_resource_set_id);
     b.setPath("NZP_CSI_RS_ResourceSet.nzp-CSI-RS-Resources");
-    try runtime.encodeList(b, root.NZP_CSI_RS_ResourceId, v.nzp_csi_rs_resources, 1, 64, false, root.encode_NZP_CSI_RS_ResourceId);
+    try runtime.encodeList(b, root.NZP_CSI_RS_ResourceId, v.nzp_csi_rs_resources, 1, 64, false, internal.encode_NZP_CSI_RS_ResourceId);
     if (v.repetition != null) {
         b.setPath("NZP_CSI_RS_ResourceSet.repetition");
         if (v.repetition) |*val| {
             runtime.ignore(val);
-            try b.encodeEnumerated(@as(i64, val.*), 2);
+            const _enum_int_369: i64 = @intFromEnum(val.*);
+            try b.encodeEnumerated(_enum_int_369, 2);
         }
     }
     if (v.aperiodic_triggering_offset != null) {
@@ -71,7 +94,8 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const NZP_CSI_RS_ResourceSet) runtime
         b.setPath("NZP_CSI_RS_ResourceSet.trs-Info");
         if (v.trs_info) |*val| {
             runtime.ignore(val);
-            try b.encodeEnumerated(@as(i64, val.*), 1);
+            const _enum_int_370: i64 = @intFromEnum(val.*);
+            try b.encodeEnumerated(_enum_int_370, 1);
         }
     }
     if (has_extensions) {
@@ -125,14 +149,15 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const NZP_CSI_RS_ResourceSet) runtime
                 group_payload_1.setPath("NZP_CSI_RS_ResourceSet.pdc-Info-r17");
                 if (v.pdc_info_r17) |*val| {
                     runtime.ignore(val);
-                    try group_payload_1.encodeEnumerated(@as(i64, val.*), 1);
+                    const _enum_int_371: i64 = @intFromEnum(val.*);
+                    try group_payload_1.encodeEnumerated(_enum_int_371, 1);
                 }
             }
             if (v.cmr_grouping_and_pairing_r17 != null) {
                 group_payload_1.setPath("NZP_CSI_RS_ResourceSet.cmrGroupingAndPairing-r17");
                 if (v.cmr_grouping_and_pairing_r17) |*val| {
                     runtime.ignore(val);
-                    try root.encode_CMRGroupingAndPairing_r17(group_payload_1, &val.*);
+                    try internal.encode_CMRGroupingAndPairing_r17(group_payload_1, &val.*);
                 }
             }
             if (v.aperiodic_triggering_offset_r17 != null) {
@@ -178,12 +203,12 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!NZP_CSI_RS_ResourceSet {
     const _p_3 = try b.decodeBoolean();
     const _p_4 = try b.decodeBoolean();
     b.setPath("NZP_CSI_RS_ResourceSet.nzp-CSI-ResourceSetId");
-    v.nzp_csi_resource_set_id = try root.decode_NZP_CSI_RS_ResourceSetId(b);
+    v.nzp_csi_resource_set_id = try internal.decode_NZP_CSI_RS_ResourceSetId(b);
     b.setPath("NZP_CSI_RS_ResourceSet.nzp-CSI-RS-Resources");
-    v.nzp_csi_rs_resources = try runtime.decodeList(b, root.NZP_CSI_RS_ResourceId, 1, 64, false, root.decode_NZP_CSI_RS_ResourceId);
+    v.nzp_csi_rs_resources = try runtime.decodeList(b, root.NZP_CSI_RS_ResourceId, 1, 64, false, internal.decode_NZP_CSI_RS_ResourceId);
     if (_p_2) {
         b.setPath("NZP_CSI_RS_ResourceSet.repetition");
-        v.repetition = try b.decodeEnumerated(2);
+        v.repetition = @enumFromInt(try b.decodeEnumerated(2));
     } else {
         v.repetition = null;
     }
@@ -195,7 +220,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!NZP_CSI_RS_ResourceSet {
     }
     if (_p_4) {
         b.setPath("NZP_CSI_RS_ResourceSet.trs-Info");
-        v.trs_info = try b.decodeEnumerated(1);
+        v.trs_info = @enumFromInt(try b.decodeEnumerated(1));
     } else {
         v.trs_info = null;
     }
@@ -242,13 +267,13 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!NZP_CSI_RS_ResourceSet {
                     const p_3 = try payload.decodeBoolean();
                     if (p_0) {
                         payload.setPath("NZP_CSI_RS_ResourceSet.pdc-Info-r17");
-                        v.pdc_info_r17 = try payload.decodeEnumerated(1);
+                        v.pdc_info_r17 = @enumFromInt(try payload.decodeEnumerated(1));
                     } else {
                         v.pdc_info_r17 = null;
                     }
                     if (p_1) {
                         payload.setPath("NZP_CSI_RS_ResourceSet.cmrGroupingAndPairing-r17");
-                        v.cmr_grouping_and_pairing_r17 = try root.decode_CMRGroupingAndPairing_r17(payload);
+                        v.cmr_grouping_and_pairing_r17 = try internal.decode_CMRGroupingAndPairing_r17(payload);
                     } else {
                         v.cmr_grouping_and_pairing_r17 = null;
                     }

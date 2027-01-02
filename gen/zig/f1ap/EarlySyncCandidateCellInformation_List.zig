@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // EarlySyncCandidateCellInformation_List is a SEQUENCE OF type
 pub const EarlySyncCandidateCellInformation_List = []root.EarlySyncCandidateCellInformation_Item;
@@ -11,7 +12,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const EarlySyncCandidateCellInformati
     b.setPath("EarlySyncCandidateCellInformation_List");
     try runtime.encodeList(b, root.EarlySyncCandidateCellInformation_Item, v.*, 1, root.maxnoofLTMCells, false, struct {
         fn item(enc: *runtime.Encoder, item_val: *const root.EarlySyncCandidateCellInformation_Item) runtime.Error!void {
-            try root.encode_EarlySyncCandidateCellInformation_Item(enc, &item_val.*);
+            try internal.encode_EarlySyncCandidateCellInformation_Item(enc, &item_val.*);
         }
     }.item);
 }
@@ -22,7 +23,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!EarlySyncCandidateCellInfor
     b.setPath("EarlySyncCandidateCellInformation_List");
     return try runtime.decodeList(b, root.EarlySyncCandidateCellInformation_Item, 1, root.maxnoofLTMCells, false, struct {
         fn item(dec: *runtime.Decoder) runtime.Error!root.EarlySyncCandidateCellInformation_Item {
-            return try root.decode_EarlySyncCandidateCellInformation_Item(dec);
+            return try internal.decode_EarlySyncCandidateCellInformation_Item(dec);
         }
     }.item);
 }

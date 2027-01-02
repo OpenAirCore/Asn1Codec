@@ -3,35 +3,58 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
+
+pub const FeatureSetUplink_v1610_Pusch_RepetitionTypeB_r16_MaxNumberPUSCH_Tx_r16 = enum(i64) { n2 = 0, n3 = 1, n4 = 2, n7 = 3, n8 = 4, n12 = 5, };
+pub const FeatureSetUplink_v1610_Pusch_RepetitionTypeB_r16_HoppingScheme_r16 = enum(i64) { inter_slot_hopping = 0, inter_repetition_hopping = 1, both = 2, };
 
 // FeatureSetUplink_v1610_Pusch_RepetitionTypeB_r16 is a SEQUENCE type
 pub const FeatureSetUplink_v1610_Pusch_RepetitionTypeB_r16 = struct {
-    max_number_pusch_tx_r16: i64 = 0,
-    hopping_scheme_r16: i64 = 0,
+    max_number_pusch_tx_r16: FeatureSetUplink_v1610_Pusch_RepetitionTypeB_r16_MaxNumberPUSCH_Tx_r16 = @as(FeatureSetUplink_v1610_Pusch_RepetitionTypeB_r16_MaxNumberPUSCH_Tx_r16, .n2),
+    hopping_scheme_r16: FeatureSetUplink_v1610_Pusch_RepetitionTypeB_r16_HoppingScheme_r16 = @as(FeatureSetUplink_v1610_Pusch_RepetitionTypeB_r16_HoppingScheme_r16, .inter_slot_hopping),
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const FeatureSetUplink_v1610_Pusch_RepetitionTypeB_r16) runtime.Error!void {
     b.setPath("FeatureSetUplink_v1610_Pusch_RepetitionTypeB_r16");
     b.setPath("FeatureSetUplink_v1610_Pusch_RepetitionTypeB_r16.maxNumberPUSCH-Tx-r16");
-    try b.encodeEnumerated(@as(i64, v.max_number_pusch_tx_r16), 6);
+    const _enum_int_2125: i64 = @intFromEnum(v.max_number_pusch_tx_r16);
+    try b.encodeEnumerated(_enum_int_2125, 6);
     b.setPath("FeatureSetUplink_v1610_Pusch_RepetitionTypeB_r16.hoppingScheme-r16");
-    try b.encodeEnumerated(@as(i64, v.hopping_scheme_r16), 3);
+    const _enum_int_2126: i64 = @intFromEnum(v.hopping_scheme_r16);
+    try b.encodeEnumerated(_enum_int_2126, 3);
 }
 
 pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!FeatureSetUplink_v1610_Pusch_RepetitionTypeB_r16 {
@@ -40,9 +63,9 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!FeatureSetUplink_v1610_Pusc
     b.setPath("FeatureSetUplink_v1610_Pusch_RepetitionTypeB_r16");
     var v: FeatureSetUplink_v1610_Pusch_RepetitionTypeB_r16 = .{};
     b.setPath("FeatureSetUplink_v1610_Pusch_RepetitionTypeB_r16.maxNumberPUSCH-Tx-r16");
-    v.max_number_pusch_tx_r16 = try b.decodeEnumerated(6);
+    v.max_number_pusch_tx_r16 = @enumFromInt(try b.decodeEnumerated(6));
     b.setPath("FeatureSetUplink_v1610_Pusch_RepetitionTypeB_r16.hoppingScheme-r16");
-    v.hopping_scheme_r16 = try b.decodeEnumerated(3);
+    v.hopping_scheme_r16 = @enumFromInt(try b.decodeEnumerated(3));
     return v;
 }
 

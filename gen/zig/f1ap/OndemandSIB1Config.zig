@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // OndemandSIB1Config is an OCTET STRING type
 pub const OndemandSIB1Config = []u8;

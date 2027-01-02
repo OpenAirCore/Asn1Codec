@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // ActivatedCellsList is a SEQUENCE OF type
 pub const ActivatedCellsList = []root.ActivatedCellsList_Item;
@@ -11,7 +12,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const ActivatedCellsList) runtime.Err
     b.setPath("ActivatedCellsList");
     try runtime.encodeList(b, root.ActivatedCellsList_Item, v.*, 0, root.maxnoofCellineNB, false, struct {
         fn item(enc: *runtime.Encoder, item_val: *const root.ActivatedCellsList_Item) runtime.Error!void {
-            try root.encode_ActivatedCellsList_Item(enc, &item_val.*);
+            try internal.encode_ActivatedCellsList_Item(enc, &item_val.*);
         }
     }.item);
 }
@@ -22,7 +23,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!ActivatedCellsList {
     b.setPath("ActivatedCellsList");
     return try runtime.decodeList(b, root.ActivatedCellsList_Item, 0, root.maxnoofCellineNB, false, struct {
         fn item(dec: *runtime.Decoder) runtime.Error!root.ActivatedCellsList_Item {
-            return try root.decode_ActivatedCellsList_Item(dec);
+            return try internal.decode_ActivatedCellsList_Item(dec);
         }
     }.item);
 }

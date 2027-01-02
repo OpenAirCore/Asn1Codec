@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // UEAssociatedInfoResult_List is a SEQUENCE OF type
 pub const UEAssociatedInfoResult_List = []root.UEAssociatedInfoResult_Item;
@@ -11,7 +12,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const UEAssociatedInfoResult_List) ru
     b.setPath("UEAssociatedInfoResult_List");
     try runtime.encodeList(b, root.UEAssociatedInfoResult_Item, v.*, 1, root.maxnoofUEReports, false, struct {
         fn item(enc: *runtime.Encoder, item_val: *const root.UEAssociatedInfoResult_Item) runtime.Error!void {
-            try root.encode_UEAssociatedInfoResult_Item(enc, &item_val.*);
+            try internal.encode_UEAssociatedInfoResult_Item(enc, &item_val.*);
         }
     }.item);
 }
@@ -22,7 +23,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!UEAssociatedInfoResult_List
     b.setPath("UEAssociatedInfoResult_List");
     return try runtime.decodeList(b, root.UEAssociatedInfoResult_Item, 1, root.maxnoofUEReports, false, struct {
         fn item(dec: *runtime.Decoder) runtime.Error!root.UEAssociatedInfoResult_Item {
-            return try root.decode_UEAssociatedInfoResult_Item(dec);
+            return try internal.decode_UEAssociatedInfoResult_Item(dec);
         }
     }.item);
 }

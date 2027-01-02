@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // Neighbour_NG_RAN_Node_List is a SEQUENCE OF type
 pub const Neighbour_NG_RAN_Node_List = []root.Neighbour_NG_RAN_Node_Item;
@@ -11,7 +12,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const Neighbour_NG_RAN_Node_List) run
     b.setPath("Neighbour_NG_RAN_Node_List");
     try runtime.encodeList(b, root.Neighbour_NG_RAN_Node_Item, v.*, 0, 256, false, struct {
         fn item(enc: *runtime.Encoder, item_val: *const root.Neighbour_NG_RAN_Node_Item) runtime.Error!void {
-            try root.encode_Neighbour_NG_RAN_Node_Item(enc, &item_val.*);
+            try internal.encode_Neighbour_NG_RAN_Node_Item(enc, &item_val.*);
         }
     }.item);
 }
@@ -22,7 +23,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!Neighbour_NG_RAN_Node_List 
     b.setPath("Neighbour_NG_RAN_Node_List");
     return try runtime.decodeList(b, root.Neighbour_NG_RAN_Node_Item, 0, 256, false, struct {
         fn item(dec: *runtime.Decoder) runtime.Error!root.Neighbour_NG_RAN_Node_Item {
-            return try root.decode_Neighbour_NG_RAN_Node_Item(dec);
+            return try internal.decode_Neighbour_NG_RAN_Node_Item(dec);
         }
     }.item);
 }

@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // QoSFlowwithCause_Item is a SEQUENCE type
 pub const QoSFlowwithCause_Item = struct {
@@ -13,20 +14,37 @@ pub const QoSFlowwithCause_Item = struct {
     unknown_extension_raw: runtime.BitString = .{},
     pub fn useTypedExtensions(self: *@This()) void { self.unknown_extension_raw = .{}; }
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
@@ -37,19 +55,19 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const QoSFlowwithCause_Item) runtime.
     try b.encodeBoolean(v.cause != null);
     try b.encodeBoolean(v.ie_extension != null);
     b.setPath("QoSFlowwithCause_Item.qfi");
-    try root.encode_QoSFlowIdentifier(b, &v.qfi);
+    try internal.encode_QoSFlowIdentifier(b, &v.qfi);
     if (v.cause != null) {
         b.setPath("QoSFlowwithCause_Item.cause");
         if (v.cause) |*val| {
             runtime.ignore(val);
-            try root.encode_Cause(b, &val.*);
+            try internal.encode_Cause(b, &val.*);
         }
     }
     if (v.ie_extension != null) {
         b.setPath("QoSFlowwithCause_Item.iE-Extension");
         if (v.ie_extension) |*val| {
             runtime.ignore(val);
-            try runtime.encodeList(b, root.QoSFlowwithCause_Item_ExtIEs, val.*, 1, root.maxProtocolExtensions, false, root.encode_QoSFlowwithCause_Item_ExtIEs);
+            try runtime.encodeList(b, root.QoSFlowwithCause_Item_ExtIEs, val.*, 1, root.maxProtocolExtensions, false, internal.encode_QoSFlowwithCause_Item_ExtIEs);
         }
     }
     if (has_extensions) {
@@ -86,16 +104,16 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!QoSFlowwithCause_Item {
     const _p_1 = try b.decodeBoolean();
     const _p_2 = try b.decodeBoolean();
     b.setPath("QoSFlowwithCause_Item.qfi");
-    v.qfi = try root.decode_QoSFlowIdentifier(b);
+    v.qfi = try internal.decode_QoSFlowIdentifier(b);
     if (_p_1) {
         b.setPath("QoSFlowwithCause_Item.cause");
-        v.cause = try root.decode_Cause(b);
+        v.cause = try internal.decode_Cause(b);
     } else {
         v.cause = null;
     }
     if (_p_2) {
         b.setPath("QoSFlowwithCause_Item.iE-Extension");
-        v.ie_extension = try runtime.decodeList(b, root.QoSFlowwithCause_Item_ExtIEs, 1, root.maxProtocolExtensions, false, root.decode_QoSFlowwithCause_Item_ExtIEs);
+        v.ie_extension = try runtime.decodeList(b, root.QoSFlowwithCause_Item_ExtIEs, 1, root.maxProtocolExtensions, false, internal.decode_QoSFlowwithCause_Item_ExtIEs);
     } else {
         v.ie_extension = null;
     }

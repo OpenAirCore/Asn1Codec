@@ -3,29 +3,53 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
+
+pub const NeighCellSI_AcquisitionParameters_v1610_Eutra_SI_AcquisitionForHO_ENDC_r16 = enum(i64) { supported = 0, };
+pub const NeighCellSI_AcquisitionParameters_v1610_Nr_AutonomousGaps_ENDC_FR1_r16 = enum(i64) { supported = 0, };
+pub const NeighCellSI_AcquisitionParameters_v1610_Nr_AutonomousGaps_ENDC_FR2_r16 = enum(i64) { supported = 0, };
+pub const NeighCellSI_AcquisitionParameters_v1610_Nr_AutonomousGaps_FR1_r16 = enum(i64) { supported = 0, };
+pub const NeighCellSI_AcquisitionParameters_v1610_Nr_AutonomousGaps_FR2_r16 = enum(i64) { supported = 0, };
 
 // NeighCellSI_AcquisitionParameters_v1610 is a SEQUENCE type
 pub const NeighCellSI_AcquisitionParameters_v1610 = struct {
-    eutra_si_acquisition_for_ho_endc_r16: ?i64 = null,
-    nr_autonomous_gaps_endc_fr1_r16: ?i64 = null,
-    nr_autonomous_gaps_endc_fr2_r16: ?i64 = null,
-    nr_autonomous_gaps_fr1_r16: ?i64 = null,
-    nr_autonomous_gaps_fr2_r16: ?i64 = null,
+    eutra_si_acquisition_for_ho_endc_r16: ?NeighCellSI_AcquisitionParameters_v1610_Eutra_SI_AcquisitionForHO_ENDC_r16 = null,
+    nr_autonomous_gaps_endc_fr1_r16: ?NeighCellSI_AcquisitionParameters_v1610_Nr_AutonomousGaps_ENDC_FR1_r16 = null,
+    nr_autonomous_gaps_endc_fr2_r16: ?NeighCellSI_AcquisitionParameters_v1610_Nr_AutonomousGaps_ENDC_FR2_r16 = null,
+    nr_autonomous_gaps_fr1_r16: ?NeighCellSI_AcquisitionParameters_v1610_Nr_AutonomousGaps_FR1_r16 = null,
+    nr_autonomous_gaps_fr2_r16: ?NeighCellSI_AcquisitionParameters_v1610_Nr_AutonomousGaps_FR2_r16 = null,
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
@@ -40,35 +64,40 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const NeighCellSI_AcquisitionParamete
         b.setPath("NeighCellSI_AcquisitionParameters_v1610.eutra-SI-AcquisitionForHO-ENDC-r16");
         if (v.eutra_si_acquisition_for_ho_endc_r16) |*val| {
             runtime.ignore(val);
-            try b.encodeEnumerated(@as(i64, val.*), 1);
+            const _enum_int_1042: i64 = @intFromEnum(val.*);
+            try b.encodeEnumerated(_enum_int_1042, 1);
         }
     }
     if (v.nr_autonomous_gaps_endc_fr1_r16 != null) {
         b.setPath("NeighCellSI_AcquisitionParameters_v1610.nr-AutonomousGaps-ENDC-FR1-r16");
         if (v.nr_autonomous_gaps_endc_fr1_r16) |*val| {
             runtime.ignore(val);
-            try b.encodeEnumerated(@as(i64, val.*), 1);
+            const _enum_int_1043: i64 = @intFromEnum(val.*);
+            try b.encodeEnumerated(_enum_int_1043, 1);
         }
     }
     if (v.nr_autonomous_gaps_endc_fr2_r16 != null) {
         b.setPath("NeighCellSI_AcquisitionParameters_v1610.nr-AutonomousGaps-ENDC-FR2-r16");
         if (v.nr_autonomous_gaps_endc_fr2_r16) |*val| {
             runtime.ignore(val);
-            try b.encodeEnumerated(@as(i64, val.*), 1);
+            const _enum_int_1044: i64 = @intFromEnum(val.*);
+            try b.encodeEnumerated(_enum_int_1044, 1);
         }
     }
     if (v.nr_autonomous_gaps_fr1_r16 != null) {
         b.setPath("NeighCellSI_AcquisitionParameters_v1610.nr-AutonomousGaps-FR1-r16");
         if (v.nr_autonomous_gaps_fr1_r16) |*val| {
             runtime.ignore(val);
-            try b.encodeEnumerated(@as(i64, val.*), 1);
+            const _enum_int_1045: i64 = @intFromEnum(val.*);
+            try b.encodeEnumerated(_enum_int_1045, 1);
         }
     }
     if (v.nr_autonomous_gaps_fr2_r16 != null) {
         b.setPath("NeighCellSI_AcquisitionParameters_v1610.nr-AutonomousGaps-FR2-r16");
         if (v.nr_autonomous_gaps_fr2_r16) |*val| {
             runtime.ignore(val);
-            try b.encodeEnumerated(@as(i64, val.*), 1);
+            const _enum_int_1046: i64 = @intFromEnum(val.*);
+            try b.encodeEnumerated(_enum_int_1046, 1);
         }
     }
 }
@@ -85,31 +114,31 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!NeighCellSI_AcquisitionPara
     const _p_4 = try b.decodeBoolean();
     if (_p_0) {
         b.setPath("NeighCellSI_AcquisitionParameters_v1610.eutra-SI-AcquisitionForHO-ENDC-r16");
-        v.eutra_si_acquisition_for_ho_endc_r16 = try b.decodeEnumerated(1);
+        v.eutra_si_acquisition_for_ho_endc_r16 = @enumFromInt(try b.decodeEnumerated(1));
     } else {
         v.eutra_si_acquisition_for_ho_endc_r16 = null;
     }
     if (_p_1) {
         b.setPath("NeighCellSI_AcquisitionParameters_v1610.nr-AutonomousGaps-ENDC-FR1-r16");
-        v.nr_autonomous_gaps_endc_fr1_r16 = try b.decodeEnumerated(1);
+        v.nr_autonomous_gaps_endc_fr1_r16 = @enumFromInt(try b.decodeEnumerated(1));
     } else {
         v.nr_autonomous_gaps_endc_fr1_r16 = null;
     }
     if (_p_2) {
         b.setPath("NeighCellSI_AcquisitionParameters_v1610.nr-AutonomousGaps-ENDC-FR2-r16");
-        v.nr_autonomous_gaps_endc_fr2_r16 = try b.decodeEnumerated(1);
+        v.nr_autonomous_gaps_endc_fr2_r16 = @enumFromInt(try b.decodeEnumerated(1));
     } else {
         v.nr_autonomous_gaps_endc_fr2_r16 = null;
     }
     if (_p_3) {
         b.setPath("NeighCellSI_AcquisitionParameters_v1610.nr-AutonomousGaps-FR1-r16");
-        v.nr_autonomous_gaps_fr1_r16 = try b.decodeEnumerated(1);
+        v.nr_autonomous_gaps_fr1_r16 = @enumFromInt(try b.decodeEnumerated(1));
     } else {
         v.nr_autonomous_gaps_fr1_r16 = null;
     }
     if (_p_4) {
         b.setPath("NeighCellSI_AcquisitionParameters_v1610.nr-AutonomousGaps-FR2-r16");
-        v.nr_autonomous_gaps_fr2_r16 = try b.decodeEnumerated(1);
+        v.nr_autonomous_gaps_fr2_r16 = @enumFromInt(try b.decodeEnumerated(1));
     } else {
         v.nr_autonomous_gaps_fr2_r16 = null;
     }

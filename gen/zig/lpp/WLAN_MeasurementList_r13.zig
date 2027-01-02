@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // WLAN_MeasurementList_r13 is a SEQUENCE OF type
 pub const WLAN_MeasurementList_r13 = []root.WLAN_MeasurementElement_r13;
@@ -11,7 +12,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const WLAN_MeasurementList_r13) runti
     b.setPath("WLAN_MeasurementList_r13");
     try runtime.encodeList(b, root.WLAN_MeasurementElement_r13, v.*, 1, 64, false, struct {
         fn item(enc: *runtime.Encoder, item_val: *const root.WLAN_MeasurementElement_r13) runtime.Error!void {
-            try root.encode_WLAN_MeasurementElement_r13(enc, &item_val.*);
+            try internal.encode_WLAN_MeasurementElement_r13(enc, &item_val.*);
         }
     }.item);
 }
@@ -22,7 +23,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!WLAN_MeasurementList_r13 {
     b.setPath("WLAN_MeasurementList_r13");
     return try runtime.decodeList(b, root.WLAN_MeasurementElement_r13, 1, 64, false, struct {
         fn item(dec: *runtime.Decoder) runtime.Error!root.WLAN_MeasurementElement_r13 {
-            return try root.decode_WLAN_MeasurementElement_r13(dec);
+            return try internal.decode_WLAN_MeasurementElement_r13(dec);
         }
     }.item);
 }

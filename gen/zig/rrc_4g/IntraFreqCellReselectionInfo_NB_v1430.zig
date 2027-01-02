@@ -3,26 +3,47 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
+
+pub const IntraFreqCellReselectionInfo_NB_v1430_PowerClass14dBm_Offset_r14 = enum(i64) { db_6 = 0, db_3 = 1, db3 = 2, db6 = 3, db9 = 4, db12 = 5, };
+pub const IntraFreqCellReselectionInfo_NB_v1430_Ce_AuthorisationOffset_r14 = enum(i64) { db5 = 0, db10 = 1, db15 = 2, db20 = 3, db25 = 4, db30 = 5, db35 = 6, };
 
 // IntraFreqCellReselectionInfo_NB_v1430 is a SEQUENCE type
 pub const IntraFreqCellReselectionInfo_NB_v1430 = struct {
-    power_class14d_bm_offset_r14: ?i64 = null,
-    ce_authorisation_offset_r14: ?i64 = null,
+    power_class14d_bm_offset_r14: ?IntraFreqCellReselectionInfo_NB_v1430_PowerClass14dBm_Offset_r14 = null,
+    ce_authorisation_offset_r14: ?IntraFreqCellReselectionInfo_NB_v1430_Ce_AuthorisationOffset_r14 = null,
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
@@ -34,14 +55,16 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const IntraFreqCellReselectionInfo_NB
         b.setPath("IntraFreqCellReselectionInfo_NB_v1430.powerClass14dBm-Offset-r14");
         if (v.power_class14d_bm_offset_r14) |*val| {
             runtime.ignore(val);
-            try b.encodeEnumerated(@as(i64, val.*), 6);
+            const _enum_int_1386: i64 = @intFromEnum(val.*);
+            try b.encodeEnumerated(_enum_int_1386, 6);
         }
     }
     if (v.ce_authorisation_offset_r14 != null) {
         b.setPath("IntraFreqCellReselectionInfo_NB_v1430.ce-AuthorisationOffset-r14");
         if (v.ce_authorisation_offset_r14) |*val| {
             runtime.ignore(val);
-            try b.encodeEnumerated(@as(i64, val.*), 7);
+            const _enum_int_1387: i64 = @intFromEnum(val.*);
+            try b.encodeEnumerated(_enum_int_1387, 7);
         }
     }
 }
@@ -55,13 +78,13 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!IntraFreqCellReselectionInf
     const _p_1 = try b.decodeBoolean();
     if (_p_0) {
         b.setPath("IntraFreqCellReselectionInfo_NB_v1430.powerClass14dBm-Offset-r14");
-        v.power_class14d_bm_offset_r14 = try b.decodeEnumerated(6);
+        v.power_class14d_bm_offset_r14 = @enumFromInt(try b.decodeEnumerated(6));
     } else {
         v.power_class14d_bm_offset_r14 = null;
     }
     if (_p_1) {
         b.setPath("IntraFreqCellReselectionInfo_NB_v1430.ce-AuthorisationOffset-r14");
-        v.ce_authorisation_offset_r14 = try b.decodeEnumerated(7);
+        v.ce_authorisation_offset_r14 = @enumFromInt(try b.decodeEnumerated(7));
     } else {
         v.ce_authorisation_offset_r14 = null;
     }

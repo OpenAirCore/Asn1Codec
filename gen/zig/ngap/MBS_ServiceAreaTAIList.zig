@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // MBS_ServiceAreaTAIList is a SEQUENCE OF type
 pub const MBS_ServiceAreaTAIList = []root.TAI;
@@ -11,7 +12,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const MBS_ServiceAreaTAIList) runtime
     b.setPath("MBS_ServiceAreaTAIList");
     try runtime.encodeList(b, root.TAI, v.*, 1, root.maxnoofTAIforMBS, false, struct {
         fn item(enc: *runtime.Encoder, item_val: *const root.TAI) runtime.Error!void {
-            try root.encode_TAI(enc, &item_val.*);
+            try internal.encode_TAI(enc, &item_val.*);
         }
     }.item);
 }
@@ -22,7 +23,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!MBS_ServiceAreaTAIList {
     b.setPath("MBS_ServiceAreaTAIList");
     return try runtime.decodeList(b, root.TAI, 1, root.maxnoofTAIforMBS, false, struct {
         fn item(dec: *runtime.Decoder) runtime.Error!root.TAI {
-            return try root.decode_TAI(dec);
+            return try internal.decode_TAI(dec);
         }
     }.item);
 }

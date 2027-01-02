@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // CellsToAddModListCDMA2000 is a SEQUENCE OF type
 pub const CellsToAddModListCDMA2000 = []root.CellsToAddModCDMA2000;
@@ -11,7 +12,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const CellsToAddModListCDMA2000) runt
     b.setPath("CellsToAddModListCDMA2000");
     try runtime.encodeList(b, root.CellsToAddModCDMA2000, v.*, 1, root.maxCellMeas, false, struct {
         fn item(enc: *runtime.Encoder, item_val: *const root.CellsToAddModCDMA2000) runtime.Error!void {
-            try root.encode_CellsToAddModCDMA2000(enc, &item_val.*);
+            try internal.encode_CellsToAddModCDMA2000(enc, &item_val.*);
         }
     }.item);
 }
@@ -22,7 +23,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!CellsToAddModListCDMA2000 {
     b.setPath("CellsToAddModListCDMA2000");
     return try runtime.decodeList(b, root.CellsToAddModCDMA2000, 1, root.maxCellMeas, false, struct {
         fn item(dec: *runtime.Decoder) runtime.Error!root.CellsToAddModCDMA2000 {
-            return try root.decode_CellsToAddModCDMA2000(dec);
+            return try internal.decode_CellsToAddModCDMA2000(dec);
         }
     }.item);
 }

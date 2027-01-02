@@ -3,20 +3,58 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // T_PollRetransmit_NB_r13 is an ENUMERATED type
-pub const T_PollRetransmit_NB_r13 = i64;
+pub const T_PollRetransmit_NB_r13 = enum(i64) {
+    ms250 = 0,
+    ms500 = 1,
+    ms1000 = 2,
+    ms2000 = 3,
+    ms3000 = 4,
+    ms4000 = 5,
+    ms6000 = 6,
+    ms10000 = 7,
+    ms15000 = 8,
+    ms25000 = 9,
+    ms40000 = 10,
+    ms60000 = 11,
+    ms90000 = 12,
+    ms120000 = 13,
+    ms180000 = 14,
+    ms300000_v1530 = 15,
+};
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const T_PollRetransmit_NB_r13) runtime.Error!void {
     b.setPath("T_PollRetransmit_NB_r13");
-    try b.encodeEnumerated(v.*, 16);
+    const _int: i64 = @intFromEnum(v.*);
+    try b.encodeEnumerated(_int, 16);
 }
 
 pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!T_PollRetransmit_NB_r13 {
     try b.enter();
     defer b.leave();
     b.setPath("T_PollRetransmit_NB_r13");
-    return try b.decodeEnumerated(16);
+    const _raw = try b.decodeEnumerated(16);
+    return switch (_raw) {
+        0 => .ms250,
+        1 => .ms500,
+        2 => .ms1000,
+        3 => .ms2000,
+        4 => .ms3000,
+        5 => .ms4000,
+        6 => .ms6000,
+        7 => .ms10000,
+        8 => .ms15000,
+        9 => .ms25000,
+        10 => .ms40000,
+        11 => .ms60000,
+        12 => .ms90000,
+        13 => .ms120000,
+        14 => .ms180000,
+        15 => .ms300000_v1530,
+        else => return b.fail(error.InvalidEnum),
+    };
 }
 
 pub fn validateImpl(v: *const T_PollRetransmit_NB_r13) runtime.Error!void { _ = v; }

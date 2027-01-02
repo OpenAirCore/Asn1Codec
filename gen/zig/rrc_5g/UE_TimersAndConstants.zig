@@ -3,34 +3,60 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
+
+pub const UE_TimersAndConstants_T300 = enum(i64) { ms100 = 0, ms200 = 1, ms300 = 2, ms400 = 3, ms600 = 4, ms1000 = 5, ms1500 = 6, ms2000 = 7, };
+pub const UE_TimersAndConstants_T301 = enum(i64) { ms100 = 0, ms200 = 1, ms300 = 2, ms400 = 3, ms600 = 4, ms1000 = 5, ms1500 = 6, ms2000 = 7, };
+pub const UE_TimersAndConstants_T310 = enum(i64) { ms0 = 0, ms50 = 1, ms100 = 2, ms200 = 3, ms500 = 4, ms1000 = 5, ms2000 = 6, };
+pub const UE_TimersAndConstants_N310 = enum(i64) { n1 = 0, n2 = 1, n3 = 2, n4 = 3, n6 = 4, n8 = 5, n10 = 6, n20 = 7, };
+pub const UE_TimersAndConstants_T311 = enum(i64) { ms1000 = 0, ms3000 = 1, ms5000 = 2, ms10000 = 3, ms15000 = 4, ms20000 = 5, ms30000 = 6, };
+pub const UE_TimersAndConstants_N311 = enum(i64) { n1 = 0, n2 = 1, n3 = 2, n4 = 3, n5 = 4, n6 = 5, n8 = 6, n10 = 7, };
+pub const UE_TimersAndConstants_T319 = enum(i64) { ms100 = 0, ms200 = 1, ms300 = 2, ms400 = 3, ms600 = 4, ms1000 = 5, ms1500 = 6, ms2000 = 7, };
 
 // UE_TimersAndConstants is a SEQUENCE type
 pub const UE_TimersAndConstants = struct {
-    t300: i64 = 0,
-    t301: i64 = 0,
-    t310: i64 = 0,
-    n310: i64 = 0,
-    t311: i64 = 0,
-    n311: i64 = 0,
-    t319: i64 = 0,
+    t300: UE_TimersAndConstants_T300 = @as(UE_TimersAndConstants_T300, .ms100),
+    t301: UE_TimersAndConstants_T301 = @as(UE_TimersAndConstants_T301, .ms100),
+    t310: UE_TimersAndConstants_T310 = @as(UE_TimersAndConstants_T310, .ms0),
+    n310: UE_TimersAndConstants_N310 = @as(UE_TimersAndConstants_N310, .n1),
+    t311: UE_TimersAndConstants_T311 = @as(UE_TimersAndConstants_T311, .ms1000),
+    n311: UE_TimersAndConstants_N311 = @as(UE_TimersAndConstants_N311, .n1),
+    t319: UE_TimersAndConstants_T319 = @as(UE_TimersAndConstants_T319, .ms100),
     unknown_extension_payloads: []?[]u8 = &.{},
     unknown_extension_raw: runtime.BitString = .{},
     pub fn useTypedExtensions(self: *@This()) void { self.unknown_extension_raw = .{}; }
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
@@ -39,19 +65,26 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const UE_TimersAndConstants) runtime.
     const has_extensions: bool = v.unknown_extension_payloads.len > 0 or v.unknown_extension_raw.bit_len > 0;
     try b.encodeBoolean(has_extensions);
     b.setPath("UE_TimersAndConstants.t300");
-    try b.encodeEnumerated(@as(i64, v.t300), 8);
+    const _enum_int_696: i64 = @intFromEnum(v.t300);
+    try b.encodeEnumerated(_enum_int_696, 8);
     b.setPath("UE_TimersAndConstants.t301");
-    try b.encodeEnumerated(@as(i64, v.t301), 8);
+    const _enum_int_697: i64 = @intFromEnum(v.t301);
+    try b.encodeEnumerated(_enum_int_697, 8);
     b.setPath("UE_TimersAndConstants.t310");
-    try b.encodeEnumerated(@as(i64, v.t310), 7);
+    const _enum_int_698: i64 = @intFromEnum(v.t310);
+    try b.encodeEnumerated(_enum_int_698, 7);
     b.setPath("UE_TimersAndConstants.n310");
-    try b.encodeEnumerated(@as(i64, v.n310), 8);
+    const _enum_int_699: i64 = @intFromEnum(v.n310);
+    try b.encodeEnumerated(_enum_int_699, 8);
     b.setPath("UE_TimersAndConstants.t311");
-    try b.encodeEnumerated(@as(i64, v.t311), 7);
+    const _enum_int_700: i64 = @intFromEnum(v.t311);
+    try b.encodeEnumerated(_enum_int_700, 7);
     b.setPath("UE_TimersAndConstants.n311");
-    try b.encodeEnumerated(@as(i64, v.n311), 8);
+    const _enum_int_701: i64 = @intFromEnum(v.n311);
+    try b.encodeEnumerated(_enum_int_701, 8);
     b.setPath("UE_TimersAndConstants.t319");
-    try b.encodeEnumerated(@as(i64, v.t319), 8);
+    const _enum_int_702: i64 = @intFromEnum(v.t319);
+    try b.encodeEnumerated(_enum_int_702, 8);
     if (has_extensions) {
         if (v.unknown_extension_raw.bit_len > 0) {
             try b.writeBitStringRaw(v.unknown_extension_raw);
@@ -84,19 +117,19 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!UE_TimersAndConstants {
     var v: UE_TimersAndConstants = .{};
     const has_extensions = try b.decodeBoolean();
     b.setPath("UE_TimersAndConstants.t300");
-    v.t300 = try b.decodeEnumerated(8);
+    v.t300 = @enumFromInt(try b.decodeEnumerated(8));
     b.setPath("UE_TimersAndConstants.t301");
-    v.t301 = try b.decodeEnumerated(8);
+    v.t301 = @enumFromInt(try b.decodeEnumerated(8));
     b.setPath("UE_TimersAndConstants.t310");
-    v.t310 = try b.decodeEnumerated(7);
+    v.t310 = @enumFromInt(try b.decodeEnumerated(7));
     b.setPath("UE_TimersAndConstants.n310");
-    v.n310 = try b.decodeEnumerated(8);
+    v.n310 = @enumFromInt(try b.decodeEnumerated(8));
     b.setPath("UE_TimersAndConstants.t311");
-    v.t311 = try b.decodeEnumerated(7);
+    v.t311 = @enumFromInt(try b.decodeEnumerated(7));
     b.setPath("UE_TimersAndConstants.n311");
-    v.n311 = try b.decodeEnumerated(8);
+    v.n311 = @enumFromInt(try b.decodeEnumerated(8));
     b.setPath("UE_TimersAndConstants.t319");
-    v.t319 = try b.decodeEnumerated(8);
+    v.t319 = @enumFromInt(try b.decodeEnumerated(8));
     v.unknown_extension_payloads = &.{};
     v.unknown_extension_raw = .{};
     if (has_extensions) {

@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // AccessAndMobilityIndicationIEsValue is a CHOICE type for AccessAndMobilityIndicationIEs values
 pub const AccessAndMobilityIndicationIEsValue = union(enum) {
@@ -15,20 +16,37 @@ pub const AccessAndMobilityIndicationIEsValue = union(enum) {
     failure_reporting_without_rlf_report: *root.FailureReportingWithoutRLFReport,
     mro_for_ltm_information: *root.MROForLTM_Information,
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
@@ -48,25 +66,25 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const AccessAndMobilityIndicationIEsV
     switch (v.*) {
         .none => {},
         .transaction_id => |payload| {
-            try root.encode_TransactionID(b, payload);
+            try internal.encode_TransactionID(b, payload);
         },
         .ra_report_list => |payload| {
-            try root.encode_RAReportList(b, payload);
+            try internal.encode_RAReportList(b, payload);
         },
         .rlf_report_information_list => |payload| {
-            try root.encode_RLFReportInformationList(b, payload);
+            try internal.encode_RLFReportInformationList(b, payload);
         },
         .successful_ho_report_information_list => |payload| {
-            try root.encode_SuccessfulHOReportInformationList(b, payload);
+            try internal.encode_SuccessfulHOReportInformationList(b, payload);
         },
         .successful_ps_cell_change_report_information_list => |payload| {
-            try root.encode_SuccessfulPSCellChangeReportInformationList(b, payload);
+            try internal.encode_SuccessfulPSCellChangeReportInformationList(b, payload);
         },
         .failure_reporting_without_rlf_report => |payload| {
-            try root.encode_FailureReportingWithoutRLFReport(b, payload);
+            try internal.encode_FailureReportingWithoutRLFReport(b, payload);
         },
         .mro_for_ltm_information => |payload| {
-            try root.encode_MROForLTM_Information(b, payload);
+            try internal.encode_MROForLTM_Information(b, payload);
         },
     }
 }
@@ -80,7 +98,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!AccessAndMobilityIndication
         0 => {
             if (b.encoding == .aper) b.alignToByte();
             var val_tmp: root.TransactionID = undefined;
-            val_tmp = try root.decode_TransactionID(b);
+            val_tmp = try internal.decode_TransactionID(b);
             const ptr = try b.create(root.TransactionID);
             ptr.* = val_tmp;
             return .{ .transaction_id = ptr };
@@ -88,7 +106,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!AccessAndMobilityIndication
         1 => {
             if (b.encoding == .aper) b.alignToByte();
             var val_tmp: root.RAReportList = undefined;
-            val_tmp = try root.decode_RAReportList(b);
+            val_tmp = try internal.decode_RAReportList(b);
             const ptr = try b.create(root.RAReportList);
             ptr.* = val_tmp;
             return .{ .ra_report_list = ptr };
@@ -96,7 +114,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!AccessAndMobilityIndication
         2 => {
             if (b.encoding == .aper) b.alignToByte();
             var val_tmp: root.RLFReportInformationList = undefined;
-            val_tmp = try root.decode_RLFReportInformationList(b);
+            val_tmp = try internal.decode_RLFReportInformationList(b);
             const ptr = try b.create(root.RLFReportInformationList);
             ptr.* = val_tmp;
             return .{ .rlf_report_information_list = ptr };
@@ -104,7 +122,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!AccessAndMobilityIndication
         3 => {
             if (b.encoding == .aper) b.alignToByte();
             var val_tmp: root.SuccessfulHOReportInformationList = undefined;
-            val_tmp = try root.decode_SuccessfulHOReportInformationList(b);
+            val_tmp = try internal.decode_SuccessfulHOReportInformationList(b);
             const ptr = try b.create(root.SuccessfulHOReportInformationList);
             ptr.* = val_tmp;
             return .{ .successful_ho_report_information_list = ptr };
@@ -112,7 +130,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!AccessAndMobilityIndication
         4 => {
             if (b.encoding == .aper) b.alignToByte();
             var val_tmp: root.SuccessfulPSCellChangeReportInformationList = undefined;
-            val_tmp = try root.decode_SuccessfulPSCellChangeReportInformationList(b);
+            val_tmp = try internal.decode_SuccessfulPSCellChangeReportInformationList(b);
             const ptr = try b.create(root.SuccessfulPSCellChangeReportInformationList);
             ptr.* = val_tmp;
             return .{ .successful_ps_cell_change_report_information_list = ptr };
@@ -120,7 +138,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!AccessAndMobilityIndication
         5 => {
             if (b.encoding == .aper) b.alignToByte();
             var val_tmp: root.FailureReportingWithoutRLFReport = undefined;
-            val_tmp = try root.decode_FailureReportingWithoutRLFReport(b);
+            val_tmp = try internal.decode_FailureReportingWithoutRLFReport(b);
             const ptr = try b.create(root.FailureReportingWithoutRLFReport);
             ptr.* = val_tmp;
             return .{ .failure_reporting_without_rlf_report = ptr };
@@ -128,7 +146,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!AccessAndMobilityIndication
         6 => {
             if (b.encoding == .aper) b.alignToByte();
             var val_tmp: root.MROForLTM_Information = undefined;
-            val_tmp = try root.decode_MROForLTM_Information(b);
+            val_tmp = try internal.decode_MROForLTM_Information(b);
             const ptr = try b.create(root.MROForLTM_Information);
             ptr.* = val_tmp;
             return .{ .mro_for_ltm_information = ptr };

@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // DRBsToBeModified_List_ModRqd_SNterminated_Item is a SEQUENCE type
 pub const DRBsToBeModified_List_ModRqd_SNterminated_Item = struct {
@@ -19,20 +20,37 @@ pub const DRBsToBeModified_List_ModRqd_SNterminated_Item = struct {
     unknown_extension_raw: runtime.BitString = .{},
     pub fn useTypedExtensions(self: *@This()) void { self.unknown_extension_raw = .{}; }
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
@@ -49,61 +67,61 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const DRBsToBeModified_List_ModRqd_SN
     try b.encodeBoolean(v.qo_s_flows_mappedto_drb_mod_rqd_s_nterminated != null);
     try b.encodeBoolean(v.ie_extensions != null);
     b.setPath("DRBsToBeModified_List_ModRqd_SNterminated_Item.drb-ID");
-    try root.encode_DRB_ID(b, &v.drb_id);
+    try internal.encode_DRB_ID(b, &v.drb_id);
     if (v.sn_ul_pdcp_up_tnl_info != null) {
         b.setPath("DRBsToBeModified_List_ModRqd_SNterminated_Item.sN-UL-PDCP-UP-TNLInfo");
         if (v.sn_ul_pdcp_up_tnl_info) |*val| {
             runtime.ignore(val);
-            try root.encode_UPTransportParameters(b, &val.*);
+            try internal.encode_UPTransportParameters(b, &val.*);
         }
     }
     if (v.drb_qo_s != null) {
         b.setPath("DRBsToBeModified_List_ModRqd_SNterminated_Item.dRB-QoS");
         if (v.drb_qo_s) |*val| {
             runtime.ignore(val);
-            try root.encode_QoSFlowLevelQoSParameters(b, &val.*);
+            try internal.encode_QoSFlowLevelQoSParameters(b, &val.*);
         }
     }
     if (v.secondary_sn_ul_pdcp_up_tnl_info != null) {
         b.setPath("DRBsToBeModified_List_ModRqd_SNterminated_Item.secondary-SN-UL-PDCP-UP-TNLInfo");
         if (v.secondary_sn_ul_pdcp_up_tnl_info) |*val| {
             runtime.ignore(val);
-            try root.encode_UPTransportParameters(b, &val.*);
+            try internal.encode_UPTransportParameters(b, &val.*);
         }
     }
     if (v.ul_configuration != null) {
         b.setPath("DRBsToBeModified_List_ModRqd_SNterminated_Item.uL-Configuration");
         if (v.ul_configuration) |*val| {
             runtime.ignore(val);
-            try root.encode_ULConfiguration(b, &val.*);
+            try internal.encode_ULConfiguration(b, &val.*);
         }
     }
     if (v.pdcp_duplication_configuration != null) {
         b.setPath("DRBsToBeModified_List_ModRqd_SNterminated_Item.pdcpDuplicationConfiguration");
         if (v.pdcp_duplication_configuration) |*val| {
             runtime.ignore(val);
-            try root.encode_PDCPDuplicationConfiguration(b, &val.*);
+            try internal.encode_PDCPDuplicationConfiguration(b, &val.*);
         }
     }
     if (v.duplication_activation != null) {
         b.setPath("DRBsToBeModified_List_ModRqd_SNterminated_Item.duplicationActivation");
         if (v.duplication_activation) |*val| {
             runtime.ignore(val);
-            try root.encode_DuplicationActivation(b, &val.*);
+            try internal.encode_DuplicationActivation(b, &val.*);
         }
     }
     if (v.qo_s_flows_mappedto_drb_mod_rqd_s_nterminated != null) {
         b.setPath("DRBsToBeModified_List_ModRqd_SNterminated_Item.qoSFlowsMappedtoDRB-ModRqd-SNterminated");
         if (v.qo_s_flows_mappedto_drb_mod_rqd_s_nterminated) |*val| {
             runtime.ignore(val);
-            try root.encode_QoSFlowsModifiedMappedtoDRB_ModRqd_SNterminated(b, &val.*);
+            try internal.encode_QoSFlowsModifiedMappedtoDRB_ModRqd_SNterminated(b, &val.*);
         }
     }
     if (v.ie_extensions != null) {
         b.setPath("DRBsToBeModified_List_ModRqd_SNterminated_Item.iE-Extensions");
         if (v.ie_extensions) |*val| {
             runtime.ignore(val);
-            try runtime.encodeList(b, root.DRBsToBeModified_List_ModRqd_SNterminated_Item_ExtIEs, val.*, 1, root.maxProtocolExtensions, false, root.encode_DRBsToBeModified_List_ModRqd_SNterminated_Item_ExtIEs);
+            try runtime.encodeList(b, root.DRBsToBeModified_List_ModRqd_SNterminated_Item_ExtIEs, val.*, 1, root.maxProtocolExtensions, false, internal.encode_DRBsToBeModified_List_ModRqd_SNterminated_Item_ExtIEs);
         }
     }
     if (has_extensions) {
@@ -146,52 +164,52 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!DRBsToBeModified_List_ModRq
     const _p_7 = try b.decodeBoolean();
     const _p_8 = try b.decodeBoolean();
     b.setPath("DRBsToBeModified_List_ModRqd_SNterminated_Item.drb-ID");
-    v.drb_id = try root.decode_DRB_ID(b);
+    v.drb_id = try internal.decode_DRB_ID(b);
     if (_p_1) {
         b.setPath("DRBsToBeModified_List_ModRqd_SNterminated_Item.sN-UL-PDCP-UP-TNLInfo");
-        v.sn_ul_pdcp_up_tnl_info = try root.decode_UPTransportParameters(b);
+        v.sn_ul_pdcp_up_tnl_info = try internal.decode_UPTransportParameters(b);
     } else {
         v.sn_ul_pdcp_up_tnl_info = null;
     }
     if (_p_2) {
         b.setPath("DRBsToBeModified_List_ModRqd_SNterminated_Item.dRB-QoS");
-        v.drb_qo_s = try root.decode_QoSFlowLevelQoSParameters(b);
+        v.drb_qo_s = try internal.decode_QoSFlowLevelQoSParameters(b);
     } else {
         v.drb_qo_s = null;
     }
     if (_p_3) {
         b.setPath("DRBsToBeModified_List_ModRqd_SNterminated_Item.secondary-SN-UL-PDCP-UP-TNLInfo");
-        v.secondary_sn_ul_pdcp_up_tnl_info = try root.decode_UPTransportParameters(b);
+        v.secondary_sn_ul_pdcp_up_tnl_info = try internal.decode_UPTransportParameters(b);
     } else {
         v.secondary_sn_ul_pdcp_up_tnl_info = null;
     }
     if (_p_4) {
         b.setPath("DRBsToBeModified_List_ModRqd_SNterminated_Item.uL-Configuration");
-        v.ul_configuration = try root.decode_ULConfiguration(b);
+        v.ul_configuration = try internal.decode_ULConfiguration(b);
     } else {
         v.ul_configuration = null;
     }
     if (_p_5) {
         b.setPath("DRBsToBeModified_List_ModRqd_SNterminated_Item.pdcpDuplicationConfiguration");
-        v.pdcp_duplication_configuration = try root.decode_PDCPDuplicationConfiguration(b);
+        v.pdcp_duplication_configuration = try internal.decode_PDCPDuplicationConfiguration(b);
     } else {
         v.pdcp_duplication_configuration = null;
     }
     if (_p_6) {
         b.setPath("DRBsToBeModified_List_ModRqd_SNterminated_Item.duplicationActivation");
-        v.duplication_activation = try root.decode_DuplicationActivation(b);
+        v.duplication_activation = try internal.decode_DuplicationActivation(b);
     } else {
         v.duplication_activation = null;
     }
     if (_p_7) {
         b.setPath("DRBsToBeModified_List_ModRqd_SNterminated_Item.qoSFlowsMappedtoDRB-ModRqd-SNterminated");
-        v.qo_s_flows_mappedto_drb_mod_rqd_s_nterminated = try root.decode_QoSFlowsModifiedMappedtoDRB_ModRqd_SNterminated(b);
+        v.qo_s_flows_mappedto_drb_mod_rqd_s_nterminated = try internal.decode_QoSFlowsModifiedMappedtoDRB_ModRqd_SNterminated(b);
     } else {
         v.qo_s_flows_mappedto_drb_mod_rqd_s_nterminated = null;
     }
     if (_p_8) {
         b.setPath("DRBsToBeModified_List_ModRqd_SNterminated_Item.iE-Extensions");
-        v.ie_extensions = try runtime.decodeList(b, root.DRBsToBeModified_List_ModRqd_SNterminated_Item_ExtIEs, 1, root.maxProtocolExtensions, false, root.decode_DRBsToBeModified_List_ModRqd_SNterminated_Item_ExtIEs);
+        v.ie_extensions = try runtime.decodeList(b, root.DRBsToBeModified_List_ModRqd_SNterminated_Item_ExtIEs, 1, root.maxProtocolExtensions, false, internal.decode_DRBsToBeModified_List_ModRqd_SNterminated_Item_ExtIEs);
     } else {
         v.ie_extensions = null;
     }
@@ -232,7 +250,7 @@ pub fn validateImpl(v: *const DRBsToBeModified_List_ModRqd_SNterminated_Item) ru
             for (items[0..item_i]) |prev| {
                 if (prev.id == item.id) return error.ConstraintViolation;
             }
-            root.validate_DRBsToBeModified_List_ModRqd_SNterminated_Item_ExtIEs(&item) catch return error.ConstraintViolation;
+            internal.validate_DRBsToBeModified_List_ModRqd_SNterminated_Item_ExtIEs(&item) catch return error.ConstraintViolation;
         }
     }
     return;

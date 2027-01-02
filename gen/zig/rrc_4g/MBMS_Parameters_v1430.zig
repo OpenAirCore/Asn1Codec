@@ -3,28 +3,51 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
+
+pub const MBMS_Parameters_v1430_FembmsDedicatedCell_r14 = enum(i64) { supported = 0, };
+pub const MBMS_Parameters_v1430_FembmsMixedCell_r14 = enum(i64) { supported = 0, };
+pub const MBMS_Parameters_v1430_SubcarrierSpacingMBMS_khz7dot5_r14 = enum(i64) { supported = 0, };
+pub const MBMS_Parameters_v1430_SubcarrierSpacingMBMS_khz1dot25_r14 = enum(i64) { supported = 0, };
 
 // MBMS_Parameters_v1430 is a SEQUENCE type
 pub const MBMS_Parameters_v1430 = struct {
-    fembms_dedicated_cell_r14: ?i64 = null,
-    fembms_mixed_cell_r14: ?i64 = null,
-    subcarrier_spacing_mbms_khz7dot5_r14: ?i64 = null,
-    subcarrier_spacing_mbms_khz1dot25_r14: ?i64 = null,
+    fembms_dedicated_cell_r14: ?MBMS_Parameters_v1430_FembmsDedicatedCell_r14 = null,
+    fembms_mixed_cell_r14: ?MBMS_Parameters_v1430_FembmsMixedCell_r14 = null,
+    subcarrier_spacing_mbms_khz7dot5_r14: ?MBMS_Parameters_v1430_SubcarrierSpacingMBMS_khz7dot5_r14 = null,
+    subcarrier_spacing_mbms_khz1dot25_r14: ?MBMS_Parameters_v1430_SubcarrierSpacingMBMS_khz1dot25_r14 = null,
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
@@ -38,28 +61,32 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const MBMS_Parameters_v1430) runtime.
         b.setPath("MBMS_Parameters_v1430.fembmsDedicatedCell-r14");
         if (v.fembms_dedicated_cell_r14) |*val| {
             runtime.ignore(val);
-            try b.encodeEnumerated(@as(i64, val.*), 1);
+            const _enum_int_1109: i64 = @intFromEnum(val.*);
+            try b.encodeEnumerated(_enum_int_1109, 1);
         }
     }
     if (v.fembms_mixed_cell_r14 != null) {
         b.setPath("MBMS_Parameters_v1430.fembmsMixedCell-r14");
         if (v.fembms_mixed_cell_r14) |*val| {
             runtime.ignore(val);
-            try b.encodeEnumerated(@as(i64, val.*), 1);
+            const _enum_int_1110: i64 = @intFromEnum(val.*);
+            try b.encodeEnumerated(_enum_int_1110, 1);
         }
     }
     if (v.subcarrier_spacing_mbms_khz7dot5_r14 != null) {
         b.setPath("MBMS_Parameters_v1430.subcarrierSpacingMBMS-khz7dot5-r14");
         if (v.subcarrier_spacing_mbms_khz7dot5_r14) |*val| {
             runtime.ignore(val);
-            try b.encodeEnumerated(@as(i64, val.*), 1);
+            const _enum_int_1111: i64 = @intFromEnum(val.*);
+            try b.encodeEnumerated(_enum_int_1111, 1);
         }
     }
     if (v.subcarrier_spacing_mbms_khz1dot25_r14 != null) {
         b.setPath("MBMS_Parameters_v1430.subcarrierSpacingMBMS-khz1dot25-r14");
         if (v.subcarrier_spacing_mbms_khz1dot25_r14) |*val| {
             runtime.ignore(val);
-            try b.encodeEnumerated(@as(i64, val.*), 1);
+            const _enum_int_1112: i64 = @intFromEnum(val.*);
+            try b.encodeEnumerated(_enum_int_1112, 1);
         }
     }
 }
@@ -75,25 +102,25 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!MBMS_Parameters_v1430 {
     const _p_3 = try b.decodeBoolean();
     if (_p_0) {
         b.setPath("MBMS_Parameters_v1430.fembmsDedicatedCell-r14");
-        v.fembms_dedicated_cell_r14 = try b.decodeEnumerated(1);
+        v.fembms_dedicated_cell_r14 = @enumFromInt(try b.decodeEnumerated(1));
     } else {
         v.fembms_dedicated_cell_r14 = null;
     }
     if (_p_1) {
         b.setPath("MBMS_Parameters_v1430.fembmsMixedCell-r14");
-        v.fembms_mixed_cell_r14 = try b.decodeEnumerated(1);
+        v.fembms_mixed_cell_r14 = @enumFromInt(try b.decodeEnumerated(1));
     } else {
         v.fembms_mixed_cell_r14 = null;
     }
     if (_p_2) {
         b.setPath("MBMS_Parameters_v1430.subcarrierSpacingMBMS-khz7dot5-r14");
-        v.subcarrier_spacing_mbms_khz7dot5_r14 = try b.decodeEnumerated(1);
+        v.subcarrier_spacing_mbms_khz7dot5_r14 = @enumFromInt(try b.decodeEnumerated(1));
     } else {
         v.subcarrier_spacing_mbms_khz7dot5_r14 = null;
     }
     if (_p_3) {
         b.setPath("MBMS_Parameters_v1430.subcarrierSpacingMBMS-khz1dot25-r14");
-        v.subcarrier_spacing_mbms_khz1dot25_r14 = try b.decodeEnumerated(1);
+        v.subcarrier_spacing_mbms_khz1dot25_r14 = @enumFromInt(try b.decodeEnumerated(1));
     } else {
         v.subcarrier_spacing_mbms_khz1dot25_r14 = null;
     }

@@ -3,39 +3,62 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
+
+pub const SRS_ResourceSet_Usage = enum(i64) { beam_management = 0, codebook = 1, non_codebook = 2, antenna_switching = 3, };
+pub const SRS_ResourceSet_Srs_PowerControlAdjustmentStates = enum(i64) { same_as_fci2 = 0, separate_closed_loop = 1, };
+pub const SRS_ResourceSet_UsagePDC_r17 = enum(i64) { true = 0, };
+pub const SRS_ResourceSet_FollowUnifiedTCIstateSRS_r17 = enum(i64) { enabled = 0, };
 
 // SRS_ResourceSet is a SEQUENCE type
 pub const SRS_ResourceSet = struct {
     srs_resource_set_id: root.SRS_ResourceSetId = 0,
     srs_resource_id_list: ?[]root.SRS_ResourceId = null,
     resource_type: root.SRS_ResourceSet_ResourceType = .{ .none = {} },
-    usage: i64 = 0,
+    usage: SRS_ResourceSet_Usage = @as(SRS_ResourceSet_Usage, .beam_management),
     alpha: ?root.Alpha = null,
     p0: ?i64 = null,
     pathloss_reference_rs: ?root.PathlossReferenceRS_Config = null,
-    srs_power_control_adjustment_states: ?i64 = null,
+    srs_power_control_adjustment_states: ?SRS_ResourceSet_Srs_PowerControlAdjustmentStates = null,
     pathloss_reference_rs_list_r16: ?root.SetupRelease = null,
-    usage_pdc_r17: ?i64 = null,
+    usage_pdc_r17: ?SRS_ResourceSet_UsagePDC_r17 = null,
     available_slot_offset_list_r17: ?[]root.AvailableSlotOffset_r17 = null,
-    follow_unified_tc_istate_srs_r17: ?i64 = null,
+    follow_unified_tc_istate_srs_r17: ?SRS_ResourceSet_FollowUnifiedTCIstateSRS_r17 = null,
     unknown_extension_payloads: []?[]u8 = &.{},
     unknown_extension_raw: runtime.BitString = .{},
     pub fn useTypedExtensions(self: *@This()) void { self.unknown_extension_raw = .{}; }
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
@@ -53,23 +76,24 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const SRS_ResourceSet) runtime.Error!
     try b.encodeBoolean(v.pathloss_reference_rs != null);
     try b.encodeBoolean(v.srs_power_control_adjustment_states != null);
     b.setPath("SRS_ResourceSet.srs-ResourceSetId");
-    try root.encode_SRS_ResourceSetId(b, &v.srs_resource_set_id);
+    try internal.encode_SRS_ResourceSetId(b, &v.srs_resource_set_id);
     if (v.srs_resource_id_list != null) {
         b.setPath("SRS_ResourceSet.srs-ResourceIdList");
         if (v.srs_resource_id_list) |*val| {
             runtime.ignore(val);
-            try runtime.encodeList(b, root.SRS_ResourceId, val.*, 1, 16, false, root.encode_SRS_ResourceId);
+            try runtime.encodeList(b, root.SRS_ResourceId, val.*, 1, 16, false, internal.encode_SRS_ResourceId);
         }
     }
     b.setPath("SRS_ResourceSet.resourceType");
-    try root.encode_SRS_ResourceSet_ResourceType(b, &v.resource_type);
+    try internal.encode_SRS_ResourceSet_ResourceType(b, &v.resource_type);
     b.setPath("SRS_ResourceSet.usage");
-    try b.encodeEnumerated(@as(i64, v.usage), 4);
+    const _enum_int_673: i64 = @intFromEnum(v.usage);
+    try b.encodeEnumerated(_enum_int_673, 4);
     if (v.alpha != null) {
         b.setPath("SRS_ResourceSet.alpha");
         if (v.alpha) |*val| {
             runtime.ignore(val);
-            try root.encode_Alpha(b, &val.*);
+            try internal.encode_Alpha(b, &val.*);
         }
     }
     if (v.p0 != null) {
@@ -83,14 +107,15 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const SRS_ResourceSet) runtime.Error!
         b.setPath("SRS_ResourceSet.pathlossReferenceRS");
         if (v.pathloss_reference_rs) |*val| {
             runtime.ignore(val);
-            try root.encode_PathlossReferenceRS_Config(b, &val.*);
+            try internal.encode_PathlossReferenceRS_Config(b, &val.*);
         }
     }
     if (v.srs_power_control_adjustment_states != null) {
         b.setPath("SRS_ResourceSet.srs-PowerControlAdjustmentStates");
         if (v.srs_power_control_adjustment_states) |*val| {
             runtime.ignore(val);
-            try b.encodeEnumerated(@as(i64, val.*), 2);
+            const _enum_int_674: i64 = @intFromEnum(val.*);
+            try b.encodeEnumerated(_enum_int_674, 2);
         }
     }
     if (has_extensions) {
@@ -120,7 +145,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const SRS_ResourceSet) runtime.Error!
                 group_payload_0.setPath("SRS_ResourceSet.pathlossReferenceRSList-r16");
                 if (v.pathloss_reference_rs_list_r16) |*val| {
                     runtime.ignore(val);
-                    try root.encode_SetupRelease(group_payload_0, &val.*);
+                    try internal.encode_SetupRelease(group_payload_0, &val.*);
                 }
             }
             const _group_bytes = group_payload_0.bytes();
@@ -143,21 +168,23 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const SRS_ResourceSet) runtime.Error!
                 group_payload_1.setPath("SRS_ResourceSet.usagePDC-r17");
                 if (v.usage_pdc_r17) |*val| {
                     runtime.ignore(val);
-                    try group_payload_1.encodeEnumerated(@as(i64, val.*), 1);
+                    const _enum_int_675: i64 = @intFromEnum(val.*);
+                    try group_payload_1.encodeEnumerated(_enum_int_675, 1);
                 }
             }
             if (v.available_slot_offset_list_r17 != null) {
                 group_payload_1.setPath("SRS_ResourceSet.availableSlotOffsetList-r17");
                 if (v.available_slot_offset_list_r17) |*val| {
                     runtime.ignore(val);
-                    try runtime.encodeList(group_payload_1, root.AvailableSlotOffset_r17, val.*, 1, 4, false, root.encode_AvailableSlotOffset_r17);
+                    try runtime.encodeList(group_payload_1, root.AvailableSlotOffset_r17, val.*, 1, 4, false, internal.encode_AvailableSlotOffset_r17);
                 }
             }
             if (v.follow_unified_tc_istate_srs_r17 != null) {
                 group_payload_1.setPath("SRS_ResourceSet.followUnifiedTCIstateSRS-r17");
                 if (v.follow_unified_tc_istate_srs_r17) |*val| {
                     runtime.ignore(val);
-                    try group_payload_1.encodeEnumerated(@as(i64, val.*), 1);
+                    const _enum_int_676: i64 = @intFromEnum(val.*);
+                    try group_payload_1.encodeEnumerated(_enum_int_676, 1);
                 }
             }
             const _group_bytes = group_payload_1.bytes();
@@ -191,20 +218,20 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SRS_ResourceSet {
     const _p_6 = try b.decodeBoolean();
     const _p_7 = try b.decodeBoolean();
     b.setPath("SRS_ResourceSet.srs-ResourceSetId");
-    v.srs_resource_set_id = try root.decode_SRS_ResourceSetId(b);
+    v.srs_resource_set_id = try internal.decode_SRS_ResourceSetId(b);
     if (_p_1) {
         b.setPath("SRS_ResourceSet.srs-ResourceIdList");
-        v.srs_resource_id_list = try runtime.decodeList(b, root.SRS_ResourceId, 1, 16, false, root.decode_SRS_ResourceId);
+        v.srs_resource_id_list = try runtime.decodeList(b, root.SRS_ResourceId, 1, 16, false, internal.decode_SRS_ResourceId);
     } else {
         v.srs_resource_id_list = null;
     }
     b.setPath("SRS_ResourceSet.resourceType");
-    v.resource_type = try root.decode_SRS_ResourceSet_ResourceType(b);
+    v.resource_type = try internal.decode_SRS_ResourceSet_ResourceType(b);
     b.setPath("SRS_ResourceSet.usage");
-    v.usage = try b.decodeEnumerated(4);
+    v.usage = @enumFromInt(try b.decodeEnumerated(4));
     if (_p_4) {
         b.setPath("SRS_ResourceSet.alpha");
-        v.alpha = try root.decode_Alpha(b);
+        v.alpha = try internal.decode_Alpha(b);
     } else {
         v.alpha = null;
     }
@@ -216,13 +243,13 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SRS_ResourceSet {
     }
     if (_p_6) {
         b.setPath("SRS_ResourceSet.pathlossReferenceRS");
-        v.pathloss_reference_rs = try root.decode_PathlossReferenceRS_Config(b);
+        v.pathloss_reference_rs = try internal.decode_PathlossReferenceRS_Config(b);
     } else {
         v.pathloss_reference_rs = null;
     }
     if (_p_7) {
         b.setPath("SRS_ResourceSet.srs-PowerControlAdjustmentStates");
-        v.srs_power_control_adjustment_states = try b.decodeEnumerated(2);
+        v.srs_power_control_adjustment_states = @enumFromInt(try b.decodeEnumerated(2));
     } else {
         v.srs_power_control_adjustment_states = null;
     }
@@ -256,7 +283,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SRS_ResourceSet {
                     const p_0 = try payload.decodeBoolean();
                     if (p_0) {
                         payload.setPath("SRS_ResourceSet.pathlossReferenceRSList-r16");
-                        v.pathloss_reference_rs_list_r16 = try root.decode_SetupRelease(payload);
+                        v.pathloss_reference_rs_list_r16 = try internal.decode_SetupRelease(payload);
                     } else {
                         v.pathloss_reference_rs_list_r16 = null;
                     }
@@ -267,19 +294,19 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SRS_ResourceSet {
                     const p_2 = try payload.decodeBoolean();
                     if (p_0) {
                         payload.setPath("SRS_ResourceSet.usagePDC-r17");
-                        v.usage_pdc_r17 = try payload.decodeEnumerated(1);
+                        v.usage_pdc_r17 = @enumFromInt(try payload.decodeEnumerated(1));
                     } else {
                         v.usage_pdc_r17 = null;
                     }
                     if (p_1) {
                         payload.setPath("SRS_ResourceSet.availableSlotOffsetList-r17");
-                        v.available_slot_offset_list_r17 = try runtime.decodeList(payload, root.AvailableSlotOffset_r17, 1, 4, false, root.decode_AvailableSlotOffset_r17);
+                        v.available_slot_offset_list_r17 = try runtime.decodeList(payload, root.AvailableSlotOffset_r17, 1, 4, false, internal.decode_AvailableSlotOffset_r17);
                     } else {
                         v.available_slot_offset_list_r17 = null;
                     }
                     if (p_2) {
                         payload.setPath("SRS_ResourceSet.followUnifiedTCIstateSRS-r17");
-                        v.follow_unified_tc_istate_srs_r17 = try payload.decodeEnumerated(1);
+                        v.follow_unified_tc_istate_srs_r17 = @enumFromInt(try payload.decodeEnumerated(1));
                     } else {
                         v.follow_unified_tc_istate_srs_r17 = null;
                     }

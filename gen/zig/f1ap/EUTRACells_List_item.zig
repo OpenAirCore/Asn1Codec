@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // EUTRACells_List_item is a SEQUENCE type
 pub const EUTRACells_List_item = struct {
@@ -10,20 +11,37 @@ pub const EUTRACells_List_item = struct {
     served_eutra_cells_information: root.Served_EUTRA_Cells_Information = .{},
     ie_extensions: ?[]root.EUTRACells_List_itemExtIEs = null,
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
@@ -31,14 +49,14 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const EUTRACells_List_item) runtime.E
     b.setPath("EUTRACells_List_item");
     try b.encodeBoolean(v.ie_extensions != null);
     b.setPath("EUTRACells_List_item.eUTRA-Cell-ID");
-    try root.encode_EUTRA_Cell_ID(b, &v.eutra_cell_id);
+    try internal.encode_EUTRA_Cell_ID(b, &v.eutra_cell_id);
     b.setPath("EUTRACells_List_item.served-EUTRA-Cells-Information");
-    try root.encode_Served_EUTRA_Cells_Information(b, &v.served_eutra_cells_information);
+    try internal.encode_Served_EUTRA_Cells_Information(b, &v.served_eutra_cells_information);
     if (v.ie_extensions != null) {
         b.setPath("EUTRACells_List_item.iE-Extensions");
         if (v.ie_extensions) |*val| {
             runtime.ignore(val);
-            try runtime.encodeList(b, root.EUTRACells_List_itemExtIEs, val.*, 1, root.maxProtocolExtensions, false, root.encode_EUTRACells_List_itemExtIEs);
+            try runtime.encodeList(b, root.EUTRACells_List_itemExtIEs, val.*, 1, root.maxProtocolExtensions, false, internal.encode_EUTRACells_List_itemExtIEs);
         }
     }
 }
@@ -50,12 +68,12 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!EUTRACells_List_item {
     var v: EUTRACells_List_item = .{};
     const _p_2 = try b.decodeBoolean();
     b.setPath("EUTRACells_List_item.eUTRA-Cell-ID");
-    v.eutra_cell_id = try root.decode_EUTRA_Cell_ID(b);
+    v.eutra_cell_id = try internal.decode_EUTRA_Cell_ID(b);
     b.setPath("EUTRACells_List_item.served-EUTRA-Cells-Information");
-    v.served_eutra_cells_information = try root.decode_Served_EUTRA_Cells_Information(b);
+    v.served_eutra_cells_information = try internal.decode_Served_EUTRA_Cells_Information(b);
     if (_p_2) {
         b.setPath("EUTRACells_List_item.iE-Extensions");
-        v.ie_extensions = try runtime.decodeList(b, root.EUTRACells_List_itemExtIEs, 1, root.maxProtocolExtensions, false, root.decode_EUTRACells_List_itemExtIEs);
+        v.ie_extensions = try runtime.decodeList(b, root.EUTRACells_List_itemExtIEs, 1, root.maxProtocolExtensions, false, internal.decode_EUTRACells_List_itemExtIEs);
     } else {
         v.ie_extensions = null;
     }

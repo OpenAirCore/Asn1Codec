@@ -3,28 +3,48 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
+
+pub const OTDOA_TargetDeviceErrorCauses_Cause = enum(i64) { undefined = 0, assistance_data_missing = 1, unable_to_measure_reference_cell = 2, unable_to_measure_any_neighbour_cell = 3, attempted_but_unable_to_measure_some_neighbour_cells = 4, _, };
 
 // OTDOA_TargetDeviceErrorCauses is a SEQUENCE type
 pub const OTDOA_TargetDeviceErrorCauses = struct {
-    cause: i64 = 0,
+    cause: OTDOA_TargetDeviceErrorCauses_Cause = @as(OTDOA_TargetDeviceErrorCauses_Cause, .undefined),
     unknown_extension_payloads: []?[]u8 = &.{},
     unknown_extension_raw: runtime.BitString = .{},
     pub fn useTypedExtensions(self: *@This()) void { self.unknown_extension_raw = .{}; }
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
@@ -33,12 +53,13 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const OTDOA_TargetDeviceErrorCauses) 
     const has_extensions: bool = v.unknown_extension_payloads.len > 0 or v.unknown_extension_raw.bit_len > 0;
     try b.encodeBoolean(has_extensions);
     b.setPath("OTDOA_TargetDeviceErrorCauses.cause");
-    if (v.cause < 5) {
+    const _enum_int_415: i64 = @intFromEnum(v.cause);
+    if (_enum_int_415 < 5) {
         try b.encodeBoolean(false);
-        try b.encodeConstrainedInt(@as(i64, v.cause), 0, 4);
+        try b.encodeConstrainedInt(_enum_int_415, 0, 4);
     } else {
         try b.encodeBoolean(true);
-        try b.encodeNormallySmallLength(@as(i64, v.cause) - 5);
+        try b.encodeNormallySmallLength(_enum_int_415 - 5);
     }
     if (has_extensions) {
         if (v.unknown_extension_raw.bit_len > 0) {
@@ -72,12 +93,13 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!OTDOA_TargetDeviceErrorCaus
     var v: OTDOA_TargetDeviceErrorCauses = .{};
     const has_extensions = try b.decodeBoolean();
     b.setPath("OTDOA_TargetDeviceErrorCauses.cause");
-    const _ext_val_103 = try b.decodeBoolean();
-    if (_ext_val_103) {
-        const _ns_val_104 = try b.decodeNormallySmallLength();
-        v.cause = 5 + _ns_val_104;
+    const _ext_val_416 = try b.decodeBoolean();
+    if (_ext_val_416) {
+        const _ns_val_417 = try b.decodeNormallySmallLength();
+        const _enum_raw_418 = std.math.add(i64, 5, _ns_val_417) catch return b.fail(error.ConstraintViolation);
+        v.cause = @enumFromInt(_enum_raw_418);
     } else {
-        v.cause = try b.decodeConstrainedInt(0, 4);
+        v.cause = @enumFromInt(try b.decodeConstrainedInt(0, 4));
     }
     v.unknown_extension_payloads = &.{};
     v.unknown_extension_raw = .{};

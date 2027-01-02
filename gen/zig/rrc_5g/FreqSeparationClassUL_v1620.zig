@@ -3,20 +3,28 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // FreqSeparationClassUL_v1620 is an ENUMERATED type
-pub const FreqSeparationClassUL_v1620 = i64;
+pub const FreqSeparationClassUL_v1620 = enum(i64) {
+    mhz1000 = 0,
+};
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const FreqSeparationClassUL_v1620) runtime.Error!void {
     b.setPath("FreqSeparationClassUL_v1620");
-    try b.encodeEnumerated(v.*, 1);
+    const _int: i64 = @intFromEnum(v.*);
+    try b.encodeEnumerated(_int, 1);
 }
 
 pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!FreqSeparationClassUL_v1620 {
     try b.enter();
     defer b.leave();
     b.setPath("FreqSeparationClassUL_v1620");
-    return try b.decodeEnumerated(1);
+    const _raw = try b.decodeEnumerated(1);
+    return switch (_raw) {
+        0 => .mhz1000,
+        else => return b.fail(error.InvalidEnum),
+    };
 }
 
 pub fn validateImpl(v: *const FreqSeparationClassUL_v1620) runtime.Error!void { _ = v; }

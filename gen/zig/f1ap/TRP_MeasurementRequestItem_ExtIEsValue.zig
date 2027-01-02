@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // TRP_MeasurementRequestItem_ExtIEsValue is a CHOICE type for TRP_MeasurementRequestItem_ExtIEs values
 pub const TRP_MeasurementRequestItem_ExtIEsValue = union(enum) {
@@ -12,20 +13,37 @@ pub const TRP_MeasurementRequestItem_ExtIEsValue = union(enum) {
     number_of_trp_rx_teg: *root.NumberOfTRPRxTEG,
     number_of_trp_rx_tx_teg: *root.NumberOfTRPRxTxTEG,
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
@@ -42,16 +60,16 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const TRP_MeasurementRequestItem_ExtI
     switch (v.*) {
         .none => {},
         .nrcgi => |payload| {
-            try root.encode_NRCGI(b, payload);
+            try internal.encode_NRCGI(b, payload);
         },
         .ao_a_assistance_info => |payload| {
-            try root.encode_AoA_AssistanceInfo(b, payload);
+            try internal.encode_AoA_AssistanceInfo(b, payload);
         },
         .number_of_trp_rx_teg => |payload| {
-            try root.encode_NumberOfTRPRxTEG(b, payload);
+            try internal.encode_NumberOfTRPRxTEG(b, payload);
         },
         .number_of_trp_rx_tx_teg => |payload| {
-            try root.encode_NumberOfTRPRxTxTEG(b, payload);
+            try internal.encode_NumberOfTRPRxTxTEG(b, payload);
         },
     }
 }
@@ -65,7 +83,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!TRP_MeasurementRequestItem_
         0 => {
             if (b.encoding == .aper) b.alignToByte();
             var val_tmp: root.NRCGI = undefined;
-            val_tmp = try root.decode_NRCGI(b);
+            val_tmp = try internal.decode_NRCGI(b);
             const ptr = try b.create(root.NRCGI);
             ptr.* = val_tmp;
             return .{ .nrcgi = ptr };
@@ -73,7 +91,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!TRP_MeasurementRequestItem_
         1 => {
             if (b.encoding == .aper) b.alignToByte();
             var val_tmp: root.AoA_AssistanceInfo = undefined;
-            val_tmp = try root.decode_AoA_AssistanceInfo(b);
+            val_tmp = try internal.decode_AoA_AssistanceInfo(b);
             const ptr = try b.create(root.AoA_AssistanceInfo);
             ptr.* = val_tmp;
             return .{ .ao_a_assistance_info = ptr };
@@ -81,7 +99,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!TRP_MeasurementRequestItem_
         2 => {
             if (b.encoding == .aper) b.alignToByte();
             var val_tmp: root.NumberOfTRPRxTEG = undefined;
-            val_tmp = try root.decode_NumberOfTRPRxTEG(b);
+            val_tmp = try internal.decode_NumberOfTRPRxTEG(b);
             const ptr = try b.create(root.NumberOfTRPRxTEG);
             ptr.* = val_tmp;
             return .{ .number_of_trp_rx_teg = ptr };
@@ -89,7 +107,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!TRP_MeasurementRequestItem_
         3 => {
             if (b.encoding == .aper) b.alignToByte();
             var val_tmp: root.NumberOfTRPRxTxTEG = undefined;
-            val_tmp = try root.decode_NumberOfTRPRxTxTEG(b);
+            val_tmp = try internal.decode_NumberOfTRPRxTxTEG(b);
             const ptr = try b.create(root.NumberOfTRPRxTxTEG);
             ptr.* = val_tmp;
             return .{ .number_of_trp_rx_tx_teg = ptr };

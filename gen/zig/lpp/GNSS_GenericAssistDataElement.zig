@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // GNSS_GenericAssistDataElement is a SEQUENCE type
 pub const GNSS_GenericAssistDataElement = struct {
@@ -42,20 +43,37 @@ pub const GNSS_GenericAssistDataElement = struct {
     unknown_extension_raw: runtime.BitString = .{},
     pub fn useTypedExtensions(self: *@This()) void { self.unknown_extension_raw = .{}; }
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
@@ -95,75 +113,75 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const GNSS_GenericAssistDataElement) 
     try b.encodeBoolean(v.gnss_utc_model != null);
     try b.encodeBoolean(v.gnss_auxiliary_information != null);
     b.setPath("GNSS_GenericAssistDataElement.gnss-ID");
-    try root.encode_GNSS_ID(b, &v.gnss_id);
+    try internal.encode_GNSS_ID(b, &v.gnss_id);
     if (v.sbas_id != null) {
         b.setPath("GNSS_GenericAssistDataElement.sbas-ID");
         if (v.sbas_id) |*val| {
             runtime.ignore(val);
-            try root.encode_SBAS_ID(b, &val.*);
+            try internal.encode_SBAS_ID(b, &val.*);
         }
     }
     if (v.gnss_time_models != null) {
         b.setPath("GNSS_GenericAssistDataElement.gnss-TimeModels");
         if (v.gnss_time_models) |*val| {
             runtime.ignore(val);
-            try root.encode_GNSS_TimeModelList(b, &val.*);
+            try internal.encode_GNSS_TimeModelList(b, &val.*);
         }
     }
     if (v.gnss_differential_corrections != null) {
         b.setPath("GNSS_GenericAssistDataElement.gnss-DifferentialCorrections");
         if (v.gnss_differential_corrections) |*val| {
             runtime.ignore(val);
-            try root.encode_GNSS_DifferentialCorrections(b, &val.*);
+            try internal.encode_GNSS_DifferentialCorrections(b, &val.*);
         }
     }
     if (v.gnss_navigation_model != null) {
         b.setPath("GNSS_GenericAssistDataElement.gnss-NavigationModel");
         if (v.gnss_navigation_model) |*val| {
             runtime.ignore(val);
-            try root.encode_GNSS_NavigationModel(b, &val.*);
+            try internal.encode_GNSS_NavigationModel(b, &val.*);
         }
     }
     if (v.gnss_real_time_integrity != null) {
         b.setPath("GNSS_GenericAssistDataElement.gnss-RealTimeIntegrity");
         if (v.gnss_real_time_integrity) |*val| {
             runtime.ignore(val);
-            try root.encode_GNSS_RealTimeIntegrity(b, &val.*);
+            try internal.encode_GNSS_RealTimeIntegrity(b, &val.*);
         }
     }
     if (v.gnss_data_bit_assistance != null) {
         b.setPath("GNSS_GenericAssistDataElement.gnss-DataBitAssistance");
         if (v.gnss_data_bit_assistance) |*val| {
             runtime.ignore(val);
-            try root.encode_GNSS_DataBitAssistance(b, &val.*);
+            try internal.encode_GNSS_DataBitAssistance(b, &val.*);
         }
     }
     if (v.gnss_acquisition_assistance != null) {
         b.setPath("GNSS_GenericAssistDataElement.gnss-AcquisitionAssistance");
         if (v.gnss_acquisition_assistance) |*val| {
             runtime.ignore(val);
-            try root.encode_GNSS_AcquisitionAssistance(b, &val.*);
+            try internal.encode_GNSS_AcquisitionAssistance(b, &val.*);
         }
     }
     if (v.gnss_almanac != null) {
         b.setPath("GNSS_GenericAssistDataElement.gnss-Almanac");
         if (v.gnss_almanac) |*val| {
             runtime.ignore(val);
-            try root.encode_GNSS_Almanac(b, &val.*);
+            try internal.encode_GNSS_Almanac(b, &val.*);
         }
     }
     if (v.gnss_utc_model != null) {
         b.setPath("GNSS_GenericAssistDataElement.gnss-UTC-Model");
         if (v.gnss_utc_model) |*val| {
             runtime.ignore(val);
-            try root.encode_GNSS_UTC_Model(b, &val.*);
+            try internal.encode_GNSS_UTC_Model(b, &val.*);
         }
     }
     if (v.gnss_auxiliary_information != null) {
         b.setPath("GNSS_GenericAssistDataElement.gnss-AuxiliaryInformation");
         if (v.gnss_auxiliary_information) |*val| {
             runtime.ignore(val);
-            try root.encode_GNSS_AuxiliaryInformation(b, &val.*);
+            try internal.encode_GNSS_AuxiliaryInformation(b, &val.*);
         }
     }
     if (has_extensions) {
@@ -194,14 +212,14 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const GNSS_GenericAssistDataElement) 
                 group_payload_0.setPath("GNSS_GenericAssistDataElement.bds-DifferentialCorrections-r12");
                 if (v.bds_differential_corrections_r12) |*val| {
                     runtime.ignore(val);
-                    try root.encode_BDS_DifferentialCorrections_r12(group_payload_0, &val.*);
+                    try internal.encode_BDS_DifferentialCorrections_r12(group_payload_0, &val.*);
                 }
             }
             if (v.bds_grid_model_r12 != null) {
                 group_payload_0.setPath("GNSS_GenericAssistDataElement.bds-GridModel-r12");
                 if (v.bds_grid_model_r12) |*val| {
                     runtime.ignore(val);
-                    try root.encode_BDS_GridModelParameter_r12(group_payload_0, &val.*);
+                    try internal.encode_BDS_GridModelParameter_r12(group_payload_0, &val.*);
                 }
             }
             const _group_bytes = group_payload_0.bytes();
@@ -229,56 +247,56 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const GNSS_GenericAssistDataElement) 
                 group_payload_1.setPath("GNSS_GenericAssistDataElement.gnss-RTK-Observations-r15");
                 if (v.gnss_rtk_observations_r15) |*val| {
                     runtime.ignore(val);
-                    try root.encode_GNSS_RTK_Observations_r15(group_payload_1, &val.*);
+                    try internal.encode_GNSS_RTK_Observations_r15(group_payload_1, &val.*);
                 }
             }
             if (v.glo_rtk_bias_information_r15 != null) {
                 group_payload_1.setPath("GNSS_GenericAssistDataElement.glo-RTK-BiasInformation-r15");
                 if (v.glo_rtk_bias_information_r15) |*val| {
                     runtime.ignore(val);
-                    try root.encode_GLO_RTK_BiasInformation_r15(group_payload_1, &val.*);
+                    try internal.encode_GLO_RTK_BiasInformation_r15(group_payload_1, &val.*);
                 }
             }
             if (v.gnss_rtk_mac_correction_differences_r15 != null) {
                 group_payload_1.setPath("GNSS_GenericAssistDataElement.gnss-RTK-MAC-CorrectionDifferences-r15");
                 if (v.gnss_rtk_mac_correction_differences_r15) |*val| {
                     runtime.ignore(val);
-                    try root.encode_GNSS_RTK_MAC_CorrectionDifferences_r15(group_payload_1, &val.*);
+                    try internal.encode_GNSS_RTK_MAC_CorrectionDifferences_r15(group_payload_1, &val.*);
                 }
             }
             if (v.gnss_rtk_residuals_r15 != null) {
                 group_payload_1.setPath("GNSS_GenericAssistDataElement.gnss-RTK-Residuals-r15");
                 if (v.gnss_rtk_residuals_r15) |*val| {
                     runtime.ignore(val);
-                    try root.encode_GNSS_RTK_Residuals_r15(group_payload_1, &val.*);
+                    try internal.encode_GNSS_RTK_Residuals_r15(group_payload_1, &val.*);
                 }
             }
             if (v.gnss_rtk_fkp_gradients_r15 != null) {
                 group_payload_1.setPath("GNSS_GenericAssistDataElement.gnss-RTK-FKP-Gradients-r15");
                 if (v.gnss_rtk_fkp_gradients_r15) |*val| {
                     runtime.ignore(val);
-                    try root.encode_GNSS_RTK_FKP_Gradients_r15(group_payload_1, &val.*);
+                    try internal.encode_GNSS_RTK_FKP_Gradients_r15(group_payload_1, &val.*);
                 }
             }
             if (v.gnss_ssr_orbit_corrections_r15 != null) {
                 group_payload_1.setPath("GNSS_GenericAssistDataElement.gnss-SSR-OrbitCorrections-r15");
                 if (v.gnss_ssr_orbit_corrections_r15) |*val| {
                     runtime.ignore(val);
-                    try root.encode_GNSS_SSR_OrbitCorrections_r15(group_payload_1, &val.*);
+                    try internal.encode_GNSS_SSR_OrbitCorrections_r15(group_payload_1, &val.*);
                 }
             }
             if (v.gnss_ssr_clock_corrections_r15 != null) {
                 group_payload_1.setPath("GNSS_GenericAssistDataElement.gnss-SSR-ClockCorrections-r15");
                 if (v.gnss_ssr_clock_corrections_r15) |*val| {
                     runtime.ignore(val);
-                    try root.encode_GNSS_SSR_ClockCorrections_r15(group_payload_1, &val.*);
+                    try internal.encode_GNSS_SSR_ClockCorrections_r15(group_payload_1, &val.*);
                 }
             }
             if (v.gnss_ssr_code_bias_r15 != null) {
                 group_payload_1.setPath("GNSS_GenericAssistDataElement.gnss-SSR-CodeBias-r15");
                 if (v.gnss_ssr_code_bias_r15) |*val| {
                     runtime.ignore(val);
-                    try root.encode_GNSS_SSR_CodeBias_r15(group_payload_1, &val.*);
+                    try internal.encode_GNSS_SSR_CodeBias_r15(group_payload_1, &val.*);
                 }
             }
             const _group_bytes = group_payload_1.bytes();
@@ -304,42 +322,42 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const GNSS_GenericAssistDataElement) 
                 group_payload_2.setPath("GNSS_GenericAssistDataElement.gnss-SSR-URA-r16");
                 if (v.gnss_ssr_ura_r16) |*val| {
                     runtime.ignore(val);
-                    try root.encode_GNSS_SSR_URA_r16(group_payload_2, &val.*);
+                    try internal.encode_GNSS_SSR_URA_r16(group_payload_2, &val.*);
                 }
             }
             if (v.gnss_ssr_phase_bias_r16 != null) {
                 group_payload_2.setPath("GNSS_GenericAssistDataElement.gnss-SSR-PhaseBias-r16");
                 if (v.gnss_ssr_phase_bias_r16) |*val| {
                     runtime.ignore(val);
-                    try root.encode_GNSS_SSR_PhaseBias_r16(group_payload_2, &val.*);
+                    try internal.encode_GNSS_SSR_PhaseBias_r16(group_payload_2, &val.*);
                 }
             }
             if (v.gnss_ssr_stec_correction_r16 != null) {
                 group_payload_2.setPath("GNSS_GenericAssistDataElement.gnss-SSR-STEC-Correction-r16");
                 if (v.gnss_ssr_stec_correction_r16) |*val| {
                     runtime.ignore(val);
-                    try root.encode_GNSS_SSR_STEC_Correction_r16(group_payload_2, &val.*);
+                    try internal.encode_GNSS_SSR_STEC_Correction_r16(group_payload_2, &val.*);
                 }
             }
             if (v.gnss_ssr_gridded_correction_r16 != null) {
                 group_payload_2.setPath("GNSS_GenericAssistDataElement.gnss-SSR-GriddedCorrection-r16");
                 if (v.gnss_ssr_gridded_correction_r16) |*val| {
                     runtime.ignore(val);
-                    try root.encode_GNSS_SSR_GriddedCorrection_r16(group_payload_2, &val.*);
+                    try internal.encode_GNSS_SSR_GriddedCorrection_r16(group_payload_2, &val.*);
                 }
             }
             if (v.navic_differential_corrections_r16 != null) {
                 group_payload_2.setPath("GNSS_GenericAssistDataElement.navic-DifferentialCorrections-r16");
                 if (v.navic_differential_corrections_r16) |*val| {
                     runtime.ignore(val);
-                    try root.encode_NavIC_DifferentialCorrections_r16(group_payload_2, &val.*);
+                    try internal.encode_NavIC_DifferentialCorrections_r16(group_payload_2, &val.*);
                 }
             }
             if (v.navic_grid_model_r16 != null) {
                 group_payload_2.setPath("GNSS_GenericAssistDataElement.navic-GridModel-r16");
                 if (v.navic_grid_model_r16) |*val| {
                     runtime.ignore(val);
-                    try root.encode_NavIC_GridModelParameter_r16(group_payload_2, &val.*);
+                    try internal.encode_NavIC_GridModelParameter_r16(group_payload_2, &val.*);
                 }
             }
             const _group_bytes = group_payload_2.bytes();
@@ -362,21 +380,21 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const GNSS_GenericAssistDataElement) 
                 group_payload_3.setPath("GNSS_GenericAssistDataElement.gnss-SSR-OrbitCorrectionsSet2-r17");
                 if (v.gnss_ssr_orbit_corrections_set2_r17) |*val| {
                     runtime.ignore(val);
-                    try root.encode_GNSS_SSR_OrbitCorrectionsSet2_r17(group_payload_3, &val.*);
+                    try internal.encode_GNSS_SSR_OrbitCorrectionsSet2_r17(group_payload_3, &val.*);
                 }
             }
             if (v.gnss_ssr_clock_corrections_set2_r17 != null) {
                 group_payload_3.setPath("GNSS_GenericAssistDataElement.gnss-SSR-ClockCorrectionsSet2-r17");
                 if (v.gnss_ssr_clock_corrections_set2_r17) |*val| {
                     runtime.ignore(val);
-                    try root.encode_GNSS_SSR_ClockCorrectionsSet2_r17(group_payload_3, &val.*);
+                    try internal.encode_GNSS_SSR_ClockCorrectionsSet2_r17(group_payload_3, &val.*);
                 }
             }
             if (v.gnss_ssr_ura_set2_r17 != null) {
                 group_payload_3.setPath("GNSS_GenericAssistDataElement.gnss-SSR-URA-Set2-r17");
                 if (v.gnss_ssr_ura_set2_r17) |*val| {
                     runtime.ignore(val);
-                    try root.encode_GNSS_SSR_URA_Set2_r17(group_payload_3, &val.*);
+                    try internal.encode_GNSS_SSR_URA_Set2_r17(group_payload_3, &val.*);
                 }
             }
             const _group_bytes = group_payload_3.bytes();
@@ -398,14 +416,14 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const GNSS_GenericAssistDataElement) 
                 group_payload_4.setPath("GNSS_GenericAssistDataElement.gnss-LOS-NLOS-GriddedIndications-r18");
                 if (v.gnss_los_nlos_gridded_indications_r18) |*val| {
                     runtime.ignore(val);
-                    try root.encode_GNSS_LOS_NLOS_GriddedIndications_r18(group_payload_4, &val.*);
+                    try internal.encode_GNSS_LOS_NLOS_GriddedIndications_r18(group_payload_4, &val.*);
                 }
             }
             if (v.gnss_ssr_satellite_pcv_residuals_r18 != null) {
                 group_payload_4.setPath("GNSS_GenericAssistDataElement.gnss-SSR-SatellitePCVResiduals-r18");
                 if (v.gnss_ssr_satellite_pcv_residuals_r18) |*val| {
                     runtime.ignore(val);
-                    try root.encode_GNSS_SSR_SatellitePCVResiduals_r18(group_payload_4, &val.*);
+                    try internal.encode_GNSS_SSR_SatellitePCVResiduals_r18(group_payload_4, &val.*);
                 }
             }
             const _group_bytes = group_payload_4.bytes();
@@ -444,64 +462,64 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!GNSS_GenericAssistDataEleme
     const _p_9 = try b.decodeBoolean();
     const _p_10 = try b.decodeBoolean();
     b.setPath("GNSS_GenericAssistDataElement.gnss-ID");
-    v.gnss_id = try root.decode_GNSS_ID(b);
+    v.gnss_id = try internal.decode_GNSS_ID(b);
     if (_p_1) {
         b.setPath("GNSS_GenericAssistDataElement.sbas-ID");
-        v.sbas_id = try root.decode_SBAS_ID(b);
+        v.sbas_id = try internal.decode_SBAS_ID(b);
     } else {
         v.sbas_id = null;
     }
     if (_p_2) {
         b.setPath("GNSS_GenericAssistDataElement.gnss-TimeModels");
-        v.gnss_time_models = try root.decode_GNSS_TimeModelList(b);
+        v.gnss_time_models = try internal.decode_GNSS_TimeModelList(b);
     } else {
         v.gnss_time_models = null;
     }
     if (_p_3) {
         b.setPath("GNSS_GenericAssistDataElement.gnss-DifferentialCorrections");
-        v.gnss_differential_corrections = try root.decode_GNSS_DifferentialCorrections(b);
+        v.gnss_differential_corrections = try internal.decode_GNSS_DifferentialCorrections(b);
     } else {
         v.gnss_differential_corrections = null;
     }
     if (_p_4) {
         b.setPath("GNSS_GenericAssistDataElement.gnss-NavigationModel");
-        v.gnss_navigation_model = try root.decode_GNSS_NavigationModel(b);
+        v.gnss_navigation_model = try internal.decode_GNSS_NavigationModel(b);
     } else {
         v.gnss_navigation_model = null;
     }
     if (_p_5) {
         b.setPath("GNSS_GenericAssistDataElement.gnss-RealTimeIntegrity");
-        v.gnss_real_time_integrity = try root.decode_GNSS_RealTimeIntegrity(b);
+        v.gnss_real_time_integrity = try internal.decode_GNSS_RealTimeIntegrity(b);
     } else {
         v.gnss_real_time_integrity = null;
     }
     if (_p_6) {
         b.setPath("GNSS_GenericAssistDataElement.gnss-DataBitAssistance");
-        v.gnss_data_bit_assistance = try root.decode_GNSS_DataBitAssistance(b);
+        v.gnss_data_bit_assistance = try internal.decode_GNSS_DataBitAssistance(b);
     } else {
         v.gnss_data_bit_assistance = null;
     }
     if (_p_7) {
         b.setPath("GNSS_GenericAssistDataElement.gnss-AcquisitionAssistance");
-        v.gnss_acquisition_assistance = try root.decode_GNSS_AcquisitionAssistance(b);
+        v.gnss_acquisition_assistance = try internal.decode_GNSS_AcquisitionAssistance(b);
     } else {
         v.gnss_acquisition_assistance = null;
     }
     if (_p_8) {
         b.setPath("GNSS_GenericAssistDataElement.gnss-Almanac");
-        v.gnss_almanac = try root.decode_GNSS_Almanac(b);
+        v.gnss_almanac = try internal.decode_GNSS_Almanac(b);
     } else {
         v.gnss_almanac = null;
     }
     if (_p_9) {
         b.setPath("GNSS_GenericAssistDataElement.gnss-UTC-Model");
-        v.gnss_utc_model = try root.decode_GNSS_UTC_Model(b);
+        v.gnss_utc_model = try internal.decode_GNSS_UTC_Model(b);
     } else {
         v.gnss_utc_model = null;
     }
     if (_p_10) {
         b.setPath("GNSS_GenericAssistDataElement.gnss-AuxiliaryInformation");
-        v.gnss_auxiliary_information = try root.decode_GNSS_AuxiliaryInformation(b);
+        v.gnss_auxiliary_information = try internal.decode_GNSS_AuxiliaryInformation(b);
     } else {
         v.gnss_auxiliary_information = null;
     }
@@ -553,13 +571,13 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!GNSS_GenericAssistDataEleme
                     const p_1 = try payload.decodeBoolean();
                     if (p_0) {
                         payload.setPath("GNSS_GenericAssistDataElement.bds-DifferentialCorrections-r12");
-                        v.bds_differential_corrections_r12 = try root.decode_BDS_DifferentialCorrections_r12(payload);
+                        v.bds_differential_corrections_r12 = try internal.decode_BDS_DifferentialCorrections_r12(payload);
                     } else {
                         v.bds_differential_corrections_r12 = null;
                     }
                     if (p_1) {
                         payload.setPath("GNSS_GenericAssistDataElement.bds-GridModel-r12");
-                        v.bds_grid_model_r12 = try root.decode_BDS_GridModelParameter_r12(payload);
+                        v.bds_grid_model_r12 = try internal.decode_BDS_GridModelParameter_r12(payload);
                     } else {
                         v.bds_grid_model_r12 = null;
                     }
@@ -575,49 +593,49 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!GNSS_GenericAssistDataEleme
                     const p_7 = try payload.decodeBoolean();
                     if (p_0) {
                         payload.setPath("GNSS_GenericAssistDataElement.gnss-RTK-Observations-r15");
-                        v.gnss_rtk_observations_r15 = try root.decode_GNSS_RTK_Observations_r15(payload);
+                        v.gnss_rtk_observations_r15 = try internal.decode_GNSS_RTK_Observations_r15(payload);
                     } else {
                         v.gnss_rtk_observations_r15 = null;
                     }
                     if (p_1) {
                         payload.setPath("GNSS_GenericAssistDataElement.glo-RTK-BiasInformation-r15");
-                        v.glo_rtk_bias_information_r15 = try root.decode_GLO_RTK_BiasInformation_r15(payload);
+                        v.glo_rtk_bias_information_r15 = try internal.decode_GLO_RTK_BiasInformation_r15(payload);
                     } else {
                         v.glo_rtk_bias_information_r15 = null;
                     }
                     if (p_2) {
                         payload.setPath("GNSS_GenericAssistDataElement.gnss-RTK-MAC-CorrectionDifferences-r15");
-                        v.gnss_rtk_mac_correction_differences_r15 = try root.decode_GNSS_RTK_MAC_CorrectionDifferences_r15(payload);
+                        v.gnss_rtk_mac_correction_differences_r15 = try internal.decode_GNSS_RTK_MAC_CorrectionDifferences_r15(payload);
                     } else {
                         v.gnss_rtk_mac_correction_differences_r15 = null;
                     }
                     if (p_3) {
                         payload.setPath("GNSS_GenericAssistDataElement.gnss-RTK-Residuals-r15");
-                        v.gnss_rtk_residuals_r15 = try root.decode_GNSS_RTK_Residuals_r15(payload);
+                        v.gnss_rtk_residuals_r15 = try internal.decode_GNSS_RTK_Residuals_r15(payload);
                     } else {
                         v.gnss_rtk_residuals_r15 = null;
                     }
                     if (p_4) {
                         payload.setPath("GNSS_GenericAssistDataElement.gnss-RTK-FKP-Gradients-r15");
-                        v.gnss_rtk_fkp_gradients_r15 = try root.decode_GNSS_RTK_FKP_Gradients_r15(payload);
+                        v.gnss_rtk_fkp_gradients_r15 = try internal.decode_GNSS_RTK_FKP_Gradients_r15(payload);
                     } else {
                         v.gnss_rtk_fkp_gradients_r15 = null;
                     }
                     if (p_5) {
                         payload.setPath("GNSS_GenericAssistDataElement.gnss-SSR-OrbitCorrections-r15");
-                        v.gnss_ssr_orbit_corrections_r15 = try root.decode_GNSS_SSR_OrbitCorrections_r15(payload);
+                        v.gnss_ssr_orbit_corrections_r15 = try internal.decode_GNSS_SSR_OrbitCorrections_r15(payload);
                     } else {
                         v.gnss_ssr_orbit_corrections_r15 = null;
                     }
                     if (p_6) {
                         payload.setPath("GNSS_GenericAssistDataElement.gnss-SSR-ClockCorrections-r15");
-                        v.gnss_ssr_clock_corrections_r15 = try root.decode_GNSS_SSR_ClockCorrections_r15(payload);
+                        v.gnss_ssr_clock_corrections_r15 = try internal.decode_GNSS_SSR_ClockCorrections_r15(payload);
                     } else {
                         v.gnss_ssr_clock_corrections_r15 = null;
                     }
                     if (p_7) {
                         payload.setPath("GNSS_GenericAssistDataElement.gnss-SSR-CodeBias-r15");
-                        v.gnss_ssr_code_bias_r15 = try root.decode_GNSS_SSR_CodeBias_r15(payload);
+                        v.gnss_ssr_code_bias_r15 = try internal.decode_GNSS_SSR_CodeBias_r15(payload);
                     } else {
                         v.gnss_ssr_code_bias_r15 = null;
                     }
@@ -631,37 +649,37 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!GNSS_GenericAssistDataEleme
                     const p_5 = try payload.decodeBoolean();
                     if (p_0) {
                         payload.setPath("GNSS_GenericAssistDataElement.gnss-SSR-URA-r16");
-                        v.gnss_ssr_ura_r16 = try root.decode_GNSS_SSR_URA_r16(payload);
+                        v.gnss_ssr_ura_r16 = try internal.decode_GNSS_SSR_URA_r16(payload);
                     } else {
                         v.gnss_ssr_ura_r16 = null;
                     }
                     if (p_1) {
                         payload.setPath("GNSS_GenericAssistDataElement.gnss-SSR-PhaseBias-r16");
-                        v.gnss_ssr_phase_bias_r16 = try root.decode_GNSS_SSR_PhaseBias_r16(payload);
+                        v.gnss_ssr_phase_bias_r16 = try internal.decode_GNSS_SSR_PhaseBias_r16(payload);
                     } else {
                         v.gnss_ssr_phase_bias_r16 = null;
                     }
                     if (p_2) {
                         payload.setPath("GNSS_GenericAssistDataElement.gnss-SSR-STEC-Correction-r16");
-                        v.gnss_ssr_stec_correction_r16 = try root.decode_GNSS_SSR_STEC_Correction_r16(payload);
+                        v.gnss_ssr_stec_correction_r16 = try internal.decode_GNSS_SSR_STEC_Correction_r16(payload);
                     } else {
                         v.gnss_ssr_stec_correction_r16 = null;
                     }
                     if (p_3) {
                         payload.setPath("GNSS_GenericAssistDataElement.gnss-SSR-GriddedCorrection-r16");
-                        v.gnss_ssr_gridded_correction_r16 = try root.decode_GNSS_SSR_GriddedCorrection_r16(payload);
+                        v.gnss_ssr_gridded_correction_r16 = try internal.decode_GNSS_SSR_GriddedCorrection_r16(payload);
                     } else {
                         v.gnss_ssr_gridded_correction_r16 = null;
                     }
                     if (p_4) {
                         payload.setPath("GNSS_GenericAssistDataElement.navic-DifferentialCorrections-r16");
-                        v.navic_differential_corrections_r16 = try root.decode_NavIC_DifferentialCorrections_r16(payload);
+                        v.navic_differential_corrections_r16 = try internal.decode_NavIC_DifferentialCorrections_r16(payload);
                     } else {
                         v.navic_differential_corrections_r16 = null;
                     }
                     if (p_5) {
                         payload.setPath("GNSS_GenericAssistDataElement.navic-GridModel-r16");
-                        v.navic_grid_model_r16 = try root.decode_NavIC_GridModelParameter_r16(payload);
+                        v.navic_grid_model_r16 = try internal.decode_NavIC_GridModelParameter_r16(payload);
                     } else {
                         v.navic_grid_model_r16 = null;
                     }
@@ -672,19 +690,19 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!GNSS_GenericAssistDataEleme
                     const p_2 = try payload.decodeBoolean();
                     if (p_0) {
                         payload.setPath("GNSS_GenericAssistDataElement.gnss-SSR-OrbitCorrectionsSet2-r17");
-                        v.gnss_ssr_orbit_corrections_set2_r17 = try root.decode_GNSS_SSR_OrbitCorrectionsSet2_r17(payload);
+                        v.gnss_ssr_orbit_corrections_set2_r17 = try internal.decode_GNSS_SSR_OrbitCorrectionsSet2_r17(payload);
                     } else {
                         v.gnss_ssr_orbit_corrections_set2_r17 = null;
                     }
                     if (p_1) {
                         payload.setPath("GNSS_GenericAssistDataElement.gnss-SSR-ClockCorrectionsSet2-r17");
-                        v.gnss_ssr_clock_corrections_set2_r17 = try root.decode_GNSS_SSR_ClockCorrectionsSet2_r17(payload);
+                        v.gnss_ssr_clock_corrections_set2_r17 = try internal.decode_GNSS_SSR_ClockCorrectionsSet2_r17(payload);
                     } else {
                         v.gnss_ssr_clock_corrections_set2_r17 = null;
                     }
                     if (p_2) {
                         payload.setPath("GNSS_GenericAssistDataElement.gnss-SSR-URA-Set2-r17");
-                        v.gnss_ssr_ura_set2_r17 = try root.decode_GNSS_SSR_URA_Set2_r17(payload);
+                        v.gnss_ssr_ura_set2_r17 = try internal.decode_GNSS_SSR_URA_Set2_r17(payload);
                     } else {
                         v.gnss_ssr_ura_set2_r17 = null;
                     }
@@ -694,13 +712,13 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!GNSS_GenericAssistDataEleme
                     const p_1 = try payload.decodeBoolean();
                     if (p_0) {
                         payload.setPath("GNSS_GenericAssistDataElement.gnss-LOS-NLOS-GriddedIndications-r18");
-                        v.gnss_los_nlos_gridded_indications_r18 = try root.decode_GNSS_LOS_NLOS_GriddedIndications_r18(payload);
+                        v.gnss_los_nlos_gridded_indications_r18 = try internal.decode_GNSS_LOS_NLOS_GriddedIndications_r18(payload);
                     } else {
                         v.gnss_los_nlos_gridded_indications_r18 = null;
                     }
                     if (p_1) {
                         payload.setPath("GNSS_GenericAssistDataElement.gnss-SSR-SatellitePCVResiduals-r18");
-                        v.gnss_ssr_satellite_pcv_residuals_r18 = try root.decode_GNSS_SSR_SatellitePCVResiduals_r18(payload);
+                        v.gnss_ssr_satellite_pcv_residuals_r18 = try internal.decode_GNSS_SSR_SatellitePCVResiduals_r18(payload);
                     } else {
                         v.gnss_ssr_satellite_pcv_residuals_r18 = null;
                     }

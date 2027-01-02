@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // IAB_donor_CU_UPPSK is an OCTET STRING type
 pub const IAB_donor_CU_UPPSK = []u8;

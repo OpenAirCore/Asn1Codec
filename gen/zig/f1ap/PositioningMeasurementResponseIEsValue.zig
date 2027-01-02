@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // PositioningMeasurementResponseIEsValue is a CHOICE type for PositioningMeasurementResponseIEs values
 pub const PositioningMeasurementResponseIEsValue = union(enum) {
@@ -13,20 +14,37 @@ pub const PositioningMeasurementResponseIEsValue = union(enum) {
     pos_measurement_result_list: *root.PosMeasurementResultList,
     criticality_diagnostics: *root.CriticalityDiagnostics,
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
@@ -44,19 +62,19 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const PositioningMeasurementResponseI
     switch (v.*) {
         .none => {},
         .transaction_id => |payload| {
-            try root.encode_TransactionID(b, payload);
+            try internal.encode_TransactionID(b, payload);
         },
         .lmf_measurement_id => |payload| {
-            try root.encode_LMF_MeasurementID(b, payload);
+            try internal.encode_LMF_MeasurementID(b, payload);
         },
         .ran_measurement_id => |payload| {
-            try root.encode_RAN_MeasurementID(b, payload);
+            try internal.encode_RAN_MeasurementID(b, payload);
         },
         .pos_measurement_result_list => |payload| {
-            try root.encode_PosMeasurementResultList(b, payload);
+            try internal.encode_PosMeasurementResultList(b, payload);
         },
         .criticality_diagnostics => |payload| {
-            try root.encode_CriticalityDiagnostics(b, payload);
+            try internal.encode_CriticalityDiagnostics(b, payload);
         },
     }
 }
@@ -70,7 +88,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!PositioningMeasurementRespo
         0 => {
             if (b.encoding == .aper) b.alignToByte();
             var val_tmp: root.TransactionID = undefined;
-            val_tmp = try root.decode_TransactionID(b);
+            val_tmp = try internal.decode_TransactionID(b);
             const ptr = try b.create(root.TransactionID);
             ptr.* = val_tmp;
             return .{ .transaction_id = ptr };
@@ -78,7 +96,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!PositioningMeasurementRespo
         1 => {
             if (b.encoding == .aper) b.alignToByte();
             var val_tmp: root.LMF_MeasurementID = undefined;
-            val_tmp = try root.decode_LMF_MeasurementID(b);
+            val_tmp = try internal.decode_LMF_MeasurementID(b);
             const ptr = try b.create(root.LMF_MeasurementID);
             ptr.* = val_tmp;
             return .{ .lmf_measurement_id = ptr };
@@ -86,7 +104,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!PositioningMeasurementRespo
         2 => {
             if (b.encoding == .aper) b.alignToByte();
             var val_tmp: root.RAN_MeasurementID = undefined;
-            val_tmp = try root.decode_RAN_MeasurementID(b);
+            val_tmp = try internal.decode_RAN_MeasurementID(b);
             const ptr = try b.create(root.RAN_MeasurementID);
             ptr.* = val_tmp;
             return .{ .ran_measurement_id = ptr };
@@ -94,7 +112,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!PositioningMeasurementRespo
         3 => {
             if (b.encoding == .aper) b.alignToByte();
             var val_tmp: root.PosMeasurementResultList = undefined;
-            val_tmp = try root.decode_PosMeasurementResultList(b);
+            val_tmp = try internal.decode_PosMeasurementResultList(b);
             const ptr = try b.create(root.PosMeasurementResultList);
             ptr.* = val_tmp;
             return .{ .pos_measurement_result_list = ptr };
@@ -102,7 +120,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!PositioningMeasurementRespo
         4 => {
             if (b.encoding == .aper) b.alignToByte();
             var val_tmp: root.CriticalityDiagnostics = undefined;
-            val_tmp = try root.decode_CriticalityDiagnostics(b);
+            val_tmp = try internal.decode_CriticalityDiagnostics(b);
             const ptr = try b.create(root.CriticalityDiagnostics);
             ptr.* = val_tmp;
             return .{ .criticality_diagnostics = ptr };

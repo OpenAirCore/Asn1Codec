@@ -3,48 +3,69 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
+
+pub const CG_ConfigInfo_IEs_ScgFailureInfo_FailureType = enum(i64) { t310_expiry = 0, random_access_problem = 1, rlc_max_num_retx = 2, synch_reconfig_failure_scg = 3, scg_reconfig_failure = 4, srb3_integrity_failure = 5, };
 
 // CG_ConfigInfo_IEs_ScgFailureInfo is a SEQUENCE type
 pub const CG_ConfigInfo_IEs_ScgFailureInfo = struct {
-    failure_type: i64 = 0,
+    failure_type: CG_ConfigInfo_IEs_ScgFailureInfo_FailureType = @as(CG_ConfigInfo_IEs_ScgFailureInfo_FailureType, .t310_expiry),
     meas_result_scg: ?*root.MeasResultSCG_Failure = null,
     meas_result_scg_raw: ?[]const u8 = null,
     meas_result_scg_raw_decode_error: ?runtime.Error = null,
-    pub fn setMeasResultSCGRaw(self: *@This(), data: []const u8) runtime.Error!void { self.meas_result_scg_raw = data; self.meas_result_scg = null; }
+    pub fn setMeasResultSCGRaw(self: *@This(), data: []const u8) void { self.meas_result_scg_raw = data; self.meas_result_scg = null; }
     pub fn getMeasResultSCGRaw(self: *const @This()) ?[]const u8 { return self.meas_result_scg_raw; }
     pub fn useMeasResultSCGTyped(self: *@This()) void { self.meas_result_scg_raw = null; self.meas_result_scg_raw_decode_error = null; }
     pub fn MeasResultSCGDecodeError(self: *const @This()) ?runtime.Error { return self.meas_result_scg_raw_decode_error; }
-    pub fn setContainingRaw(self: *@This(), data: []const u8) runtime.Error!void { return self.setMeasResultSCGRaw(data); }
+    pub fn setContainingRaw(self: *@This(), data: []const u8) void { self.setMeasResultSCGRaw(data); }
     pub fn getContainingRaw(self: *const @This()) ?[]const u8 { return self.getMeasResultSCGRaw(); }
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const CG_ConfigInfo_IEs_ScgFailureInfo) runtime.Error!void {
     b.setPath("CG_ConfigInfo_IEs_ScgFailureInfo");
     b.setPath("CG_ConfigInfo_IEs_ScgFailureInfo.failureType");
-    try b.encodeEnumerated(@as(i64, v.failure_type), 6);
+    const _enum_int_2353: i64 = @intFromEnum(v.failure_type);
+    try b.encodeEnumerated(_enum_int_2353, 6);
     b.setPath("CG_ConfigInfo_IEs_ScgFailureInfo.measResultSCG");
     if (v.meas_result_scg == null and v.meas_result_scg_raw != null) {
         try b.encodeOctetString(v.meas_result_scg_raw.?, 0, -1);
     } else if (v.meas_result_scg) |typed_val| {
         var child_meas_result_scg = b.newChild();
         defer child_meas_result_scg.deinit();
-        try root.encode_MeasResultSCG_Failure(&child_meas_result_scg, typed_val);
+        try internal.encode_MeasResultSCG_Failure(&child_meas_result_scg, typed_val);
         try b.encodeOctetString(child_meas_result_scg.bytes(), 0, -1);
     } else {
         return b.fail(error.ConstraintViolation);
@@ -57,14 +78,14 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!CG_ConfigInfo_IEs_ScgFailur
     b.setPath("CG_ConfigInfo_IEs_ScgFailureInfo");
     var v: CG_ConfigInfo_IEs_ScgFailureInfo = .{};
     b.setPath("CG_ConfigInfo_IEs_ScgFailureInfo.failureType");
-    v.failure_type = try b.decodeEnumerated(6);
+    v.failure_type = @enumFromInt(try b.decodeEnumerated(6));
     b.setPath("CG_ConfigInfo_IEs_ScgFailureInfo.measResultSCG");
     b.setPath("CG_ConfigInfo_IEs_ScgFailureInfo.measResultSCG");
     const data_meas_result_scg = try b.decodeOctetString(0, -1);
     v.meas_result_scg_raw = data_meas_result_scg;
     v.meas_result_scg_raw_decode_error = null;
     var payload_meas_result_scg = b.childNoDiag(data_meas_result_scg);
-    const ptr_meas_result_scg_val = root.decode_MeasResultSCG_Failure(&payload_meas_result_scg) catch |err| blk: {
+    const ptr_meas_result_scg_val = internal.decode_MeasResultSCG_Failure(&payload_meas_result_scg) catch |err| blk: {
             v.meas_result_scg_raw_decode_error = err;
             v.meas_result_scg = null;
         break :blk null;

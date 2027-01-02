@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // SSB_PositionQCL_CellsToAddModListNR_r16 is a SEQUENCE OF type
 pub const SSB_PositionQCL_CellsToAddModListNR_r16 = []root.SSB_PositionQCL_CellsToAddNR_r16;
@@ -11,7 +12,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const SSB_PositionQCL_CellsToAddModLi
     b.setPath("SSB_PositionQCL_CellsToAddModListNR_r16");
     try runtime.encodeList(b, root.SSB_PositionQCL_CellsToAddNR_r16, v.*, 1, root.maxCellMeas, false, struct {
         fn item(enc: *runtime.Encoder, item_val: *const root.SSB_PositionQCL_CellsToAddNR_r16) runtime.Error!void {
-            try root.encode_SSB_PositionQCL_CellsToAddNR_r16(enc, &item_val.*);
+            try internal.encode_SSB_PositionQCL_CellsToAddNR_r16(enc, &item_val.*);
         }
     }.item);
 }
@@ -22,7 +23,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SSB_PositionQCL_CellsToAddM
     b.setPath("SSB_PositionQCL_CellsToAddModListNR_r16");
     return try runtime.decodeList(b, root.SSB_PositionQCL_CellsToAddNR_r16, 1, root.maxCellMeas, false, struct {
         fn item(dec: *runtime.Decoder) runtime.Error!root.SSB_PositionQCL_CellsToAddNR_r16 {
-            return try root.decode_SSB_PositionQCL_CellsToAddNR_r16(dec);
+            return try internal.decode_SSB_PositionQCL_CellsToAddNR_r16(dec);
         }
     }.item);
 }

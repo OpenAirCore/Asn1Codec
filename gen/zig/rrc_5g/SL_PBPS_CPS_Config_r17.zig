@@ -3,38 +3,60 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
+
+pub const SL_PBPS_CPS_Config_r17_Sl_AllowedResourceSelectionConfig_r17 = enum(i64) { c1 = 0, c2 = 1, c3 = 2, c4 = 3, c5 = 4, c6 = 5, c7 = 6, };
+pub const SL_PBPS_CPS_Config_r17_Sl_Additional_PBPS_Occasion_r17 = enum(i64) { monitored = 0, };
+pub const SL_PBPS_CPS_Config_r17_Sl_PartialSensingInactiveTime_r17 = enum(i64) { enabled = 0, disabled = 1, };
 
 // SL_PBPS_CPS_Config_r17 is a SEQUENCE type
 pub const SL_PBPS_CPS_Config_r17 = struct {
-    sl_allowed_resource_selection_config_r17: ?i64 = null,
+    sl_allowed_resource_selection_config_r17: ?SL_PBPS_CPS_Config_r17_Sl_AllowedResourceSelectionConfig_r17 = null,
     sl_min_num_candidate_slots_periodic_r17: ?i64 = null,
     sl_pbps_occasion_reserve_period_list_r17: ?[]i64 = null,
-    sl_additional_pbps_occasion_r17: ?i64 = null,
+    sl_additional_pbps_occasion_r17: ?SL_PBPS_CPS_Config_r17_Sl_Additional_PBPS_Occasion_r17 = null,
     sl_cps_window_periodic_r17: ?i64 = null,
     sl_min_num_candidate_slots_aperiodic_r17: ?i64 = null,
     sl_min_num_rssi_measurement_slots_r17: ?i64 = null,
     sl_default_cbr_random_selection_r17: ?i64 = null,
     sl_default_cbr_partial_sensing_r17: ?i64 = null,
     sl_cps_window_aperiodic_r17: ?i64 = null,
-    sl_partial_sensing_inactive_time_r17: ?i64 = null,
+    sl_partial_sensing_inactive_time_r17: ?SL_PBPS_CPS_Config_r17_Sl_PartialSensingInactiveTime_r17 = null,
     unknown_extension_payloads: []?[]u8 = &.{},
     unknown_extension_raw: runtime.BitString = .{},
     pub fn useTypedExtensions(self: *@This()) void { self.unknown_extension_raw = .{}; }
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
@@ -57,7 +79,8 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const SL_PBPS_CPS_Config_r17) runtime
         b.setPath("SL_PBPS_CPS_Config_r17.sl-AllowedResourceSelectionConfig-r17");
         if (v.sl_allowed_resource_selection_config_r17) |*val| {
             runtime.ignore(val);
-            try b.encodeEnumerated(@as(i64, val.*), 7);
+            const _enum_int_1833: i64 = @intFromEnum(val.*);
+            try b.encodeEnumerated(_enum_int_1833, 7);
         }
     }
     if (v.sl_min_num_candidate_slots_periodic_r17 != null) {
@@ -82,7 +105,8 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const SL_PBPS_CPS_Config_r17) runtime
         b.setPath("SL_PBPS_CPS_Config_r17.sl-Additional-PBPS-Occasion-r17");
         if (v.sl_additional_pbps_occasion_r17) |*val| {
             runtime.ignore(val);
-            try b.encodeEnumerated(@as(i64, val.*), 1);
+            const _enum_int_1834: i64 = @intFromEnum(val.*);
+            try b.encodeEnumerated(_enum_int_1834, 1);
         }
     }
     if (v.sl_cps_window_periodic_r17 != null) {
@@ -131,7 +155,8 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const SL_PBPS_CPS_Config_r17) runtime
         b.setPath("SL_PBPS_CPS_Config_r17.sl-PartialSensingInactiveTime-r17");
         if (v.sl_partial_sensing_inactive_time_r17) |*val| {
             runtime.ignore(val);
-            try b.encodeEnumerated(@as(i64, val.*), 2);
+            const _enum_int_1835: i64 = @intFromEnum(val.*);
+            try b.encodeEnumerated(_enum_int_1835, 2);
         }
     }
     if (has_extensions) {
@@ -178,7 +203,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SL_PBPS_CPS_Config_r17 {
     const _p_10 = try b.decodeBoolean();
     if (_p_0) {
         b.setPath("SL_PBPS_CPS_Config_r17.sl-AllowedResourceSelectionConfig-r17");
-        v.sl_allowed_resource_selection_config_r17 = try b.decodeEnumerated(7);
+        v.sl_allowed_resource_selection_config_r17 = @enumFromInt(try b.decodeEnumerated(7));
     } else {
         v.sl_allowed_resource_selection_config_r17 = null;
     }
@@ -200,7 +225,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SL_PBPS_CPS_Config_r17 {
     }
     if (_p_3) {
         b.setPath("SL_PBPS_CPS_Config_r17.sl-Additional-PBPS-Occasion-r17");
-        v.sl_additional_pbps_occasion_r17 = try b.decodeEnumerated(1);
+        v.sl_additional_pbps_occasion_r17 = @enumFromInt(try b.decodeEnumerated(1));
     } else {
         v.sl_additional_pbps_occasion_r17 = null;
     }
@@ -242,7 +267,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SL_PBPS_CPS_Config_r17 {
     }
     if (_p_10) {
         b.setPath("SL_PBPS_CPS_Config_r17.sl-PartialSensingInactiveTime-r17");
-        v.sl_partial_sensing_inactive_time_r17 = try b.decodeEnumerated(2);
+        v.sl_partial_sensing_inactive_time_r17 = @enumFromInt(try b.decodeEnumerated(2));
     } else {
         v.sl_partial_sensing_inactive_time_r17 = null;
     }

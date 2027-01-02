@@ -3,35 +3,58 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
+
+pub const TDD_Config_SubframeAssignment = enum(i64) { sa0 = 0, sa1 = 1, sa2 = 2, sa3 = 3, sa4 = 4, sa5 = 5, sa6 = 6, };
+pub const TDD_Config_SpecialSubframePatterns = enum(i64) { ssp0 = 0, ssp1 = 1, ssp2 = 2, ssp3 = 3, ssp4 = 4, ssp5 = 5, ssp6 = 6, ssp7 = 7, ssp8 = 8, };
 
 // TDD_Config is a SEQUENCE type
 pub const TDD_Config = struct {
-    subframe_assignment: i64 = 0,
-    special_subframe_patterns: i64 = 0,
+    subframe_assignment: TDD_Config_SubframeAssignment = @as(TDD_Config_SubframeAssignment, .sa0),
+    special_subframe_patterns: TDD_Config_SpecialSubframePatterns = @as(TDD_Config_SpecialSubframePatterns, .ssp0),
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const TDD_Config) runtime.Error!void {
     b.setPath("TDD_Config");
     b.setPath("TDD_Config.subframeAssignment");
-    try b.encodeEnumerated(@as(i64, v.subframe_assignment), 7);
+    const _enum_int_502: i64 = @intFromEnum(v.subframe_assignment);
+    try b.encodeEnumerated(_enum_int_502, 7);
     b.setPath("TDD_Config.specialSubframePatterns");
-    try b.encodeEnumerated(@as(i64, v.special_subframe_patterns), 9);
+    const _enum_int_503: i64 = @intFromEnum(v.special_subframe_patterns);
+    try b.encodeEnumerated(_enum_int_503, 9);
 }
 
 pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!TDD_Config {
@@ -40,9 +63,9 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!TDD_Config {
     b.setPath("TDD_Config");
     var v: TDD_Config = .{};
     b.setPath("TDD_Config.subframeAssignment");
-    v.subframe_assignment = try b.decodeEnumerated(7);
+    v.subframe_assignment = @enumFromInt(try b.decodeEnumerated(7));
     b.setPath("TDD_Config.specialSubframePatterns");
-    v.special_subframe_patterns = try b.decodeEnumerated(9);
+    v.special_subframe_patterns = @enumFromInt(try b.decodeEnumerated(9));
     return v;
 }
 

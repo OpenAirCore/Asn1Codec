@@ -3,22 +3,23 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // BCCH_BCH_MessageType is a reference to MasterInformationBlock
 pub const BCCH_BCH_MessageType = root.MasterInformationBlock;
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const BCCH_BCH_MessageType) runtime.Error!void {
     b.setPath("BCCH_BCH_MessageType");
-    return root.encode_MasterInformationBlock(b, v);
+    return internal.encode_MasterInformationBlock(b, v);
 }
 
 pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!BCCH_BCH_MessageType {
     try b.enter();
     defer b.leave();
     b.setPath("BCCH_BCH_MessageType");
-    return root.decode_MasterInformationBlock(b);
+    return internal.decode_MasterInformationBlock(b);
 }
 
 pub fn validateImpl(v: *const BCCH_BCH_MessageType) runtime.Error!void {
-    return root.validate_MasterInformationBlock(v);
+    return internal.validate_MasterInformationBlock(v);
 }

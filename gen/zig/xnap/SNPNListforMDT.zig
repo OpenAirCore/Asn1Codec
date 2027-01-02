@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // SNPNListforMDT is a SEQUENCE OF type
 pub const SNPNListforMDT = []root.SNPNforMDT_Item;
@@ -11,7 +12,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const SNPNListforMDT) runtime.Error!v
     b.setPath("SNPNListforMDT");
     try runtime.encodeList(b, root.SNPNforMDT_Item, v.*, 1, root.maxnoofMDTSNPNs, false, struct {
         fn item(enc: *runtime.Encoder, item_val: *const root.SNPNforMDT_Item) runtime.Error!void {
-            try root.encode_SNPNforMDT_Item(enc, &item_val.*);
+            try internal.encode_SNPNforMDT_Item(enc, &item_val.*);
         }
     }.item);
 }
@@ -22,7 +23,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SNPNListforMDT {
     b.setPath("SNPNListforMDT");
     return try runtime.decodeList(b, root.SNPNforMDT_Item, 1, root.maxnoofMDTSNPNs, false, struct {
         fn item(dec: *runtime.Decoder) runtime.Error!root.SNPNforMDT_Item {
-            return try root.decode_SNPNforMDT_Item(dec);
+            return try internal.decode_SNPNforMDT_Item(dec);
         }
     }.item);
 }

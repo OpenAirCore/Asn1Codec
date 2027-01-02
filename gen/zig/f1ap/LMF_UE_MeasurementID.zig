@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // LMF_UE_MeasurementID is an INTEGER type
 pub const LMF_UE_MeasurementID = i64;

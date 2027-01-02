@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // TAInformation_List is a SEQUENCE OF type
 pub const TAInformation_List = []root.TAInformation_Item;
@@ -11,7 +12,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const TAInformation_List) runtime.Err
     b.setPath("TAInformation_List");
     try runtime.encodeList(b, root.TAInformation_Item, v.*, 1, root.maxnoofTAList, false, struct {
         fn item(enc: *runtime.Encoder, item_val: *const root.TAInformation_Item) runtime.Error!void {
-            try root.encode_TAInformation_Item(enc, &item_val.*);
+            try internal.encode_TAInformation_Item(enc, &item_val.*);
         }
     }.item);
 }
@@ -22,7 +23,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!TAInformation_List {
     b.setPath("TAInformation_List");
     return try runtime.decodeList(b, root.TAInformation_Item, 1, root.maxnoofTAList, false, struct {
         fn item(dec: *runtime.Decoder) runtime.Error!root.TAInformation_Item {
-            return try root.decode_TAInformation_Item(dec);
+            return try internal.decode_TAInformation_Item(dec);
         }
     }.item);
 }

@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // NR_PRS_MeasurementInfoList_r16 is a SEQUENCE OF type
 pub const NR_PRS_MeasurementInfoList_r16 = []root.NR_PRS_MeasurementInfo_r16;
@@ -11,7 +12,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const NR_PRS_MeasurementInfoList_r16)
     b.setPath("NR_PRS_MeasurementInfoList_r16");
     try runtime.encodeList(b, root.NR_PRS_MeasurementInfo_r16, v.*, 1, root.maxFreqLayers, false, struct {
         fn item(enc: *runtime.Encoder, item_val: *const root.NR_PRS_MeasurementInfo_r16) runtime.Error!void {
-            try root.encode_NR_PRS_MeasurementInfo_r16(enc, &item_val.*);
+            try internal.encode_NR_PRS_MeasurementInfo_r16(enc, &item_val.*);
         }
     }.item);
 }
@@ -22,7 +23,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!NR_PRS_MeasurementInfoList_
     b.setPath("NR_PRS_MeasurementInfoList_r16");
     return try runtime.decodeList(b, root.NR_PRS_MeasurementInfo_r16, 1, root.maxFreqLayers, false, struct {
         fn item(dec: *runtime.Decoder) runtime.Error!root.NR_PRS_MeasurementInfo_r16 {
-            return try root.decode_NR_PRS_MeasurementInfo_r16(dec);
+            return try internal.decode_NR_PRS_MeasurementInfo_r16(dec);
         }
     }.item);
 }

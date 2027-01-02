@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // EgressBHRLCCHList is a SEQUENCE OF type
 pub const EgressBHRLCCHList = []root.EgressBHRLCCHItem;
@@ -11,7 +12,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const EgressBHRLCCHList) runtime.Erro
     b.setPath("EgressBHRLCCHList");
     try runtime.encodeList(b, root.EgressBHRLCCHItem, v.*, 1, root.maxnoofEgressLinks, false, struct {
         fn item(enc: *runtime.Encoder, item_val: *const root.EgressBHRLCCHItem) runtime.Error!void {
-            try root.encode_EgressBHRLCCHItem(enc, &item_val.*);
+            try internal.encode_EgressBHRLCCHItem(enc, &item_val.*);
         }
     }.item);
 }
@@ -22,7 +23,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!EgressBHRLCCHList {
     b.setPath("EgressBHRLCCHList");
     return try runtime.decodeList(b, root.EgressBHRLCCHItem, 1, root.maxnoofEgressLinks, false, struct {
         fn item(dec: *runtime.Decoder) runtime.Error!root.EgressBHRLCCHItem {
-            return try root.decode_EgressBHRLCCHItem(dec);
+            return try internal.decode_EgressBHRLCCHItem(dec);
         }
     }.item);
 }

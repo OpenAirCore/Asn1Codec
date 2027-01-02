@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // UEContextIDforRRCResume is a SEQUENCE type
 pub const UEContextIDforRRCResume = struct {
@@ -14,20 +15,37 @@ pub const UEContextIDforRRCResume = struct {
     unknown_extension_raw: runtime.BitString = .{},
     pub fn useTypedExtensions(self: *@This()) void { self.unknown_extension_raw = .{}; }
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
@@ -37,16 +55,16 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const UEContextIDforRRCResume) runtim
     try b.encodeBoolean(has_extensions);
     try b.encodeBoolean(v.ie_extension != null);
     b.setPath("UEContextIDforRRCResume.i-rnti");
-    try root.encode_I_RNTI(b, &v.i_rnti);
+    try internal.encode_I_RNTI(b, &v.i_rnti);
     b.setPath("UEContextIDforRRCResume.allocated-c-rnti");
-    try root.encode_C_RNTI(b, &v.allocated_c_rnti);
+    try internal.encode_C_RNTI(b, &v.allocated_c_rnti);
     b.setPath("UEContextIDforRRCResume.accessPCI");
-    try root.encode_NG_RAN_CellPCI(b, &v.access_pci);
+    try internal.encode_NG_RAN_CellPCI(b, &v.access_pci);
     if (v.ie_extension != null) {
         b.setPath("UEContextIDforRRCResume.iE-Extension");
         if (v.ie_extension) |*val| {
             runtime.ignore(val);
-            try runtime.encodeList(b, root.UEContextIDforRRCResume_ExtIEs, val.*, 1, root.maxProtocolExtensions, false, root.encode_UEContextIDforRRCResume_ExtIEs);
+            try runtime.encodeList(b, root.UEContextIDforRRCResume_ExtIEs, val.*, 1, root.maxProtocolExtensions, false, internal.encode_UEContextIDforRRCResume_ExtIEs);
         }
     }
     if (has_extensions) {
@@ -82,14 +100,14 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!UEContextIDforRRCResume {
     const has_extensions = try b.decodeBoolean();
     const _p_3 = try b.decodeBoolean();
     b.setPath("UEContextIDforRRCResume.i-rnti");
-    v.i_rnti = try root.decode_I_RNTI(b);
+    v.i_rnti = try internal.decode_I_RNTI(b);
     b.setPath("UEContextIDforRRCResume.allocated-c-rnti");
-    v.allocated_c_rnti = try root.decode_C_RNTI(b);
+    v.allocated_c_rnti = try internal.decode_C_RNTI(b);
     b.setPath("UEContextIDforRRCResume.accessPCI");
-    v.access_pci = try root.decode_NG_RAN_CellPCI(b);
+    v.access_pci = try internal.decode_NG_RAN_CellPCI(b);
     if (_p_3) {
         b.setPath("UEContextIDforRRCResume.iE-Extension");
-        v.ie_extension = try runtime.decodeList(b, root.UEContextIDforRRCResume_ExtIEs, 1, root.maxProtocolExtensions, false, root.decode_UEContextIDforRRCResume_ExtIEs);
+        v.ie_extension = try runtime.decodeList(b, root.UEContextIDforRRCResume_ExtIEs, 1, root.maxProtocolExtensions, false, internal.decode_UEContextIDforRRCResume_ExtIEs);
     } else {
         v.ie_extension = null;
     }

@@ -3,44 +3,67 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
+
+pub const SystemInformationBlockType1_NB_CellAccessRelatedInfo_r13_CellBarred_r13 = enum(i64) { barred = 0, not_barred = 1, };
+pub const SystemInformationBlockType1_NB_CellAccessRelatedInfo_r13_IntraFreqReselection_r13 = enum(i64) { allowed = 0, not_allowed = 1, };
 
 // SystemInformationBlockType1_NB_CellAccessRelatedInfo_r13 is a SEQUENCE type
 pub const SystemInformationBlockType1_NB_CellAccessRelatedInfo_r13 = struct {
     plmn_identity_list_r13: root.PLMN_IdentityList_NB_r13 = &.{},
     tracking_area_code_r13: root.TrackingAreaCode = .{},
     cell_identity_r13: root.CellIdentity = .{},
-    cell_barred_r13: i64 = 0,
-    intra_freq_reselection_r13: i64 = 0,
+    cell_barred_r13: SystemInformationBlockType1_NB_CellAccessRelatedInfo_r13_CellBarred_r13 = @as(SystemInformationBlockType1_NB_CellAccessRelatedInfo_r13_CellBarred_r13, .barred),
+    intra_freq_reselection_r13: SystemInformationBlockType1_NB_CellAccessRelatedInfo_r13_IntraFreqReselection_r13 = @as(SystemInformationBlockType1_NB_CellAccessRelatedInfo_r13_IntraFreqReselection_r13, .allowed),
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const SystemInformationBlockType1_NB_CellAccessRelatedInfo_r13) runtime.Error!void {
     b.setPath("SystemInformationBlockType1_NB_CellAccessRelatedInfo_r13");
     b.setPath("SystemInformationBlockType1_NB_CellAccessRelatedInfo_r13.plmn-IdentityList-r13");
-    try root.encode_PLMN_IdentityList_NB_r13(b, &v.plmn_identity_list_r13);
+    try internal.encode_PLMN_IdentityList_NB_r13(b, &v.plmn_identity_list_r13);
     b.setPath("SystemInformationBlockType1_NB_CellAccessRelatedInfo_r13.trackingAreaCode-r13");
-    try root.encode_TrackingAreaCode(b, &v.tracking_area_code_r13);
+    try internal.encode_TrackingAreaCode(b, &v.tracking_area_code_r13);
     b.setPath("SystemInformationBlockType1_NB_CellAccessRelatedInfo_r13.cellIdentity-r13");
-    try root.encode_CellIdentity(b, &v.cell_identity_r13);
+    try internal.encode_CellIdentity(b, &v.cell_identity_r13);
     b.setPath("SystemInformationBlockType1_NB_CellAccessRelatedInfo_r13.cellBarred-r13");
-    try b.encodeEnumerated(@as(i64, v.cell_barred_r13), 2);
+    const _enum_int_1953: i64 = @intFromEnum(v.cell_barred_r13);
+    try b.encodeEnumerated(_enum_int_1953, 2);
     b.setPath("SystemInformationBlockType1_NB_CellAccessRelatedInfo_r13.intraFreqReselection-r13");
-    try b.encodeEnumerated(@as(i64, v.intra_freq_reselection_r13), 2);
+    const _enum_int_1954: i64 = @intFromEnum(v.intra_freq_reselection_r13);
+    try b.encodeEnumerated(_enum_int_1954, 2);
 }
 
 pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SystemInformationBlockType1_NB_CellAccessRelatedInfo_r13 {
@@ -49,15 +72,15 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SystemInformationBlockType1
     b.setPath("SystemInformationBlockType1_NB_CellAccessRelatedInfo_r13");
     var v: SystemInformationBlockType1_NB_CellAccessRelatedInfo_r13 = .{};
     b.setPath("SystemInformationBlockType1_NB_CellAccessRelatedInfo_r13.plmn-IdentityList-r13");
-    v.plmn_identity_list_r13 = try root.decode_PLMN_IdentityList_NB_r13(b);
+    v.plmn_identity_list_r13 = try internal.decode_PLMN_IdentityList_NB_r13(b);
     b.setPath("SystemInformationBlockType1_NB_CellAccessRelatedInfo_r13.trackingAreaCode-r13");
-    v.tracking_area_code_r13 = try root.decode_TrackingAreaCode(b);
+    v.tracking_area_code_r13 = try internal.decode_TrackingAreaCode(b);
     b.setPath("SystemInformationBlockType1_NB_CellAccessRelatedInfo_r13.cellIdentity-r13");
-    v.cell_identity_r13 = try root.decode_CellIdentity(b);
+    v.cell_identity_r13 = try internal.decode_CellIdentity(b);
     b.setPath("SystemInformationBlockType1_NB_CellAccessRelatedInfo_r13.cellBarred-r13");
-    v.cell_barred_r13 = try b.decodeEnumerated(2);
+    v.cell_barred_r13 = @enumFromInt(try b.decodeEnumerated(2));
     b.setPath("SystemInformationBlockType1_NB_CellAccessRelatedInfo_r13.intraFreqReselection-r13");
-    v.intra_freq_reselection_r13 = try b.decodeEnumerated(2);
+    v.intra_freq_reselection_r13 = @enumFromInt(try b.decodeEnumerated(2));
     return v;
 }
 

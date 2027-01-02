@@ -3,18 +3,33 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // SpecialSubframePatterns_E_UTRA is an ENUMERATED type
-pub const SpecialSubframePatterns_E_UTRA = i64;
+pub const SpecialSubframePatterns_E_UTRA = enum(i64) {
+    ssp0 = 0,
+    ssp1 = 1,
+    ssp2 = 2,
+    ssp3 = 3,
+    ssp4 = 4,
+    ssp5 = 5,
+    ssp6 = 6,
+    ssp7 = 7,
+    ssp8 = 8,
+    ssp9 = 9,
+    ssp10 = 10,
+    _,
+};
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const SpecialSubframePatterns_E_UTRA) runtime.Error!void {
     b.setPath("SpecialSubframePatterns_E_UTRA");
-    if (v.* < 11) {
+    const _int: i64 = @intFromEnum(v.*);
+    if (_int < 11) {
         try b.encodeBoolean(false);
-        try b.encodeConstrainedInt(v.*, 0, 10);
+        try b.encodeConstrainedInt(_int, 0, 10);
     } else {
         try b.encodeBoolean(true);
-        try b.encodeNormallySmallLength(v.* - 11);
+        try b.encodeNormallySmallLength(_int - 11);
     }
 }
 
@@ -25,9 +40,24 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SpecialSubframePatterns_E_U
     const ext = try b.decodeBoolean();
     if (ext) {
         const ns = try b.decodeNormallySmallLength();
-        return 11 + ns;
+        const _raw = std.math.add(i64, 11, ns) catch return b.fail(error.ConstraintViolation);
+        return @enumFromInt(_raw);
     }
-    return try b.decodeConstrainedInt(0, 10);
+    const _raw = try b.decodeConstrainedInt(0, 10);
+    return switch (_raw) {
+        0 => .ssp0,
+        1 => .ssp1,
+        2 => .ssp2,
+        3 => .ssp3,
+        4 => .ssp4,
+        5 => .ssp5,
+        6 => .ssp6,
+        7 => .ssp7,
+        8 => .ssp8,
+        9 => .ssp9,
+        10 => .ssp10,
+        else => return b.fail(error.InvalidEnum),
+    };
 }
 
 pub fn validateImpl(v: *const SpecialSubframePatterns_E_UTRA) runtime.Error!void { _ = v; }

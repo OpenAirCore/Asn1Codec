@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // ReportConfigNR_ReportType is a CHOICE type
 pub const ReportConfigNR_ReportTypeUnknownExtension = struct {
@@ -22,20 +23,37 @@ pub const ReportConfigNR_ReportType = union(enum) {
     rx_tx_periodical_r17: *root.RxTxPeriodical_r17,
     unknown_extension: ReportConfigNR_ReportTypeUnknownExtension,
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
@@ -69,7 +87,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const ReportConfigNR_ReportType) runt
             try b.encodeBoolean(false);
             try b.encodeEnumerated(0, 2);
             b.setPath("ReportConfigNR_ReportType.periodical");
-            try root.encode_PeriodicalReportConfig(b, &payload.*);
+            try internal.encode_PeriodicalReportConfig(b, &payload.*);
             return;
         },
         .event_triggered => |payload| {
@@ -77,7 +95,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const ReportConfigNR_ReportType) runt
             try b.encodeBoolean(false);
             try b.encodeEnumerated(1, 2);
             b.setPath("ReportConfigNR_ReportType.eventTriggered");
-            try root.encode_EventTriggerConfig(b, &payload.*);
+            try internal.encode_EventTriggerConfig(b, &payload.*);
             return;
         },
         .report_cgi => |payload| {
@@ -88,7 +106,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const ReportConfigNR_ReportType) runt
             var child_storage = b.newChild();
             defer child_storage.deinit();
             const child = &child_storage;
-            try root.encode_ReportCGI(child, &payload.*);
+            try internal.encode_ReportCGI(child, &payload.*);
             try b.encodeOctetString(child.bytes(), 0, -1);
             return;
         },
@@ -100,7 +118,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const ReportConfigNR_ReportType) runt
             var child_storage = b.newChild();
             defer child_storage.deinit();
             const child = &child_storage;
-            try root.encode_ReportSFTD_NR(child, &payload.*);
+            try internal.encode_ReportSFTD_NR(child, &payload.*);
             try b.encodeOctetString(child.bytes(), 0, -1);
             return;
         },
@@ -112,7 +130,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const ReportConfigNR_ReportType) runt
             var child_storage = b.newChild();
             defer child_storage.deinit();
             const child = &child_storage;
-            try root.encode_CondTriggerConfig_r16(child, &payload.*);
+            try internal.encode_CondTriggerConfig_r16(child, &payload.*);
             try b.encodeOctetString(child.bytes(), 0, -1);
             return;
         },
@@ -124,7 +142,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const ReportConfigNR_ReportType) runt
             var child_storage = b.newChild();
             defer child_storage.deinit();
             const child = &child_storage;
-            try root.encode_CLI_PeriodicalReportConfig_r16(child, &payload.*);
+            try internal.encode_CLI_PeriodicalReportConfig_r16(child, &payload.*);
             try b.encodeOctetString(child.bytes(), 0, -1);
             return;
         },
@@ -136,7 +154,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const ReportConfigNR_ReportType) runt
             var child_storage = b.newChild();
             defer child_storage.deinit();
             const child = &child_storage;
-            try root.encode_CLI_EventTriggerConfig_r16(child, &payload.*);
+            try internal.encode_CLI_EventTriggerConfig_r16(child, &payload.*);
             try b.encodeOctetString(child.bytes(), 0, -1);
             return;
         },
@@ -148,7 +166,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const ReportConfigNR_ReportType) runt
             var child_storage = b.newChild();
             defer child_storage.deinit();
             const child = &child_storage;
-            try root.encode_RxTxPeriodical_r17(child, &payload.*);
+            try internal.encode_RxTxPeriodical_r17(child, &payload.*);
             try b.encodeOctetString(child.bytes(), 0, -1);
             return;
         },
@@ -172,7 +190,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!ReportConfigNR_ReportType {
             0 => {
                 b.setPath("ReportConfigNR_ReportType.reportCGI");
                 var _val: root.ReportCGI = undefined;
-                _val = try root.decode_ReportCGI(payload);
+                _val = try internal.decode_ReportCGI(payload);
                 const _ptr = try payload.create(root.ReportCGI);
                 _ptr.* = _val;
                 return .{ .report_cgi = _ptr };
@@ -180,7 +198,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!ReportConfigNR_ReportType {
             1 => {
                 b.setPath("ReportConfigNR_ReportType.reportSFTD");
                 var _val: root.ReportSFTD_NR = undefined;
-                _val = try root.decode_ReportSFTD_NR(payload);
+                _val = try internal.decode_ReportSFTD_NR(payload);
                 const _ptr = try payload.create(root.ReportSFTD_NR);
                 _ptr.* = _val;
                 return .{ .report_sftd = _ptr };
@@ -188,7 +206,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!ReportConfigNR_ReportType {
             2 => {
                 b.setPath("ReportConfigNR_ReportType.condTriggerConfig-r16");
                 var _val: root.CondTriggerConfig_r16 = undefined;
-                _val = try root.decode_CondTriggerConfig_r16(payload);
+                _val = try internal.decode_CondTriggerConfig_r16(payload);
                 const _ptr = try payload.create(root.CondTriggerConfig_r16);
                 _ptr.* = _val;
                 return .{ .cond_trigger_config_r16 = _ptr };
@@ -196,7 +214,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!ReportConfigNR_ReportType {
             3 => {
                 b.setPath("ReportConfigNR_ReportType.cli-Periodical-r16");
                 var _val: root.CLI_PeriodicalReportConfig_r16 = undefined;
-                _val = try root.decode_CLI_PeriodicalReportConfig_r16(payload);
+                _val = try internal.decode_CLI_PeriodicalReportConfig_r16(payload);
                 const _ptr = try payload.create(root.CLI_PeriodicalReportConfig_r16);
                 _ptr.* = _val;
                 return .{ .cli_periodical_r16 = _ptr };
@@ -204,7 +222,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!ReportConfigNR_ReportType {
             4 => {
                 b.setPath("ReportConfigNR_ReportType.cli-EventTriggered-r16");
                 var _val: root.CLI_EventTriggerConfig_r16 = undefined;
-                _val = try root.decode_CLI_EventTriggerConfig_r16(payload);
+                _val = try internal.decode_CLI_EventTriggerConfig_r16(payload);
                 const _ptr = try payload.create(root.CLI_EventTriggerConfig_r16);
                 _ptr.* = _val;
                 return .{ .cli_event_triggered_r16 = _ptr };
@@ -212,7 +230,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!ReportConfigNR_ReportType {
             5 => {
                 b.setPath("ReportConfigNR_ReportType.rxTxPeriodical-r17");
                 var _val: root.RxTxPeriodical_r17 = undefined;
-                _val = try root.decode_RxTxPeriodical_r17(payload);
+                _val = try internal.decode_RxTxPeriodical_r17(payload);
                 const _ptr = try payload.create(root.RxTxPeriodical_r17);
                 _ptr.* = _val;
                 return .{ .rx_tx_periodical_r17 = _ptr };
@@ -225,7 +243,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!ReportConfigNR_ReportType {
         0 => {
             b.setPath("ReportConfigNR_ReportType.periodical");
             var _val: root.PeriodicalReportConfig = undefined;
-            _val = try root.decode_PeriodicalReportConfig(b);
+            _val = try internal.decode_PeriodicalReportConfig(b);
             const _ptr = try b.create(root.PeriodicalReportConfig);
             _ptr.* = _val;
             return .{ .periodical = _ptr };
@@ -233,7 +251,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!ReportConfigNR_ReportType {
         1 => {
             b.setPath("ReportConfigNR_ReportType.eventTriggered");
             var _val: root.EventTriggerConfig = undefined;
-            _val = try root.decode_EventTriggerConfig(b);
+            _val = try internal.decode_EventTriggerConfig(b);
             const _ptr = try b.create(root.EventTriggerConfig);
             _ptr.* = _val;
             return .{ .event_triggered = _ptr };

@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // Served_Cells_To_Modify_List is a SEQUENCE OF type
 pub const Served_Cells_To_Modify_List = []root.Served_Cells_To_Modify_ItemIEs;
@@ -11,7 +12,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const Served_Cells_To_Modify_List) ru
     b.setPath("Served_Cells_To_Modify_List");
     try runtime.encodeList(b, root.Served_Cells_To_Modify_ItemIEs, v.*, 1, root.maxCellingNBDU, false, struct {
         fn item(enc: *runtime.Encoder, item_val: *const root.Served_Cells_To_Modify_ItemIEs) runtime.Error!void {
-            try root.encode_Served_Cells_To_Modify_ItemIEs(enc, &item_val.*);
+            try internal.encode_Served_Cells_To_Modify_ItemIEs(enc, &item_val.*);
         }
     }.item);
 }
@@ -22,7 +23,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!Served_Cells_To_Modify_List
     b.setPath("Served_Cells_To_Modify_List");
     return try runtime.decodeList(b, root.Served_Cells_To_Modify_ItemIEs, 1, root.maxCellingNBDU, false, struct {
         fn item(dec: *runtime.Decoder) runtime.Error!root.Served_Cells_To_Modify_ItemIEs {
-            return try root.decode_Served_Cells_To_Modify_ItemIEs(dec);
+            return try internal.decode_Served_Cells_To_Modify_ItemIEs(dec);
         }
     }.item);
 }

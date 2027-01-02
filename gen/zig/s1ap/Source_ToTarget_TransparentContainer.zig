@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // Source_ToTarget_TransparentContainer is an OCTET STRING type
 pub const Source_ToTarget_TransparentContainer = []u8;

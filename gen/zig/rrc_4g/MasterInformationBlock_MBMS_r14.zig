@@ -3,36 +3,57 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
+
+pub const MasterInformationBlock_MBMS_r14_Dl_Bandwidth_MBMS_r14 = enum(i64) { n6 = 0, n15 = 1, n25 = 2, n50 = 3, n75 = 4, n100 = 5, };
 
 // MasterInformationBlock_MBMS_r14 is a SEQUENCE type
 pub const MasterInformationBlock_MBMS_r14 = struct {
-    dl_bandwidth_mbms_r14: i64 = 0,
+    dl_bandwidth_mbms_r14: MasterInformationBlock_MBMS_r14_Dl_Bandwidth_MBMS_r14 = @as(MasterInformationBlock_MBMS_r14_Dl_Bandwidth_MBMS_r14, .n6),
     system_frame_number_r14: runtime.BitString = .{},
     additional_non_mbsfn_subframes_r14: i64 = 0,
     semi_static_cfi_mbms_r16: i64 = 0,
     spare: runtime.BitString = .{},
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const MasterInformationBlock_MBMS_r14) runtime.Error!void {
     b.setPath("MasterInformationBlock_MBMS_r14");
     b.setPath("MasterInformationBlock_MBMS_r14.dl-Bandwidth-MBMS-r14");
-    try b.encodeEnumerated(@as(i64, v.dl_bandwidth_mbms_r14), 6);
+    const _enum_int_19: i64 = @intFromEnum(v.dl_bandwidth_mbms_r14);
+    try b.encodeEnumerated(_enum_int_19, 6);
     b.setPath("MasterInformationBlock_MBMS_r14.systemFrameNumber-r14");
     try b.encodeBitString((v.system_frame_number_r14).data, 6, 6, 6);
     b.setPath("MasterInformationBlock_MBMS_r14.additionalNonMBSFNSubframes-r14");
@@ -49,7 +70,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!MasterInformationBlock_MBMS
     b.setPath("MasterInformationBlock_MBMS_r14");
     var v: MasterInformationBlock_MBMS_r14 = .{};
     b.setPath("MasterInformationBlock_MBMS_r14.dl-Bandwidth-MBMS-r14");
-    v.dl_bandwidth_mbms_r14 = try b.decodeEnumerated(6);
+    v.dl_bandwidth_mbms_r14 = @enumFromInt(try b.decodeEnumerated(6));
     b.setPath("MasterInformationBlock_MBMS_r14.systemFrameNumber-r14");
     v.system_frame_number_r14 = try b.decodeBitString(6, 6);
     b.setPath("MasterInformationBlock_MBMS_r14.additionalNonMBSFNSubframes-r14");

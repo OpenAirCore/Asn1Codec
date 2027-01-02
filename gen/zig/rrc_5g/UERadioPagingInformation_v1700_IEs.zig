@@ -3,38 +3,59 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
+
+pub const UERadioPagingInformation_v1700_IEs_InactiveStatePO_Determination_r17 = enum(i64) { supported = 0, };
+pub const UERadioPagingInformation_v1700_IEs_NumberOfRxRedCap_r17 = enum(i64) { one = 0, two = 1, };
 
 // UERadioPagingInformation_v1700_IEs is a SEQUENCE type
 pub const UERadioPagingInformation_v1700_IEs = struct {
     ue_radio_paging_info_r17: ?*root.UE_RadioPagingInfo_r17 = null,
     ue_radio_paging_info_r17_raw: ?[]const u8 = null,
     ue_radio_paging_info_r17_raw_decode_error: ?runtime.Error = null,
-    inactive_state_po_determination_r17: ?i64 = null,
-    number_of_rx_red_cap_r17: ?i64 = null,
+    inactive_state_po_determination_r17: ?UERadioPagingInformation_v1700_IEs_InactiveStatePO_Determination_r17 = null,
+    number_of_rx_red_cap_r17: ?UERadioPagingInformation_v1700_IEs_NumberOfRxRedCap_r17 = null,
     half_duplex_fdd_type_a_red_cap_r17: ?[]root.FreqBandIndicatorNR = null,
     non_critical_extension: ?void = null,
     non_critical_extension_trailing_raw: ?runtime.BitString = null,
-    pub fn setUe_RadioPagingInfo_r17Raw(self: *@This(), data: []const u8) runtime.Error!void { self.ue_radio_paging_info_r17_raw = data; self.ue_radio_paging_info_r17 = null; }
+    pub fn setUe_RadioPagingInfo_r17Raw(self: *@This(), data: []const u8) void { self.ue_radio_paging_info_r17_raw = data; self.ue_radio_paging_info_r17 = null; }
     pub fn getUe_RadioPagingInfo_r17Raw(self: *const @This()) ?[]const u8 { return self.ue_radio_paging_info_r17_raw; }
     pub fn useUe_RadioPagingInfo_r17Typed(self: *@This()) void { self.ue_radio_paging_info_r17_raw = null; self.ue_radio_paging_info_r17_raw_decode_error = null; }
     pub fn Ue_RadioPagingInfo_r17DecodeError(self: *const @This()) ?runtime.Error { return self.ue_radio_paging_info_r17_raw_decode_error; }
-    pub fn setContainingRaw(self: *@This(), data: []const u8) runtime.Error!void { return self.setUe_RadioPagingInfo_r17Raw(data); }
+    pub fn setContainingRaw(self: *@This(), data: []const u8) void { self.setUe_RadioPagingInfo_r17Raw(data); }
     pub fn getContainingRaw(self: *const @This()) ?[]const u8 { return self.getUe_RadioPagingInfo_r17Raw(); }
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
@@ -52,7 +73,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const UERadioPagingInformation_v1700_
         } else if (v.ue_radio_paging_info_r17) |typed_val| {
             var child_ue_radio_paging_info_r17 = b.newChild();
             defer child_ue_radio_paging_info_r17.deinit();
-            try root.encode_UE_RadioPagingInfo_r17(&child_ue_radio_paging_info_r17, typed_val);
+            try internal.encode_UE_RadioPagingInfo_r17(&child_ue_radio_paging_info_r17, typed_val);
             try b.encodeOctetString(child_ue_radio_paging_info_r17.bytes(), 0, -1);
         } else {
             return b.fail(error.ConstraintViolation);
@@ -62,21 +83,23 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const UERadioPagingInformation_v1700_
         b.setPath("UERadioPagingInformation_v1700_IEs.inactiveStatePO-Determination-r17");
         if (v.inactive_state_po_determination_r17) |*val| {
             runtime.ignore(val);
-            try b.encodeEnumerated(@as(i64, val.*), 1);
+            const _enum_int_1946: i64 = @intFromEnum(val.*);
+            try b.encodeEnumerated(_enum_int_1946, 1);
         }
     }
     if (v.number_of_rx_red_cap_r17 != null) {
         b.setPath("UERadioPagingInformation_v1700_IEs.numberOfRxRedCap-r17");
         if (v.number_of_rx_red_cap_r17) |*val| {
             runtime.ignore(val);
-            try b.encodeEnumerated(@as(i64, val.*), 2);
+            const _enum_int_1947: i64 = @intFromEnum(val.*);
+            try b.encodeEnumerated(_enum_int_1947, 2);
         }
     }
     if (v.half_duplex_fdd_type_a_red_cap_r17 != null) {
         b.setPath("UERadioPagingInformation_v1700_IEs.halfDuplexFDD-TypeA-RedCap-r17");
         if (v.half_duplex_fdd_type_a_red_cap_r17) |*val| {
             runtime.ignore(val);
-            try runtime.encodeList(b, root.FreqBandIndicatorNR, val.*, 1, root.maxBands, false, root.encode_FreqBandIndicatorNR);
+            try runtime.encodeList(b, root.FreqBandIndicatorNR, val.*, 1, root.maxBands, false, internal.encode_FreqBandIndicatorNR);
         }
     }
     if (v.non_critical_extension_trailing_raw != null) {
@@ -103,7 +126,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!UERadioPagingInformation_v1
         v.ue_radio_paging_info_r17_raw = data_ue_radio_paging_info_r17;
         v.ue_radio_paging_info_r17_raw_decode_error = null;
         var payload_ue_radio_paging_info_r17 = b.childNoDiag(data_ue_radio_paging_info_r17);
-        const ptr_ue_radio_paging_info_r17_val = root.decode_UE_RadioPagingInfo_r17(&payload_ue_radio_paging_info_r17) catch |err| blk: {
+        const ptr_ue_radio_paging_info_r17_val = internal.decode_UE_RadioPagingInfo_r17(&payload_ue_radio_paging_info_r17) catch |err| blk: {
                 v.ue_radio_paging_info_r17_raw_decode_error = err;
                 v.ue_radio_paging_info_r17 = null;
             break :blk null;
@@ -122,19 +145,19 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!UERadioPagingInformation_v1
     }
     if (_p_1) {
         b.setPath("UERadioPagingInformation_v1700_IEs.inactiveStatePO-Determination-r17");
-        v.inactive_state_po_determination_r17 = try b.decodeEnumerated(1);
+        v.inactive_state_po_determination_r17 = @enumFromInt(try b.decodeEnumerated(1));
     } else {
         v.inactive_state_po_determination_r17 = null;
     }
     if (_p_2) {
         b.setPath("UERadioPagingInformation_v1700_IEs.numberOfRxRedCap-r17");
-        v.number_of_rx_red_cap_r17 = try b.decodeEnumerated(2);
+        v.number_of_rx_red_cap_r17 = @enumFromInt(try b.decodeEnumerated(2));
     } else {
         v.number_of_rx_red_cap_r17 = null;
     }
     if (_p_3) {
         b.setPath("UERadioPagingInformation_v1700_IEs.halfDuplexFDD-TypeA-RedCap-r17");
-        v.half_duplex_fdd_type_a_red_cap_r17 = try runtime.decodeList(b, root.FreqBandIndicatorNR, 1, root.maxBands, false, root.decode_FreqBandIndicatorNR);
+        v.half_duplex_fdd_type_a_red_cap_r17 = try runtime.decodeList(b, root.FreqBandIndicatorNR, 1, root.maxBands, false, internal.decode_FreqBandIndicatorNR);
     } else {
         v.half_duplex_fdd_type_a_red_cap_r17 = null;
     }

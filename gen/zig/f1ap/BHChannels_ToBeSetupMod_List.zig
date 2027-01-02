@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // BHChannels_ToBeSetupMod_List is a SEQUENCE OF type
 pub const BHChannels_ToBeSetupMod_List = []root.BHChannels_ToBeSetupMod_ItemIEs;
@@ -11,7 +12,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const BHChannels_ToBeSetupMod_List) r
     b.setPath("BHChannels_ToBeSetupMod_List");
     try runtime.encodeList(b, root.BHChannels_ToBeSetupMod_ItemIEs, v.*, 1, root.maxnoofBHRLCChannels, false, struct {
         fn item(enc: *runtime.Encoder, item_val: *const root.BHChannels_ToBeSetupMod_ItemIEs) runtime.Error!void {
-            try root.encode_BHChannels_ToBeSetupMod_ItemIEs(enc, &item_val.*);
+            try internal.encode_BHChannels_ToBeSetupMod_ItemIEs(enc, &item_val.*);
         }
     }.item);
 }
@@ -22,7 +23,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!BHChannels_ToBeSetupMod_Lis
     b.setPath("BHChannels_ToBeSetupMod_List");
     return try runtime.decodeList(b, root.BHChannels_ToBeSetupMod_ItemIEs, 1, root.maxnoofBHRLCChannels, false, struct {
         fn item(dec: *runtime.Decoder) runtime.Error!root.BHChannels_ToBeSetupMod_ItemIEs {
-            return try root.decode_BHChannels_ToBeSetupMod_ItemIEs(dec);
+            return try internal.decode_BHChannels_ToBeSetupMod_ItemIEs(dec);
         }
     }.item);
 }

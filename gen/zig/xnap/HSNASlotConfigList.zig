@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // HSNASlotConfigList is a SEQUENCE OF type
 pub const HSNASlotConfigList = []root.HSNASlotConfigItem;
@@ -11,7 +12,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const HSNASlotConfigList) runtime.Err
     b.setPath("HSNASlotConfigList");
     try runtime.encodeList(b, root.HSNASlotConfigItem, v.*, 1, root.maxnoofHSNASlots, false, struct {
         fn item(enc: *runtime.Encoder, item_val: *const root.HSNASlotConfigItem) runtime.Error!void {
-            try root.encode_HSNASlotConfigItem(enc, &item_val.*);
+            try internal.encode_HSNASlotConfigItem(enc, &item_val.*);
         }
     }.item);
 }
@@ -22,7 +23,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!HSNASlotConfigList {
     b.setPath("HSNASlotConfigList");
     return try runtime.decodeList(b, root.HSNASlotConfigItem, 1, root.maxnoofHSNASlots, false, struct {
         fn item(dec: *runtime.Decoder) runtime.Error!root.HSNASlotConfigItem {
-            return try root.decode_HSNASlotConfigItem(dec);
+            return try internal.decode_HSNASlotConfigItem(dec);
         }
     }.item);
 }

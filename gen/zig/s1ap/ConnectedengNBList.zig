@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // ConnectedengNBList is a SEQUENCE OF type
 pub const ConnectedengNBList = []root.ConnectedengNBItem;
@@ -11,7 +12,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const ConnectedengNBList) runtime.Err
     b.setPath("ConnectedengNBList");
     try runtime.encodeList(b, root.ConnectedengNBItem, v.*, 1, root.maxnoofConnectedengNBs, false, struct {
         fn item(enc: *runtime.Encoder, item_val: *const root.ConnectedengNBItem) runtime.Error!void {
-            try root.encode_ConnectedengNBItem(enc, &item_val.*);
+            try internal.encode_ConnectedengNBItem(enc, &item_val.*);
         }
     }.item);
 }
@@ -22,7 +23,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!ConnectedengNBList {
     b.setPath("ConnectedengNBList");
     return try runtime.decodeList(b, root.ConnectedengNBItem, 1, root.maxnoofConnectedengNBs, false, struct {
         fn item(dec: *runtime.Decoder) runtime.Error!root.ConnectedengNBItem {
-            return try root.decode_ConnectedengNBItem(dec);
+            return try internal.decode_ConnectedengNBItem(dec);
         }
     }.item);
 }

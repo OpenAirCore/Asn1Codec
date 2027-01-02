@@ -3,35 +3,53 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // FeatureSet_Nr is a SEQUENCE type
 pub const FeatureSet_Nr = struct {
     downlink_set_nr: root.FeatureSetDownlinkId = 0,
     uplink_set_nr: root.FeatureSetUplinkId = 0,
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const FeatureSet_Nr) runtime.Error!void {
     b.setPath("FeatureSet_Nr");
     b.setPath("FeatureSet_Nr.downlinkSetNR");
-    try root.encode_FeatureSetDownlinkId(b, &v.downlink_set_nr);
+    try internal.encode_FeatureSetDownlinkId(b, &v.downlink_set_nr);
     b.setPath("FeatureSet_Nr.uplinkSetNR");
-    try root.encode_FeatureSetUplinkId(b, &v.uplink_set_nr);
+    try internal.encode_FeatureSetUplinkId(b, &v.uplink_set_nr);
 }
 
 pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!FeatureSet_Nr {
@@ -40,9 +58,9 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!FeatureSet_Nr {
     b.setPath("FeatureSet_Nr");
     var v: FeatureSet_Nr = .{};
     b.setPath("FeatureSet_Nr.downlinkSetNR");
-    v.downlink_set_nr = try root.decode_FeatureSetDownlinkId(b);
+    v.downlink_set_nr = try internal.decode_FeatureSetDownlinkId(b);
     b.setPath("FeatureSet_Nr.uplinkSetNR");
-    v.uplink_set_nr = try root.decode_FeatureSetUplinkId(b);
+    v.uplink_set_nr = try internal.decode_FeatureSetUplinkId(b);
     return v;
 }
 

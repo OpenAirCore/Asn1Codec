@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // RLFReportInformationList is a SEQUENCE OF type
 pub const RLFReportInformationList = []root.RLFReportInformationItem;
@@ -11,7 +12,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const RLFReportInformationList) runti
     b.setPath("RLFReportInformationList");
     try runtime.encodeList(b, root.RLFReportInformationItem, v.*, 1, root.maxnoofRLFReports, false, struct {
         fn item(enc: *runtime.Encoder, item_val: *const root.RLFReportInformationItem) runtime.Error!void {
-            try root.encode_RLFReportInformationItem(enc, &item_val.*);
+            try internal.encode_RLFReportInformationItem(enc, &item_val.*);
         }
     }.item);
 }
@@ -22,7 +23,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!RLFReportInformationList {
     b.setPath("RLFReportInformationList");
     return try runtime.decodeList(b, root.RLFReportInformationItem, 1, root.maxnoofRLFReports, false, struct {
         fn item(dec: *runtime.Decoder) runtime.Error!root.RLFReportInformationItem {
-            return try root.decode_RLFReportInformationItem(dec);
+            return try internal.decode_RLFReportInformationItem(dec);
         }
     }.item);
 }

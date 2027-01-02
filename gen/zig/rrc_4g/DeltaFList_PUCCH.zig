@@ -3,44 +3,73 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
+
+pub const DeltaFList_PUCCH_DeltaF_PUCCH_Format1 = enum(i64) { delta_f_2 = 0, delta_f0 = 1, delta_f2 = 2, };
+pub const DeltaFList_PUCCH_DeltaF_PUCCH_Format1b = enum(i64) { delta_f1 = 0, delta_f3 = 1, delta_f5 = 2, };
+pub const DeltaFList_PUCCH_DeltaF_PUCCH_Format2 = enum(i64) { delta_f_2 = 0, delta_f0 = 1, delta_f1 = 2, delta_f2 = 3, };
+pub const DeltaFList_PUCCH_DeltaF_PUCCH_Format2a = enum(i64) { delta_f_2 = 0, delta_f0 = 1, delta_f2 = 2, };
+pub const DeltaFList_PUCCH_DeltaF_PUCCH_Format2b = enum(i64) { delta_f_2 = 0, delta_f0 = 1, delta_f2 = 2, };
 
 // DeltaFList_PUCCH is a SEQUENCE type
 pub const DeltaFList_PUCCH = struct {
-    delta_f_pucch_format1: i64 = 0,
-    delta_f_pucch_format1b: i64 = 0,
-    delta_f_pucch_format2: i64 = 0,
-    delta_f_pucch_format2a: i64 = 0,
-    delta_f_pucch_format2b: i64 = 0,
+    delta_f_pucch_format1: DeltaFList_PUCCH_DeltaF_PUCCH_Format1 = @as(DeltaFList_PUCCH_DeltaF_PUCCH_Format1, .delta_f_2),
+    delta_f_pucch_format1b: DeltaFList_PUCCH_DeltaF_PUCCH_Format1b = @as(DeltaFList_PUCCH_DeltaF_PUCCH_Format1b, .delta_f1),
+    delta_f_pucch_format2: DeltaFList_PUCCH_DeltaF_PUCCH_Format2 = @as(DeltaFList_PUCCH_DeltaF_PUCCH_Format2, .delta_f_2),
+    delta_f_pucch_format2a: DeltaFList_PUCCH_DeltaF_PUCCH_Format2a = @as(DeltaFList_PUCCH_DeltaF_PUCCH_Format2a, .delta_f_2),
+    delta_f_pucch_format2b: DeltaFList_PUCCH_DeltaF_PUCCH_Format2b = @as(DeltaFList_PUCCH_DeltaF_PUCCH_Format2b, .delta_f_2),
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const DeltaFList_PUCCH) runtime.Error!void {
     b.setPath("DeltaFList_PUCCH");
     b.setPath("DeltaFList_PUCCH.deltaF-PUCCH-Format1");
-    try b.encodeEnumerated(@as(i64, v.delta_f_pucch_format1), 3);
+    const _enum_int_522: i64 = @intFromEnum(v.delta_f_pucch_format1);
+    try b.encodeEnumerated(_enum_int_522, 3);
     b.setPath("DeltaFList_PUCCH.deltaF-PUCCH-Format1b");
-    try b.encodeEnumerated(@as(i64, v.delta_f_pucch_format1b), 3);
+    const _enum_int_523: i64 = @intFromEnum(v.delta_f_pucch_format1b);
+    try b.encodeEnumerated(_enum_int_523, 3);
     b.setPath("DeltaFList_PUCCH.deltaF-PUCCH-Format2");
-    try b.encodeEnumerated(@as(i64, v.delta_f_pucch_format2), 4);
+    const _enum_int_524: i64 = @intFromEnum(v.delta_f_pucch_format2);
+    try b.encodeEnumerated(_enum_int_524, 4);
     b.setPath("DeltaFList_PUCCH.deltaF-PUCCH-Format2a");
-    try b.encodeEnumerated(@as(i64, v.delta_f_pucch_format2a), 3);
+    const _enum_int_525: i64 = @intFromEnum(v.delta_f_pucch_format2a);
+    try b.encodeEnumerated(_enum_int_525, 3);
     b.setPath("DeltaFList_PUCCH.deltaF-PUCCH-Format2b");
-    try b.encodeEnumerated(@as(i64, v.delta_f_pucch_format2b), 3);
+    const _enum_int_526: i64 = @intFromEnum(v.delta_f_pucch_format2b);
+    try b.encodeEnumerated(_enum_int_526, 3);
 }
 
 pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!DeltaFList_PUCCH {
@@ -49,15 +78,15 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!DeltaFList_PUCCH {
     b.setPath("DeltaFList_PUCCH");
     var v: DeltaFList_PUCCH = .{};
     b.setPath("DeltaFList_PUCCH.deltaF-PUCCH-Format1");
-    v.delta_f_pucch_format1 = try b.decodeEnumerated(3);
+    v.delta_f_pucch_format1 = @enumFromInt(try b.decodeEnumerated(3));
     b.setPath("DeltaFList_PUCCH.deltaF-PUCCH-Format1b");
-    v.delta_f_pucch_format1b = try b.decodeEnumerated(3);
+    v.delta_f_pucch_format1b = @enumFromInt(try b.decodeEnumerated(3));
     b.setPath("DeltaFList_PUCCH.deltaF-PUCCH-Format2");
-    v.delta_f_pucch_format2 = try b.decodeEnumerated(4);
+    v.delta_f_pucch_format2 = @enumFromInt(try b.decodeEnumerated(4));
     b.setPath("DeltaFList_PUCCH.deltaF-PUCCH-Format2a");
-    v.delta_f_pucch_format2a = try b.decodeEnumerated(3);
+    v.delta_f_pucch_format2a = @enumFromInt(try b.decodeEnumerated(3));
     b.setPath("DeltaFList_PUCCH.deltaF-PUCCH-Format2b");
-    v.delta_f_pucch_format2b = try b.decodeEnumerated(3);
+    v.delta_f_pucch_format2b = @enumFromInt(try b.decodeEnumerated(3));
     return v;
 }
 

@@ -3,31 +3,52 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
+
+pub const NR_UL_SRS_Capability_r16_MaxNumberSRS_PosPathLossEstimateAllServingCells_r16 = enum(i64) { n1 = 0, n4 = 1, n8 = 2, n16 = 3, };
+pub const NR_UL_SRS_Capability_r16_MaxNumberSRS_PosSpatialRelationsAllServingCells_r16 = enum(i64) { n0 = 0, n1 = 1, n2 = 2, n4 = 3, n8 = 4, n16 = 5, };
 
 // NR_UL_SRS_Capability_r16 is a SEQUENCE type
 pub const NR_UL_SRS_Capability_r16 = struct {
     srs_capability_band_list_r16: []root.SRS_CapabilityPerBand_r16 = &.{},
     srs_pos_resource_config_ca_band_list_r16: ?[]root.SRS_PosResourcesPerBand_r16 = null,
-    max_number_srs_pos_path_loss_estimate_all_serving_cells_r16: ?i64 = null,
-    max_number_srs_pos_spatial_relations_all_serving_cells_r16: ?i64 = null,
+    max_number_srs_pos_path_loss_estimate_all_serving_cells_r16: ?NR_UL_SRS_Capability_r16_MaxNumberSRS_PosPathLossEstimateAllServingCells_r16 = null,
+    max_number_srs_pos_spatial_relations_all_serving_cells_r16: ?NR_UL_SRS_Capability_r16_MaxNumberSRS_PosSpatialRelationsAllServingCells_r16 = null,
     unknown_extension_payloads: []?[]u8 = &.{},
     unknown_extension_raw: runtime.BitString = .{},
     pub fn useTypedExtensions(self: *@This()) void { self.unknown_extension_raw = .{}; }
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
@@ -39,26 +60,28 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const NR_UL_SRS_Capability_r16) runti
     try b.encodeBoolean(v.max_number_srs_pos_path_loss_estimate_all_serving_cells_r16 != null);
     try b.encodeBoolean(v.max_number_srs_pos_spatial_relations_all_serving_cells_r16 != null);
     b.setPath("NR_UL_SRS_Capability_r16.srs-CapabilityBandList-r16");
-    try runtime.encodeList(b, root.SRS_CapabilityPerBand_r16, v.srs_capability_band_list_r16, 1, 1024, false, root.encode_SRS_CapabilityPerBand_r16);
+    try runtime.encodeList(b, root.SRS_CapabilityPerBand_r16, v.srs_capability_band_list_r16, 1, 1024, false, internal.encode_SRS_CapabilityPerBand_r16);
     if (v.srs_pos_resource_config_ca_band_list_r16 != null) {
         b.setPath("NR_UL_SRS_Capability_r16.srs-PosResourceConfigCA-BandList-r16");
         if (v.srs_pos_resource_config_ca_band_list_r16) |*val| {
             runtime.ignore(val);
-            try runtime.encodeList(b, root.SRS_PosResourcesPerBand_r16, val.*, 1, 16, false, root.encode_SRS_PosResourcesPerBand_r16);
+            try runtime.encodeList(b, root.SRS_PosResourcesPerBand_r16, val.*, 1, 16, false, internal.encode_SRS_PosResourcesPerBand_r16);
         }
     }
     if (v.max_number_srs_pos_path_loss_estimate_all_serving_cells_r16 != null) {
         b.setPath("NR_UL_SRS_Capability_r16.maxNumberSRS-PosPathLossEstimateAllServingCells-r16");
         if (v.max_number_srs_pos_path_loss_estimate_all_serving_cells_r16) |*val| {
             runtime.ignore(val);
-            try b.encodeEnumerated(@as(i64, val.*), 4);
+            const _enum_int_195: i64 = @intFromEnum(val.*);
+            try b.encodeEnumerated(_enum_int_195, 4);
         }
     }
     if (v.max_number_srs_pos_spatial_relations_all_serving_cells_r16 != null) {
         b.setPath("NR_UL_SRS_Capability_r16.maxNumberSRS-PosSpatialRelationsAllServingCells-r16");
         if (v.max_number_srs_pos_spatial_relations_all_serving_cells_r16) |*val| {
             runtime.ignore(val);
-            try b.encodeEnumerated(@as(i64, val.*), 6);
+            const _enum_int_196: i64 = @intFromEnum(val.*);
+            try b.encodeEnumerated(_enum_int_196, 6);
         }
     }
     if (has_extensions) {
@@ -96,22 +119,22 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!NR_UL_SRS_Capability_r16 {
     const _p_2 = try b.decodeBoolean();
     const _p_3 = try b.decodeBoolean();
     b.setPath("NR_UL_SRS_Capability_r16.srs-CapabilityBandList-r16");
-    v.srs_capability_band_list_r16 = try runtime.decodeList(b, root.SRS_CapabilityPerBand_r16, 1, 1024, false, root.decode_SRS_CapabilityPerBand_r16);
+    v.srs_capability_band_list_r16 = try runtime.decodeList(b, root.SRS_CapabilityPerBand_r16, 1, 1024, false, internal.decode_SRS_CapabilityPerBand_r16);
     if (_p_1) {
         b.setPath("NR_UL_SRS_Capability_r16.srs-PosResourceConfigCA-BandList-r16");
-        v.srs_pos_resource_config_ca_band_list_r16 = try runtime.decodeList(b, root.SRS_PosResourcesPerBand_r16, 1, 16, false, root.decode_SRS_PosResourcesPerBand_r16);
+        v.srs_pos_resource_config_ca_band_list_r16 = try runtime.decodeList(b, root.SRS_PosResourcesPerBand_r16, 1, 16, false, internal.decode_SRS_PosResourcesPerBand_r16);
     } else {
         v.srs_pos_resource_config_ca_band_list_r16 = null;
     }
     if (_p_2) {
         b.setPath("NR_UL_SRS_Capability_r16.maxNumberSRS-PosPathLossEstimateAllServingCells-r16");
-        v.max_number_srs_pos_path_loss_estimate_all_serving_cells_r16 = try b.decodeEnumerated(4);
+        v.max_number_srs_pos_path_loss_estimate_all_serving_cells_r16 = @enumFromInt(try b.decodeEnumerated(4));
     } else {
         v.max_number_srs_pos_path_loss_estimate_all_serving_cells_r16 = null;
     }
     if (_p_3) {
         b.setPath("NR_UL_SRS_Capability_r16.maxNumberSRS-PosSpatialRelationsAllServingCells-r16");
-        v.max_number_srs_pos_spatial_relations_all_serving_cells_r16 = try b.decodeEnumerated(6);
+        v.max_number_srs_pos_spatial_relations_all_serving_cells_r16 = @enumFromInt(try b.decodeEnumerated(6));
     } else {
         v.max_number_srs_pos_spatial_relations_all_serving_cells_r16 = null;
     }

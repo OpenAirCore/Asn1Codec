@@ -3,26 +3,44 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // RAN_AreaConfig is a SEQUENCE type
 pub const RAN_AreaConfig = struct {
     tracking_area_code: root.TrackingAreaCode = .{},
     ran_area_code_list: ?[]root.RAN_AreaCode = null,
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
@@ -30,12 +48,12 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const RAN_AreaConfig) runtime.Error!v
     b.setPath("RAN_AreaConfig");
     try b.encodeBoolean(v.ran_area_code_list != null);
     b.setPath("RAN_AreaConfig.trackingAreaCode");
-    try root.encode_TrackingAreaCode(b, &v.tracking_area_code);
+    try internal.encode_TrackingAreaCode(b, &v.tracking_area_code);
     if (v.ran_area_code_list != null) {
         b.setPath("RAN_AreaConfig.ran-AreaCodeList");
         if (v.ran_area_code_list) |*val| {
             runtime.ignore(val);
-            try runtime.encodeList(b, root.RAN_AreaCode, val.*, 1, 32, false, root.encode_RAN_AreaCode);
+            try runtime.encodeList(b, root.RAN_AreaCode, val.*, 1, 32, false, internal.encode_RAN_AreaCode);
         }
     }
 }
@@ -47,10 +65,10 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!RAN_AreaConfig {
     var v: RAN_AreaConfig = .{};
     const _p_1 = try b.decodeBoolean();
     b.setPath("RAN_AreaConfig.trackingAreaCode");
-    v.tracking_area_code = try root.decode_TrackingAreaCode(b);
+    v.tracking_area_code = try internal.decode_TrackingAreaCode(b);
     if (_p_1) {
         b.setPath("RAN_AreaConfig.ran-AreaCodeList");
-        v.ran_area_code_list = try runtime.decodeList(b, root.RAN_AreaCode, 1, 32, false, root.decode_RAN_AreaCode);
+        v.ran_area_code_list = try runtime.decodeList(b, root.RAN_AreaCode, 1, 32, false, internal.decode_RAN_AreaCode);
     } else {
         v.ran_area_code_list = null;
     }

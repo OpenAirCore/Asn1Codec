@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // UEInformationTransferIEsValue is a CHOICE type for UEInformationTransferIEs values
 pub const UEInformationTransferIEsValue = union(enum) {
@@ -14,20 +15,37 @@ pub const UEInformationTransferIEsValue = union(enum) {
     pending_data_indication: *root.PendingDataIndication,
     masked_imeisv: *root.Masked_IMEISV,
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
@@ -46,22 +64,22 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const UEInformationTransferIEsValue) 
     switch (v.*) {
         .none => {},
         .s_tmsi => |payload| {
-            try root.encode_S_TMSI(b, payload);
+            try internal.encode_S_TMSI(b, payload);
         },
         .e_rab_level_qo_s_parameters => |payload| {
-            try root.encode_E_RABLevelQoSParameters(b, payload);
+            try internal.encode_E_RABLevelQoSParameters(b, payload);
         },
         .ue_radio_capability => |payload| {
-            try root.encode_UERadioCapability(b, payload);
+            try internal.encode_UERadioCapability(b, payload);
         },
         .subscription_based_ue_differentiation_info => |payload| {
-            try root.encode_Subscription_Based_UE_DifferentiationInfo(b, payload);
+            try internal.encode_Subscription_Based_UE_DifferentiationInfo(b, payload);
         },
         .pending_data_indication => |payload| {
-            try root.encode_PendingDataIndication(b, payload);
+            try internal.encode_PendingDataIndication(b, payload);
         },
         .masked_imeisv => |payload| {
-            try root.encode_Masked_IMEISV(b, payload);
+            try internal.encode_Masked_IMEISV(b, payload);
         },
     }
 }
@@ -75,7 +93,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!UEInformationTransferIEsVal
         0 => {
             if (b.encoding == .aper) b.alignToByte();
             var val_tmp: root.S_TMSI = undefined;
-            val_tmp = try root.decode_S_TMSI(b);
+            val_tmp = try internal.decode_S_TMSI(b);
             const ptr = try b.create(root.S_TMSI);
             ptr.* = val_tmp;
             return .{ .s_tmsi = ptr };
@@ -83,7 +101,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!UEInformationTransferIEsVal
         1 => {
             if (b.encoding == .aper) b.alignToByte();
             var val_tmp: root.E_RABLevelQoSParameters = undefined;
-            val_tmp = try root.decode_E_RABLevelQoSParameters(b);
+            val_tmp = try internal.decode_E_RABLevelQoSParameters(b);
             const ptr = try b.create(root.E_RABLevelQoSParameters);
             ptr.* = val_tmp;
             return .{ .e_rab_level_qo_s_parameters = ptr };
@@ -91,7 +109,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!UEInformationTransferIEsVal
         2 => {
             if (b.encoding == .aper) b.alignToByte();
             var val_tmp: root.UERadioCapability = undefined;
-            val_tmp = try root.decode_UERadioCapability(b);
+            val_tmp = try internal.decode_UERadioCapability(b);
             const ptr = try b.create(root.UERadioCapability);
             ptr.* = val_tmp;
             return .{ .ue_radio_capability = ptr };
@@ -99,7 +117,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!UEInformationTransferIEsVal
         3 => {
             if (b.encoding == .aper) b.alignToByte();
             var val_tmp: root.Subscription_Based_UE_DifferentiationInfo = undefined;
-            val_tmp = try root.decode_Subscription_Based_UE_DifferentiationInfo(b);
+            val_tmp = try internal.decode_Subscription_Based_UE_DifferentiationInfo(b);
             const ptr = try b.create(root.Subscription_Based_UE_DifferentiationInfo);
             ptr.* = val_tmp;
             return .{ .subscription_based_ue_differentiation_info = ptr };
@@ -107,7 +125,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!UEInformationTransferIEsVal
         4 => {
             if (b.encoding == .aper) b.alignToByte();
             var val_tmp: root.PendingDataIndication = undefined;
-            val_tmp = try root.decode_PendingDataIndication(b);
+            val_tmp = try internal.decode_PendingDataIndication(b);
             const ptr = try b.create(root.PendingDataIndication);
             ptr.* = val_tmp;
             return .{ .pending_data_indication = ptr };
@@ -115,7 +133,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!UEInformationTransferIEsVal
         5 => {
             if (b.encoding == .aper) b.alignToByte();
             var val_tmp: root.Masked_IMEISV = undefined;
-            val_tmp = try root.decode_Masked_IMEISV(b);
+            val_tmp = try internal.decode_Masked_IMEISV(b);
             const ptr = try b.create(root.Masked_IMEISV);
             ptr.* = val_tmp;
             return .{ .masked_imeisv = ptr };

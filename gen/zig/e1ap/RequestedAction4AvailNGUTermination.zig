@@ -3,18 +3,25 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // RequestedAction4AvailNGUTermination is an ENUMERATED type
-pub const RequestedAction4AvailNGUTermination = i64;
+pub const RequestedAction4AvailNGUTermination = enum(i64) {
+    apply_available_configuration = 0,
+    apply_requested_configuration = 1,
+    apply_available_configuration_if_same_as_requested = 2,
+    _,
+};
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const RequestedAction4AvailNGUTermination) runtime.Error!void {
     b.setPath("RequestedAction4AvailNGUTermination");
-    if (v.* < 2) {
+    const _int: i64 = @intFromEnum(v.*);
+    if (_int < 2) {
         try b.encodeBoolean(false);
-        try b.encodeConstrainedInt(v.*, 0, 1);
+        try b.encodeConstrainedInt(_int, 0, 1);
     } else {
         try b.encodeBoolean(true);
-        try b.encodeNormallySmallLength(v.* - 2);
+        try b.encodeNormallySmallLength(_int - 2);
     }
 }
 
@@ -25,9 +32,15 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!RequestedAction4AvailNGUTer
     const ext = try b.decodeBoolean();
     if (ext) {
         const ns = try b.decodeNormallySmallLength();
-        return 2 + ns;
+        const _raw = std.math.add(i64, 2, ns) catch return b.fail(error.ConstraintViolation);
+        return @enumFromInt(_raw);
     }
-    return try b.decodeConstrainedInt(0, 1);
+    const _raw = try b.decodeConstrainedInt(0, 1);
+    return switch (_raw) {
+        0 => .apply_available_configuration,
+        1 => .apply_requested_configuration,
+        else => return b.fail(error.InvalidEnum),
+    };
 }
 
 pub fn validateImpl(v: *const RequestedAction4AvailNGUTermination) runtime.Error!void { _ = v; }

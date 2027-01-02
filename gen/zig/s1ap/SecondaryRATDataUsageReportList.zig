@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // SecondaryRATDataUsageReportList is a SEQUENCE OF type
 pub const SecondaryRATDataUsageReportList = []root.SecondaryRATDataUsageReportItemIEs;
@@ -11,7 +12,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const SecondaryRATDataUsageReportList
     b.setPath("SecondaryRATDataUsageReportList");
     try runtime.encodeList(b, root.SecondaryRATDataUsageReportItemIEs, v.*, 1, 256, false, struct {
         fn item(enc: *runtime.Encoder, item_val: *const root.SecondaryRATDataUsageReportItemIEs) runtime.Error!void {
-            try root.encode_SecondaryRATDataUsageReportItemIEs(enc, &item_val.*);
+            try internal.encode_SecondaryRATDataUsageReportItemIEs(enc, &item_val.*);
         }
     }.item);
 }
@@ -22,7 +23,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SecondaryRATDataUsageReport
     b.setPath("SecondaryRATDataUsageReportList");
     return try runtime.decodeList(b, root.SecondaryRATDataUsageReportItemIEs, 1, 256, false, struct {
         fn item(dec: *runtime.Decoder) runtime.Error!root.SecondaryRATDataUsageReportItemIEs {
-            return try root.decode_SecondaryRATDataUsageReportItemIEs(dec);
+            return try internal.decode_SecondaryRATDataUsageReportItemIEs(dec);
         }
     }.item);
 }

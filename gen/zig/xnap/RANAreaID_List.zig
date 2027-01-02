@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // RANAreaID_List is a SEQUENCE OF type
 pub const RANAreaID_List = []root.RANAreaID;
@@ -11,7 +12,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const RANAreaID_List) runtime.Error!v
     b.setPath("RANAreaID_List");
     try runtime.encodeList(b, root.RANAreaID, v.*, 1, root.maxnoofRANAreasinRNA, false, struct {
         fn item(enc: *runtime.Encoder, item_val: *const root.RANAreaID) runtime.Error!void {
-            try root.encode_RANAreaID(enc, &item_val.*);
+            try internal.encode_RANAreaID(enc, &item_val.*);
         }
     }.item);
 }
@@ -22,7 +23,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!RANAreaID_List {
     b.setPath("RANAreaID_List");
     return try runtime.decodeList(b, root.RANAreaID, 1, root.maxnoofRANAreasinRNA, false, struct {
         fn item(dec: *runtime.Decoder) runtime.Error!root.RANAreaID {
-            return try root.decode_RANAreaID(dec);
+            return try internal.decode_RANAreaID(dec);
         }
     }.item);
 }

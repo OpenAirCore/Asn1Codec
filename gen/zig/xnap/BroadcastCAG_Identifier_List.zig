@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // BroadcastCAG_Identifier_List is a SEQUENCE OF type
 pub const BroadcastCAG_Identifier_List = []root.BroadcastCAG_Identifier_Item;
@@ -11,7 +12,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const BroadcastCAG_Identifier_List) r
     b.setPath("BroadcastCAG_Identifier_List");
     try runtime.encodeList(b, root.BroadcastCAG_Identifier_Item, v.*, 1, root.maxnoofCAGs, false, struct {
         fn item(enc: *runtime.Encoder, item_val: *const root.BroadcastCAG_Identifier_Item) runtime.Error!void {
-            try root.encode_BroadcastCAG_Identifier_Item(enc, &item_val.*);
+            try internal.encode_BroadcastCAG_Identifier_Item(enc, &item_val.*);
         }
     }.item);
 }
@@ -22,7 +23,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!BroadcastCAG_Identifier_Lis
     b.setPath("BroadcastCAG_Identifier_List");
     return try runtime.decodeList(b, root.BroadcastCAG_Identifier_Item, 1, root.maxnoofCAGs, false, struct {
         fn item(dec: *runtime.Decoder) runtime.Error!root.BroadcastCAG_Identifier_Item {
-            return try root.decode_BroadcastCAG_Identifier_Item(dec);
+            return try internal.decode_BroadcastCAG_Identifier_Item(dec);
         }
     }.item);
 }

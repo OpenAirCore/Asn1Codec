@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // UE_NGAP_IDs is a CHOICE type
 pub const UE_NGAP_IDs = union(enum) {
@@ -11,20 +12,37 @@ pub const UE_NGAP_IDs = union(enum) {
     amf_ue_ngap_id: *root.AMF_UE_NGAP_ID,
     choice_extensions: []root.UE_NGAP_IDs_ExtIEs,
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
@@ -45,21 +63,21 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const UE_NGAP_IDs) runtime.Error!void
             runtime.ignore(payload);
             try b.encodeEnumerated(0, 3);
             b.setPath("UE_NGAP_IDs.uE-NGAP-ID-pair");
-            try root.encode_UE_NGAP_ID_pair(b, &payload.*);
+            try internal.encode_UE_NGAP_ID_pair(b, &payload.*);
             return;
         },
         .amf_ue_ngap_id => |payload| {
             runtime.ignore(payload);
             try b.encodeEnumerated(1, 3);
             b.setPath("UE_NGAP_IDs.aMF-UE-NGAP-ID");
-            try root.encode_AMF_UE_NGAP_ID(b, &payload.*);
+            try internal.encode_AMF_UE_NGAP_ID(b, &payload.*);
             return;
         },
         .choice_extensions => |payload| {
             runtime.ignore(payload);
             try b.encodeEnumerated(2, 3);
             b.setPath("UE_NGAP_IDs.choice-Extensions");
-            try runtime.encodeList(b, root.UE_NGAP_IDs_ExtIEs, payload, 0, -1, false, root.encode_UE_NGAP_IDs_ExtIEs);
+            try runtime.encodeList(b, root.UE_NGAP_IDs_ExtIEs, payload, 0, -1, false, internal.encode_UE_NGAP_IDs_ExtIEs);
             return;
         },
     }
@@ -74,7 +92,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!UE_NGAP_IDs {
         0 => {
             b.setPath("UE_NGAP_IDs.uE-NGAP-ID-pair");
             var _val: root.UE_NGAP_ID_pair = undefined;
-            _val = try root.decode_UE_NGAP_ID_pair(b);
+            _val = try internal.decode_UE_NGAP_ID_pair(b);
             const _ptr = try b.create(root.UE_NGAP_ID_pair);
             _ptr.* = _val;
             return .{ .ue_ngap_id_pair = _ptr };
@@ -82,7 +100,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!UE_NGAP_IDs {
         1 => {
             b.setPath("UE_NGAP_IDs.aMF-UE-NGAP-ID");
             var _val: root.AMF_UE_NGAP_ID = undefined;
-            _val = try root.decode_AMF_UE_NGAP_ID(b);
+            _val = try internal.decode_AMF_UE_NGAP_ID(b);
             const _ptr = try b.create(root.AMF_UE_NGAP_ID);
             _ptr.* = _val;
             return .{ .amf_ue_ngap_id = _ptr };
@@ -90,7 +108,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!UE_NGAP_IDs {
         2 => {
             b.setPath("UE_NGAP_IDs.choice-Extensions");
             var _val: []root.UE_NGAP_IDs_ExtIEs = undefined;
-            _val = try runtime.decodeList(b, root.UE_NGAP_IDs_ExtIEs, 0, -1, false, root.decode_UE_NGAP_IDs_ExtIEs);
+            _val = try runtime.decodeList(b, root.UE_NGAP_IDs_ExtIEs, 0, -1, false, internal.decode_UE_NGAP_IDs_ExtIEs);
             return .{ .choice_extensions = _val };
         },
         else => return b.fail(error.ConstraintViolation),

@@ -3,36 +3,54 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // ConditionalInterDUMobilityInformation_ExtIEs is an IE type of CLASS F1AP_PROTOCOL_EXTENSION
 pub const ConditionalInterDUMobilityInformation_ExtIEs = struct {
     id: root.ProtocolExtensionID = 0,
-    criticality: root.Criticality = 0,
+    criticality: root.Criticality = @as(root.Criticality, .reject),
     extension: root.ConditionalInterDUMobilityInformation_ExtIEsValue = .{ .none = {} },
     unknown_value: ?[]u8 = null,
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const ConditionalInterDUMobilityInformation_ExtIEs) runtime.Error!void {
     b.setPath("ConditionalInterDUMobilityInformation_ExtIEs");
-    b.setIeContext(@as(i64, v.id), @as(i64, v.criticality));
-    try root.encode_ProtocolExtensionID(b, &v.id);
-    try root.encode_Criticality(b, &v.criticality);
+    b.setIeContext(@as(i64, v.id), @as(i64, @intFromEnum(v.criticality)));
+    try internal.encode_ProtocolExtensionID(b, &v.id);
+    try internal.encode_Criticality(b, &v.criticality);
     if (v.unknown_value) |data| {
         try b.encodeOctetString(data, 0, -1);
         return;
@@ -44,7 +62,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const ConditionalInterDUMobilityInfor
             var child_storage = b.newChild();
             defer child_storage.deinit();
             const child = &child_storage;
-            try root.encode_CHO_Probability(child, payload);
+            try internal.encode_CHO_Probability(child, payload);
             if (b.encoding == .aper) b.alignToByte();
             try b.encodeOctetString(child.bytes(), 0, -1);
         },
@@ -53,7 +71,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const ConditionalInterDUMobilityInfor
             var child_storage = b.newChild();
             defer child_storage.deinit();
             const child = &child_storage;
-            try root.encode_SCPAC_Request(child, payload);
+            try internal.encode_SCPAC_Request(child, payload);
             if (b.encoding == .aper) b.alignToByte();
             try b.encodeOctetString(child.bytes(), 0, -1);
         },
@@ -62,7 +80,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const ConditionalInterDUMobilityInfor
             var child_storage = b.newChild();
             defer child_storage.deinit();
             const child = &child_storage;
-            try root.encode_S_CPACLowerLayerReferenceConfigRequest(child, payload);
+            try internal.encode_S_CPACLowerLayerReferenceConfigRequest(child, payload);
             if (b.encoding == .aper) b.alignToByte();
             try b.encodeOctetString(child.bytes(), 0, -1);
         },
@@ -74,10 +92,10 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!ConditionalInterDUMobilityI
     defer b.leave();
     b.setPath("ConditionalInterDUMobilityInformation_ExtIEs");
     var v: ConditionalInterDUMobilityInformation_ExtIEs = .{};
-    v.id = try root.decode_ProtocolExtensionID(b);
-    v.criticality = try root.decode_Criticality(b);
-    b.setIeContext(@as(i64, v.id), @as(i64, v.criticality));
-    switch (@as(i64, v.id)) {
+    v.id = try internal.decode_ProtocolExtensionID(b);
+    v.criticality = try internal.decode_Criticality(b);
+    b.setIeContext(@as(i64, v.id), @as(i64, @intFromEnum(v.criticality)));
+    switch (v.id) {
         root.ProtocolIEID_id_EstimatedArrivalProbability => {
             b.setPath("ConditionalInterDUMobilityInformation_ExtIEs.extension.CHO_Probability");
             if (b.encoding == .aper) b.alignToByte();
@@ -85,7 +103,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!ConditionalInterDUMobilityI
             var child_storage = b.child(data);
             const child = &child_storage;
             var val_tmp: root.CHO_Probability = undefined;
-            val_tmp = try root.decode_CHO_Probability(child);
+            val_tmp = try internal.decode_CHO_Probability(child);
             const ptr = try b.create(root.CHO_Probability);
             ptr.* = val_tmp;
             v.extension = .{ .cho_probability = ptr };
@@ -97,7 +115,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!ConditionalInterDUMobilityI
             var child_storage = b.child(data);
             const child = &child_storage;
             var val_tmp: root.SCPAC_Request = undefined;
-            val_tmp = try root.decode_SCPAC_Request(child);
+            val_tmp = try internal.decode_SCPAC_Request(child);
             const ptr = try b.create(root.SCPAC_Request);
             ptr.* = val_tmp;
             v.extension = .{ .scpac_request = ptr };
@@ -109,7 +127,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!ConditionalInterDUMobilityI
             var child_storage = b.child(data);
             const child = &child_storage;
             var val_tmp: root.S_CPACLowerLayerReferenceConfigRequest = undefined;
-            val_tmp = try root.decode_S_CPACLowerLayerReferenceConfigRequest(child);
+            val_tmp = try internal.decode_S_CPACLowerLayerReferenceConfigRequest(child);
             const ptr = try b.create(root.S_CPACLowerLayerReferenceConfigRequest);
             ptr.* = val_tmp;
             v.extension = .{ .s_cpac_lower_layer_reference_config_request = ptr };
@@ -122,35 +140,35 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!ConditionalInterDUMobilityI
 }
 
 pub fn validateImpl(v: *const ConditionalInterDUMobilityInformation_ExtIEs) runtime.Error!void {
-    switch (@as(i64, v.id)) {
+    switch (v.id) {
         root.ProtocolIEID_id_EstimatedArrivalProbability => {
             switch (v.extension) {
                 .cho_probability => |payload| {
-                    root.validate_CHO_Probability(payload) catch return error.ConstraintViolation;
+                    internal.validate_CHO_Probability(payload) catch return error.ConstraintViolation;
                 },
                 else => return error.ConstraintViolation,
             }
-            if (@as(i64, v.criticality) != root.CriticalityIgnore) return error.ConstraintViolation;
+            if (v.criticality != root.CriticalityIgnore) return error.ConstraintViolation;
             return;
         },
         root.ProtocolIEID_id_SCPAC_Request => {
             switch (v.extension) {
                 .scpac_request => |payload| {
-                    root.validate_SCPAC_Request(payload) catch return error.ConstraintViolation;
+                    internal.validate_SCPAC_Request(payload) catch return error.ConstraintViolation;
                 },
                 else => return error.ConstraintViolation,
             }
-            if (@as(i64, v.criticality) != root.CriticalityReject) return error.ConstraintViolation;
+            if (v.criticality != root.CriticalityReject) return error.ConstraintViolation;
             return;
         },
         root.ProtocolIEID_id_S_CPACLowerLayerReferenceConfigRequest => {
             switch (v.extension) {
                 .s_cpac_lower_layer_reference_config_request => |payload| {
-                    root.validate_S_CPACLowerLayerReferenceConfigRequest(payload) catch return error.ConstraintViolation;
+                    internal.validate_S_CPACLowerLayerReferenceConfigRequest(payload) catch return error.ConstraintViolation;
                 },
                 else => return error.ConstraintViolation,
             }
-            if (@as(i64, v.criticality) != root.CriticalityReject) return error.ConstraintViolation;
+            if (v.criticality != root.CriticalityReject) return error.ConstraintViolation;
             return;
         },
         else => {

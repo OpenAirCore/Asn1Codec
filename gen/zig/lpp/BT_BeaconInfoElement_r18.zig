@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // BT_BeaconInfoElement_r18 is a SEQUENCE type
 pub const BT_BeaconInfoElement_r18 = struct {
@@ -17,20 +18,37 @@ pub const BT_BeaconInfoElement_r18 = struct {
     unknown_extension_raw: runtime.BitString = .{},
     pub fn useTypedExtensions(self: *@This()) void { self.unknown_extension_raw = .{}; }
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
@@ -50,42 +68,42 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const BT_BeaconInfoElement_r18) runti
         b.setPath("BT_BeaconInfoElement_r18.bt-BeaconLocation-r18");
         if (v.bt_beacon_location_r18) |*val| {
             runtime.ignore(val);
-            try root.encode_RelativeLocation_r16(b, &val.*);
+            try internal.encode_RelativeLocation_r16(b, &val.*);
         }
     }
     if (v.bt_lcs_gcs_translation_parameter_r18 != null) {
         b.setPath("BT_BeaconInfoElement_r18.bt-LCS-GCS-TranslationParameter-r18");
         if (v.bt_lcs_gcs_translation_parameter_r18) |*val| {
             runtime.ignore(val);
-            try root.encode_LCS_GCS_TranslationParameter_r16(b, &val.*);
+            try internal.encode_LCS_GCS_TranslationParameter_r16(b, &val.*);
         }
     }
     if (v.bt_ant_array_config_r18 != null) {
         b.setPath("BT_BeaconInfoElement_r18.bt-antArrayConfig-r18");
         if (v.bt_ant_array_config_r18) |*val| {
             runtime.ignore(val);
-            try root.encode_BT_AntArrayConfig_r18(b, &val.*);
+            try internal.encode_BT_AntArrayConfig_r18(b, &val.*);
         }
     }
     if (v.bt_ant_element_list_r18 != null) {
         b.setPath("BT_BeaconInfoElement_r18.bt-antElementList-r18");
         if (v.bt_ant_element_list_r18) |*val| {
             runtime.ignore(val);
-            try runtime.encodeList(b, root.BT_AntElement_r18, val.*, 2, 74, false, root.encode_BT_AntElement_r18);
+            try runtime.encodeList(b, root.BT_AntElement_r18, val.*, 2, 74, false, internal.encode_BT_AntElement_r18);
         }
     }
     if (v.bt_ant_switching_pattern_r18 != null) {
         b.setPath("BT_BeaconInfoElement_r18.bt-antSwitchingPattern-r18");
         if (v.bt_ant_switching_pattern_r18) |*val| {
             runtime.ignore(val);
-            try runtime.encodeList(b, root.BT_AntSwitchElement_r18, val.*, 2, 74, false, root.encode_BT_AntSwitchElement_r18);
+            try runtime.encodeList(b, root.BT_AntSwitchElement_r18, val.*, 2, 74, false, internal.encode_BT_AntSwitchElement_r18);
         }
     }
     if (v.bt_ao_d_transm_config_r18 != null) {
         b.setPath("BT_BeaconInfoElement_r18.bt-AoD-TransmConfig-r18");
         if (v.bt_ao_d_transm_config_r18) |*val| {
             runtime.ignore(val);
-            try root.encode_BT_AoD_TransmConfig_r18(b, &val.*);
+            try internal.encode_BT_AoD_TransmConfig_r18(b, &val.*);
         }
     }
     if (has_extensions) {
@@ -129,37 +147,37 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!BT_BeaconInfoElement_r18 {
     v.bt_addr_r18 = try b.decodeBitString(48, 48);
     if (_p_1) {
         b.setPath("BT_BeaconInfoElement_r18.bt-BeaconLocation-r18");
-        v.bt_beacon_location_r18 = try root.decode_RelativeLocation_r16(b);
+        v.bt_beacon_location_r18 = try internal.decode_RelativeLocation_r16(b);
     } else {
         v.bt_beacon_location_r18 = null;
     }
     if (_p_2) {
         b.setPath("BT_BeaconInfoElement_r18.bt-LCS-GCS-TranslationParameter-r18");
-        v.bt_lcs_gcs_translation_parameter_r18 = try root.decode_LCS_GCS_TranslationParameter_r16(b);
+        v.bt_lcs_gcs_translation_parameter_r18 = try internal.decode_LCS_GCS_TranslationParameter_r16(b);
     } else {
         v.bt_lcs_gcs_translation_parameter_r18 = null;
     }
     if (_p_3) {
         b.setPath("BT_BeaconInfoElement_r18.bt-antArrayConfig-r18");
-        v.bt_ant_array_config_r18 = try root.decode_BT_AntArrayConfig_r18(b);
+        v.bt_ant_array_config_r18 = try internal.decode_BT_AntArrayConfig_r18(b);
     } else {
         v.bt_ant_array_config_r18 = null;
     }
     if (_p_4) {
         b.setPath("BT_BeaconInfoElement_r18.bt-antElementList-r18");
-        v.bt_ant_element_list_r18 = try runtime.decodeList(b, root.BT_AntElement_r18, 2, 74, false, root.decode_BT_AntElement_r18);
+        v.bt_ant_element_list_r18 = try runtime.decodeList(b, root.BT_AntElement_r18, 2, 74, false, internal.decode_BT_AntElement_r18);
     } else {
         v.bt_ant_element_list_r18 = null;
     }
     if (_p_5) {
         b.setPath("BT_BeaconInfoElement_r18.bt-antSwitchingPattern-r18");
-        v.bt_ant_switching_pattern_r18 = try runtime.decodeList(b, root.BT_AntSwitchElement_r18, 2, 74, false, root.decode_BT_AntSwitchElement_r18);
+        v.bt_ant_switching_pattern_r18 = try runtime.decodeList(b, root.BT_AntSwitchElement_r18, 2, 74, false, internal.decode_BT_AntSwitchElement_r18);
     } else {
         v.bt_ant_switching_pattern_r18 = null;
     }
     if (_p_6) {
         b.setPath("BT_BeaconInfoElement_r18.bt-AoD-TransmConfig-r18");
-        v.bt_ao_d_transm_config_r18 = try root.decode_BT_AoD_TransmConfig_r18(b);
+        v.bt_ao_d_transm_config_r18 = try internal.decode_BT_AoD_TransmConfig_r18(b);
     } else {
         v.bt_ao_d_transm_config_r18 = null;
     }

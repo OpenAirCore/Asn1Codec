@@ -3,27 +3,47 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
+
+pub const AffectedCarrierFreqCombInfoMRDC_r15_InterferenceDirectionMRDC_r15 = enum(i64) { eutra_nr = 0, nr = 1, other = 2, eutra_nr_other = 3, nr_other = 4, spare3 = 5, spare2 = 6, spare1 = 7, };
 
 // AffectedCarrierFreqCombInfoMRDC_r15 is a SEQUENCE type
 pub const AffectedCarrierFreqCombInfoMRDC_r15 = struct {
     victim_system_type_r15: root.VictimSystemType_r11 = .{},
-    interference_direction_mrdc_r15: i64 = 0,
+    interference_direction_mrdc_r15: AffectedCarrierFreqCombInfoMRDC_r15_InterferenceDirectionMRDC_r15 = @as(AffectedCarrierFreqCombInfoMRDC_r15_InterferenceDirectionMRDC_r15, .eutra_nr),
     affected_carrier_freq_comb_mrdc_r15: ?root.AffectedCarrierFreqCombInfoMRDC_r15_AffectedCarrierFreqCombMRDC_r15 = null,
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
@@ -31,14 +51,15 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const AffectedCarrierFreqCombInfoMRDC
     b.setPath("AffectedCarrierFreqCombInfoMRDC_r15");
     try b.encodeBoolean(v.affected_carrier_freq_comb_mrdc_r15 != null);
     b.setPath("AffectedCarrierFreqCombInfoMRDC_r15.victimSystemType-r15");
-    try root.encode_VictimSystemType_r11(b, &v.victim_system_type_r15);
+    try internal.encode_VictimSystemType_r11(b, &v.victim_system_type_r15);
     b.setPath("AffectedCarrierFreqCombInfoMRDC_r15.interferenceDirectionMRDC-r15");
-    try b.encodeEnumerated(@as(i64, v.interference_direction_mrdc_r15), 8);
+    const _enum_int_15: i64 = @intFromEnum(v.interference_direction_mrdc_r15);
+    try b.encodeEnumerated(_enum_int_15, 8);
     if (v.affected_carrier_freq_comb_mrdc_r15 != null) {
         b.setPath("AffectedCarrierFreqCombInfoMRDC_r15.affectedCarrierFreqCombMRDC-r15");
         if (v.affected_carrier_freq_comb_mrdc_r15) |*val| {
             runtime.ignore(val);
-            try root.encode_AffectedCarrierFreqCombInfoMRDC_r15_AffectedCarrierFreqCombMRDC_r15(b, &val.*);
+            try internal.encode_AffectedCarrierFreqCombInfoMRDC_r15_AffectedCarrierFreqCombMRDC_r15(b, &val.*);
         }
     }
 }
@@ -50,12 +71,12 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!AffectedCarrierFreqCombInfo
     var v: AffectedCarrierFreqCombInfoMRDC_r15 = .{};
     const _p_2 = try b.decodeBoolean();
     b.setPath("AffectedCarrierFreqCombInfoMRDC_r15.victimSystemType-r15");
-    v.victim_system_type_r15 = try root.decode_VictimSystemType_r11(b);
+    v.victim_system_type_r15 = try internal.decode_VictimSystemType_r11(b);
     b.setPath("AffectedCarrierFreqCombInfoMRDC_r15.interferenceDirectionMRDC-r15");
-    v.interference_direction_mrdc_r15 = try b.decodeEnumerated(8);
+    v.interference_direction_mrdc_r15 = @enumFromInt(try b.decodeEnumerated(8));
     if (_p_2) {
         b.setPath("AffectedCarrierFreqCombInfoMRDC_r15.affectedCarrierFreqCombMRDC-r15");
-        v.affected_carrier_freq_comb_mrdc_r15 = try root.decode_AffectedCarrierFreqCombInfoMRDC_r15_AffectedCarrierFreqCombMRDC_r15(b);
+        v.affected_carrier_freq_comb_mrdc_r15 = try internal.decode_AffectedCarrierFreqCombInfoMRDC_r15_AffectedCarrierFreqCombMRDC_r15(b);
     } else {
         v.affected_carrier_freq_comb_mrdc_r15 = null;
     }

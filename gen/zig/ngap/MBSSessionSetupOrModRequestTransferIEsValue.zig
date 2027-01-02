@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // MBSSessionSetupOrModRequestTransferIEsValue is a CHOICE type for MBSSessionSetupOrModRequestTransferIEs values
 pub const MBSSessionSetupOrModRequestTransferIEsValue = union(enum) {
@@ -11,20 +12,37 @@ pub const MBSSessionSetupOrModRequestTransferIEsValue = union(enum) {
     mbs_qo_s_flows_to_be_setup_list: *root.MBS_QoSFlowsToBeSetupList,
     mbs_session_fsaid_list: *root.MBS_SessionFSAIDList,
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
@@ -40,13 +58,13 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const MBSSessionSetupOrModRequestTran
     switch (v.*) {
         .none => {},
         .mbs_session_tnl_info5_gc => |payload| {
-            try root.encode_MBS_SessionTNLInfo5GC(b, payload);
+            try internal.encode_MBS_SessionTNLInfo5GC(b, payload);
         },
         .mbs_qo_s_flows_to_be_setup_list => |payload| {
-            try root.encode_MBS_QoSFlowsToBeSetupList(b, payload);
+            try internal.encode_MBS_QoSFlowsToBeSetupList(b, payload);
         },
         .mbs_session_fsaid_list => |payload| {
-            try root.encode_MBS_SessionFSAIDList(b, payload);
+            try internal.encode_MBS_SessionFSAIDList(b, payload);
         },
     }
 }
@@ -60,7 +78,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!MBSSessionSetupOrModRequest
         0 => {
             if (b.encoding == .aper) b.alignToByte();
             var val_tmp: root.MBS_SessionTNLInfo5GC = undefined;
-            val_tmp = try root.decode_MBS_SessionTNLInfo5GC(b);
+            val_tmp = try internal.decode_MBS_SessionTNLInfo5GC(b);
             const ptr = try b.create(root.MBS_SessionTNLInfo5GC);
             ptr.* = val_tmp;
             return .{ .mbs_session_tnl_info5_gc = ptr };
@@ -68,7 +86,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!MBSSessionSetupOrModRequest
         1 => {
             if (b.encoding == .aper) b.alignToByte();
             var val_tmp: root.MBS_QoSFlowsToBeSetupList = undefined;
-            val_tmp = try root.decode_MBS_QoSFlowsToBeSetupList(b);
+            val_tmp = try internal.decode_MBS_QoSFlowsToBeSetupList(b);
             const ptr = try b.create(root.MBS_QoSFlowsToBeSetupList);
             ptr.* = val_tmp;
             return .{ .mbs_qo_s_flows_to_be_setup_list = ptr };
@@ -76,7 +94,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!MBSSessionSetupOrModRequest
         2 => {
             if (b.encoding == .aper) b.alignToByte();
             var val_tmp: root.MBS_SessionFSAIDList = undefined;
-            val_tmp = try root.decode_MBS_SessionFSAIDList(b);
+            val_tmp = try internal.decode_MBS_SessionFSAIDList(b);
             const ptr = try b.create(root.MBS_SessionFSAIDList);
             ptr.* = val_tmp;
             return .{ .mbs_session_fsaid_list = ptr };

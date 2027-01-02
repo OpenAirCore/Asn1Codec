@@ -3,31 +3,56 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
+
+pub const UERadioPagingInformation_v15e0_IEs_Dl_SchedulingOffset_PDSCH_TypeA_FDD_FR1 = enum(i64) { supported = 0, };
+pub const UERadioPagingInformation_v15e0_IEs_Dl_SchedulingOffset_PDSCH_TypeA_TDD_FR1 = enum(i64) { supported = 0, };
+pub const UERadioPagingInformation_v15e0_IEs_Dl_SchedulingOffset_PDSCH_TypeA_TDD_FR2 = enum(i64) { supported = 0, };
+pub const UERadioPagingInformation_v15e0_IEs_Dl_SchedulingOffset_PDSCH_TypeB_FDD_FR1 = enum(i64) { supported = 0, };
+pub const UERadioPagingInformation_v15e0_IEs_Dl_SchedulingOffset_PDSCH_TypeB_TDD_FR1 = enum(i64) { supported = 0, };
+pub const UERadioPagingInformation_v15e0_IEs_Dl_SchedulingOffset_PDSCH_TypeB_TDD_FR2 = enum(i64) { supported = 0, };
 
 // UERadioPagingInformation_v15e0_IEs is a SEQUENCE type
 pub const UERadioPagingInformation_v15e0_IEs = struct {
-    dl_scheduling_offset_pdsch_type_a_fdd_fr1: ?i64 = null,
-    dl_scheduling_offset_pdsch_type_a_tdd_fr1: ?i64 = null,
-    dl_scheduling_offset_pdsch_type_a_tdd_fr2: ?i64 = null,
-    dl_scheduling_offset_pdsch_type_b_fdd_fr1: ?i64 = null,
-    dl_scheduling_offset_pdsch_type_b_tdd_fr1: ?i64 = null,
-    dl_scheduling_offset_pdsch_type_b_tdd_fr2: ?i64 = null,
+    dl_scheduling_offset_pdsch_type_a_fdd_fr1: ?UERadioPagingInformation_v15e0_IEs_Dl_SchedulingOffset_PDSCH_TypeA_FDD_FR1 = null,
+    dl_scheduling_offset_pdsch_type_a_tdd_fr1: ?UERadioPagingInformation_v15e0_IEs_Dl_SchedulingOffset_PDSCH_TypeA_TDD_FR1 = null,
+    dl_scheduling_offset_pdsch_type_a_tdd_fr2: ?UERadioPagingInformation_v15e0_IEs_Dl_SchedulingOffset_PDSCH_TypeA_TDD_FR2 = null,
+    dl_scheduling_offset_pdsch_type_b_fdd_fr1: ?UERadioPagingInformation_v15e0_IEs_Dl_SchedulingOffset_PDSCH_TypeB_FDD_FR1 = null,
+    dl_scheduling_offset_pdsch_type_b_tdd_fr1: ?UERadioPagingInformation_v15e0_IEs_Dl_SchedulingOffset_PDSCH_TypeB_TDD_FR1 = null,
+    dl_scheduling_offset_pdsch_type_b_tdd_fr2: ?UERadioPagingInformation_v15e0_IEs_Dl_SchedulingOffset_PDSCH_TypeB_TDD_FR2 = null,
     non_critical_extension: ?root.UERadioPagingInformation_v1700_IEs = null,
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
@@ -44,49 +69,55 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const UERadioPagingInformation_v15e0_
         b.setPath("UERadioPagingInformation_v15e0_IEs.dl-SchedulingOffset-PDSCH-TypeA-FDD-FR1");
         if (v.dl_scheduling_offset_pdsch_type_a_fdd_fr1) |*val| {
             runtime.ignore(val);
-            try b.encodeEnumerated(@as(i64, val.*), 1);
+            const _enum_int_1940: i64 = @intFromEnum(val.*);
+            try b.encodeEnumerated(_enum_int_1940, 1);
         }
     }
     if (v.dl_scheduling_offset_pdsch_type_a_tdd_fr1 != null) {
         b.setPath("UERadioPagingInformation_v15e0_IEs.dl-SchedulingOffset-PDSCH-TypeA-TDD-FR1");
         if (v.dl_scheduling_offset_pdsch_type_a_tdd_fr1) |*val| {
             runtime.ignore(val);
-            try b.encodeEnumerated(@as(i64, val.*), 1);
+            const _enum_int_1941: i64 = @intFromEnum(val.*);
+            try b.encodeEnumerated(_enum_int_1941, 1);
         }
     }
     if (v.dl_scheduling_offset_pdsch_type_a_tdd_fr2 != null) {
         b.setPath("UERadioPagingInformation_v15e0_IEs.dl-SchedulingOffset-PDSCH-TypeA-TDD-FR2");
         if (v.dl_scheduling_offset_pdsch_type_a_tdd_fr2) |*val| {
             runtime.ignore(val);
-            try b.encodeEnumerated(@as(i64, val.*), 1);
+            const _enum_int_1942: i64 = @intFromEnum(val.*);
+            try b.encodeEnumerated(_enum_int_1942, 1);
         }
     }
     if (v.dl_scheduling_offset_pdsch_type_b_fdd_fr1 != null) {
         b.setPath("UERadioPagingInformation_v15e0_IEs.dl-SchedulingOffset-PDSCH-TypeB-FDD-FR1");
         if (v.dl_scheduling_offset_pdsch_type_b_fdd_fr1) |*val| {
             runtime.ignore(val);
-            try b.encodeEnumerated(@as(i64, val.*), 1);
+            const _enum_int_1943: i64 = @intFromEnum(val.*);
+            try b.encodeEnumerated(_enum_int_1943, 1);
         }
     }
     if (v.dl_scheduling_offset_pdsch_type_b_tdd_fr1 != null) {
         b.setPath("UERadioPagingInformation_v15e0_IEs.dl-SchedulingOffset-PDSCH-TypeB-TDD-FR1");
         if (v.dl_scheduling_offset_pdsch_type_b_tdd_fr1) |*val| {
             runtime.ignore(val);
-            try b.encodeEnumerated(@as(i64, val.*), 1);
+            const _enum_int_1944: i64 = @intFromEnum(val.*);
+            try b.encodeEnumerated(_enum_int_1944, 1);
         }
     }
     if (v.dl_scheduling_offset_pdsch_type_b_tdd_fr2 != null) {
         b.setPath("UERadioPagingInformation_v15e0_IEs.dl-SchedulingOffset-PDSCH-TypeB-TDD-FR2");
         if (v.dl_scheduling_offset_pdsch_type_b_tdd_fr2) |*val| {
             runtime.ignore(val);
-            try b.encodeEnumerated(@as(i64, val.*), 1);
+            const _enum_int_1945: i64 = @intFromEnum(val.*);
+            try b.encodeEnumerated(_enum_int_1945, 1);
         }
     }
     if (v.non_critical_extension != null) {
         b.setPath("UERadioPagingInformation_v15e0_IEs.nonCriticalExtension");
         if (v.non_critical_extension) |*val| {
             runtime.ignore(val);
-            try root.encode_UERadioPagingInformation_v1700_IEs(b, &val.*);
+            try internal.encode_UERadioPagingInformation_v1700_IEs(b, &val.*);
         }
     }
 }
@@ -105,43 +136,43 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!UERadioPagingInformation_v1
     const _p_6 = try b.decodeBoolean();
     if (_p_0) {
         b.setPath("UERadioPagingInformation_v15e0_IEs.dl-SchedulingOffset-PDSCH-TypeA-FDD-FR1");
-        v.dl_scheduling_offset_pdsch_type_a_fdd_fr1 = try b.decodeEnumerated(1);
+        v.dl_scheduling_offset_pdsch_type_a_fdd_fr1 = @enumFromInt(try b.decodeEnumerated(1));
     } else {
         v.dl_scheduling_offset_pdsch_type_a_fdd_fr1 = null;
     }
     if (_p_1) {
         b.setPath("UERadioPagingInformation_v15e0_IEs.dl-SchedulingOffset-PDSCH-TypeA-TDD-FR1");
-        v.dl_scheduling_offset_pdsch_type_a_tdd_fr1 = try b.decodeEnumerated(1);
+        v.dl_scheduling_offset_pdsch_type_a_tdd_fr1 = @enumFromInt(try b.decodeEnumerated(1));
     } else {
         v.dl_scheduling_offset_pdsch_type_a_tdd_fr1 = null;
     }
     if (_p_2) {
         b.setPath("UERadioPagingInformation_v15e0_IEs.dl-SchedulingOffset-PDSCH-TypeA-TDD-FR2");
-        v.dl_scheduling_offset_pdsch_type_a_tdd_fr2 = try b.decodeEnumerated(1);
+        v.dl_scheduling_offset_pdsch_type_a_tdd_fr2 = @enumFromInt(try b.decodeEnumerated(1));
     } else {
         v.dl_scheduling_offset_pdsch_type_a_tdd_fr2 = null;
     }
     if (_p_3) {
         b.setPath("UERadioPagingInformation_v15e0_IEs.dl-SchedulingOffset-PDSCH-TypeB-FDD-FR1");
-        v.dl_scheduling_offset_pdsch_type_b_fdd_fr1 = try b.decodeEnumerated(1);
+        v.dl_scheduling_offset_pdsch_type_b_fdd_fr1 = @enumFromInt(try b.decodeEnumerated(1));
     } else {
         v.dl_scheduling_offset_pdsch_type_b_fdd_fr1 = null;
     }
     if (_p_4) {
         b.setPath("UERadioPagingInformation_v15e0_IEs.dl-SchedulingOffset-PDSCH-TypeB-TDD-FR1");
-        v.dl_scheduling_offset_pdsch_type_b_tdd_fr1 = try b.decodeEnumerated(1);
+        v.dl_scheduling_offset_pdsch_type_b_tdd_fr1 = @enumFromInt(try b.decodeEnumerated(1));
     } else {
         v.dl_scheduling_offset_pdsch_type_b_tdd_fr1 = null;
     }
     if (_p_5) {
         b.setPath("UERadioPagingInformation_v15e0_IEs.dl-SchedulingOffset-PDSCH-TypeB-TDD-FR2");
-        v.dl_scheduling_offset_pdsch_type_b_tdd_fr2 = try b.decodeEnumerated(1);
+        v.dl_scheduling_offset_pdsch_type_b_tdd_fr2 = @enumFromInt(try b.decodeEnumerated(1));
     } else {
         v.dl_scheduling_offset_pdsch_type_b_tdd_fr2 = null;
     }
     if (_p_6) {
         b.setPath("UERadioPagingInformation_v15e0_IEs.nonCriticalExtension");
-        v.non_critical_extension = try root.decode_UERadioPagingInformation_v1700_IEs(b);
+        v.non_critical_extension = try internal.decode_UERadioPagingInformation_v1700_IEs(b);
     } else {
         v.non_critical_extension = null;
     }

@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // S_NSSAIUEPerformance_List is a SEQUENCE OF type
 pub const S_NSSAIUEPerformance_List = []root.S_NSSAIUEPerformance_Item;
@@ -11,7 +12,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const S_NSSAIUEPerformance_List) runt
     b.setPath("S_NSSAIUEPerformance_List");
     try runtime.encodeList(b, root.S_NSSAIUEPerformance_Item, v.*, 1, root.maxnoofSliceItems, false, struct {
         fn item(enc: *runtime.Encoder, item_val: *const root.S_NSSAIUEPerformance_Item) runtime.Error!void {
-            try root.encode_S_NSSAIUEPerformance_Item(enc, &item_val.*);
+            try internal.encode_S_NSSAIUEPerformance_Item(enc, &item_val.*);
         }
     }.item);
 }
@@ -22,7 +23,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!S_NSSAIUEPerformance_List {
     b.setPath("S_NSSAIUEPerformance_List");
     return try runtime.decodeList(b, root.S_NSSAIUEPerformance_Item, 1, root.maxnoofSliceItems, false, struct {
         fn item(dec: *runtime.Decoder) runtime.Error!root.S_NSSAIUEPerformance_Item {
-            return try root.decode_S_NSSAIUEPerformance_Item(dec);
+            return try internal.decode_S_NSSAIUEPerformance_Item(dec);
         }
     }.item);
 }

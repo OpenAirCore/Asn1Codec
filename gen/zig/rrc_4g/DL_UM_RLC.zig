@@ -3,35 +3,53 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // DL_UM_RLC is a SEQUENCE type
 pub const DL_UM_RLC = struct {
-    sn_field_length: root.SN_FieldLength = 0,
-    t_reordering: root.T_Reordering = 0,
+    sn_field_length: root.SN_FieldLength = @as(root.SN_FieldLength, .size5),
+    t_reordering: root.T_Reordering = @as(root.T_Reordering, .ms0),
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const DL_UM_RLC) runtime.Error!void {
     b.setPath("DL_UM_RLC");
     b.setPath("DL_UM_RLC.sn-FieldLength");
-    try root.encode_SN_FieldLength(b, &v.sn_field_length);
+    try internal.encode_SN_FieldLength(b, &v.sn_field_length);
     b.setPath("DL_UM_RLC.t-Reordering");
-    try root.encode_T_Reordering(b, &v.t_reordering);
+    try internal.encode_T_Reordering(b, &v.t_reordering);
 }
 
 pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!DL_UM_RLC {
@@ -40,9 +58,9 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!DL_UM_RLC {
     b.setPath("DL_UM_RLC");
     var v: DL_UM_RLC = .{};
     b.setPath("DL_UM_RLC.sn-FieldLength");
-    v.sn_field_length = try root.decode_SN_FieldLength(b);
+    v.sn_field_length = try internal.decode_SN_FieldLength(b);
     b.setPath("DL_UM_RLC.t-Reordering");
-    v.t_reordering = try root.decode_T_Reordering(b);
+    v.t_reordering = try internal.decode_T_Reordering(b);
     return v;
 }
 

@@ -3,18 +3,97 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // CauseRadioNetworkLayer is an ENUMERATED type
-pub const CauseRadioNetworkLayer = i64;
+pub const CauseRadioNetworkLayer = enum(i64) {
+    cell_not_available = 0,
+    handover_desirable_for_radio_reasons = 1,
+    handover_target_not_allowed = 2,
+    invalid_amf_set_id = 3,
+    no_radio_resources_available_in_target_cell = 4,
+    partial_handover = 5,
+    reduce_load_in_serving_cell = 6,
+    resource_optimisation_handover = 7,
+    time_critical_handover = 8,
+    t_xn_relo_coverall_expiry = 9,
+    t_xn_relo_cprep_expiry = 10,
+    unknown_guami_id = 11,
+    unknown_local_ng_ran_node_ue_xn_ap_id = 12,
+    inconsistent_remote_ng_ran_node_ue_xn_ap_id = 13,
+    encryption_and_or_integrity_protection_algorithms_not_supported = 14,
+    not_used_causes_value_1 = 15,
+    multiple_pdu_session_id_instances = 16,
+    unknown_pdu_session_id = 17,
+    unknown_qo_s_flow_id = 18,
+    multiple_qo_s_flow_id_instances = 19,
+    switch_off_ongoing = 20,
+    not_supported_5_qi_value = 21,
+    t_xn_d_coverall_expiry = 22,
+    t_xn_d_cprep_expiry = 23,
+    action_desirable_for_radio_reasons = 24,
+    reduce_load = 25,
+    resource_optimisation = 26,
+    time_critical_action = 27,
+    target_not_allowed = 28,
+    no_radio_resources_available = 29,
+    invalid_qo_s_combination = 30,
+    encryption_algorithms_not_supported = 31,
+    procedure_cancelled = 32,
+    rrm_purpose = 33,
+    improve_user_bit_rate = 34,
+    user_inactivity = 35,
+    radio_connection_with_ue_lost = 36,
+    failure_in_the_radio_interface_procedure = 37,
+    bearer_option_not_supported = 38,
+    up_integrity_protection_not_possible = 39,
+    up_confidentiality_protection_not_possible = 40,
+    resources_not_available_for_the_slice_s = 41,
+    ue_max_ip_data_rate_reason = 42,
+    cp_integrity_protection_failure = 43,
+    up_integrity_protection_failure = 44,
+    slice_not_supported_by_ng_ran = 45,
+    mn_mobility = 46,
+    sn_mobility = 47,
+    count_reaches_max_value = 48,
+    unknown_old_ng_ran_node_ue_xn_ap_id = 49,
+    pdcp_overload = 50,
+    drb_id_not_available = 51,
+    unspecified = 52,
+    ue_context_id_not_known = 53,
+    non_relocation_of_context = 54,
+    cho_cpc_resources_tobechanged = 55,
+    rsn_not_available_for_the_up = 56,
+    npn_access_denied = 57,
+    report_characteristics_empty = 58,
+    existing_measurement_id = 59,
+    measurement_temporarily_not_available = 60,
+    measurement_not_supported_for_the_object = 61,
+    ue_power_saving = 62,
+    not_existing_ng_ran_node2_measurement_id = 63,
+    insufficient_ue_capabilities = 64,
+    normal_release = 65,
+    value_out_of_allowed_range = 66,
+    scg_activation_deactivation_failure = 67,
+    scg_deactivation_failure_due_to_data_transmission = 68,
+    ssb_not_available = 69,
+    ltm_triggered = 70,
+    no_backhaul_resource = 71,
+    miab_node_not_authorized = 72,
+    iab_not_authorized = 73,
+    ltm_not_triggered = 74,
+    _,
+};
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const CauseRadioNetworkLayer) runtime.Error!void {
     b.setPath("CauseRadioNetworkLayer");
-    if (v.* < 53) {
+    const _int: i64 = @intFromEnum(v.*);
+    if (_int < 53) {
         try b.encodeBoolean(false);
-        try b.encodeConstrainedInt(v.*, 0, 52);
+        try b.encodeConstrainedInt(_int, 0, 52);
     } else {
         try b.encodeBoolean(true);
-        try b.encodeNormallySmallLength(v.* - 53);
+        try b.encodeNormallySmallLength(_int - 53);
     }
 }
 
@@ -25,9 +104,66 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!CauseRadioNetworkLayer {
     const ext = try b.decodeBoolean();
     if (ext) {
         const ns = try b.decodeNormallySmallLength();
-        return 53 + ns;
+        const _raw = std.math.add(i64, 53, ns) catch return b.fail(error.ConstraintViolation);
+        return @enumFromInt(_raw);
     }
-    return try b.decodeConstrainedInt(0, 52);
+    const _raw = try b.decodeConstrainedInt(0, 52);
+    return switch (_raw) {
+        0 => .cell_not_available,
+        1 => .handover_desirable_for_radio_reasons,
+        2 => .handover_target_not_allowed,
+        3 => .invalid_amf_set_id,
+        4 => .no_radio_resources_available_in_target_cell,
+        5 => .partial_handover,
+        6 => .reduce_load_in_serving_cell,
+        7 => .resource_optimisation_handover,
+        8 => .time_critical_handover,
+        9 => .t_xn_relo_coverall_expiry,
+        10 => .t_xn_relo_cprep_expiry,
+        11 => .unknown_guami_id,
+        12 => .unknown_local_ng_ran_node_ue_xn_ap_id,
+        13 => .inconsistent_remote_ng_ran_node_ue_xn_ap_id,
+        14 => .encryption_and_or_integrity_protection_algorithms_not_supported,
+        15 => .not_used_causes_value_1,
+        16 => .multiple_pdu_session_id_instances,
+        17 => .unknown_pdu_session_id,
+        18 => .unknown_qo_s_flow_id,
+        19 => .multiple_qo_s_flow_id_instances,
+        20 => .switch_off_ongoing,
+        21 => .not_supported_5_qi_value,
+        22 => .t_xn_d_coverall_expiry,
+        23 => .t_xn_d_cprep_expiry,
+        24 => .action_desirable_for_radio_reasons,
+        25 => .reduce_load,
+        26 => .resource_optimisation,
+        27 => .time_critical_action,
+        28 => .target_not_allowed,
+        29 => .no_radio_resources_available,
+        30 => .invalid_qo_s_combination,
+        31 => .encryption_algorithms_not_supported,
+        32 => .procedure_cancelled,
+        33 => .rrm_purpose,
+        34 => .improve_user_bit_rate,
+        35 => .user_inactivity,
+        36 => .radio_connection_with_ue_lost,
+        37 => .failure_in_the_radio_interface_procedure,
+        38 => .bearer_option_not_supported,
+        39 => .up_integrity_protection_not_possible,
+        40 => .up_confidentiality_protection_not_possible,
+        41 => .resources_not_available_for_the_slice_s,
+        42 => .ue_max_ip_data_rate_reason,
+        43 => .cp_integrity_protection_failure,
+        44 => .up_integrity_protection_failure,
+        45 => .slice_not_supported_by_ng_ran,
+        46 => .mn_mobility,
+        47 => .sn_mobility,
+        48 => .count_reaches_max_value,
+        49 => .unknown_old_ng_ran_node_ue_xn_ap_id,
+        50 => .pdcp_overload,
+        51 => .drb_id_not_available,
+        52 => .unspecified,
+        else => return b.fail(error.InvalidEnum),
+    };
 }
 
 pub fn validateImpl(v: *const CauseRadioNetworkLayer) runtime.Error!void { _ = v; }

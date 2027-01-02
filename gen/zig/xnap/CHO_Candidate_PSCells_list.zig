@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // CHO_Candidate_PSCells_list is a SEQUENCE OF type
 pub const CHO_Candidate_PSCells_list = []root.CHO_Candidate_PSCells_Item;
@@ -11,7 +12,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const CHO_Candidate_PSCells_list) run
     b.setPath("CHO_Candidate_PSCells_list");
     try runtime.encodeList(b, root.CHO_Candidate_PSCells_Item, v.*, 1, root.maxnoofPSCellCandidates, false, struct {
         fn item(enc: *runtime.Encoder, item_val: *const root.CHO_Candidate_PSCells_Item) runtime.Error!void {
-            try root.encode_CHO_Candidate_PSCells_Item(enc, &item_val.*);
+            try internal.encode_CHO_Candidate_PSCells_Item(enc, &item_val.*);
         }
     }.item);
 }
@@ -22,7 +23,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!CHO_Candidate_PSCells_list 
     b.setPath("CHO_Candidate_PSCells_list");
     return try runtime.decodeList(b, root.CHO_Candidate_PSCells_Item, 1, root.maxnoofPSCellCandidates, false, struct {
         fn item(dec: *runtime.Decoder) runtime.Error!root.CHO_Candidate_PSCells_Item {
-            return try root.decode_CHO_Candidate_PSCells_Item(dec);
+            return try internal.decode_CHO_Candidate_PSCells_Item(dec);
         }
     }.item);
 }

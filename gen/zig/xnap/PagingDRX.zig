@@ -3,18 +3,28 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // PagingDRX is an ENUMERATED type
-pub const PagingDRX = i64;
+pub const PagingDRX = enum(i64) {
+    v32 = 0,
+    v64 = 1,
+    v128 = 2,
+    v256 = 3,
+    v512 = 4,
+    v1024 = 5,
+    _,
+};
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const PagingDRX) runtime.Error!void {
     b.setPath("PagingDRX");
-    if (v.* < 4) {
+    const _int: i64 = @intFromEnum(v.*);
+    if (_int < 4) {
         try b.encodeBoolean(false);
-        try b.encodeConstrainedInt(v.*, 0, 3);
+        try b.encodeConstrainedInt(_int, 0, 3);
     } else {
         try b.encodeBoolean(true);
-        try b.encodeNormallySmallLength(v.* - 4);
+        try b.encodeNormallySmallLength(_int - 4);
     }
 }
 
@@ -25,9 +35,17 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!PagingDRX {
     const ext = try b.decodeBoolean();
     if (ext) {
         const ns = try b.decodeNormallySmallLength();
-        return 4 + ns;
+        const _raw = std.math.add(i64, 4, ns) catch return b.fail(error.ConstraintViolation);
+        return @enumFromInt(_raw);
     }
-    return try b.decodeConstrainedInt(0, 3);
+    const _raw = try b.decodeConstrainedInt(0, 3);
+    return switch (_raw) {
+        0 => .v32,
+        1 => .v64,
+        2 => .v128,
+        3 => .v256,
+        else => return b.fail(error.InvalidEnum),
+    };
 }
 
 pub fn validateImpl(v: *const PagingDRX) runtime.Error!void { _ = v; }

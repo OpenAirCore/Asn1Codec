@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // TrafficToBeAddedList is a SEQUENCE OF type
 pub const TrafficToBeAddedList = []root.TrafficToBeAdded_Item;
@@ -11,7 +12,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const TrafficToBeAddedList) runtime.E
     b.setPath("TrafficToBeAddedList");
     try runtime.encodeList(b, root.TrafficToBeAdded_Item, v.*, 1, root.maxnoofTrafficIndexEntries, false, struct {
         fn item(enc: *runtime.Encoder, item_val: *const root.TrafficToBeAdded_Item) runtime.Error!void {
-            try root.encode_TrafficToBeAdded_Item(enc, &item_val.*);
+            try internal.encode_TrafficToBeAdded_Item(enc, &item_val.*);
         }
     }.item);
 }
@@ -22,7 +23,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!TrafficToBeAddedList {
     b.setPath("TrafficToBeAddedList");
     return try runtime.decodeList(b, root.TrafficToBeAdded_Item, 1, root.maxnoofTrafficIndexEntries, false, struct {
         fn item(dec: *runtime.Decoder) runtime.Error!root.TrafficToBeAdded_Item {
-            return try root.decode_TrafficToBeAdded_Item(dec);
+            return try internal.decode_TrafficToBeAdded_Item(dec);
         }
     }.item);
 }

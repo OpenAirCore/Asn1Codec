@@ -3,20 +3,30 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // SL_CP_Len_r12 is an ENUMERATED type
-pub const SL_CP_Len_r12 = i64;
+pub const SL_CP_Len_r12 = enum(i64) {
+    normal = 0,
+    extended = 1,
+};
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const SL_CP_Len_r12) runtime.Error!void {
     b.setPath("SL_CP_Len_r12");
-    try b.encodeEnumerated(v.*, 2);
+    const _int: i64 = @intFromEnum(v.*);
+    try b.encodeEnumerated(_int, 2);
 }
 
 pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SL_CP_Len_r12 {
     try b.enter();
     defer b.leave();
     b.setPath("SL_CP_Len_r12");
-    return try b.decodeEnumerated(2);
+    const _raw = try b.decodeEnumerated(2);
+    return switch (_raw) {
+        0 => .normal,
+        1 => .extended,
+        else => return b.fail(error.InvalidEnum),
+    };
 }
 
 pub fn validateImpl(v: *const SL_CP_Len_r12) runtime.Error!void { _ = v; }

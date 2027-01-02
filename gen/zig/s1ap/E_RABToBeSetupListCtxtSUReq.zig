@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // E_RABToBeSetupListCtxtSUReq is a SEQUENCE OF type
 pub const E_RABToBeSetupListCtxtSUReq = []root.E_RABToBeSetupItemCtxtSUReqIEs;
@@ -11,7 +12,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const E_RABToBeSetupListCtxtSUReq) ru
     b.setPath("E_RABToBeSetupListCtxtSUReq");
     try runtime.encodeList(b, root.E_RABToBeSetupItemCtxtSUReqIEs, v.*, 1, 256, false, struct {
         fn item(enc: *runtime.Encoder, item_val: *const root.E_RABToBeSetupItemCtxtSUReqIEs) runtime.Error!void {
-            try root.encode_E_RABToBeSetupItemCtxtSUReqIEs(enc, &item_val.*);
+            try internal.encode_E_RABToBeSetupItemCtxtSUReqIEs(enc, &item_val.*);
         }
     }.item);
 }
@@ -22,7 +23,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!E_RABToBeSetupListCtxtSUReq
     b.setPath("E_RABToBeSetupListCtxtSUReq");
     return try runtime.decodeList(b, root.E_RABToBeSetupItemCtxtSUReqIEs, 1, 256, false, struct {
         fn item(dec: *runtime.Decoder) runtime.Error!root.E_RABToBeSetupItemCtxtSUReqIEs {
-            return try root.decode_E_RABToBeSetupItemCtxtSUReqIEs(dec);
+            return try internal.decode_E_RABToBeSetupItemCtxtSUReqIEs(dec);
         }
     }.item);
 }

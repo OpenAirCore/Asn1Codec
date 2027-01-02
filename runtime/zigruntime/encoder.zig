@@ -18,6 +18,7 @@ pub const Encoder = struct {
     encoding: Encoding,
     allocator: Allocator,
     data: std.ArrayList(u8) = .empty,
+    fixed_buffer: ?[]u8 = null,
     bit_pos: usize = 0,
     diag: ?*Diagnostic = null,
     current_path: []const u8 = "",
@@ -34,16 +35,60 @@ pub const Encoder = struct {
         };
     }
 
+    /// Create an encoder with a preallocated byte capacity hint.
+    pub fn initCapacity(allocator: Allocator, encoding: Encoding, capacity: usize, diag: ?*Diagnostic) Encoder {
+        var enc = Encoder.init(allocator, encoding, diag);
+        enc.data.ensureTotalCapacity(allocator, capacity) catch {};
+        return enc;
+    }
+
+    /// Create an encoder that writes directly into a caller-provided buffer.
+    pub fn initFixed(buffer: []u8, encoding: Encoding, diag: ?*Diagnostic) Encoder {
+        return .{
+            .encoding = encoding,
+            .allocator = std.heap.page_allocator,
+            .fixed_buffer = buffer,
+            .diag = diag,
+        };
+    }
+
     pub fn deinit(self: *Encoder) void {
-        self.data.deinit(self.allocator);
+        if (self.fixed_buffer == null) {
+            self.data.deinit(self.allocator);
+        }
         self.* = undefined;
     }
 
+    /// Reset the encoder for another message, retaining allocated capacity.
+    pub fn reset(self: *Encoder) void {
+        self.data.clearRetainingCapacity();
+        self.bit_pos = 0;
+        self.current_path = "";
+        self.current_list_index = null;
+        self.ie_id = null;
+        self.criticality = null;
+        self.procedure_code = null;
+    }
+
+    /// Reserve room for at least `additional_bytes` more output bytes.
+    pub fn ensureCapacity(self: *Encoder, additional_bytes: usize) Error!void {
+        if (self.fixed_buffer) |fb| {
+            const used = self.byteLen();
+            if (additional_bytes > fb.len - @min(used, fb.len)) return self.fail(error.BufferOverflow);
+            return;
+        }
+        self.data.ensureUnusedCapacity(self.allocator, additional_bytes) catch return self.fail(error.OutOfMemory);
+    }
+
     pub fn bytes(self: *const Encoder) []const u8 {
+        if (self.fixed_buffer) |fb| return fb[0..self.byteLen()];
         return self.data.items;
     }
 
     pub fn toOwnedSlice(self: *Encoder) Error![]u8 {
+        if (self.fixed_buffer != null) {
+            return self.allocator.dupe(u8, self.bytes()) catch return self.fail(error.OutOfMemory);
+        }
         return self.data.toOwnedSlice(self.allocator) catch return self.fail(error.OutOfMemory);
     }
 
@@ -105,6 +150,12 @@ pub const Encoder = struct {
     fn ensureBits(self: *Encoder, extra_bits: usize) Error!void {
         const total_bits = std.math.add(usize, self.bit_pos, extra_bits) catch return self.fail(error.ConstraintViolation);
         const needed = (total_bits + 7) / 8;
+        if (self.fixed_buffer) |fb| {
+            if (needed > fb.len) return self.fail(error.BufferOverflow);
+            const used = (self.bit_pos + 7) / 8;
+            if (needed > used) @memset(fb[used..needed], 0);
+            return;
+        }
         if (needed > self.data.items.len) {
             const extra = needed - self.data.items.len;
             self.data.ensureUnusedCapacity(self.allocator, extra) catch return self.fail(error.OutOfMemory);
@@ -116,8 +167,9 @@ pub const Encoder = struct {
         try self.ensureBits(1);
         const byte_idx = self.bit_pos / 8;
         if (bit != 0) {
+            const storage: []u8 = if (self.fixed_buffer) |fb| fb else self.data.items;
             const shift: u3 = @intCast(7 - (self.bit_pos % 8));
-            self.data.items[byte_idx] |= (@as(u8, 1) << shift);
+            storage[byte_idx] |= (@as(u8, 1) << shift);
         }
         self.bit_pos += 1;
     }
@@ -126,6 +178,7 @@ pub const Encoder = struct {
         if (n == 0) return;
         if (n > 64) return self.fail(error.ConstraintViolation);
         try self.ensureBits(n);
+        const storage: []u8 = if (self.fixed_buffer) |fb| fb else self.data.items;
         var i: usize = 0;
         while (i < n) : (i += 1) {
             const bit_index = self.bit_pos + i;
@@ -133,7 +186,7 @@ pub const Encoder = struct {
             if (((value >> src_shift) & 1) != 0) {
                 const byte_idx = bit_index / 8;
                 const shift: u3 = @intCast(7 - (bit_index % 8));
-                self.data.items[byte_idx] |= (@as(u8, 1) << shift);
+                storage[byte_idx] |= (@as(u8, 1) << shift);
             }
         }
         self.bit_pos += n;
@@ -144,7 +197,8 @@ pub const Encoder = struct {
         if (self.bit_pos % 8 == 0) {
             try self.ensureBits(bytes_in.len * 8);
             const start = self.bit_pos / 8;
-            @memcpy(self.data.items[start .. start + bytes_in.len], bytes_in);
+            const storage: []u8 = if (self.fixed_buffer) |fb| fb else self.data.items;
+            @memcpy(storage[start .. start + bytes_in.len], bytes_in);
             self.bit_pos += bytes_in.len * 8;
             return;
         }

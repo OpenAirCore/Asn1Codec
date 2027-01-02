@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // IntraFreqNeighHSDN_CellList_r17 is a SEQUENCE OF type
 pub const IntraFreqNeighHSDN_CellList_r17 = []root.PCI_Range;
@@ -11,7 +12,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const IntraFreqNeighHSDN_CellList_r17
     b.setPath("IntraFreqNeighHSDN_CellList_r17");
     try runtime.encodeList(b, root.PCI_Range, v.*, 1, root.maxCellIntra, false, struct {
         fn item(enc: *runtime.Encoder, item_val: *const root.PCI_Range) runtime.Error!void {
-            try root.encode_PCI_Range(enc, &item_val.*);
+            try internal.encode_PCI_Range(enc, &item_val.*);
         }
     }.item);
 }
@@ -22,7 +23,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!IntraFreqNeighHSDN_CellList
     b.setPath("IntraFreqNeighHSDN_CellList_r17");
     return try runtime.decodeList(b, root.PCI_Range, 1, root.maxCellIntra, false, struct {
         fn item(dec: *runtime.Decoder) runtime.Error!root.PCI_Range {
-            return try root.decode_PCI_Range(dec);
+            return try internal.decode_PCI_Range(dec);
         }
     }.item);
 }

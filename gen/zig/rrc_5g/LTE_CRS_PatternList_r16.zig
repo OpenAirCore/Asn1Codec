@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // LTE_CRS_PatternList_r16 is a SEQUENCE OF type
 pub const LTE_CRS_PatternList_r16 = []root.RateMatchPatternLTE_CRS;
@@ -11,7 +12,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const LTE_CRS_PatternList_r16) runtim
     b.setPath("LTE_CRS_PatternList_r16");
     try runtime.encodeList(b, root.RateMatchPatternLTE_CRS, v.*, 1, 3, false, struct {
         fn item(enc: *runtime.Encoder, item_val: *const root.RateMatchPatternLTE_CRS) runtime.Error!void {
-            try root.encode_RateMatchPatternLTE_CRS(enc, &item_val.*);
+            try internal.encode_RateMatchPatternLTE_CRS(enc, &item_val.*);
         }
     }.item);
 }
@@ -22,7 +23,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!LTE_CRS_PatternList_r16 {
     b.setPath("LTE_CRS_PatternList_r16");
     return try runtime.decodeList(b, root.RateMatchPatternLTE_CRS, 1, 3, false, struct {
         fn item(dec: *runtime.Decoder) runtime.Error!root.RateMatchPatternLTE_CRS {
-            return try root.decode_RateMatchPatternLTE_CRS(dec);
+            return try internal.decode_RateMatchPatternLTE_CRS(dec);
         }
     }.item);
 }

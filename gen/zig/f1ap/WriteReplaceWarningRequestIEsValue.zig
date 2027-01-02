@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // WriteReplaceWarningRequestIEsValue is a CHOICE type for WriteReplaceWarningRequestIEs values
 pub const WriteReplaceWarningRequestIEsValue = union(enum) {
@@ -13,20 +14,37 @@ pub const WriteReplaceWarningRequestIEsValue = union(enum) {
     numberof_broadcast_request: *root.NumberofBroadcastRequest,
     cells_to_be_broadcast_list: *root.Cells_To_Be_Broadcast_List,
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
@@ -44,19 +62,19 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const WriteReplaceWarningRequestIEsVa
     switch (v.*) {
         .none => {},
         .transaction_id => |payload| {
-            try root.encode_TransactionID(b, payload);
+            try internal.encode_TransactionID(b, payload);
         },
         .pws_system_information => |payload| {
-            try root.encode_PWSSystemInformation(b, payload);
+            try internal.encode_PWSSystemInformation(b, payload);
         },
         .repetition_period => |payload| {
-            try root.encode_RepetitionPeriod(b, payload);
+            try internal.encode_RepetitionPeriod(b, payload);
         },
         .numberof_broadcast_request => |payload| {
-            try root.encode_NumberofBroadcastRequest(b, payload);
+            try internal.encode_NumberofBroadcastRequest(b, payload);
         },
         .cells_to_be_broadcast_list => |payload| {
-            try root.encode_Cells_To_Be_Broadcast_List(b, payload);
+            try internal.encode_Cells_To_Be_Broadcast_List(b, payload);
         },
     }
 }
@@ -70,7 +88,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!WriteReplaceWarningRequestI
         0 => {
             if (b.encoding == .aper) b.alignToByte();
             var val_tmp: root.TransactionID = undefined;
-            val_tmp = try root.decode_TransactionID(b);
+            val_tmp = try internal.decode_TransactionID(b);
             const ptr = try b.create(root.TransactionID);
             ptr.* = val_tmp;
             return .{ .transaction_id = ptr };
@@ -78,7 +96,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!WriteReplaceWarningRequestI
         1 => {
             if (b.encoding == .aper) b.alignToByte();
             var val_tmp: root.PWSSystemInformation = undefined;
-            val_tmp = try root.decode_PWSSystemInformation(b);
+            val_tmp = try internal.decode_PWSSystemInformation(b);
             const ptr = try b.create(root.PWSSystemInformation);
             ptr.* = val_tmp;
             return .{ .pws_system_information = ptr };
@@ -86,7 +104,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!WriteReplaceWarningRequestI
         2 => {
             if (b.encoding == .aper) b.alignToByte();
             var val_tmp: root.RepetitionPeriod = undefined;
-            val_tmp = try root.decode_RepetitionPeriod(b);
+            val_tmp = try internal.decode_RepetitionPeriod(b);
             const ptr = try b.create(root.RepetitionPeriod);
             ptr.* = val_tmp;
             return .{ .repetition_period = ptr };
@@ -94,7 +112,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!WriteReplaceWarningRequestI
         3 => {
             if (b.encoding == .aper) b.alignToByte();
             var val_tmp: root.NumberofBroadcastRequest = undefined;
-            val_tmp = try root.decode_NumberofBroadcastRequest(b);
+            val_tmp = try internal.decode_NumberofBroadcastRequest(b);
             const ptr = try b.create(root.NumberofBroadcastRequest);
             ptr.* = val_tmp;
             return .{ .numberof_broadcast_request = ptr };
@@ -102,7 +120,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!WriteReplaceWarningRequestI
         4 => {
             if (b.encoding == .aper) b.alignToByte();
             var val_tmp: root.Cells_To_Be_Broadcast_List = undefined;
-            val_tmp = try root.decode_Cells_To_Be_Broadcast_List(b);
+            val_tmp = try internal.decode_Cells_To_Be_Broadcast_List(b);
             const ptr = try b.create(root.Cells_To_Be_Broadcast_List);
             ptr.* = val_tmp;
             return .{ .cells_to_be_broadcast_list = ptr };

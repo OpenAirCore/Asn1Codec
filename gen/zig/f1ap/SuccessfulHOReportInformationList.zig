@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // SuccessfulHOReportInformationList is a SEQUENCE OF type
 pub const SuccessfulHOReportInformationList = []root.SuccessfulHOReportInformation_Item;
@@ -11,7 +12,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const SuccessfulHOReportInformationLi
     b.setPath("SuccessfulHOReportInformationList");
     try runtime.encodeList(b, root.SuccessfulHOReportInformation_Item, v.*, 1, root.maxnoofSuccessfulHOReports, false, struct {
         fn item(enc: *runtime.Encoder, item_val: *const root.SuccessfulHOReportInformation_Item) runtime.Error!void {
-            try root.encode_SuccessfulHOReportInformation_Item(enc, &item_val.*);
+            try internal.encode_SuccessfulHOReportInformation_Item(enc, &item_val.*);
         }
     }.item);
 }
@@ -22,7 +23,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SuccessfulHOReportInformati
     b.setPath("SuccessfulHOReportInformationList");
     return try runtime.decodeList(b, root.SuccessfulHOReportInformation_Item, 1, root.maxnoofSuccessfulHOReports, false, struct {
         fn item(dec: *runtime.Decoder) runtime.Error!root.SuccessfulHOReportInformation_Item {
-            return try root.decode_SuccessfulHOReportInformation_Item(dec);
+            return try internal.decode_SuccessfulHOReportInformation_Item(dec);
         }
     }.item);
 }

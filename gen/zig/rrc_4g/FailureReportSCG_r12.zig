@@ -3,32 +3,53 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
+
+pub const FailureReportSCG_r12_FailureType_r12 = enum(i64) { t313_expiry = 0, random_access_problem = 1, rlc_max_num_retx = 2, scg_change_failure = 3, };
+pub const FailureReportSCG_r12_FailureType_v1290 = enum(i64) { max_ul_timing_diff_v1290 = 0, };
 
 // FailureReportSCG_r12 is a SEQUENCE type
 pub const FailureReportSCG_r12 = struct {
-    failure_type_r12: i64 = 0,
+    failure_type_r12: FailureReportSCG_r12_FailureType_r12 = @as(FailureReportSCG_r12_FailureType_r12, .t313_expiry),
     meas_result_serv_freq_list_r12: ?root.MeasResultServFreqList_r10 = null,
     meas_result_neigh_cells_r12: ?root.MeasResultList2EUTRA_r9 = null,
-    failure_type_v1290: ?i64 = null,
+    failure_type_v1290: ?FailureReportSCG_r12_FailureType_v1290 = null,
     meas_result_serv_freq_list_ext_r13: ?root.MeasResultServFreqListExt_r13 = null,
     unknown_extension_payloads: []?[]u8 = &.{},
     unknown_extension_raw: runtime.BitString = .{},
     pub fn useTypedExtensions(self: *@This()) void { self.unknown_extension_raw = .{}; }
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
@@ -41,19 +62,20 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const FailureReportSCG_r12) runtime.E
     try b.encodeBoolean(v.meas_result_serv_freq_list_r12 != null);
     try b.encodeBoolean(v.meas_result_neigh_cells_r12 != null);
     b.setPath("FailureReportSCG_r12.failureType-r12");
-    try b.encodeEnumerated(@as(i64, v.failure_type_r12), 4);
+    const _enum_int_133: i64 = @intFromEnum(v.failure_type_r12);
+    try b.encodeEnumerated(_enum_int_133, 4);
     if (v.meas_result_serv_freq_list_r12 != null) {
         b.setPath("FailureReportSCG_r12.measResultServFreqList-r12");
         if (v.meas_result_serv_freq_list_r12) |*val| {
             runtime.ignore(val);
-            try root.encode_MeasResultServFreqList_r10(b, &val.*);
+            try internal.encode_MeasResultServFreqList_r10(b, &val.*);
         }
     }
     if (v.meas_result_neigh_cells_r12 != null) {
         b.setPath("FailureReportSCG_r12.measResultNeighCells-r12");
         if (v.meas_result_neigh_cells_r12) |*val| {
             runtime.ignore(val);
-            try root.encode_MeasResultList2EUTRA_r9(b, &val.*);
+            try internal.encode_MeasResultList2EUTRA_r9(b, &val.*);
         }
     }
     if (has_extensions) {
@@ -83,7 +105,8 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const FailureReportSCG_r12) runtime.E
                 group_payload_0.setPath("FailureReportSCG_r12.failureType-v1290");
                 if (v.failure_type_v1290) |*val| {
                     runtime.ignore(val);
-                    try group_payload_0.encodeEnumerated(@as(i64, val.*), 1);
+                    const _enum_int_134: i64 = @intFromEnum(val.*);
+                    try group_payload_0.encodeEnumerated(_enum_int_134, 1);
                 }
             }
             const _group_bytes = group_payload_0.bytes();
@@ -104,7 +127,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const FailureReportSCG_r12) runtime.E
                 group_payload_1.setPath("FailureReportSCG_r12.measResultServFreqListExt-r13");
                 if (v.meas_result_serv_freq_list_ext_r13) |*val| {
                     runtime.ignore(val);
-                    try root.encode_MeasResultServFreqListExt_r13(group_payload_1, &val.*);
+                    try internal.encode_MeasResultServFreqListExt_r13(group_payload_1, &val.*);
                 }
             }
             const _group_bytes = group_payload_1.bytes();
@@ -135,16 +158,16 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!FailureReportSCG_r12 {
     const _p_1 = try b.decodeBoolean();
     const _p_2 = try b.decodeBoolean();
     b.setPath("FailureReportSCG_r12.failureType-r12");
-    v.failure_type_r12 = try b.decodeEnumerated(4);
+    v.failure_type_r12 = @enumFromInt(try b.decodeEnumerated(4));
     if (_p_1) {
         b.setPath("FailureReportSCG_r12.measResultServFreqList-r12");
-        v.meas_result_serv_freq_list_r12 = try root.decode_MeasResultServFreqList_r10(b);
+        v.meas_result_serv_freq_list_r12 = try internal.decode_MeasResultServFreqList_r10(b);
     } else {
         v.meas_result_serv_freq_list_r12 = null;
     }
     if (_p_2) {
         b.setPath("FailureReportSCG_r12.measResultNeighCells-r12");
-        v.meas_result_neigh_cells_r12 = try root.decode_MeasResultList2EUTRA_r9(b);
+        v.meas_result_neigh_cells_r12 = try internal.decode_MeasResultList2EUTRA_r9(b);
     } else {
         v.meas_result_neigh_cells_r12 = null;
     }
@@ -176,7 +199,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!FailureReportSCG_r12 {
                     const p_0 = try payload.decodeBoolean();
                     if (p_0) {
                         payload.setPath("FailureReportSCG_r12.failureType-v1290");
-                        v.failure_type_v1290 = try payload.decodeEnumerated(1);
+                        v.failure_type_v1290 = @enumFromInt(try payload.decodeEnumerated(1));
                     } else {
                         v.failure_type_v1290 = null;
                     }
@@ -185,7 +208,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!FailureReportSCG_r12 {
                     const p_0 = try payload.decodeBoolean();
                     if (p_0) {
                         payload.setPath("FailureReportSCG_r12.measResultServFreqListExt-r13");
-                        v.meas_result_serv_freq_list_ext_r13 = try root.decode_MeasResultServFreqListExt_r13(payload);
+                        v.meas_result_serv_freq_list_ext_r13 = try internal.decode_MeasResultServFreqListExt_r13(payload);
                     } else {
                         v.meas_result_serv_freq_list_ext_r13 = null;
                     }

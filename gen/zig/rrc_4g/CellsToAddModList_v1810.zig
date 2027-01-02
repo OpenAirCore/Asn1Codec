@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // CellsToAddModList_v1810 is a SEQUENCE OF type
 pub const CellsToAddModList_v1810 = []root.CellsToAddMod_v1810;
@@ -11,7 +12,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const CellsToAddModList_v1810) runtim
     b.setPath("CellsToAddModList_v1810");
     try runtime.encodeList(b, root.CellsToAddMod_v1810, v.*, 1, root.maxCellMeas, false, struct {
         fn item(enc: *runtime.Encoder, item_val: *const root.CellsToAddMod_v1810) runtime.Error!void {
-            try root.encode_CellsToAddMod_v1810(enc, &item_val.*);
+            try internal.encode_CellsToAddMod_v1810(enc, &item_val.*);
         }
     }.item);
 }
@@ -22,7 +23,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!CellsToAddModList_v1810 {
     b.setPath("CellsToAddModList_v1810");
     return try runtime.decodeList(b, root.CellsToAddMod_v1810, 1, root.maxCellMeas, false, struct {
         fn item(dec: *runtime.Decoder) runtime.Error!root.CellsToAddMod_v1810 {
-            return try root.decode_CellsToAddMod_v1810(dec);
+            return try internal.decode_CellsToAddMod_v1810(dec);
         }
     }.item);
 }

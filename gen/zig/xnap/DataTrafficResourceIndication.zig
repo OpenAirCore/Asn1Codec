@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // DataTrafficResourceIndication is a SEQUENCE type
 pub const DataTrafficResourceIndication = struct {
@@ -14,20 +15,37 @@ pub const DataTrafficResourceIndication = struct {
     unknown_extension_raw: runtime.BitString = .{},
     pub fn useTypedExtensions(self: *@This()) void { self.unknown_extension_raw = .{}; }
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
@@ -38,21 +56,21 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const DataTrafficResourceIndication) 
     try b.encodeBoolean(v.reserved_subframe_pattern != null);
     try b.encodeBoolean(v.ie_extension != null);
     b.setPath("DataTrafficResourceIndication.activationSFN");
-    try root.encode_ActivationSFN(b, &v.activation_sfn);
+    try internal.encode_ActivationSFN(b, &v.activation_sfn);
     b.setPath("DataTrafficResourceIndication.sharedResourceType");
-    try root.encode_SharedResourceType(b, &v.shared_resource_type);
+    try internal.encode_SharedResourceType(b, &v.shared_resource_type);
     if (v.reserved_subframe_pattern != null) {
         b.setPath("DataTrafficResourceIndication.reservedSubframePattern");
         if (v.reserved_subframe_pattern) |*val| {
             runtime.ignore(val);
-            try root.encode_ReservedSubframePattern(b, &val.*);
+            try internal.encode_ReservedSubframePattern(b, &val.*);
         }
     }
     if (v.ie_extension != null) {
         b.setPath("DataTrafficResourceIndication.iE-Extension");
         if (v.ie_extension) |*val| {
             runtime.ignore(val);
-            try runtime.encodeList(b, root.DataTrafficResourceIndication_ExtIEs, val.*, 1, root.maxProtocolExtensions, false, root.encode_DataTrafficResourceIndication_ExtIEs);
+            try runtime.encodeList(b, root.DataTrafficResourceIndication_ExtIEs, val.*, 1, root.maxProtocolExtensions, false, internal.encode_DataTrafficResourceIndication_ExtIEs);
         }
     }
     if (has_extensions) {
@@ -89,18 +107,18 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!DataTrafficResourceIndicati
     const _p_2 = try b.decodeBoolean();
     const _p_3 = try b.decodeBoolean();
     b.setPath("DataTrafficResourceIndication.activationSFN");
-    v.activation_sfn = try root.decode_ActivationSFN(b);
+    v.activation_sfn = try internal.decode_ActivationSFN(b);
     b.setPath("DataTrafficResourceIndication.sharedResourceType");
-    v.shared_resource_type = try root.decode_SharedResourceType(b);
+    v.shared_resource_type = try internal.decode_SharedResourceType(b);
     if (_p_2) {
         b.setPath("DataTrafficResourceIndication.reservedSubframePattern");
-        v.reserved_subframe_pattern = try root.decode_ReservedSubframePattern(b);
+        v.reserved_subframe_pattern = try internal.decode_ReservedSubframePattern(b);
     } else {
         v.reserved_subframe_pattern = null;
     }
     if (_p_3) {
         b.setPath("DataTrafficResourceIndication.iE-Extension");
-        v.ie_extension = try runtime.decodeList(b, root.DataTrafficResourceIndication_ExtIEs, 1, root.maxProtocolExtensions, false, root.decode_DataTrafficResourceIndication_ExtIEs);
+        v.ie_extension = try runtime.decodeList(b, root.DataTrafficResourceIndication_ExtIEs, 1, root.maxProtocolExtensions, false, internal.decode_DataTrafficResourceIndication_ExtIEs);
     } else {
         v.ie_extension = null;
     }

@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // UEContextReleaseComplete_IEsValue is a CHOICE type for UEContextReleaseComplete_IEs values
 pub const UEContextReleaseComplete_IEsValue = union(enum) {
@@ -15,20 +16,37 @@ pub const UEContextReleaseComplete_IEsValue = union(enum) {
     criticality_diagnostics: *root.CriticalityDiagnostics,
     paging_assis_datafor_c_ecapab_ue: *root.PagingAssisDataforCEcapabUE,
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
@@ -48,25 +66,25 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const UEContextReleaseComplete_IEsVal
     switch (v.*) {
         .none => {},
         .amf_ue_ngap_id => |payload| {
-            try root.encode_AMF_UE_NGAP_ID(b, payload);
+            try internal.encode_AMF_UE_NGAP_ID(b, payload);
         },
         .ran_ue_ngap_id => |payload| {
-            try root.encode_RAN_UE_NGAP_ID(b, payload);
+            try internal.encode_RAN_UE_NGAP_ID(b, payload);
         },
         .user_location_information => |payload| {
-            try root.encode_UserLocationInformation(b, payload);
+            try internal.encode_UserLocationInformation(b, payload);
         },
         .info_on_recommended_cells_and_ran_nodes_for_paging => |payload| {
-            try root.encode_InfoOnRecommendedCellsAndRANNodesForPaging(b, payload);
+            try internal.encode_InfoOnRecommendedCellsAndRANNodesForPaging(b, payload);
         },
         .pdu_session_resource_list_cxt_rel_cpl => |payload| {
-            try root.encode_PDUSessionResourceListCxtRelCpl(b, payload);
+            try internal.encode_PDUSessionResourceListCxtRelCpl(b, payload);
         },
         .criticality_diagnostics => |payload| {
-            try root.encode_CriticalityDiagnostics(b, payload);
+            try internal.encode_CriticalityDiagnostics(b, payload);
         },
         .paging_assis_datafor_c_ecapab_ue => |payload| {
-            try root.encode_PagingAssisDataforCEcapabUE(b, payload);
+            try internal.encode_PagingAssisDataforCEcapabUE(b, payload);
         },
     }
 }
@@ -80,7 +98,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!UEContextReleaseComplete_IE
         0 => {
             if (b.encoding == .aper) b.alignToByte();
             var val_tmp: root.AMF_UE_NGAP_ID = undefined;
-            val_tmp = try root.decode_AMF_UE_NGAP_ID(b);
+            val_tmp = try internal.decode_AMF_UE_NGAP_ID(b);
             const ptr = try b.create(root.AMF_UE_NGAP_ID);
             ptr.* = val_tmp;
             return .{ .amf_ue_ngap_id = ptr };
@@ -88,7 +106,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!UEContextReleaseComplete_IE
         1 => {
             if (b.encoding == .aper) b.alignToByte();
             var val_tmp: root.RAN_UE_NGAP_ID = undefined;
-            val_tmp = try root.decode_RAN_UE_NGAP_ID(b);
+            val_tmp = try internal.decode_RAN_UE_NGAP_ID(b);
             const ptr = try b.create(root.RAN_UE_NGAP_ID);
             ptr.* = val_tmp;
             return .{ .ran_ue_ngap_id = ptr };
@@ -96,7 +114,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!UEContextReleaseComplete_IE
         2 => {
             if (b.encoding == .aper) b.alignToByte();
             var val_tmp: root.UserLocationInformation = undefined;
-            val_tmp = try root.decode_UserLocationInformation(b);
+            val_tmp = try internal.decode_UserLocationInformation(b);
             const ptr = try b.create(root.UserLocationInformation);
             ptr.* = val_tmp;
             return .{ .user_location_information = ptr };
@@ -104,7 +122,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!UEContextReleaseComplete_IE
         3 => {
             if (b.encoding == .aper) b.alignToByte();
             var val_tmp: root.InfoOnRecommendedCellsAndRANNodesForPaging = undefined;
-            val_tmp = try root.decode_InfoOnRecommendedCellsAndRANNodesForPaging(b);
+            val_tmp = try internal.decode_InfoOnRecommendedCellsAndRANNodesForPaging(b);
             const ptr = try b.create(root.InfoOnRecommendedCellsAndRANNodesForPaging);
             ptr.* = val_tmp;
             return .{ .info_on_recommended_cells_and_ran_nodes_for_paging = ptr };
@@ -112,7 +130,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!UEContextReleaseComplete_IE
         4 => {
             if (b.encoding == .aper) b.alignToByte();
             var val_tmp: root.PDUSessionResourceListCxtRelCpl = undefined;
-            val_tmp = try root.decode_PDUSessionResourceListCxtRelCpl(b);
+            val_tmp = try internal.decode_PDUSessionResourceListCxtRelCpl(b);
             const ptr = try b.create(root.PDUSessionResourceListCxtRelCpl);
             ptr.* = val_tmp;
             return .{ .pdu_session_resource_list_cxt_rel_cpl = ptr };
@@ -120,7 +138,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!UEContextReleaseComplete_IE
         5 => {
             if (b.encoding == .aper) b.alignToByte();
             var val_tmp: root.CriticalityDiagnostics = undefined;
-            val_tmp = try root.decode_CriticalityDiagnostics(b);
+            val_tmp = try internal.decode_CriticalityDiagnostics(b);
             const ptr = try b.create(root.CriticalityDiagnostics);
             ptr.* = val_tmp;
             return .{ .criticality_diagnostics = ptr };
@@ -128,7 +146,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!UEContextReleaseComplete_IE
         6 => {
             if (b.encoding == .aper) b.alignToByte();
             var val_tmp: root.PagingAssisDataforCEcapabUE = undefined;
-            val_tmp = try root.decode_PagingAssisDataforCEcapabUE(b);
+            val_tmp = try internal.decode_PagingAssisDataforCEcapabUE(b);
             const ptr = try b.create(root.PagingAssisDataforCEcapabUE);
             ptr.* = val_tmp;
             return .{ .paging_assis_datafor_c_ecapab_ue = ptr };

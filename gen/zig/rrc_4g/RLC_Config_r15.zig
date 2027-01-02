@@ -3,30 +3,51 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
+
+pub const RLC_Config_r15_ReestablishRLC_r15 = enum(i64) { true = 0, };
+pub const RLC_Config_r15_Rlc_OutOfOrderDelivery_r15 = enum(i64) { true = 0, };
 
 // RLC_Config_r15 is a SEQUENCE type
 pub const RLC_Config_r15 = struct {
     mode_r15: root.RLC_Config_r15_Mode_r15 = .{ .none = {} },
-    reestablish_rlc_r15: ?i64 = null,
-    rlc_out_of_order_delivery_r15: ?i64 = null,
+    reestablish_rlc_r15: ?RLC_Config_r15_ReestablishRLC_r15 = null,
+    rlc_out_of_order_delivery_r15: ?RLC_Config_r15_Rlc_OutOfOrderDelivery_r15 = null,
     unknown_extension_payloads: []?[]u8 = &.{},
     unknown_extension_raw: runtime.BitString = .{},
     pub fn useTypedExtensions(self: *@This()) void { self.unknown_extension_raw = .{}; }
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
@@ -37,19 +58,21 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const RLC_Config_r15) runtime.Error!v
     try b.encodeBoolean(v.reestablish_rlc_r15 != null);
     try b.encodeBoolean(v.rlc_out_of_order_delivery_r15 != null);
     b.setPath("RLC_Config_r15.mode-r15");
-    try root.encode_RLC_Config_r15_Mode_r15(b, &v.mode_r15);
+    try internal.encode_RLC_Config_r15_Mode_r15(b, &v.mode_r15);
     if (v.reestablish_rlc_r15 != null) {
         b.setPath("RLC_Config_r15.reestablishRLC-r15");
         if (v.reestablish_rlc_r15) |*val| {
             runtime.ignore(val);
-            try b.encodeEnumerated(@as(i64, val.*), 1);
+            const _enum_int_480: i64 = @intFromEnum(val.*);
+            try b.encodeEnumerated(_enum_int_480, 1);
         }
     }
     if (v.rlc_out_of_order_delivery_r15 != null) {
         b.setPath("RLC_Config_r15.rlc-OutOfOrderDelivery-r15");
         if (v.rlc_out_of_order_delivery_r15) |*val| {
             runtime.ignore(val);
-            try b.encodeEnumerated(@as(i64, val.*), 1);
+            const _enum_int_481: i64 = @intFromEnum(val.*);
+            try b.encodeEnumerated(_enum_int_481, 1);
         }
     }
     if (has_extensions) {
@@ -86,16 +109,16 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!RLC_Config_r15 {
     const _p_1 = try b.decodeBoolean();
     const _p_2 = try b.decodeBoolean();
     b.setPath("RLC_Config_r15.mode-r15");
-    v.mode_r15 = try root.decode_RLC_Config_r15_Mode_r15(b);
+    v.mode_r15 = try internal.decode_RLC_Config_r15_Mode_r15(b);
     if (_p_1) {
         b.setPath("RLC_Config_r15.reestablishRLC-r15");
-        v.reestablish_rlc_r15 = try b.decodeEnumerated(1);
+        v.reestablish_rlc_r15 = @enumFromInt(try b.decodeEnumerated(1));
     } else {
         v.reestablish_rlc_r15 = null;
     }
     if (_p_2) {
         b.setPath("RLC_Config_r15.rlc-OutOfOrderDelivery-r15");
-        v.rlc_out_of_order_delivery_r15 = try b.decodeEnumerated(1);
+        v.rlc_out_of_order_delivery_r15 = @enumFromInt(try b.decodeEnumerated(1));
     } else {
         v.rlc_out_of_order_delivery_r15 = null;
     }

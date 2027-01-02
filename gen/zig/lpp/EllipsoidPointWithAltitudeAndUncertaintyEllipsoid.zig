@@ -3,13 +3,17 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
+
+pub const EllipsoidPointWithAltitudeAndUncertaintyEllipsoid_LatitudeSign = enum(i64) { north = 0, south = 1, };
+pub const EllipsoidPointWithAltitudeAndUncertaintyEllipsoid_AltitudeDirection = enum(i64) { height = 0, depth = 1, };
 
 // EllipsoidPointWithAltitudeAndUncertaintyEllipsoid is a SEQUENCE type
 pub const EllipsoidPointWithAltitudeAndUncertaintyEllipsoid = struct {
-    latitude_sign: i64 = 0,
+    latitude_sign: EllipsoidPointWithAltitudeAndUncertaintyEllipsoid_LatitudeSign = @as(EllipsoidPointWithAltitudeAndUncertaintyEllipsoid_LatitudeSign, .north),
     degrees_latitude: i64 = 0,
     degrees_longitude: i64 = 0,
-    altitude_direction: i64 = 0,
+    altitude_direction: EllipsoidPointWithAltitudeAndUncertaintyEllipsoid_AltitudeDirection = @as(EllipsoidPointWithAltitudeAndUncertaintyEllipsoid_AltitudeDirection, .height),
     altitude: i64 = 0,
     uncertainty_semi_major: i64 = 0,
     uncertainty_semi_minor: i64 = 0,
@@ -17,33 +21,52 @@ pub const EllipsoidPointWithAltitudeAndUncertaintyEllipsoid = struct {
     uncertainty_altitude: i64 = 0,
     confidence: i64 = 0,
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const EllipsoidPointWithAltitudeAndUncertaintyEllipsoid) runtime.Error!void {
     b.setPath("EllipsoidPointWithAltitudeAndUncertaintyEllipsoid");
     b.setPath("EllipsoidPointWithAltitudeAndUncertaintyEllipsoid.latitudeSign");
-    try b.encodeEnumerated(@as(i64, v.latitude_sign), 2);
+    const _enum_int_6: i64 = @intFromEnum(v.latitude_sign);
+    try b.encodeEnumerated(_enum_int_6, 2);
     b.setPath("EllipsoidPointWithAltitudeAndUncertaintyEllipsoid.degreesLatitude");
     try b.encodeConstrainedInt(@as(i64, v.degrees_latitude), 0, 8388607);
     b.setPath("EllipsoidPointWithAltitudeAndUncertaintyEllipsoid.degreesLongitude");
     try b.encodeConstrainedInt(@as(i64, v.degrees_longitude), -8388608, 8388607);
     b.setPath("EllipsoidPointWithAltitudeAndUncertaintyEllipsoid.altitudeDirection");
-    try b.encodeEnumerated(@as(i64, v.altitude_direction), 2);
+    const _enum_int_7: i64 = @intFromEnum(v.altitude_direction);
+    try b.encodeEnumerated(_enum_int_7, 2);
     b.setPath("EllipsoidPointWithAltitudeAndUncertaintyEllipsoid.altitude");
     try b.encodeConstrainedInt(@as(i64, v.altitude), 0, 32767);
     b.setPath("EllipsoidPointWithAltitudeAndUncertaintyEllipsoid.uncertaintySemiMajor");
@@ -64,13 +87,13 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!EllipsoidPointWithAltitudeA
     b.setPath("EllipsoidPointWithAltitudeAndUncertaintyEllipsoid");
     var v: EllipsoidPointWithAltitudeAndUncertaintyEllipsoid = .{};
     b.setPath("EllipsoidPointWithAltitudeAndUncertaintyEllipsoid.latitudeSign");
-    v.latitude_sign = try b.decodeEnumerated(2);
+    v.latitude_sign = @enumFromInt(try b.decodeEnumerated(2));
     b.setPath("EllipsoidPointWithAltitudeAndUncertaintyEllipsoid.degreesLatitude");
     v.degrees_latitude = try b.decodeConstrainedInt(0, 8388607);
     b.setPath("EllipsoidPointWithAltitudeAndUncertaintyEllipsoid.degreesLongitude");
     v.degrees_longitude = try b.decodeConstrainedInt(-8388608, 8388607);
     b.setPath("EllipsoidPointWithAltitudeAndUncertaintyEllipsoid.altitudeDirection");
-    v.altitude_direction = try b.decodeEnumerated(2);
+    v.altitude_direction = @enumFromInt(try b.decodeEnumerated(2));
     b.setPath("EllipsoidPointWithAltitudeAndUncertaintyEllipsoid.altitude");
     v.altitude = try b.decodeConstrainedInt(0, 32767);
     b.setPath("EllipsoidPointWithAltitudeAndUncertaintyEllipsoid.uncertaintySemiMajor");

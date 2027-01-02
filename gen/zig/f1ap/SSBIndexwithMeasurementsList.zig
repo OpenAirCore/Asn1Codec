@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // SSBIndexwithMeasurementsList is a SEQUENCE OF type
 pub const SSBIndexwithMeasurementsList = []root.SSBIndexwithMeasurements_Item;
@@ -11,7 +12,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const SSBIndexwithMeasurementsList) r
     b.setPath("SSBIndexwithMeasurementsList");
     try runtime.encodeList(b, root.SSBIndexwithMeasurements_Item, v.*, 1, root.maxnoofSSBIndices, false, struct {
         fn item(enc: *runtime.Encoder, item_val: *const root.SSBIndexwithMeasurements_Item) runtime.Error!void {
-            try root.encode_SSBIndexwithMeasurements_Item(enc, &item_val.*);
+            try internal.encode_SSBIndexwithMeasurements_Item(enc, &item_val.*);
         }
     }.item);
 }
@@ -22,7 +23,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SSBIndexwithMeasurementsLis
     b.setPath("SSBIndexwithMeasurementsList");
     return try runtime.decodeList(b, root.SSBIndexwithMeasurements_Item, 1, root.maxnoofSSBIndices, false, struct {
         fn item(dec: *runtime.Decoder) runtime.Error!root.SSBIndexwithMeasurements_Item {
-            return try root.decode_SSBIndexwithMeasurements_Item(dec);
+            return try internal.decode_SSBIndexwithMeasurements_Item(dec);
         }
     }.item);
 }

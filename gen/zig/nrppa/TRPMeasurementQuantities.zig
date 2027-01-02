@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // TRPMeasurementQuantities is a SEQUENCE OF type
 pub const TRPMeasurementQuantities = []root.TRPMeasurementQuantitiesList_Item;
@@ -11,7 +12,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const TRPMeasurementQuantities) runti
     b.setPath("TRPMeasurementQuantities");
     try runtime.encodeList(b, root.TRPMeasurementQuantitiesList_Item, v.*, 1, root.maxnoPosMeas, false, struct {
         fn item(enc: *runtime.Encoder, item_val: *const root.TRPMeasurementQuantitiesList_Item) runtime.Error!void {
-            try root.encode_TRPMeasurementQuantitiesList_Item(enc, &item_val.*);
+            try internal.encode_TRPMeasurementQuantitiesList_Item(enc, &item_val.*);
         }
     }.item);
 }
@@ -22,7 +23,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!TRPMeasurementQuantities {
     b.setPath("TRPMeasurementQuantities");
     return try runtime.decodeList(b, root.TRPMeasurementQuantitiesList_Item, 1, root.maxnoPosMeas, false, struct {
         fn item(dec: *runtime.Decoder) runtime.Error!root.TRPMeasurementQuantitiesList_Item {
-            return try root.decode_TRPMeasurementQuantitiesList_Item(dec);
+            return try internal.decode_TRPMeasurementQuantitiesList_Item(dec);
         }
     }.item);
 }

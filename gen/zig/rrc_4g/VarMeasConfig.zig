@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // VarMeasConfig is a SEQUENCE type
 pub const VarMeasConfig = struct {
@@ -20,20 +21,37 @@ pub const VarMeasConfig = struct {
     speed_state_pars: ?root.VarMeasConfig_SpeedStatePars = null,
     allow_interruptions_r11: ?bool = null,
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
@@ -56,70 +74,70 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const VarMeasConfig) runtime.Error!vo
         b.setPath("VarMeasConfig.measIdList");
         if (v.meas_id_list) |*val| {
             runtime.ignore(val);
-            try root.encode_MeasIdToAddModList(b, &val.*);
+            try internal.encode_MeasIdToAddModList(b, &val.*);
         }
     }
     if (v.meas_id_list_ext_r12 != null) {
         b.setPath("VarMeasConfig.measIdListExt-r12");
         if (v.meas_id_list_ext_r12) |*val| {
             runtime.ignore(val);
-            try root.encode_MeasIdToAddModListExt_r12(b, &val.*);
+            try internal.encode_MeasIdToAddModListExt_r12(b, &val.*);
         }
     }
     if (v.meas_id_list_v1310 != null) {
         b.setPath("VarMeasConfig.measIdList-v1310");
         if (v.meas_id_list_v1310) |*val| {
             runtime.ignore(val);
-            try root.encode_MeasIdToAddModList_v1310(b, &val.*);
+            try internal.encode_MeasIdToAddModList_v1310(b, &val.*);
         }
     }
     if (v.meas_id_list_ext_v1310 != null) {
         b.setPath("VarMeasConfig.measIdListExt-v1310");
         if (v.meas_id_list_ext_v1310) |*val| {
             runtime.ignore(val);
-            try root.encode_MeasIdToAddModListExt_v1310(b, &val.*);
+            try internal.encode_MeasIdToAddModListExt_v1310(b, &val.*);
         }
     }
     if (v.meas_object_list != null) {
         b.setPath("VarMeasConfig.measObjectList");
         if (v.meas_object_list) |*val| {
             runtime.ignore(val);
-            try root.encode_MeasObjectToAddModList(b, &val.*);
+            try internal.encode_MeasObjectToAddModList(b, &val.*);
         }
     }
     if (v.meas_object_list_ext_r13 != null) {
         b.setPath("VarMeasConfig.measObjectListExt-r13");
         if (v.meas_object_list_ext_r13) |*val| {
             runtime.ignore(val);
-            try root.encode_MeasObjectToAddModListExt_r13(b, &val.*);
+            try internal.encode_MeasObjectToAddModListExt_r13(b, &val.*);
         }
     }
     if (v.meas_object_list_v9i0 != null) {
         b.setPath("VarMeasConfig.measObjectList-v9i0");
         if (v.meas_object_list_v9i0) |*val| {
             runtime.ignore(val);
-            try root.encode_MeasObjectToAddModList_v9e0(b, &val.*);
+            try internal.encode_MeasObjectToAddModList_v9e0(b, &val.*);
         }
     }
     if (v.report_config_list != null) {
         b.setPath("VarMeasConfig.reportConfigList");
         if (v.report_config_list) |*val| {
             runtime.ignore(val);
-            try root.encode_ReportConfigToAddModList(b, &val.*);
+            try internal.encode_ReportConfigToAddModList(b, &val.*);
         }
     }
     if (v.quantity_config != null) {
         b.setPath("VarMeasConfig.quantityConfig");
         if (v.quantity_config) |*val| {
             runtime.ignore(val);
-            try root.encode_QuantityConfig(b, &val.*);
+            try internal.encode_QuantityConfig(b, &val.*);
         }
     }
     if (v.meas_scale_factor_r12 != null) {
         b.setPath("VarMeasConfig.measScaleFactor-r12");
         if (v.meas_scale_factor_r12) |*val| {
             runtime.ignore(val);
-            try root.encode_MeasScaleFactor_r12(b, &val.*);
+            try internal.encode_MeasScaleFactor_r12(b, &val.*);
         }
     }
     if (v.s_measure != null) {
@@ -133,7 +151,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const VarMeasConfig) runtime.Error!vo
         b.setPath("VarMeasConfig.speedStatePars");
         if (v.speed_state_pars) |*val| {
             runtime.ignore(val);
-            try root.encode_VarMeasConfig_SpeedStatePars(b, &val.*);
+            try internal.encode_VarMeasConfig_SpeedStatePars(b, &val.*);
         }
     }
     if (v.allow_interruptions_r11 != null) {
@@ -165,61 +183,61 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!VarMeasConfig {
     const _p_12 = try b.decodeBoolean();
     if (_p_0) {
         b.setPath("VarMeasConfig.measIdList");
-        v.meas_id_list = try root.decode_MeasIdToAddModList(b);
+        v.meas_id_list = try internal.decode_MeasIdToAddModList(b);
     } else {
         v.meas_id_list = null;
     }
     if (_p_1) {
         b.setPath("VarMeasConfig.measIdListExt-r12");
-        v.meas_id_list_ext_r12 = try root.decode_MeasIdToAddModListExt_r12(b);
+        v.meas_id_list_ext_r12 = try internal.decode_MeasIdToAddModListExt_r12(b);
     } else {
         v.meas_id_list_ext_r12 = null;
     }
     if (_p_2) {
         b.setPath("VarMeasConfig.measIdList-v1310");
-        v.meas_id_list_v1310 = try root.decode_MeasIdToAddModList_v1310(b);
+        v.meas_id_list_v1310 = try internal.decode_MeasIdToAddModList_v1310(b);
     } else {
         v.meas_id_list_v1310 = null;
     }
     if (_p_3) {
         b.setPath("VarMeasConfig.measIdListExt-v1310");
-        v.meas_id_list_ext_v1310 = try root.decode_MeasIdToAddModListExt_v1310(b);
+        v.meas_id_list_ext_v1310 = try internal.decode_MeasIdToAddModListExt_v1310(b);
     } else {
         v.meas_id_list_ext_v1310 = null;
     }
     if (_p_4) {
         b.setPath("VarMeasConfig.measObjectList");
-        v.meas_object_list = try root.decode_MeasObjectToAddModList(b);
+        v.meas_object_list = try internal.decode_MeasObjectToAddModList(b);
     } else {
         v.meas_object_list = null;
     }
     if (_p_5) {
         b.setPath("VarMeasConfig.measObjectListExt-r13");
-        v.meas_object_list_ext_r13 = try root.decode_MeasObjectToAddModListExt_r13(b);
+        v.meas_object_list_ext_r13 = try internal.decode_MeasObjectToAddModListExt_r13(b);
     } else {
         v.meas_object_list_ext_r13 = null;
     }
     if (_p_6) {
         b.setPath("VarMeasConfig.measObjectList-v9i0");
-        v.meas_object_list_v9i0 = try root.decode_MeasObjectToAddModList_v9e0(b);
+        v.meas_object_list_v9i0 = try internal.decode_MeasObjectToAddModList_v9e0(b);
     } else {
         v.meas_object_list_v9i0 = null;
     }
     if (_p_7) {
         b.setPath("VarMeasConfig.reportConfigList");
-        v.report_config_list = try root.decode_ReportConfigToAddModList(b);
+        v.report_config_list = try internal.decode_ReportConfigToAddModList(b);
     } else {
         v.report_config_list = null;
     }
     if (_p_8) {
         b.setPath("VarMeasConfig.quantityConfig");
-        v.quantity_config = try root.decode_QuantityConfig(b);
+        v.quantity_config = try internal.decode_QuantityConfig(b);
     } else {
         v.quantity_config = null;
     }
     if (_p_9) {
         b.setPath("VarMeasConfig.measScaleFactor-r12");
-        v.meas_scale_factor_r12 = try root.decode_MeasScaleFactor_r12(b);
+        v.meas_scale_factor_r12 = try internal.decode_MeasScaleFactor_r12(b);
     } else {
         v.meas_scale_factor_r12 = null;
     }
@@ -231,7 +249,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!VarMeasConfig {
     }
     if (_p_11) {
         b.setPath("VarMeasConfig.speedStatePars");
-        v.speed_state_pars = try root.decode_VarMeasConfig_SpeedStatePars(b);
+        v.speed_state_pars = try internal.decode_VarMeasConfig_SpeedStatePars(b);
     } else {
         v.speed_state_pars = null;
     }

@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // SL_Reliability_r15 is an INTEGER type
 pub const SL_Reliability_r15 = i64;

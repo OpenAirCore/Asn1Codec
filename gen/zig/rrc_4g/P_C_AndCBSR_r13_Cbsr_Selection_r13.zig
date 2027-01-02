@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // P_C_AndCBSR_r13_Cbsr_Selection_r13 is a CHOICE type
 pub const P_C_AndCBSR_r13_Cbsr_Selection_r13 = union(enum) {
@@ -11,20 +12,37 @@ pub const P_C_AndCBSR_r13_Cbsr_Selection_r13 = union(enum) {
     beamformed_k1a_r13: *root.P_C_AndCBSR_r13_Cbsr_Selection_r13_BeamformedK1a_r13,
     beamformed_kn_r13: *root.P_C_AndCBSR_r13_Cbsr_Selection_r13_BeamformedKN_r13,
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
@@ -45,21 +63,21 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const P_C_AndCBSR_r13_Cbsr_Selection_
             runtime.ignore(payload);
             try b.encodeEnumerated(0, 3);
             b.setPath("P_C_AndCBSR_r13_Cbsr_Selection_r13.nonPrecoded-r13");
-            try root.encode_P_C_AndCBSR_r13_Cbsr_Selection_r13_NonPrecoded_r13(b, payload);
+            try internal.encode_P_C_AndCBSR_r13_Cbsr_Selection_r13_NonPrecoded_r13(b, payload);
             return;
         },
         .beamformed_k1a_r13 => |payload| {
             runtime.ignore(payload);
             try b.encodeEnumerated(1, 3);
             b.setPath("P_C_AndCBSR_r13_Cbsr_Selection_r13.beamformedK1a-r13");
-            try root.encode_P_C_AndCBSR_r13_Cbsr_Selection_r13_BeamformedK1a_r13(b, payload);
+            try internal.encode_P_C_AndCBSR_r13_Cbsr_Selection_r13_BeamformedK1a_r13(b, payload);
             return;
         },
         .beamformed_kn_r13 => |payload| {
             runtime.ignore(payload);
             try b.encodeEnumerated(2, 3);
             b.setPath("P_C_AndCBSR_r13_Cbsr_Selection_r13.beamformedKN-r13");
-            try root.encode_P_C_AndCBSR_r13_Cbsr_Selection_r13_BeamformedKN_r13(b, payload);
+            try internal.encode_P_C_AndCBSR_r13_Cbsr_Selection_r13_BeamformedKN_r13(b, payload);
             return;
         },
     }
@@ -74,7 +92,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!P_C_AndCBSR_r13_Cbsr_Select
         0 => {
             b.setPath("P_C_AndCBSR_r13_Cbsr_Selection_r13.nonPrecoded-r13");
             var _val: root.P_C_AndCBSR_r13_Cbsr_Selection_r13_NonPrecoded_r13 = undefined;
-            _val = try root.decode_P_C_AndCBSR_r13_Cbsr_Selection_r13_NonPrecoded_r13(b);
+            _val = try internal.decode_P_C_AndCBSR_r13_Cbsr_Selection_r13_NonPrecoded_r13(b);
             const _ptr = try b.create(root.P_C_AndCBSR_r13_Cbsr_Selection_r13_NonPrecoded_r13);
             _ptr.* = _val;
             return .{ .non_precoded_r13 = _ptr };
@@ -82,7 +100,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!P_C_AndCBSR_r13_Cbsr_Select
         1 => {
             b.setPath("P_C_AndCBSR_r13_Cbsr_Selection_r13.beamformedK1a-r13");
             var _val: root.P_C_AndCBSR_r13_Cbsr_Selection_r13_BeamformedK1a_r13 = undefined;
-            _val = try root.decode_P_C_AndCBSR_r13_Cbsr_Selection_r13_BeamformedK1a_r13(b);
+            _val = try internal.decode_P_C_AndCBSR_r13_Cbsr_Selection_r13_BeamformedK1a_r13(b);
             const _ptr = try b.create(root.P_C_AndCBSR_r13_Cbsr_Selection_r13_BeamformedK1a_r13);
             _ptr.* = _val;
             return .{ .beamformed_k1a_r13 = _ptr };
@@ -90,7 +108,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!P_C_AndCBSR_r13_Cbsr_Select
         2 => {
             b.setPath("P_C_AndCBSR_r13_Cbsr_Selection_r13.beamformedKN-r13");
             var _val: root.P_C_AndCBSR_r13_Cbsr_Selection_r13_BeamformedKN_r13 = undefined;
-            _val = try root.decode_P_C_AndCBSR_r13_Cbsr_Selection_r13_BeamformedKN_r13(b);
+            _val = try internal.decode_P_C_AndCBSR_r13_Cbsr_Selection_r13_BeamformedKN_r13(b);
             const _ptr = try b.create(root.P_C_AndCBSR_r13_Cbsr_Selection_r13_BeamformedKN_r13);
             _ptr.* = _val;
             return .{ .beamformed_kn_r13 = _ptr };

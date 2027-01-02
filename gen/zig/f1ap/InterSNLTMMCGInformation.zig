@@ -3,10 +3,11 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // InterSNLTMMCGInformation is a SEQUENCE type
 pub const InterSNLTMMCGInformation = struct {
-    inter_snltm_trigger: root.LTM_trigger = 0,
+    inter_snltm_trigger: root.LTM_trigger = @as(root.LTM_trigger, .ltm_preparation),
     pscellid: ?root.NRCGI = null,
     candidate_ps_cells_to_cancel: ?root.PSCellList = null,
     ie_extensions: ?[]root.InterSNLTMMCGInformation_ExtIEs = null,
@@ -14,20 +15,37 @@ pub const InterSNLTMMCGInformation = struct {
     unknown_extension_raw: runtime.BitString = .{},
     pub fn useTypedExtensions(self: *@This()) void { self.unknown_extension_raw = .{}; }
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
@@ -39,26 +57,26 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const InterSNLTMMCGInformation) runti
     try b.encodeBoolean(v.candidate_ps_cells_to_cancel != null);
     try b.encodeBoolean(v.ie_extensions != null);
     b.setPath("InterSNLTMMCGInformation.interSNLTM-trigger");
-    try root.encode_LTM_trigger(b, &v.inter_snltm_trigger);
+    try internal.encode_LTM_trigger(b, &v.inter_snltm_trigger);
     if (v.pscellid != null) {
         b.setPath("InterSNLTMMCGInformation.pscellid");
         if (v.pscellid) |*val| {
             runtime.ignore(val);
-            try root.encode_NRCGI(b, &val.*);
+            try internal.encode_NRCGI(b, &val.*);
         }
     }
     if (v.candidate_ps_cells_to_cancel != null) {
         b.setPath("InterSNLTMMCGInformation.candidatePSCellsToCancel");
         if (v.candidate_ps_cells_to_cancel) |*val| {
             runtime.ignore(val);
-            try root.encode_PSCellList(b, &val.*);
+            try internal.encode_PSCellList(b, &val.*);
         }
     }
     if (v.ie_extensions != null) {
         b.setPath("InterSNLTMMCGInformation.iE-Extensions");
         if (v.ie_extensions) |*val| {
             runtime.ignore(val);
-            try runtime.encodeList(b, root.InterSNLTMMCGInformation_ExtIEs, val.*, 1, root.maxProtocolExtensions, false, root.encode_InterSNLTMMCGInformation_ExtIEs);
+            try runtime.encodeList(b, root.InterSNLTMMCGInformation_ExtIEs, val.*, 1, root.maxProtocolExtensions, false, internal.encode_InterSNLTMMCGInformation_ExtIEs);
         }
     }
     if (has_extensions) {
@@ -96,22 +114,22 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!InterSNLTMMCGInformation {
     const _p_2 = try b.decodeBoolean();
     const _p_3 = try b.decodeBoolean();
     b.setPath("InterSNLTMMCGInformation.interSNLTM-trigger");
-    v.inter_snltm_trigger = try root.decode_LTM_trigger(b);
+    v.inter_snltm_trigger = try internal.decode_LTM_trigger(b);
     if (_p_1) {
         b.setPath("InterSNLTMMCGInformation.pscellid");
-        v.pscellid = try root.decode_NRCGI(b);
+        v.pscellid = try internal.decode_NRCGI(b);
     } else {
         v.pscellid = null;
     }
     if (_p_2) {
         b.setPath("InterSNLTMMCGInformation.candidatePSCellsToCancel");
-        v.candidate_ps_cells_to_cancel = try root.decode_PSCellList(b);
+        v.candidate_ps_cells_to_cancel = try internal.decode_PSCellList(b);
     } else {
         v.candidate_ps_cells_to_cancel = null;
     }
     if (_p_3) {
         b.setPath("InterSNLTMMCGInformation.iE-Extensions");
-        v.ie_extensions = try runtime.decodeList(b, root.InterSNLTMMCGInformation_ExtIEs, 1, root.maxProtocolExtensions, false, root.decode_InterSNLTMMCGInformation_ExtIEs);
+        v.ie_extensions = try runtime.decodeList(b, root.InterSNLTMMCGInformation_ExtIEs, 1, root.maxProtocolExtensions, false, internal.decode_InterSNLTMMCGInformation_ExtIEs);
     } else {
         v.ie_extensions = null;
     }

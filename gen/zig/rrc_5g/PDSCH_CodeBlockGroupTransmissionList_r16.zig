@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // PDSCH_CodeBlockGroupTransmissionList_r16 is a SEQUENCE OF type
 pub const PDSCH_CodeBlockGroupTransmissionList_r16 = []root.PDSCH_CodeBlockGroupTransmission;
@@ -11,7 +12,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const PDSCH_CodeBlockGroupTransmissio
     b.setPath("PDSCH_CodeBlockGroupTransmissionList_r16");
     try runtime.encodeList(b, root.PDSCH_CodeBlockGroupTransmission, v.*, 1, 2, false, struct {
         fn item(enc: *runtime.Encoder, item_val: *const root.PDSCH_CodeBlockGroupTransmission) runtime.Error!void {
-            try root.encode_PDSCH_CodeBlockGroupTransmission(enc, &item_val.*);
+            try internal.encode_PDSCH_CodeBlockGroupTransmission(enc, &item_val.*);
         }
     }.item);
 }
@@ -22,7 +23,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!PDSCH_CodeBlockGroupTransmi
     b.setPath("PDSCH_CodeBlockGroupTransmissionList_r16");
     return try runtime.decodeList(b, root.PDSCH_CodeBlockGroupTransmission, 1, 2, false, struct {
         fn item(dec: *runtime.Decoder) runtime.Error!root.PDSCH_CodeBlockGroupTransmission {
-            return try root.decode_PDSCH_CodeBlockGroupTransmission(dec);
+            return try internal.decode_PDSCH_CodeBlockGroupTransmission(dec);
         }
     }.item);
 }

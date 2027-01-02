@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // PDUSessionsListToBeReleased_UPError is a SEQUENCE OF type
 pub const PDUSessionsListToBeReleased_UPError = []root.PDUSessionsListToBeReleased_UPError_Item;
@@ -11,7 +12,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const PDUSessionsListToBeReleased_UPE
     b.setPath("PDUSessionsListToBeReleased_UPError");
     try runtime.encodeList(b, root.PDUSessionsListToBeReleased_UPError_Item, v.*, 1, root.maxnoofPDUSessions, false, struct {
         fn item(enc: *runtime.Encoder, item_val: *const root.PDUSessionsListToBeReleased_UPError_Item) runtime.Error!void {
-            try root.encode_PDUSessionsListToBeReleased_UPError_Item(enc, &item_val.*);
+            try internal.encode_PDUSessionsListToBeReleased_UPError_Item(enc, &item_val.*);
         }
     }.item);
 }
@@ -22,7 +23,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!PDUSessionsListToBeReleased
     b.setPath("PDUSessionsListToBeReleased_UPError");
     return try runtime.decodeList(b, root.PDUSessionsListToBeReleased_UPError_Item, 1, root.maxnoofPDUSessions, false, struct {
         fn item(dec: *runtime.Decoder) runtime.Error!root.PDUSessionsListToBeReleased_UPError_Item {
-            return try root.decode_PDUSessionsListToBeReleased_UPError_Item(dec);
+            return try internal.decode_PDUSessionsListToBeReleased_UPError_Item(dec);
         }
     }.item);
 }

@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // GNB_CU_CP_NameUTF8String is a reference to UTF8String
 pub const GNB_CU_CP_NameUTF8String = []u8;

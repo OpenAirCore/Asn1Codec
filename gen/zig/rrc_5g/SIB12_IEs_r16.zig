@@ -3,6 +3,11 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
+
+pub const SIB12_IEs_r16_Sl_L2U2N_Relay_r17 = enum(i64) { enabled = 0, };
+pub const SIB12_IEs_r16_Sl_NonRelayDiscovery_r17 = enum(i64) { enabled = 0, };
+pub const SIB12_IEs_r16_Sl_L3U2N_RelayDiscovery_r17 = enum(i64) { enabled = 0, };
 
 // SIB12_IEs_r16 is a SEQUENCE type
 pub const SIB12_IEs_r16 = struct {
@@ -10,28 +15,45 @@ pub const SIB12_IEs_r16 = struct {
     late_non_critical_extension: ?[]u8 = null,
     sl_drx_config_common_gc_bc_r17: ?root.SL_DRX_ConfigGC_BC_r17 = null,
     sl_disc_config_common_r17: ?root.SL_DiscConfigCommon_r17 = null,
-    sl_l2_u2_n_relay_r17: ?i64 = null,
-    sl_non_relay_discovery_r17: ?i64 = null,
-    sl_l3_u2_n_relay_discovery_r17: ?i64 = null,
+    sl_l2_u2_n_relay_r17: ?SIB12_IEs_r16_Sl_L2U2N_Relay_r17 = null,
+    sl_non_relay_discovery_r17: ?SIB12_IEs_r16_Sl_NonRelayDiscovery_r17 = null,
+    sl_l3_u2_n_relay_discovery_r17: ?SIB12_IEs_r16_Sl_L3U2N_RelayDiscovery_r17 = null,
     sl_timers_and_constants_remote_ue_r17: ?root.UE_TimersAndConstantsRemoteUE_r17 = null,
     unknown_extension_payloads: []?[]u8 = &.{},
     unknown_extension_raw: runtime.BitString = .{},
     pub fn useTypedExtensions(self: *@This()) void { self.unknown_extension_raw = .{}; }
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
@@ -47,7 +69,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const SIB12_IEs_r16) runtime.Error!vo
     try b.encodeBoolean(has_extensions);
     try b.encodeBoolean(v.late_non_critical_extension != null);
     b.setPath("SIB12_IEs_r16.sl-ConfigCommonNR-r16");
-    try root.encode_SL_ConfigCommonNR_r16(b, &v.sl_config_common_nr_r16);
+    try internal.encode_SL_ConfigCommonNR_r16(b, &v.sl_config_common_nr_r16);
     if (v.late_non_critical_extension != null) {
         b.setPath("SIB12_IEs_r16.lateNonCriticalExtension");
         if (v.late_non_critical_extension) |*val| {
@@ -87,42 +109,45 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const SIB12_IEs_r16) runtime.Error!vo
                 group_payload_0.setPath("SIB12_IEs_r16.sl-DRX-ConfigCommonGC-BC-r17");
                 if (v.sl_drx_config_common_gc_bc_r17) |*val| {
                     runtime.ignore(val);
-                    try root.encode_SL_DRX_ConfigGC_BC_r17(group_payload_0, &val.*);
+                    try internal.encode_SL_DRX_ConfigGC_BC_r17(group_payload_0, &val.*);
                 }
             }
             if (v.sl_disc_config_common_r17 != null) {
                 group_payload_0.setPath("SIB12_IEs_r16.sl-DiscConfigCommon-r17");
                 if (v.sl_disc_config_common_r17) |*val| {
                     runtime.ignore(val);
-                    try root.encode_SL_DiscConfigCommon_r17(group_payload_0, &val.*);
+                    try internal.encode_SL_DiscConfigCommon_r17(group_payload_0, &val.*);
                 }
             }
             if (v.sl_l2_u2_n_relay_r17 != null) {
                 group_payload_0.setPath("SIB12_IEs_r16.sl-L2U2N-Relay-r17");
                 if (v.sl_l2_u2_n_relay_r17) |*val| {
                     runtime.ignore(val);
-                    try group_payload_0.encodeEnumerated(@as(i64, val.*), 1);
+                    const _enum_int_141: i64 = @intFromEnum(val.*);
+                    try group_payload_0.encodeEnumerated(_enum_int_141, 1);
                 }
             }
             if (v.sl_non_relay_discovery_r17 != null) {
                 group_payload_0.setPath("SIB12_IEs_r16.sl-NonRelayDiscovery-r17");
                 if (v.sl_non_relay_discovery_r17) |*val| {
                     runtime.ignore(val);
-                    try group_payload_0.encodeEnumerated(@as(i64, val.*), 1);
+                    const _enum_int_142: i64 = @intFromEnum(val.*);
+                    try group_payload_0.encodeEnumerated(_enum_int_142, 1);
                 }
             }
             if (v.sl_l3_u2_n_relay_discovery_r17 != null) {
                 group_payload_0.setPath("SIB12_IEs_r16.sl-L3U2N-RelayDiscovery-r17");
                 if (v.sl_l3_u2_n_relay_discovery_r17) |*val| {
                     runtime.ignore(val);
-                    try group_payload_0.encodeEnumerated(@as(i64, val.*), 1);
+                    const _enum_int_143: i64 = @intFromEnum(val.*);
+                    try group_payload_0.encodeEnumerated(_enum_int_143, 1);
                 }
             }
             if (v.sl_timers_and_constants_remote_ue_r17 != null) {
                 group_payload_0.setPath("SIB12_IEs_r16.sl-TimersAndConstantsRemoteUE-r17");
                 if (v.sl_timers_and_constants_remote_ue_r17) |*val| {
                     runtime.ignore(val);
-                    try root.encode_UE_TimersAndConstantsRemoteUE_r17(group_payload_0, &val.*);
+                    try internal.encode_UE_TimersAndConstantsRemoteUE_r17(group_payload_0, &val.*);
                 }
             }
             const _group_bytes = group_payload_0.bytes();
@@ -152,7 +177,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SIB12_IEs_r16 {
     const has_extensions = try b.decodeBoolean();
     const _p_1 = try b.decodeBoolean();
     b.setPath("SIB12_IEs_r16.sl-ConfigCommonNR-r16");
-    v.sl_config_common_nr_r16 = try root.decode_SL_ConfigCommonNR_r16(b);
+    v.sl_config_common_nr_r16 = try internal.decode_SL_ConfigCommonNR_r16(b);
     if (_p_1) {
         b.setPath("SIB12_IEs_r16.lateNonCriticalExtension");
         v.late_non_critical_extension = try b.decodeOctetString(0, -1);
@@ -196,37 +221,37 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SIB12_IEs_r16 {
                     const p_5 = try payload.decodeBoolean();
                     if (p_0) {
                         payload.setPath("SIB12_IEs_r16.sl-DRX-ConfigCommonGC-BC-r17");
-                        v.sl_drx_config_common_gc_bc_r17 = try root.decode_SL_DRX_ConfigGC_BC_r17(payload);
+                        v.sl_drx_config_common_gc_bc_r17 = try internal.decode_SL_DRX_ConfigGC_BC_r17(payload);
                     } else {
                         v.sl_drx_config_common_gc_bc_r17 = null;
                     }
                     if (p_1) {
                         payload.setPath("SIB12_IEs_r16.sl-DiscConfigCommon-r17");
-                        v.sl_disc_config_common_r17 = try root.decode_SL_DiscConfigCommon_r17(payload);
+                        v.sl_disc_config_common_r17 = try internal.decode_SL_DiscConfigCommon_r17(payload);
                     } else {
                         v.sl_disc_config_common_r17 = null;
                     }
                     if (p_2) {
                         payload.setPath("SIB12_IEs_r16.sl-L2U2N-Relay-r17");
-                        v.sl_l2_u2_n_relay_r17 = try payload.decodeEnumerated(1);
+                        v.sl_l2_u2_n_relay_r17 = @enumFromInt(try payload.decodeEnumerated(1));
                     } else {
                         v.sl_l2_u2_n_relay_r17 = null;
                     }
                     if (p_3) {
                         payload.setPath("SIB12_IEs_r16.sl-NonRelayDiscovery-r17");
-                        v.sl_non_relay_discovery_r17 = try payload.decodeEnumerated(1);
+                        v.sl_non_relay_discovery_r17 = @enumFromInt(try payload.decodeEnumerated(1));
                     } else {
                         v.sl_non_relay_discovery_r17 = null;
                     }
                     if (p_4) {
                         payload.setPath("SIB12_IEs_r16.sl-L3U2N-RelayDiscovery-r17");
-                        v.sl_l3_u2_n_relay_discovery_r17 = try payload.decodeEnumerated(1);
+                        v.sl_l3_u2_n_relay_discovery_r17 = @enumFromInt(try payload.decodeEnumerated(1));
                     } else {
                         v.sl_l3_u2_n_relay_discovery_r17 = null;
                     }
                     if (p_5) {
                         payload.setPath("SIB12_IEs_r16.sl-TimersAndConstantsRemoteUE-r17");
-                        v.sl_timers_and_constants_remote_ue_r17 = try root.decode_UE_TimersAndConstantsRemoteUE_r17(payload);
+                        v.sl_timers_and_constants_remote_ue_r17 = try internal.decode_UE_TimersAndConstantsRemoteUE_r17(payload);
                     } else {
                         v.sl_timers_and_constants_remote_ue_r17 = null;
                     }

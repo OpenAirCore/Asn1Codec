@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // ULRTOAMeas_ExtIEsValue is a CHOICE type for ULRTOAMeas_ExtIEs values
 pub const ULRTOAMeas_ExtIEsValue = union(enum) {
@@ -14,20 +15,37 @@ pub const ULRTOAMeas_ExtIEsValue = union(enum) {
     reporting_granularitykminus5: *root.ReportingGranularitykminus5,
     reporting_granularitykminus6: *root.ReportingGranularitykminus6,
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
@@ -46,22 +64,22 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const ULRTOAMeas_ExtIEsValue) runtime
     switch (v.*) {
         .none => {},
         .reporting_granularitykminus1 => |payload| {
-            try root.encode_ReportingGranularitykminus1(b, payload);
+            try internal.encode_ReportingGranularitykminus1(b, payload);
         },
         .reporting_granularitykminus2 => |payload| {
-            try root.encode_ReportingGranularitykminus2(b, payload);
+            try internal.encode_ReportingGranularitykminus2(b, payload);
         },
         .reporting_granularitykminus3 => |payload| {
-            try root.encode_ReportingGranularitykminus3(b, payload);
+            try internal.encode_ReportingGranularitykminus3(b, payload);
         },
         .reporting_granularitykminus4 => |payload| {
-            try root.encode_ReportingGranularitykminus4(b, payload);
+            try internal.encode_ReportingGranularitykminus4(b, payload);
         },
         .reporting_granularitykminus5 => |payload| {
-            try root.encode_ReportingGranularitykminus5(b, payload);
+            try internal.encode_ReportingGranularitykminus5(b, payload);
         },
         .reporting_granularitykminus6 => |payload| {
-            try root.encode_ReportingGranularitykminus6(b, payload);
+            try internal.encode_ReportingGranularitykminus6(b, payload);
         },
     }
 }
@@ -75,7 +93,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!ULRTOAMeas_ExtIEsValue {
         0 => {
             if (b.encoding == .aper) b.alignToByte();
             var val_tmp: root.ReportingGranularitykminus1 = undefined;
-            val_tmp = try root.decode_ReportingGranularitykminus1(b);
+            val_tmp = try internal.decode_ReportingGranularitykminus1(b);
             const ptr = try b.create(root.ReportingGranularitykminus1);
             ptr.* = val_tmp;
             return .{ .reporting_granularitykminus1 = ptr };
@@ -83,7 +101,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!ULRTOAMeas_ExtIEsValue {
         1 => {
             if (b.encoding == .aper) b.alignToByte();
             var val_tmp: root.ReportingGranularitykminus2 = undefined;
-            val_tmp = try root.decode_ReportingGranularitykminus2(b);
+            val_tmp = try internal.decode_ReportingGranularitykminus2(b);
             const ptr = try b.create(root.ReportingGranularitykminus2);
             ptr.* = val_tmp;
             return .{ .reporting_granularitykminus2 = ptr };
@@ -91,7 +109,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!ULRTOAMeas_ExtIEsValue {
         2 => {
             if (b.encoding == .aper) b.alignToByte();
             var val_tmp: root.ReportingGranularitykminus3 = undefined;
-            val_tmp = try root.decode_ReportingGranularitykminus3(b);
+            val_tmp = try internal.decode_ReportingGranularitykminus3(b);
             const ptr = try b.create(root.ReportingGranularitykminus3);
             ptr.* = val_tmp;
             return .{ .reporting_granularitykminus3 = ptr };
@@ -99,7 +117,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!ULRTOAMeas_ExtIEsValue {
         3 => {
             if (b.encoding == .aper) b.alignToByte();
             var val_tmp: root.ReportingGranularitykminus4 = undefined;
-            val_tmp = try root.decode_ReportingGranularitykminus4(b);
+            val_tmp = try internal.decode_ReportingGranularitykminus4(b);
             const ptr = try b.create(root.ReportingGranularitykminus4);
             ptr.* = val_tmp;
             return .{ .reporting_granularitykminus4 = ptr };
@@ -107,7 +125,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!ULRTOAMeas_ExtIEsValue {
         4 => {
             if (b.encoding == .aper) b.alignToByte();
             var val_tmp: root.ReportingGranularitykminus5 = undefined;
-            val_tmp = try root.decode_ReportingGranularitykminus5(b);
+            val_tmp = try internal.decode_ReportingGranularitykminus5(b);
             const ptr = try b.create(root.ReportingGranularitykminus5);
             ptr.* = val_tmp;
             return .{ .reporting_granularitykminus5 = ptr };
@@ -115,7 +133,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!ULRTOAMeas_ExtIEsValue {
         5 => {
             if (b.encoding == .aper) b.alignToByte();
             var val_tmp: root.ReportingGranularitykminus6 = undefined;
-            val_tmp = try root.decode_ReportingGranularitykminus6(b);
+            val_tmp = try internal.decode_ReportingGranularitykminus6(b);
             const ptr = try b.create(root.ReportingGranularitykminus6);
             ptr.* = val_tmp;
             return .{ .reporting_granularitykminus6 = ptr };

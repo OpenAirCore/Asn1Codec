@@ -3,18 +3,47 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // PeriodicitySRS is an ENUMERATED type
-pub const PeriodicitySRS = i64;
+pub const PeriodicitySRS = enum(i64) {
+    ms0p125 = 0,
+    ms0p25 = 1,
+    ms0p5 = 2,
+    ms0p625 = 3,
+    ms1 = 4,
+    ms1p25 = 5,
+    ms2 = 6,
+    ms2p5 = 7,
+    ms4 = 8,
+    ms5 = 9,
+    ms8 = 10,
+    ms10 = 11,
+    ms16 = 12,
+    ms20 = 13,
+    ms32 = 14,
+    ms40 = 15,
+    ms64 = 16,
+    ms80 = 17,
+    ms160 = 18,
+    ms320 = 19,
+    ms640 = 20,
+    ms1280 = 21,
+    ms2560 = 22,
+    ms5120 = 23,
+    ms10240 = 24,
+    _,
+};
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const PeriodicitySRS) runtime.Error!void {
     b.setPath("PeriodicitySRS");
-    if (v.* < 25) {
+    const _int: i64 = @intFromEnum(v.*);
+    if (_int < 25) {
         try b.encodeBoolean(false);
-        try b.encodeConstrainedInt(v.*, 0, 24);
+        try b.encodeConstrainedInt(_int, 0, 24);
     } else {
         try b.encodeBoolean(true);
-        try b.encodeNormallySmallLength(v.* - 25);
+        try b.encodeNormallySmallLength(_int - 25);
     }
 }
 
@@ -25,9 +54,38 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!PeriodicitySRS {
     const ext = try b.decodeBoolean();
     if (ext) {
         const ns = try b.decodeNormallySmallLength();
-        return 25 + ns;
+        const _raw = std.math.add(i64, 25, ns) catch return b.fail(error.ConstraintViolation);
+        return @enumFromInt(_raw);
     }
-    return try b.decodeConstrainedInt(0, 24);
+    const _raw = try b.decodeConstrainedInt(0, 24);
+    return switch (_raw) {
+        0 => .ms0p125,
+        1 => .ms0p25,
+        2 => .ms0p5,
+        3 => .ms0p625,
+        4 => .ms1,
+        5 => .ms1p25,
+        6 => .ms2,
+        7 => .ms2p5,
+        8 => .ms4,
+        9 => .ms5,
+        10 => .ms8,
+        11 => .ms10,
+        12 => .ms16,
+        13 => .ms20,
+        14 => .ms32,
+        15 => .ms40,
+        16 => .ms64,
+        17 => .ms80,
+        18 => .ms160,
+        19 => .ms320,
+        20 => .ms640,
+        21 => .ms1280,
+        22 => .ms2560,
+        23 => .ms5120,
+        24 => .ms10240,
+        else => return b.fail(error.InvalidEnum),
+    };
 }
 
 pub fn validateImpl(v: *const PeriodicitySRS) runtime.Error!void { _ = v; }

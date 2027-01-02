@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // I_RNTI_Value is a BIT STRING type
 pub const I_RNTI_Value = runtime.BitString;

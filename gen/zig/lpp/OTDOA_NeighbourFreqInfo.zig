@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // OTDOA_NeighbourFreqInfo is a SEQUENCE OF type
 pub const OTDOA_NeighbourFreqInfo = []root.OTDOA_NeighbourCellInfoElement;
@@ -11,7 +12,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const OTDOA_NeighbourFreqInfo) runtim
     b.setPath("OTDOA_NeighbourFreqInfo");
     try runtime.encodeList(b, root.OTDOA_NeighbourCellInfoElement, v.*, 1, 24, false, struct {
         fn item(enc: *runtime.Encoder, item_val: *const root.OTDOA_NeighbourCellInfoElement) runtime.Error!void {
-            try root.encode_OTDOA_NeighbourCellInfoElement(enc, &item_val.*);
+            try internal.encode_OTDOA_NeighbourCellInfoElement(enc, &item_val.*);
         }
     }.item);
 }
@@ -22,7 +23,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!OTDOA_NeighbourFreqInfo {
     b.setPath("OTDOA_NeighbourFreqInfo");
     return try runtime.decodeList(b, root.OTDOA_NeighbourCellInfoElement, 1, 24, false, struct {
         fn item(dec: *runtime.Decoder) runtime.Error!root.OTDOA_NeighbourCellInfoElement {
-            return try root.decode_OTDOA_NeighbourCellInfoElement(dec);
+            return try internal.decode_OTDOA_NeighbourCellInfoElement(dec);
         }
     }.item);
 }

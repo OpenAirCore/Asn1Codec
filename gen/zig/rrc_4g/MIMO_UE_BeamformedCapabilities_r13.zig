@@ -3,26 +3,46 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
+
+pub const MIMO_UE_BeamformedCapabilities_r13_AltCodebook_r13 = enum(i64) { supported = 0, };
 
 // MIMO_UE_BeamformedCapabilities_r13 is a SEQUENCE type
 pub const MIMO_UE_BeamformedCapabilities_r13 = struct {
-    alt_codebook_r13: ?i64 = null,
+    alt_codebook_r13: ?MIMO_UE_BeamformedCapabilities_r13_AltCodebook_r13 = null,
     mimo_beamformed_capabilities_r13: root.MIMO_BeamformedCapabilityList_r13 = &.{},
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
@@ -33,11 +53,12 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const MIMO_UE_BeamformedCapabilities_
         b.setPath("MIMO_UE_BeamformedCapabilities_r13.altCodebook-r13");
         if (v.alt_codebook_r13) |*val| {
             runtime.ignore(val);
-            try b.encodeEnumerated(@as(i64, val.*), 1);
+            const _enum_int_845: i64 = @intFromEnum(val.*);
+            try b.encodeEnumerated(_enum_int_845, 1);
         }
     }
     b.setPath("MIMO_UE_BeamformedCapabilities_r13.mimo-BeamformedCapabilities-r13");
-    try root.encode_MIMO_BeamformedCapabilityList_r13(b, &v.mimo_beamformed_capabilities_r13);
+    try internal.encode_MIMO_BeamformedCapabilityList_r13(b, &v.mimo_beamformed_capabilities_r13);
 }
 
 pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!MIMO_UE_BeamformedCapabilities_r13 {
@@ -48,12 +69,12 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!MIMO_UE_BeamformedCapabilit
     const _p_0 = try b.decodeBoolean();
     if (_p_0) {
         b.setPath("MIMO_UE_BeamformedCapabilities_r13.altCodebook-r13");
-        v.alt_codebook_r13 = try b.decodeEnumerated(1);
+        v.alt_codebook_r13 = @enumFromInt(try b.decodeEnumerated(1));
     } else {
         v.alt_codebook_r13 = null;
     }
     b.setPath("MIMO_UE_BeamformedCapabilities_r13.mimo-BeamformedCapabilities-r13");
-    v.mimo_beamformed_capabilities_r13 = try root.decode_MIMO_BeamformedCapabilityList_r13(b);
+    v.mimo_beamformed_capabilities_r13 = try internal.decode_MIMO_BeamformedCapabilityList_r13(b);
     return v;
 }
 

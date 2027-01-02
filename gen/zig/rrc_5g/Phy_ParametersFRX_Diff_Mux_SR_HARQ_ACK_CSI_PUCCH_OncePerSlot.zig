@@ -3,26 +3,47 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
+
+pub const Phy_ParametersFRX_Diff_Mux_SR_HARQ_ACK_CSI_PUCCH_OncePerSlot_SameSymbol = enum(i64) { supported = 0, };
+pub const Phy_ParametersFRX_Diff_Mux_SR_HARQ_ACK_CSI_PUCCH_OncePerSlot_DiffSymbol = enum(i64) { supported = 0, };
 
 // Phy_ParametersFRX_Diff_Mux_SR_HARQ_ACK_CSI_PUCCH_OncePerSlot is a SEQUENCE type
 pub const Phy_ParametersFRX_Diff_Mux_SR_HARQ_ACK_CSI_PUCCH_OncePerSlot = struct {
-    same_symbol: ?i64 = null,
-    diff_symbol: ?i64 = null,
+    same_symbol: ?Phy_ParametersFRX_Diff_Mux_SR_HARQ_ACK_CSI_PUCCH_OncePerSlot_SameSymbol = null,
+    diff_symbol: ?Phy_ParametersFRX_Diff_Mux_SR_HARQ_ACK_CSI_PUCCH_OncePerSlot_DiffSymbol = null,
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
@@ -34,14 +55,16 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const Phy_ParametersFRX_Diff_Mux_SR_H
         b.setPath("Phy_ParametersFRX_Diff_Mux_SR_HARQ_ACK_CSI_PUCCH_OncePerSlot.sameSymbol");
         if (v.same_symbol) |*val| {
             runtime.ignore(val);
-            try b.encodeEnumerated(@as(i64, val.*), 1);
+            const _enum_int_2278: i64 = @intFromEnum(val.*);
+            try b.encodeEnumerated(_enum_int_2278, 1);
         }
     }
     if (v.diff_symbol != null) {
         b.setPath("Phy_ParametersFRX_Diff_Mux_SR_HARQ_ACK_CSI_PUCCH_OncePerSlot.diffSymbol");
         if (v.diff_symbol) |*val| {
             runtime.ignore(val);
-            try b.encodeEnumerated(@as(i64, val.*), 1);
+            const _enum_int_2279: i64 = @intFromEnum(val.*);
+            try b.encodeEnumerated(_enum_int_2279, 1);
         }
     }
 }
@@ -55,13 +78,13 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!Phy_ParametersFRX_Diff_Mux_
     const _p_1 = try b.decodeBoolean();
     if (_p_0) {
         b.setPath("Phy_ParametersFRX_Diff_Mux_SR_HARQ_ACK_CSI_PUCCH_OncePerSlot.sameSymbol");
-        v.same_symbol = try b.decodeEnumerated(1);
+        v.same_symbol = @enumFromInt(try b.decodeEnumerated(1));
     } else {
         v.same_symbol = null;
     }
     if (_p_1) {
         b.setPath("Phy_ParametersFRX_Diff_Mux_SR_HARQ_ACK_CSI_PUCCH_OncePerSlot.diffSymbol");
-        v.diff_symbol = try b.decodeEnumerated(1);
+        v.diff_symbol = @enumFromInt(try b.decodeEnumerated(1));
     } else {
         v.diff_symbol = null;
     }

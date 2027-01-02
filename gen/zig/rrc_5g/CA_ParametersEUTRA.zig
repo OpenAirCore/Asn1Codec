@@ -3,33 +3,56 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
+
+pub const CA_ParametersEUTRA_MultipleTimingAdvance = enum(i64) { supported = 0, };
+pub const CA_ParametersEUTRA_SimultaneousRx_Tx = enum(i64) { supported = 0, };
+pub const CA_ParametersEUTRA_AdditionalRx_Tx_PerformanceReq = enum(i64) { supported = 0, };
+pub const CA_ParametersEUTRA_Ue_CA_PowerClass_N = enum(i64) { class2 = 0, };
 
 // CA_ParametersEUTRA is a SEQUENCE type
 pub const CA_ParametersEUTRA = struct {
-    multiple_timing_advance: ?i64 = null,
-    simultaneous_rx_tx: ?i64 = null,
+    multiple_timing_advance: ?CA_ParametersEUTRA_MultipleTimingAdvance = null,
+    simultaneous_rx_tx: ?CA_ParametersEUTRA_SimultaneousRx_Tx = null,
     supported_naics_2_crs_ap: ?runtime.BitString = null,
-    additional_rx_tx_performance_req: ?i64 = null,
-    ue_ca_power_class_n: ?i64 = null,
+    additional_rx_tx_performance_req: ?CA_ParametersEUTRA_AdditionalRx_Tx_PerformanceReq = null,
+    ue_ca_power_class_n: ?CA_ParametersEUTRA_Ue_CA_PowerClass_N = null,
     supported_bandwidth_combination_set_eutra_v1530: ?runtime.BitString = null,
     unknown_extension_payloads: []?[]u8 = &.{},
     unknown_extension_raw: runtime.BitString = .{},
     pub fn useTypedExtensions(self: *@This()) void { self.unknown_extension_raw = .{}; }
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
@@ -47,14 +70,16 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const CA_ParametersEUTRA) runtime.Err
         b.setPath("CA_ParametersEUTRA.multipleTimingAdvance");
         if (v.multiple_timing_advance) |*val| {
             runtime.ignore(val);
-            try b.encodeEnumerated(@as(i64, val.*), 1);
+            const _enum_int_730: i64 = @intFromEnum(val.*);
+            try b.encodeEnumerated(_enum_int_730, 1);
         }
     }
     if (v.simultaneous_rx_tx != null) {
         b.setPath("CA_ParametersEUTRA.simultaneousRx-Tx");
         if (v.simultaneous_rx_tx) |*val| {
             runtime.ignore(val);
-            try b.encodeEnumerated(@as(i64, val.*), 1);
+            const _enum_int_731: i64 = @intFromEnum(val.*);
+            try b.encodeEnumerated(_enum_int_731, 1);
         }
     }
     if (v.supported_naics_2_crs_ap != null) {
@@ -68,14 +93,16 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const CA_ParametersEUTRA) runtime.Err
         b.setPath("CA_ParametersEUTRA.additionalRx-Tx-PerformanceReq");
         if (v.additional_rx_tx_performance_req) |*val| {
             runtime.ignore(val);
-            try b.encodeEnumerated(@as(i64, val.*), 1);
+            const _enum_int_732: i64 = @intFromEnum(val.*);
+            try b.encodeEnumerated(_enum_int_732, 1);
         }
     }
     if (v.ue_ca_power_class_n != null) {
         b.setPath("CA_ParametersEUTRA.ue-CA-PowerClass-N");
         if (v.ue_ca_power_class_n) |*val| {
             runtime.ignore(val);
-            try b.encodeEnumerated(@as(i64, val.*), 1);
+            const _enum_int_733: i64 = @intFromEnum(val.*);
+            try b.encodeEnumerated(_enum_int_733, 1);
         }
     }
     if (v.supported_bandwidth_combination_set_eutra_v1530 != null) {
@@ -124,13 +151,13 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!CA_ParametersEUTRA {
     const _p_5 = try b.decodeBoolean();
     if (_p_0) {
         b.setPath("CA_ParametersEUTRA.multipleTimingAdvance");
-        v.multiple_timing_advance = try b.decodeEnumerated(1);
+        v.multiple_timing_advance = @enumFromInt(try b.decodeEnumerated(1));
     } else {
         v.multiple_timing_advance = null;
     }
     if (_p_1) {
         b.setPath("CA_ParametersEUTRA.simultaneousRx-Tx");
-        v.simultaneous_rx_tx = try b.decodeEnumerated(1);
+        v.simultaneous_rx_tx = @enumFromInt(try b.decodeEnumerated(1));
     } else {
         v.simultaneous_rx_tx = null;
     }
@@ -142,13 +169,13 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!CA_ParametersEUTRA {
     }
     if (_p_3) {
         b.setPath("CA_ParametersEUTRA.additionalRx-Tx-PerformanceReq");
-        v.additional_rx_tx_performance_req = try b.decodeEnumerated(1);
+        v.additional_rx_tx_performance_req = @enumFromInt(try b.decodeEnumerated(1));
     } else {
         v.additional_rx_tx_performance_req = null;
     }
     if (_p_4) {
         b.setPath("CA_ParametersEUTRA.ue-CA-PowerClass-N");
-        v.ue_ca_power_class_n = try b.decodeEnumerated(1);
+        v.ue_ca_power_class_n = @enumFromInt(try b.decodeEnumerated(1));
     } else {
         v.ue_ca_power_class_n = null;
     }

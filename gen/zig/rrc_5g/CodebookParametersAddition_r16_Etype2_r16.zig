@@ -3,29 +3,51 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
+
+pub const CodebookParametersAddition_r16_Etype2_r16_ParamComb7_8_r16 = enum(i64) { supported = 0, };
+pub const CodebookParametersAddition_r16_Etype2_r16_Rank3_4_r16 = enum(i64) { supported = 0, };
+pub const CodebookParametersAddition_r16_Etype2_r16_AmplitudeSubsetRestriction_r16 = enum(i64) { supported = 0, };
 
 // CodebookParametersAddition_r16_Etype2_r16 is a SEQUENCE type
 pub const CodebookParametersAddition_r16_Etype2_r16 = struct {
     etype2_r1_r16: root.CodebookParametersAddition_r16_Etype2_r16_Etype2R1_r16 = .{},
     etype2_r2_r16: ?root.CodebookParametersAddition_r16_Etype2_r16_Etype2R2_r16 = null,
-    param_comb7_8_r16: ?i64 = null,
-    rank3_4_r16: ?i64 = null,
-    amplitude_subset_restriction_r16: ?i64 = null,
+    param_comb7_8_r16: ?CodebookParametersAddition_r16_Etype2_r16_ParamComb7_8_r16 = null,
+    rank3_4_r16: ?CodebookParametersAddition_r16_Etype2_r16_Rank3_4_r16 = null,
+    amplitude_subset_restriction_r16: ?CodebookParametersAddition_r16_Etype2_r16_AmplitudeSubsetRestriction_r16 = null,
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
@@ -36,33 +58,36 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const CodebookParametersAddition_r16_
     try b.encodeBoolean(v.rank3_4_r16 != null);
     try b.encodeBoolean(v.amplitude_subset_restriction_r16 != null);
     b.setPath("CodebookParametersAddition_r16_Etype2_r16.etype2R1-r16");
-    try root.encode_CodebookParametersAddition_r16_Etype2_r16_Etype2R1_r16(b, &v.etype2_r1_r16);
+    try internal.encode_CodebookParametersAddition_r16_Etype2_r16_Etype2R1_r16(b, &v.etype2_r1_r16);
     if (v.etype2_r2_r16 != null) {
         b.setPath("CodebookParametersAddition_r16_Etype2_r16.etype2R2-r16");
         if (v.etype2_r2_r16) |*val| {
             runtime.ignore(val);
-            try root.encode_CodebookParametersAddition_r16_Etype2_r16_Etype2R2_r16(b, &val.*);
+            try internal.encode_CodebookParametersAddition_r16_Etype2_r16_Etype2R2_r16(b, &val.*);
         }
     }
     if (v.param_comb7_8_r16 != null) {
         b.setPath("CodebookParametersAddition_r16_Etype2_r16.paramComb7-8-r16");
         if (v.param_comb7_8_r16) |*val| {
             runtime.ignore(val);
-            try b.encodeEnumerated(@as(i64, val.*), 1);
+            const _enum_int_2086: i64 = @intFromEnum(val.*);
+            try b.encodeEnumerated(_enum_int_2086, 1);
         }
     }
     if (v.rank3_4_r16 != null) {
         b.setPath("CodebookParametersAddition_r16_Etype2_r16.rank3-4-r16");
         if (v.rank3_4_r16) |*val| {
             runtime.ignore(val);
-            try b.encodeEnumerated(@as(i64, val.*), 1);
+            const _enum_int_2087: i64 = @intFromEnum(val.*);
+            try b.encodeEnumerated(_enum_int_2087, 1);
         }
     }
     if (v.amplitude_subset_restriction_r16 != null) {
         b.setPath("CodebookParametersAddition_r16_Etype2_r16.amplitudeSubsetRestriction-r16");
         if (v.amplitude_subset_restriction_r16) |*val| {
             runtime.ignore(val);
-            try b.encodeEnumerated(@as(i64, val.*), 1);
+            const _enum_int_2088: i64 = @intFromEnum(val.*);
+            try b.encodeEnumerated(_enum_int_2088, 1);
         }
     }
 }
@@ -77,28 +102,28 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!CodebookParametersAddition_
     const _p_3 = try b.decodeBoolean();
     const _p_4 = try b.decodeBoolean();
     b.setPath("CodebookParametersAddition_r16_Etype2_r16.etype2R1-r16");
-    v.etype2_r1_r16 = try root.decode_CodebookParametersAddition_r16_Etype2_r16_Etype2R1_r16(b);
+    v.etype2_r1_r16 = try internal.decode_CodebookParametersAddition_r16_Etype2_r16_Etype2R1_r16(b);
     if (_p_1) {
         b.setPath("CodebookParametersAddition_r16_Etype2_r16.etype2R2-r16");
-        v.etype2_r2_r16 = try root.decode_CodebookParametersAddition_r16_Etype2_r16_Etype2R2_r16(b);
+        v.etype2_r2_r16 = try internal.decode_CodebookParametersAddition_r16_Etype2_r16_Etype2R2_r16(b);
     } else {
         v.etype2_r2_r16 = null;
     }
     if (_p_2) {
         b.setPath("CodebookParametersAddition_r16_Etype2_r16.paramComb7-8-r16");
-        v.param_comb7_8_r16 = try b.decodeEnumerated(1);
+        v.param_comb7_8_r16 = @enumFromInt(try b.decodeEnumerated(1));
     } else {
         v.param_comb7_8_r16 = null;
     }
     if (_p_3) {
         b.setPath("CodebookParametersAddition_r16_Etype2_r16.rank3-4-r16");
-        v.rank3_4_r16 = try b.decodeEnumerated(1);
+        v.rank3_4_r16 = @enumFromInt(try b.decodeEnumerated(1));
     } else {
         v.rank3_4_r16 = null;
     }
     if (_p_4) {
         b.setPath("CodebookParametersAddition_r16_Etype2_r16.amplitudeSubsetRestriction-r16");
-        v.amplitude_subset_restriction_r16 = try b.decodeEnumerated(1);
+        v.amplitude_subset_restriction_r16 = @enumFromInt(try b.decodeEnumerated(1));
     } else {
         v.amplitude_subset_restriction_r16 = null;
     }

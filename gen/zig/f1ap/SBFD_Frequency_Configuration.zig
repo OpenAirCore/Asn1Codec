@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // SBFD_Frequency_Configuration is an OCTET STRING type
 pub const SBFD_Frequency_Configuration = []u8;

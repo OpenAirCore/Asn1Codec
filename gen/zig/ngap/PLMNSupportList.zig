@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // PLMNSupportList is a SEQUENCE OF type
 pub const PLMNSupportList = []root.PLMNSupportItem;
@@ -11,7 +12,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const PLMNSupportList) runtime.Error!
     b.setPath("PLMNSupportList");
     try runtime.encodeList(b, root.PLMNSupportItem, v.*, 1, root.maxnoofPLMNs, false, struct {
         fn item(enc: *runtime.Encoder, item_val: *const root.PLMNSupportItem) runtime.Error!void {
-            try root.encode_PLMNSupportItem(enc, &item_val.*);
+            try internal.encode_PLMNSupportItem(enc, &item_val.*);
         }
     }.item);
 }
@@ -22,7 +23,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!PLMNSupportList {
     b.setPath("PLMNSupportList");
     return try runtime.decodeList(b, root.PLMNSupportItem, 1, root.maxnoofPLMNs, false, struct {
         fn item(dec: *runtime.Decoder) runtime.Error!root.PLMNSupportItem {
-            return try root.decode_PLMNSupportItem(dec);
+            return try internal.decode_PLMNSupportItem(dec);
         }
     }.item);
 }

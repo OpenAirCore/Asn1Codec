@@ -3,29 +3,53 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
+
+pub const SearchSpace_SearchSpaceType_Common_Dci_Format2_0_NrofCandidates_SFI_AggregationLevel1 = enum(i64) { n1 = 0, n2 = 1, };
+pub const SearchSpace_SearchSpaceType_Common_Dci_Format2_0_NrofCandidates_SFI_AggregationLevel2 = enum(i64) { n1 = 0, n2 = 1, };
+pub const SearchSpace_SearchSpaceType_Common_Dci_Format2_0_NrofCandidates_SFI_AggregationLevel4 = enum(i64) { n1 = 0, n2 = 1, };
+pub const SearchSpace_SearchSpaceType_Common_Dci_Format2_0_NrofCandidates_SFI_AggregationLevel8 = enum(i64) { n1 = 0, n2 = 1, };
+pub const SearchSpace_SearchSpaceType_Common_Dci_Format2_0_NrofCandidates_SFI_AggregationLevel16 = enum(i64) { n1 = 0, n2 = 1, };
 
 // SearchSpace_SearchSpaceType_Common_Dci_Format2_0_NrofCandidates_SFI is a SEQUENCE type
 pub const SearchSpace_SearchSpaceType_Common_Dci_Format2_0_NrofCandidates_SFI = struct {
-    aggregation_level1: ?i64 = null,
-    aggregation_level2: ?i64 = null,
-    aggregation_level4: ?i64 = null,
-    aggregation_level8: ?i64 = null,
-    aggregation_level16: ?i64 = null,
+    aggregation_level1: ?SearchSpace_SearchSpaceType_Common_Dci_Format2_0_NrofCandidates_SFI_AggregationLevel1 = null,
+    aggregation_level2: ?SearchSpace_SearchSpaceType_Common_Dci_Format2_0_NrofCandidates_SFI_AggregationLevel2 = null,
+    aggregation_level4: ?SearchSpace_SearchSpaceType_Common_Dci_Format2_0_NrofCandidates_SFI_AggregationLevel4 = null,
+    aggregation_level8: ?SearchSpace_SearchSpaceType_Common_Dci_Format2_0_NrofCandidates_SFI_AggregationLevel8 = null,
+    aggregation_level16: ?SearchSpace_SearchSpaceType_Common_Dci_Format2_0_NrofCandidates_SFI_AggregationLevel16 = null,
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
@@ -40,35 +64,40 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const SearchSpace_SearchSpaceType_Com
         b.setPath("SearchSpace_SearchSpaceType_Common_Dci_Format2_0_NrofCandidates_SFI.aggregationLevel1");
         if (v.aggregation_level1) |*val| {
             runtime.ignore(val);
-            try b.encodeEnumerated(@as(i64, val.*), 2);
+            const _enum_int_2435: i64 = @intFromEnum(val.*);
+            try b.encodeEnumerated(_enum_int_2435, 2);
         }
     }
     if (v.aggregation_level2 != null) {
         b.setPath("SearchSpace_SearchSpaceType_Common_Dci_Format2_0_NrofCandidates_SFI.aggregationLevel2");
         if (v.aggregation_level2) |*val| {
             runtime.ignore(val);
-            try b.encodeEnumerated(@as(i64, val.*), 2);
+            const _enum_int_2436: i64 = @intFromEnum(val.*);
+            try b.encodeEnumerated(_enum_int_2436, 2);
         }
     }
     if (v.aggregation_level4 != null) {
         b.setPath("SearchSpace_SearchSpaceType_Common_Dci_Format2_0_NrofCandidates_SFI.aggregationLevel4");
         if (v.aggregation_level4) |*val| {
             runtime.ignore(val);
-            try b.encodeEnumerated(@as(i64, val.*), 2);
+            const _enum_int_2437: i64 = @intFromEnum(val.*);
+            try b.encodeEnumerated(_enum_int_2437, 2);
         }
     }
     if (v.aggregation_level8 != null) {
         b.setPath("SearchSpace_SearchSpaceType_Common_Dci_Format2_0_NrofCandidates_SFI.aggregationLevel8");
         if (v.aggregation_level8) |*val| {
             runtime.ignore(val);
-            try b.encodeEnumerated(@as(i64, val.*), 2);
+            const _enum_int_2438: i64 = @intFromEnum(val.*);
+            try b.encodeEnumerated(_enum_int_2438, 2);
         }
     }
     if (v.aggregation_level16 != null) {
         b.setPath("SearchSpace_SearchSpaceType_Common_Dci_Format2_0_NrofCandidates_SFI.aggregationLevel16");
         if (v.aggregation_level16) |*val| {
             runtime.ignore(val);
-            try b.encodeEnumerated(@as(i64, val.*), 2);
+            const _enum_int_2439: i64 = @intFromEnum(val.*);
+            try b.encodeEnumerated(_enum_int_2439, 2);
         }
     }
 }
@@ -85,31 +114,31 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SearchSpace_SearchSpaceType
     const _p_4 = try b.decodeBoolean();
     if (_p_0) {
         b.setPath("SearchSpace_SearchSpaceType_Common_Dci_Format2_0_NrofCandidates_SFI.aggregationLevel1");
-        v.aggregation_level1 = try b.decodeEnumerated(2);
+        v.aggregation_level1 = @enumFromInt(try b.decodeEnumerated(2));
     } else {
         v.aggregation_level1 = null;
     }
     if (_p_1) {
         b.setPath("SearchSpace_SearchSpaceType_Common_Dci_Format2_0_NrofCandidates_SFI.aggregationLevel2");
-        v.aggregation_level2 = try b.decodeEnumerated(2);
+        v.aggregation_level2 = @enumFromInt(try b.decodeEnumerated(2));
     } else {
         v.aggregation_level2 = null;
     }
     if (_p_2) {
         b.setPath("SearchSpace_SearchSpaceType_Common_Dci_Format2_0_NrofCandidates_SFI.aggregationLevel4");
-        v.aggregation_level4 = try b.decodeEnumerated(2);
+        v.aggregation_level4 = @enumFromInt(try b.decodeEnumerated(2));
     } else {
         v.aggregation_level4 = null;
     }
     if (_p_3) {
         b.setPath("SearchSpace_SearchSpaceType_Common_Dci_Format2_0_NrofCandidates_SFI.aggregationLevel8");
-        v.aggregation_level8 = try b.decodeEnumerated(2);
+        v.aggregation_level8 = @enumFromInt(try b.decodeEnumerated(2));
     } else {
         v.aggregation_level8 = null;
     }
     if (_p_4) {
         b.setPath("SearchSpace_SearchSpaceType_Common_Dci_Format2_0_NrofCandidates_SFI.aggregationLevel16");
-        v.aggregation_level16 = try b.decodeEnumerated(2);
+        v.aggregation_level16 = @enumFromInt(try b.decodeEnumerated(2));
     } else {
         v.aggregation_level16 = null;
     }

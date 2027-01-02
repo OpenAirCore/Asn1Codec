@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // EventTriggerConfigInterRAT_EventId is a CHOICE type
 pub const EventTriggerConfigInterRAT_EventIdUnknownExtension = struct {
@@ -20,20 +21,37 @@ pub const EventTriggerConfigInterRAT_EventId = union(enum) {
     event_y2_relay_r17: *root.EventTriggerConfigInterRAT_EventId_EventY2_Relay_r17,
     unknown_extension: EventTriggerConfigInterRAT_EventIdUnknownExtension,
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
@@ -65,7 +83,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const EventTriggerConfigInterRAT_Even
             try b.encodeBoolean(false);
             try b.encodeEnumerated(0, 2);
             b.setPath("EventTriggerConfigInterRAT_EventId.eventB1");
-            try root.encode_EventTriggerConfigInterRAT_EventId_EventB1(b, payload);
+            try internal.encode_EventTriggerConfigInterRAT_EventId_EventB1(b, payload);
             return;
         },
         .event_b2 => |payload| {
@@ -73,7 +91,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const EventTriggerConfigInterRAT_Even
             try b.encodeBoolean(false);
             try b.encodeEnumerated(1, 2);
             b.setPath("EventTriggerConfigInterRAT_EventId.eventB2");
-            try root.encode_EventTriggerConfigInterRAT_EventId_EventB2(b, payload);
+            try internal.encode_EventTriggerConfigInterRAT_EventId_EventB2(b, payload);
             return;
         },
         .event_b1_utra_fdd_r16 => |payload| {
@@ -84,7 +102,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const EventTriggerConfigInterRAT_Even
             var child_storage = b.newChild();
             defer child_storage.deinit();
             const child = &child_storage;
-            try root.encode_EventTriggerConfigInterRAT_EventId_EventB1_UTRA_FDD_r16(child, payload);
+            try internal.encode_EventTriggerConfigInterRAT_EventId_EventB1_UTRA_FDD_r16(child, payload);
             try b.encodeOctetString(child.bytes(), 0, -1);
             return;
         },
@@ -96,7 +114,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const EventTriggerConfigInterRAT_Even
             var child_storage = b.newChild();
             defer child_storage.deinit();
             const child = &child_storage;
-            try root.encode_EventTriggerConfigInterRAT_EventId_EventB2_UTRA_FDD_r16(child, payload);
+            try internal.encode_EventTriggerConfigInterRAT_EventId_EventB2_UTRA_FDD_r16(child, payload);
             try b.encodeOctetString(child.bytes(), 0, -1);
             return;
         },
@@ -108,7 +126,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const EventTriggerConfigInterRAT_Even
             var child_storage = b.newChild();
             defer child_storage.deinit();
             const child = &child_storage;
-            try root.encode_EventTriggerConfigInterRAT_EventId_EventY1_Relay_r17(child, payload);
+            try internal.encode_EventTriggerConfigInterRAT_EventId_EventY1_Relay_r17(child, payload);
             try b.encodeOctetString(child.bytes(), 0, -1);
             return;
         },
@@ -120,7 +138,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const EventTriggerConfigInterRAT_Even
             var child_storage = b.newChild();
             defer child_storage.deinit();
             const child = &child_storage;
-            try root.encode_EventTriggerConfigInterRAT_EventId_EventY2_Relay_r17(child, payload);
+            try internal.encode_EventTriggerConfigInterRAT_EventId_EventY2_Relay_r17(child, payload);
             try b.encodeOctetString(child.bytes(), 0, -1);
             return;
         },
@@ -144,7 +162,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!EventTriggerConfigInterRAT_
             0 => {
                 b.setPath("EventTriggerConfigInterRAT_EventId.eventB1-UTRA-FDD-r16");
                 var _val: root.EventTriggerConfigInterRAT_EventId_EventB1_UTRA_FDD_r16 = undefined;
-                _val = try root.decode_EventTriggerConfigInterRAT_EventId_EventB1_UTRA_FDD_r16(payload);
+                _val = try internal.decode_EventTriggerConfigInterRAT_EventId_EventB1_UTRA_FDD_r16(payload);
                 const _ptr = try payload.create(root.EventTriggerConfigInterRAT_EventId_EventB1_UTRA_FDD_r16);
                 _ptr.* = _val;
                 return .{ .event_b1_utra_fdd_r16 = _ptr };
@@ -152,7 +170,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!EventTriggerConfigInterRAT_
             1 => {
                 b.setPath("EventTriggerConfigInterRAT_EventId.eventB2-UTRA-FDD-r16");
                 var _val: root.EventTriggerConfigInterRAT_EventId_EventB2_UTRA_FDD_r16 = undefined;
-                _val = try root.decode_EventTriggerConfigInterRAT_EventId_EventB2_UTRA_FDD_r16(payload);
+                _val = try internal.decode_EventTriggerConfigInterRAT_EventId_EventB2_UTRA_FDD_r16(payload);
                 const _ptr = try payload.create(root.EventTriggerConfigInterRAT_EventId_EventB2_UTRA_FDD_r16);
                 _ptr.* = _val;
                 return .{ .event_b2_utra_fdd_r16 = _ptr };
@@ -160,7 +178,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!EventTriggerConfigInterRAT_
             2 => {
                 b.setPath("EventTriggerConfigInterRAT_EventId.eventY1-Relay-r17");
                 var _val: root.EventTriggerConfigInterRAT_EventId_EventY1_Relay_r17 = undefined;
-                _val = try root.decode_EventTriggerConfigInterRAT_EventId_EventY1_Relay_r17(payload);
+                _val = try internal.decode_EventTriggerConfigInterRAT_EventId_EventY1_Relay_r17(payload);
                 const _ptr = try payload.create(root.EventTriggerConfigInterRAT_EventId_EventY1_Relay_r17);
                 _ptr.* = _val;
                 return .{ .event_y1_relay_r17 = _ptr };
@@ -168,7 +186,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!EventTriggerConfigInterRAT_
             3 => {
                 b.setPath("EventTriggerConfigInterRAT_EventId.eventY2-Relay-r17");
                 var _val: root.EventTriggerConfigInterRAT_EventId_EventY2_Relay_r17 = undefined;
-                _val = try root.decode_EventTriggerConfigInterRAT_EventId_EventY2_Relay_r17(payload);
+                _val = try internal.decode_EventTriggerConfigInterRAT_EventId_EventY2_Relay_r17(payload);
                 const _ptr = try payload.create(root.EventTriggerConfigInterRAT_EventId_EventY2_Relay_r17);
                 _ptr.* = _val;
                 return .{ .event_y2_relay_r17 = _ptr };
@@ -181,7 +199,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!EventTriggerConfigInterRAT_
         0 => {
             b.setPath("EventTriggerConfigInterRAT_EventId.eventB1");
             var _val: root.EventTriggerConfigInterRAT_EventId_EventB1 = undefined;
-            _val = try root.decode_EventTriggerConfigInterRAT_EventId_EventB1(b);
+            _val = try internal.decode_EventTriggerConfigInterRAT_EventId_EventB1(b);
             const _ptr = try b.create(root.EventTriggerConfigInterRAT_EventId_EventB1);
             _ptr.* = _val;
             return .{ .event_b1 = _ptr };
@@ -189,7 +207,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!EventTriggerConfigInterRAT_
         1 => {
             b.setPath("EventTriggerConfigInterRAT_EventId.eventB2");
             var _val: root.EventTriggerConfigInterRAT_EventId_EventB2 = undefined;
-            _val = try root.decode_EventTriggerConfigInterRAT_EventId_EventB2(b);
+            _val = try internal.decode_EventTriggerConfigInterRAT_EventId_EventB2(b);
             const _ptr = try b.create(root.EventTriggerConfigInterRAT_EventId_EventB2);
             _ptr.* = _val;
             return .{ .event_b2 = _ptr };

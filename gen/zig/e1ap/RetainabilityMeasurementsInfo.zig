@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // RetainabilityMeasurementsInfo is a SEQUENCE OF type
 pub const RetainabilityMeasurementsInfo = []root.DRB_Removed_Item;
@@ -11,7 +12,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const RetainabilityMeasurementsInfo) 
     b.setPath("RetainabilityMeasurementsInfo");
     try runtime.encodeList(b, root.DRB_Removed_Item, v.*, 1, root.maxnoofDRBs, false, struct {
         fn item(enc: *runtime.Encoder, item_val: *const root.DRB_Removed_Item) runtime.Error!void {
-            try root.encode_DRB_Removed_Item(enc, &item_val.*);
+            try internal.encode_DRB_Removed_Item(enc, &item_val.*);
         }
     }.item);
 }
@@ -22,7 +23,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!RetainabilityMeasurementsIn
     b.setPath("RetainabilityMeasurementsInfo");
     return try runtime.decodeList(b, root.DRB_Removed_Item, 1, root.maxnoofDRBs, false, struct {
         fn item(dec: *runtime.Decoder) runtime.Error!root.DRB_Removed_Item {
-            return try root.decode_DRB_Removed_Item(dec);
+            return try internal.decode_DRB_Removed_Item(dec);
         }
     }.item);
 }

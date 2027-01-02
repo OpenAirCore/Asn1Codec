@@ -3,20 +3,58 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // DataInactivityTimer is an ENUMERATED type
-pub const DataInactivityTimer = i64;
+pub const DataInactivityTimer = enum(i64) {
+    s1 = 0,
+    s2 = 1,
+    s3 = 2,
+    s5 = 3,
+    s7 = 4,
+    s10 = 5,
+    s15 = 6,
+    s20 = 7,
+    s40 = 8,
+    s50 = 9,
+    s60 = 10,
+    s80 = 11,
+    s100 = 12,
+    s120 = 13,
+    s150 = 14,
+    s180 = 15,
+};
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const DataInactivityTimer) runtime.Error!void {
     b.setPath("DataInactivityTimer");
-    try b.encodeEnumerated(v.*, 16);
+    const _int: i64 = @intFromEnum(v.*);
+    try b.encodeEnumerated(_int, 16);
 }
 
 pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!DataInactivityTimer {
     try b.enter();
     defer b.leave();
     b.setPath("DataInactivityTimer");
-    return try b.decodeEnumerated(16);
+    const _raw = try b.decodeEnumerated(16);
+    return switch (_raw) {
+        0 => .s1,
+        1 => .s2,
+        2 => .s3,
+        3 => .s5,
+        4 => .s7,
+        5 => .s10,
+        6 => .s15,
+        7 => .s20,
+        8 => .s40,
+        9 => .s50,
+        10 => .s60,
+        11 => .s80,
+        12 => .s100,
+        13 => .s120,
+        14 => .s150,
+        15 => .s180,
+        else => return b.fail(error.InvalidEnum),
+    };
 }
 
 pub fn validateImpl(v: *const DataInactivityTimer) runtime.Error!void { _ = v; }

@@ -3,18 +3,27 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // PDU_Session_Type is an ENUMERATED type
-pub const PDU_Session_Type = i64;
+pub const PDU_Session_Type = enum(i64) {
+    ipv4 = 0,
+    ipv6 = 1,
+    ipv4v6 = 2,
+    ethernet = 3,
+    unstructured = 4,
+    _,
+};
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const PDU_Session_Type) runtime.Error!void {
     b.setPath("PDU_Session_Type");
-    if (v.* < 5) {
+    const _int: i64 = @intFromEnum(v.*);
+    if (_int < 5) {
         try b.encodeBoolean(false);
-        try b.encodeConstrainedInt(v.*, 0, 4);
+        try b.encodeConstrainedInt(_int, 0, 4);
     } else {
         try b.encodeBoolean(true);
-        try b.encodeNormallySmallLength(v.* - 5);
+        try b.encodeNormallySmallLength(_int - 5);
     }
 }
 
@@ -25,9 +34,18 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!PDU_Session_Type {
     const ext = try b.decodeBoolean();
     if (ext) {
         const ns = try b.decodeNormallySmallLength();
-        return 5 + ns;
+        const _raw = std.math.add(i64, 5, ns) catch return b.fail(error.ConstraintViolation);
+        return @enumFromInt(_raw);
     }
-    return try b.decodeConstrainedInt(0, 4);
+    const _raw = try b.decodeConstrainedInt(0, 4);
+    return switch (_raw) {
+        0 => .ipv4,
+        1 => .ipv6,
+        2 => .ipv4v6,
+        3 => .ethernet,
+        4 => .unstructured,
+        else => return b.fail(error.InvalidEnum),
+    };
 }
 
 pub fn validateImpl(v: *const PDU_Session_Type) runtime.Error!void { _ = v; }

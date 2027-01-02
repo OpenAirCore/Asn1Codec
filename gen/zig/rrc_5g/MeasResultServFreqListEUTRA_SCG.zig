@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // MeasResultServFreqListEUTRA_SCG is a SEQUENCE OF type
 pub const MeasResultServFreqListEUTRA_SCG = []root.MeasResult2EUTRA;
@@ -11,7 +12,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const MeasResultServFreqListEUTRA_SCG
     b.setPath("MeasResultServFreqListEUTRA_SCG");
     try runtime.encodeList(b, root.MeasResult2EUTRA, v.*, 1, root.maxNrofServingCellsEUTRA, false, struct {
         fn item(enc: *runtime.Encoder, item_val: *const root.MeasResult2EUTRA) runtime.Error!void {
-            try root.encode_MeasResult2EUTRA(enc, &item_val.*);
+            try internal.encode_MeasResult2EUTRA(enc, &item_val.*);
         }
     }.item);
 }
@@ -22,7 +23,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!MeasResultServFreqListEUTRA
     b.setPath("MeasResultServFreqListEUTRA_SCG");
     return try runtime.decodeList(b, root.MeasResult2EUTRA, 1, root.maxNrofServingCellsEUTRA, false, struct {
         fn item(dec: *runtime.Decoder) runtime.Error!root.MeasResult2EUTRA {
-            return try root.decode_MeasResult2EUTRA(dec);
+            return try internal.decode_MeasResult2EUTRA(dec);
         }
     }.item);
 }

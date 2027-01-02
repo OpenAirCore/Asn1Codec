@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // NG_RAN_Cell_Identity_ListinRANPagingArea is a SEQUENCE OF type
 pub const NG_RAN_Cell_Identity_ListinRANPagingArea = []root.NG_RAN_Cell_Identity;
@@ -11,7 +12,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const NG_RAN_Cell_Identity_ListinRANP
     b.setPath("NG_RAN_Cell_Identity_ListinRANPagingArea");
     try runtime.encodeList(b, root.NG_RAN_Cell_Identity, v.*, 1, root.maxnoofCellsinRNA, false, struct {
         fn item(enc: *runtime.Encoder, item_val: *const root.NG_RAN_Cell_Identity) runtime.Error!void {
-            try root.encode_NG_RAN_Cell_Identity(enc, &item_val.*);
+            try internal.encode_NG_RAN_Cell_Identity(enc, &item_val.*);
         }
     }.item);
 }
@@ -22,7 +23,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!NG_RAN_Cell_Identity_Listin
     b.setPath("NG_RAN_Cell_Identity_ListinRANPagingArea");
     return try runtime.decodeList(b, root.NG_RAN_Cell_Identity, 1, root.maxnoofCellsinRNA, false, struct {
         fn item(dec: *runtime.Decoder) runtime.Error!root.NG_RAN_Cell_Identity {
-            return try root.decode_NG_RAN_Cell_Identity(dec);
+            return try internal.decode_NG_RAN_Cell_Identity(dec);
         }
     }.item);
 }

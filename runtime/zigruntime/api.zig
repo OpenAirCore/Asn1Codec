@@ -13,6 +13,9 @@ const DecodeBudget = types.DecodeBudget;
 const Encoder = encoder.Encoder;
 const Decoder = decoder.Decoder;
 
+/// A decoded value together with the arena that owns all nested allocations.
+/// The `value` remains valid until `deinit()` is called; `deinit()` must not be
+/// called more than once.
 pub fn Decoded(comptime T: type) type {
     return struct {
         arena: std.heap.ArenaAllocator,
@@ -40,6 +43,48 @@ pub fn encodeAlloc(
     return enc.toOwnedSlice();
 }
 
+/// Encode into a caller-provided buffer without allocating output storage.
+/// Returns the number of bytes written. Fails with `error.BufferOverflow` when
+/// the buffer is too small.
+pub fn encodeInto(
+    comptime T: type,
+    default_encoding: Encoding,
+    value: *const T,
+    out: []u8,
+    options: EncodeOptions,
+    diag: ?*Diagnostic,
+    comptime encodeFn: fn (*Encoder, *const T) Error!void,
+) Error!usize {
+    if (diag) |d| d.clear();
+    var enc = Encoder.initFixed(out, options.encoding orelse default_encoding, diag);
+    defer enc.deinit();
+    try encodeFn(&enc, value);
+    return enc.byteLen();
+}
+
+fn decodeWith(
+    comptime T: type,
+    allocator: Allocator,
+    default_encoding: Encoding,
+    input: []const u8,
+    options: DecodeOptions,
+    diag: ?*Diagnostic,
+    comptime decodeFn: fn (*Decoder) Error!T,
+    comptime validateFn: fn (*const T) Error!void,
+) Error!T {
+    if (diag) |d| d.clear();
+    var budget = DecodeBudget.init(options.limits);
+    var dec = Decoder.init(allocator, input, options.encoding orelse default_encoding, &budget, diag);
+    const value = try decodeFn(&dec);
+    if (options.require_full_input and dec.remainingBits() >= 8) {
+        return dec.fail(error.TrailingData);
+    }
+    if (options.validate_after_decode) {
+        validateFn(&value) catch |e| return dec.fail(e);
+    }
+    return value;
+}
+
 pub fn decodeOwned(
     comptime T: type,
     backing_allocator: Allocator,
@@ -48,6 +93,7 @@ pub fn decodeOwned(
     options: DecodeOptions,
     diag: ?*Diagnostic,
     comptime decodeFn: fn (*Decoder) Error!T,
+    comptime validateFn: fn (*const T) Error!void,
 ) Error!Decoded(T) {
     if (diag) |d| d.clear();
     var result: Decoded(T) = .{
@@ -55,8 +101,36 @@ pub fn decodeOwned(
         .value = undefined,
     };
     errdefer result.arena.deinit();
-    var budget = DecodeBudget.init(options.limits);
-    var dec = Decoder.init(result.arena.allocator(), input, options.encoding orelse default_encoding, &budget, diag);
-    result.value = try decodeFn(&dec);
+    result.value = try decodeWith(T, result.arena.allocator(), default_encoding, input, options, diag, decodeFn, validateFn);
     return result;
+}
+
+/// Decode using a caller-owned arena. The caller controls the arena lifetime
+/// and can reuse it with `arena.reset(.retain_capacity)` between messages.
+pub fn decodeOwnedWithArena(
+    comptime T: type,
+    arena: *std.heap.ArenaAllocator,
+    default_encoding: Encoding,
+    input: []const u8,
+    options: DecodeOptions,
+    diag: ?*Diagnostic,
+    comptime decodeFn: fn (*Decoder) Error!T,
+    comptime validateFn: fn (*const T) Error!void,
+) Error!T {
+    return decodeWith(T, arena.allocator(), default_encoding, input, options, diag, decodeFn, validateFn);
+}
+
+/// Decode using a caller-provided allocator. Nested allocations are not freed
+/// automatically; pass an arena allocator unless you manage them yourself.
+pub fn decodeInto(
+    comptime T: type,
+    allocator: Allocator,
+    default_encoding: Encoding,
+    input: []const u8,
+    options: DecodeOptions,
+    diag: ?*Diagnostic,
+    comptime decodeFn: fn (*Decoder) Error!T,
+    comptime validateFn: fn (*const T) Error!void,
+) Error!T {
+    return decodeWith(T, allocator, default_encoding, input, options, diag, decodeFn, validateFn);
 }

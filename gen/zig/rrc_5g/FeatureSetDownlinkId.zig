@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // FeatureSetDownlinkId is an INTEGER type
 pub const FeatureSetDownlinkId = i64;

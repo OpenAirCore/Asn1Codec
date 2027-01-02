@@ -3,36 +3,54 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // CellActivationResponse_IEs is an IE type of CLASS XNAP_PROTOCOL_IES
 pub const CellActivationResponse_IEs = struct {
     id: root.ProtocolIE_ID = 0,
-    criticality: root.Criticality = 0,
+    criticality: root.Criticality = @as(root.Criticality, .reject),
     value: root.CellActivationResponse_IEsValue = .{ .none = {} },
     unknown_value: ?[]u8 = null,
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const CellActivationResponse_IEs) runtime.Error!void {
     b.setPath("CellActivationResponse_IEs");
-    b.setIeContext(@as(i64, v.id), @as(i64, v.criticality));
-    try root.encode_ProtocolIE_ID(b, &v.id);
-    try root.encode_Criticality(b, &v.criticality);
+    b.setIeContext(@as(i64, v.id), @as(i64, @intFromEnum(v.criticality)));
+    try internal.encode_ProtocolIE_ID(b, &v.id);
+    try internal.encode_Criticality(b, &v.criticality);
     if (v.unknown_value) |data| {
         try b.encodeOctetString(data, 0, -1);
         return;
@@ -44,7 +62,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const CellActivationResponse_IEs) run
             var child_storage = b.newChild();
             defer child_storage.deinit();
             const child = &child_storage;
-            try root.encode_ActivatedServedCells(child, payload);
+            try internal.encode_ActivatedServedCells(child, payload);
             if (b.encoding == .aper) b.alignToByte();
             try b.encodeOctetString(child.bytes(), 0, -1);
         },
@@ -53,7 +71,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const CellActivationResponse_IEs) run
             var child_storage = b.newChild();
             defer child_storage.deinit();
             const child = &child_storage;
-            try root.encode_ActivationIDforCellActivation(child, payload);
+            try internal.encode_ActivationIDforCellActivation(child, payload);
             if (b.encoding == .aper) b.alignToByte();
             try b.encodeOctetString(child.bytes(), 0, -1);
         },
@@ -62,7 +80,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const CellActivationResponse_IEs) run
             var child_storage = b.newChild();
             defer child_storage.deinit();
             const child = &child_storage;
-            try root.encode_CriticalityDiagnostics(child, payload);
+            try internal.encode_CriticalityDiagnostics(child, payload);
             if (b.encoding == .aper) b.alignToByte();
             try b.encodeOctetString(child.bytes(), 0, -1);
         },
@@ -71,7 +89,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const CellActivationResponse_IEs) run
             var child_storage = b.newChild();
             defer child_storage.deinit();
             const child = &child_storage;
-            try root.encode_InterfaceInstanceIndication(child, payload);
+            try internal.encode_InterfaceInstanceIndication(child, payload);
             if (b.encoding == .aper) b.alignToByte();
             try b.encodeOctetString(child.bytes(), 0, -1);
         },
@@ -83,10 +101,10 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!CellActivationResponse_IEs 
     defer b.leave();
     b.setPath("CellActivationResponse_IEs");
     var v: CellActivationResponse_IEs = .{};
-    v.id = try root.decode_ProtocolIE_ID(b);
-    v.criticality = try root.decode_Criticality(b);
-    b.setIeContext(@as(i64, v.id), @as(i64, v.criticality));
-    switch (@as(i64, v.id)) {
+    v.id = try internal.decode_ProtocolIE_ID(b);
+    v.criticality = try internal.decode_Criticality(b);
+    b.setIeContext(@as(i64, v.id), @as(i64, @intFromEnum(v.criticality)));
+    switch (v.id) {
         root.ProtocolIEID_id_ActivatedServedCells => {
             b.setPath("CellActivationResponse_IEs.value.ActivatedServedCells");
             if (b.encoding == .aper) b.alignToByte();
@@ -94,7 +112,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!CellActivationResponse_IEs 
             var child_storage = b.child(data);
             const child = &child_storage;
             var val_tmp: root.ActivatedServedCells = undefined;
-            val_tmp = try root.decode_ActivatedServedCells(child);
+            val_tmp = try internal.decode_ActivatedServedCells(child);
             const ptr = try b.create(root.ActivatedServedCells);
             ptr.* = val_tmp;
             v.value = .{ .activated_served_cells = ptr };
@@ -106,7 +124,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!CellActivationResponse_IEs 
             var child_storage = b.child(data);
             const child = &child_storage;
             var val_tmp: root.ActivationIDforCellActivation = undefined;
-            val_tmp = try root.decode_ActivationIDforCellActivation(child);
+            val_tmp = try internal.decode_ActivationIDforCellActivation(child);
             const ptr = try b.create(root.ActivationIDforCellActivation);
             ptr.* = val_tmp;
             v.value = .{ .activation_i_dfor_cell_activation = ptr };
@@ -118,7 +136,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!CellActivationResponse_IEs 
             var child_storage = b.child(data);
             const child = &child_storage;
             var val_tmp: root.CriticalityDiagnostics = undefined;
-            val_tmp = try root.decode_CriticalityDiagnostics(child);
+            val_tmp = try internal.decode_CriticalityDiagnostics(child);
             const ptr = try b.create(root.CriticalityDiagnostics);
             ptr.* = val_tmp;
             v.value = .{ .criticality_diagnostics = ptr };
@@ -130,7 +148,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!CellActivationResponse_IEs 
             var child_storage = b.child(data);
             const child = &child_storage;
             var val_tmp: root.InterfaceInstanceIndication = undefined;
-            val_tmp = try root.decode_InterfaceInstanceIndication(child);
+            val_tmp = try internal.decode_InterfaceInstanceIndication(child);
             const ptr = try b.create(root.InterfaceInstanceIndication);
             ptr.* = val_tmp;
             v.value = .{ .interface_instance_indication = ptr };
@@ -143,45 +161,45 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!CellActivationResponse_IEs 
 }
 
 pub fn validateImpl(v: *const CellActivationResponse_IEs) runtime.Error!void {
-    switch (@as(i64, v.id)) {
+    switch (v.id) {
         root.ProtocolIEID_id_ActivatedServedCells => {
             switch (v.value) {
                 .activated_served_cells => |payload| {
-                    root.validate_ActivatedServedCells(payload) catch return error.ConstraintViolation;
+                    internal.validate_ActivatedServedCells(payload) catch return error.ConstraintViolation;
                 },
                 else => return error.ConstraintViolation,
             }
-            if (@as(i64, v.criticality) != root.CriticalityReject) return error.ConstraintViolation;
+            if (v.criticality != root.CriticalityReject) return error.ConstraintViolation;
             return;
         },
         root.ProtocolIEID_id_ActivationIDforCellActivation => {
             switch (v.value) {
                 .activation_i_dfor_cell_activation => |payload| {
-                    root.validate_ActivationIDforCellActivation(payload) catch return error.ConstraintViolation;
+                    internal.validate_ActivationIDforCellActivation(payload) catch return error.ConstraintViolation;
                 },
                 else => return error.ConstraintViolation,
             }
-            if (@as(i64, v.criticality) != root.CriticalityReject) return error.ConstraintViolation;
+            if (v.criticality != root.CriticalityReject) return error.ConstraintViolation;
             return;
         },
         root.ProtocolIEID_id_CriticalityDiagnostics => {
             switch (v.value) {
                 .criticality_diagnostics => |payload| {
-                    root.validate_CriticalityDiagnostics(payload) catch return error.ConstraintViolation;
+                    internal.validate_CriticalityDiagnostics(payload) catch return error.ConstraintViolation;
                 },
                 else => return error.ConstraintViolation,
             }
-            if (@as(i64, v.criticality) != root.CriticalityIgnore) return error.ConstraintViolation;
+            if (v.criticality != root.CriticalityIgnore) return error.ConstraintViolation;
             return;
         },
         root.ProtocolIEID_id_InterfaceInstanceIndication => {
             switch (v.value) {
                 .interface_instance_indication => |payload| {
-                    root.validate_InterfaceInstanceIndication(payload) catch return error.ConstraintViolation;
+                    internal.validate_InterfaceInstanceIndication(payload) catch return error.ConstraintViolation;
                 },
                 else => return error.ConstraintViolation,
             }
-            if (@as(i64, v.criticality) != root.CriticalityReject) return error.ConstraintViolation;
+            if (v.criticality != root.CriticalityReject) return error.ConstraintViolation;
             return;
         },
         else => {

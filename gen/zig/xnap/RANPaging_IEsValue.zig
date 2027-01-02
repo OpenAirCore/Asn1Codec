@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // RANPaging_IEsValue is a CHOICE type for RANPaging_IEs values
 pub const RANPaging_IEsValue = union(enum) {
@@ -28,20 +29,37 @@ pub const RANPaging_IEsValue = union(enum) {
     further_extended_ue_identity_index_value: *root.FurtherExtended_UEIdentityIndexValue,
     lp_wus_disable_indication: *root.LP_WUS_Disable_Indication,
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
@@ -74,64 +92,64 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const RANPaging_IEsValue) runtime.Err
     switch (v.*) {
         .none => {},
         .ue_identity_index_value => |payload| {
-            try root.encode_UEIdentityIndexValue(b, payload);
+            try internal.encode_UEIdentityIndexValue(b, payload);
         },
         .ueran_paging_identity => |payload| {
-            try root.encode_UERANPagingIdentity(b, payload);
+            try internal.encode_UERANPagingIdentity(b, payload);
         },
         .paging_drx => |payload| {
-            try root.encode_PagingDRX(b, payload);
+            try internal.encode_PagingDRX(b, payload);
         },
         .ran_paging_area => |payload| {
-            try root.encode_RANPagingArea(b, payload);
+            try internal.encode_RANPagingArea(b, payload);
         },
         .paging_priority => |payload| {
-            try root.encode_PagingPriority(b, payload);
+            try internal.encode_PagingPriority(b, payload);
         },
         .assistance_data_for_ran_paging => |payload| {
-            try root.encode_AssistanceDataForRANPaging(b, payload);
+            try internal.encode_AssistanceDataForRANPaging(b, payload);
         },
         .ue_radio_capability_for_paging => |payload| {
-            try root.encode_UERadioCapabilityForPaging(b, payload);
+            try internal.encode_UERadioCapabilityForPaging(b, payload);
         },
         .extended_ue_identity_index_value => |payload| {
-            try root.encode_ExtendedUEIdentityIndexValue(b, payload);
+            try internal.encode_ExtendedUEIdentityIndexValue(b, payload);
         },
         .eutra_paginge_drx_information => |payload| {
-            try root.encode_EUTRAPagingeDRXInformation(b, payload);
+            try internal.encode_EUTRAPagingeDRXInformation(b, payload);
         },
         .ue_specific_drx => |payload| {
-            try root.encode_UESpecificDRX(b, payload);
+            try internal.encode_UESpecificDRX(b, payload);
         },
         .nr_paginge_drx_information => |payload| {
-            try root.encode_NRPagingeDRXInformation(b, payload);
+            try internal.encode_NRPagingeDRXInformation(b, payload);
         },
         .nr_paginge_drx_informationfor_rrcinactive => |payload| {
-            try root.encode_NRPagingeDRXInformationforRRCINACTIVE(b, payload);
+            try internal.encode_NRPagingeDRXInformationforRRCINACTIVE(b, payload);
         },
         .paging_cause => |payload| {
-            try root.encode_PagingCause(b, payload);
+            try internal.encode_PagingCause(b, payload);
         },
         .peip_sassistance_information => |payload| {
-            try root.encode_PEIPSassistanceInformation(b, payload);
+            try internal.encode_PEIPSassistanceInformation(b, payload);
         },
         .hashed_ue_identity_index_value => |payload| {
-            try root.encode_HashedUEIdentityIndexValue(b, payload);
+            try internal.encode_HashedUEIdentityIndexValue(b, payload);
         },
         .mt_sdt_information => |payload| {
-            try root.encode_MT_SDT_Information(b, payload);
+            try internal.encode_MT_SDT_Information(b, payload);
         },
         .nr_paging_longe_drx_informationfor_rrcinactive => |payload| {
-            try root.encode_NRPagingLongeDRXInformationforRRCINACTIVE(b, payload);
+            try internal.encode_NRPagingLongeDRXInformationforRRCINACTIVE(b, payload);
         },
         .lpwusp_sassistance_information => |payload| {
-            try root.encode_LPWUSPSassistanceInformation(b, payload);
+            try internal.encode_LPWUSPSassistanceInformation(b, payload);
         },
         .further_extended_ue_identity_index_value => |payload| {
-            try root.encode_FurtherExtended_UEIdentityIndexValue(b, payload);
+            try internal.encode_FurtherExtended_UEIdentityIndexValue(b, payload);
         },
         .lp_wus_disable_indication => |payload| {
-            try root.encode_LP_WUS_Disable_Indication(b, payload);
+            try internal.encode_LP_WUS_Disable_Indication(b, payload);
         },
     }
 }
@@ -145,7 +163,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!RANPaging_IEsValue {
         0 => {
             if (b.encoding == .aper) b.alignToByte();
             var val_tmp: root.UEIdentityIndexValue = undefined;
-            val_tmp = try root.decode_UEIdentityIndexValue(b);
+            val_tmp = try internal.decode_UEIdentityIndexValue(b);
             const ptr = try b.create(root.UEIdentityIndexValue);
             ptr.* = val_tmp;
             return .{ .ue_identity_index_value = ptr };
@@ -153,7 +171,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!RANPaging_IEsValue {
         1 => {
             if (b.encoding == .aper) b.alignToByte();
             var val_tmp: root.UERANPagingIdentity = undefined;
-            val_tmp = try root.decode_UERANPagingIdentity(b);
+            val_tmp = try internal.decode_UERANPagingIdentity(b);
             const ptr = try b.create(root.UERANPagingIdentity);
             ptr.* = val_tmp;
             return .{ .ueran_paging_identity = ptr };
@@ -161,7 +179,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!RANPaging_IEsValue {
         2 => {
             if (b.encoding == .aper) b.alignToByte();
             var val_tmp: root.PagingDRX = undefined;
-            val_tmp = try root.decode_PagingDRX(b);
+            val_tmp = try internal.decode_PagingDRX(b);
             const ptr = try b.create(root.PagingDRX);
             ptr.* = val_tmp;
             return .{ .paging_drx = ptr };
@@ -169,7 +187,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!RANPaging_IEsValue {
         3 => {
             if (b.encoding == .aper) b.alignToByte();
             var val_tmp: root.RANPagingArea = undefined;
-            val_tmp = try root.decode_RANPagingArea(b);
+            val_tmp = try internal.decode_RANPagingArea(b);
             const ptr = try b.create(root.RANPagingArea);
             ptr.* = val_tmp;
             return .{ .ran_paging_area = ptr };
@@ -177,7 +195,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!RANPaging_IEsValue {
         4 => {
             if (b.encoding == .aper) b.alignToByte();
             var val_tmp: root.PagingPriority = undefined;
-            val_tmp = try root.decode_PagingPriority(b);
+            val_tmp = try internal.decode_PagingPriority(b);
             const ptr = try b.create(root.PagingPriority);
             ptr.* = val_tmp;
             return .{ .paging_priority = ptr };
@@ -185,7 +203,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!RANPaging_IEsValue {
         5 => {
             if (b.encoding == .aper) b.alignToByte();
             var val_tmp: root.AssistanceDataForRANPaging = undefined;
-            val_tmp = try root.decode_AssistanceDataForRANPaging(b);
+            val_tmp = try internal.decode_AssistanceDataForRANPaging(b);
             const ptr = try b.create(root.AssistanceDataForRANPaging);
             ptr.* = val_tmp;
             return .{ .assistance_data_for_ran_paging = ptr };
@@ -193,7 +211,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!RANPaging_IEsValue {
         6 => {
             if (b.encoding == .aper) b.alignToByte();
             var val_tmp: root.UERadioCapabilityForPaging = undefined;
-            val_tmp = try root.decode_UERadioCapabilityForPaging(b);
+            val_tmp = try internal.decode_UERadioCapabilityForPaging(b);
             const ptr = try b.create(root.UERadioCapabilityForPaging);
             ptr.* = val_tmp;
             return .{ .ue_radio_capability_for_paging = ptr };
@@ -201,7 +219,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!RANPaging_IEsValue {
         7 => {
             if (b.encoding == .aper) b.alignToByte();
             var val_tmp: root.ExtendedUEIdentityIndexValue = undefined;
-            val_tmp = try root.decode_ExtendedUEIdentityIndexValue(b);
+            val_tmp = try internal.decode_ExtendedUEIdentityIndexValue(b);
             const ptr = try b.create(root.ExtendedUEIdentityIndexValue);
             ptr.* = val_tmp;
             return .{ .extended_ue_identity_index_value = ptr };
@@ -209,7 +227,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!RANPaging_IEsValue {
         8 => {
             if (b.encoding == .aper) b.alignToByte();
             var val_tmp: root.EUTRAPagingeDRXInformation = undefined;
-            val_tmp = try root.decode_EUTRAPagingeDRXInformation(b);
+            val_tmp = try internal.decode_EUTRAPagingeDRXInformation(b);
             const ptr = try b.create(root.EUTRAPagingeDRXInformation);
             ptr.* = val_tmp;
             return .{ .eutra_paginge_drx_information = ptr };
@@ -217,7 +235,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!RANPaging_IEsValue {
         9 => {
             if (b.encoding == .aper) b.alignToByte();
             var val_tmp: root.UESpecificDRX = undefined;
-            val_tmp = try root.decode_UESpecificDRX(b);
+            val_tmp = try internal.decode_UESpecificDRX(b);
             const ptr = try b.create(root.UESpecificDRX);
             ptr.* = val_tmp;
             return .{ .ue_specific_drx = ptr };
@@ -225,7 +243,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!RANPaging_IEsValue {
         10 => {
             if (b.encoding == .aper) b.alignToByte();
             var val_tmp: root.NRPagingeDRXInformation = undefined;
-            val_tmp = try root.decode_NRPagingeDRXInformation(b);
+            val_tmp = try internal.decode_NRPagingeDRXInformation(b);
             const ptr = try b.create(root.NRPagingeDRXInformation);
             ptr.* = val_tmp;
             return .{ .nr_paginge_drx_information = ptr };
@@ -233,7 +251,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!RANPaging_IEsValue {
         11 => {
             if (b.encoding == .aper) b.alignToByte();
             var val_tmp: root.NRPagingeDRXInformationforRRCINACTIVE = undefined;
-            val_tmp = try root.decode_NRPagingeDRXInformationforRRCINACTIVE(b);
+            val_tmp = try internal.decode_NRPagingeDRXInformationforRRCINACTIVE(b);
             const ptr = try b.create(root.NRPagingeDRXInformationforRRCINACTIVE);
             ptr.* = val_tmp;
             return .{ .nr_paginge_drx_informationfor_rrcinactive = ptr };
@@ -241,7 +259,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!RANPaging_IEsValue {
         12 => {
             if (b.encoding == .aper) b.alignToByte();
             var val_tmp: root.PagingCause = undefined;
-            val_tmp = try root.decode_PagingCause(b);
+            val_tmp = try internal.decode_PagingCause(b);
             const ptr = try b.create(root.PagingCause);
             ptr.* = val_tmp;
             return .{ .paging_cause = ptr };
@@ -249,7 +267,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!RANPaging_IEsValue {
         13 => {
             if (b.encoding == .aper) b.alignToByte();
             var val_tmp: root.PEIPSassistanceInformation = undefined;
-            val_tmp = try root.decode_PEIPSassistanceInformation(b);
+            val_tmp = try internal.decode_PEIPSassistanceInformation(b);
             const ptr = try b.create(root.PEIPSassistanceInformation);
             ptr.* = val_tmp;
             return .{ .peip_sassistance_information = ptr };
@@ -257,7 +275,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!RANPaging_IEsValue {
         14 => {
             if (b.encoding == .aper) b.alignToByte();
             var val_tmp: root.HashedUEIdentityIndexValue = undefined;
-            val_tmp = try root.decode_HashedUEIdentityIndexValue(b);
+            val_tmp = try internal.decode_HashedUEIdentityIndexValue(b);
             const ptr = try b.create(root.HashedUEIdentityIndexValue);
             ptr.* = val_tmp;
             return .{ .hashed_ue_identity_index_value = ptr };
@@ -265,7 +283,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!RANPaging_IEsValue {
         15 => {
             if (b.encoding == .aper) b.alignToByte();
             var val_tmp: root.MT_SDT_Information = undefined;
-            val_tmp = try root.decode_MT_SDT_Information(b);
+            val_tmp = try internal.decode_MT_SDT_Information(b);
             const ptr = try b.create(root.MT_SDT_Information);
             ptr.* = val_tmp;
             return .{ .mt_sdt_information = ptr };
@@ -273,7 +291,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!RANPaging_IEsValue {
         16 => {
             if (b.encoding == .aper) b.alignToByte();
             var val_tmp: root.NRPagingLongeDRXInformationforRRCINACTIVE = undefined;
-            val_tmp = try root.decode_NRPagingLongeDRXInformationforRRCINACTIVE(b);
+            val_tmp = try internal.decode_NRPagingLongeDRXInformationforRRCINACTIVE(b);
             const ptr = try b.create(root.NRPagingLongeDRXInformationforRRCINACTIVE);
             ptr.* = val_tmp;
             return .{ .nr_paging_longe_drx_informationfor_rrcinactive = ptr };
@@ -281,7 +299,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!RANPaging_IEsValue {
         17 => {
             if (b.encoding == .aper) b.alignToByte();
             var val_tmp: root.LPWUSPSassistanceInformation = undefined;
-            val_tmp = try root.decode_LPWUSPSassistanceInformation(b);
+            val_tmp = try internal.decode_LPWUSPSassistanceInformation(b);
             const ptr = try b.create(root.LPWUSPSassistanceInformation);
             ptr.* = val_tmp;
             return .{ .lpwusp_sassistance_information = ptr };
@@ -289,7 +307,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!RANPaging_IEsValue {
         18 => {
             if (b.encoding == .aper) b.alignToByte();
             var val_tmp: root.FurtherExtended_UEIdentityIndexValue = undefined;
-            val_tmp = try root.decode_FurtherExtended_UEIdentityIndexValue(b);
+            val_tmp = try internal.decode_FurtherExtended_UEIdentityIndexValue(b);
             const ptr = try b.create(root.FurtherExtended_UEIdentityIndexValue);
             ptr.* = val_tmp;
             return .{ .further_extended_ue_identity_index_value = ptr };
@@ -297,7 +315,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!RANPaging_IEsValue {
         19 => {
             if (b.encoding == .aper) b.alignToByte();
             var val_tmp: root.LP_WUS_Disable_Indication = undefined;
-            val_tmp = try root.decode_LP_WUS_Disable_Indication(b);
+            val_tmp = try internal.decode_LP_WUS_Disable_Indication(b);
             const ptr = try b.create(root.LP_WUS_Disable_Indication);
             ptr.* = val_tmp;
             return .{ .lp_wus_disable_indication = ptr };

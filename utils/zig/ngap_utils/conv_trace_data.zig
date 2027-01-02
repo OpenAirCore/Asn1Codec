@@ -37,7 +37,7 @@ pub fn traceDataToNgap(allocator: std.mem.Allocator, trace_data: models.TraceDat
         trace_data.collection_entity_ipv6_addr,
     );
 
-    const depth: i64 = switch (trace_data.trace_depth) {
+    const depth: ngap.TraceDepth = switch (trace_data.trace_depth) {
         .minimum => ngap.TraceDepthMinimum,
         .medium => ngap.TraceDepthMedium,
         .maximum => ngap.TraceDepthMaximum,

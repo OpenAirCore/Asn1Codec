@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // EmergencyAreaIDListForRestart is a SEQUENCE OF type
 pub const EmergencyAreaIDListForRestart = []root.EmergencyAreaID;
@@ -11,7 +12,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const EmergencyAreaIDListForRestart) 
     b.setPath("EmergencyAreaIDListForRestart");
     try runtime.encodeList(b, root.EmergencyAreaID, v.*, 1, root.maxnoofEAIforRestart, false, struct {
         fn item(enc: *runtime.Encoder, item_val: *const root.EmergencyAreaID) runtime.Error!void {
-            try root.encode_EmergencyAreaID(enc, &item_val.*);
+            try internal.encode_EmergencyAreaID(enc, &item_val.*);
         }
     }.item);
 }
@@ -22,7 +23,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!EmergencyAreaIDListForResta
     b.setPath("EmergencyAreaIDListForRestart");
     return try runtime.decodeList(b, root.EmergencyAreaID, 1, root.maxnoofEAIforRestart, false, struct {
         fn item(dec: *runtime.Decoder) runtime.Error!root.EmergencyAreaID {
-            return try root.decode_EmergencyAreaID(dec);
+            return try internal.decode_EmergencyAreaID(dec);
         }
     }.item);
 }

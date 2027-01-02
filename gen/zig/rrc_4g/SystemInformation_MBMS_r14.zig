@@ -3,22 +3,23 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // SystemInformation_MBMS_r14 is a reference to SystemInformation
 pub const SystemInformation_MBMS_r14 = root.SystemInformation;
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const SystemInformation_MBMS_r14) runtime.Error!void {
     b.setPath("SystemInformation_MBMS_r14");
-    return root.encode_SystemInformation(b, v);
+    return internal.encode_SystemInformation(b, v);
 }
 
 pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SystemInformation_MBMS_r14 {
     try b.enter();
     defer b.leave();
     b.setPath("SystemInformation_MBMS_r14");
-    return root.decode_SystemInformation(b);
+    return internal.decode_SystemInformation(b);
 }
 
 pub fn validateImpl(v: *const SystemInformation_MBMS_r14) runtime.Error!void {
-    return root.validate_SystemInformation(v);
+    return internal.validate_SystemInformation(v);
 }

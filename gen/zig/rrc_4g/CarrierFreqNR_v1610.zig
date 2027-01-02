@@ -3,28 +3,48 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
+
+pub const CarrierFreqNR_v1610_HighSpeedCarrierNR_r16 = enum(i64) { true = 0, };
 
 // CarrierFreqNR_v1610 is a SEQUENCE type
 pub const CarrierFreqNR_v1610 = struct {
     smtc2_lp_r16: ?root.MTC_SSB2_LP_NR_r16 = null,
     ssb_position_qcl_common_nr_r16: ?root.SSB_PositionQCL_RelationNR_r16 = null,
     allowed_cell_list_nr_r16: ?root.AllowedCellListNR_r16 = null,
-    high_speed_carrier_nr_r16: ?i64 = null,
+    high_speed_carrier_nr_r16: ?CarrierFreqNR_v1610_HighSpeedCarrierNR_r16 = null,
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
@@ -38,28 +58,29 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const CarrierFreqNR_v1610) runtime.Er
         b.setPath("CarrierFreqNR_v1610.smtc2-LP-r16");
         if (v.smtc2_lp_r16) |*val| {
             runtime.ignore(val);
-            try root.encode_MTC_SSB2_LP_NR_r16(b, &val.*);
+            try internal.encode_MTC_SSB2_LP_NR_r16(b, &val.*);
         }
     }
     if (v.ssb_position_qcl_common_nr_r16 != null) {
         b.setPath("CarrierFreqNR_v1610.ssb-PositionQCL-CommonNR-r16");
         if (v.ssb_position_qcl_common_nr_r16) |*val| {
             runtime.ignore(val);
-            try root.encode_SSB_PositionQCL_RelationNR_r16(b, &val.*);
+            try internal.encode_SSB_PositionQCL_RelationNR_r16(b, &val.*);
         }
     }
     if (v.allowed_cell_list_nr_r16 != null) {
         b.setPath("CarrierFreqNR_v1610.allowedCellListNR-r16");
         if (v.allowed_cell_list_nr_r16) |*val| {
             runtime.ignore(val);
-            try root.encode_AllowedCellListNR_r16(b, &val.*);
+            try internal.encode_AllowedCellListNR_r16(b, &val.*);
         }
     }
     if (v.high_speed_carrier_nr_r16 != null) {
         b.setPath("CarrierFreqNR_v1610.highSpeedCarrierNR-r16");
         if (v.high_speed_carrier_nr_r16) |*val| {
             runtime.ignore(val);
-            try b.encodeEnumerated(@as(i64, val.*), 1);
+            const _enum_int_270: i64 = @intFromEnum(val.*);
+            try b.encodeEnumerated(_enum_int_270, 1);
         }
     }
 }
@@ -75,25 +96,25 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!CarrierFreqNR_v1610 {
     const _p_3 = try b.decodeBoolean();
     if (_p_0) {
         b.setPath("CarrierFreqNR_v1610.smtc2-LP-r16");
-        v.smtc2_lp_r16 = try root.decode_MTC_SSB2_LP_NR_r16(b);
+        v.smtc2_lp_r16 = try internal.decode_MTC_SSB2_LP_NR_r16(b);
     } else {
         v.smtc2_lp_r16 = null;
     }
     if (_p_1) {
         b.setPath("CarrierFreqNR_v1610.ssb-PositionQCL-CommonNR-r16");
-        v.ssb_position_qcl_common_nr_r16 = try root.decode_SSB_PositionQCL_RelationNR_r16(b);
+        v.ssb_position_qcl_common_nr_r16 = try internal.decode_SSB_PositionQCL_RelationNR_r16(b);
     } else {
         v.ssb_position_qcl_common_nr_r16 = null;
     }
     if (_p_2) {
         b.setPath("CarrierFreqNR_v1610.allowedCellListNR-r16");
-        v.allowed_cell_list_nr_r16 = try root.decode_AllowedCellListNR_r16(b);
+        v.allowed_cell_list_nr_r16 = try internal.decode_AllowedCellListNR_r16(b);
     } else {
         v.allowed_cell_list_nr_r16 = null;
     }
     if (_p_3) {
         b.setPath("CarrierFreqNR_v1610.highSpeedCarrierNR-r16");
-        v.high_speed_carrier_nr_r16 = try b.decodeEnumerated(1);
+        v.high_speed_carrier_nr_r16 = @enumFromInt(try b.decodeEnumerated(1));
     } else {
         v.high_speed_carrier_nr_r16 = null;
     }

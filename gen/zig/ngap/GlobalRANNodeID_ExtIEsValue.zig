@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // GlobalRANNodeID_ExtIEsValue is a CHOICE type for GlobalRANNodeID_ExtIEs values
 pub const GlobalRANNodeID_ExtIEsValue = union(enum) {
@@ -11,20 +12,37 @@ pub const GlobalRANNodeID_ExtIEsValue = union(enum) {
     global_twif_id: *root.GlobalTWIF_ID,
     global_w_agf_id: *root.GlobalW_AGF_ID,
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
@@ -40,13 +58,13 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const GlobalRANNodeID_ExtIEsValue) ru
     switch (v.*) {
         .none => {},
         .global_tngf_id => |payload| {
-            try root.encode_GlobalTNGF_ID(b, payload);
+            try internal.encode_GlobalTNGF_ID(b, payload);
         },
         .global_twif_id => |payload| {
-            try root.encode_GlobalTWIF_ID(b, payload);
+            try internal.encode_GlobalTWIF_ID(b, payload);
         },
         .global_w_agf_id => |payload| {
-            try root.encode_GlobalW_AGF_ID(b, payload);
+            try internal.encode_GlobalW_AGF_ID(b, payload);
         },
     }
 }
@@ -60,7 +78,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!GlobalRANNodeID_ExtIEsValue
         0 => {
             if (b.encoding == .aper) b.alignToByte();
             var val_tmp: root.GlobalTNGF_ID = undefined;
-            val_tmp = try root.decode_GlobalTNGF_ID(b);
+            val_tmp = try internal.decode_GlobalTNGF_ID(b);
             const ptr = try b.create(root.GlobalTNGF_ID);
             ptr.* = val_tmp;
             return .{ .global_tngf_id = ptr };
@@ -68,7 +86,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!GlobalRANNodeID_ExtIEsValue
         1 => {
             if (b.encoding == .aper) b.alignToByte();
             var val_tmp: root.GlobalTWIF_ID = undefined;
-            val_tmp = try root.decode_GlobalTWIF_ID(b);
+            val_tmp = try internal.decode_GlobalTWIF_ID(b);
             const ptr = try b.create(root.GlobalTWIF_ID);
             ptr.* = val_tmp;
             return .{ .global_twif_id = ptr };
@@ -76,7 +94,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!GlobalRANNodeID_ExtIEsValue
         2 => {
             if (b.encoding == .aper) b.alignToByte();
             var val_tmp: root.GlobalW_AGF_ID = undefined;
-            val_tmp = try root.decode_GlobalW_AGF_ID(b);
+            val_tmp = try internal.decode_GlobalW_AGF_ID(b);
             const ptr = try b.create(root.GlobalW_AGF_ID);
             ptr.* = val_tmp;
             return .{ .global_w_agf_id = ptr };

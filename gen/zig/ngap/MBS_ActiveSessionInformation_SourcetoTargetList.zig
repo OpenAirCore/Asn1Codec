@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // MBS_ActiveSessionInformation_SourcetoTargetList is a SEQUENCE OF type
 pub const MBS_ActiveSessionInformation_SourcetoTargetList = []root.MBS_ActiveSessionInformation_SourcetoTargetItem;
@@ -11,7 +12,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const MBS_ActiveSessionInformation_So
     b.setPath("MBS_ActiveSessionInformation_SourcetoTargetList");
     try runtime.encodeList(b, root.MBS_ActiveSessionInformation_SourcetoTargetItem, v.*, 1, root.maxnoofMBSSessionsofUE, false, struct {
         fn item(enc: *runtime.Encoder, item_val: *const root.MBS_ActiveSessionInformation_SourcetoTargetItem) runtime.Error!void {
-            try root.encode_MBS_ActiveSessionInformation_SourcetoTargetItem(enc, &item_val.*);
+            try internal.encode_MBS_ActiveSessionInformation_SourcetoTargetItem(enc, &item_val.*);
         }
     }.item);
 }
@@ -22,7 +23,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!MBS_ActiveSessionInformatio
     b.setPath("MBS_ActiveSessionInformation_SourcetoTargetList");
     return try runtime.decodeList(b, root.MBS_ActiveSessionInformation_SourcetoTargetItem, 1, root.maxnoofMBSSessionsofUE, false, struct {
         fn item(dec: *runtime.Decoder) runtime.Error!root.MBS_ActiveSessionInformation_SourcetoTargetItem {
-            return try root.decode_MBS_ActiveSessionInformation_SourcetoTargetItem(dec);
+            return try internal.decode_MBS_ActiveSessionInformation_SourcetoTargetItem(dec);
         }
     }.item);
 }

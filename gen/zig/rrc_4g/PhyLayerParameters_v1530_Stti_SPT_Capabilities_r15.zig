@@ -3,18 +3,46 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
+
+pub const PhyLayerParameters_v1530_Stti_SPT_Capabilities_r15_AperiodicCsi_ReportingSTTI_r15 = enum(i64) { supported = 0, };
+pub const PhyLayerParameters_v1530_Stti_SPT_Capabilities_r15_Dmrs_BasedSPDCCH_MBSFN_r15 = enum(i64) { supported = 0, };
+pub const PhyLayerParameters_v1530_Stti_SPT_Capabilities_r15_Dmrs_BasedSPDCCH_nonMBSFN_r15 = enum(i64) { supported = 0, };
+pub const PhyLayerParameters_v1530_Stti_SPT_Capabilities_r15_Dmrs_PositionPattern_r15 = enum(i64) { supported = 0, };
+pub const PhyLayerParameters_v1530_Stti_SPT_Capabilities_r15_Dmrs_SharingSubslotPDSCH_r15 = enum(i64) { supported = 0, };
+pub const PhyLayerParameters_v1530_Stti_SPT_Capabilities_r15_Dmrs_RepetitionSubslotPDSCH_r15 = enum(i64) { supported = 0, };
+pub const PhyLayerParameters_v1530_Stti_SPT_Capabilities_r15_Epdcch_SPT_differentCells_r15 = enum(i64) { supported = 0, };
+pub const PhyLayerParameters_v1530_Stti_SPT_Capabilities_r15_Epdcch_STTI_differentCells_r15 = enum(i64) { supported = 0, };
+pub const PhyLayerParameters_v1530_Stti_SPT_Capabilities_r15_MaxLayersSlotOrSubslotPUSCH_r15 = enum(i64) { one_layer = 0, two_layers = 1, four_layers = 2, };
+pub const PhyLayerParameters_v1530_Stti_SPT_Capabilities_r15_Pdsch_SlotSubslotPDSCH_Decoding_r15 = enum(i64) { supported = 0, };
+pub const PhyLayerParameters_v1530_Stti_SPT_Capabilities_r15_PowerUCI_SlotPUSCH = enum(i64) { supported = 0, };
+pub const PhyLayerParameters_v1530_Stti_SPT_Capabilities_r15_PowerUCI_SubslotPUSCH = enum(i64) { supported = 0, };
+pub const PhyLayerParameters_v1530_Stti_SPT_Capabilities_r15_SlotPDSCH_TxDiv_TM9and10 = enum(i64) { supported = 0, };
+pub const PhyLayerParameters_v1530_Stti_SPT_Capabilities_r15_SubslotPDSCH_TxDiv_TM9and10 = enum(i64) { supported = 0, };
+pub const PhyLayerParameters_v1530_Stti_SPT_Capabilities_r15_Spdcch_differentRS_types_r15 = enum(i64) { supported = 0, };
+pub const PhyLayerParameters_v1530_Stti_SPT_Capabilities_r15_Srs_DCI7_TriggeringFS2_r15 = enum(i64) { supported = 0, };
+pub const PhyLayerParameters_v1530_Stti_SPT_Capabilities_r15_Sps_cyclicShift_r15 = enum(i64) { supported = 0, };
+pub const PhyLayerParameters_v1530_Stti_SPT_Capabilities_r15_Spdcch_Reuse_r15 = enum(i64) { supported = 0, };
+pub const PhyLayerParameters_v1530_Stti_SPT_Capabilities_r15_Sps_STTI_r15 = enum(i64) { slot = 0, subslot = 1, slot_and_subslot = 2, };
+pub const PhyLayerParameters_v1530_Stti_SPT_Capabilities_r15_Tm8_slotPDSCH_r15 = enum(i64) { supported = 0, };
+pub const PhyLayerParameters_v1530_Stti_SPT_Capabilities_r15_Tm9_slotSubslot_r15 = enum(i64) { supported = 0, };
+pub const PhyLayerParameters_v1530_Stti_SPT_Capabilities_r15_Tm9_slotSubslotMBSFN_r15 = enum(i64) { supported = 0, };
+pub const PhyLayerParameters_v1530_Stti_SPT_Capabilities_r15_Tm10_slotSubslot_r15 = enum(i64) { supported = 0, };
+pub const PhyLayerParameters_v1530_Stti_SPT_Capabilities_r15_Tm10_slotSubslotMBSFN_r15 = enum(i64) { supported = 0, };
+pub const PhyLayerParameters_v1530_Stti_SPT_Capabilities_r15_TxDiv_SPUCCH_r15 = enum(i64) { supported = 0, };
+pub const PhyLayerParameters_v1530_Stti_SPT_Capabilities_r15_Ul_AsyncHarqSharingDiff_TTI_Lengths_r15 = enum(i64) { supported = 0, };
 
 // PhyLayerParameters_v1530_Stti_SPT_Capabilities_r15 is a SEQUENCE type
 pub const PhyLayerParameters_v1530_Stti_SPT_Capabilities_r15 = struct {
-    aperiodic_csi_reporting_stti_r15: ?i64 = null,
-    dmrs_based_spdcch_mbsfn_r15: ?i64 = null,
-    dmrs_based_spdcch_non_mbsfn_r15: ?i64 = null,
-    dmrs_position_pattern_r15: ?i64 = null,
-    dmrs_sharing_subslot_pdsch_r15: ?i64 = null,
-    dmrs_repetition_subslot_pdsch_r15: ?i64 = null,
-    epdcch_spt_different_cells_r15: ?i64 = null,
-    epdcch_stti_different_cells_r15: ?i64 = null,
-    max_layers_slot_or_subslot_pusch_r15: ?i64 = null,
+    aperiodic_csi_reporting_stti_r15: ?PhyLayerParameters_v1530_Stti_SPT_Capabilities_r15_AperiodicCsi_ReportingSTTI_r15 = null,
+    dmrs_based_spdcch_mbsfn_r15: ?PhyLayerParameters_v1530_Stti_SPT_Capabilities_r15_Dmrs_BasedSPDCCH_MBSFN_r15 = null,
+    dmrs_based_spdcch_non_mbsfn_r15: ?PhyLayerParameters_v1530_Stti_SPT_Capabilities_r15_Dmrs_BasedSPDCCH_nonMBSFN_r15 = null,
+    dmrs_position_pattern_r15: ?PhyLayerParameters_v1530_Stti_SPT_Capabilities_r15_Dmrs_PositionPattern_r15 = null,
+    dmrs_sharing_subslot_pdsch_r15: ?PhyLayerParameters_v1530_Stti_SPT_Capabilities_r15_Dmrs_SharingSubslotPDSCH_r15 = null,
+    dmrs_repetition_subslot_pdsch_r15: ?PhyLayerParameters_v1530_Stti_SPT_Capabilities_r15_Dmrs_RepetitionSubslotPDSCH_r15 = null,
+    epdcch_spt_different_cells_r15: ?PhyLayerParameters_v1530_Stti_SPT_Capabilities_r15_Epdcch_SPT_differentCells_r15 = null,
+    epdcch_stti_different_cells_r15: ?PhyLayerParameters_v1530_Stti_SPT_Capabilities_r15_Epdcch_STTI_differentCells_r15 = null,
+    max_layers_slot_or_subslot_pusch_r15: ?PhyLayerParameters_v1530_Stti_SPT_Capabilities_r15_MaxLayersSlotOrSubslotPUSCH_r15 = null,
     max_number_updated_csi_proc_spt_r15: ?i64 = null,
     max_number_updated_csi_proc_stti_comb77_r15: ?i64 = null,
     max_number_updated_csi_proc_stti_comb27_r15: ?i64 = null,
@@ -23,38 +51,55 @@ pub const PhyLayerParameters_v1530_Stti_SPT_Capabilities_r15 = struct {
     mimo_ue_parameters_stti_r15: ?root.MIMO_UE_Parameters_r13 = null,
     mimo_ue_parameters_stti_v1530: ?root.MIMO_UE_Parameters_v1430 = null,
     number_of_blind_decodes_uss_r15: ?i64 = null,
-    pdsch_slot_subslot_pdsch_decoding_r15: ?i64 = null,
-    power_uci_slot_pusch: ?i64 = null,
-    power_uci_subslot_pusch: ?i64 = null,
-    slot_pdsch_tx_div_tm9and10: ?i64 = null,
-    subslot_pdsch_tx_div_tm9and10: ?i64 = null,
-    spdcch_different_rs_types_r15: ?i64 = null,
-    srs_dci7_triggering_fs2_r15: ?i64 = null,
-    sps_cyclic_shift_r15: ?i64 = null,
-    spdcch_reuse_r15: ?i64 = null,
-    sps_stti_r15: ?i64 = null,
-    tm8_slot_pdsch_r15: ?i64 = null,
-    tm9_slot_subslot_r15: ?i64 = null,
-    tm9_slot_subslot_mbsfn_r15: ?i64 = null,
-    tm10_slot_subslot_r15: ?i64 = null,
-    tm10_slot_subslot_mbsfn_r15: ?i64 = null,
-    tx_div_spucch_r15: ?i64 = null,
-    ul_async_harq_sharing_diff_tti_lengths_r15: ?i64 = null,
+    pdsch_slot_subslot_pdsch_decoding_r15: ?PhyLayerParameters_v1530_Stti_SPT_Capabilities_r15_Pdsch_SlotSubslotPDSCH_Decoding_r15 = null,
+    power_uci_slot_pusch: ?PhyLayerParameters_v1530_Stti_SPT_Capabilities_r15_PowerUCI_SlotPUSCH = null,
+    power_uci_subslot_pusch: ?PhyLayerParameters_v1530_Stti_SPT_Capabilities_r15_PowerUCI_SubslotPUSCH = null,
+    slot_pdsch_tx_div_tm9and10: ?PhyLayerParameters_v1530_Stti_SPT_Capabilities_r15_SlotPDSCH_TxDiv_TM9and10 = null,
+    subslot_pdsch_tx_div_tm9and10: ?PhyLayerParameters_v1530_Stti_SPT_Capabilities_r15_SubslotPDSCH_TxDiv_TM9and10 = null,
+    spdcch_different_rs_types_r15: ?PhyLayerParameters_v1530_Stti_SPT_Capabilities_r15_Spdcch_differentRS_types_r15 = null,
+    srs_dci7_triggering_fs2_r15: ?PhyLayerParameters_v1530_Stti_SPT_Capabilities_r15_Srs_DCI7_TriggeringFS2_r15 = null,
+    sps_cyclic_shift_r15: ?PhyLayerParameters_v1530_Stti_SPT_Capabilities_r15_Sps_cyclicShift_r15 = null,
+    spdcch_reuse_r15: ?PhyLayerParameters_v1530_Stti_SPT_Capabilities_r15_Spdcch_Reuse_r15 = null,
+    sps_stti_r15: ?PhyLayerParameters_v1530_Stti_SPT_Capabilities_r15_Sps_STTI_r15 = null,
+    tm8_slot_pdsch_r15: ?PhyLayerParameters_v1530_Stti_SPT_Capabilities_r15_Tm8_slotPDSCH_r15 = null,
+    tm9_slot_subslot_r15: ?PhyLayerParameters_v1530_Stti_SPT_Capabilities_r15_Tm9_slotSubslot_r15 = null,
+    tm9_slot_subslot_mbsfn_r15: ?PhyLayerParameters_v1530_Stti_SPT_Capabilities_r15_Tm9_slotSubslotMBSFN_r15 = null,
+    tm10_slot_subslot_r15: ?PhyLayerParameters_v1530_Stti_SPT_Capabilities_r15_Tm10_slotSubslot_r15 = null,
+    tm10_slot_subslot_mbsfn_r15: ?PhyLayerParameters_v1530_Stti_SPT_Capabilities_r15_Tm10_slotSubslotMBSFN_r15 = null,
+    tx_div_spucch_r15: ?PhyLayerParameters_v1530_Stti_SPT_Capabilities_r15_TxDiv_SPUCCH_r15 = null,
+    ul_async_harq_sharing_diff_tti_lengths_r15: ?PhyLayerParameters_v1530_Stti_SPT_Capabilities_r15_Ul_AsyncHarqSharingDiff_TTI_Lengths_r15 = null,
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
@@ -98,63 +143,72 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const PhyLayerParameters_v1530_Stti_S
         b.setPath("PhyLayerParameters_v1530_Stti_SPT_Capabilities_r15.aperiodicCsi-ReportingSTTI-r15");
         if (v.aperiodic_csi_reporting_stti_r15) |*val| {
             runtime.ignore(val);
-            try b.encodeEnumerated(@as(i64, val.*), 1);
+            const _enum_int_1832: i64 = @intFromEnum(val.*);
+            try b.encodeEnumerated(_enum_int_1832, 1);
         }
     }
     if (v.dmrs_based_spdcch_mbsfn_r15 != null) {
         b.setPath("PhyLayerParameters_v1530_Stti_SPT_Capabilities_r15.dmrs-BasedSPDCCH-MBSFN-r15");
         if (v.dmrs_based_spdcch_mbsfn_r15) |*val| {
             runtime.ignore(val);
-            try b.encodeEnumerated(@as(i64, val.*), 1);
+            const _enum_int_1833: i64 = @intFromEnum(val.*);
+            try b.encodeEnumerated(_enum_int_1833, 1);
         }
     }
     if (v.dmrs_based_spdcch_non_mbsfn_r15 != null) {
         b.setPath("PhyLayerParameters_v1530_Stti_SPT_Capabilities_r15.dmrs-BasedSPDCCH-nonMBSFN-r15");
         if (v.dmrs_based_spdcch_non_mbsfn_r15) |*val| {
             runtime.ignore(val);
-            try b.encodeEnumerated(@as(i64, val.*), 1);
+            const _enum_int_1834: i64 = @intFromEnum(val.*);
+            try b.encodeEnumerated(_enum_int_1834, 1);
         }
     }
     if (v.dmrs_position_pattern_r15 != null) {
         b.setPath("PhyLayerParameters_v1530_Stti_SPT_Capabilities_r15.dmrs-PositionPattern-r15");
         if (v.dmrs_position_pattern_r15) |*val| {
             runtime.ignore(val);
-            try b.encodeEnumerated(@as(i64, val.*), 1);
+            const _enum_int_1835: i64 = @intFromEnum(val.*);
+            try b.encodeEnumerated(_enum_int_1835, 1);
         }
     }
     if (v.dmrs_sharing_subslot_pdsch_r15 != null) {
         b.setPath("PhyLayerParameters_v1530_Stti_SPT_Capabilities_r15.dmrs-SharingSubslotPDSCH-r15");
         if (v.dmrs_sharing_subslot_pdsch_r15) |*val| {
             runtime.ignore(val);
-            try b.encodeEnumerated(@as(i64, val.*), 1);
+            const _enum_int_1836: i64 = @intFromEnum(val.*);
+            try b.encodeEnumerated(_enum_int_1836, 1);
         }
     }
     if (v.dmrs_repetition_subslot_pdsch_r15 != null) {
         b.setPath("PhyLayerParameters_v1530_Stti_SPT_Capabilities_r15.dmrs-RepetitionSubslotPDSCH-r15");
         if (v.dmrs_repetition_subslot_pdsch_r15) |*val| {
             runtime.ignore(val);
-            try b.encodeEnumerated(@as(i64, val.*), 1);
+            const _enum_int_1837: i64 = @intFromEnum(val.*);
+            try b.encodeEnumerated(_enum_int_1837, 1);
         }
     }
     if (v.epdcch_spt_different_cells_r15 != null) {
         b.setPath("PhyLayerParameters_v1530_Stti_SPT_Capabilities_r15.epdcch-SPT-differentCells-r15");
         if (v.epdcch_spt_different_cells_r15) |*val| {
             runtime.ignore(val);
-            try b.encodeEnumerated(@as(i64, val.*), 1);
+            const _enum_int_1838: i64 = @intFromEnum(val.*);
+            try b.encodeEnumerated(_enum_int_1838, 1);
         }
     }
     if (v.epdcch_stti_different_cells_r15 != null) {
         b.setPath("PhyLayerParameters_v1530_Stti_SPT_Capabilities_r15.epdcch-STTI-differentCells-r15");
         if (v.epdcch_stti_different_cells_r15) |*val| {
             runtime.ignore(val);
-            try b.encodeEnumerated(@as(i64, val.*), 1);
+            const _enum_int_1839: i64 = @intFromEnum(val.*);
+            try b.encodeEnumerated(_enum_int_1839, 1);
         }
     }
     if (v.max_layers_slot_or_subslot_pusch_r15 != null) {
         b.setPath("PhyLayerParameters_v1530_Stti_SPT_Capabilities_r15.maxLayersSlotOrSubslotPUSCH-r15");
         if (v.max_layers_slot_or_subslot_pusch_r15) |*val| {
             runtime.ignore(val);
-            try b.encodeEnumerated(@as(i64, val.*), 3);
+            const _enum_int_1840: i64 = @intFromEnum(val.*);
+            try b.encodeEnumerated(_enum_int_1840, 3);
         }
     }
     if (v.max_number_updated_csi_proc_spt_r15 != null) {
@@ -196,14 +250,14 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const PhyLayerParameters_v1530_Stti_S
         b.setPath("PhyLayerParameters_v1530_Stti_SPT_Capabilities_r15.mimo-UE-ParametersSTTI-r15");
         if (v.mimo_ue_parameters_stti_r15) |*val| {
             runtime.ignore(val);
-            try root.encode_MIMO_UE_Parameters_r13(b, &val.*);
+            try internal.encode_MIMO_UE_Parameters_r13(b, &val.*);
         }
     }
     if (v.mimo_ue_parameters_stti_v1530 != null) {
         b.setPath("PhyLayerParameters_v1530_Stti_SPT_Capabilities_r15.mimo-UE-ParametersSTTI-v1530");
         if (v.mimo_ue_parameters_stti_v1530) |*val| {
             runtime.ignore(val);
-            try root.encode_MIMO_UE_Parameters_v1430(b, &val.*);
+            try internal.encode_MIMO_UE_Parameters_v1430(b, &val.*);
         }
     }
     if (v.number_of_blind_decodes_uss_r15 != null) {
@@ -217,119 +271,136 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const PhyLayerParameters_v1530_Stti_S
         b.setPath("PhyLayerParameters_v1530_Stti_SPT_Capabilities_r15.pdsch-SlotSubslotPDSCH-Decoding-r15");
         if (v.pdsch_slot_subslot_pdsch_decoding_r15) |*val| {
             runtime.ignore(val);
-            try b.encodeEnumerated(@as(i64, val.*), 1);
+            const _enum_int_1841: i64 = @intFromEnum(val.*);
+            try b.encodeEnumerated(_enum_int_1841, 1);
         }
     }
     if (v.power_uci_slot_pusch != null) {
         b.setPath("PhyLayerParameters_v1530_Stti_SPT_Capabilities_r15.powerUCI-SlotPUSCH");
         if (v.power_uci_slot_pusch) |*val| {
             runtime.ignore(val);
-            try b.encodeEnumerated(@as(i64, val.*), 1);
+            const _enum_int_1842: i64 = @intFromEnum(val.*);
+            try b.encodeEnumerated(_enum_int_1842, 1);
         }
     }
     if (v.power_uci_subslot_pusch != null) {
         b.setPath("PhyLayerParameters_v1530_Stti_SPT_Capabilities_r15.powerUCI-SubslotPUSCH");
         if (v.power_uci_subslot_pusch) |*val| {
             runtime.ignore(val);
-            try b.encodeEnumerated(@as(i64, val.*), 1);
+            const _enum_int_1843: i64 = @intFromEnum(val.*);
+            try b.encodeEnumerated(_enum_int_1843, 1);
         }
     }
     if (v.slot_pdsch_tx_div_tm9and10 != null) {
         b.setPath("PhyLayerParameters_v1530_Stti_SPT_Capabilities_r15.slotPDSCH-TxDiv-TM9and10");
         if (v.slot_pdsch_tx_div_tm9and10) |*val| {
             runtime.ignore(val);
-            try b.encodeEnumerated(@as(i64, val.*), 1);
+            const _enum_int_1844: i64 = @intFromEnum(val.*);
+            try b.encodeEnumerated(_enum_int_1844, 1);
         }
     }
     if (v.subslot_pdsch_tx_div_tm9and10 != null) {
         b.setPath("PhyLayerParameters_v1530_Stti_SPT_Capabilities_r15.subslotPDSCH-TxDiv-TM9and10");
         if (v.subslot_pdsch_tx_div_tm9and10) |*val| {
             runtime.ignore(val);
-            try b.encodeEnumerated(@as(i64, val.*), 1);
+            const _enum_int_1845: i64 = @intFromEnum(val.*);
+            try b.encodeEnumerated(_enum_int_1845, 1);
         }
     }
     if (v.spdcch_different_rs_types_r15 != null) {
         b.setPath("PhyLayerParameters_v1530_Stti_SPT_Capabilities_r15.spdcch-differentRS-types-r15");
         if (v.spdcch_different_rs_types_r15) |*val| {
             runtime.ignore(val);
-            try b.encodeEnumerated(@as(i64, val.*), 1);
+            const _enum_int_1846: i64 = @intFromEnum(val.*);
+            try b.encodeEnumerated(_enum_int_1846, 1);
         }
     }
     if (v.srs_dci7_triggering_fs2_r15 != null) {
         b.setPath("PhyLayerParameters_v1530_Stti_SPT_Capabilities_r15.srs-DCI7-TriggeringFS2-r15");
         if (v.srs_dci7_triggering_fs2_r15) |*val| {
             runtime.ignore(val);
-            try b.encodeEnumerated(@as(i64, val.*), 1);
+            const _enum_int_1847: i64 = @intFromEnum(val.*);
+            try b.encodeEnumerated(_enum_int_1847, 1);
         }
     }
     if (v.sps_cyclic_shift_r15 != null) {
         b.setPath("PhyLayerParameters_v1530_Stti_SPT_Capabilities_r15.sps-cyclicShift-r15");
         if (v.sps_cyclic_shift_r15) |*val| {
             runtime.ignore(val);
-            try b.encodeEnumerated(@as(i64, val.*), 1);
+            const _enum_int_1848: i64 = @intFromEnum(val.*);
+            try b.encodeEnumerated(_enum_int_1848, 1);
         }
     }
     if (v.spdcch_reuse_r15 != null) {
         b.setPath("PhyLayerParameters_v1530_Stti_SPT_Capabilities_r15.spdcch-Reuse-r15");
         if (v.spdcch_reuse_r15) |*val| {
             runtime.ignore(val);
-            try b.encodeEnumerated(@as(i64, val.*), 1);
+            const _enum_int_1849: i64 = @intFromEnum(val.*);
+            try b.encodeEnumerated(_enum_int_1849, 1);
         }
     }
     if (v.sps_stti_r15 != null) {
         b.setPath("PhyLayerParameters_v1530_Stti_SPT_Capabilities_r15.sps-STTI-r15");
         if (v.sps_stti_r15) |*val| {
             runtime.ignore(val);
-            try b.encodeEnumerated(@as(i64, val.*), 3);
+            const _enum_int_1850: i64 = @intFromEnum(val.*);
+            try b.encodeEnumerated(_enum_int_1850, 3);
         }
     }
     if (v.tm8_slot_pdsch_r15 != null) {
         b.setPath("PhyLayerParameters_v1530_Stti_SPT_Capabilities_r15.tm8-slotPDSCH-r15");
         if (v.tm8_slot_pdsch_r15) |*val| {
             runtime.ignore(val);
-            try b.encodeEnumerated(@as(i64, val.*), 1);
+            const _enum_int_1851: i64 = @intFromEnum(val.*);
+            try b.encodeEnumerated(_enum_int_1851, 1);
         }
     }
     if (v.tm9_slot_subslot_r15 != null) {
         b.setPath("PhyLayerParameters_v1530_Stti_SPT_Capabilities_r15.tm9-slotSubslot-r15");
         if (v.tm9_slot_subslot_r15) |*val| {
             runtime.ignore(val);
-            try b.encodeEnumerated(@as(i64, val.*), 1);
+            const _enum_int_1852: i64 = @intFromEnum(val.*);
+            try b.encodeEnumerated(_enum_int_1852, 1);
         }
     }
     if (v.tm9_slot_subslot_mbsfn_r15 != null) {
         b.setPath("PhyLayerParameters_v1530_Stti_SPT_Capabilities_r15.tm9-slotSubslotMBSFN-r15");
         if (v.tm9_slot_subslot_mbsfn_r15) |*val| {
             runtime.ignore(val);
-            try b.encodeEnumerated(@as(i64, val.*), 1);
+            const _enum_int_1853: i64 = @intFromEnum(val.*);
+            try b.encodeEnumerated(_enum_int_1853, 1);
         }
     }
     if (v.tm10_slot_subslot_r15 != null) {
         b.setPath("PhyLayerParameters_v1530_Stti_SPT_Capabilities_r15.tm10-slotSubslot-r15");
         if (v.tm10_slot_subslot_r15) |*val| {
             runtime.ignore(val);
-            try b.encodeEnumerated(@as(i64, val.*), 1);
+            const _enum_int_1854: i64 = @intFromEnum(val.*);
+            try b.encodeEnumerated(_enum_int_1854, 1);
         }
     }
     if (v.tm10_slot_subslot_mbsfn_r15 != null) {
         b.setPath("PhyLayerParameters_v1530_Stti_SPT_Capabilities_r15.tm10-slotSubslotMBSFN-r15");
         if (v.tm10_slot_subslot_mbsfn_r15) |*val| {
             runtime.ignore(val);
-            try b.encodeEnumerated(@as(i64, val.*), 1);
+            const _enum_int_1855: i64 = @intFromEnum(val.*);
+            try b.encodeEnumerated(_enum_int_1855, 1);
         }
     }
     if (v.tx_div_spucch_r15 != null) {
         b.setPath("PhyLayerParameters_v1530_Stti_SPT_Capabilities_r15.txDiv-SPUCCH-r15");
         if (v.tx_div_spucch_r15) |*val| {
             runtime.ignore(val);
-            try b.encodeEnumerated(@as(i64, val.*), 1);
+            const _enum_int_1856: i64 = @intFromEnum(val.*);
+            try b.encodeEnumerated(_enum_int_1856, 1);
         }
     }
     if (v.ul_async_harq_sharing_diff_tti_lengths_r15 != null) {
         b.setPath("PhyLayerParameters_v1530_Stti_SPT_Capabilities_r15.ul-AsyncHarqSharingDiff-TTI-Lengths-r15");
         if (v.ul_async_harq_sharing_diff_tti_lengths_r15) |*val| {
             runtime.ignore(val);
-            try b.encodeEnumerated(@as(i64, val.*), 1);
+            const _enum_int_1857: i64 = @intFromEnum(val.*);
+            try b.encodeEnumerated(_enum_int_1857, 1);
         }
     }
 }
@@ -375,55 +446,55 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!PhyLayerParameters_v1530_St
     const _p_33 = try b.decodeBoolean();
     if (_p_0) {
         b.setPath("PhyLayerParameters_v1530_Stti_SPT_Capabilities_r15.aperiodicCsi-ReportingSTTI-r15");
-        v.aperiodic_csi_reporting_stti_r15 = try b.decodeEnumerated(1);
+        v.aperiodic_csi_reporting_stti_r15 = @enumFromInt(try b.decodeEnumerated(1));
     } else {
         v.aperiodic_csi_reporting_stti_r15 = null;
     }
     if (_p_1) {
         b.setPath("PhyLayerParameters_v1530_Stti_SPT_Capabilities_r15.dmrs-BasedSPDCCH-MBSFN-r15");
-        v.dmrs_based_spdcch_mbsfn_r15 = try b.decodeEnumerated(1);
+        v.dmrs_based_spdcch_mbsfn_r15 = @enumFromInt(try b.decodeEnumerated(1));
     } else {
         v.dmrs_based_spdcch_mbsfn_r15 = null;
     }
     if (_p_2) {
         b.setPath("PhyLayerParameters_v1530_Stti_SPT_Capabilities_r15.dmrs-BasedSPDCCH-nonMBSFN-r15");
-        v.dmrs_based_spdcch_non_mbsfn_r15 = try b.decodeEnumerated(1);
+        v.dmrs_based_spdcch_non_mbsfn_r15 = @enumFromInt(try b.decodeEnumerated(1));
     } else {
         v.dmrs_based_spdcch_non_mbsfn_r15 = null;
     }
     if (_p_3) {
         b.setPath("PhyLayerParameters_v1530_Stti_SPT_Capabilities_r15.dmrs-PositionPattern-r15");
-        v.dmrs_position_pattern_r15 = try b.decodeEnumerated(1);
+        v.dmrs_position_pattern_r15 = @enumFromInt(try b.decodeEnumerated(1));
     } else {
         v.dmrs_position_pattern_r15 = null;
     }
     if (_p_4) {
         b.setPath("PhyLayerParameters_v1530_Stti_SPT_Capabilities_r15.dmrs-SharingSubslotPDSCH-r15");
-        v.dmrs_sharing_subslot_pdsch_r15 = try b.decodeEnumerated(1);
+        v.dmrs_sharing_subslot_pdsch_r15 = @enumFromInt(try b.decodeEnumerated(1));
     } else {
         v.dmrs_sharing_subslot_pdsch_r15 = null;
     }
     if (_p_5) {
         b.setPath("PhyLayerParameters_v1530_Stti_SPT_Capabilities_r15.dmrs-RepetitionSubslotPDSCH-r15");
-        v.dmrs_repetition_subslot_pdsch_r15 = try b.decodeEnumerated(1);
+        v.dmrs_repetition_subslot_pdsch_r15 = @enumFromInt(try b.decodeEnumerated(1));
     } else {
         v.dmrs_repetition_subslot_pdsch_r15 = null;
     }
     if (_p_6) {
         b.setPath("PhyLayerParameters_v1530_Stti_SPT_Capabilities_r15.epdcch-SPT-differentCells-r15");
-        v.epdcch_spt_different_cells_r15 = try b.decodeEnumerated(1);
+        v.epdcch_spt_different_cells_r15 = @enumFromInt(try b.decodeEnumerated(1));
     } else {
         v.epdcch_spt_different_cells_r15 = null;
     }
     if (_p_7) {
         b.setPath("PhyLayerParameters_v1530_Stti_SPT_Capabilities_r15.epdcch-STTI-differentCells-r15");
-        v.epdcch_stti_different_cells_r15 = try b.decodeEnumerated(1);
+        v.epdcch_stti_different_cells_r15 = @enumFromInt(try b.decodeEnumerated(1));
     } else {
         v.epdcch_stti_different_cells_r15 = null;
     }
     if (_p_8) {
         b.setPath("PhyLayerParameters_v1530_Stti_SPT_Capabilities_r15.maxLayersSlotOrSubslotPUSCH-r15");
-        v.max_layers_slot_or_subslot_pusch_r15 = try b.decodeEnumerated(3);
+        v.max_layers_slot_or_subslot_pusch_r15 = @enumFromInt(try b.decodeEnumerated(3));
     } else {
         v.max_layers_slot_or_subslot_pusch_r15 = null;
     }
@@ -459,13 +530,13 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!PhyLayerParameters_v1530_St
     }
     if (_p_14) {
         b.setPath("PhyLayerParameters_v1530_Stti_SPT_Capabilities_r15.mimo-UE-ParametersSTTI-r15");
-        v.mimo_ue_parameters_stti_r15 = try root.decode_MIMO_UE_Parameters_r13(b);
+        v.mimo_ue_parameters_stti_r15 = try internal.decode_MIMO_UE_Parameters_r13(b);
     } else {
         v.mimo_ue_parameters_stti_r15 = null;
     }
     if (_p_15) {
         b.setPath("PhyLayerParameters_v1530_Stti_SPT_Capabilities_r15.mimo-UE-ParametersSTTI-v1530");
-        v.mimo_ue_parameters_stti_v1530 = try root.decode_MIMO_UE_Parameters_v1430(b);
+        v.mimo_ue_parameters_stti_v1530 = try internal.decode_MIMO_UE_Parameters_v1430(b);
     } else {
         v.mimo_ue_parameters_stti_v1530 = null;
     }
@@ -477,103 +548,103 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!PhyLayerParameters_v1530_St
     }
     if (_p_17) {
         b.setPath("PhyLayerParameters_v1530_Stti_SPT_Capabilities_r15.pdsch-SlotSubslotPDSCH-Decoding-r15");
-        v.pdsch_slot_subslot_pdsch_decoding_r15 = try b.decodeEnumerated(1);
+        v.pdsch_slot_subslot_pdsch_decoding_r15 = @enumFromInt(try b.decodeEnumerated(1));
     } else {
         v.pdsch_slot_subslot_pdsch_decoding_r15 = null;
     }
     if (_p_18) {
         b.setPath("PhyLayerParameters_v1530_Stti_SPT_Capabilities_r15.powerUCI-SlotPUSCH");
-        v.power_uci_slot_pusch = try b.decodeEnumerated(1);
+        v.power_uci_slot_pusch = @enumFromInt(try b.decodeEnumerated(1));
     } else {
         v.power_uci_slot_pusch = null;
     }
     if (_p_19) {
         b.setPath("PhyLayerParameters_v1530_Stti_SPT_Capabilities_r15.powerUCI-SubslotPUSCH");
-        v.power_uci_subslot_pusch = try b.decodeEnumerated(1);
+        v.power_uci_subslot_pusch = @enumFromInt(try b.decodeEnumerated(1));
     } else {
         v.power_uci_subslot_pusch = null;
     }
     if (_p_20) {
         b.setPath("PhyLayerParameters_v1530_Stti_SPT_Capabilities_r15.slotPDSCH-TxDiv-TM9and10");
-        v.slot_pdsch_tx_div_tm9and10 = try b.decodeEnumerated(1);
+        v.slot_pdsch_tx_div_tm9and10 = @enumFromInt(try b.decodeEnumerated(1));
     } else {
         v.slot_pdsch_tx_div_tm9and10 = null;
     }
     if (_p_21) {
         b.setPath("PhyLayerParameters_v1530_Stti_SPT_Capabilities_r15.subslotPDSCH-TxDiv-TM9and10");
-        v.subslot_pdsch_tx_div_tm9and10 = try b.decodeEnumerated(1);
+        v.subslot_pdsch_tx_div_tm9and10 = @enumFromInt(try b.decodeEnumerated(1));
     } else {
         v.subslot_pdsch_tx_div_tm9and10 = null;
     }
     if (_p_22) {
         b.setPath("PhyLayerParameters_v1530_Stti_SPT_Capabilities_r15.spdcch-differentRS-types-r15");
-        v.spdcch_different_rs_types_r15 = try b.decodeEnumerated(1);
+        v.spdcch_different_rs_types_r15 = @enumFromInt(try b.decodeEnumerated(1));
     } else {
         v.spdcch_different_rs_types_r15 = null;
     }
     if (_p_23) {
         b.setPath("PhyLayerParameters_v1530_Stti_SPT_Capabilities_r15.srs-DCI7-TriggeringFS2-r15");
-        v.srs_dci7_triggering_fs2_r15 = try b.decodeEnumerated(1);
+        v.srs_dci7_triggering_fs2_r15 = @enumFromInt(try b.decodeEnumerated(1));
     } else {
         v.srs_dci7_triggering_fs2_r15 = null;
     }
     if (_p_24) {
         b.setPath("PhyLayerParameters_v1530_Stti_SPT_Capabilities_r15.sps-cyclicShift-r15");
-        v.sps_cyclic_shift_r15 = try b.decodeEnumerated(1);
+        v.sps_cyclic_shift_r15 = @enumFromInt(try b.decodeEnumerated(1));
     } else {
         v.sps_cyclic_shift_r15 = null;
     }
     if (_p_25) {
         b.setPath("PhyLayerParameters_v1530_Stti_SPT_Capabilities_r15.spdcch-Reuse-r15");
-        v.spdcch_reuse_r15 = try b.decodeEnumerated(1);
+        v.spdcch_reuse_r15 = @enumFromInt(try b.decodeEnumerated(1));
     } else {
         v.spdcch_reuse_r15 = null;
     }
     if (_p_26) {
         b.setPath("PhyLayerParameters_v1530_Stti_SPT_Capabilities_r15.sps-STTI-r15");
-        v.sps_stti_r15 = try b.decodeEnumerated(3);
+        v.sps_stti_r15 = @enumFromInt(try b.decodeEnumerated(3));
     } else {
         v.sps_stti_r15 = null;
     }
     if (_p_27) {
         b.setPath("PhyLayerParameters_v1530_Stti_SPT_Capabilities_r15.tm8-slotPDSCH-r15");
-        v.tm8_slot_pdsch_r15 = try b.decodeEnumerated(1);
+        v.tm8_slot_pdsch_r15 = @enumFromInt(try b.decodeEnumerated(1));
     } else {
         v.tm8_slot_pdsch_r15 = null;
     }
     if (_p_28) {
         b.setPath("PhyLayerParameters_v1530_Stti_SPT_Capabilities_r15.tm9-slotSubslot-r15");
-        v.tm9_slot_subslot_r15 = try b.decodeEnumerated(1);
+        v.tm9_slot_subslot_r15 = @enumFromInt(try b.decodeEnumerated(1));
     } else {
         v.tm9_slot_subslot_r15 = null;
     }
     if (_p_29) {
         b.setPath("PhyLayerParameters_v1530_Stti_SPT_Capabilities_r15.tm9-slotSubslotMBSFN-r15");
-        v.tm9_slot_subslot_mbsfn_r15 = try b.decodeEnumerated(1);
+        v.tm9_slot_subslot_mbsfn_r15 = @enumFromInt(try b.decodeEnumerated(1));
     } else {
         v.tm9_slot_subslot_mbsfn_r15 = null;
     }
     if (_p_30) {
         b.setPath("PhyLayerParameters_v1530_Stti_SPT_Capabilities_r15.tm10-slotSubslot-r15");
-        v.tm10_slot_subslot_r15 = try b.decodeEnumerated(1);
+        v.tm10_slot_subslot_r15 = @enumFromInt(try b.decodeEnumerated(1));
     } else {
         v.tm10_slot_subslot_r15 = null;
     }
     if (_p_31) {
         b.setPath("PhyLayerParameters_v1530_Stti_SPT_Capabilities_r15.tm10-slotSubslotMBSFN-r15");
-        v.tm10_slot_subslot_mbsfn_r15 = try b.decodeEnumerated(1);
+        v.tm10_slot_subslot_mbsfn_r15 = @enumFromInt(try b.decodeEnumerated(1));
     } else {
         v.tm10_slot_subslot_mbsfn_r15 = null;
     }
     if (_p_32) {
         b.setPath("PhyLayerParameters_v1530_Stti_SPT_Capabilities_r15.txDiv-SPUCCH-r15");
-        v.tx_div_spucch_r15 = try b.decodeEnumerated(1);
+        v.tx_div_spucch_r15 = @enumFromInt(try b.decodeEnumerated(1));
     } else {
         v.tx_div_spucch_r15 = null;
     }
     if (_p_33) {
         b.setPath("PhyLayerParameters_v1530_Stti_SPT_Capabilities_r15.ul-AsyncHarqSharingDiff-TTI-Lengths-r15");
-        v.ul_async_harq_sharing_diff_tti_lengths_r15 = try b.decodeEnumerated(1);
+        v.ul_async_harq_sharing_diff_tti_lengths_r15 = @enumFromInt(try b.decodeEnumerated(1));
     } else {
         v.ul_async_harq_sharing_diff_tti_lengths_r15 = null;
     }

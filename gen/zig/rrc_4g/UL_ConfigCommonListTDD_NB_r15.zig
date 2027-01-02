@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // UL_ConfigCommonListTDD_NB_r15 is a SEQUENCE OF type
 pub const UL_ConfigCommonListTDD_NB_r15 = []root.UL_ConfigCommonTDD_NB_r15;
@@ -11,7 +12,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const UL_ConfigCommonListTDD_NB_r15) 
     b.setPath("UL_ConfigCommonListTDD_NB_r15");
     try runtime.encodeList(b, root.UL_ConfigCommonTDD_NB_r15, v.*, 1, 15, false, struct {
         fn item(enc: *runtime.Encoder, item_val: *const root.UL_ConfigCommonTDD_NB_r15) runtime.Error!void {
-            try root.encode_UL_ConfigCommonTDD_NB_r15(enc, &item_val.*);
+            try internal.encode_UL_ConfigCommonTDD_NB_r15(enc, &item_val.*);
         }
     }.item);
 }
@@ -22,7 +23,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!UL_ConfigCommonListTDD_NB_r
     b.setPath("UL_ConfigCommonListTDD_NB_r15");
     return try runtime.decodeList(b, root.UL_ConfigCommonTDD_NB_r15, 1, 15, false, struct {
         fn item(dec: *runtime.Decoder) runtime.Error!root.UL_ConfigCommonTDD_NB_r15 {
-            return try root.decode_UL_ConfigCommonTDD_NB_r15(dec);
+            return try internal.decode_UL_ConfigCommonTDD_NB_r15(dec);
         }
     }.item);
 }

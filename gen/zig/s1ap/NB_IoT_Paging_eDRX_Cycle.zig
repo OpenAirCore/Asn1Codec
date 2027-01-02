@@ -3,18 +3,36 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // NB_IoT_Paging_eDRX_Cycle is an ENUMERATED type
-pub const NB_IoT_Paging_eDRX_Cycle = i64;
+pub const NB_IoT_Paging_eDRX_Cycle = enum(i64) {
+    hf2 = 0,
+    hf4 = 1,
+    hf6 = 2,
+    hf8 = 3,
+    hf10 = 4,
+    hf12 = 5,
+    hf14 = 6,
+    hf16 = 7,
+    hf32 = 8,
+    hf64 = 9,
+    hf128 = 10,
+    hf256 = 11,
+    hf512 = 12,
+    hf1024 = 13,
+    _,
+};
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const NB_IoT_Paging_eDRX_Cycle) runtime.Error!void {
     b.setPath("NB_IoT_Paging_eDRX_Cycle");
-    if (v.* < 14) {
+    const _int: i64 = @intFromEnum(v.*);
+    if (_int < 14) {
         try b.encodeBoolean(false);
-        try b.encodeConstrainedInt(v.*, 0, 13);
+        try b.encodeConstrainedInt(_int, 0, 13);
     } else {
         try b.encodeBoolean(true);
-        try b.encodeNormallySmallLength(v.* - 14);
+        try b.encodeNormallySmallLength(_int - 14);
     }
 }
 
@@ -25,9 +43,27 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!NB_IoT_Paging_eDRX_Cycle {
     const ext = try b.decodeBoolean();
     if (ext) {
         const ns = try b.decodeNormallySmallLength();
-        return 14 + ns;
+        const _raw = std.math.add(i64, 14, ns) catch return b.fail(error.ConstraintViolation);
+        return @enumFromInt(_raw);
     }
-    return try b.decodeConstrainedInt(0, 13);
+    const _raw = try b.decodeConstrainedInt(0, 13);
+    return switch (_raw) {
+        0 => .hf2,
+        1 => .hf4,
+        2 => .hf6,
+        3 => .hf8,
+        4 => .hf10,
+        5 => .hf12,
+        6 => .hf14,
+        7 => .hf16,
+        8 => .hf32,
+        9 => .hf64,
+        10 => .hf128,
+        11 => .hf256,
+        12 => .hf512,
+        13 => .hf1024,
+        else => return b.fail(error.InvalidEnum),
+    };
 }
 
 pub fn validateImpl(v: *const NB_IoT_Paging_eDRX_Cycle) runtime.Error!void { _ = v; }

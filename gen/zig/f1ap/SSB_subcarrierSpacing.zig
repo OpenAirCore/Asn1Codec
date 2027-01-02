@@ -3,18 +3,29 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // SSB_subcarrierSpacing is an ENUMERATED type
-pub const SSB_subcarrierSpacing = i64;
+pub const SSB_subcarrierSpacing = enum(i64) {
+    k_hz15 = 0,
+    k_hz30 = 1,
+    k_hz120 = 2,
+    k_hz240 = 3,
+    spare3 = 4,
+    spare2 = 5,
+    spare1 = 6,
+    _,
+};
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const SSB_subcarrierSpacing) runtime.Error!void {
     b.setPath("SSB_subcarrierSpacing");
-    if (v.* < 7) {
+    const _int: i64 = @intFromEnum(v.*);
+    if (_int < 7) {
         try b.encodeBoolean(false);
-        try b.encodeConstrainedInt(v.*, 0, 6);
+        try b.encodeConstrainedInt(_int, 0, 6);
     } else {
         try b.encodeBoolean(true);
-        try b.encodeNormallySmallLength(v.* - 7);
+        try b.encodeNormallySmallLength(_int - 7);
     }
 }
 
@@ -25,9 +36,20 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SSB_subcarrierSpacing {
     const ext = try b.decodeBoolean();
     if (ext) {
         const ns = try b.decodeNormallySmallLength();
-        return 7 + ns;
+        const _raw = std.math.add(i64, 7, ns) catch return b.fail(error.ConstraintViolation);
+        return @enumFromInt(_raw);
     }
-    return try b.decodeConstrainedInt(0, 6);
+    const _raw = try b.decodeConstrainedInt(0, 6);
+    return switch (_raw) {
+        0 => .k_hz15,
+        1 => .k_hz30,
+        2 => .k_hz120,
+        3 => .k_hz240,
+        4 => .spare3,
+        5 => .spare2,
+        6 => .spare1,
+        else => return b.fail(error.InvalidEnum),
+    };
 }
 
 pub fn validateImpl(v: *const SSB_subcarrierSpacing) runtime.Error!void { _ = v; }

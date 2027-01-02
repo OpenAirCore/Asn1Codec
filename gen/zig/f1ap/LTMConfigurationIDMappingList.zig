@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // LTMConfigurationIDMappingList is a SEQUENCE OF type
 pub const LTMConfigurationIDMappingList = []root.LTMConfigurationIDMapping_Item;
@@ -11,7 +12,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const LTMConfigurationIDMappingList) 
     b.setPath("LTMConfigurationIDMappingList");
     try runtime.encodeList(b, root.LTMConfigurationIDMapping_Item, v.*, 1, root.maxnoofLTMCells, false, struct {
         fn item(enc: *runtime.Encoder, item_val: *const root.LTMConfigurationIDMapping_Item) runtime.Error!void {
-            try root.encode_LTMConfigurationIDMapping_Item(enc, &item_val.*);
+            try internal.encode_LTMConfigurationIDMapping_Item(enc, &item_val.*);
         }
     }.item);
 }
@@ -22,7 +23,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!LTMConfigurationIDMappingLi
     b.setPath("LTMConfigurationIDMappingList");
     return try runtime.decodeList(b, root.LTMConfigurationIDMapping_Item, 1, root.maxnoofLTMCells, false, struct {
         fn item(dec: *runtime.Decoder) runtime.Error!root.LTMConfigurationIDMapping_Item {
-            return try root.decode_LTMConfigurationIDMapping_Item(dec);
+            return try internal.decode_LTMConfigurationIDMapping_Item(dec);
         }
     }.item);
 }

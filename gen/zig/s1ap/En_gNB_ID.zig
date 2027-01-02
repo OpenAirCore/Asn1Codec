@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // En_gNB_ID is a BIT STRING type
 pub const En_gNB_ID = runtime.BitString;

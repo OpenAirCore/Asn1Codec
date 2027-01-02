@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // EmergencyAreaID_Cancelled is a SEQUENCE OF type
 pub const EmergencyAreaID_Cancelled = []root.EmergencyAreaID_Cancelled_Item;
@@ -11,7 +12,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const EmergencyAreaID_Cancelled) runt
     b.setPath("EmergencyAreaID_Cancelled");
     try runtime.encodeList(b, root.EmergencyAreaID_Cancelled_Item, v.*, 1, root.maxnoofEmergencyAreaID, false, struct {
         fn item(enc: *runtime.Encoder, item_val: *const root.EmergencyAreaID_Cancelled_Item) runtime.Error!void {
-            try root.encode_EmergencyAreaID_Cancelled_Item(enc, &item_val.*);
+            try internal.encode_EmergencyAreaID_Cancelled_Item(enc, &item_val.*);
         }
     }.item);
 }
@@ -22,7 +23,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!EmergencyAreaID_Cancelled {
     b.setPath("EmergencyAreaID_Cancelled");
     return try runtime.decodeList(b, root.EmergencyAreaID_Cancelled_Item, 1, root.maxnoofEmergencyAreaID, false, struct {
         fn item(dec: *runtime.Decoder) runtime.Error!root.EmergencyAreaID_Cancelled_Item {
-            return try root.decode_EmergencyAreaID_Cancelled_Item(dec);
+            return try internal.decode_EmergencyAreaID_Cancelled_Item(dec);
         }
     }.item);
 }

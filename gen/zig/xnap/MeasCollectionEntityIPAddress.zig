@@ -3,22 +3,23 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // MeasCollectionEntityIPAddress is a reference to TransportLayerAddress
 pub const MeasCollectionEntityIPAddress = root.TransportLayerAddress;
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const MeasCollectionEntityIPAddress) runtime.Error!void {
     b.setPath("MeasCollectionEntityIPAddress");
-    return root.encode_TransportLayerAddress(b, v);
+    return internal.encode_TransportLayerAddress(b, v);
 }
 
 pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!MeasCollectionEntityIPAddress {
     try b.enter();
     defer b.leave();
     b.setPath("MeasCollectionEntityIPAddress");
-    return root.decode_TransportLayerAddress(b);
+    return internal.decode_TransportLayerAddress(b);
 }
 
 pub fn validateImpl(v: *const MeasCollectionEntityIPAddress) runtime.Error!void {
-    return root.validate_TransportLayerAddress(v);
+    return internal.validate_TransportLayerAddress(v);
 }

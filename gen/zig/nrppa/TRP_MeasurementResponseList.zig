@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // TRP_MeasurementResponseList is a SEQUENCE OF type
 pub const TRP_MeasurementResponseList = []root.TRP_MeasurementResponseItem;
@@ -11,7 +12,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const TRP_MeasurementResponseList) ru
     b.setPath("TRP_MeasurementResponseList");
     try runtime.encodeList(b, root.TRP_MeasurementResponseItem, v.*, 1, root.maxNoOfMeasTRPs, false, struct {
         fn item(enc: *runtime.Encoder, item_val: *const root.TRP_MeasurementResponseItem) runtime.Error!void {
-            try root.encode_TRP_MeasurementResponseItem(enc, &item_val.*);
+            try internal.encode_TRP_MeasurementResponseItem(enc, &item_val.*);
         }
     }.item);
 }
@@ -22,7 +23,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!TRP_MeasurementResponseList
     b.setPath("TRP_MeasurementResponseList");
     return try runtime.decodeList(b, root.TRP_MeasurementResponseItem, 1, root.maxNoOfMeasTRPs, false, struct {
         fn item(dec: *runtime.Decoder) runtime.Error!root.TRP_MeasurementResponseItem {
-            return try root.decode_TRP_MeasurementResponseItem(dec);
+            return try internal.decode_TRP_MeasurementResponseItem(dec);
         }
     }.item);
 }

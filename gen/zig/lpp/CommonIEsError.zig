@@ -3,37 +3,58 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
+
+pub const CommonIEsError_ErrorCause = enum(i64) { undefined = 0, lpp_message_header_error = 1, lpp_message_body_error = 2, epdu_error = 3, incorrect_data_value = 4, lpp_segmentation_error_v1450 = 5, _, };
 
 // CommonIEsError is a SEQUENCE type
 pub const CommonIEsError = struct {
-    error_cause: i64 = 0,
+    error_cause: CommonIEsError_ErrorCause = @as(CommonIEsError_ErrorCause, .undefined),
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const CommonIEsError) runtime.Error!void {
     b.setPath("CommonIEsError");
     b.setPath("CommonIEsError.errorCause");
-    if (v.error_cause < 5) {
+    const _enum_int_49: i64 = @intFromEnum(v.error_cause);
+    if (_enum_int_49 < 5) {
         try b.encodeBoolean(false);
-        try b.encodeConstrainedInt(@as(i64, v.error_cause), 0, 4);
+        try b.encodeConstrainedInt(_enum_int_49, 0, 4);
     } else {
         try b.encodeBoolean(true);
-        try b.encodeNormallySmallLength(@as(i64, v.error_cause) - 5);
+        try b.encodeNormallySmallLength(_enum_int_49 - 5);
     }
 }
 
@@ -43,12 +64,13 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!CommonIEsError {
     b.setPath("CommonIEsError");
     var v: CommonIEsError = .{};
     b.setPath("CommonIEsError.errorCause");
-    const _ext_val_15 = try b.decodeBoolean();
-    if (_ext_val_15) {
-        const _ns_val_16 = try b.decodeNormallySmallLength();
-        v.error_cause = 5 + _ns_val_16;
+    const _ext_val_50 = try b.decodeBoolean();
+    if (_ext_val_50) {
+        const _ns_val_51 = try b.decodeNormallySmallLength();
+        const _enum_raw_52 = std.math.add(i64, 5, _ns_val_51) catch return b.fail(error.ConstraintViolation);
+        v.error_cause = @enumFromInt(_enum_raw_52);
     } else {
-        v.error_cause = try b.decodeConstrainedInt(0, 4);
+        v.error_cause = @enumFromInt(try b.decodeConstrainedInt(0, 4));
     }
     return v;
 }

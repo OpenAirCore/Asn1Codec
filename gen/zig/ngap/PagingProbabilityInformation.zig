@@ -3,18 +3,43 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // PagingProbabilityInformation is an ENUMERATED type
-pub const PagingProbabilityInformation = i64;
+pub const PagingProbabilityInformation = enum(i64) {
+    p00 = 0,
+    p05 = 1,
+    p10 = 2,
+    p15 = 3,
+    p20 = 4,
+    p25 = 5,
+    p30 = 6,
+    p35 = 7,
+    p40 = 8,
+    p45 = 9,
+    p50 = 10,
+    p55 = 11,
+    p60 = 12,
+    p65 = 13,
+    p70 = 14,
+    p75 = 15,
+    p80 = 16,
+    p85 = 17,
+    p90 = 18,
+    p95 = 19,
+    p100 = 20,
+    _,
+};
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const PagingProbabilityInformation) runtime.Error!void {
     b.setPath("PagingProbabilityInformation");
-    if (v.* < 21) {
+    const _int: i64 = @intFromEnum(v.*);
+    if (_int < 21) {
         try b.encodeBoolean(false);
-        try b.encodeConstrainedInt(v.*, 0, 20);
+        try b.encodeConstrainedInt(_int, 0, 20);
     } else {
         try b.encodeBoolean(true);
-        try b.encodeNormallySmallLength(v.* - 21);
+        try b.encodeNormallySmallLength(_int - 21);
     }
 }
 
@@ -25,9 +50,34 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!PagingProbabilityInformatio
     const ext = try b.decodeBoolean();
     if (ext) {
         const ns = try b.decodeNormallySmallLength();
-        return 21 + ns;
+        const _raw = std.math.add(i64, 21, ns) catch return b.fail(error.ConstraintViolation);
+        return @enumFromInt(_raw);
     }
-    return try b.decodeConstrainedInt(0, 20);
+    const _raw = try b.decodeConstrainedInt(0, 20);
+    return switch (_raw) {
+        0 => .p00,
+        1 => .p05,
+        2 => .p10,
+        3 => .p15,
+        4 => .p20,
+        5 => .p25,
+        6 => .p30,
+        7 => .p35,
+        8 => .p40,
+        9 => .p45,
+        10 => .p50,
+        11 => .p55,
+        12 => .p60,
+        13 => .p65,
+        14 => .p70,
+        15 => .p75,
+        16 => .p80,
+        17 => .p85,
+        18 => .p90,
+        19 => .p95,
+        20 => .p100,
+        else => return b.fail(error.InvalidEnum),
+    };
 }
 
 pub fn validateImpl(v: *const PagingProbabilityInformation) runtime.Error!void { _ = v; }

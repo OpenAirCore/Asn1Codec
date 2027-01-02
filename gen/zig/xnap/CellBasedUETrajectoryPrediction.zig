@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // CellBasedUETrajectoryPrediction is a SEQUENCE OF type
 pub const CellBasedUETrajectoryPrediction = []root.PredictedUETrajectory_Item;
@@ -11,7 +12,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const CellBasedUETrajectoryPrediction
     b.setPath("CellBasedUETrajectoryPrediction");
     try runtime.encodeList(b, root.PredictedUETrajectory_Item, v.*, 1, root.maxnoofCellsTrajectoryPredict, false, struct {
         fn item(enc: *runtime.Encoder, item_val: *const root.PredictedUETrajectory_Item) runtime.Error!void {
-            try root.encode_PredictedUETrajectory_Item(enc, &item_val.*);
+            try internal.encode_PredictedUETrajectory_Item(enc, &item_val.*);
         }
     }.item);
 }
@@ -22,7 +23,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!CellBasedUETrajectoryPredic
     b.setPath("CellBasedUETrajectoryPrediction");
     return try runtime.decodeList(b, root.PredictedUETrajectory_Item, 1, root.maxnoofCellsTrajectoryPredict, false, struct {
         fn item(dec: *runtime.Decoder) runtime.Error!root.PredictedUETrajectory_Item {
-            return try root.decode_PredictedUETrajectory_Item(dec);
+            return try internal.decode_PredictedUETrajectory_Item(dec);
         }
     }.item);
 }

@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // NR_U_Channel_List is a SEQUENCE OF type
 pub const NR_U_Channel_List = []root.NR_U_Channel_Item;
@@ -11,7 +12,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const NR_U_Channel_List) runtime.Erro
     b.setPath("NR_U_Channel_List");
     try runtime.encodeList(b, root.NR_U_Channel_Item, v.*, 1, 16, false, struct {
         fn item(enc: *runtime.Encoder, item_val: *const root.NR_U_Channel_Item) runtime.Error!void {
-            try root.encode_NR_U_Channel_Item(enc, &item_val.*);
+            try internal.encode_NR_U_Channel_Item(enc, &item_val.*);
         }
     }.item);
 }
@@ -22,7 +23,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!NR_U_Channel_List {
     b.setPath("NR_U_Channel_List");
     return try runtime.decodeList(b, root.NR_U_Channel_Item, 1, 16, false, struct {
         fn item(dec: *runtime.Decoder) runtime.Error!root.NR_U_Channel_Item {
-            return try root.decode_NR_U_Channel_Item(dec);
+            return try internal.decode_NR_U_Channel_Item(dec);
         }
     }.item);
 }

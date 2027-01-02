@@ -3,11 +3,14 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
+
+pub const Local3dPointWithUncertaintyEllipsoid_r18_CartesianCoordinatesUnits_r18 = enum(i64) { mm = 0, cm = 1, dm = 2, m = 3, _, };
 
 // Local3dPointWithUncertaintyEllipsoid_r18 is a SEQUENCE type
 pub const Local3dPointWithUncertaintyEllipsoid_r18 = struct {
     local_origin_r18: root.ReferencePoint_r16 = .{},
-    cartesian_coordinates_units_r18: i64 = 0,
+    cartesian_coordinates_units_r18: Local3dPointWithUncertaintyEllipsoid_r18_CartesianCoordinatesUnits_r18 = @as(Local3dPointWithUncertaintyEllipsoid_r18_CartesianCoordinatesUnits_r18, .mm),
     x_value_r18: root.X_Value_r18 = .{},
     y_value_r18: root.Y_Value_r18 = .{},
     z_value_r18: root.Z_Value_r18 = .{},
@@ -18,20 +21,37 @@ pub const Local3dPointWithUncertaintyEllipsoid_r18 = struct {
     confidence_r18: i64 = 0,
     v_confidence_r18: ?i64 = null,
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
@@ -39,21 +59,22 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const Local3dPointWithUncertaintyElli
     b.setPath("Local3dPointWithUncertaintyEllipsoid_r18");
     try b.encodeBoolean(v.v_confidence_r18 != null);
     b.setPath("Local3dPointWithUncertaintyEllipsoid_r18.localOrigin-r18");
-    try root.encode_ReferencePoint_r16(b, &v.local_origin_r18);
+    try internal.encode_ReferencePoint_r16(b, &v.local_origin_r18);
     b.setPath("Local3dPointWithUncertaintyEllipsoid_r18.cartesianCoordinatesUnits-r18");
-    if (v.cartesian_coordinates_units_r18 < 4) {
+    const _enum_int_15: i64 = @intFromEnum(v.cartesian_coordinates_units_r18);
+    if (_enum_int_15 < 4) {
         try b.encodeBoolean(false);
-        try b.encodeConstrainedInt(@as(i64, v.cartesian_coordinates_units_r18), 0, 3);
+        try b.encodeConstrainedInt(_enum_int_15, 0, 3);
     } else {
         try b.encodeBoolean(true);
-        try b.encodeNormallySmallLength(@as(i64, v.cartesian_coordinates_units_r18) - 4);
+        try b.encodeNormallySmallLength(_enum_int_15 - 4);
     }
     b.setPath("Local3dPointWithUncertaintyEllipsoid_r18.x-value-r18");
-    try root.encode_X_Value_r18(b, &v.x_value_r18);
+    try internal.encode_X_Value_r18(b, &v.x_value_r18);
     b.setPath("Local3dPointWithUncertaintyEllipsoid_r18.y-value-r18");
-    try root.encode_Y_Value_r18(b, &v.y_value_r18);
+    try internal.encode_Y_Value_r18(b, &v.y_value_r18);
     b.setPath("Local3dPointWithUncertaintyEllipsoid_r18.z-value-r18");
-    try root.encode_Z_Value_r18(b, &v.z_value_r18);
+    try internal.encode_Z_Value_r18(b, &v.z_value_r18);
     b.setPath("Local3dPointWithUncertaintyEllipsoid_r18.uncertaintySemiMajor-r18");
     try b.encodeConstrainedInt(@as(i64, v.uncertainty_semi_major_r18), 0, 127);
     b.setPath("Local3dPointWithUncertaintyEllipsoid_r18.uncertaintySemiMinor-r18");
@@ -80,21 +101,22 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!Local3dPointWithUncertainty
     var v: Local3dPointWithUncertaintyEllipsoid_r18 = .{};
     const _p_10 = try b.decodeBoolean();
     b.setPath("Local3dPointWithUncertaintyEllipsoid_r18.localOrigin-r18");
-    v.local_origin_r18 = try root.decode_ReferencePoint_r16(b);
+    v.local_origin_r18 = try internal.decode_ReferencePoint_r16(b);
     b.setPath("Local3dPointWithUncertaintyEllipsoid_r18.cartesianCoordinatesUnits-r18");
-    const _ext_val_3 = try b.decodeBoolean();
-    if (_ext_val_3) {
-        const _ns_val_4 = try b.decodeNormallySmallLength();
-        v.cartesian_coordinates_units_r18 = 4 + _ns_val_4;
+    const _ext_val_16 = try b.decodeBoolean();
+    if (_ext_val_16) {
+        const _ns_val_17 = try b.decodeNormallySmallLength();
+        const _enum_raw_18 = std.math.add(i64, 4, _ns_val_17) catch return b.fail(error.ConstraintViolation);
+        v.cartesian_coordinates_units_r18 = @enumFromInt(_enum_raw_18);
     } else {
-        v.cartesian_coordinates_units_r18 = try b.decodeConstrainedInt(0, 3);
+        v.cartesian_coordinates_units_r18 = @enumFromInt(try b.decodeConstrainedInt(0, 3));
     }
     b.setPath("Local3dPointWithUncertaintyEllipsoid_r18.x-value-r18");
-    v.x_value_r18 = try root.decode_X_Value_r18(b);
+    v.x_value_r18 = try internal.decode_X_Value_r18(b);
     b.setPath("Local3dPointWithUncertaintyEllipsoid_r18.y-value-r18");
-    v.y_value_r18 = try root.decode_Y_Value_r18(b);
+    v.y_value_r18 = try internal.decode_Y_Value_r18(b);
     b.setPath("Local3dPointWithUncertaintyEllipsoid_r18.z-value-r18");
-    v.z_value_r18 = try root.decode_Z_Value_r18(b);
+    v.z_value_r18 = try internal.decode_Z_Value_r18(b);
     b.setPath("Local3dPointWithUncertaintyEllipsoid_r18.uncertaintySemiMajor-r18");
     v.uncertainty_semi_major_r18 = try b.decodeConstrainedInt(0, 127);
     b.setPath("Local3dPointWithUncertaintyEllipsoid_r18.uncertaintySemiMinor-r18");

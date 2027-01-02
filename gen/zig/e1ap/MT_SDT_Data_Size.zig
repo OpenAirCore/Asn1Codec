@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // MT_SDT_Data_Size is an INTEGER type
 pub const MT_SDT_Data_Size = i64;

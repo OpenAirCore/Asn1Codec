@@ -3,22 +3,23 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // MobilityHistoryReport_r16 is a reference to VisitedCellInfoList_r16
 pub const MobilityHistoryReport_r16 = root.VisitedCellInfoList_r16;
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const MobilityHistoryReport_r16) runtime.Error!void {
     b.setPath("MobilityHistoryReport_r16");
-    return root.encode_VisitedCellInfoList_r16(b, v);
+    return internal.encode_VisitedCellInfoList_r16(b, v);
 }
 
 pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!MobilityHistoryReport_r16 {
     try b.enter();
     defer b.leave();
     b.setPath("MobilityHistoryReport_r16");
-    return root.decode_VisitedCellInfoList_r16(b);
+    return internal.decode_VisitedCellInfoList_r16(b);
 }
 
 pub fn validateImpl(v: *const MobilityHistoryReport_r16) runtime.Error!void {
-    return root.validate_VisitedCellInfoList_r16(v);
+    return internal.validate_VisitedCellInfoList_r16(v);
 }

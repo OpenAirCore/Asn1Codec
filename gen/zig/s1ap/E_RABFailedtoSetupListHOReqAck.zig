@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // E_RABFailedtoSetupListHOReqAck is a SEQUENCE OF type
 pub const E_RABFailedtoSetupListHOReqAck = []root.E_RABFailedtoSetupItemHOReqAckIEs;
@@ -11,7 +12,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const E_RABFailedtoSetupListHOReqAck)
     b.setPath("E_RABFailedtoSetupListHOReqAck");
     try runtime.encodeList(b, root.E_RABFailedtoSetupItemHOReqAckIEs, v.*, 1, 256, false, struct {
         fn item(enc: *runtime.Encoder, item_val: *const root.E_RABFailedtoSetupItemHOReqAckIEs) runtime.Error!void {
-            try root.encode_E_RABFailedtoSetupItemHOReqAckIEs(enc, &item_val.*);
+            try internal.encode_E_RABFailedtoSetupItemHOReqAckIEs(enc, &item_val.*);
         }
     }.item);
 }
@@ -22,7 +23,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!E_RABFailedtoSetupListHOReq
     b.setPath("E_RABFailedtoSetupListHOReqAck");
     return try runtime.decodeList(b, root.E_RABFailedtoSetupItemHOReqAckIEs, 1, 256, false, struct {
         fn item(dec: *runtime.Decoder) runtime.Error!root.E_RABFailedtoSetupItemHOReqAckIEs {
-            return try root.decode_E_RABFailedtoSetupItemHOReqAckIEs(dec);
+            return try internal.decode_E_RABFailedtoSetupItemHOReqAckIEs(dec);
         }
     }.item);
 }

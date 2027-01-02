@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // LogMeasResultListBT_r16 is a SEQUENCE OF type
 pub const LogMeasResultListBT_r16 = []root.LogMeasResultBT_r16;
@@ -11,7 +12,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const LogMeasResultListBT_r16) runtim
     b.setPath("LogMeasResultListBT_r16");
     try runtime.encodeList(b, root.LogMeasResultBT_r16, v.*, 1, 32, false, struct {
         fn item(enc: *runtime.Encoder, item_val: *const root.LogMeasResultBT_r16) runtime.Error!void {
-            try root.encode_LogMeasResultBT_r16(enc, &item_val.*);
+            try internal.encode_LogMeasResultBT_r16(enc, &item_val.*);
         }
     }.item);
 }
@@ -22,7 +23,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!LogMeasResultListBT_r16 {
     b.setPath("LogMeasResultListBT_r16");
     return try runtime.decodeList(b, root.LogMeasResultBT_r16, 1, 32, false, struct {
         fn item(dec: *runtime.Decoder) runtime.Error!root.LogMeasResultBT_r16 {
-            return try root.decode_LogMeasResultBT_r16(dec);
+            return try internal.decode_LogMeasResultBT_r16(dec);
         }
     }.item);
 }

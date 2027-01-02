@@ -3,32 +3,53 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
+
+pub const SCG_DeactivationPreferenceConfig_r17_Scg_DeactivationPreferenceProhibitTimer_r17 = enum(i64) { s0 = 0, s1 = 1, s2 = 2, s4 = 3, s8 = 4, s10 = 5, s20 = 6, s30 = 7, s60 = 8, s120 = 9, s180 = 10, s240 = 11, s300 = 12, s600 = 13, s900 = 14, s1800 = 15, };
 
 // SCG_DeactivationPreferenceConfig_r17 is a SEQUENCE type
 pub const SCG_DeactivationPreferenceConfig_r17 = struct {
-    scg_deactivation_preference_prohibit_timer_r17: i64 = 0,
+    scg_deactivation_preference_prohibit_timer_r17: SCG_DeactivationPreferenceConfig_r17_Scg_DeactivationPreferenceProhibitTimer_r17 = @as(SCG_DeactivationPreferenceConfig_r17_Scg_DeactivationPreferenceProhibitTimer_r17, .s0),
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const SCG_DeactivationPreferenceConfig_r17) runtime.Error!void {
     b.setPath("SCG_DeactivationPreferenceConfig_r17");
     b.setPath("SCG_DeactivationPreferenceConfig_r17.scg-DeactivationPreferenceProhibitTimer-r17");
-    try b.encodeEnumerated(@as(i64, v.scg_deactivation_preference_prohibit_timer_r17), 16);
+    const _enum_int_642: i64 = @intFromEnum(v.scg_deactivation_preference_prohibit_timer_r17);
+    try b.encodeEnumerated(_enum_int_642, 16);
 }
 
 pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SCG_DeactivationPreferenceConfig_r17 {
@@ -37,7 +58,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SCG_DeactivationPreferenceC
     b.setPath("SCG_DeactivationPreferenceConfig_r17");
     var v: SCG_DeactivationPreferenceConfig_r17 = .{};
     b.setPath("SCG_DeactivationPreferenceConfig_r17.scg-DeactivationPreferenceProhibitTimer-r17");
-    v.scg_deactivation_preference_prohibit_timer_r17 = try b.decodeEnumerated(16);
+    v.scg_deactivation_preference_prohibit_timer_r17 = @enumFromInt(try b.decodeEnumerated(16));
     return v;
 }
 

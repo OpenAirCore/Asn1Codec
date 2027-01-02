@@ -3,28 +3,48 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
+
+pub const RRM_Config_NB_Ue_InactiveTime = enum(i64) { s1 = 0, s2 = 1, s3 = 2, s5 = 3, s7 = 4, s10 = 5, s15 = 6, s20 = 7, s25 = 8, s30 = 9, s40 = 10, s50 = 11, min1 = 12, min1s20 = 13, min1s40 = 14, min2 = 15, min2s30 = 16, min3 = 17, min3s30 = 18, min4 = 19, min5 = 20, min6 = 21, min7 = 22, min8 = 23, min9 = 24, min10 = 25, min12 = 26, min14 = 27, min17 = 28, min20 = 29, min24 = 30, min28 = 31, min33 = 32, min38 = 33, min44 = 34, min50 = 35, hr1 = 36, hr1min30 = 37, hr2 = 38, hr2min30 = 39, hr3 = 40, hr3min30 = 41, hr4 = 42, hr5 = 43, hr6 = 44, hr8 = 45, hr10 = 46, hr13 = 47, hr16 = 48, hr20 = 49, day1 = 50, day1hr12 = 51, day2 = 52, day2hr12 = 53, day3 = 54, day4 = 55, day5 = 56, day7 = 57, day10 = 58, day14 = 59, day19 = 60, day24 = 61, day30 = 62, day_more_than30 = 63, };
 
 // RRM_Config_NB is a SEQUENCE type
 pub const RRM_Config_NB = struct {
-    ue_inactive_time: ?i64 = null,
+    ue_inactive_time: ?RRM_Config_NB_Ue_InactiveTime = null,
     unknown_extension_payloads: []?[]u8 = &.{},
     unknown_extension_raw: runtime.BitString = .{},
     pub fn useTypedExtensions(self: *@This()) void { self.unknown_extension_raw = .{}; }
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
@@ -37,7 +57,8 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const RRM_Config_NB) runtime.Error!vo
         b.setPath("RRM_Config_NB.ue-InactiveTime");
         if (v.ue_inactive_time) |*val| {
             runtime.ignore(val);
-            try b.encodeEnumerated(@as(i64, val.*), 64);
+            const _enum_int_1639: i64 = @intFromEnum(val.*);
+            try b.encodeEnumerated(_enum_int_1639, 64);
         }
     }
     if (has_extensions) {
@@ -74,7 +95,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!RRM_Config_NB {
     const _p_0 = try b.decodeBoolean();
     if (_p_0) {
         b.setPath("RRM_Config_NB.ue-InactiveTime");
-        v.ue_inactive_time = try b.decodeEnumerated(64);
+        v.ue_inactive_time = @enumFromInt(try b.decodeEnumerated(64));
     } else {
         v.ue_inactive_time = null;
     }

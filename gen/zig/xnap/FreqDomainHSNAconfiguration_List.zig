@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // FreqDomainHSNAconfiguration_List is a SEQUENCE OF type
 pub const FreqDomainHSNAconfiguration_List = []root.FreqDomainHSNAconfiguration_List_Item;
@@ -11,7 +12,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const FreqDomainHSNAconfiguration_Lis
     b.setPath("FreqDomainHSNAconfiguration_List");
     try runtime.encodeList(b, root.FreqDomainHSNAconfiguration_List_Item, v.*, 1, root.maxnoofHSNASlots, false, struct {
         fn item(enc: *runtime.Encoder, item_val: *const root.FreqDomainHSNAconfiguration_List_Item) runtime.Error!void {
-            try root.encode_FreqDomainHSNAconfiguration_List_Item(enc, &item_val.*);
+            try internal.encode_FreqDomainHSNAconfiguration_List_Item(enc, &item_val.*);
         }
     }.item);
 }
@@ -22,7 +23,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!FreqDomainHSNAconfiguration
     b.setPath("FreqDomainHSNAconfiguration_List");
     return try runtime.decodeList(b, root.FreqDomainHSNAconfiguration_List_Item, 1, root.maxnoofHSNASlots, false, struct {
         fn item(dec: *runtime.Decoder) runtime.Error!root.FreqDomainHSNAconfiguration_List_Item {
-            return try root.decode_FreqDomainHSNAconfiguration_List_Item(dec);
+            return try internal.decode_FreqDomainHSNAconfiguration_List_Item(dec);
         }
     }.item);
 }

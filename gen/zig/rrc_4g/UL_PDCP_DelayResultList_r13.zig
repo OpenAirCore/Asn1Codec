@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // UL_PDCP_DelayResultList_r13 is a SEQUENCE OF type
 pub const UL_PDCP_DelayResultList_r13 = []root.UL_PDCP_DelayResult_r13;
@@ -11,7 +12,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const UL_PDCP_DelayResultList_r13) ru
     b.setPath("UL_PDCP_DelayResultList_r13");
     try runtime.encodeList(b, root.UL_PDCP_DelayResult_r13, v.*, 1, 6, false, struct {
         fn item(enc: *runtime.Encoder, item_val: *const root.UL_PDCP_DelayResult_r13) runtime.Error!void {
-            try root.encode_UL_PDCP_DelayResult_r13(enc, &item_val.*);
+            try internal.encode_UL_PDCP_DelayResult_r13(enc, &item_val.*);
         }
     }.item);
 }
@@ -22,7 +23,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!UL_PDCP_DelayResultList_r13
     b.setPath("UL_PDCP_DelayResultList_r13");
     return try runtime.decodeList(b, root.UL_PDCP_DelayResult_r13, 1, 6, false, struct {
         fn item(dec: *runtime.Decoder) runtime.Error!root.UL_PDCP_DelayResult_r13 {
-            return try root.decode_UL_PDCP_DelayResult_r13(dec);
+            return try internal.decode_UL_PDCP_DelayResult_r13(dec);
         }
     }.item);
 }

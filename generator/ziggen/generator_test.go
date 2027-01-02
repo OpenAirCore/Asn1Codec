@@ -23,8 +23,9 @@ func TestGenerateZigSimpleTypes(t *testing.T) {
 	}
 	assertContains(t, files["root.zig"], "pub const default_encoding: runtime.Encoding = .uper")
 	assertContains(t, files["root.zig"], "pub const Count = _m0.Count")
-	assertContains(t, files["root.zig"], "pub const encode_Count = _m0.encodeImpl")
+	assertContains(t, files["_internal.zig"], "pub const encode_Count = _m0.encodeImpl")
 	assertContains(t, files["root.zig"], "pub const maxN = @import(\"zzz_constants.zig\").maxN")
+	assertContains(t, files["root.zig"], "pub const codec = @import(\"_internal.zig\");")
 	assertContains(t, files["Count.zig"], "pub const Count = i64;")
 	assertContains(t, files["Count.zig"], "try b.encodeConstrainedInt(v.*, 0, 255);")
 	assertContains(t, files["Active.zig"], "pub const Active = bool;")
@@ -83,6 +84,28 @@ func TestGenerateZigRejectsInvalidEncoding(t *testing.T) {
 	if _, err := GenerateZigFilesWithOptions(mod, Options{Encoding: "xer"}); err == nil {
 		t.Fatal("expected invalid encoding error")
 	}
+}
+
+func TestGenerateZigEnumAndHighLevelMethods(t *testing.T) {
+	mod := &ast.Module{
+		Name: "TestModule",
+		Assignments: []ast.Assignment{
+			{Name: "Color", Type: &ast.Type{Kind: ast.KindEnumerated, EnumValues: []string{"red", "green"}}},
+			{Name: "Msg", Type: &ast.Type{Kind: ast.KindSequence, Fields: []ast.Field{
+				{Name: "color", Type: ast.Type{Kind: ast.KindRef, Name: "Color"}},
+			}}},
+		},
+	}
+	files, _, err := GenerateZigFilesWithOptionsAndCapabilities(mod, Options{PackageName: "testmod", Encoding: "uper"})
+	if err != nil {
+		t.Fatalf("GenerateZigFilesWithOptionsAndCapabilities error: %v", err)
+	}
+	assertContains(t, files["Color.zig"], "pub const Color = enum(i64) {")
+	assertContains(t, files["Color.zig"], "red = 0,")
+	assertContains(t, files["zzz_constants.zig"], "pub const ColorRed: @import(\"Color.zig\").Color = .red;")
+	assertContains(t, files["Msg.zig"], "pub fn encodeInto(")
+	assertContains(t, files["Msg.zig"], "pub fn decodeOwnedWithArena(")
+	assertContains(t, files["Msg.zig"], "pub fn decodeInto(")
 }
 
 func assertContains(t *testing.T, haystack, needle string) {

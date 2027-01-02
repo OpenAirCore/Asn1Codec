@@ -3,36 +3,54 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // XnUAddressInfoperPDUSession_Item_ExtIEs is an IE type of CLASS XNAP_PROTOCOL_EXTENSION
 pub const XnUAddressInfoperPDUSession_Item_ExtIEs = struct {
     id: root.ProtocolIE_ID = 0,
-    criticality: root.Criticality = 0,
+    criticality: root.Criticality = @as(root.Criticality, .reject),
     extension: root.XnUAddressInfoperPDUSession_Item_ExtIEsValue = .{ .none = {} },
     unknown_value: ?[]u8 = null,
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const XnUAddressInfoperPDUSession_Item_ExtIEs) runtime.Error!void {
     b.setPath("XnUAddressInfoperPDUSession_Item_ExtIEs");
-    b.setIeContext(@as(i64, v.id), @as(i64, v.criticality));
-    try root.encode_ProtocolIE_ID(b, &v.id);
-    try root.encode_Criticality(b, &v.criticality);
+    b.setIeContext(@as(i64, v.id), @as(i64, @intFromEnum(v.criticality)));
+    try internal.encode_ProtocolIE_ID(b, &v.id);
+    try internal.encode_Criticality(b, &v.criticality);
     if (v.unknown_value) |data| {
         try b.encodeOctetString(data, 0, -1);
         return;
@@ -44,7 +62,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const XnUAddressInfoperPDUSession_Ite
             var child_storage = b.newChild();
             defer child_storage.deinit();
             const child = &child_storage;
-            try root.encode_SecondarydataForwardingInfoFromTarget_List(child, payload);
+            try internal.encode_SecondarydataForwardingInfoFromTarget_List(child, payload);
             if (b.encoding == .aper) b.alignToByte();
             try b.encodeOctetString(child.bytes(), 0, -1);
         },
@@ -53,7 +71,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const XnUAddressInfoperPDUSession_Ite
             var child_storage = b.newChild();
             defer child_storage.deinit();
             const child = &child_storage;
-            try root.encode_DRB_List(child, payload);
+            try internal.encode_DRB_List(child, payload);
             if (b.encoding == .aper) b.alignToByte();
             try b.encodeOctetString(child.bytes(), 0, -1);
         },
@@ -62,7 +80,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const XnUAddressInfoperPDUSession_Ite
             var child_storage = b.newChild();
             defer child_storage.deinit();
             const child = &child_storage;
-            try root.encode_DataForwardingInfoFromTargetE_UTRANnode(child, payload);
+            try internal.encode_DataForwardingInfoFromTargetE_UTRANnode(child, payload);
             if (b.encoding == .aper) b.alignToByte();
             try b.encodeOctetString(child.bytes(), 0, -1);
         },
@@ -74,10 +92,10 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!XnUAddressInfoperPDUSession
     defer b.leave();
     b.setPath("XnUAddressInfoperPDUSession_Item_ExtIEs");
     var v: XnUAddressInfoperPDUSession_Item_ExtIEs = .{};
-    v.id = try root.decode_ProtocolIE_ID(b);
-    v.criticality = try root.decode_Criticality(b);
-    b.setIeContext(@as(i64, v.id), @as(i64, v.criticality));
-    switch (@as(i64, v.id)) {
+    v.id = try internal.decode_ProtocolIE_ID(b);
+    v.criticality = try internal.decode_Criticality(b);
+    b.setIeContext(@as(i64, v.id), @as(i64, @intFromEnum(v.criticality)));
+    switch (v.id) {
         root.ProtocolIEID_id_SecondarydataForwardingInfoFromTarget_List => {
             b.setPath("XnUAddressInfoperPDUSession_Item_ExtIEs.extension.SecondarydataForwardingInfoFromTarget_List");
             if (b.encoding == .aper) b.alignToByte();
@@ -85,7 +103,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!XnUAddressInfoperPDUSession
             var child_storage = b.child(data);
             const child = &child_storage;
             var val_tmp: root.SecondarydataForwardingInfoFromTarget_List = undefined;
-            val_tmp = try root.decode_SecondarydataForwardingInfoFromTarget_List(child);
+            val_tmp = try internal.decode_SecondarydataForwardingInfoFromTarget_List(child);
             const ptr = try b.create(root.SecondarydataForwardingInfoFromTarget_List);
             ptr.* = val_tmp;
             v.extension = .{ .secondarydata_forwarding_info_from_target_list = ptr };
@@ -97,7 +115,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!XnUAddressInfoperPDUSession
             var child_storage = b.child(data);
             const child = &child_storage;
             var val_tmp: root.DRB_List = undefined;
-            val_tmp = try root.decode_DRB_List(child);
+            val_tmp = try internal.decode_DRB_List(child);
             const ptr = try b.create(root.DRB_List);
             ptr.* = val_tmp;
             v.extension = .{ .drb_list = ptr };
@@ -109,7 +127,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!XnUAddressInfoperPDUSession
             var child_storage = b.child(data);
             const child = &child_storage;
             var val_tmp: root.DataForwardingInfoFromTargetE_UTRANnode = undefined;
-            val_tmp = try root.decode_DataForwardingInfoFromTargetE_UTRANnode(child);
+            val_tmp = try internal.decode_DataForwardingInfoFromTargetE_UTRANnode(child);
             const ptr = try b.create(root.DataForwardingInfoFromTargetE_UTRANnode);
             ptr.* = val_tmp;
             v.extension = .{ .data_forwarding_info_from_target_e_utra_nnode = ptr };
@@ -122,35 +140,35 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!XnUAddressInfoperPDUSession
 }
 
 pub fn validateImpl(v: *const XnUAddressInfoperPDUSession_Item_ExtIEs) runtime.Error!void {
-    switch (@as(i64, v.id)) {
+    switch (v.id) {
         root.ProtocolIEID_id_SecondarydataForwardingInfoFromTarget_List => {
             switch (v.extension) {
                 .secondarydata_forwarding_info_from_target_list => |payload| {
-                    root.validate_SecondarydataForwardingInfoFromTarget_List(payload) catch return error.ConstraintViolation;
+                    internal.validate_SecondarydataForwardingInfoFromTarget_List(payload) catch return error.ConstraintViolation;
                 },
                 else => return error.ConstraintViolation,
             }
-            if (@as(i64, v.criticality) != root.CriticalityIgnore) return error.ConstraintViolation;
+            if (v.criticality != root.CriticalityIgnore) return error.ConstraintViolation;
             return;
         },
         root.ProtocolIEID_id_DRB_IDs_takenintouse => {
             switch (v.extension) {
                 .drb_list => |payload| {
-                    root.validate_DRB_List(payload) catch return error.ConstraintViolation;
+                    internal.validate_DRB_List(payload) catch return error.ConstraintViolation;
                 },
                 else => return error.ConstraintViolation,
             }
-            if (@as(i64, v.criticality) != root.CriticalityReject) return error.ConstraintViolation;
+            if (v.criticality != root.CriticalityReject) return error.ConstraintViolation;
             return;
         },
         root.ProtocolIEID_id_dataForwardingInfoFromTargetE_UTRANnode => {
             switch (v.extension) {
                 .data_forwarding_info_from_target_e_utra_nnode => |payload| {
-                    root.validate_DataForwardingInfoFromTargetE_UTRANnode(payload) catch return error.ConstraintViolation;
+                    internal.validate_DataForwardingInfoFromTargetE_UTRANnode(payload) catch return error.ConstraintViolation;
                 },
                 else => return error.ConstraintViolation,
             }
-            if (@as(i64, v.criticality) != root.CriticalityIgnore) return error.ConstraintViolation;
+            if (v.criticality != root.CriticalityIgnore) return error.ConstraintViolation;
             return;
         },
         else => {

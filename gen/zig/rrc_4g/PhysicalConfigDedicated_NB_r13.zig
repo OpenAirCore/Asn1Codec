@@ -3,6 +3,12 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
+
+pub const PhysicalConfigDedicated_NB_r13_TwoHARQ_ProcessesConfig_r14 = enum(i64) { true = 0, };
+pub const PhysicalConfigDedicated_NB_r13_InterferenceRandomisationConfig_r14 = enum(i64) { true = 0, };
+pub const PhysicalConfigDedicated_NB_r13_AdditionalTxSIB1_Config_v1540 = enum(i64) { true = 0, };
+pub const PhysicalConfigDedicated_NB_r13_UplinkSegmentedPrecompensationGap_r17 = enum(i64) { sym1 = 0, sl1 = 1, sl2 = 2, };
 
 // PhysicalConfigDedicated_NB_r13 is a SEQUENCE type
 pub const PhysicalConfigDedicated_NB_r13 = struct {
@@ -10,10 +16,10 @@ pub const PhysicalConfigDedicated_NB_r13 = struct {
     npdcch_config_dedicated_r13: ?root.NPDCCH_ConfigDedicated_NB_r13 = null,
     npusch_config_dedicated_r13: ?root.NPUSCH_ConfigDedicated_NB_r13 = null,
     uplink_power_control_dedicated_r13: ?root.UplinkPowerControlDedicated_NB_r13 = null,
-    two_harq_processes_config_r14: ?i64 = null,
-    interference_randomisation_config_r14: ?i64 = null,
+    two_harq_processes_config_r14: ?PhysicalConfigDedicated_NB_r13_TwoHARQ_ProcessesConfig_r14 = null,
+    interference_randomisation_config_r14: ?PhysicalConfigDedicated_NB_r13_InterferenceRandomisationConfig_r14 = null,
     npdcch_config_dedicated_v1530: ?root.NPDCCH_ConfigDedicated_NB_v1530 = null,
-    additional_tx_sib1_config_v1540: ?i64 = null,
+    additional_tx_sib1_config_v1540: ?PhysicalConfigDedicated_NB_r13_AdditionalTxSIB1_Config_v1540 = null,
     npusch_config_dedicated_v1610: ?root.NPUSCH_ConfigDedicated_NB_v1610 = null,
     npdsch_config_dedicated_r16: ?root.NPDSCH_ConfigDedicated_NB_r16 = null,
     resource_reservation_config_dl_r16: ?root.SetupRelease = null,
@@ -21,7 +27,7 @@ pub const PhysicalConfigDedicated_NB_r13 = struct {
     ntn_config_dedicated_r17: ?root.PhysicalConfigDedicated_NB_r13_Ntn_ConfigDedicated_r17 = null,
     npdsch_config_dedicated_v1700: ?root.NPDSCH_ConfigDedicated_NB_v1710 = null,
     uplink_power_control_dedicated_v1700: ?root.UplinkPowerControlDedicated_NB_v1700 = null,
-    uplink_segmented_precompensation_gap_r17: ?i64 = null,
+    uplink_segmented_precompensation_gap_r17: ?PhysicalConfigDedicated_NB_r13_UplinkSegmentedPrecompensationGap_r17 = null,
     npusch_config_dedicated_v1740: ?root.NPUSCH_ConfigDedicated_NB_v1700 = null,
     npdsch_config_dedicated_v1800: ?root.NPDSCH_ConfigDedicated_NB_v1800 = null,
     npusch_config_dedicated_v1800: ?root.NPUSCH_ConfigDedicated_NB_v1800 = null,
@@ -31,20 +37,37 @@ pub const PhysicalConfigDedicated_NB_r13 = struct {
     unknown_extension_raw: runtime.BitString = .{},
     pub fn useTypedExtensions(self: *@This()) void { self.unknown_extension_raw = .{}; }
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
@@ -77,28 +100,28 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const PhysicalConfigDedicated_NB_r13)
         b.setPath("PhysicalConfigDedicated_NB_r13.carrierConfigDedicated-r13");
         if (v.carrier_config_dedicated_r13) |*val| {
             runtime.ignore(val);
-            try root.encode_CarrierConfigDedicated_NB_r13(b, &val.*);
+            try internal.encode_CarrierConfigDedicated_NB_r13(b, &val.*);
         }
     }
     if (v.npdcch_config_dedicated_r13 != null) {
         b.setPath("PhysicalConfigDedicated_NB_r13.npdcch-ConfigDedicated-r13");
         if (v.npdcch_config_dedicated_r13) |*val| {
             runtime.ignore(val);
-            try root.encode_NPDCCH_ConfigDedicated_NB_r13(b, &val.*);
+            try internal.encode_NPDCCH_ConfigDedicated_NB_r13(b, &val.*);
         }
     }
     if (v.npusch_config_dedicated_r13 != null) {
         b.setPath("PhysicalConfigDedicated_NB_r13.npusch-ConfigDedicated-r13");
         if (v.npusch_config_dedicated_r13) |*val| {
             runtime.ignore(val);
-            try root.encode_NPUSCH_ConfigDedicated_NB_r13(b, &val.*);
+            try internal.encode_NPUSCH_ConfigDedicated_NB_r13(b, &val.*);
         }
     }
     if (v.uplink_power_control_dedicated_r13 != null) {
         b.setPath("PhysicalConfigDedicated_NB_r13.uplinkPowerControlDedicated-r13");
         if (v.uplink_power_control_dedicated_r13) |*val| {
             runtime.ignore(val);
-            try root.encode_UplinkPowerControlDedicated_NB_r13(b, &val.*);
+            try internal.encode_UplinkPowerControlDedicated_NB_r13(b, &val.*);
         }
     }
     if (has_extensions) {
@@ -128,7 +151,8 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const PhysicalConfigDedicated_NB_r13)
                 group_payload_0.setPath("PhysicalConfigDedicated_NB_r13.twoHARQ-ProcessesConfig-r14");
                 if (v.two_harq_processes_config_r14) |*val| {
                     runtime.ignore(val);
-                    try group_payload_0.encodeEnumerated(@as(i64, val.*), 1);
+                    const _enum_int_1470: i64 = @intFromEnum(val.*);
+                    try group_payload_0.encodeEnumerated(_enum_int_1470, 1);
                 }
             }
             const _group_bytes = group_payload_0.bytes();
@@ -149,7 +173,8 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const PhysicalConfigDedicated_NB_r13)
                 group_payload_1.setPath("PhysicalConfigDedicated_NB_r13.interferenceRandomisationConfig-r14");
                 if (v.interference_randomisation_config_r14) |*val| {
                     runtime.ignore(val);
-                    try group_payload_1.encodeEnumerated(@as(i64, val.*), 1);
+                    const _enum_int_1471: i64 = @intFromEnum(val.*);
+                    try group_payload_1.encodeEnumerated(_enum_int_1471, 1);
                 }
             }
             const _group_bytes = group_payload_1.bytes();
@@ -170,7 +195,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const PhysicalConfigDedicated_NB_r13)
                 group_payload_2.setPath("PhysicalConfigDedicated_NB_r13.npdcch-ConfigDedicated-v1530");
                 if (v.npdcch_config_dedicated_v1530) |*val| {
                     runtime.ignore(val);
-                    try root.encode_NPDCCH_ConfigDedicated_NB_v1530(group_payload_2, &val.*);
+                    try internal.encode_NPDCCH_ConfigDedicated_NB_v1530(group_payload_2, &val.*);
                 }
             }
             const _group_bytes = group_payload_2.bytes();
@@ -191,7 +216,8 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const PhysicalConfigDedicated_NB_r13)
                 group_payload_3.setPath("PhysicalConfigDedicated_NB_r13.additionalTxSIB1-Config-v1540");
                 if (v.additional_tx_sib1_config_v1540) |*val| {
                     runtime.ignore(val);
-                    try group_payload_3.encodeEnumerated(@as(i64, val.*), 1);
+                    const _enum_int_1472: i64 = @intFromEnum(val.*);
+                    try group_payload_3.encodeEnumerated(_enum_int_1472, 1);
                 }
             }
             const _group_bytes = group_payload_3.bytes();
@@ -215,28 +241,28 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const PhysicalConfigDedicated_NB_r13)
                 group_payload_4.setPath("PhysicalConfigDedicated_NB_r13.npusch-ConfigDedicated-v1610");
                 if (v.npusch_config_dedicated_v1610) |*val| {
                     runtime.ignore(val);
-                    try root.encode_NPUSCH_ConfigDedicated_NB_v1610(group_payload_4, &val.*);
+                    try internal.encode_NPUSCH_ConfigDedicated_NB_v1610(group_payload_4, &val.*);
                 }
             }
             if (v.npdsch_config_dedicated_r16 != null) {
                 group_payload_4.setPath("PhysicalConfigDedicated_NB_r13.npdsch-ConfigDedicated-r16");
                 if (v.npdsch_config_dedicated_r16) |*val| {
                     runtime.ignore(val);
-                    try root.encode_NPDSCH_ConfigDedicated_NB_r16(group_payload_4, &val.*);
+                    try internal.encode_NPDSCH_ConfigDedicated_NB_r16(group_payload_4, &val.*);
                 }
             }
             if (v.resource_reservation_config_dl_r16 != null) {
                 group_payload_4.setPath("PhysicalConfigDedicated_NB_r13.resourceReservationConfigDL-r16");
                 if (v.resource_reservation_config_dl_r16) |*val| {
                     runtime.ignore(val);
-                    try root.encode_SetupRelease(group_payload_4, &val.*);
+                    try internal.encode_SetupRelease(group_payload_4, &val.*);
                 }
             }
             if (v.resource_reservation_config_ul_r16 != null) {
                 group_payload_4.setPath("PhysicalConfigDedicated_NB_r13.resourceReservationConfigUL-r16");
                 if (v.resource_reservation_config_ul_r16) |*val| {
                     runtime.ignore(val);
-                    try root.encode_SetupRelease(group_payload_4, &val.*);
+                    try internal.encode_SetupRelease(group_payload_4, &val.*);
                 }
             }
             const _group_bytes = group_payload_4.bytes();
@@ -259,21 +285,21 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const PhysicalConfigDedicated_NB_r13)
                 group_payload_5.setPath("PhysicalConfigDedicated_NB_r13.ntn-ConfigDedicated-r17");
                 if (v.ntn_config_dedicated_r17) |*val| {
                     runtime.ignore(val);
-                    try root.encode_PhysicalConfigDedicated_NB_r13_Ntn_ConfigDedicated_r17(group_payload_5, &val.*);
+                    try internal.encode_PhysicalConfigDedicated_NB_r13_Ntn_ConfigDedicated_r17(group_payload_5, &val.*);
                 }
             }
             if (v.npdsch_config_dedicated_v1700 != null) {
                 group_payload_5.setPath("PhysicalConfigDedicated_NB_r13.npdsch-ConfigDedicated-v1700");
                 if (v.npdsch_config_dedicated_v1700) |*val| {
                     runtime.ignore(val);
-                    try root.encode_NPDSCH_ConfigDedicated_NB_v1710(group_payload_5, &val.*);
+                    try internal.encode_NPDSCH_ConfigDedicated_NB_v1710(group_payload_5, &val.*);
                 }
             }
             if (v.uplink_power_control_dedicated_v1700 != null) {
                 group_payload_5.setPath("PhysicalConfigDedicated_NB_r13.uplinkPowerControlDedicated-v1700");
                 if (v.uplink_power_control_dedicated_v1700) |*val| {
                     runtime.ignore(val);
-                    try root.encode_UplinkPowerControlDedicated_NB_v1700(group_payload_5, &val.*);
+                    try internal.encode_UplinkPowerControlDedicated_NB_v1700(group_payload_5, &val.*);
                 }
             }
             const _group_bytes = group_payload_5.bytes();
@@ -294,7 +320,8 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const PhysicalConfigDedicated_NB_r13)
                 group_payload_6.setPath("PhysicalConfigDedicated_NB_r13.uplinkSegmentedPrecompensationGap-r17");
                 if (v.uplink_segmented_precompensation_gap_r17) |*val| {
                     runtime.ignore(val);
-                    try group_payload_6.encodeEnumerated(@as(i64, val.*), 3);
+                    const _enum_int_1473: i64 = @intFromEnum(val.*);
+                    try group_payload_6.encodeEnumerated(_enum_int_1473, 3);
                 }
             }
             const _group_bytes = group_payload_6.bytes();
@@ -315,7 +342,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const PhysicalConfigDedicated_NB_r13)
                 group_payload_7.setPath("PhysicalConfigDedicated_NB_r13.npusch-ConfigDedicated-v1740");
                 if (v.npusch_config_dedicated_v1740) |*val| {
                     runtime.ignore(val);
-                    try root.encode_NPUSCH_ConfigDedicated_NB_v1700(group_payload_7, &val.*);
+                    try internal.encode_NPUSCH_ConfigDedicated_NB_v1700(group_payload_7, &val.*);
                 }
             }
             const _group_bytes = group_payload_7.bytes();
@@ -337,14 +364,14 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const PhysicalConfigDedicated_NB_r13)
                 group_payload_8.setPath("PhysicalConfigDedicated_NB_r13.npdsch-ConfigDedicated-v1800");
                 if (v.npdsch_config_dedicated_v1800) |*val| {
                     runtime.ignore(val);
-                    try root.encode_NPDSCH_ConfigDedicated_NB_v1800(group_payload_8, &val.*);
+                    try internal.encode_NPDSCH_ConfigDedicated_NB_v1800(group_payload_8, &val.*);
                 }
             }
             if (v.npusch_config_dedicated_v1800 != null) {
                 group_payload_8.setPath("PhysicalConfigDedicated_NB_r13.npusch-ConfigDedicated-v1800");
                 if (v.npusch_config_dedicated_v1800) |*val| {
                     runtime.ignore(val);
-                    try root.encode_NPUSCH_ConfigDedicated_NB_v1800(group_payload_8, &val.*);
+                    try internal.encode_NPUSCH_ConfigDedicated_NB_v1800(group_payload_8, &val.*);
                 }
             }
             const _group_bytes = group_payload_8.bytes();
@@ -365,7 +392,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const PhysicalConfigDedicated_NB_r13)
                 group_payload_9.setPath("PhysicalConfigDedicated_NB_r13.npusch-ConfigDedicated-v1900");
                 if (v.npusch_config_dedicated_v1900) |*val| {
                     runtime.ignore(val);
-                    try root.encode_NPUSCH_ConfigDedicated_NB_v1900(group_payload_9, &val.*);
+                    try internal.encode_NPUSCH_ConfigDedicated_NB_v1900(group_payload_9, &val.*);
                 }
             }
             const _group_bytes = group_payload_9.bytes();
@@ -386,7 +413,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const PhysicalConfigDedicated_NB_r13)
                 group_payload_10.setPath("PhysicalConfigDedicated_NB_r13.uplinkPowerControlDedicated-v1930");
                 if (v.uplink_power_control_dedicated_v1930) |*val| {
                     runtime.ignore(val);
-                    try root.encode_UplinkPowerControlDedicated_NB_v1930(group_payload_10, &val.*);
+                    try internal.encode_UplinkPowerControlDedicated_NB_v1930(group_payload_10, &val.*);
                 }
             }
             const _group_bytes = group_payload_10.bytes();
@@ -420,25 +447,25 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!PhysicalConfigDedicated_NB_
     const _p_3 = try b.decodeBoolean();
     if (_p_0) {
         b.setPath("PhysicalConfigDedicated_NB_r13.carrierConfigDedicated-r13");
-        v.carrier_config_dedicated_r13 = try root.decode_CarrierConfigDedicated_NB_r13(b);
+        v.carrier_config_dedicated_r13 = try internal.decode_CarrierConfigDedicated_NB_r13(b);
     } else {
         v.carrier_config_dedicated_r13 = null;
     }
     if (_p_1) {
         b.setPath("PhysicalConfigDedicated_NB_r13.npdcch-ConfigDedicated-r13");
-        v.npdcch_config_dedicated_r13 = try root.decode_NPDCCH_ConfigDedicated_NB_r13(b);
+        v.npdcch_config_dedicated_r13 = try internal.decode_NPDCCH_ConfigDedicated_NB_r13(b);
     } else {
         v.npdcch_config_dedicated_r13 = null;
     }
     if (_p_2) {
         b.setPath("PhysicalConfigDedicated_NB_r13.npusch-ConfigDedicated-r13");
-        v.npusch_config_dedicated_r13 = try root.decode_NPUSCH_ConfigDedicated_NB_r13(b);
+        v.npusch_config_dedicated_r13 = try internal.decode_NPUSCH_ConfigDedicated_NB_r13(b);
     } else {
         v.npusch_config_dedicated_r13 = null;
     }
     if (_p_3) {
         b.setPath("PhysicalConfigDedicated_NB_r13.uplinkPowerControlDedicated-r13");
-        v.uplink_power_control_dedicated_r13 = try root.decode_UplinkPowerControlDedicated_NB_r13(b);
+        v.uplink_power_control_dedicated_r13 = try internal.decode_UplinkPowerControlDedicated_NB_r13(b);
     } else {
         v.uplink_power_control_dedicated_r13 = null;
     }
@@ -485,7 +512,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!PhysicalConfigDedicated_NB_
                     const p_0 = try payload.decodeBoolean();
                     if (p_0) {
                         payload.setPath("PhysicalConfigDedicated_NB_r13.twoHARQ-ProcessesConfig-r14");
-                        v.two_harq_processes_config_r14 = try payload.decodeEnumerated(1);
+                        v.two_harq_processes_config_r14 = @enumFromInt(try payload.decodeEnumerated(1));
                     } else {
                         v.two_harq_processes_config_r14 = null;
                     }
@@ -494,7 +521,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!PhysicalConfigDedicated_NB_
                     const p_0 = try payload.decodeBoolean();
                     if (p_0) {
                         payload.setPath("PhysicalConfigDedicated_NB_r13.interferenceRandomisationConfig-r14");
-                        v.interference_randomisation_config_r14 = try payload.decodeEnumerated(1);
+                        v.interference_randomisation_config_r14 = @enumFromInt(try payload.decodeEnumerated(1));
                     } else {
                         v.interference_randomisation_config_r14 = null;
                     }
@@ -503,7 +530,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!PhysicalConfigDedicated_NB_
                     const p_0 = try payload.decodeBoolean();
                     if (p_0) {
                         payload.setPath("PhysicalConfigDedicated_NB_r13.npdcch-ConfigDedicated-v1530");
-                        v.npdcch_config_dedicated_v1530 = try root.decode_NPDCCH_ConfigDedicated_NB_v1530(payload);
+                        v.npdcch_config_dedicated_v1530 = try internal.decode_NPDCCH_ConfigDedicated_NB_v1530(payload);
                     } else {
                         v.npdcch_config_dedicated_v1530 = null;
                     }
@@ -512,7 +539,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!PhysicalConfigDedicated_NB_
                     const p_0 = try payload.decodeBoolean();
                     if (p_0) {
                         payload.setPath("PhysicalConfigDedicated_NB_r13.additionalTxSIB1-Config-v1540");
-                        v.additional_tx_sib1_config_v1540 = try payload.decodeEnumerated(1);
+                        v.additional_tx_sib1_config_v1540 = @enumFromInt(try payload.decodeEnumerated(1));
                     } else {
                         v.additional_tx_sib1_config_v1540 = null;
                     }
@@ -524,25 +551,25 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!PhysicalConfigDedicated_NB_
                     const p_3 = try payload.decodeBoolean();
                     if (p_0) {
                         payload.setPath("PhysicalConfigDedicated_NB_r13.npusch-ConfigDedicated-v1610");
-                        v.npusch_config_dedicated_v1610 = try root.decode_NPUSCH_ConfigDedicated_NB_v1610(payload);
+                        v.npusch_config_dedicated_v1610 = try internal.decode_NPUSCH_ConfigDedicated_NB_v1610(payload);
                     } else {
                         v.npusch_config_dedicated_v1610 = null;
                     }
                     if (p_1) {
                         payload.setPath("PhysicalConfigDedicated_NB_r13.npdsch-ConfigDedicated-r16");
-                        v.npdsch_config_dedicated_r16 = try root.decode_NPDSCH_ConfigDedicated_NB_r16(payload);
+                        v.npdsch_config_dedicated_r16 = try internal.decode_NPDSCH_ConfigDedicated_NB_r16(payload);
                     } else {
                         v.npdsch_config_dedicated_r16 = null;
                     }
                     if (p_2) {
                         payload.setPath("PhysicalConfigDedicated_NB_r13.resourceReservationConfigDL-r16");
-                        v.resource_reservation_config_dl_r16 = try root.decode_SetupRelease(payload);
+                        v.resource_reservation_config_dl_r16 = try internal.decode_SetupRelease(payload);
                     } else {
                         v.resource_reservation_config_dl_r16 = null;
                     }
                     if (p_3) {
                         payload.setPath("PhysicalConfigDedicated_NB_r13.resourceReservationConfigUL-r16");
-                        v.resource_reservation_config_ul_r16 = try root.decode_SetupRelease(payload);
+                        v.resource_reservation_config_ul_r16 = try internal.decode_SetupRelease(payload);
                     } else {
                         v.resource_reservation_config_ul_r16 = null;
                     }
@@ -553,19 +580,19 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!PhysicalConfigDedicated_NB_
                     const p_2 = try payload.decodeBoolean();
                     if (p_0) {
                         payload.setPath("PhysicalConfigDedicated_NB_r13.ntn-ConfigDedicated-r17");
-                        v.ntn_config_dedicated_r17 = try root.decode_PhysicalConfigDedicated_NB_r13_Ntn_ConfigDedicated_r17(payload);
+                        v.ntn_config_dedicated_r17 = try internal.decode_PhysicalConfigDedicated_NB_r13_Ntn_ConfigDedicated_r17(payload);
                     } else {
                         v.ntn_config_dedicated_r17 = null;
                     }
                     if (p_1) {
                         payload.setPath("PhysicalConfigDedicated_NB_r13.npdsch-ConfigDedicated-v1700");
-                        v.npdsch_config_dedicated_v1700 = try root.decode_NPDSCH_ConfigDedicated_NB_v1710(payload);
+                        v.npdsch_config_dedicated_v1700 = try internal.decode_NPDSCH_ConfigDedicated_NB_v1710(payload);
                     } else {
                         v.npdsch_config_dedicated_v1700 = null;
                     }
                     if (p_2) {
                         payload.setPath("PhysicalConfigDedicated_NB_r13.uplinkPowerControlDedicated-v1700");
-                        v.uplink_power_control_dedicated_v1700 = try root.decode_UplinkPowerControlDedicated_NB_v1700(payload);
+                        v.uplink_power_control_dedicated_v1700 = try internal.decode_UplinkPowerControlDedicated_NB_v1700(payload);
                     } else {
                         v.uplink_power_control_dedicated_v1700 = null;
                     }
@@ -574,7 +601,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!PhysicalConfigDedicated_NB_
                     const p_0 = try payload.decodeBoolean();
                     if (p_0) {
                         payload.setPath("PhysicalConfigDedicated_NB_r13.uplinkSegmentedPrecompensationGap-r17");
-                        v.uplink_segmented_precompensation_gap_r17 = try payload.decodeEnumerated(3);
+                        v.uplink_segmented_precompensation_gap_r17 = @enumFromInt(try payload.decodeEnumerated(3));
                     } else {
                         v.uplink_segmented_precompensation_gap_r17 = null;
                     }
@@ -583,7 +610,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!PhysicalConfigDedicated_NB_
                     const p_0 = try payload.decodeBoolean();
                     if (p_0) {
                         payload.setPath("PhysicalConfigDedicated_NB_r13.npusch-ConfigDedicated-v1740");
-                        v.npusch_config_dedicated_v1740 = try root.decode_NPUSCH_ConfigDedicated_NB_v1700(payload);
+                        v.npusch_config_dedicated_v1740 = try internal.decode_NPUSCH_ConfigDedicated_NB_v1700(payload);
                     } else {
                         v.npusch_config_dedicated_v1740 = null;
                     }
@@ -593,13 +620,13 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!PhysicalConfigDedicated_NB_
                     const p_1 = try payload.decodeBoolean();
                     if (p_0) {
                         payload.setPath("PhysicalConfigDedicated_NB_r13.npdsch-ConfigDedicated-v1800");
-                        v.npdsch_config_dedicated_v1800 = try root.decode_NPDSCH_ConfigDedicated_NB_v1800(payload);
+                        v.npdsch_config_dedicated_v1800 = try internal.decode_NPDSCH_ConfigDedicated_NB_v1800(payload);
                     } else {
                         v.npdsch_config_dedicated_v1800 = null;
                     }
                     if (p_1) {
                         payload.setPath("PhysicalConfigDedicated_NB_r13.npusch-ConfigDedicated-v1800");
-                        v.npusch_config_dedicated_v1800 = try root.decode_NPUSCH_ConfigDedicated_NB_v1800(payload);
+                        v.npusch_config_dedicated_v1800 = try internal.decode_NPUSCH_ConfigDedicated_NB_v1800(payload);
                     } else {
                         v.npusch_config_dedicated_v1800 = null;
                     }
@@ -608,7 +635,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!PhysicalConfigDedicated_NB_
                     const p_0 = try payload.decodeBoolean();
                     if (p_0) {
                         payload.setPath("PhysicalConfigDedicated_NB_r13.npusch-ConfigDedicated-v1900");
-                        v.npusch_config_dedicated_v1900 = try root.decode_NPUSCH_ConfigDedicated_NB_v1900(payload);
+                        v.npusch_config_dedicated_v1900 = try internal.decode_NPUSCH_ConfigDedicated_NB_v1900(payload);
                     } else {
                         v.npusch_config_dedicated_v1900 = null;
                     }
@@ -617,7 +644,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!PhysicalConfigDedicated_NB_
                     const p_0 = try payload.decodeBoolean();
                     if (p_0) {
                         payload.setPath("PhysicalConfigDedicated_NB_r13.uplinkPowerControlDedicated-v1930");
-                        v.uplink_power_control_dedicated_v1930 = try root.decode_UplinkPowerControlDedicated_NB_v1930(payload);
+                        v.uplink_power_control_dedicated_v1930 = try internal.decode_UplinkPowerControlDedicated_NB_v1930(payload);
                     } else {
                         v.uplink_power_control_dedicated_v1930 = null;
                     }

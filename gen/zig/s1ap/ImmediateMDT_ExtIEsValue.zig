@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // ImmediateMDT_ExtIEsValue is a CHOICE type for ImmediateMDT_ExtIEs values
 pub const ImmediateMDT_ExtIEsValue = union(enum) {
@@ -17,20 +18,37 @@ pub const ImmediateMDT_ExtIEsValue = union(enum) {
     wlan_measurement_configuration: *root.WLANMeasurementConfiguration,
     sensor_measurement_configuration: *root.SensorMeasurementConfiguration,
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
@@ -52,31 +70,31 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const ImmediateMDT_ExtIEsValue) runti
     switch (v.*) {
         .none => {},
         .m3_configuration => |payload| {
-            try root.encode_M3Configuration(b, payload);
+            try internal.encode_M3Configuration(b, payload);
         },
         .m4_configuration => |payload| {
-            try root.encode_M4Configuration(b, payload);
+            try internal.encode_M4Configuration(b, payload);
         },
         .m5_configuration => |payload| {
-            try root.encode_M5Configuration(b, payload);
+            try internal.encode_M5Configuration(b, payload);
         },
         .mdt_location_info => |payload| {
-            try root.encode_MDT_Location_Info(b, payload);
+            try internal.encode_MDT_Location_Info(b, payload);
         },
         .m6_configuration => |payload| {
-            try root.encode_M6Configuration(b, payload);
+            try internal.encode_M6Configuration(b, payload);
         },
         .m7_configuration => |payload| {
-            try root.encode_M7Configuration(b, payload);
+            try internal.encode_M7Configuration(b, payload);
         },
         .bluetooth_measurement_configuration => |payload| {
-            try root.encode_BluetoothMeasurementConfiguration(b, payload);
+            try internal.encode_BluetoothMeasurementConfiguration(b, payload);
         },
         .wlan_measurement_configuration => |payload| {
-            try root.encode_WLANMeasurementConfiguration(b, payload);
+            try internal.encode_WLANMeasurementConfiguration(b, payload);
         },
         .sensor_measurement_configuration => |payload| {
-            try root.encode_SensorMeasurementConfiguration(b, payload);
+            try internal.encode_SensorMeasurementConfiguration(b, payload);
         },
     }
 }
@@ -90,7 +108,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!ImmediateMDT_ExtIEsValue {
         0 => {
             if (b.encoding == .aper) b.alignToByte();
             var val_tmp: root.M3Configuration = undefined;
-            val_tmp = try root.decode_M3Configuration(b);
+            val_tmp = try internal.decode_M3Configuration(b);
             const ptr = try b.create(root.M3Configuration);
             ptr.* = val_tmp;
             return .{ .m3_configuration = ptr };
@@ -98,7 +116,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!ImmediateMDT_ExtIEsValue {
         1 => {
             if (b.encoding == .aper) b.alignToByte();
             var val_tmp: root.M4Configuration = undefined;
-            val_tmp = try root.decode_M4Configuration(b);
+            val_tmp = try internal.decode_M4Configuration(b);
             const ptr = try b.create(root.M4Configuration);
             ptr.* = val_tmp;
             return .{ .m4_configuration = ptr };
@@ -106,7 +124,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!ImmediateMDT_ExtIEsValue {
         2 => {
             if (b.encoding == .aper) b.alignToByte();
             var val_tmp: root.M5Configuration = undefined;
-            val_tmp = try root.decode_M5Configuration(b);
+            val_tmp = try internal.decode_M5Configuration(b);
             const ptr = try b.create(root.M5Configuration);
             ptr.* = val_tmp;
             return .{ .m5_configuration = ptr };
@@ -114,7 +132,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!ImmediateMDT_ExtIEsValue {
         3 => {
             if (b.encoding == .aper) b.alignToByte();
             var val_tmp: root.MDT_Location_Info = undefined;
-            val_tmp = try root.decode_MDT_Location_Info(b);
+            val_tmp = try internal.decode_MDT_Location_Info(b);
             const ptr = try b.create(root.MDT_Location_Info);
             ptr.* = val_tmp;
             return .{ .mdt_location_info = ptr };
@@ -122,7 +140,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!ImmediateMDT_ExtIEsValue {
         4 => {
             if (b.encoding == .aper) b.alignToByte();
             var val_tmp: root.M6Configuration = undefined;
-            val_tmp = try root.decode_M6Configuration(b);
+            val_tmp = try internal.decode_M6Configuration(b);
             const ptr = try b.create(root.M6Configuration);
             ptr.* = val_tmp;
             return .{ .m6_configuration = ptr };
@@ -130,7 +148,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!ImmediateMDT_ExtIEsValue {
         5 => {
             if (b.encoding == .aper) b.alignToByte();
             var val_tmp: root.M7Configuration = undefined;
-            val_tmp = try root.decode_M7Configuration(b);
+            val_tmp = try internal.decode_M7Configuration(b);
             const ptr = try b.create(root.M7Configuration);
             ptr.* = val_tmp;
             return .{ .m7_configuration = ptr };
@@ -138,7 +156,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!ImmediateMDT_ExtIEsValue {
         6 => {
             if (b.encoding == .aper) b.alignToByte();
             var val_tmp: root.BluetoothMeasurementConfiguration = undefined;
-            val_tmp = try root.decode_BluetoothMeasurementConfiguration(b);
+            val_tmp = try internal.decode_BluetoothMeasurementConfiguration(b);
             const ptr = try b.create(root.BluetoothMeasurementConfiguration);
             ptr.* = val_tmp;
             return .{ .bluetooth_measurement_configuration = ptr };
@@ -146,7 +164,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!ImmediateMDT_ExtIEsValue {
         7 => {
             if (b.encoding == .aper) b.alignToByte();
             var val_tmp: root.WLANMeasurementConfiguration = undefined;
-            val_tmp = try root.decode_WLANMeasurementConfiguration(b);
+            val_tmp = try internal.decode_WLANMeasurementConfiguration(b);
             const ptr = try b.create(root.WLANMeasurementConfiguration);
             ptr.* = val_tmp;
             return .{ .wlan_measurement_configuration = ptr };
@@ -154,7 +172,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!ImmediateMDT_ExtIEsValue {
         8 => {
             if (b.encoding == .aper) b.alignToByte();
             var val_tmp: root.SensorMeasurementConfiguration = undefined;
-            val_tmp = try root.decode_SensorMeasurementConfiguration(b);
+            val_tmp = try internal.decode_SensorMeasurementConfiguration(b);
             const ptr = try b.create(root.SensorMeasurementConfiguration);
             ptr.* = val_tmp;
             return .{ .sensor_measurement_configuration = ptr };

@@ -3,18 +3,25 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // DU_TX_MT_RX is an ENUMERATED type
-pub const DU_TX_MT_RX = i64;
+pub const DU_TX_MT_RX = enum(i64) {
+    supported = 0,
+    not_supported = 1,
+    supported_fdm_required = 2,
+    _,
+};
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const DU_TX_MT_RX) runtime.Error!void {
     b.setPath("DU_TX_MT_RX");
-    if (v.* < 3) {
+    const _int: i64 = @intFromEnum(v.*);
+    if (_int < 3) {
         try b.encodeBoolean(false);
-        try b.encodeConstrainedInt(v.*, 0, 2);
+        try b.encodeConstrainedInt(_int, 0, 2);
     } else {
         try b.encodeBoolean(true);
-        try b.encodeNormallySmallLength(v.* - 3);
+        try b.encodeNormallySmallLength(_int - 3);
     }
 }
 
@@ -25,9 +32,16 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!DU_TX_MT_RX {
     const ext = try b.decodeBoolean();
     if (ext) {
         const ns = try b.decodeNormallySmallLength();
-        return 3 + ns;
+        const _raw = std.math.add(i64, 3, ns) catch return b.fail(error.ConstraintViolation);
+        return @enumFromInt(_raw);
     }
-    return try b.decodeConstrainedInt(0, 2);
+    const _raw = try b.decodeConstrainedInt(0, 2);
+    return switch (_raw) {
+        0 => .supported,
+        1 => .not_supported,
+        2 => .supported_fdm_required,
+        else => return b.fail(error.InvalidEnum),
+    };
 }
 
 pub fn validateImpl(v: *const DU_TX_MT_RX) runtime.Error!void { _ = v; }

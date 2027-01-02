@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // ServedCellsToUpdate_NR is a SEQUENCE type
 pub const ServedCellsToUpdate_NR = struct {
@@ -14,20 +15,37 @@ pub const ServedCellsToUpdate_NR = struct {
     unknown_extension_raw: runtime.BitString = .{},
     pub fn useTypedExtensions(self: *@This()) void { self.unknown_extension_raw = .{}; }
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
@@ -43,28 +61,28 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const ServedCellsToUpdate_NR) runtime
         b.setPath("ServedCellsToUpdate_NR.served-Cells-ToAdd-NR");
         if (v.served_cells_to_add_nr) |*val| {
             runtime.ignore(val);
-            try root.encode_ServedCells_NR(b, &val.*);
+            try internal.encode_ServedCells_NR(b, &val.*);
         }
     }
     if (v.served_cells_to_modify_nr != null) {
         b.setPath("ServedCellsToUpdate_NR.served-Cells-ToModify-NR");
         if (v.served_cells_to_modify_nr) |*val| {
             runtime.ignore(val);
-            try root.encode_ServedCells_ToModify_NR(b, &val.*);
+            try internal.encode_ServedCells_ToModify_NR(b, &val.*);
         }
     }
     if (v.served_cells_to_delete_nr != null) {
         b.setPath("ServedCellsToUpdate_NR.served-Cells-ToDelete-NR");
         if (v.served_cells_to_delete_nr) |*val| {
             runtime.ignore(val);
-            try runtime.encodeList(b, root.NR_CGI, val.*, 1, 16384, false, root.encode_NR_CGI);
+            try runtime.encodeList(b, root.NR_CGI, val.*, 1, 16384, false, internal.encode_NR_CGI);
         }
     }
     if (v.ie_extensions != null) {
         b.setPath("ServedCellsToUpdate_NR.iE-Extensions");
         if (v.ie_extensions) |*val| {
             runtime.ignore(val);
-            try runtime.encodeList(b, root.ServedCellsToUpdate_NR_ExtIEs, val.*, 1, root.maxProtocolExtensions, false, root.encode_ServedCellsToUpdate_NR_ExtIEs);
+            try runtime.encodeList(b, root.ServedCellsToUpdate_NR_ExtIEs, val.*, 1, root.maxProtocolExtensions, false, internal.encode_ServedCellsToUpdate_NR_ExtIEs);
         }
     }
     if (has_extensions) {
@@ -104,25 +122,25 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!ServedCellsToUpdate_NR {
     const _p_3 = try b.decodeBoolean();
     if (_p_0) {
         b.setPath("ServedCellsToUpdate_NR.served-Cells-ToAdd-NR");
-        v.served_cells_to_add_nr = try root.decode_ServedCells_NR(b);
+        v.served_cells_to_add_nr = try internal.decode_ServedCells_NR(b);
     } else {
         v.served_cells_to_add_nr = null;
     }
     if (_p_1) {
         b.setPath("ServedCellsToUpdate_NR.served-Cells-ToModify-NR");
-        v.served_cells_to_modify_nr = try root.decode_ServedCells_ToModify_NR(b);
+        v.served_cells_to_modify_nr = try internal.decode_ServedCells_ToModify_NR(b);
     } else {
         v.served_cells_to_modify_nr = null;
     }
     if (_p_2) {
         b.setPath("ServedCellsToUpdate_NR.served-Cells-ToDelete-NR");
-        v.served_cells_to_delete_nr = try runtime.decodeList(b, root.NR_CGI, 1, 16384, false, root.decode_NR_CGI);
+        v.served_cells_to_delete_nr = try runtime.decodeList(b, root.NR_CGI, 1, 16384, false, internal.decode_NR_CGI);
     } else {
         v.served_cells_to_delete_nr = null;
     }
     if (_p_3) {
         b.setPath("ServedCellsToUpdate_NR.iE-Extensions");
-        v.ie_extensions = try runtime.decodeList(b, root.ServedCellsToUpdate_NR_ExtIEs, 1, root.maxProtocolExtensions, false, root.decode_ServedCellsToUpdate_NR_ExtIEs);
+        v.ie_extensions = try runtime.decodeList(b, root.ServedCellsToUpdate_NR_ExtIEs, 1, root.maxProtocolExtensions, false, internal.decode_ServedCellsToUpdate_NR_ExtIEs);
     } else {
         v.ie_extensions = null;
     }

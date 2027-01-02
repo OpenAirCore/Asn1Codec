@@ -3,20 +3,42 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // SIB_Type_NB_r13 is an ENUMERATED type
-pub const SIB_Type_NB_r13 = i64;
+pub const SIB_Type_NB_r13 = enum(i64) {
+    sib_type3_nb_r13 = 0,
+    sib_type4_nb_r13 = 1,
+    sib_type5_nb_r13 = 2,
+    sib_type14_nb_r13 = 3,
+    sib_type16_nb_r13 = 4,
+    sib_type15_nb_r14 = 5,
+    sib_type20_nb_r14 = 6,
+    sib_type22_nb_r14 = 7,
+};
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const SIB_Type_NB_r13) runtime.Error!void {
     b.setPath("SIB_Type_NB_r13");
-    try b.encodeEnumerated(v.*, 8);
+    const _int: i64 = @intFromEnum(v.*);
+    try b.encodeEnumerated(_int, 8);
 }
 
 pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SIB_Type_NB_r13 {
     try b.enter();
     defer b.leave();
     b.setPath("SIB_Type_NB_r13");
-    return try b.decodeEnumerated(8);
+    const _raw = try b.decodeEnumerated(8);
+    return switch (_raw) {
+        0 => .sib_type3_nb_r13,
+        1 => .sib_type4_nb_r13,
+        2 => .sib_type5_nb_r13,
+        3 => .sib_type14_nb_r13,
+        4 => .sib_type16_nb_r13,
+        5 => .sib_type15_nb_r14,
+        6 => .sib_type20_nb_r14,
+        7 => .sib_type22_nb_r14,
+        else => return b.fail(error.InvalidEnum),
+    };
 }
 
 pub fn validateImpl(v: *const SIB_Type_NB_r13) runtime.Error!void { _ = v; }

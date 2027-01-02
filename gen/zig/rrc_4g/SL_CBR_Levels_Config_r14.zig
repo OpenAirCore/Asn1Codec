@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // SL_CBR_Levels_Config_r14 is a SEQUENCE OF type
 pub const SL_CBR_Levels_Config_r14 = []root.SL_CBR_r14;
@@ -11,7 +12,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const SL_CBR_Levels_Config_r14) runti
     b.setPath("SL_CBR_Levels_Config_r14");
     try runtime.encodeList(b, root.SL_CBR_r14, v.*, 1, 16, false, struct {
         fn item(enc: *runtime.Encoder, item_val: *const root.SL_CBR_r14) runtime.Error!void {
-            try root.encode_SL_CBR_r14(enc, &item_val.*);
+            try internal.encode_SL_CBR_r14(enc, &item_val.*);
         }
     }.item);
 }
@@ -22,7 +23,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SL_CBR_Levels_Config_r14 {
     b.setPath("SL_CBR_Levels_Config_r14");
     return try runtime.decodeList(b, root.SL_CBR_r14, 1, 16, false, struct {
         fn item(dec: *runtime.Decoder) runtime.Error!root.SL_CBR_r14 {
-            return try root.decode_SL_CBR_r14(dec);
+            return try internal.decode_SL_CBR_r14(dec);
         }
     }.item);
 }

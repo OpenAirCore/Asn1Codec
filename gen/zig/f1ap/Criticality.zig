@@ -3,20 +3,32 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // Criticality is an ENUMERATED type
-pub const Criticality = i64;
+pub const Criticality = enum(i64) {
+    reject = 0,
+    ignore = 1,
+    notify = 2,
+};
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const Criticality) runtime.Error!void {
     b.setPath("Criticality");
-    try b.encodeEnumerated(v.*, 3);
+    const _int: i64 = @intFromEnum(v.*);
+    try b.encodeEnumerated(_int, 3);
 }
 
 pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!Criticality {
     try b.enter();
     defer b.leave();
     b.setPath("Criticality");
-    return try b.decodeEnumerated(3);
+    const _raw = try b.decodeEnumerated(3);
+    return switch (_raw) {
+        0 => .reject,
+        1 => .ignore,
+        2 => .notify,
+        else => return b.fail(error.InvalidEnum),
+    };
 }
 
 pub fn validateImpl(v: *const Criticality) runtime.Error!void { _ = v; }

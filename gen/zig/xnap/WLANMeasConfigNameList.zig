@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // WLANMeasConfigNameList is a SEQUENCE OF type
 pub const WLANMeasConfigNameList = []root.WLANName;
@@ -11,7 +12,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const WLANMeasConfigNameList) runtime
     b.setPath("WLANMeasConfigNameList");
     try runtime.encodeList(b, root.WLANName, v.*, 1, root.maxnoofWLANName, false, struct {
         fn item(enc: *runtime.Encoder, item_val: *const root.WLANName) runtime.Error!void {
-            try root.encode_WLANName(enc, &item_val.*);
+            try internal.encode_WLANName(enc, &item_val.*);
         }
     }.item);
 }
@@ -22,7 +23,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!WLANMeasConfigNameList {
     b.setPath("WLANMeasConfigNameList");
     return try runtime.decodeList(b, root.WLANName, 1, root.maxnoofWLANName, false, struct {
         fn item(dec: *runtime.Decoder) runtime.Error!root.WLANName {
-            return try root.decode_WLANName(dec);
+            return try internal.decode_WLANName(dec);
         }
     }.item);
 }

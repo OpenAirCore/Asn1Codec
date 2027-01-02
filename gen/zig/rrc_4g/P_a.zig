@@ -3,20 +3,42 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // P_a is an ENUMERATED type
-pub const P_a = i64;
+pub const P_a = enum(i64) {
+    db_6 = 0,
+    db_4dot77 = 1,
+    db_3 = 2,
+    db_1dot77 = 3,
+    db0 = 4,
+    db1 = 5,
+    db2 = 6,
+    db3 = 7,
+};
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const P_a) runtime.Error!void {
     b.setPath("P_a");
-    try b.encodeEnumerated(v.*, 8);
+    const _int: i64 = @intFromEnum(v.*);
+    try b.encodeEnumerated(_int, 8);
 }
 
 pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!P_a {
     try b.enter();
     defer b.leave();
     b.setPath("P_a");
-    return try b.decodeEnumerated(8);
+    const _raw = try b.decodeEnumerated(8);
+    return switch (_raw) {
+        0 => .db_6,
+        1 => .db_4dot77,
+        2 => .db_3,
+        3 => .db_1dot77,
+        4 => .db0,
+        5 => .db1,
+        6 => .db2,
+        7 => .db3,
+        else => return b.fail(error.InvalidEnum),
+    };
 }
 
 pub fn validateImpl(v: *const P_a) runtime.Error!void { _ = v; }

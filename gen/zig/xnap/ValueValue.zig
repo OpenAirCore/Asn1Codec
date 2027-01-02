@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // ValueValue is a CHOICE type
 pub const ValueValue = union(enum) {
@@ -325,20 +326,37 @@ pub const ValueValue = union(enum) {
     full_and_short_i_rnti_profile_list: *root.Full_and_Short_I_RNTI_Profile_List,
     uerlf_report_container_lte_extension: *root.UERLFReportContainerLTEExtension,
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
@@ -672,955 +690,955 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const ValueValue) runtime.Error!void 
     switch (v.*) {
         .none => {},
         .ng_ra_nnode_ue_xn_apid => |payload| {
-            try root.encode_NG_RANnodeUEXnAPID(b, payload);
+            try internal.encode_NG_RANnodeUEXnAPID(b, payload);
         },
         .cause => |payload| {
-            try root.encode_Cause(b, payload);
+            try internal.encode_Cause(b, payload);
         },
         .target_cgi => |payload| {
-            try root.encode_Target_CGI(b, payload);
+            try internal.encode_Target_CGI(b, payload);
         },
         .guami => |payload| {
-            try root.encode_GUAMI(b, payload);
+            try internal.encode_GUAMI(b, payload);
         },
         .ue_context_info_ho_request => |payload| {
-            try root.encode_UEContextInfoHORequest(b, payload);
+            try internal.encode_UEContextInfoHORequest(b, payload);
         },
         .trace_activation => |payload| {
-            try root.encode_TraceActivation(b, payload);
+            try internal.encode_TraceActivation(b, payload);
         },
         .masked_imeisv => |payload| {
-            try root.encode_MaskedIMEISV(b, payload);
+            try internal.encode_MaskedIMEISV(b, payload);
         },
         .ue_history_information => |payload| {
-            try root.encode_UEHistoryInformation(b, payload);
+            try internal.encode_UEHistoryInformation(b, payload);
         },
         .ue_context_ref_at_sn_ho_request => |payload| {
-            try root.encode_UEContextRefAtSN_HORequest(b, payload);
+            try internal.encode_UEContextRefAtSN_HORequest(b, payload);
         },
         .ch_oinformation_req => |payload| {
-            try root.encode_CHOinformation_Req(b, payload);
+            try internal.encode_CHOinformation_Req(b, payload);
         },
         .nrv2_x_services_authorized => |payload| {
-            try root.encode_NRV2XServicesAuthorized(b, payload);
+            try internal.encode_NRV2XServicesAuthorized(b, payload);
         },
         .ltev2_x_services_authorized => |payload| {
-            try root.encode_LTEV2XServicesAuthorized(b, payload);
+            try internal.encode_LTEV2XServicesAuthorized(b, payload);
         },
         .pc5_qo_s_parameters => |payload| {
-            try root.encode_PC5QoSParameters(b, payload);
+            try internal.encode_PC5QoSParameters(b, payload);
         },
         .mobility_information => |payload| {
-            try root.encode_MobilityInformation(b, payload);
+            try internal.encode_MobilityInformation(b, payload);
         },
         .ue_history_information_from_the_ue => |payload| {
-            try root.encode_UEHistoryInformationFromTheUE(b, payload);
+            try internal.encode_UEHistoryInformationFromTheUE(b, payload);
         },
         .iab_node_indication => |payload| {
-            try root.encode_IABNodeIndication(b, payload);
+            try internal.encode_IABNodeIndication(b, payload);
         },
         .no_pdu_session_indication => |payload| {
-            try root.encode_NoPDUSessionIndication(b, payload);
+            try internal.encode_NoPDUSessionIndication(b, payload);
         },
         .time_synchronization_assistance_information => |payload| {
-            try root.encode_TimeSynchronizationAssistanceInformation(b, payload);
+            try internal.encode_TimeSynchronizationAssistanceInformation(b, payload);
         },
         .qmc_config_info => |payload| {
-            try root.encode_QMCConfigInfo(b, payload);
+            try internal.encode_QMCConfigInfo(b, payload);
         },
         .five_g_pro_se_authorized => |payload| {
-            try root.encode_FiveGProSeAuthorized(b, payload);
+            try internal.encode_FiveGProSeAuthorized(b, payload);
         },
         .five_g_pro_se_pc5_qo_s_parameters => |payload| {
-            try root.encode_FiveGProSePC5QoSParameters(b, payload);
+            try internal.encode_FiveGProSePC5QoSParameters(b, payload);
         },
         .iab_authorization_status => |payload| {
-            try root.encode_IABAuthorizationStatus(b, payload);
+            try internal.encode_IABAuthorizationStatus(b, payload);
         },
         .dllbt_failure_information_request => |payload| {
-            try root.encode_DLLBTFailureInformationRequest(b, payload);
+            try internal.encode_DLLBTFailureInformationRequest(b, payload);
         },
         .aerial_ue_subscription_information => |payload| {
-            try root.encode_AerialUESubscriptionInformation(b, payload);
+            try internal.encode_AerialUESubscriptionInformation(b, payload);
         },
         .nra2_x_services_authorized => |payload| {
-            try root.encode_NRA2XServicesAuthorized(b, payload);
+            try internal.encode_NRA2XServicesAuthorized(b, payload);
         },
         .ltea2_x_services_authorized => |payload| {
-            try root.encode_LTEA2XServicesAuthorized(b, payload);
+            try internal.encode_LTEA2XServicesAuthorized(b, payload);
         },
         .a2_xpc5_qo_s_parameters => |payload| {
-            try root.encode_A2XPC5QoSParameters(b, payload);
+            try internal.encode_A2XPC5QoSParameters(b, payload);
         },
         .cell_based_ue_trajectory_prediction => |payload| {
-            try root.encode_CellBasedUETrajectoryPrediction(b, payload);
+            try internal.encode_CellBasedUETrajectoryPrediction(b, payload);
         },
         .data_collection_id => |payload| {
-            try root.encode_DataCollectionID(b, payload);
+            try internal.encode_DataCollectionID(b, payload);
         },
         .candidate_relay_ue_info_list => |payload| {
-            try root.encode_CandidateRelayUEInfoList(b, payload);
+            try internal.encode_CandidateRelayUEInfoList(b, payload);
         },
         .mobile_iab_authorization_status => |payload| {
-            try root.encode_MobileIAB_AuthorizationStatus(b, payload);
+            try internal.encode_MobileIAB_AuthorizationStatus(b, payload);
         },
         .sl_positioning_ranging_services_info => |payload| {
-            try root.encode_SLPositioning_Ranging_Services_Info(b, payload);
+            try internal.encode_SLPositioning_Ranging_Services_Info(b, payload);
         },
         .ltm_handover_information_request => |payload| {
-            try root.encode_LTMHandoverInformationRequest(b, payload);
+            try internal.encode_LTMHandoverInformationRequest(b, payload);
         },
         .early_sync_information_request => |payload| {
-            try root.encode_EarlySyncInformationRequest(b, payload);
+            try internal.encode_EarlySyncInformationRequest(b, payload);
         },
         .ng_ran_trace_id => |payload| {
-            try root.encode_NG_RANTraceID(b, payload);
+            try internal.encode_NG_RANTraceID(b, payload);
         },
         .l3_holtm_information => |payload| {
-            try root.encode_L3HOLTMInformation(b, payload);
+            try internal.encode_L3HOLTMInformation(b, payload);
         },
         .pdu_session_resources_admitted_list => |payload| {
-            try root.encode_PDUSessionResourcesAdmitted_List(b, payload);
+            try internal.encode_PDUSessionResourcesAdmitted_List(b, payload);
         },
         .pdu_session_resources_not_admitted_list => |payload| {
-            try root.encode_PDUSessionResourcesNotAdmitted_List(b, payload);
+            try internal.encode_PDUSessionResourcesNotAdmitted_List(b, payload);
         },
         .octet_string => |payload| {
             try b.encodeOctetString(payload, 0, -1);
         },
         .ue_context_kept_indicator => |payload| {
-            try root.encode_UEContextKeptIndicator(b, payload);
+            try internal.encode_UEContextKeptIndicator(b, payload);
         },
         .criticality_diagnostics => |payload| {
-            try root.encode_CriticalityDiagnostics(b, payload);
+            try internal.encode_CriticalityDiagnostics(b, payload);
         },
         .drb_list => |payload| {
-            try root.encode_DRB_List(b, payload);
+            try internal.encode_DRB_List(b, payload);
         },
         .daps_response_info_list => |payload| {
-            try root.encode_DAPSResponseInfo_List(b, payload);
+            try internal.encode_DAPSResponseInfo_List(b, payload);
         },
         .ch_oinformation_ack => |payload| {
-            try root.encode_CHOinformation_Ack(b, payload);
+            try internal.encode_CHOinformation_Ack(b, payload);
         },
         .mbs_session_information_response_list => |payload| {
-            try root.encode_MBS_SessionInformationResponse_List(b, payload);
+            try internal.encode_MBS_SessionInformationResponse_List(b, payload);
         },
         .rrc_config_indication => |payload| {
-            try root.encode_RRCConfigIndication(b, payload);
+            try internal.encode_RRCConfigIndication(b, payload);
         },
         .pdu_setbased_handling_indicator => |payload| {
-            try root.encode_PDUSetbasedHandlingIndicator(b, payload);
+            try internal.encode_PDUSetbasedHandlingIndicator(b, payload);
         },
         .ltm_handover_information_request_acknowledge => |payload| {
-            try root.encode_LTMHandoverInformationRequestAcknowledge(b, payload);
+            try internal.encode_LTMHandoverInformationRequestAcknowledge(b, payload);
         },
         .early_sync_information => |payload| {
-            try root.encode_EarlySyncInformation(b, payload);
+            try internal.encode_EarlySyncInformation(b, payload);
         },
         .ltm_kept_candidate_cell_list => |payload| {
-            try root.encode_LTMKeptCandidateCell_List(b, payload);
+            try internal.encode_LTMKeptCandidateCell_List(b, payload);
         },
         .dr_bs_subject_to_status_transfer_list => |payload| {
-            try root.encode_DRBsSubjectToStatusTransfer_List(b, payload);
+            try internal.encode_DRBsSubjectToStatusTransfer_List(b, payload);
         },
         .cho_configuration => |payload| {
-            try root.encode_CHOConfiguration(b, payload);
+            try internal.encode_CHOConfiguration(b, payload);
         },
         .target_cell_list => |payload| {
-            try root.encode_TargetCellList(b, payload);
+            try internal.encode_TargetCellList(b, payload);
         },
         .ltm_candidate_cells_to_be_cancelled_list => |payload| {
-            try root.encode_LTMCandidateCellsToBeCancelled_List(b, payload);
+            try internal.encode_LTMCandidateCellsToBeCancelled_List(b, payload);
         },
         .nr_cgi => |payload| {
-            try root.encode_NR_CGI(b, payload);
+            try internal.encode_NR_CGI(b, payload);
         },
         .conditional_reconfig_list => |payload| {
-            try root.encode_Conditional_Reconfig_List(b, payload);
+            try internal.encode_Conditional_Reconfig_List(b, payload);
         },
         .procedure_stage_choice => |payload| {
-            try root.encode_ProcedureStageChoice(b, payload);
+            try internal.encode_ProcedureStageChoice(b, payload);
         },
         .ue_identity_index_value => |payload| {
-            try root.encode_UEIdentityIndexValue(b, payload);
+            try internal.encode_UEIdentityIndexValue(b, payload);
         },
         .ueran_paging_identity => |payload| {
-            try root.encode_UERANPagingIdentity(b, payload);
+            try internal.encode_UERANPagingIdentity(b, payload);
         },
         .paging_drx => |payload| {
-            try root.encode_PagingDRX(b, payload);
+            try internal.encode_PagingDRX(b, payload);
         },
         .ran_paging_area => |payload| {
-            try root.encode_RANPagingArea(b, payload);
+            try internal.encode_RANPagingArea(b, payload);
         },
         .paging_priority => |payload| {
-            try root.encode_PagingPriority(b, payload);
+            try internal.encode_PagingPriority(b, payload);
         },
         .assistance_data_for_ran_paging => |payload| {
-            try root.encode_AssistanceDataForRANPaging(b, payload);
+            try internal.encode_AssistanceDataForRANPaging(b, payload);
         },
         .ue_radio_capability_for_paging => |payload| {
-            try root.encode_UERadioCapabilityForPaging(b, payload);
+            try internal.encode_UERadioCapabilityForPaging(b, payload);
         },
         .extended_ue_identity_index_value => |payload| {
-            try root.encode_ExtendedUEIdentityIndexValue(b, payload);
+            try internal.encode_ExtendedUEIdentityIndexValue(b, payload);
         },
         .eutra_paginge_drx_information => |payload| {
-            try root.encode_EUTRAPagingeDRXInformation(b, payload);
+            try internal.encode_EUTRAPagingeDRXInformation(b, payload);
         },
         .ue_specific_drx => |payload| {
-            try root.encode_UESpecificDRX(b, payload);
+            try internal.encode_UESpecificDRX(b, payload);
         },
         .nr_paginge_drx_information => |payload| {
-            try root.encode_NRPagingeDRXInformation(b, payload);
+            try internal.encode_NRPagingeDRXInformation(b, payload);
         },
         .nr_paginge_drx_informationfor_rrcinactive => |payload| {
-            try root.encode_NRPagingeDRXInformationforRRCINACTIVE(b, payload);
+            try internal.encode_NRPagingeDRXInformationforRRCINACTIVE(b, payload);
         },
         .paging_cause => |payload| {
-            try root.encode_PagingCause(b, payload);
+            try internal.encode_PagingCause(b, payload);
         },
         .peip_sassistance_information => |payload| {
-            try root.encode_PEIPSassistanceInformation(b, payload);
+            try internal.encode_PEIPSassistanceInformation(b, payload);
         },
         .hashed_ue_identity_index_value => |payload| {
-            try root.encode_HashedUEIdentityIndexValue(b, payload);
+            try internal.encode_HashedUEIdentityIndexValue(b, payload);
         },
         .mt_sdt_information => |payload| {
-            try root.encode_MT_SDT_Information(b, payload);
+            try internal.encode_MT_SDT_Information(b, payload);
         },
         .nr_paging_longe_drx_informationfor_rrcinactive => |payload| {
-            try root.encode_NRPagingLongeDRXInformationforRRCINACTIVE(b, payload);
+            try internal.encode_NRPagingLongeDRXInformationforRRCINACTIVE(b, payload);
         },
         .lpwusp_sassistance_information => |payload| {
-            try root.encode_LPWUSPSassistanceInformation(b, payload);
+            try internal.encode_LPWUSPSassistanceInformation(b, payload);
         },
         .further_extended_ue_identity_index_value => |payload| {
-            try root.encode_FurtherExtended_UEIdentityIndexValue(b, payload);
+            try internal.encode_FurtherExtended_UEIdentityIndexValue(b, payload);
         },
         .lp_wus_disable_indication => |payload| {
-            try root.encode_LP_WUS_Disable_Indication(b, payload);
+            try internal.encode_LP_WUS_Disable_Indication(b, payload);
         },
         .ue_context_id => |payload| {
-            try root.encode_UEContextID(b, payload);
+            try internal.encode_UEContextID(b, payload);
         },
         .mac_i => |payload| {
-            try root.encode_MAC_I(b, payload);
+            try internal.encode_MAC_I(b, payload);
         },
         .ng_ran_cell_identity => |payload| {
-            try root.encode_NG_RAN_Cell_Identity(b, payload);
+            try internal.encode_NG_RAN_Cell_Identity(b, payload);
         },
         .rrc_resume_cause => |payload| {
-            try root.encode_RRCResumeCause(b, payload);
+            try internal.encode_RRCResumeCause(b, payload);
         },
         .sdt_support_request => |payload| {
-            try root.encode_SDTSupportRequest(b, payload);
+            try internal.encode_SDTSupportRequest(b, payload);
         },
         .srs_positioning_config_or_activation_request => |payload| {
-            try root.encode_SRSPositioningConfigOrActivationRequest(b, payload);
+            try internal.encode_SRSPositioningConfigOrActivationRequest(b, payload);
         },
         .ue_context_info_retr_ue_ctxt_resp => |payload| {
-            try root.encode_UEContextInfoRetrUECtxtResp(b, payload);
+            try internal.encode_UEContextInfoRetrUECtxtResp(b, payload);
         },
         .location_reporting_information => |payload| {
-            try root.encode_LocationReportingInformation(b, payload);
+            try internal.encode_LocationReportingInformation(b, payload);
         },
         .mdtplmn_list => |payload| {
-            try root.encode_MDTPLMNList(b, payload);
+            try internal.encode_MDTPLMNList(b, payload);
         },
         .sdt_termination_request => |payload| {
-            try root.encode_SDT_Termination_Request(b, payload);
+            try internal.encode_SDT_Termination_Request(b, payload);
         },
         .semipersistent_positioning_information => |payload| {
-            try root.encode_SemipersistentPositioningInformation(b, payload);
+            try internal.encode_SemipersistentPositioningInformation(b, payload);
         },
         .xn_u_address_infoper_pdu_session_list => |payload| {
-            try root.encode_XnUAddressInfoperPDUSession_List(b, payload);
+            try internal.encode_XnUAddressInfoperPDUSession_List(b, payload);
         },
         .cho_mrdc_indicator => |payload| {
-            try root.encode_CHO_MRDC_Indicator(b, payload);
+            try internal.encode_CHO_MRDC_Indicator(b, payload);
         },
         .cho_mrdc_early_data_forwarding => |payload| {
-            try root.encode_CHO_MRDC_EarlyDataForwarding(b, payload);
+            try internal.encode_CHO_MRDC_EarlyDataForwarding(b, payload);
         },
         .cpc_data_forwarding_indicator => |payload| {
-            try root.encode_CPC_DataForwarding_Indicator(b, payload);
+            try internal.encode_CPC_DataForwarding_Indicator(b, payload);
         },
         .mbs_data_forwarding_indicator => |payload| {
-            try root.encode_MBS_DataForwarding_Indicator(b, payload);
+            try internal.encode_MBS_DataForwarding_Indicator(b, payload);
         },
         .ltm_dc_data_forwarding_indicator => |payload| {
-            try root.encode_LTM_DC_DataForwarding_Indicator(b, payload);
+            try internal.encode_LTM_DC_DataForwarding_Indicator(b, payload);
         },
         .ue_security_capabilities => |payload| {
-            try root.encode_UESecurityCapabilities(b, payload);
+            try internal.encode_UESecurityCapabilities(b, payload);
         },
         .s_ng_ra_nnode_security_key => |payload| {
-            try root.encode_S_NG_RANnode_SecurityKey(b, payload);
+            try internal.encode_S_NG_RANnode_SecurityKey(b, payload);
         },
         .ue_aggregate_maximum_bit_rate => |payload| {
-            try root.encode_UEAggregateMaximumBitRate(b, payload);
+            try internal.encode_UEAggregateMaximumBitRate(b, payload);
         },
         .plmn_identity => |payload| {
-            try root.encode_PLMN_Identity(b, payload);
+            try internal.encode_PLMN_Identity(b, payload);
         },
         .mobility_restriction_list => |payload| {
-            try root.encode_MobilityRestrictionList(b, payload);
+            try internal.encode_MobilityRestrictionList(b, payload);
         },
         .rfsp_index => |payload| {
-            try root.encode_RFSP_Index(b, payload);
+            try internal.encode_RFSP_Index(b, payload);
         },
         .pdu_session_to_be_added_add_req => |payload| {
-            try root.encode_PDUSessionToBeAddedAddReq(b, payload);
+            try internal.encode_PDUSessionToBeAddedAddReq(b, payload);
         },
         .expected_ue_behaviour => |payload| {
-            try root.encode_ExpectedUEBehaviour(b, payload);
+            try internal.encode_ExpectedUEBehaviour(b, payload);
         },
         .split_sr_bs_types => |payload| {
-            try root.encode_SplitSRBsTypes(b, payload);
+            try internal.encode_SplitSRBsTypes(b, payload);
         },
         .global_ng_ran_cell_id => |payload| {
-            try root.encode_GlobalNG_RANCell_ID(b, payload);
+            try internal.encode_GlobalNG_RANCell_ID(b, payload);
         },
         .desired_act_notification_level => |payload| {
-            try root.encode_DesiredActNotificationLevel(b, payload);
+            try internal.encode_DesiredActNotificationLevel(b, payload);
         },
         .bit_rate => |payload| {
-            try root.encode_BitRate(b, payload);
+            try internal.encode_BitRate(b, payload);
         },
         .location_information_sn_reporting => |payload| {
-            try root.encode_LocationInformationSNReporting(b, payload);
+            try internal.encode_LocationInformationSNReporting(b, payload);
         },
         .mr_dc_resource_coordination_info => |payload| {
-            try root.encode_MR_DC_ResourceCoordinationInfo(b, payload);
+            try internal.encode_MR_DC_ResourceCoordinationInfo(b, payload);
         },
         .ne_dc_tdm_pattern => |payload| {
-            try root.encode_NE_DC_TDM_Pattern(b, payload);
+            try internal.encode_NE_DC_TDM_Pattern(b, payload);
         },
         .s_ng_ra_nnode_addition_trigger_ind => |payload| {
-            try root.encode_S_NG_RANnode_Addition_Trigger_Ind(b, payload);
+            try internal.encode_S_NG_RANnode_Addition_Trigger_Ind(b, payload);
         },
         .requested_fast_mcg_recovery_via_srb3 => |payload| {
-            try root.encode_RequestedFastMCGRecoveryViaSRB3(b, payload);
+            try internal.encode_RequestedFastMCGRecoveryViaSRB3(b, payload);
         },
         .ue_radio_capability_id => |payload| {
-            try root.encode_UERadioCapabilityID(b, payload);
+            try internal.encode_UERadioCapabilityID(b, payload);
         },
         .global_ng_ran_node_id => |payload| {
-            try root.encode_GlobalNG_RANNode_ID(b, payload);
+            try internal.encode_GlobalNG_RANNode_ID(b, payload);
         },
         .ps_cell_change_history => |payload| {
-            try root.encode_PSCellChangeHistory(b, payload);
+            try internal.encode_PSCellChangeHistory(b, payload);
         },
         .ch_oinformation_add_req => |payload| {
-            try root.encode_CHOinformation_AddReq(b, payload);
+            try internal.encode_CHOinformation_AddReq(b, payload);
         },
         .scg_activation_request => |payload| {
-            try root.encode_SCGActivationRequest(b, payload);
+            try internal.encode_SCGActivationRequest(b, payload);
         },
         .cpa_information_request => |payload| {
-            try root.encode_CPAInformationRequest(b, payload);
+            try internal.encode_CPAInformationRequest(b, payload);
         },
         .ue_slice_maximum_bit_rate_list => |payload| {
-            try root.encode_UESliceMaximumBitRateList(b, payload);
+            try internal.encode_UESliceMaximumBitRateList(b, payload);
         },
         .f1_terminating_iab_donor_indicator => |payload| {
-            try root.encode_F1_terminatingIAB_donorIndicator(b, payload);
+            try internal.encode_F1_terminatingIAB_donorIndicator(b, payload);
         },
         .nid => |payload| {
-            try root.encode_NID(b, payload);
+            try internal.encode_NID(b, payload);
         },
         .qmc_coordination_request => |payload| {
-            try root.encode_QMCCoordinationRequest(b, payload);
+            try internal.encode_QMCCoordinationRequest(b, payload);
         },
         .ltmps_cell_information_add_req => |payload| {
-            try root.encode_LTMPSCellInformation_AddReq(b, payload);
+            try internal.encode_LTMPSCellInformation_AddReq(b, payload);
         },
         .ltm_information_scg_add_req => |payload| {
-            try root.encode_LTMInformationSCG_AddReq(b, payload);
+            try internal.encode_LTMInformationSCG_AddReq(b, payload);
         },
         .pdu_session_admitted_added_add_req_ack => |payload| {
-            try root.encode_PDUSessionAdmittedAddedAddReqAck(b, payload);
+            try internal.encode_PDUSessionAdmittedAddedAddReqAck(b, payload);
         },
         .pdu_session_not_admitted_add_req_ack => |payload| {
-            try root.encode_PDUSessionNotAdmittedAddReqAck(b, payload);
+            try internal.encode_PDUSessionNotAdmittedAddReqAck(b, payload);
         },
         .available_fast_mcg_recovery_via_srb3 => |payload| {
-            try root.encode_AvailableFastMCGRecoveryViaSRB3(b, payload);
+            try internal.encode_AvailableFastMCGRecoveryViaSRB3(b, payload);
         },
         .direct_forwarding_path_availability => |payload| {
-            try root.encode_DirectForwardingPathAvailability(b, payload);
+            try internal.encode_DirectForwardingPathAvailability(b, payload);
         },
         .scg_activation_status => |payload| {
-            try root.encode_SCGActivationStatus(b, payload);
+            try internal.encode_SCGActivationStatus(b, payload);
         },
         .cpa_information_ack => |payload| {
-            try root.encode_CPAInformationAck(b, payload);
+            try internal.encode_CPAInformationAck(b, payload);
         },
         .sn_mobility_information => |payload| {
-            try root.encode_SNMobilityInformation(b, payload);
+            try internal.encode_SNMobilityInformation(b, payload);
         },
         .qmc_coordination_response => |payload| {
-            try root.encode_QMCCoordinationResponse(b, payload);
+            try internal.encode_QMCCoordinationResponse(b, payload);
         },
         .ch_oinformation_add_req_ack => |payload| {
-            try root.encode_CHOinformation_AddReqAck(b, payload);
+            try internal.encode_CHOinformation_AddReqAck(b, payload);
         },
         .direct_forwarding_path_availability_with_source_mn => |payload| {
-            try root.encode_DirectForwardingPathAvailabilityWithSourceMN(b, payload);
+            try internal.encode_DirectForwardingPathAvailabilityWithSourceMN(b, payload);
         },
         .ltmps_cell_information_add_req_ack => |payload| {
-            try root.encode_LTMPSCellInformation_AddReqAck(b, payload);
+            try internal.encode_LTMPSCellInformation_AddReqAck(b, payload);
         },
         .ltm_information_scg_add_req_ack => |payload| {
-            try root.encode_LTMInformationSCG_AddReqAck(b, payload);
+            try internal.encode_LTMInformationSCG_AddReqAck(b, payload);
         },
         .response_info_reconf_compl => |payload| {
-            try root.encode_ResponseInfo_ReconfCompl(b, payload);
+            try internal.encode_ResponseInfo_ReconfCompl(b, payload);
         },
         .pdcp_change_indication => |payload| {
-            try root.encode_PDCPChangeIndication(b, payload);
+            try internal.encode_PDCPChangeIndication(b, payload);
         },
         .scg_configuration_query => |payload| {
-            try root.encode_SCGConfigurationQuery(b, payload);
+            try internal.encode_SCGConfigurationQuery(b, payload);
         },
         .ue_context_info_sn_mod_request => |payload| {
-            try root.encode_UEContextInfo_SNModRequest(b, payload);
+            try internal.encode_UEContextInfo_SNModRequest(b, payload);
         },
         .requested_fast_mcg_recovery_via_srb3_release => |payload| {
-            try root.encode_RequestedFastMCGRecoveryViaSRB3Release(b, payload);
+            try internal.encode_RequestedFastMCGRecoveryViaSRB3Release(b, payload);
         },
         .sn_triggered => |payload| {
-            try root.encode_SNTriggered(b, payload);
+            try internal.encode_SNTriggered(b, payload);
         },
         .ps_cell_history_information_retrieve => |payload| {
-            try root.encode_PSCellHistoryInformationRetrieve(b, payload);
+            try internal.encode_PSCellHistoryInformationRetrieve(b, payload);
         },
         .ch_oinformation_mod_req => |payload| {
-            try root.encode_CHOinformation_ModReq(b, payload);
+            try internal.encode_CHOinformation_ModReq(b, payload);
         },
         .cpa_information_mod_req => |payload| {
-            try root.encode_CPAInformationModReq(b, payload);
+            try internal.encode_CPAInformationModReq(b, payload);
         },
         .cpc_information_update => |payload| {
-            try root.encode_CPCInformationUpdate(b, payload);
+            try internal.encode_CPCInformationUpdate(b, payload);
         },
         .mdtplmn_modification_list => |payload| {
-            try root.encode_MDTPLMNModificationList(b, payload);
+            try internal.encode_MDTPLMNModificationList(b, payload);
         },
         .src_sn_to_tgt_snqmc_info_inquiry => |payload| {
-            try root.encode_Src_SN_to_Tgt_SNQMCInfoInquiry(b, payload);
+            try internal.encode_Src_SN_to_Tgt_SNQMCInfoInquiry(b, payload);
         },
         .ltmps_cell_information_update_req => |payload| {
-            try root.encode_LTMPSCellInformation_UpdateReq(b, payload);
+            try internal.encode_LTMPSCellInformation_UpdateReq(b, payload);
         },
         .ltm_information_scg_mod_req => |payload| {
-            try root.encode_LTMInformationSCG_ModReq(b, payload);
+            try internal.encode_LTMInformationSCG_ModReq(b, payload);
         },
         .ltm_inter_sn_execution_notification => |payload| {
-            try root.encode_LTMInterSNExecutionNotification(b, payload);
+            try internal.encode_LTMInterSNExecutionNotification(b, payload);
         },
         .pdu_session_admitted_sn_mod_response => |payload| {
-            try root.encode_PDUSessionAdmitted_SNModResponse(b, payload);
+            try internal.encode_PDUSessionAdmitted_SNModResponse(b, payload);
         },
         .pdu_session_not_admitted_sn_mod_response => |payload| {
-            try root.encode_PDUSessionNotAdmitted_SNModResponse(b, payload);
+            try internal.encode_PDUSessionNotAdmitted_SNModResponse(b, payload);
         },
         .pdu_session_data_forwarding_sn_mod_response => |payload| {
-            try root.encode_PDUSessionDataForwarding_SNModResponse(b, payload);
+            try internal.encode_PDUSessionDataForwarding_SNModResponse(b, payload);
         },
         .release_fast_mcg_recovery_via_srb3 => |payload| {
-            try root.encode_ReleaseFastMCGRecoveryViaSRB3(b, payload);
+            try internal.encode_ReleaseFastMCGRecoveryViaSRB3(b, payload);
         },
         .scgue_history_information => |payload| {
-            try root.encode_SCGUEHistoryInformation(b, payload);
+            try internal.encode_SCGUEHistoryInformation(b, payload);
         },
         .cpa_information_mod_req_ack => |payload| {
-            try root.encode_CPAInformationModReqAck(b, payload);
+            try internal.encode_CPAInformationModReqAck(b, payload);
         },
         .ltmps_cell_information_update_req_ack => |payload| {
-            try root.encode_LTMPSCellInformation_UpdateReqAck(b, payload);
+            try internal.encode_LTMPSCellInformation_UpdateReqAck(b, payload);
         },
         .pdu_session_to_be_modified_sn_mod_required => |payload| {
-            try root.encode_PDUSessionToBeModifiedSNModRequired(b, payload);
+            try internal.encode_PDUSessionToBeModifiedSNModRequired(b, payload);
         },
         .pdu_session_to_be_released_sn_mod_required => |payload| {
-            try root.encode_PDUSessionToBeReleasedSNModRequired(b, payload);
+            try internal.encode_PDUSessionToBeReleasedSNModRequired(b, payload);
         },
         .drb_number => |payload| {
-            try root.encode_DRB_Number(b, payload);
+            try internal.encode_DRB_Number(b, payload);
         },
         .scg_indicator => |payload| {
-            try root.encode_SCGIndicator(b, payload);
+            try internal.encode_SCGIndicator(b, payload);
         },
         .cpac_information_mod_required => |payload| {
-            try root.encode_CPACInformationModRequired(b, payload);
+            try internal.encode_CPACInformationModRequired(b, payload);
         },
         .sc_greconfig_notification => |payload| {
-            try root.encode_SCGreconfigNotification(b, payload);
+            try internal.encode_SCGreconfigNotification(b, payload);
         },
         .spr_availability => |payload| {
-            try root.encode_SPRAvailability(b, payload);
+            try internal.encode_SPRAvailability(b, payload);
         },
         .s_cpac_request => |payload| {
-            try root.encode_S_CPAC_Request(b, payload);
+            try internal.encode_S_CPAC_Request(b, payload);
         },
         .pdu_sessions_list_to_be_released_up_error => |payload| {
-            try root.encode_PDUSessionsListToBeReleased_UPError(b, payload);
+            try internal.encode_PDUSessionsListToBeReleased_UPError(b, payload);
         },
         .ltmps_cell_information_update_required => |payload| {
-            try root.encode_LTMPSCellInformation_UpdateRequired(b, payload);
+            try internal.encode_LTMPSCellInformation_UpdateRequired(b, payload);
         },
         .pdu_session_admitted_mod_sn_mod_confirm => |payload| {
-            try root.encode_PDUSessionAdmittedModSNModConfirm(b, payload);
+            try internal.encode_PDUSessionAdmittedModSNModConfirm(b, payload);
         },
         .pdu_session_released_sn_mod_confirm => |payload| {
-            try root.encode_PDUSessionReleasedSNModConfirm(b, payload);
+            try internal.encode_PDUSessionReleasedSNModConfirm(b, payload);
         },
         .ltmps_cell_information_update_confirm => |payload| {
-            try root.encode_LTMPSCellInformation_UpdateConfirm(b, payload);
+            try internal.encode_LTMPSCellInformation_UpdateConfirm(b, payload);
         },
         .pdu_session_list_with_cause => |payload| {
-            try root.encode_PDUSession_List_withCause(b, payload);
+            try internal.encode_PDUSession_List_withCause(b, payload);
         },
         .pdu_session_to_be_released_list_rel_req_ack => |payload| {
-            try root.encode_PDUSessionToBeReleasedList_RelReqAck(b, payload);
+            try internal.encode_PDUSessionToBeReleasedList_RelReqAck(b, payload);
         },
         .pdu_session_to_be_released_list_rel_rqd => |payload| {
-            try root.encode_PDUSessionToBeReleasedList_RelRqd(b, payload);
+            try internal.encode_PDUSessionToBeReleasedList_RelRqd(b, payload);
         },
         .pdu_session_released_list_rel_conf => |payload| {
-            try root.encode_PDUSessionReleasedList_RelConf(b, payload);
+            try internal.encode_PDUSessionReleasedList_RelConf(b, payload);
         },
         .bearers_subject_to_counter_check_list => |payload| {
-            try root.encode_BearersSubjectToCounterCheck_List(b, payload);
+            try internal.encode_BearersSubjectToCounterCheck_List(b, payload);
         },
         .pdu_session_sn_change_required_list => |payload| {
-            try root.encode_PDUSession_SNChangeRequired_List(b, payload);
+            try internal.encode_PDUSession_SNChangeRequired_List(b, payload);
         },
         .cpc_information_required => |payload| {
-            try root.encode_CPCInformationRequired(b, payload);
+            try internal.encode_CPCInformationRequired(b, payload);
         },
         .ltmps_cell_information_change_required => |payload| {
-            try root.encode_LTMPSCellInformation_ChangeRequired(b, payload);
+            try internal.encode_LTMPSCellInformation_ChangeRequired(b, payload);
         },
         .pdu_session_sn_change_confirm_list => |payload| {
-            try root.encode_PDUSession_SNChangeConfirm_List(b, payload);
+            try internal.encode_PDUSession_SNChangeConfirm_List(b, payload);
         },
         .cpc_information_confirm => |payload| {
-            try root.encode_CPCInformationConfirm(b, payload);
+            try internal.encode_CPCInformationConfirm(b, payload);
         },
         .ltmps_cell_information_change_confirm => |payload| {
-            try root.encode_LTMPSCellInformation_ChangeConfirm(b, payload);
+            try internal.encode_LTMPSCellInformation_ChangeConfirm(b, payload);
         },
         .split_srb_rrc_transfer => |payload| {
-            try root.encode_SplitSRB_RRCTransfer(b, payload);
+            try internal.encode_SplitSRB_RRCTransfer(b, payload);
         },
         .ue_report_rrc_transfer => |payload| {
-            try root.encode_UEReportRRCTransfer(b, payload);
+            try internal.encode_UEReportRRCTransfer(b, payload);
         },
         .fast_mcg_recovery_rrc_transfer => |payload| {
-            try root.encode_FastMCGRecoveryRRCTransfer(b, payload);
+            try internal.encode_FastMCGRecoveryRRCTransfer(b, payload);
         },
         .sdt_srb_between_new_node_old_node => |payload| {
-            try root.encode_SDT_SRB_between_NewNode_OldNode(b, payload);
+            try internal.encode_SDT_SRB_between_NewNode_OldNode(b, payload);
         },
         .qo_e_measurement_results => |payload| {
-            try root.encode_QoE_Measurement_Results(b, payload);
+            try internal.encode_QoE_Measurement_Results(b, payload);
         },
         .pdu_session_resources_notify_list => |payload| {
-            try root.encode_PDUSessionResourcesNotifyList(b, payload);
+            try internal.encode_PDUSessionResourcesNotifyList(b, payload);
         },
         .user_plane_traffic_activity_report => |payload| {
-            try root.encode_UserPlaneTrafficActivityReport(b, payload);
+            try internal.encode_UserPlaneTrafficActivityReport(b, payload);
         },
         .pdu_session_resources_activity_notify_list => |payload| {
-            try root.encode_PDUSessionResourcesActivityNotifyList(b, payload);
+            try internal.encode_PDUSessionResourcesActivityNotifyList(b, payload);
         },
         .ran_paging_failure => |payload| {
-            try root.encode_RANPagingFailure(b, payload);
+            try internal.encode_RANPagingFailure(b, payload);
         },
         .tai_support_list => |payload| {
-            try root.encode_TAISupport_List(b, payload);
+            try internal.encode_TAISupport_List(b, payload);
         },
         .amf_region_information => |payload| {
-            try root.encode_AMF_Region_Information(b, payload);
+            try internal.encode_AMF_Region_Information(b, payload);
         },
         .served_cells_nr => |payload| {
-            try root.encode_ServedCells_NR(b, payload);
+            try internal.encode_ServedCells_NR(b, payload);
         },
         .served_cells_e_utra => |payload| {
-            try root.encode_ServedCells_E_UTRA(b, payload);
+            try internal.encode_ServedCells_E_UTRA(b, payload);
         },
         .interface_instance_indication => |payload| {
-            try root.encode_InterfaceInstanceIndication(b, payload);
+            try internal.encode_InterfaceInstanceIndication(b, payload);
         },
         .tnl_configuration_info => |payload| {
-            try root.encode_TNLConfigurationInfo(b, payload);
+            try internal.encode_TNLConfigurationInfo(b, payload);
         },
         .partial_list_indicator => |payload| {
-            try root.encode_PartialListIndicator(b, payload);
+            try internal.encode_PartialListIndicator(b, payload);
         },
         .cell_and_capacity_assistance_info_nr => |payload| {
-            try root.encode_CellAndCapacityAssistanceInfo_NR(b, payload);
+            try internal.encode_CellAndCapacityAssistanceInfo_NR(b, payload);
         },
         .cell_and_capacity_assistance_info_eutra => |payload| {
-            try root.encode_CellAndCapacityAssistanceInfo_EUTRA(b, payload);
+            try internal.encode_CellAndCapacityAssistanceInfo_EUTRA(b, payload);
         },
         .local_ng_ran_node_identifier => |payload| {
-            try root.encode_Local_NG_RAN_Node_Identifier(b, payload);
+            try internal.encode_Local_NG_RAN_Node_Identifier(b, payload);
         },
         .neighbour_ng_ran_node_list => |payload| {
-            try root.encode_Neighbour_NG_RAN_Node_List(b, payload);
+            try internal.encode_Neighbour_NG_RAN_Node_List(b, payload);
         },
         .wab_mt_id => |payload| {
-            try root.encode_WAB_MT_ID(b, payload);
+            try internal.encode_WAB_MT_ID(b, payload);
         },
         .time_to_wait => |payload| {
-            try root.encode_TimeToWait(b, payload);
+            try internal.encode_TimeToWait(b, payload);
         },
         .message_oversize_notification => |payload| {
-            try root.encode_MessageOversizeNotification(b, payload);
+            try internal.encode_MessageOversizeNotification(b, payload);
         },
         .configuration_update_initiating_node_choice => |payload| {
-            try root.encode_ConfigurationUpdateInitiatingNodeChoice(b, payload);
+            try internal.encode_ConfigurationUpdateInitiatingNodeChoice(b, payload);
         },
         .tnla_to_add_list => |payload| {
-            try root.encode_TNLA_To_Add_List(b, payload);
+            try internal.encode_TNLA_To_Add_List(b, payload);
         },
         .tnla_to_remove_list => |payload| {
-            try root.encode_TNLA_To_Remove_List(b, payload);
+            try internal.encode_TNLA_To_Remove_List(b, payload);
         },
         .tnla_to_update_list => |payload| {
-            try root.encode_TNLA_To_Update_List(b, payload);
+            try internal.encode_TNLA_To_Update_List(b, payload);
         },
         .coverage_modification_list => |payload| {
-            try root.encode_Coverage_Modification_List(b, payload);
+            try internal.encode_Coverage_Modification_List(b, payload);
         },
         .future_coverage_modification_list => |payload| {
-            try root.encode_Future_Coverage_Modification_List(b, payload);
+            try internal.encode_Future_Coverage_Modification_List(b, payload);
         },
         .served_cells_to_update_nr => |payload| {
-            try root.encode_ServedCellsToUpdate_NR(b, payload);
+            try internal.encode_ServedCellsToUpdate_NR(b, payload);
         },
         .cell_assistance_info_nr => |payload| {
-            try root.encode_CellAssistanceInfo_NR(b, payload);
+            try internal.encode_CellAssistanceInfo_NR(b, payload);
         },
         .cell_assistance_info_eutra => |payload| {
-            try root.encode_CellAssistanceInfo_EUTRA(b, payload);
+            try internal.encode_CellAssistanceInfo_EUTRA(b, payload);
         },
         .served_cell_specific_info_req_nr => |payload| {
-            try root.encode_ServedCellSpecificInfoReq_NR(b, payload);
+            try internal.encode_ServedCellSpecificInfoReq_NR(b, payload);
         },
         .served_cells_to_update_e_utra => |payload| {
-            try root.encode_ServedCellsToUpdate_E_UTRA(b, payload);
+            try internal.encode_ServedCellsToUpdate_E_UTRA(b, payload);
         },
         .responding_node_type_config_update_ack => |payload| {
-            try root.encode_RespondingNodeTypeConfigUpdateAck(b, payload);
+            try internal.encode_RespondingNodeTypeConfigUpdateAck(b, payload);
         },
         .tnla_setup_list => |payload| {
-            try root.encode_TNLA_Setup_List(b, payload);
+            try internal.encode_TNLA_Setup_List(b, payload);
         },
         .tnla_failed_to_setup_list => |payload| {
-            try root.encode_TNLA_Failed_To_Setup_List(b, payload);
+            try internal.encode_TNLA_Failed_To_Setup_List(b, payload);
         },
         .initiating_node_type_resource_coord_request => |payload| {
-            try root.encode_InitiatingNodeType_ResourceCoordRequest(b, payload);
+            try internal.encode_InitiatingNodeType_ResourceCoordRequest(b, payload);
         },
         .responding_node_type_resource_coord_response => |payload| {
-            try root.encode_RespondingNodeType_ResourceCoordResponse(b, payload);
+            try internal.encode_RespondingNodeType_ResourceCoordResponse(b, payload);
         },
         .pdu_session_resource_secondary_rat_usage_list => |payload| {
-            try root.encode_PDUSessionResourceSecondaryRATUsageList(b, payload);
+            try internal.encode_PDUSessionResourceSecondaryRATUsageList(b, payload);
         },
         .xn_benefit_value => |payload| {
-            try root.encode_XnBenefitValue(b, payload);
+            try internal.encode_XnBenefitValue(b, payload);
         },
         .served_cells_to_activate => |payload| {
-            try root.encode_ServedCellsToActivate(b, payload);
+            try internal.encode_ServedCellsToActivate(b, payload);
         },
         .activation_i_dfor_cell_activation => |payload| {
-            try root.encode_ActivationIDforCellActivation(b, payload);
+            try internal.encode_ActivationIDforCellActivation(b, payload);
         },
         .to_be_activated_nr_cells_and_ss_bs_list => |payload| {
-            try root.encode_ToBeActivatedNRCellsAndSSBsList(b, payload);
+            try internal.encode_ToBeActivatedNRCellsAndSSBsList(b, payload);
         },
         .activated_served_cells => |payload| {
-            try root.encode_ActivatedServedCells(b, payload);
+            try internal.encode_ActivatedServedCells(b, payload);
         },
         .activated_nr_cells_and_ss_bs_list => |payload| {
-            try root.encode_ActivatedNRCellsAndSSBsList(b, payload);
+            try internal.encode_ActivatedNRCellsAndSSBsList(b, payload);
         },
         .reset_request_type_info => |payload| {
-            try root.encode_ResetRequestTypeInfo(b, payload);
+            try internal.encode_ResetRequestTypeInfo(b, payload);
         },
         .reset_response_type_info => |payload| {
-            try root.encode_ResetResponseTypeInfo(b, payload);
+            try internal.encode_ResetResponseTypeInfo(b, payload);
         },
         .initiating_condition_failure_indication => |payload| {
-            try root.encode_InitiatingCondition_FailureIndication(b, payload);
+            try internal.encode_InitiatingCondition_FailureIndication(b, payload);
         },
         .handover_report_type => |payload| {
-            try root.encode_HandoverReportType(b, payload);
+            try internal.encode_HandoverReportType(b, payload);
         },
         .global_cell_id => |payload| {
-            try root.encode_GlobalCell_ID(b, payload);
+            try internal.encode_GlobalCell_ID(b, payload);
         },
         .target_cellin_eutran => |payload| {
-            try root.encode_TargetCellinEUTRAN(b, payload);
+            try internal.encode_TargetCellinEUTRAN(b, payload);
         },
         .c_rnti => |payload| {
-            try root.encode_C_RNTI(b, payload);
+            try internal.encode_C_RNTI(b, payload);
         },
         .uerlf_report_container => |payload| {
-            try root.encode_UERLFReportContainer(b, payload);
+            try internal.encode_UERLFReportContainer(b, payload);
         },
         .time_since_failure => |payload| {
-            try root.encode_TimeSinceFailure(b, payload);
+            try internal.encode_TimeSinceFailure(b, payload);
         },
         .scg_failure_report_container => |payload| {
-            try root.encode_SCGFailureReportContainer(b, payload);
+            try internal.encode_SCGFailureReportContainer(b, payload);
         },
         .failure_type => |payload| {
-            try root.encode_FailureType(b, payload);
+            try internal.encode_FailureType(b, payload);
         },
         .measurement_id => |payload| {
-            try root.encode_Measurement_ID(b, payload);
+            try internal.encode_Measurement_ID(b, payload);
         },
         .registration_request => |payload| {
-            try root.encode_RegistrationRequest(b, payload);
+            try internal.encode_RegistrationRequest(b, payload);
         },
         .report_characteristics => |payload| {
-            try root.encode_ReportCharacteristics(b, payload);
+            try internal.encode_ReportCharacteristics(b, payload);
         },
         .cell_to_report => |payload| {
-            try root.encode_CellToReport(b, payload);
+            try internal.encode_CellToReport(b, payload);
         },
         .reporting_periodicity => |payload| {
-            try root.encode_ReportingPeriodicity(b, payload);
+            try internal.encode_ReportingPeriodicity(b, payload);
         },
         .cell_measurement_result => |payload| {
-            try root.encode_CellMeasurementResult(b, payload);
+            try internal.encode_CellMeasurementResult(b, payload);
         },
         .mobility_parameters_information => |payload| {
-            try root.encode_MobilityParametersInformation(b, payload);
+            try internal.encode_MobilityParametersInformation(b, payload);
         },
         .ssb_offsets_list => |payload| {
-            try root.encode_SSBOffsets_List(b, payload);
+            try internal.encode_SSBOffsets_List(b, payload);
         },
         .mobility_parameters_modification_range => |payload| {
-            try root.encode_MobilityParametersModificationRange(b, payload);
+            try internal.encode_MobilityParametersModificationRange(b, payload);
         },
         .ng_ra_nnode2_ssb_offsets_modification_range => |payload| {
-            try root.encode_NG_RANnode2SSBOffsetsModificationRange(b, payload);
+            try internal.encode_NG_RANnode2SSBOffsetsModificationRange(b, payload);
         },
         .ra_report => |payload| {
-            try root.encode_RAReport(b, payload);
+            try internal.encode_RAReport(b, payload);
         },
         .successful_ho_report_information => |payload| {
-            try root.encode_SuccessfulHOReportInformation(b, payload);
+            try internal.encode_SuccessfulHOReportInformation(b, payload);
         },
         .successful_ps_cell_change_report_information => |payload| {
-            try root.encode_SuccessfulPSCellChangeReportInformation(b, payload);
+            try internal.encode_SuccessfulPSCellChangeReportInformation(b, payload);
         },
         .dllbt_failure_information_list => |payload| {
-            try root.encode_DLLBTFailureInformationList(b, payload);
+            try internal.encode_DLLBTFailureInformationList(b, payload);
         },
         .transport_layer_address => |payload| {
-            try root.encode_TransportLayerAddress(b, payload);
+            try internal.encode_TransportLayerAddress(b, payload);
         },
         .privacy_indicator => |payload| {
-            try root.encode_PrivacyIndicator(b, payload);
+            try internal.encode_PrivacyIndicator(b, payload);
         },
         .ur_iaddress => |payload| {
-            try root.encode_URIaddress(b, payload);
+            try internal.encode_URIaddress(b, payload);
         },
         .mbs_session_id => |payload| {
-            try root.encode_MBS_Session_ID(b, payload);
+            try internal.encode_MBS_Session_ID(b, payload);
         },
         .ue_identity_index_list_mbs_group_paging => |payload| {
-            try root.encode_UEIdentityIndexList_MBSGroupPaging(b, payload);
+            try internal.encode_UEIdentityIndexList_MBSGroupPaging(b, payload);
         },
         .cpac_configuration => |payload| {
-            try root.encode_CPACConfiguration(b, payload);
+            try internal.encode_CPACConfiguration(b, payload);
         },
         .time_scg_failure => |payload| {
-            try root.encode_TimeSCG_Failure(b, payload);
+            try internal.encode_TimeSCG_Failure(b, payload);
         },
         .f1_c_traffic_container => |payload| {
-            try root.encode_F1CTrafficContainer(b, payload);
+            try internal.encode_F1CTrafficContainer(b, payload);
         },
         .traffic_to_be_added_list => |payload| {
-            try root.encode_TrafficToBeAddedList(b, payload);
+            try internal.encode_TrafficToBeAddedList(b, payload);
         },
         .traffic_to_be_modified_list => |payload| {
-            try root.encode_TrafficToBeModifiedList(b, payload);
+            try internal.encode_TrafficToBeModifiedList(b, payload);
         },
         .traffic_to_be_release_information => |payload| {
-            try root.encode_TrafficToBeReleaseInformation(b, payload);
+            try internal.encode_TrafficToBeReleaseInformation(b, payload);
         },
         .iab_tnl_address_request => |payload| {
-            try root.encode_IAB_TNL_Address_Request(b, payload);
+            try internal.encode_IAB_TNL_Address_Request(b, payload);
         },
         .iabtnl_address_exception => |payload| {
-            try root.encode_IABTNLAddressException(b, payload);
+            try internal.encode_IABTNLAddressException(b, payload);
         },
         .bap_address => |payload| {
-            try root.encode_BAPAddress(b, payload);
+            try internal.encode_BAPAddress(b, payload);
         },
         .traffic_added_list => |payload| {
-            try root.encode_TrafficAddedList(b, payload);
+            try internal.encode_TrafficAddedList(b, payload);
         },
         .traffic_modified_list => |payload| {
-            try root.encode_TrafficModifiedList(b, payload);
+            try internal.encode_TrafficModifiedList(b, payload);
         },
         .traffic_not_added_list => |payload| {
-            try root.encode_TrafficNotAddedList(b, payload);
+            try internal.encode_TrafficNotAddedList(b, payload);
         },
         .traffic_not_modified_list => |payload| {
-            try root.encode_TrafficNotModifiedList(b, payload);
+            try internal.encode_TrafficNotModifiedList(b, payload);
         },
         .iab_tnl_address_response => |payload| {
-            try root.encode_IAB_TNL_Address_Response(b, payload);
+            try internal.encode_IAB_TNL_Address_Response(b, payload);
         },
         .traffic_released_list => |payload| {
-            try root.encode_TrafficReleasedList(b, payload);
+            try internal.encode_TrafficReleasedList(b, payload);
         },
         .traffic_required_to_be_modified_list => |payload| {
-            try root.encode_TrafficRequiredToBeModifiedList(b, payload);
+            try internal.encode_TrafficRequiredToBeModifiedList(b, payload);
         },
         .iabtnl_address_to_be_released_list => |payload| {
-            try root.encode_IABTNLAddressToBeReleasedList(b, payload);
+            try internal.encode_IABTNLAddressToBeReleasedList(b, payload);
         },
         .traffic_required_modified_list => |payload| {
-            try root.encode_TrafficRequiredModifiedList(b, payload);
+            try internal.encode_TrafficRequiredModifiedList(b, payload);
         },
         .boundary_node_cells_list => |payload| {
-            try root.encode_BoundaryNodeCellsList(b, payload);
+            try internal.encode_BoundaryNodeCellsList(b, payload);
         },
         .parent_node_cells_list => |payload| {
-            try root.encode_ParentNodeCellsList(b, payload);
+            try internal.encode_ParentNodeCellsList(b, payload);
         },
         .sdt_partial_ue_context_info => |payload| {
-            try root.encode_SDTPartialUEContextInfo(b, payload);
+            try internal.encode_SDTPartialUEContextInfo(b, payload);
         },
         .pos_partial_ue_context_info => |payload| {
-            try root.encode_PosPartialUEContextInfo(b, payload);
+            try internal.encode_PosPartialUEContextInfo(b, payload);
         },
         .sdt_data_forwarding_drb_list => |payload| {
-            try root.encode_SDTDataForwardingDRBList(b, payload);
+            try internal.encode_SDTDataForwardingDRBList(b, payload);
         },
         .srs_configuration => |payload| {
-            try root.encode_SRSConfiguration(b, payload);
+            try internal.encode_SRSConfiguration(b, payload);
         },
         .ra_report_indication_list => |payload| {
-            try root.encode_RaReportIndicationList(b, payload);
+            try internal.encode_RaReportIndicationList(b, payload);
         },
         .registration_request_for_data_collection => |payload| {
-            try root.encode_RegistrationRequestForDataCollection(b, payload);
+            try internal.encode_RegistrationRequestForDataCollection(b, payload);
         },
         .report_characteristics_for_data_collection => |payload| {
-            try root.encode_ReportCharacteristicsForDataCollection(b, payload);
+            try internal.encode_ReportCharacteristicsForDataCollection(b, payload);
         },
         .cell_to_report_for_data_collection_list => |payload| {
-            try root.encode_CellToReportForDataCollection_List(b, payload);
+            try internal.encode_CellToReportForDataCollection_List(b, payload);
         },
         .reporting_periodicity_for_data_collection => |payload| {
-            try root.encode_ReportingPeriodicityForDataCollection(b, payload);
+            try internal.encode_ReportingPeriodicityForDataCollection(b, payload);
         },
         .requested_prediction_time => |payload| {
-            try root.encode_RequestedPredictionTime(b, payload);
+            try internal.encode_RequestedPredictionTime(b, payload);
         },
         .ue_trajectory_collection_configuration => |payload| {
-            try root.encode_UETrajectoryCollectionConfiguration(b, payload);
+            try internal.encode_UETrajectoryCollectionConfiguration(b, payload);
         },
         .ue_performance_collection_configuration => |payload| {
-            try root.encode_UEPerformanceCollectionConfiguration(b, payload);
+            try internal.encode_UEPerformanceCollectionConfiguration(b, payload);
         },
         .node_measurement_initiation_result_list => |payload| {
-            try root.encode_NodeMeasurementInitiationResult_List(b, payload);
+            try internal.encode_NodeMeasurementInitiationResult_List(b, payload);
         },
         .cell_measurement_initiation_result_list => |payload| {
-            try root.encode_CellMeasurementInitiationResult_List(b, payload);
+            try internal.encode_CellMeasurementInitiationResult_List(b, payload);
         },
         .cell_measurement_result_for_data_collection_list => |payload| {
-            try root.encode_CellMeasurementResultForDataCollection_List(b, payload);
+            try internal.encode_CellMeasurementResultForDataCollection_List(b, payload);
         },
         .ue_associated_info_result_list => |payload| {
-            try root.encode_UEAssociatedInfoResult_List(b, payload);
+            try internal.encode_UEAssociatedInfoResult_List(b, payload);
         },
         .node_associated_info_result => |payload| {
-            try root.encode_NodeAssociatedInfoResult(b, payload);
+            try internal.encode_NodeAssociatedInfoResult(b, payload);
         },
         .request_type_choice => |payload| {
-            try root.encode_RequestTypeChoice(b, payload);
+            try internal.encode_RequestTypeChoice(b, payload);
         },
         .provision_status => |payload| {
-            try root.encode_ProvisionStatus(b, payload);
+            try internal.encode_ProvisionStatus(b, payload);
         },
         .ltm_cell_switch_information => |payload| {
-            try root.encode_LTMCellSwitchInformation(b, payload);
+            try internal.encode_LTMCellSwitchInformation(b, payload);
         },
         .ltmue_association_information_list => |payload| {
-            try root.encode_LTMUEAssociationInformation_List(b, payload);
+            try internal.encode_LTMUEAssociationInformation_List(b, payload);
         },
         .cell_switch_ta_information_list => |payload| {
-            try root.encode_CellSwitchTAInformation_List(b, payload);
+            try internal.encode_CellSwitchTAInformation_List(b, payload);
         },
         .ta_information_list => |payload| {
-            try root.encode_TAInformation_List(b, payload);
+            try internal.encode_TAInformation_List(b, payload);
         },
         .ltm_updates_to_candidate_node_information => |payload| {
-            try root.encode_LTMUpdatesToCandidateNodeInformation(b, payload);
+            try internal.encode_LTMUpdatesToCandidateNodeInformation(b, payload);
         },
         .ltm_updates_to_candidate_cell_information_list => |payload| {
-            try root.encode_LTMUpdatesToCandidateCellInformation_List(b, payload);
+            try internal.encode_LTMUpdatesToCandidateCellInformation_List(b, payload);
         },
         .ltmue_security_information => |payload| {
-            try root.encode_LTMUESecurityInformation(b, payload);
+            try internal.encode_LTMUESecurityInformation(b, payload);
         },
         .ltm_updates_to_source_node_information_list => |payload| {
-            try root.encode_LTMUpdatesToSourceNodeInformation_List(b, payload);
+            try internal.encode_LTMUpdatesToSourceNodeInformation_List(b, payload);
         },
         .ltm_updates_from_candidate_cell_information_list => |payload| {
-            try root.encode_LTMUpdatesFromCandidateCellInformation_List(b, payload);
+            try internal.encode_LTMUpdatesFromCandidateCellInformation_List(b, payload);
         },
         .csi_rs_coordination_request_list => |payload| {
-            try root.encode_CSI_RSCoordinationRequestList(b, payload);
+            try internal.encode_CSI_RSCoordinationRequestList(b, payload);
         },
         .csi_rs_coordination_result_list => |payload| {
-            try root.encode_CSI_RSCoordinationResultList(b, payload);
+            try internal.encode_CSI_RSCoordinationResultList(b, payload);
         },
         .cli_measurement_result_list => |payload| {
-            try root.encode_CLI_MeasurementResult_List(b, payload);
+            try internal.encode_CLI_MeasurementResult_List(b, payload);
         },
         .srs_resource_indication => |payload| {
-            try root.encode_SRS_Resource_Indication(b, payload);
+            try internal.encode_SRS_Resource_Indication(b, payload);
         },
         .pni_npn_based_mdt => |payload| {
-            try root.encode_PNI_NPNBasedMDT(b, payload);
+            try internal.encode_PNI_NPNBasedMDT(b, payload);
         },
         .snpn_cell_based_mdt => |payload| {
-            try root.encode_SNPN_CellBasedMDT(b, payload);
+            try internal.encode_SNPN_CellBasedMDT(b, payload);
         },
         .snpn_tai_based_mdt => |payload| {
-            try root.encode_SNPN_TAIBasedMDT(b, payload);
+            try internal.encode_SNPN_TAIBasedMDT(b, payload);
         },
         .snpn_based_mdt => |payload| {
-            try root.encode_SNPN_BasedMDT(b, payload);
+            try internal.encode_SNPN_BasedMDT(b, payload);
         },
         .geography_based_mdt => |payload| {
-            try root.encode_GeographyBasedMDT(b, payload);
+            try internal.encode_GeographyBasedMDT(b, payload);
         },
         .endpoint_ip_address_and_port => |payload| {
-            try root.encode_EndpointIPAddressAndPort(b, payload);
+            try internal.encode_EndpointIPAddressAndPort(b, payload);
         },
         .full_and_short_i_rnti_profile_list => |payload| {
-            try root.encode_Full_and_Short_I_RNTI_Profile_List(b, payload);
+            try internal.encode_Full_and_Short_I_RNTI_Profile_List(b, payload);
         },
         .uerlf_report_container_lte_extension => |payload| {
-            try root.encode_UERLFReportContainerLTEExtension(b, payload);
+            try internal.encode_UERLFReportContainerLTEExtension(b, payload);
         },
     }
 }
@@ -1633,266 +1651,266 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!ValueValue {
     switch (idx) {
         0 => {
             var val_tmp: root.NG_RANnodeUEXnAPID = undefined;
-            val_tmp = try root.decode_NG_RANnodeUEXnAPID(b);
+            val_tmp = try internal.decode_NG_RANnodeUEXnAPID(b);
             const ptr = try b.create(root.NG_RANnodeUEXnAPID);
             ptr.* = val_tmp;
             return .{ .ng_ra_nnode_ue_xn_apid = ptr };
         },
         1 => {
             var val_tmp: root.Cause = undefined;
-            val_tmp = try root.decode_Cause(b);
+            val_tmp = try internal.decode_Cause(b);
             const ptr = try b.create(root.Cause);
             ptr.* = val_tmp;
             return .{ .cause = ptr };
         },
         2 => {
             var val_tmp: root.Target_CGI = undefined;
-            val_tmp = try root.decode_Target_CGI(b);
+            val_tmp = try internal.decode_Target_CGI(b);
             const ptr = try b.create(root.Target_CGI);
             ptr.* = val_tmp;
             return .{ .target_cgi = ptr };
         },
         3 => {
             var val_tmp: root.GUAMI = undefined;
-            val_tmp = try root.decode_GUAMI(b);
+            val_tmp = try internal.decode_GUAMI(b);
             const ptr = try b.create(root.GUAMI);
             ptr.* = val_tmp;
             return .{ .guami = ptr };
         },
         4 => {
             var val_tmp: root.UEContextInfoHORequest = undefined;
-            val_tmp = try root.decode_UEContextInfoHORequest(b);
+            val_tmp = try internal.decode_UEContextInfoHORequest(b);
             const ptr = try b.create(root.UEContextInfoHORequest);
             ptr.* = val_tmp;
             return .{ .ue_context_info_ho_request = ptr };
         },
         5 => {
             var val_tmp: root.TraceActivation = undefined;
-            val_tmp = try root.decode_TraceActivation(b);
+            val_tmp = try internal.decode_TraceActivation(b);
             const ptr = try b.create(root.TraceActivation);
             ptr.* = val_tmp;
             return .{ .trace_activation = ptr };
         },
         6 => {
             var val_tmp: root.MaskedIMEISV = undefined;
-            val_tmp = try root.decode_MaskedIMEISV(b);
+            val_tmp = try internal.decode_MaskedIMEISV(b);
             const ptr = try b.create(root.MaskedIMEISV);
             ptr.* = val_tmp;
             return .{ .masked_imeisv = ptr };
         },
         7 => {
             var val_tmp: root.UEHistoryInformation = undefined;
-            val_tmp = try root.decode_UEHistoryInformation(b);
+            val_tmp = try internal.decode_UEHistoryInformation(b);
             const ptr = try b.create(root.UEHistoryInformation);
             ptr.* = val_tmp;
             return .{ .ue_history_information = ptr };
         },
         8 => {
             var val_tmp: root.UEContextRefAtSN_HORequest = undefined;
-            val_tmp = try root.decode_UEContextRefAtSN_HORequest(b);
+            val_tmp = try internal.decode_UEContextRefAtSN_HORequest(b);
             const ptr = try b.create(root.UEContextRefAtSN_HORequest);
             ptr.* = val_tmp;
             return .{ .ue_context_ref_at_sn_ho_request = ptr };
         },
         9 => {
             var val_tmp: root.CHOinformation_Req = undefined;
-            val_tmp = try root.decode_CHOinformation_Req(b);
+            val_tmp = try internal.decode_CHOinformation_Req(b);
             const ptr = try b.create(root.CHOinformation_Req);
             ptr.* = val_tmp;
             return .{ .ch_oinformation_req = ptr };
         },
         10 => {
             var val_tmp: root.NRV2XServicesAuthorized = undefined;
-            val_tmp = try root.decode_NRV2XServicesAuthorized(b);
+            val_tmp = try internal.decode_NRV2XServicesAuthorized(b);
             const ptr = try b.create(root.NRV2XServicesAuthorized);
             ptr.* = val_tmp;
             return .{ .nrv2_x_services_authorized = ptr };
         },
         11 => {
             var val_tmp: root.LTEV2XServicesAuthorized = undefined;
-            val_tmp = try root.decode_LTEV2XServicesAuthorized(b);
+            val_tmp = try internal.decode_LTEV2XServicesAuthorized(b);
             const ptr = try b.create(root.LTEV2XServicesAuthorized);
             ptr.* = val_tmp;
             return .{ .ltev2_x_services_authorized = ptr };
         },
         12 => {
             var val_tmp: root.PC5QoSParameters = undefined;
-            val_tmp = try root.decode_PC5QoSParameters(b);
+            val_tmp = try internal.decode_PC5QoSParameters(b);
             const ptr = try b.create(root.PC5QoSParameters);
             ptr.* = val_tmp;
             return .{ .pc5_qo_s_parameters = ptr };
         },
         13 => {
             var val_tmp: root.MobilityInformation = undefined;
-            val_tmp = try root.decode_MobilityInformation(b);
+            val_tmp = try internal.decode_MobilityInformation(b);
             const ptr = try b.create(root.MobilityInformation);
             ptr.* = val_tmp;
             return .{ .mobility_information = ptr };
         },
         14 => {
             var val_tmp: root.UEHistoryInformationFromTheUE = undefined;
-            val_tmp = try root.decode_UEHistoryInformationFromTheUE(b);
+            val_tmp = try internal.decode_UEHistoryInformationFromTheUE(b);
             const ptr = try b.create(root.UEHistoryInformationFromTheUE);
             ptr.* = val_tmp;
             return .{ .ue_history_information_from_the_ue = ptr };
         },
         15 => {
             var val_tmp: root.IABNodeIndication = undefined;
-            val_tmp = try root.decode_IABNodeIndication(b);
+            val_tmp = try internal.decode_IABNodeIndication(b);
             const ptr = try b.create(root.IABNodeIndication);
             ptr.* = val_tmp;
             return .{ .iab_node_indication = ptr };
         },
         16 => {
             var val_tmp: root.NoPDUSessionIndication = undefined;
-            val_tmp = try root.decode_NoPDUSessionIndication(b);
+            val_tmp = try internal.decode_NoPDUSessionIndication(b);
             const ptr = try b.create(root.NoPDUSessionIndication);
             ptr.* = val_tmp;
             return .{ .no_pdu_session_indication = ptr };
         },
         17 => {
             var val_tmp: root.TimeSynchronizationAssistanceInformation = undefined;
-            val_tmp = try root.decode_TimeSynchronizationAssistanceInformation(b);
+            val_tmp = try internal.decode_TimeSynchronizationAssistanceInformation(b);
             const ptr = try b.create(root.TimeSynchronizationAssistanceInformation);
             ptr.* = val_tmp;
             return .{ .time_synchronization_assistance_information = ptr };
         },
         18 => {
             var val_tmp: root.QMCConfigInfo = undefined;
-            val_tmp = try root.decode_QMCConfigInfo(b);
+            val_tmp = try internal.decode_QMCConfigInfo(b);
             const ptr = try b.create(root.QMCConfigInfo);
             ptr.* = val_tmp;
             return .{ .qmc_config_info = ptr };
         },
         19 => {
             var val_tmp: root.FiveGProSeAuthorized = undefined;
-            val_tmp = try root.decode_FiveGProSeAuthorized(b);
+            val_tmp = try internal.decode_FiveGProSeAuthorized(b);
             const ptr = try b.create(root.FiveGProSeAuthorized);
             ptr.* = val_tmp;
             return .{ .five_g_pro_se_authorized = ptr };
         },
         20 => {
             var val_tmp: root.FiveGProSePC5QoSParameters = undefined;
-            val_tmp = try root.decode_FiveGProSePC5QoSParameters(b);
+            val_tmp = try internal.decode_FiveGProSePC5QoSParameters(b);
             const ptr = try b.create(root.FiveGProSePC5QoSParameters);
             ptr.* = val_tmp;
             return .{ .five_g_pro_se_pc5_qo_s_parameters = ptr };
         },
         21 => {
             var val_tmp: root.IABAuthorizationStatus = undefined;
-            val_tmp = try root.decode_IABAuthorizationStatus(b);
+            val_tmp = try internal.decode_IABAuthorizationStatus(b);
             const ptr = try b.create(root.IABAuthorizationStatus);
             ptr.* = val_tmp;
             return .{ .iab_authorization_status = ptr };
         },
         22 => {
             var val_tmp: root.DLLBTFailureInformationRequest = undefined;
-            val_tmp = try root.decode_DLLBTFailureInformationRequest(b);
+            val_tmp = try internal.decode_DLLBTFailureInformationRequest(b);
             const ptr = try b.create(root.DLLBTFailureInformationRequest);
             ptr.* = val_tmp;
             return .{ .dllbt_failure_information_request = ptr };
         },
         23 => {
             var val_tmp: root.AerialUESubscriptionInformation = undefined;
-            val_tmp = try root.decode_AerialUESubscriptionInformation(b);
+            val_tmp = try internal.decode_AerialUESubscriptionInformation(b);
             const ptr = try b.create(root.AerialUESubscriptionInformation);
             ptr.* = val_tmp;
             return .{ .aerial_ue_subscription_information = ptr };
         },
         24 => {
             var val_tmp: root.NRA2XServicesAuthorized = undefined;
-            val_tmp = try root.decode_NRA2XServicesAuthorized(b);
+            val_tmp = try internal.decode_NRA2XServicesAuthorized(b);
             const ptr = try b.create(root.NRA2XServicesAuthorized);
             ptr.* = val_tmp;
             return .{ .nra2_x_services_authorized = ptr };
         },
         25 => {
             var val_tmp: root.LTEA2XServicesAuthorized = undefined;
-            val_tmp = try root.decode_LTEA2XServicesAuthorized(b);
+            val_tmp = try internal.decode_LTEA2XServicesAuthorized(b);
             const ptr = try b.create(root.LTEA2XServicesAuthorized);
             ptr.* = val_tmp;
             return .{ .ltea2_x_services_authorized = ptr };
         },
         26 => {
             var val_tmp: root.A2XPC5QoSParameters = undefined;
-            val_tmp = try root.decode_A2XPC5QoSParameters(b);
+            val_tmp = try internal.decode_A2XPC5QoSParameters(b);
             const ptr = try b.create(root.A2XPC5QoSParameters);
             ptr.* = val_tmp;
             return .{ .a2_xpc5_qo_s_parameters = ptr };
         },
         27 => {
             var val_tmp: root.CellBasedUETrajectoryPrediction = undefined;
-            val_tmp = try root.decode_CellBasedUETrajectoryPrediction(b);
+            val_tmp = try internal.decode_CellBasedUETrajectoryPrediction(b);
             const ptr = try b.create(root.CellBasedUETrajectoryPrediction);
             ptr.* = val_tmp;
             return .{ .cell_based_ue_trajectory_prediction = ptr };
         },
         28 => {
             var val_tmp: root.DataCollectionID = undefined;
-            val_tmp = try root.decode_DataCollectionID(b);
+            val_tmp = try internal.decode_DataCollectionID(b);
             const ptr = try b.create(root.DataCollectionID);
             ptr.* = val_tmp;
             return .{ .data_collection_id = ptr };
         },
         29 => {
             var val_tmp: root.CandidateRelayUEInfoList = undefined;
-            val_tmp = try root.decode_CandidateRelayUEInfoList(b);
+            val_tmp = try internal.decode_CandidateRelayUEInfoList(b);
             const ptr = try b.create(root.CandidateRelayUEInfoList);
             ptr.* = val_tmp;
             return .{ .candidate_relay_ue_info_list = ptr };
         },
         30 => {
             var val_tmp: root.MobileIAB_AuthorizationStatus = undefined;
-            val_tmp = try root.decode_MobileIAB_AuthorizationStatus(b);
+            val_tmp = try internal.decode_MobileIAB_AuthorizationStatus(b);
             const ptr = try b.create(root.MobileIAB_AuthorizationStatus);
             ptr.* = val_tmp;
             return .{ .mobile_iab_authorization_status = ptr };
         },
         31 => {
             var val_tmp: root.SLPositioning_Ranging_Services_Info = undefined;
-            val_tmp = try root.decode_SLPositioning_Ranging_Services_Info(b);
+            val_tmp = try internal.decode_SLPositioning_Ranging_Services_Info(b);
             const ptr = try b.create(root.SLPositioning_Ranging_Services_Info);
             ptr.* = val_tmp;
             return .{ .sl_positioning_ranging_services_info = ptr };
         },
         32 => {
             var val_tmp: root.LTMHandoverInformationRequest = undefined;
-            val_tmp = try root.decode_LTMHandoverInformationRequest(b);
+            val_tmp = try internal.decode_LTMHandoverInformationRequest(b);
             const ptr = try b.create(root.LTMHandoverInformationRequest);
             ptr.* = val_tmp;
             return .{ .ltm_handover_information_request = ptr };
         },
         33 => {
             var val_tmp: root.EarlySyncInformationRequest = undefined;
-            val_tmp = try root.decode_EarlySyncInformationRequest(b);
+            val_tmp = try internal.decode_EarlySyncInformationRequest(b);
             const ptr = try b.create(root.EarlySyncInformationRequest);
             ptr.* = val_tmp;
             return .{ .early_sync_information_request = ptr };
         },
         34 => {
             var val_tmp: root.NG_RANTraceID = undefined;
-            val_tmp = try root.decode_NG_RANTraceID(b);
+            val_tmp = try internal.decode_NG_RANTraceID(b);
             const ptr = try b.create(root.NG_RANTraceID);
             ptr.* = val_tmp;
             return .{ .ng_ran_trace_id = ptr };
         },
         35 => {
             var val_tmp: root.L3HOLTMInformation = undefined;
-            val_tmp = try root.decode_L3HOLTMInformation(b);
+            val_tmp = try internal.decode_L3HOLTMInformation(b);
             const ptr = try b.create(root.L3HOLTMInformation);
             ptr.* = val_tmp;
             return .{ .l3_holtm_information = ptr };
         },
         36 => {
             var val_tmp: root.PDUSessionResourcesAdmitted_List = undefined;
-            val_tmp = try root.decode_PDUSessionResourcesAdmitted_List(b);
+            val_tmp = try internal.decode_PDUSessionResourcesAdmitted_List(b);
             const ptr = try b.create(root.PDUSessionResourcesAdmitted_List);
             ptr.* = val_tmp;
             return .{ .pdu_session_resources_admitted_list = ptr };
         },
         37 => {
             var val_tmp: root.PDUSessionResourcesNotAdmitted_List = undefined;
-            val_tmp = try root.decode_PDUSessionResourcesNotAdmitted_List(b);
+            val_tmp = try internal.decode_PDUSessionResourcesNotAdmitted_List(b);
             const ptr = try b.create(root.PDUSessionResourcesNotAdmitted_List);
             ptr.* = val_tmp;
             return .{ .pdu_session_resources_not_admitted_list = ptr };
@@ -1902,1946 +1920,1946 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!ValueValue {
         },
         39 => {
             var val_tmp: root.UEContextKeptIndicator = undefined;
-            val_tmp = try root.decode_UEContextKeptIndicator(b);
+            val_tmp = try internal.decode_UEContextKeptIndicator(b);
             const ptr = try b.create(root.UEContextKeptIndicator);
             ptr.* = val_tmp;
             return .{ .ue_context_kept_indicator = ptr };
         },
         40 => {
             var val_tmp: root.CriticalityDiagnostics = undefined;
-            val_tmp = try root.decode_CriticalityDiagnostics(b);
+            val_tmp = try internal.decode_CriticalityDiagnostics(b);
             const ptr = try b.create(root.CriticalityDiagnostics);
             ptr.* = val_tmp;
             return .{ .criticality_diagnostics = ptr };
         },
         41 => {
             var val_tmp: root.DRB_List = undefined;
-            val_tmp = try root.decode_DRB_List(b);
+            val_tmp = try internal.decode_DRB_List(b);
             const ptr = try b.create(root.DRB_List);
             ptr.* = val_tmp;
             return .{ .drb_list = ptr };
         },
         42 => {
             var val_tmp: root.DAPSResponseInfo_List = undefined;
-            val_tmp = try root.decode_DAPSResponseInfo_List(b);
+            val_tmp = try internal.decode_DAPSResponseInfo_List(b);
             const ptr = try b.create(root.DAPSResponseInfo_List);
             ptr.* = val_tmp;
             return .{ .daps_response_info_list = ptr };
         },
         43 => {
             var val_tmp: root.CHOinformation_Ack = undefined;
-            val_tmp = try root.decode_CHOinformation_Ack(b);
+            val_tmp = try internal.decode_CHOinformation_Ack(b);
             const ptr = try b.create(root.CHOinformation_Ack);
             ptr.* = val_tmp;
             return .{ .ch_oinformation_ack = ptr };
         },
         44 => {
             var val_tmp: root.MBS_SessionInformationResponse_List = undefined;
-            val_tmp = try root.decode_MBS_SessionInformationResponse_List(b);
+            val_tmp = try internal.decode_MBS_SessionInformationResponse_List(b);
             const ptr = try b.create(root.MBS_SessionInformationResponse_List);
             ptr.* = val_tmp;
             return .{ .mbs_session_information_response_list = ptr };
         },
         45 => {
             var val_tmp: root.RRCConfigIndication = undefined;
-            val_tmp = try root.decode_RRCConfigIndication(b);
+            val_tmp = try internal.decode_RRCConfigIndication(b);
             const ptr = try b.create(root.RRCConfigIndication);
             ptr.* = val_tmp;
             return .{ .rrc_config_indication = ptr };
         },
         46 => {
             var val_tmp: root.PDUSetbasedHandlingIndicator = undefined;
-            val_tmp = try root.decode_PDUSetbasedHandlingIndicator(b);
+            val_tmp = try internal.decode_PDUSetbasedHandlingIndicator(b);
             const ptr = try b.create(root.PDUSetbasedHandlingIndicator);
             ptr.* = val_tmp;
             return .{ .pdu_setbased_handling_indicator = ptr };
         },
         47 => {
             var val_tmp: root.LTMHandoverInformationRequestAcknowledge = undefined;
-            val_tmp = try root.decode_LTMHandoverInformationRequestAcknowledge(b);
+            val_tmp = try internal.decode_LTMHandoverInformationRequestAcknowledge(b);
             const ptr = try b.create(root.LTMHandoverInformationRequestAcknowledge);
             ptr.* = val_tmp;
             return .{ .ltm_handover_information_request_acknowledge = ptr };
         },
         48 => {
             var val_tmp: root.EarlySyncInformation = undefined;
-            val_tmp = try root.decode_EarlySyncInformation(b);
+            val_tmp = try internal.decode_EarlySyncInformation(b);
             const ptr = try b.create(root.EarlySyncInformation);
             ptr.* = val_tmp;
             return .{ .early_sync_information = ptr };
         },
         49 => {
             var val_tmp: root.LTMKeptCandidateCell_List = undefined;
-            val_tmp = try root.decode_LTMKeptCandidateCell_List(b);
+            val_tmp = try internal.decode_LTMKeptCandidateCell_List(b);
             const ptr = try b.create(root.LTMKeptCandidateCell_List);
             ptr.* = val_tmp;
             return .{ .ltm_kept_candidate_cell_list = ptr };
         },
         50 => {
             var val_tmp: root.DRBsSubjectToStatusTransfer_List = undefined;
-            val_tmp = try root.decode_DRBsSubjectToStatusTransfer_List(b);
+            val_tmp = try internal.decode_DRBsSubjectToStatusTransfer_List(b);
             const ptr = try b.create(root.DRBsSubjectToStatusTransfer_List);
             ptr.* = val_tmp;
             return .{ .dr_bs_subject_to_status_transfer_list = ptr };
         },
         51 => {
             var val_tmp: root.CHOConfiguration = undefined;
-            val_tmp = try root.decode_CHOConfiguration(b);
+            val_tmp = try internal.decode_CHOConfiguration(b);
             const ptr = try b.create(root.CHOConfiguration);
             ptr.* = val_tmp;
             return .{ .cho_configuration = ptr };
         },
         52 => {
             var val_tmp: root.TargetCellList = undefined;
-            val_tmp = try root.decode_TargetCellList(b);
+            val_tmp = try internal.decode_TargetCellList(b);
             const ptr = try b.create(root.TargetCellList);
             ptr.* = val_tmp;
             return .{ .target_cell_list = ptr };
         },
         53 => {
             var val_tmp: root.LTMCandidateCellsToBeCancelled_List = undefined;
-            val_tmp = try root.decode_LTMCandidateCellsToBeCancelled_List(b);
+            val_tmp = try internal.decode_LTMCandidateCellsToBeCancelled_List(b);
             const ptr = try b.create(root.LTMCandidateCellsToBeCancelled_List);
             ptr.* = val_tmp;
             return .{ .ltm_candidate_cells_to_be_cancelled_list = ptr };
         },
         54 => {
             var val_tmp: root.NR_CGI = undefined;
-            val_tmp = try root.decode_NR_CGI(b);
+            val_tmp = try internal.decode_NR_CGI(b);
             const ptr = try b.create(root.NR_CGI);
             ptr.* = val_tmp;
             return .{ .nr_cgi = ptr };
         },
         55 => {
             var val_tmp: root.Conditional_Reconfig_List = undefined;
-            val_tmp = try root.decode_Conditional_Reconfig_List(b);
+            val_tmp = try internal.decode_Conditional_Reconfig_List(b);
             const ptr = try b.create(root.Conditional_Reconfig_List);
             ptr.* = val_tmp;
             return .{ .conditional_reconfig_list = ptr };
         },
         56 => {
             var val_tmp: root.ProcedureStageChoice = undefined;
-            val_tmp = try root.decode_ProcedureStageChoice(b);
+            val_tmp = try internal.decode_ProcedureStageChoice(b);
             const ptr = try b.create(root.ProcedureStageChoice);
             ptr.* = val_tmp;
             return .{ .procedure_stage_choice = ptr };
         },
         57 => {
             var val_tmp: root.UEIdentityIndexValue = undefined;
-            val_tmp = try root.decode_UEIdentityIndexValue(b);
+            val_tmp = try internal.decode_UEIdentityIndexValue(b);
             const ptr = try b.create(root.UEIdentityIndexValue);
             ptr.* = val_tmp;
             return .{ .ue_identity_index_value = ptr };
         },
         58 => {
             var val_tmp: root.UERANPagingIdentity = undefined;
-            val_tmp = try root.decode_UERANPagingIdentity(b);
+            val_tmp = try internal.decode_UERANPagingIdentity(b);
             const ptr = try b.create(root.UERANPagingIdentity);
             ptr.* = val_tmp;
             return .{ .ueran_paging_identity = ptr };
         },
         59 => {
             var val_tmp: root.PagingDRX = undefined;
-            val_tmp = try root.decode_PagingDRX(b);
+            val_tmp = try internal.decode_PagingDRX(b);
             const ptr = try b.create(root.PagingDRX);
             ptr.* = val_tmp;
             return .{ .paging_drx = ptr };
         },
         60 => {
             var val_tmp: root.RANPagingArea = undefined;
-            val_tmp = try root.decode_RANPagingArea(b);
+            val_tmp = try internal.decode_RANPagingArea(b);
             const ptr = try b.create(root.RANPagingArea);
             ptr.* = val_tmp;
             return .{ .ran_paging_area = ptr };
         },
         61 => {
             var val_tmp: root.PagingPriority = undefined;
-            val_tmp = try root.decode_PagingPriority(b);
+            val_tmp = try internal.decode_PagingPriority(b);
             const ptr = try b.create(root.PagingPriority);
             ptr.* = val_tmp;
             return .{ .paging_priority = ptr };
         },
         62 => {
             var val_tmp: root.AssistanceDataForRANPaging = undefined;
-            val_tmp = try root.decode_AssistanceDataForRANPaging(b);
+            val_tmp = try internal.decode_AssistanceDataForRANPaging(b);
             const ptr = try b.create(root.AssistanceDataForRANPaging);
             ptr.* = val_tmp;
             return .{ .assistance_data_for_ran_paging = ptr };
         },
         63 => {
             var val_tmp: root.UERadioCapabilityForPaging = undefined;
-            val_tmp = try root.decode_UERadioCapabilityForPaging(b);
+            val_tmp = try internal.decode_UERadioCapabilityForPaging(b);
             const ptr = try b.create(root.UERadioCapabilityForPaging);
             ptr.* = val_tmp;
             return .{ .ue_radio_capability_for_paging = ptr };
         },
         64 => {
             var val_tmp: root.ExtendedUEIdentityIndexValue = undefined;
-            val_tmp = try root.decode_ExtendedUEIdentityIndexValue(b);
+            val_tmp = try internal.decode_ExtendedUEIdentityIndexValue(b);
             const ptr = try b.create(root.ExtendedUEIdentityIndexValue);
             ptr.* = val_tmp;
             return .{ .extended_ue_identity_index_value = ptr };
         },
         65 => {
             var val_tmp: root.EUTRAPagingeDRXInformation = undefined;
-            val_tmp = try root.decode_EUTRAPagingeDRXInformation(b);
+            val_tmp = try internal.decode_EUTRAPagingeDRXInformation(b);
             const ptr = try b.create(root.EUTRAPagingeDRXInformation);
             ptr.* = val_tmp;
             return .{ .eutra_paginge_drx_information = ptr };
         },
         66 => {
             var val_tmp: root.UESpecificDRX = undefined;
-            val_tmp = try root.decode_UESpecificDRX(b);
+            val_tmp = try internal.decode_UESpecificDRX(b);
             const ptr = try b.create(root.UESpecificDRX);
             ptr.* = val_tmp;
             return .{ .ue_specific_drx = ptr };
         },
         67 => {
             var val_tmp: root.NRPagingeDRXInformation = undefined;
-            val_tmp = try root.decode_NRPagingeDRXInformation(b);
+            val_tmp = try internal.decode_NRPagingeDRXInformation(b);
             const ptr = try b.create(root.NRPagingeDRXInformation);
             ptr.* = val_tmp;
             return .{ .nr_paginge_drx_information = ptr };
         },
         68 => {
             var val_tmp: root.NRPagingeDRXInformationforRRCINACTIVE = undefined;
-            val_tmp = try root.decode_NRPagingeDRXInformationforRRCINACTIVE(b);
+            val_tmp = try internal.decode_NRPagingeDRXInformationforRRCINACTIVE(b);
             const ptr = try b.create(root.NRPagingeDRXInformationforRRCINACTIVE);
             ptr.* = val_tmp;
             return .{ .nr_paginge_drx_informationfor_rrcinactive = ptr };
         },
         69 => {
             var val_tmp: root.PagingCause = undefined;
-            val_tmp = try root.decode_PagingCause(b);
+            val_tmp = try internal.decode_PagingCause(b);
             const ptr = try b.create(root.PagingCause);
             ptr.* = val_tmp;
             return .{ .paging_cause = ptr };
         },
         70 => {
             var val_tmp: root.PEIPSassistanceInformation = undefined;
-            val_tmp = try root.decode_PEIPSassistanceInformation(b);
+            val_tmp = try internal.decode_PEIPSassistanceInformation(b);
             const ptr = try b.create(root.PEIPSassistanceInformation);
             ptr.* = val_tmp;
             return .{ .peip_sassistance_information = ptr };
         },
         71 => {
             var val_tmp: root.HashedUEIdentityIndexValue = undefined;
-            val_tmp = try root.decode_HashedUEIdentityIndexValue(b);
+            val_tmp = try internal.decode_HashedUEIdentityIndexValue(b);
             const ptr = try b.create(root.HashedUEIdentityIndexValue);
             ptr.* = val_tmp;
             return .{ .hashed_ue_identity_index_value = ptr };
         },
         72 => {
             var val_tmp: root.MT_SDT_Information = undefined;
-            val_tmp = try root.decode_MT_SDT_Information(b);
+            val_tmp = try internal.decode_MT_SDT_Information(b);
             const ptr = try b.create(root.MT_SDT_Information);
             ptr.* = val_tmp;
             return .{ .mt_sdt_information = ptr };
         },
         73 => {
             var val_tmp: root.NRPagingLongeDRXInformationforRRCINACTIVE = undefined;
-            val_tmp = try root.decode_NRPagingLongeDRXInformationforRRCINACTIVE(b);
+            val_tmp = try internal.decode_NRPagingLongeDRXInformationforRRCINACTIVE(b);
             const ptr = try b.create(root.NRPagingLongeDRXInformationforRRCINACTIVE);
             ptr.* = val_tmp;
             return .{ .nr_paging_longe_drx_informationfor_rrcinactive = ptr };
         },
         74 => {
             var val_tmp: root.LPWUSPSassistanceInformation = undefined;
-            val_tmp = try root.decode_LPWUSPSassistanceInformation(b);
+            val_tmp = try internal.decode_LPWUSPSassistanceInformation(b);
             const ptr = try b.create(root.LPWUSPSassistanceInformation);
             ptr.* = val_tmp;
             return .{ .lpwusp_sassistance_information = ptr };
         },
         75 => {
             var val_tmp: root.FurtherExtended_UEIdentityIndexValue = undefined;
-            val_tmp = try root.decode_FurtherExtended_UEIdentityIndexValue(b);
+            val_tmp = try internal.decode_FurtherExtended_UEIdentityIndexValue(b);
             const ptr = try b.create(root.FurtherExtended_UEIdentityIndexValue);
             ptr.* = val_tmp;
             return .{ .further_extended_ue_identity_index_value = ptr };
         },
         76 => {
             var val_tmp: root.LP_WUS_Disable_Indication = undefined;
-            val_tmp = try root.decode_LP_WUS_Disable_Indication(b);
+            val_tmp = try internal.decode_LP_WUS_Disable_Indication(b);
             const ptr = try b.create(root.LP_WUS_Disable_Indication);
             ptr.* = val_tmp;
             return .{ .lp_wus_disable_indication = ptr };
         },
         77 => {
             var val_tmp: root.UEContextID = undefined;
-            val_tmp = try root.decode_UEContextID(b);
+            val_tmp = try internal.decode_UEContextID(b);
             const ptr = try b.create(root.UEContextID);
             ptr.* = val_tmp;
             return .{ .ue_context_id = ptr };
         },
         78 => {
             var val_tmp: root.MAC_I = undefined;
-            val_tmp = try root.decode_MAC_I(b);
+            val_tmp = try internal.decode_MAC_I(b);
             const ptr = try b.create(root.MAC_I);
             ptr.* = val_tmp;
             return .{ .mac_i = ptr };
         },
         79 => {
             var val_tmp: root.NG_RAN_Cell_Identity = undefined;
-            val_tmp = try root.decode_NG_RAN_Cell_Identity(b);
+            val_tmp = try internal.decode_NG_RAN_Cell_Identity(b);
             const ptr = try b.create(root.NG_RAN_Cell_Identity);
             ptr.* = val_tmp;
             return .{ .ng_ran_cell_identity = ptr };
         },
         80 => {
             var val_tmp: root.RRCResumeCause = undefined;
-            val_tmp = try root.decode_RRCResumeCause(b);
+            val_tmp = try internal.decode_RRCResumeCause(b);
             const ptr = try b.create(root.RRCResumeCause);
             ptr.* = val_tmp;
             return .{ .rrc_resume_cause = ptr };
         },
         81 => {
             var val_tmp: root.SDTSupportRequest = undefined;
-            val_tmp = try root.decode_SDTSupportRequest(b);
+            val_tmp = try internal.decode_SDTSupportRequest(b);
             const ptr = try b.create(root.SDTSupportRequest);
             ptr.* = val_tmp;
             return .{ .sdt_support_request = ptr };
         },
         82 => {
             var val_tmp: root.SRSPositioningConfigOrActivationRequest = undefined;
-            val_tmp = try root.decode_SRSPositioningConfigOrActivationRequest(b);
+            val_tmp = try internal.decode_SRSPositioningConfigOrActivationRequest(b);
             const ptr = try b.create(root.SRSPositioningConfigOrActivationRequest);
             ptr.* = val_tmp;
             return .{ .srs_positioning_config_or_activation_request = ptr };
         },
         83 => {
             var val_tmp: root.UEContextInfoRetrUECtxtResp = undefined;
-            val_tmp = try root.decode_UEContextInfoRetrUECtxtResp(b);
+            val_tmp = try internal.decode_UEContextInfoRetrUECtxtResp(b);
             const ptr = try b.create(root.UEContextInfoRetrUECtxtResp);
             ptr.* = val_tmp;
             return .{ .ue_context_info_retr_ue_ctxt_resp = ptr };
         },
         84 => {
             var val_tmp: root.LocationReportingInformation = undefined;
-            val_tmp = try root.decode_LocationReportingInformation(b);
+            val_tmp = try internal.decode_LocationReportingInformation(b);
             const ptr = try b.create(root.LocationReportingInformation);
             ptr.* = val_tmp;
             return .{ .location_reporting_information = ptr };
         },
         85 => {
             var val_tmp: root.MDTPLMNList = undefined;
-            val_tmp = try root.decode_MDTPLMNList(b);
+            val_tmp = try internal.decode_MDTPLMNList(b);
             const ptr = try b.create(root.MDTPLMNList);
             ptr.* = val_tmp;
             return .{ .mdtplmn_list = ptr };
         },
         86 => {
             var val_tmp: root.SDT_Termination_Request = undefined;
-            val_tmp = try root.decode_SDT_Termination_Request(b);
+            val_tmp = try internal.decode_SDT_Termination_Request(b);
             const ptr = try b.create(root.SDT_Termination_Request);
             ptr.* = val_tmp;
             return .{ .sdt_termination_request = ptr };
         },
         87 => {
             var val_tmp: root.SemipersistentPositioningInformation = undefined;
-            val_tmp = try root.decode_SemipersistentPositioningInformation(b);
+            val_tmp = try internal.decode_SemipersistentPositioningInformation(b);
             const ptr = try b.create(root.SemipersistentPositioningInformation);
             ptr.* = val_tmp;
             return .{ .semipersistent_positioning_information = ptr };
         },
         88 => {
             var val_tmp: root.XnUAddressInfoperPDUSession_List = undefined;
-            val_tmp = try root.decode_XnUAddressInfoperPDUSession_List(b);
+            val_tmp = try internal.decode_XnUAddressInfoperPDUSession_List(b);
             const ptr = try b.create(root.XnUAddressInfoperPDUSession_List);
             ptr.* = val_tmp;
             return .{ .xn_u_address_infoper_pdu_session_list = ptr };
         },
         89 => {
             var val_tmp: root.CHO_MRDC_Indicator = undefined;
-            val_tmp = try root.decode_CHO_MRDC_Indicator(b);
+            val_tmp = try internal.decode_CHO_MRDC_Indicator(b);
             const ptr = try b.create(root.CHO_MRDC_Indicator);
             ptr.* = val_tmp;
             return .{ .cho_mrdc_indicator = ptr };
         },
         90 => {
             var val_tmp: root.CHO_MRDC_EarlyDataForwarding = undefined;
-            val_tmp = try root.decode_CHO_MRDC_EarlyDataForwarding(b);
+            val_tmp = try internal.decode_CHO_MRDC_EarlyDataForwarding(b);
             const ptr = try b.create(root.CHO_MRDC_EarlyDataForwarding);
             ptr.* = val_tmp;
             return .{ .cho_mrdc_early_data_forwarding = ptr };
         },
         91 => {
             var val_tmp: root.CPC_DataForwarding_Indicator = undefined;
-            val_tmp = try root.decode_CPC_DataForwarding_Indicator(b);
+            val_tmp = try internal.decode_CPC_DataForwarding_Indicator(b);
             const ptr = try b.create(root.CPC_DataForwarding_Indicator);
             ptr.* = val_tmp;
             return .{ .cpc_data_forwarding_indicator = ptr };
         },
         92 => {
             var val_tmp: root.MBS_DataForwarding_Indicator = undefined;
-            val_tmp = try root.decode_MBS_DataForwarding_Indicator(b);
+            val_tmp = try internal.decode_MBS_DataForwarding_Indicator(b);
             const ptr = try b.create(root.MBS_DataForwarding_Indicator);
             ptr.* = val_tmp;
             return .{ .mbs_data_forwarding_indicator = ptr };
         },
         93 => {
             var val_tmp: root.LTM_DC_DataForwarding_Indicator = undefined;
-            val_tmp = try root.decode_LTM_DC_DataForwarding_Indicator(b);
+            val_tmp = try internal.decode_LTM_DC_DataForwarding_Indicator(b);
             const ptr = try b.create(root.LTM_DC_DataForwarding_Indicator);
             ptr.* = val_tmp;
             return .{ .ltm_dc_data_forwarding_indicator = ptr };
         },
         94 => {
             var val_tmp: root.UESecurityCapabilities = undefined;
-            val_tmp = try root.decode_UESecurityCapabilities(b);
+            val_tmp = try internal.decode_UESecurityCapabilities(b);
             const ptr = try b.create(root.UESecurityCapabilities);
             ptr.* = val_tmp;
             return .{ .ue_security_capabilities = ptr };
         },
         95 => {
             var val_tmp: root.S_NG_RANnode_SecurityKey = undefined;
-            val_tmp = try root.decode_S_NG_RANnode_SecurityKey(b);
+            val_tmp = try internal.decode_S_NG_RANnode_SecurityKey(b);
             const ptr = try b.create(root.S_NG_RANnode_SecurityKey);
             ptr.* = val_tmp;
             return .{ .s_ng_ra_nnode_security_key = ptr };
         },
         96 => {
             var val_tmp: root.UEAggregateMaximumBitRate = undefined;
-            val_tmp = try root.decode_UEAggregateMaximumBitRate(b);
+            val_tmp = try internal.decode_UEAggregateMaximumBitRate(b);
             const ptr = try b.create(root.UEAggregateMaximumBitRate);
             ptr.* = val_tmp;
             return .{ .ue_aggregate_maximum_bit_rate = ptr };
         },
         97 => {
             var val_tmp: root.PLMN_Identity = undefined;
-            val_tmp = try root.decode_PLMN_Identity(b);
+            val_tmp = try internal.decode_PLMN_Identity(b);
             const ptr = try b.create(root.PLMN_Identity);
             ptr.* = val_tmp;
             return .{ .plmn_identity = ptr };
         },
         98 => {
             var val_tmp: root.MobilityRestrictionList = undefined;
-            val_tmp = try root.decode_MobilityRestrictionList(b);
+            val_tmp = try internal.decode_MobilityRestrictionList(b);
             const ptr = try b.create(root.MobilityRestrictionList);
             ptr.* = val_tmp;
             return .{ .mobility_restriction_list = ptr };
         },
         99 => {
             var val_tmp: root.RFSP_Index = undefined;
-            val_tmp = try root.decode_RFSP_Index(b);
+            val_tmp = try internal.decode_RFSP_Index(b);
             const ptr = try b.create(root.RFSP_Index);
             ptr.* = val_tmp;
             return .{ .rfsp_index = ptr };
         },
         100 => {
             var val_tmp: root.PDUSessionToBeAddedAddReq = undefined;
-            val_tmp = try root.decode_PDUSessionToBeAddedAddReq(b);
+            val_tmp = try internal.decode_PDUSessionToBeAddedAddReq(b);
             const ptr = try b.create(root.PDUSessionToBeAddedAddReq);
             ptr.* = val_tmp;
             return .{ .pdu_session_to_be_added_add_req = ptr };
         },
         101 => {
             var val_tmp: root.ExpectedUEBehaviour = undefined;
-            val_tmp = try root.decode_ExpectedUEBehaviour(b);
+            val_tmp = try internal.decode_ExpectedUEBehaviour(b);
             const ptr = try b.create(root.ExpectedUEBehaviour);
             ptr.* = val_tmp;
             return .{ .expected_ue_behaviour = ptr };
         },
         102 => {
             var val_tmp: root.SplitSRBsTypes = undefined;
-            val_tmp = try root.decode_SplitSRBsTypes(b);
+            val_tmp = try internal.decode_SplitSRBsTypes(b);
             const ptr = try b.create(root.SplitSRBsTypes);
             ptr.* = val_tmp;
             return .{ .split_sr_bs_types = ptr };
         },
         103 => {
             var val_tmp: root.GlobalNG_RANCell_ID = undefined;
-            val_tmp = try root.decode_GlobalNG_RANCell_ID(b);
+            val_tmp = try internal.decode_GlobalNG_RANCell_ID(b);
             const ptr = try b.create(root.GlobalNG_RANCell_ID);
             ptr.* = val_tmp;
             return .{ .global_ng_ran_cell_id = ptr };
         },
         104 => {
             var val_tmp: root.DesiredActNotificationLevel = undefined;
-            val_tmp = try root.decode_DesiredActNotificationLevel(b);
+            val_tmp = try internal.decode_DesiredActNotificationLevel(b);
             const ptr = try b.create(root.DesiredActNotificationLevel);
             ptr.* = val_tmp;
             return .{ .desired_act_notification_level = ptr };
         },
         105 => {
             var val_tmp: root.BitRate = undefined;
-            val_tmp = try root.decode_BitRate(b);
+            val_tmp = try internal.decode_BitRate(b);
             const ptr = try b.create(root.BitRate);
             ptr.* = val_tmp;
             return .{ .bit_rate = ptr };
         },
         106 => {
             var val_tmp: root.LocationInformationSNReporting = undefined;
-            val_tmp = try root.decode_LocationInformationSNReporting(b);
+            val_tmp = try internal.decode_LocationInformationSNReporting(b);
             const ptr = try b.create(root.LocationInformationSNReporting);
             ptr.* = val_tmp;
             return .{ .location_information_sn_reporting = ptr };
         },
         107 => {
             var val_tmp: root.MR_DC_ResourceCoordinationInfo = undefined;
-            val_tmp = try root.decode_MR_DC_ResourceCoordinationInfo(b);
+            val_tmp = try internal.decode_MR_DC_ResourceCoordinationInfo(b);
             const ptr = try b.create(root.MR_DC_ResourceCoordinationInfo);
             ptr.* = val_tmp;
             return .{ .mr_dc_resource_coordination_info = ptr };
         },
         108 => {
             var val_tmp: root.NE_DC_TDM_Pattern = undefined;
-            val_tmp = try root.decode_NE_DC_TDM_Pattern(b);
+            val_tmp = try internal.decode_NE_DC_TDM_Pattern(b);
             const ptr = try b.create(root.NE_DC_TDM_Pattern);
             ptr.* = val_tmp;
             return .{ .ne_dc_tdm_pattern = ptr };
         },
         109 => {
             var val_tmp: root.S_NG_RANnode_Addition_Trigger_Ind = undefined;
-            val_tmp = try root.decode_S_NG_RANnode_Addition_Trigger_Ind(b);
+            val_tmp = try internal.decode_S_NG_RANnode_Addition_Trigger_Ind(b);
             const ptr = try b.create(root.S_NG_RANnode_Addition_Trigger_Ind);
             ptr.* = val_tmp;
             return .{ .s_ng_ra_nnode_addition_trigger_ind = ptr };
         },
         110 => {
             var val_tmp: root.RequestedFastMCGRecoveryViaSRB3 = undefined;
-            val_tmp = try root.decode_RequestedFastMCGRecoveryViaSRB3(b);
+            val_tmp = try internal.decode_RequestedFastMCGRecoveryViaSRB3(b);
             const ptr = try b.create(root.RequestedFastMCGRecoveryViaSRB3);
             ptr.* = val_tmp;
             return .{ .requested_fast_mcg_recovery_via_srb3 = ptr };
         },
         111 => {
             var val_tmp: root.UERadioCapabilityID = undefined;
-            val_tmp = try root.decode_UERadioCapabilityID(b);
+            val_tmp = try internal.decode_UERadioCapabilityID(b);
             const ptr = try b.create(root.UERadioCapabilityID);
             ptr.* = val_tmp;
             return .{ .ue_radio_capability_id = ptr };
         },
         112 => {
             var val_tmp: root.GlobalNG_RANNode_ID = undefined;
-            val_tmp = try root.decode_GlobalNG_RANNode_ID(b);
+            val_tmp = try internal.decode_GlobalNG_RANNode_ID(b);
             const ptr = try b.create(root.GlobalNG_RANNode_ID);
             ptr.* = val_tmp;
             return .{ .global_ng_ran_node_id = ptr };
         },
         113 => {
             var val_tmp: root.PSCellChangeHistory = undefined;
-            val_tmp = try root.decode_PSCellChangeHistory(b);
+            val_tmp = try internal.decode_PSCellChangeHistory(b);
             const ptr = try b.create(root.PSCellChangeHistory);
             ptr.* = val_tmp;
             return .{ .ps_cell_change_history = ptr };
         },
         114 => {
             var val_tmp: root.CHOinformation_AddReq = undefined;
-            val_tmp = try root.decode_CHOinformation_AddReq(b);
+            val_tmp = try internal.decode_CHOinformation_AddReq(b);
             const ptr = try b.create(root.CHOinformation_AddReq);
             ptr.* = val_tmp;
             return .{ .ch_oinformation_add_req = ptr };
         },
         115 => {
             var val_tmp: root.SCGActivationRequest = undefined;
-            val_tmp = try root.decode_SCGActivationRequest(b);
+            val_tmp = try internal.decode_SCGActivationRequest(b);
             const ptr = try b.create(root.SCGActivationRequest);
             ptr.* = val_tmp;
             return .{ .scg_activation_request = ptr };
         },
         116 => {
             var val_tmp: root.CPAInformationRequest = undefined;
-            val_tmp = try root.decode_CPAInformationRequest(b);
+            val_tmp = try internal.decode_CPAInformationRequest(b);
             const ptr = try b.create(root.CPAInformationRequest);
             ptr.* = val_tmp;
             return .{ .cpa_information_request = ptr };
         },
         117 => {
             var val_tmp: root.UESliceMaximumBitRateList = undefined;
-            val_tmp = try root.decode_UESliceMaximumBitRateList(b);
+            val_tmp = try internal.decode_UESliceMaximumBitRateList(b);
             const ptr = try b.create(root.UESliceMaximumBitRateList);
             ptr.* = val_tmp;
             return .{ .ue_slice_maximum_bit_rate_list = ptr };
         },
         118 => {
             var val_tmp: root.F1_terminatingIAB_donorIndicator = undefined;
-            val_tmp = try root.decode_F1_terminatingIAB_donorIndicator(b);
+            val_tmp = try internal.decode_F1_terminatingIAB_donorIndicator(b);
             const ptr = try b.create(root.F1_terminatingIAB_donorIndicator);
             ptr.* = val_tmp;
             return .{ .f1_terminating_iab_donor_indicator = ptr };
         },
         119 => {
             var val_tmp: root.NID = undefined;
-            val_tmp = try root.decode_NID(b);
+            val_tmp = try internal.decode_NID(b);
             const ptr = try b.create(root.NID);
             ptr.* = val_tmp;
             return .{ .nid = ptr };
         },
         120 => {
             var val_tmp: root.QMCCoordinationRequest = undefined;
-            val_tmp = try root.decode_QMCCoordinationRequest(b);
+            val_tmp = try internal.decode_QMCCoordinationRequest(b);
             const ptr = try b.create(root.QMCCoordinationRequest);
             ptr.* = val_tmp;
             return .{ .qmc_coordination_request = ptr };
         },
         121 => {
             var val_tmp: root.LTMPSCellInformation_AddReq = undefined;
-            val_tmp = try root.decode_LTMPSCellInformation_AddReq(b);
+            val_tmp = try internal.decode_LTMPSCellInformation_AddReq(b);
             const ptr = try b.create(root.LTMPSCellInformation_AddReq);
             ptr.* = val_tmp;
             return .{ .ltmps_cell_information_add_req = ptr };
         },
         122 => {
             var val_tmp: root.LTMInformationSCG_AddReq = undefined;
-            val_tmp = try root.decode_LTMInformationSCG_AddReq(b);
+            val_tmp = try internal.decode_LTMInformationSCG_AddReq(b);
             const ptr = try b.create(root.LTMInformationSCG_AddReq);
             ptr.* = val_tmp;
             return .{ .ltm_information_scg_add_req = ptr };
         },
         123 => {
             var val_tmp: root.PDUSessionAdmittedAddedAddReqAck = undefined;
-            val_tmp = try root.decode_PDUSessionAdmittedAddedAddReqAck(b);
+            val_tmp = try internal.decode_PDUSessionAdmittedAddedAddReqAck(b);
             const ptr = try b.create(root.PDUSessionAdmittedAddedAddReqAck);
             ptr.* = val_tmp;
             return .{ .pdu_session_admitted_added_add_req_ack = ptr };
         },
         124 => {
             var val_tmp: root.PDUSessionNotAdmittedAddReqAck = undefined;
-            val_tmp = try root.decode_PDUSessionNotAdmittedAddReqAck(b);
+            val_tmp = try internal.decode_PDUSessionNotAdmittedAddReqAck(b);
             const ptr = try b.create(root.PDUSessionNotAdmittedAddReqAck);
             ptr.* = val_tmp;
             return .{ .pdu_session_not_admitted_add_req_ack = ptr };
         },
         125 => {
             var val_tmp: root.AvailableFastMCGRecoveryViaSRB3 = undefined;
-            val_tmp = try root.decode_AvailableFastMCGRecoveryViaSRB3(b);
+            val_tmp = try internal.decode_AvailableFastMCGRecoveryViaSRB3(b);
             const ptr = try b.create(root.AvailableFastMCGRecoveryViaSRB3);
             ptr.* = val_tmp;
             return .{ .available_fast_mcg_recovery_via_srb3 = ptr };
         },
         126 => {
             var val_tmp: root.DirectForwardingPathAvailability = undefined;
-            val_tmp = try root.decode_DirectForwardingPathAvailability(b);
+            val_tmp = try internal.decode_DirectForwardingPathAvailability(b);
             const ptr = try b.create(root.DirectForwardingPathAvailability);
             ptr.* = val_tmp;
             return .{ .direct_forwarding_path_availability = ptr };
         },
         127 => {
             var val_tmp: root.SCGActivationStatus = undefined;
-            val_tmp = try root.decode_SCGActivationStatus(b);
+            val_tmp = try internal.decode_SCGActivationStatus(b);
             const ptr = try b.create(root.SCGActivationStatus);
             ptr.* = val_tmp;
             return .{ .scg_activation_status = ptr };
         },
         128 => {
             var val_tmp: root.CPAInformationAck = undefined;
-            val_tmp = try root.decode_CPAInformationAck(b);
+            val_tmp = try internal.decode_CPAInformationAck(b);
             const ptr = try b.create(root.CPAInformationAck);
             ptr.* = val_tmp;
             return .{ .cpa_information_ack = ptr };
         },
         129 => {
             var val_tmp: root.SNMobilityInformation = undefined;
-            val_tmp = try root.decode_SNMobilityInformation(b);
+            val_tmp = try internal.decode_SNMobilityInformation(b);
             const ptr = try b.create(root.SNMobilityInformation);
             ptr.* = val_tmp;
             return .{ .sn_mobility_information = ptr };
         },
         130 => {
             var val_tmp: root.QMCCoordinationResponse = undefined;
-            val_tmp = try root.decode_QMCCoordinationResponse(b);
+            val_tmp = try internal.decode_QMCCoordinationResponse(b);
             const ptr = try b.create(root.QMCCoordinationResponse);
             ptr.* = val_tmp;
             return .{ .qmc_coordination_response = ptr };
         },
         131 => {
             var val_tmp: root.CHOinformation_AddReqAck = undefined;
-            val_tmp = try root.decode_CHOinformation_AddReqAck(b);
+            val_tmp = try internal.decode_CHOinformation_AddReqAck(b);
             const ptr = try b.create(root.CHOinformation_AddReqAck);
             ptr.* = val_tmp;
             return .{ .ch_oinformation_add_req_ack = ptr };
         },
         132 => {
             var val_tmp: root.DirectForwardingPathAvailabilityWithSourceMN = undefined;
-            val_tmp = try root.decode_DirectForwardingPathAvailabilityWithSourceMN(b);
+            val_tmp = try internal.decode_DirectForwardingPathAvailabilityWithSourceMN(b);
             const ptr = try b.create(root.DirectForwardingPathAvailabilityWithSourceMN);
             ptr.* = val_tmp;
             return .{ .direct_forwarding_path_availability_with_source_mn = ptr };
         },
         133 => {
             var val_tmp: root.LTMPSCellInformation_AddReqAck = undefined;
-            val_tmp = try root.decode_LTMPSCellInformation_AddReqAck(b);
+            val_tmp = try internal.decode_LTMPSCellInformation_AddReqAck(b);
             const ptr = try b.create(root.LTMPSCellInformation_AddReqAck);
             ptr.* = val_tmp;
             return .{ .ltmps_cell_information_add_req_ack = ptr };
         },
         134 => {
             var val_tmp: root.LTMInformationSCG_AddReqAck = undefined;
-            val_tmp = try root.decode_LTMInformationSCG_AddReqAck(b);
+            val_tmp = try internal.decode_LTMInformationSCG_AddReqAck(b);
             const ptr = try b.create(root.LTMInformationSCG_AddReqAck);
             ptr.* = val_tmp;
             return .{ .ltm_information_scg_add_req_ack = ptr };
         },
         135 => {
             var val_tmp: root.ResponseInfo_ReconfCompl = undefined;
-            val_tmp = try root.decode_ResponseInfo_ReconfCompl(b);
+            val_tmp = try internal.decode_ResponseInfo_ReconfCompl(b);
             const ptr = try b.create(root.ResponseInfo_ReconfCompl);
             ptr.* = val_tmp;
             return .{ .response_info_reconf_compl = ptr };
         },
         136 => {
             var val_tmp: root.PDCPChangeIndication = undefined;
-            val_tmp = try root.decode_PDCPChangeIndication(b);
+            val_tmp = try internal.decode_PDCPChangeIndication(b);
             const ptr = try b.create(root.PDCPChangeIndication);
             ptr.* = val_tmp;
             return .{ .pdcp_change_indication = ptr };
         },
         137 => {
             var val_tmp: root.SCGConfigurationQuery = undefined;
-            val_tmp = try root.decode_SCGConfigurationQuery(b);
+            val_tmp = try internal.decode_SCGConfigurationQuery(b);
             const ptr = try b.create(root.SCGConfigurationQuery);
             ptr.* = val_tmp;
             return .{ .scg_configuration_query = ptr };
         },
         138 => {
             var val_tmp: root.UEContextInfo_SNModRequest = undefined;
-            val_tmp = try root.decode_UEContextInfo_SNModRequest(b);
+            val_tmp = try internal.decode_UEContextInfo_SNModRequest(b);
             const ptr = try b.create(root.UEContextInfo_SNModRequest);
             ptr.* = val_tmp;
             return .{ .ue_context_info_sn_mod_request = ptr };
         },
         139 => {
             var val_tmp: root.RequestedFastMCGRecoveryViaSRB3Release = undefined;
-            val_tmp = try root.decode_RequestedFastMCGRecoveryViaSRB3Release(b);
+            val_tmp = try internal.decode_RequestedFastMCGRecoveryViaSRB3Release(b);
             const ptr = try b.create(root.RequestedFastMCGRecoveryViaSRB3Release);
             ptr.* = val_tmp;
             return .{ .requested_fast_mcg_recovery_via_srb3_release = ptr };
         },
         140 => {
             var val_tmp: root.SNTriggered = undefined;
-            val_tmp = try root.decode_SNTriggered(b);
+            val_tmp = try internal.decode_SNTriggered(b);
             const ptr = try b.create(root.SNTriggered);
             ptr.* = val_tmp;
             return .{ .sn_triggered = ptr };
         },
         141 => {
             var val_tmp: root.PSCellHistoryInformationRetrieve = undefined;
-            val_tmp = try root.decode_PSCellHistoryInformationRetrieve(b);
+            val_tmp = try internal.decode_PSCellHistoryInformationRetrieve(b);
             const ptr = try b.create(root.PSCellHistoryInformationRetrieve);
             ptr.* = val_tmp;
             return .{ .ps_cell_history_information_retrieve = ptr };
         },
         142 => {
             var val_tmp: root.CHOinformation_ModReq = undefined;
-            val_tmp = try root.decode_CHOinformation_ModReq(b);
+            val_tmp = try internal.decode_CHOinformation_ModReq(b);
             const ptr = try b.create(root.CHOinformation_ModReq);
             ptr.* = val_tmp;
             return .{ .ch_oinformation_mod_req = ptr };
         },
         143 => {
             var val_tmp: root.CPAInformationModReq = undefined;
-            val_tmp = try root.decode_CPAInformationModReq(b);
+            val_tmp = try internal.decode_CPAInformationModReq(b);
             const ptr = try b.create(root.CPAInformationModReq);
             ptr.* = val_tmp;
             return .{ .cpa_information_mod_req = ptr };
         },
         144 => {
             var val_tmp: root.CPCInformationUpdate = undefined;
-            val_tmp = try root.decode_CPCInformationUpdate(b);
+            val_tmp = try internal.decode_CPCInformationUpdate(b);
             const ptr = try b.create(root.CPCInformationUpdate);
             ptr.* = val_tmp;
             return .{ .cpc_information_update = ptr };
         },
         145 => {
             var val_tmp: root.MDTPLMNModificationList = undefined;
-            val_tmp = try root.decode_MDTPLMNModificationList(b);
+            val_tmp = try internal.decode_MDTPLMNModificationList(b);
             const ptr = try b.create(root.MDTPLMNModificationList);
             ptr.* = val_tmp;
             return .{ .mdtplmn_modification_list = ptr };
         },
         146 => {
             var val_tmp: root.Src_SN_to_Tgt_SNQMCInfoInquiry = undefined;
-            val_tmp = try root.decode_Src_SN_to_Tgt_SNQMCInfoInquiry(b);
+            val_tmp = try internal.decode_Src_SN_to_Tgt_SNQMCInfoInquiry(b);
             const ptr = try b.create(root.Src_SN_to_Tgt_SNQMCInfoInquiry);
             ptr.* = val_tmp;
             return .{ .src_sn_to_tgt_snqmc_info_inquiry = ptr };
         },
         147 => {
             var val_tmp: root.LTMPSCellInformation_UpdateReq = undefined;
-            val_tmp = try root.decode_LTMPSCellInformation_UpdateReq(b);
+            val_tmp = try internal.decode_LTMPSCellInformation_UpdateReq(b);
             const ptr = try b.create(root.LTMPSCellInformation_UpdateReq);
             ptr.* = val_tmp;
             return .{ .ltmps_cell_information_update_req = ptr };
         },
         148 => {
             var val_tmp: root.LTMInformationSCG_ModReq = undefined;
-            val_tmp = try root.decode_LTMInformationSCG_ModReq(b);
+            val_tmp = try internal.decode_LTMInformationSCG_ModReq(b);
             const ptr = try b.create(root.LTMInformationSCG_ModReq);
             ptr.* = val_tmp;
             return .{ .ltm_information_scg_mod_req = ptr };
         },
         149 => {
             var val_tmp: root.LTMInterSNExecutionNotification = undefined;
-            val_tmp = try root.decode_LTMInterSNExecutionNotification(b);
+            val_tmp = try internal.decode_LTMInterSNExecutionNotification(b);
             const ptr = try b.create(root.LTMInterSNExecutionNotification);
             ptr.* = val_tmp;
             return .{ .ltm_inter_sn_execution_notification = ptr };
         },
         150 => {
             var val_tmp: root.PDUSessionAdmitted_SNModResponse = undefined;
-            val_tmp = try root.decode_PDUSessionAdmitted_SNModResponse(b);
+            val_tmp = try internal.decode_PDUSessionAdmitted_SNModResponse(b);
             const ptr = try b.create(root.PDUSessionAdmitted_SNModResponse);
             ptr.* = val_tmp;
             return .{ .pdu_session_admitted_sn_mod_response = ptr };
         },
         151 => {
             var val_tmp: root.PDUSessionNotAdmitted_SNModResponse = undefined;
-            val_tmp = try root.decode_PDUSessionNotAdmitted_SNModResponse(b);
+            val_tmp = try internal.decode_PDUSessionNotAdmitted_SNModResponse(b);
             const ptr = try b.create(root.PDUSessionNotAdmitted_SNModResponse);
             ptr.* = val_tmp;
             return .{ .pdu_session_not_admitted_sn_mod_response = ptr };
         },
         152 => {
             var val_tmp: root.PDUSessionDataForwarding_SNModResponse = undefined;
-            val_tmp = try root.decode_PDUSessionDataForwarding_SNModResponse(b);
+            val_tmp = try internal.decode_PDUSessionDataForwarding_SNModResponse(b);
             const ptr = try b.create(root.PDUSessionDataForwarding_SNModResponse);
             ptr.* = val_tmp;
             return .{ .pdu_session_data_forwarding_sn_mod_response = ptr };
         },
         153 => {
             var val_tmp: root.ReleaseFastMCGRecoveryViaSRB3 = undefined;
-            val_tmp = try root.decode_ReleaseFastMCGRecoveryViaSRB3(b);
+            val_tmp = try internal.decode_ReleaseFastMCGRecoveryViaSRB3(b);
             const ptr = try b.create(root.ReleaseFastMCGRecoveryViaSRB3);
             ptr.* = val_tmp;
             return .{ .release_fast_mcg_recovery_via_srb3 = ptr };
         },
         154 => {
             var val_tmp: root.SCGUEHistoryInformation = undefined;
-            val_tmp = try root.decode_SCGUEHistoryInformation(b);
+            val_tmp = try internal.decode_SCGUEHistoryInformation(b);
             const ptr = try b.create(root.SCGUEHistoryInformation);
             ptr.* = val_tmp;
             return .{ .scgue_history_information = ptr };
         },
         155 => {
             var val_tmp: root.CPAInformationModReqAck = undefined;
-            val_tmp = try root.decode_CPAInformationModReqAck(b);
+            val_tmp = try internal.decode_CPAInformationModReqAck(b);
             const ptr = try b.create(root.CPAInformationModReqAck);
             ptr.* = val_tmp;
             return .{ .cpa_information_mod_req_ack = ptr };
         },
         156 => {
             var val_tmp: root.LTMPSCellInformation_UpdateReqAck = undefined;
-            val_tmp = try root.decode_LTMPSCellInformation_UpdateReqAck(b);
+            val_tmp = try internal.decode_LTMPSCellInformation_UpdateReqAck(b);
             const ptr = try b.create(root.LTMPSCellInformation_UpdateReqAck);
             ptr.* = val_tmp;
             return .{ .ltmps_cell_information_update_req_ack = ptr };
         },
         157 => {
             var val_tmp: root.PDUSessionToBeModifiedSNModRequired = undefined;
-            val_tmp = try root.decode_PDUSessionToBeModifiedSNModRequired(b);
+            val_tmp = try internal.decode_PDUSessionToBeModifiedSNModRequired(b);
             const ptr = try b.create(root.PDUSessionToBeModifiedSNModRequired);
             ptr.* = val_tmp;
             return .{ .pdu_session_to_be_modified_sn_mod_required = ptr };
         },
         158 => {
             var val_tmp: root.PDUSessionToBeReleasedSNModRequired = undefined;
-            val_tmp = try root.decode_PDUSessionToBeReleasedSNModRequired(b);
+            val_tmp = try internal.decode_PDUSessionToBeReleasedSNModRequired(b);
             const ptr = try b.create(root.PDUSessionToBeReleasedSNModRequired);
             ptr.* = val_tmp;
             return .{ .pdu_session_to_be_released_sn_mod_required = ptr };
         },
         159 => {
             var val_tmp: root.DRB_Number = undefined;
-            val_tmp = try root.decode_DRB_Number(b);
+            val_tmp = try internal.decode_DRB_Number(b);
             const ptr = try b.create(root.DRB_Number);
             ptr.* = val_tmp;
             return .{ .drb_number = ptr };
         },
         160 => {
             var val_tmp: root.SCGIndicator = undefined;
-            val_tmp = try root.decode_SCGIndicator(b);
+            val_tmp = try internal.decode_SCGIndicator(b);
             const ptr = try b.create(root.SCGIndicator);
             ptr.* = val_tmp;
             return .{ .scg_indicator = ptr };
         },
         161 => {
             var val_tmp: root.CPACInformationModRequired = undefined;
-            val_tmp = try root.decode_CPACInformationModRequired(b);
+            val_tmp = try internal.decode_CPACInformationModRequired(b);
             const ptr = try b.create(root.CPACInformationModRequired);
             ptr.* = val_tmp;
             return .{ .cpac_information_mod_required = ptr };
         },
         162 => {
             var val_tmp: root.SCGreconfigNotification = undefined;
-            val_tmp = try root.decode_SCGreconfigNotification(b);
+            val_tmp = try internal.decode_SCGreconfigNotification(b);
             const ptr = try b.create(root.SCGreconfigNotification);
             ptr.* = val_tmp;
             return .{ .sc_greconfig_notification = ptr };
         },
         163 => {
             var val_tmp: root.SPRAvailability = undefined;
-            val_tmp = try root.decode_SPRAvailability(b);
+            val_tmp = try internal.decode_SPRAvailability(b);
             const ptr = try b.create(root.SPRAvailability);
             ptr.* = val_tmp;
             return .{ .spr_availability = ptr };
         },
         164 => {
             var val_tmp: root.S_CPAC_Request = undefined;
-            val_tmp = try root.decode_S_CPAC_Request(b);
+            val_tmp = try internal.decode_S_CPAC_Request(b);
             const ptr = try b.create(root.S_CPAC_Request);
             ptr.* = val_tmp;
             return .{ .s_cpac_request = ptr };
         },
         165 => {
             var val_tmp: root.PDUSessionsListToBeReleased_UPError = undefined;
-            val_tmp = try root.decode_PDUSessionsListToBeReleased_UPError(b);
+            val_tmp = try internal.decode_PDUSessionsListToBeReleased_UPError(b);
             const ptr = try b.create(root.PDUSessionsListToBeReleased_UPError);
             ptr.* = val_tmp;
             return .{ .pdu_sessions_list_to_be_released_up_error = ptr };
         },
         166 => {
             var val_tmp: root.LTMPSCellInformation_UpdateRequired = undefined;
-            val_tmp = try root.decode_LTMPSCellInformation_UpdateRequired(b);
+            val_tmp = try internal.decode_LTMPSCellInformation_UpdateRequired(b);
             const ptr = try b.create(root.LTMPSCellInformation_UpdateRequired);
             ptr.* = val_tmp;
             return .{ .ltmps_cell_information_update_required = ptr };
         },
         167 => {
             var val_tmp: root.PDUSessionAdmittedModSNModConfirm = undefined;
-            val_tmp = try root.decode_PDUSessionAdmittedModSNModConfirm(b);
+            val_tmp = try internal.decode_PDUSessionAdmittedModSNModConfirm(b);
             const ptr = try b.create(root.PDUSessionAdmittedModSNModConfirm);
             ptr.* = val_tmp;
             return .{ .pdu_session_admitted_mod_sn_mod_confirm = ptr };
         },
         168 => {
             var val_tmp: root.PDUSessionReleasedSNModConfirm = undefined;
-            val_tmp = try root.decode_PDUSessionReleasedSNModConfirm(b);
+            val_tmp = try internal.decode_PDUSessionReleasedSNModConfirm(b);
             const ptr = try b.create(root.PDUSessionReleasedSNModConfirm);
             ptr.* = val_tmp;
             return .{ .pdu_session_released_sn_mod_confirm = ptr };
         },
         169 => {
             var val_tmp: root.LTMPSCellInformation_UpdateConfirm = undefined;
-            val_tmp = try root.decode_LTMPSCellInformation_UpdateConfirm(b);
+            val_tmp = try internal.decode_LTMPSCellInformation_UpdateConfirm(b);
             const ptr = try b.create(root.LTMPSCellInformation_UpdateConfirm);
             ptr.* = val_tmp;
             return .{ .ltmps_cell_information_update_confirm = ptr };
         },
         170 => {
             var val_tmp: root.PDUSession_List_withCause = undefined;
-            val_tmp = try root.decode_PDUSession_List_withCause(b);
+            val_tmp = try internal.decode_PDUSession_List_withCause(b);
             const ptr = try b.create(root.PDUSession_List_withCause);
             ptr.* = val_tmp;
             return .{ .pdu_session_list_with_cause = ptr };
         },
         171 => {
             var val_tmp: root.PDUSessionToBeReleasedList_RelReqAck = undefined;
-            val_tmp = try root.decode_PDUSessionToBeReleasedList_RelReqAck(b);
+            val_tmp = try internal.decode_PDUSessionToBeReleasedList_RelReqAck(b);
             const ptr = try b.create(root.PDUSessionToBeReleasedList_RelReqAck);
             ptr.* = val_tmp;
             return .{ .pdu_session_to_be_released_list_rel_req_ack = ptr };
         },
         172 => {
             var val_tmp: root.PDUSessionToBeReleasedList_RelRqd = undefined;
-            val_tmp = try root.decode_PDUSessionToBeReleasedList_RelRqd(b);
+            val_tmp = try internal.decode_PDUSessionToBeReleasedList_RelRqd(b);
             const ptr = try b.create(root.PDUSessionToBeReleasedList_RelRqd);
             ptr.* = val_tmp;
             return .{ .pdu_session_to_be_released_list_rel_rqd = ptr };
         },
         173 => {
             var val_tmp: root.PDUSessionReleasedList_RelConf = undefined;
-            val_tmp = try root.decode_PDUSessionReleasedList_RelConf(b);
+            val_tmp = try internal.decode_PDUSessionReleasedList_RelConf(b);
             const ptr = try b.create(root.PDUSessionReleasedList_RelConf);
             ptr.* = val_tmp;
             return .{ .pdu_session_released_list_rel_conf = ptr };
         },
         174 => {
             var val_tmp: root.BearersSubjectToCounterCheck_List = undefined;
-            val_tmp = try root.decode_BearersSubjectToCounterCheck_List(b);
+            val_tmp = try internal.decode_BearersSubjectToCounterCheck_List(b);
             const ptr = try b.create(root.BearersSubjectToCounterCheck_List);
             ptr.* = val_tmp;
             return .{ .bearers_subject_to_counter_check_list = ptr };
         },
         175 => {
             var val_tmp: root.PDUSession_SNChangeRequired_List = undefined;
-            val_tmp = try root.decode_PDUSession_SNChangeRequired_List(b);
+            val_tmp = try internal.decode_PDUSession_SNChangeRequired_List(b);
             const ptr = try b.create(root.PDUSession_SNChangeRequired_List);
             ptr.* = val_tmp;
             return .{ .pdu_session_sn_change_required_list = ptr };
         },
         176 => {
             var val_tmp: root.CPCInformationRequired = undefined;
-            val_tmp = try root.decode_CPCInformationRequired(b);
+            val_tmp = try internal.decode_CPCInformationRequired(b);
             const ptr = try b.create(root.CPCInformationRequired);
             ptr.* = val_tmp;
             return .{ .cpc_information_required = ptr };
         },
         177 => {
             var val_tmp: root.LTMPSCellInformation_ChangeRequired = undefined;
-            val_tmp = try root.decode_LTMPSCellInformation_ChangeRequired(b);
+            val_tmp = try internal.decode_LTMPSCellInformation_ChangeRequired(b);
             const ptr = try b.create(root.LTMPSCellInformation_ChangeRequired);
             ptr.* = val_tmp;
             return .{ .ltmps_cell_information_change_required = ptr };
         },
         178 => {
             var val_tmp: root.PDUSession_SNChangeConfirm_List = undefined;
-            val_tmp = try root.decode_PDUSession_SNChangeConfirm_List(b);
+            val_tmp = try internal.decode_PDUSession_SNChangeConfirm_List(b);
             const ptr = try b.create(root.PDUSession_SNChangeConfirm_List);
             ptr.* = val_tmp;
             return .{ .pdu_session_sn_change_confirm_list = ptr };
         },
         179 => {
             var val_tmp: root.CPCInformationConfirm = undefined;
-            val_tmp = try root.decode_CPCInformationConfirm(b);
+            val_tmp = try internal.decode_CPCInformationConfirm(b);
             const ptr = try b.create(root.CPCInformationConfirm);
             ptr.* = val_tmp;
             return .{ .cpc_information_confirm = ptr };
         },
         180 => {
             var val_tmp: root.LTMPSCellInformation_ChangeConfirm = undefined;
-            val_tmp = try root.decode_LTMPSCellInformation_ChangeConfirm(b);
+            val_tmp = try internal.decode_LTMPSCellInformation_ChangeConfirm(b);
             const ptr = try b.create(root.LTMPSCellInformation_ChangeConfirm);
             ptr.* = val_tmp;
             return .{ .ltmps_cell_information_change_confirm = ptr };
         },
         181 => {
             var val_tmp: root.SplitSRB_RRCTransfer = undefined;
-            val_tmp = try root.decode_SplitSRB_RRCTransfer(b);
+            val_tmp = try internal.decode_SplitSRB_RRCTransfer(b);
             const ptr = try b.create(root.SplitSRB_RRCTransfer);
             ptr.* = val_tmp;
             return .{ .split_srb_rrc_transfer = ptr };
         },
         182 => {
             var val_tmp: root.UEReportRRCTransfer = undefined;
-            val_tmp = try root.decode_UEReportRRCTransfer(b);
+            val_tmp = try internal.decode_UEReportRRCTransfer(b);
             const ptr = try b.create(root.UEReportRRCTransfer);
             ptr.* = val_tmp;
             return .{ .ue_report_rrc_transfer = ptr };
         },
         183 => {
             var val_tmp: root.FastMCGRecoveryRRCTransfer = undefined;
-            val_tmp = try root.decode_FastMCGRecoveryRRCTransfer(b);
+            val_tmp = try internal.decode_FastMCGRecoveryRRCTransfer(b);
             const ptr = try b.create(root.FastMCGRecoveryRRCTransfer);
             ptr.* = val_tmp;
             return .{ .fast_mcg_recovery_rrc_transfer = ptr };
         },
         184 => {
             var val_tmp: root.SDT_SRB_between_NewNode_OldNode = undefined;
-            val_tmp = try root.decode_SDT_SRB_between_NewNode_OldNode(b);
+            val_tmp = try internal.decode_SDT_SRB_between_NewNode_OldNode(b);
             const ptr = try b.create(root.SDT_SRB_between_NewNode_OldNode);
             ptr.* = val_tmp;
             return .{ .sdt_srb_between_new_node_old_node = ptr };
         },
         185 => {
             var val_tmp: root.QoE_Measurement_Results = undefined;
-            val_tmp = try root.decode_QoE_Measurement_Results(b);
+            val_tmp = try internal.decode_QoE_Measurement_Results(b);
             const ptr = try b.create(root.QoE_Measurement_Results);
             ptr.* = val_tmp;
             return .{ .qo_e_measurement_results = ptr };
         },
         186 => {
             var val_tmp: root.PDUSessionResourcesNotifyList = undefined;
-            val_tmp = try root.decode_PDUSessionResourcesNotifyList(b);
+            val_tmp = try internal.decode_PDUSessionResourcesNotifyList(b);
             const ptr = try b.create(root.PDUSessionResourcesNotifyList);
             ptr.* = val_tmp;
             return .{ .pdu_session_resources_notify_list = ptr };
         },
         187 => {
             var val_tmp: root.UserPlaneTrafficActivityReport = undefined;
-            val_tmp = try root.decode_UserPlaneTrafficActivityReport(b);
+            val_tmp = try internal.decode_UserPlaneTrafficActivityReport(b);
             const ptr = try b.create(root.UserPlaneTrafficActivityReport);
             ptr.* = val_tmp;
             return .{ .user_plane_traffic_activity_report = ptr };
         },
         188 => {
             var val_tmp: root.PDUSessionResourcesActivityNotifyList = undefined;
-            val_tmp = try root.decode_PDUSessionResourcesActivityNotifyList(b);
+            val_tmp = try internal.decode_PDUSessionResourcesActivityNotifyList(b);
             const ptr = try b.create(root.PDUSessionResourcesActivityNotifyList);
             ptr.* = val_tmp;
             return .{ .pdu_session_resources_activity_notify_list = ptr };
         },
         189 => {
             var val_tmp: root.RANPagingFailure = undefined;
-            val_tmp = try root.decode_RANPagingFailure(b);
+            val_tmp = try internal.decode_RANPagingFailure(b);
             const ptr = try b.create(root.RANPagingFailure);
             ptr.* = val_tmp;
             return .{ .ran_paging_failure = ptr };
         },
         190 => {
             var val_tmp: root.TAISupport_List = undefined;
-            val_tmp = try root.decode_TAISupport_List(b);
+            val_tmp = try internal.decode_TAISupport_List(b);
             const ptr = try b.create(root.TAISupport_List);
             ptr.* = val_tmp;
             return .{ .tai_support_list = ptr };
         },
         191 => {
             var val_tmp: root.AMF_Region_Information = undefined;
-            val_tmp = try root.decode_AMF_Region_Information(b);
+            val_tmp = try internal.decode_AMF_Region_Information(b);
             const ptr = try b.create(root.AMF_Region_Information);
             ptr.* = val_tmp;
             return .{ .amf_region_information = ptr };
         },
         192 => {
             var val_tmp: root.ServedCells_NR = undefined;
-            val_tmp = try root.decode_ServedCells_NR(b);
+            val_tmp = try internal.decode_ServedCells_NR(b);
             const ptr = try b.create(root.ServedCells_NR);
             ptr.* = val_tmp;
             return .{ .served_cells_nr = ptr };
         },
         193 => {
             var val_tmp: root.ServedCells_E_UTRA = undefined;
-            val_tmp = try root.decode_ServedCells_E_UTRA(b);
+            val_tmp = try internal.decode_ServedCells_E_UTRA(b);
             const ptr = try b.create(root.ServedCells_E_UTRA);
             ptr.* = val_tmp;
             return .{ .served_cells_e_utra = ptr };
         },
         194 => {
             var val_tmp: root.InterfaceInstanceIndication = undefined;
-            val_tmp = try root.decode_InterfaceInstanceIndication(b);
+            val_tmp = try internal.decode_InterfaceInstanceIndication(b);
             const ptr = try b.create(root.InterfaceInstanceIndication);
             ptr.* = val_tmp;
             return .{ .interface_instance_indication = ptr };
         },
         195 => {
             var val_tmp: root.TNLConfigurationInfo = undefined;
-            val_tmp = try root.decode_TNLConfigurationInfo(b);
+            val_tmp = try internal.decode_TNLConfigurationInfo(b);
             const ptr = try b.create(root.TNLConfigurationInfo);
             ptr.* = val_tmp;
             return .{ .tnl_configuration_info = ptr };
         },
         196 => {
             var val_tmp: root.PartialListIndicator = undefined;
-            val_tmp = try root.decode_PartialListIndicator(b);
+            val_tmp = try internal.decode_PartialListIndicator(b);
             const ptr = try b.create(root.PartialListIndicator);
             ptr.* = val_tmp;
             return .{ .partial_list_indicator = ptr };
         },
         197 => {
             var val_tmp: root.CellAndCapacityAssistanceInfo_NR = undefined;
-            val_tmp = try root.decode_CellAndCapacityAssistanceInfo_NR(b);
+            val_tmp = try internal.decode_CellAndCapacityAssistanceInfo_NR(b);
             const ptr = try b.create(root.CellAndCapacityAssistanceInfo_NR);
             ptr.* = val_tmp;
             return .{ .cell_and_capacity_assistance_info_nr = ptr };
         },
         198 => {
             var val_tmp: root.CellAndCapacityAssistanceInfo_EUTRA = undefined;
-            val_tmp = try root.decode_CellAndCapacityAssistanceInfo_EUTRA(b);
+            val_tmp = try internal.decode_CellAndCapacityAssistanceInfo_EUTRA(b);
             const ptr = try b.create(root.CellAndCapacityAssistanceInfo_EUTRA);
             ptr.* = val_tmp;
             return .{ .cell_and_capacity_assistance_info_eutra = ptr };
         },
         199 => {
             var val_tmp: root.Local_NG_RAN_Node_Identifier = undefined;
-            val_tmp = try root.decode_Local_NG_RAN_Node_Identifier(b);
+            val_tmp = try internal.decode_Local_NG_RAN_Node_Identifier(b);
             const ptr = try b.create(root.Local_NG_RAN_Node_Identifier);
             ptr.* = val_tmp;
             return .{ .local_ng_ran_node_identifier = ptr };
         },
         200 => {
             var val_tmp: root.Neighbour_NG_RAN_Node_List = undefined;
-            val_tmp = try root.decode_Neighbour_NG_RAN_Node_List(b);
+            val_tmp = try internal.decode_Neighbour_NG_RAN_Node_List(b);
             const ptr = try b.create(root.Neighbour_NG_RAN_Node_List);
             ptr.* = val_tmp;
             return .{ .neighbour_ng_ran_node_list = ptr };
         },
         201 => {
             var val_tmp: root.WAB_MT_ID = undefined;
-            val_tmp = try root.decode_WAB_MT_ID(b);
+            val_tmp = try internal.decode_WAB_MT_ID(b);
             const ptr = try b.create(root.WAB_MT_ID);
             ptr.* = val_tmp;
             return .{ .wab_mt_id = ptr };
         },
         202 => {
             var val_tmp: root.TimeToWait = undefined;
-            val_tmp = try root.decode_TimeToWait(b);
+            val_tmp = try internal.decode_TimeToWait(b);
             const ptr = try b.create(root.TimeToWait);
             ptr.* = val_tmp;
             return .{ .time_to_wait = ptr };
         },
         203 => {
             var val_tmp: root.MessageOversizeNotification = undefined;
-            val_tmp = try root.decode_MessageOversizeNotification(b);
+            val_tmp = try internal.decode_MessageOversizeNotification(b);
             const ptr = try b.create(root.MessageOversizeNotification);
             ptr.* = val_tmp;
             return .{ .message_oversize_notification = ptr };
         },
         204 => {
             var val_tmp: root.ConfigurationUpdateInitiatingNodeChoice = undefined;
-            val_tmp = try root.decode_ConfigurationUpdateInitiatingNodeChoice(b);
+            val_tmp = try internal.decode_ConfigurationUpdateInitiatingNodeChoice(b);
             const ptr = try b.create(root.ConfigurationUpdateInitiatingNodeChoice);
             ptr.* = val_tmp;
             return .{ .configuration_update_initiating_node_choice = ptr };
         },
         205 => {
             var val_tmp: root.TNLA_To_Add_List = undefined;
-            val_tmp = try root.decode_TNLA_To_Add_List(b);
+            val_tmp = try internal.decode_TNLA_To_Add_List(b);
             const ptr = try b.create(root.TNLA_To_Add_List);
             ptr.* = val_tmp;
             return .{ .tnla_to_add_list = ptr };
         },
         206 => {
             var val_tmp: root.TNLA_To_Remove_List = undefined;
-            val_tmp = try root.decode_TNLA_To_Remove_List(b);
+            val_tmp = try internal.decode_TNLA_To_Remove_List(b);
             const ptr = try b.create(root.TNLA_To_Remove_List);
             ptr.* = val_tmp;
             return .{ .tnla_to_remove_list = ptr };
         },
         207 => {
             var val_tmp: root.TNLA_To_Update_List = undefined;
-            val_tmp = try root.decode_TNLA_To_Update_List(b);
+            val_tmp = try internal.decode_TNLA_To_Update_List(b);
             const ptr = try b.create(root.TNLA_To_Update_List);
             ptr.* = val_tmp;
             return .{ .tnla_to_update_list = ptr };
         },
         208 => {
             var val_tmp: root.Coverage_Modification_List = undefined;
-            val_tmp = try root.decode_Coverage_Modification_List(b);
+            val_tmp = try internal.decode_Coverage_Modification_List(b);
             const ptr = try b.create(root.Coverage_Modification_List);
             ptr.* = val_tmp;
             return .{ .coverage_modification_list = ptr };
         },
         209 => {
             var val_tmp: root.Future_Coverage_Modification_List = undefined;
-            val_tmp = try root.decode_Future_Coverage_Modification_List(b);
+            val_tmp = try internal.decode_Future_Coverage_Modification_List(b);
             const ptr = try b.create(root.Future_Coverage_Modification_List);
             ptr.* = val_tmp;
             return .{ .future_coverage_modification_list = ptr };
         },
         210 => {
             var val_tmp: root.ServedCellsToUpdate_NR = undefined;
-            val_tmp = try root.decode_ServedCellsToUpdate_NR(b);
+            val_tmp = try internal.decode_ServedCellsToUpdate_NR(b);
             const ptr = try b.create(root.ServedCellsToUpdate_NR);
             ptr.* = val_tmp;
             return .{ .served_cells_to_update_nr = ptr };
         },
         211 => {
             var val_tmp: root.CellAssistanceInfo_NR = undefined;
-            val_tmp = try root.decode_CellAssistanceInfo_NR(b);
+            val_tmp = try internal.decode_CellAssistanceInfo_NR(b);
             const ptr = try b.create(root.CellAssistanceInfo_NR);
             ptr.* = val_tmp;
             return .{ .cell_assistance_info_nr = ptr };
         },
         212 => {
             var val_tmp: root.CellAssistanceInfo_EUTRA = undefined;
-            val_tmp = try root.decode_CellAssistanceInfo_EUTRA(b);
+            val_tmp = try internal.decode_CellAssistanceInfo_EUTRA(b);
             const ptr = try b.create(root.CellAssistanceInfo_EUTRA);
             ptr.* = val_tmp;
             return .{ .cell_assistance_info_eutra = ptr };
         },
         213 => {
             var val_tmp: root.ServedCellSpecificInfoReq_NR = undefined;
-            val_tmp = try root.decode_ServedCellSpecificInfoReq_NR(b);
+            val_tmp = try internal.decode_ServedCellSpecificInfoReq_NR(b);
             const ptr = try b.create(root.ServedCellSpecificInfoReq_NR);
             ptr.* = val_tmp;
             return .{ .served_cell_specific_info_req_nr = ptr };
         },
         214 => {
             var val_tmp: root.ServedCellsToUpdate_E_UTRA = undefined;
-            val_tmp = try root.decode_ServedCellsToUpdate_E_UTRA(b);
+            val_tmp = try internal.decode_ServedCellsToUpdate_E_UTRA(b);
             const ptr = try b.create(root.ServedCellsToUpdate_E_UTRA);
             ptr.* = val_tmp;
             return .{ .served_cells_to_update_e_utra = ptr };
         },
         215 => {
             var val_tmp: root.RespondingNodeTypeConfigUpdateAck = undefined;
-            val_tmp = try root.decode_RespondingNodeTypeConfigUpdateAck(b);
+            val_tmp = try internal.decode_RespondingNodeTypeConfigUpdateAck(b);
             const ptr = try b.create(root.RespondingNodeTypeConfigUpdateAck);
             ptr.* = val_tmp;
             return .{ .responding_node_type_config_update_ack = ptr };
         },
         216 => {
             var val_tmp: root.TNLA_Setup_List = undefined;
-            val_tmp = try root.decode_TNLA_Setup_List(b);
+            val_tmp = try internal.decode_TNLA_Setup_List(b);
             const ptr = try b.create(root.TNLA_Setup_List);
             ptr.* = val_tmp;
             return .{ .tnla_setup_list = ptr };
         },
         217 => {
             var val_tmp: root.TNLA_Failed_To_Setup_List = undefined;
-            val_tmp = try root.decode_TNLA_Failed_To_Setup_List(b);
+            val_tmp = try internal.decode_TNLA_Failed_To_Setup_List(b);
             const ptr = try b.create(root.TNLA_Failed_To_Setup_List);
             ptr.* = val_tmp;
             return .{ .tnla_failed_to_setup_list = ptr };
         },
         218 => {
             var val_tmp: root.InitiatingNodeType_ResourceCoordRequest = undefined;
-            val_tmp = try root.decode_InitiatingNodeType_ResourceCoordRequest(b);
+            val_tmp = try internal.decode_InitiatingNodeType_ResourceCoordRequest(b);
             const ptr = try b.create(root.InitiatingNodeType_ResourceCoordRequest);
             ptr.* = val_tmp;
             return .{ .initiating_node_type_resource_coord_request = ptr };
         },
         219 => {
             var val_tmp: root.RespondingNodeType_ResourceCoordResponse = undefined;
-            val_tmp = try root.decode_RespondingNodeType_ResourceCoordResponse(b);
+            val_tmp = try internal.decode_RespondingNodeType_ResourceCoordResponse(b);
             const ptr = try b.create(root.RespondingNodeType_ResourceCoordResponse);
             ptr.* = val_tmp;
             return .{ .responding_node_type_resource_coord_response = ptr };
         },
         220 => {
             var val_tmp: root.PDUSessionResourceSecondaryRATUsageList = undefined;
-            val_tmp = try root.decode_PDUSessionResourceSecondaryRATUsageList(b);
+            val_tmp = try internal.decode_PDUSessionResourceSecondaryRATUsageList(b);
             const ptr = try b.create(root.PDUSessionResourceSecondaryRATUsageList);
             ptr.* = val_tmp;
             return .{ .pdu_session_resource_secondary_rat_usage_list = ptr };
         },
         221 => {
             var val_tmp: root.XnBenefitValue = undefined;
-            val_tmp = try root.decode_XnBenefitValue(b);
+            val_tmp = try internal.decode_XnBenefitValue(b);
             const ptr = try b.create(root.XnBenefitValue);
             ptr.* = val_tmp;
             return .{ .xn_benefit_value = ptr };
         },
         222 => {
             var val_tmp: root.ServedCellsToActivate = undefined;
-            val_tmp = try root.decode_ServedCellsToActivate(b);
+            val_tmp = try internal.decode_ServedCellsToActivate(b);
             const ptr = try b.create(root.ServedCellsToActivate);
             ptr.* = val_tmp;
             return .{ .served_cells_to_activate = ptr };
         },
         223 => {
             var val_tmp: root.ActivationIDforCellActivation = undefined;
-            val_tmp = try root.decode_ActivationIDforCellActivation(b);
+            val_tmp = try internal.decode_ActivationIDforCellActivation(b);
             const ptr = try b.create(root.ActivationIDforCellActivation);
             ptr.* = val_tmp;
             return .{ .activation_i_dfor_cell_activation = ptr };
         },
         224 => {
             var val_tmp: root.ToBeActivatedNRCellsAndSSBsList = undefined;
-            val_tmp = try root.decode_ToBeActivatedNRCellsAndSSBsList(b);
+            val_tmp = try internal.decode_ToBeActivatedNRCellsAndSSBsList(b);
             const ptr = try b.create(root.ToBeActivatedNRCellsAndSSBsList);
             ptr.* = val_tmp;
             return .{ .to_be_activated_nr_cells_and_ss_bs_list = ptr };
         },
         225 => {
             var val_tmp: root.ActivatedServedCells = undefined;
-            val_tmp = try root.decode_ActivatedServedCells(b);
+            val_tmp = try internal.decode_ActivatedServedCells(b);
             const ptr = try b.create(root.ActivatedServedCells);
             ptr.* = val_tmp;
             return .{ .activated_served_cells = ptr };
         },
         226 => {
             var val_tmp: root.ActivatedNRCellsAndSSBsList = undefined;
-            val_tmp = try root.decode_ActivatedNRCellsAndSSBsList(b);
+            val_tmp = try internal.decode_ActivatedNRCellsAndSSBsList(b);
             const ptr = try b.create(root.ActivatedNRCellsAndSSBsList);
             ptr.* = val_tmp;
             return .{ .activated_nr_cells_and_ss_bs_list = ptr };
         },
         227 => {
             var val_tmp: root.ResetRequestTypeInfo = undefined;
-            val_tmp = try root.decode_ResetRequestTypeInfo(b);
+            val_tmp = try internal.decode_ResetRequestTypeInfo(b);
             const ptr = try b.create(root.ResetRequestTypeInfo);
             ptr.* = val_tmp;
             return .{ .reset_request_type_info = ptr };
         },
         228 => {
             var val_tmp: root.ResetResponseTypeInfo = undefined;
-            val_tmp = try root.decode_ResetResponseTypeInfo(b);
+            val_tmp = try internal.decode_ResetResponseTypeInfo(b);
             const ptr = try b.create(root.ResetResponseTypeInfo);
             ptr.* = val_tmp;
             return .{ .reset_response_type_info = ptr };
         },
         229 => {
             var val_tmp: root.InitiatingCondition_FailureIndication = undefined;
-            val_tmp = try root.decode_InitiatingCondition_FailureIndication(b);
+            val_tmp = try internal.decode_InitiatingCondition_FailureIndication(b);
             const ptr = try b.create(root.InitiatingCondition_FailureIndication);
             ptr.* = val_tmp;
             return .{ .initiating_condition_failure_indication = ptr };
         },
         230 => {
             var val_tmp: root.HandoverReportType = undefined;
-            val_tmp = try root.decode_HandoverReportType(b);
+            val_tmp = try internal.decode_HandoverReportType(b);
             const ptr = try b.create(root.HandoverReportType);
             ptr.* = val_tmp;
             return .{ .handover_report_type = ptr };
         },
         231 => {
             var val_tmp: root.GlobalCell_ID = undefined;
-            val_tmp = try root.decode_GlobalCell_ID(b);
+            val_tmp = try internal.decode_GlobalCell_ID(b);
             const ptr = try b.create(root.GlobalCell_ID);
             ptr.* = val_tmp;
             return .{ .global_cell_id = ptr };
         },
         232 => {
             var val_tmp: root.TargetCellinEUTRAN = undefined;
-            val_tmp = try root.decode_TargetCellinEUTRAN(b);
+            val_tmp = try internal.decode_TargetCellinEUTRAN(b);
             const ptr = try b.create(root.TargetCellinEUTRAN);
             ptr.* = val_tmp;
             return .{ .target_cellin_eutran = ptr };
         },
         233 => {
             var val_tmp: root.C_RNTI = undefined;
-            val_tmp = try root.decode_C_RNTI(b);
+            val_tmp = try internal.decode_C_RNTI(b);
             const ptr = try b.create(root.C_RNTI);
             ptr.* = val_tmp;
             return .{ .c_rnti = ptr };
         },
         234 => {
             var val_tmp: root.UERLFReportContainer = undefined;
-            val_tmp = try root.decode_UERLFReportContainer(b);
+            val_tmp = try internal.decode_UERLFReportContainer(b);
             const ptr = try b.create(root.UERLFReportContainer);
             ptr.* = val_tmp;
             return .{ .uerlf_report_container = ptr };
         },
         235 => {
             var val_tmp: root.TimeSinceFailure = undefined;
-            val_tmp = try root.decode_TimeSinceFailure(b);
+            val_tmp = try internal.decode_TimeSinceFailure(b);
             const ptr = try b.create(root.TimeSinceFailure);
             ptr.* = val_tmp;
             return .{ .time_since_failure = ptr };
         },
         236 => {
             var val_tmp: root.SCGFailureReportContainer = undefined;
-            val_tmp = try root.decode_SCGFailureReportContainer(b);
+            val_tmp = try internal.decode_SCGFailureReportContainer(b);
             const ptr = try b.create(root.SCGFailureReportContainer);
             ptr.* = val_tmp;
             return .{ .scg_failure_report_container = ptr };
         },
         237 => {
             var val_tmp: root.FailureType = undefined;
-            val_tmp = try root.decode_FailureType(b);
+            val_tmp = try internal.decode_FailureType(b);
             const ptr = try b.create(root.FailureType);
             ptr.* = val_tmp;
             return .{ .failure_type = ptr };
         },
         238 => {
             var val_tmp: root.Measurement_ID = undefined;
-            val_tmp = try root.decode_Measurement_ID(b);
+            val_tmp = try internal.decode_Measurement_ID(b);
             const ptr = try b.create(root.Measurement_ID);
             ptr.* = val_tmp;
             return .{ .measurement_id = ptr };
         },
         239 => {
             var val_tmp: root.RegistrationRequest = undefined;
-            val_tmp = try root.decode_RegistrationRequest(b);
+            val_tmp = try internal.decode_RegistrationRequest(b);
             const ptr = try b.create(root.RegistrationRequest);
             ptr.* = val_tmp;
             return .{ .registration_request = ptr };
         },
         240 => {
             var val_tmp: root.ReportCharacteristics = undefined;
-            val_tmp = try root.decode_ReportCharacteristics(b);
+            val_tmp = try internal.decode_ReportCharacteristics(b);
             const ptr = try b.create(root.ReportCharacteristics);
             ptr.* = val_tmp;
             return .{ .report_characteristics = ptr };
         },
         241 => {
             var val_tmp: root.CellToReport = undefined;
-            val_tmp = try root.decode_CellToReport(b);
+            val_tmp = try internal.decode_CellToReport(b);
             const ptr = try b.create(root.CellToReport);
             ptr.* = val_tmp;
             return .{ .cell_to_report = ptr };
         },
         242 => {
             var val_tmp: root.ReportingPeriodicity = undefined;
-            val_tmp = try root.decode_ReportingPeriodicity(b);
+            val_tmp = try internal.decode_ReportingPeriodicity(b);
             const ptr = try b.create(root.ReportingPeriodicity);
             ptr.* = val_tmp;
             return .{ .reporting_periodicity = ptr };
         },
         243 => {
             var val_tmp: root.CellMeasurementResult = undefined;
-            val_tmp = try root.decode_CellMeasurementResult(b);
+            val_tmp = try internal.decode_CellMeasurementResult(b);
             const ptr = try b.create(root.CellMeasurementResult);
             ptr.* = val_tmp;
             return .{ .cell_measurement_result = ptr };
         },
         244 => {
             var val_tmp: root.MobilityParametersInformation = undefined;
-            val_tmp = try root.decode_MobilityParametersInformation(b);
+            val_tmp = try internal.decode_MobilityParametersInformation(b);
             const ptr = try b.create(root.MobilityParametersInformation);
             ptr.* = val_tmp;
             return .{ .mobility_parameters_information = ptr };
         },
         245 => {
             var val_tmp: root.SSBOffsets_List = undefined;
-            val_tmp = try root.decode_SSBOffsets_List(b);
+            val_tmp = try internal.decode_SSBOffsets_List(b);
             const ptr = try b.create(root.SSBOffsets_List);
             ptr.* = val_tmp;
             return .{ .ssb_offsets_list = ptr };
         },
         246 => {
             var val_tmp: root.MobilityParametersModificationRange = undefined;
-            val_tmp = try root.decode_MobilityParametersModificationRange(b);
+            val_tmp = try internal.decode_MobilityParametersModificationRange(b);
             const ptr = try b.create(root.MobilityParametersModificationRange);
             ptr.* = val_tmp;
             return .{ .mobility_parameters_modification_range = ptr };
         },
         247 => {
             var val_tmp: root.NG_RANnode2SSBOffsetsModificationRange = undefined;
-            val_tmp = try root.decode_NG_RANnode2SSBOffsetsModificationRange(b);
+            val_tmp = try internal.decode_NG_RANnode2SSBOffsetsModificationRange(b);
             const ptr = try b.create(root.NG_RANnode2SSBOffsetsModificationRange);
             ptr.* = val_tmp;
             return .{ .ng_ra_nnode2_ssb_offsets_modification_range = ptr };
         },
         248 => {
             var val_tmp: root.RAReport = undefined;
-            val_tmp = try root.decode_RAReport(b);
+            val_tmp = try internal.decode_RAReport(b);
             const ptr = try b.create(root.RAReport);
             ptr.* = val_tmp;
             return .{ .ra_report = ptr };
         },
         249 => {
             var val_tmp: root.SuccessfulHOReportInformation = undefined;
-            val_tmp = try root.decode_SuccessfulHOReportInformation(b);
+            val_tmp = try internal.decode_SuccessfulHOReportInformation(b);
             const ptr = try b.create(root.SuccessfulHOReportInformation);
             ptr.* = val_tmp;
             return .{ .successful_ho_report_information = ptr };
         },
         250 => {
             var val_tmp: root.SuccessfulPSCellChangeReportInformation = undefined;
-            val_tmp = try root.decode_SuccessfulPSCellChangeReportInformation(b);
+            val_tmp = try internal.decode_SuccessfulPSCellChangeReportInformation(b);
             const ptr = try b.create(root.SuccessfulPSCellChangeReportInformation);
             ptr.* = val_tmp;
             return .{ .successful_ps_cell_change_report_information = ptr };
         },
         251 => {
             var val_tmp: root.DLLBTFailureInformationList = undefined;
-            val_tmp = try root.decode_DLLBTFailureInformationList(b);
+            val_tmp = try internal.decode_DLLBTFailureInformationList(b);
             const ptr = try b.create(root.DLLBTFailureInformationList);
             ptr.* = val_tmp;
             return .{ .dllbt_failure_information_list = ptr };
         },
         252 => {
             var val_tmp: root.TransportLayerAddress = undefined;
-            val_tmp = try root.decode_TransportLayerAddress(b);
+            val_tmp = try internal.decode_TransportLayerAddress(b);
             const ptr = try b.create(root.TransportLayerAddress);
             ptr.* = val_tmp;
             return .{ .transport_layer_address = ptr };
         },
         253 => {
             var val_tmp: root.PrivacyIndicator = undefined;
-            val_tmp = try root.decode_PrivacyIndicator(b);
+            val_tmp = try internal.decode_PrivacyIndicator(b);
             const ptr = try b.create(root.PrivacyIndicator);
             ptr.* = val_tmp;
             return .{ .privacy_indicator = ptr };
         },
         254 => {
             var val_tmp: root.URIaddress = undefined;
-            val_tmp = try root.decode_URIaddress(b);
+            val_tmp = try internal.decode_URIaddress(b);
             const ptr = try b.create(root.URIaddress);
             ptr.* = val_tmp;
             return .{ .ur_iaddress = ptr };
         },
         255 => {
             var val_tmp: root.MBS_Session_ID = undefined;
-            val_tmp = try root.decode_MBS_Session_ID(b);
+            val_tmp = try internal.decode_MBS_Session_ID(b);
             const ptr = try b.create(root.MBS_Session_ID);
             ptr.* = val_tmp;
             return .{ .mbs_session_id = ptr };
         },
         256 => {
             var val_tmp: root.UEIdentityIndexList_MBSGroupPaging = undefined;
-            val_tmp = try root.decode_UEIdentityIndexList_MBSGroupPaging(b);
+            val_tmp = try internal.decode_UEIdentityIndexList_MBSGroupPaging(b);
             const ptr = try b.create(root.UEIdentityIndexList_MBSGroupPaging);
             ptr.* = val_tmp;
             return .{ .ue_identity_index_list_mbs_group_paging = ptr };
         },
         257 => {
             var val_tmp: root.CPACConfiguration = undefined;
-            val_tmp = try root.decode_CPACConfiguration(b);
+            val_tmp = try internal.decode_CPACConfiguration(b);
             const ptr = try b.create(root.CPACConfiguration);
             ptr.* = val_tmp;
             return .{ .cpac_configuration = ptr };
         },
         258 => {
             var val_tmp: root.TimeSCG_Failure = undefined;
-            val_tmp = try root.decode_TimeSCG_Failure(b);
+            val_tmp = try internal.decode_TimeSCG_Failure(b);
             const ptr = try b.create(root.TimeSCG_Failure);
             ptr.* = val_tmp;
             return .{ .time_scg_failure = ptr };
         },
         259 => {
             var val_tmp: root.F1CTrafficContainer = undefined;
-            val_tmp = try root.decode_F1CTrafficContainer(b);
+            val_tmp = try internal.decode_F1CTrafficContainer(b);
             const ptr = try b.create(root.F1CTrafficContainer);
             ptr.* = val_tmp;
             return .{ .f1_c_traffic_container = ptr };
         },
         260 => {
             var val_tmp: root.TrafficToBeAddedList = undefined;
-            val_tmp = try root.decode_TrafficToBeAddedList(b);
+            val_tmp = try internal.decode_TrafficToBeAddedList(b);
             const ptr = try b.create(root.TrafficToBeAddedList);
             ptr.* = val_tmp;
             return .{ .traffic_to_be_added_list = ptr };
         },
         261 => {
             var val_tmp: root.TrafficToBeModifiedList = undefined;
-            val_tmp = try root.decode_TrafficToBeModifiedList(b);
+            val_tmp = try internal.decode_TrafficToBeModifiedList(b);
             const ptr = try b.create(root.TrafficToBeModifiedList);
             ptr.* = val_tmp;
             return .{ .traffic_to_be_modified_list = ptr };
         },
         262 => {
             var val_tmp: root.TrafficToBeReleaseInformation = undefined;
-            val_tmp = try root.decode_TrafficToBeReleaseInformation(b);
+            val_tmp = try internal.decode_TrafficToBeReleaseInformation(b);
             const ptr = try b.create(root.TrafficToBeReleaseInformation);
             ptr.* = val_tmp;
             return .{ .traffic_to_be_release_information = ptr };
         },
         263 => {
             var val_tmp: root.IAB_TNL_Address_Request = undefined;
-            val_tmp = try root.decode_IAB_TNL_Address_Request(b);
+            val_tmp = try internal.decode_IAB_TNL_Address_Request(b);
             const ptr = try b.create(root.IAB_TNL_Address_Request);
             ptr.* = val_tmp;
             return .{ .iab_tnl_address_request = ptr };
         },
         264 => {
             var val_tmp: root.IABTNLAddressException = undefined;
-            val_tmp = try root.decode_IABTNLAddressException(b);
+            val_tmp = try internal.decode_IABTNLAddressException(b);
             const ptr = try b.create(root.IABTNLAddressException);
             ptr.* = val_tmp;
             return .{ .iabtnl_address_exception = ptr };
         },
         265 => {
             var val_tmp: root.BAPAddress = undefined;
-            val_tmp = try root.decode_BAPAddress(b);
+            val_tmp = try internal.decode_BAPAddress(b);
             const ptr = try b.create(root.BAPAddress);
             ptr.* = val_tmp;
             return .{ .bap_address = ptr };
         },
         266 => {
             var val_tmp: root.TrafficAddedList = undefined;
-            val_tmp = try root.decode_TrafficAddedList(b);
+            val_tmp = try internal.decode_TrafficAddedList(b);
             const ptr = try b.create(root.TrafficAddedList);
             ptr.* = val_tmp;
             return .{ .traffic_added_list = ptr };
         },
         267 => {
             var val_tmp: root.TrafficModifiedList = undefined;
-            val_tmp = try root.decode_TrafficModifiedList(b);
+            val_tmp = try internal.decode_TrafficModifiedList(b);
             const ptr = try b.create(root.TrafficModifiedList);
             ptr.* = val_tmp;
             return .{ .traffic_modified_list = ptr };
         },
         268 => {
             var val_tmp: root.TrafficNotAddedList = undefined;
-            val_tmp = try root.decode_TrafficNotAddedList(b);
+            val_tmp = try internal.decode_TrafficNotAddedList(b);
             const ptr = try b.create(root.TrafficNotAddedList);
             ptr.* = val_tmp;
             return .{ .traffic_not_added_list = ptr };
         },
         269 => {
             var val_tmp: root.TrafficNotModifiedList = undefined;
-            val_tmp = try root.decode_TrafficNotModifiedList(b);
+            val_tmp = try internal.decode_TrafficNotModifiedList(b);
             const ptr = try b.create(root.TrafficNotModifiedList);
             ptr.* = val_tmp;
             return .{ .traffic_not_modified_list = ptr };
         },
         270 => {
             var val_tmp: root.IAB_TNL_Address_Response = undefined;
-            val_tmp = try root.decode_IAB_TNL_Address_Response(b);
+            val_tmp = try internal.decode_IAB_TNL_Address_Response(b);
             const ptr = try b.create(root.IAB_TNL_Address_Response);
             ptr.* = val_tmp;
             return .{ .iab_tnl_address_response = ptr };
         },
         271 => {
             var val_tmp: root.TrafficReleasedList = undefined;
-            val_tmp = try root.decode_TrafficReleasedList(b);
+            val_tmp = try internal.decode_TrafficReleasedList(b);
             const ptr = try b.create(root.TrafficReleasedList);
             ptr.* = val_tmp;
             return .{ .traffic_released_list = ptr };
         },
         272 => {
             var val_tmp: root.TrafficRequiredToBeModifiedList = undefined;
-            val_tmp = try root.decode_TrafficRequiredToBeModifiedList(b);
+            val_tmp = try internal.decode_TrafficRequiredToBeModifiedList(b);
             const ptr = try b.create(root.TrafficRequiredToBeModifiedList);
             ptr.* = val_tmp;
             return .{ .traffic_required_to_be_modified_list = ptr };
         },
         273 => {
             var val_tmp: root.IABTNLAddressToBeReleasedList = undefined;
-            val_tmp = try root.decode_IABTNLAddressToBeReleasedList(b);
+            val_tmp = try internal.decode_IABTNLAddressToBeReleasedList(b);
             const ptr = try b.create(root.IABTNLAddressToBeReleasedList);
             ptr.* = val_tmp;
             return .{ .iabtnl_address_to_be_released_list = ptr };
         },
         274 => {
             var val_tmp: root.TrafficRequiredModifiedList = undefined;
-            val_tmp = try root.decode_TrafficRequiredModifiedList(b);
+            val_tmp = try internal.decode_TrafficRequiredModifiedList(b);
             const ptr = try b.create(root.TrafficRequiredModifiedList);
             ptr.* = val_tmp;
             return .{ .traffic_required_modified_list = ptr };
         },
         275 => {
             var val_tmp: root.BoundaryNodeCellsList = undefined;
-            val_tmp = try root.decode_BoundaryNodeCellsList(b);
+            val_tmp = try internal.decode_BoundaryNodeCellsList(b);
             const ptr = try b.create(root.BoundaryNodeCellsList);
             ptr.* = val_tmp;
             return .{ .boundary_node_cells_list = ptr };
         },
         276 => {
             var val_tmp: root.ParentNodeCellsList = undefined;
-            val_tmp = try root.decode_ParentNodeCellsList(b);
+            val_tmp = try internal.decode_ParentNodeCellsList(b);
             const ptr = try b.create(root.ParentNodeCellsList);
             ptr.* = val_tmp;
             return .{ .parent_node_cells_list = ptr };
         },
         277 => {
             var val_tmp: root.SDTPartialUEContextInfo = undefined;
-            val_tmp = try root.decode_SDTPartialUEContextInfo(b);
+            val_tmp = try internal.decode_SDTPartialUEContextInfo(b);
             const ptr = try b.create(root.SDTPartialUEContextInfo);
             ptr.* = val_tmp;
             return .{ .sdt_partial_ue_context_info = ptr };
         },
         278 => {
             var val_tmp: root.PosPartialUEContextInfo = undefined;
-            val_tmp = try root.decode_PosPartialUEContextInfo(b);
+            val_tmp = try internal.decode_PosPartialUEContextInfo(b);
             const ptr = try b.create(root.PosPartialUEContextInfo);
             ptr.* = val_tmp;
             return .{ .pos_partial_ue_context_info = ptr };
         },
         279 => {
             var val_tmp: root.SDTDataForwardingDRBList = undefined;
-            val_tmp = try root.decode_SDTDataForwardingDRBList(b);
+            val_tmp = try internal.decode_SDTDataForwardingDRBList(b);
             const ptr = try b.create(root.SDTDataForwardingDRBList);
             ptr.* = val_tmp;
             return .{ .sdt_data_forwarding_drb_list = ptr };
         },
         280 => {
             var val_tmp: root.SRSConfiguration = undefined;
-            val_tmp = try root.decode_SRSConfiguration(b);
+            val_tmp = try internal.decode_SRSConfiguration(b);
             const ptr = try b.create(root.SRSConfiguration);
             ptr.* = val_tmp;
             return .{ .srs_configuration = ptr };
         },
         281 => {
             var val_tmp: root.RaReportIndicationList = undefined;
-            val_tmp = try root.decode_RaReportIndicationList(b);
+            val_tmp = try internal.decode_RaReportIndicationList(b);
             const ptr = try b.create(root.RaReportIndicationList);
             ptr.* = val_tmp;
             return .{ .ra_report_indication_list = ptr };
         },
         282 => {
             var val_tmp: root.RegistrationRequestForDataCollection = undefined;
-            val_tmp = try root.decode_RegistrationRequestForDataCollection(b);
+            val_tmp = try internal.decode_RegistrationRequestForDataCollection(b);
             const ptr = try b.create(root.RegistrationRequestForDataCollection);
             ptr.* = val_tmp;
             return .{ .registration_request_for_data_collection = ptr };
         },
         283 => {
             var val_tmp: root.ReportCharacteristicsForDataCollection = undefined;
-            val_tmp = try root.decode_ReportCharacteristicsForDataCollection(b);
+            val_tmp = try internal.decode_ReportCharacteristicsForDataCollection(b);
             const ptr = try b.create(root.ReportCharacteristicsForDataCollection);
             ptr.* = val_tmp;
             return .{ .report_characteristics_for_data_collection = ptr };
         },
         284 => {
             var val_tmp: root.CellToReportForDataCollection_List = undefined;
-            val_tmp = try root.decode_CellToReportForDataCollection_List(b);
+            val_tmp = try internal.decode_CellToReportForDataCollection_List(b);
             const ptr = try b.create(root.CellToReportForDataCollection_List);
             ptr.* = val_tmp;
             return .{ .cell_to_report_for_data_collection_list = ptr };
         },
         285 => {
             var val_tmp: root.ReportingPeriodicityForDataCollection = undefined;
-            val_tmp = try root.decode_ReportingPeriodicityForDataCollection(b);
+            val_tmp = try internal.decode_ReportingPeriodicityForDataCollection(b);
             const ptr = try b.create(root.ReportingPeriodicityForDataCollection);
             ptr.* = val_tmp;
             return .{ .reporting_periodicity_for_data_collection = ptr };
         },
         286 => {
             var val_tmp: root.RequestedPredictionTime = undefined;
-            val_tmp = try root.decode_RequestedPredictionTime(b);
+            val_tmp = try internal.decode_RequestedPredictionTime(b);
             const ptr = try b.create(root.RequestedPredictionTime);
             ptr.* = val_tmp;
             return .{ .requested_prediction_time = ptr };
         },
         287 => {
             var val_tmp: root.UETrajectoryCollectionConfiguration = undefined;
-            val_tmp = try root.decode_UETrajectoryCollectionConfiguration(b);
+            val_tmp = try internal.decode_UETrajectoryCollectionConfiguration(b);
             const ptr = try b.create(root.UETrajectoryCollectionConfiguration);
             ptr.* = val_tmp;
             return .{ .ue_trajectory_collection_configuration = ptr };
         },
         288 => {
             var val_tmp: root.UEPerformanceCollectionConfiguration = undefined;
-            val_tmp = try root.decode_UEPerformanceCollectionConfiguration(b);
+            val_tmp = try internal.decode_UEPerformanceCollectionConfiguration(b);
             const ptr = try b.create(root.UEPerformanceCollectionConfiguration);
             ptr.* = val_tmp;
             return .{ .ue_performance_collection_configuration = ptr };
         },
         289 => {
             var val_tmp: root.NodeMeasurementInitiationResult_List = undefined;
-            val_tmp = try root.decode_NodeMeasurementInitiationResult_List(b);
+            val_tmp = try internal.decode_NodeMeasurementInitiationResult_List(b);
             const ptr = try b.create(root.NodeMeasurementInitiationResult_List);
             ptr.* = val_tmp;
             return .{ .node_measurement_initiation_result_list = ptr };
         },
         290 => {
             var val_tmp: root.CellMeasurementInitiationResult_List = undefined;
-            val_tmp = try root.decode_CellMeasurementInitiationResult_List(b);
+            val_tmp = try internal.decode_CellMeasurementInitiationResult_List(b);
             const ptr = try b.create(root.CellMeasurementInitiationResult_List);
             ptr.* = val_tmp;
             return .{ .cell_measurement_initiation_result_list = ptr };
         },
         291 => {
             var val_tmp: root.CellMeasurementResultForDataCollection_List = undefined;
-            val_tmp = try root.decode_CellMeasurementResultForDataCollection_List(b);
+            val_tmp = try internal.decode_CellMeasurementResultForDataCollection_List(b);
             const ptr = try b.create(root.CellMeasurementResultForDataCollection_List);
             ptr.* = val_tmp;
             return .{ .cell_measurement_result_for_data_collection_list = ptr };
         },
         292 => {
             var val_tmp: root.UEAssociatedInfoResult_List = undefined;
-            val_tmp = try root.decode_UEAssociatedInfoResult_List(b);
+            val_tmp = try internal.decode_UEAssociatedInfoResult_List(b);
             const ptr = try b.create(root.UEAssociatedInfoResult_List);
             ptr.* = val_tmp;
             return .{ .ue_associated_info_result_list = ptr };
         },
         293 => {
             var val_tmp: root.NodeAssociatedInfoResult = undefined;
-            val_tmp = try root.decode_NodeAssociatedInfoResult(b);
+            val_tmp = try internal.decode_NodeAssociatedInfoResult(b);
             const ptr = try b.create(root.NodeAssociatedInfoResult);
             ptr.* = val_tmp;
             return .{ .node_associated_info_result = ptr };
         },
         294 => {
             var val_tmp: root.RequestTypeChoice = undefined;
-            val_tmp = try root.decode_RequestTypeChoice(b);
+            val_tmp = try internal.decode_RequestTypeChoice(b);
             const ptr = try b.create(root.RequestTypeChoice);
             ptr.* = val_tmp;
             return .{ .request_type_choice = ptr };
         },
         295 => {
             var val_tmp: root.ProvisionStatus = undefined;
-            val_tmp = try root.decode_ProvisionStatus(b);
+            val_tmp = try internal.decode_ProvisionStatus(b);
             const ptr = try b.create(root.ProvisionStatus);
             ptr.* = val_tmp;
             return .{ .provision_status = ptr };
         },
         296 => {
             var val_tmp: root.LTMCellSwitchInformation = undefined;
-            val_tmp = try root.decode_LTMCellSwitchInformation(b);
+            val_tmp = try internal.decode_LTMCellSwitchInformation(b);
             const ptr = try b.create(root.LTMCellSwitchInformation);
             ptr.* = val_tmp;
             return .{ .ltm_cell_switch_information = ptr };
         },
         297 => {
             var val_tmp: root.LTMUEAssociationInformation_List = undefined;
-            val_tmp = try root.decode_LTMUEAssociationInformation_List(b);
+            val_tmp = try internal.decode_LTMUEAssociationInformation_List(b);
             const ptr = try b.create(root.LTMUEAssociationInformation_List);
             ptr.* = val_tmp;
             return .{ .ltmue_association_information_list = ptr };
         },
         298 => {
             var val_tmp: root.CellSwitchTAInformation_List = undefined;
-            val_tmp = try root.decode_CellSwitchTAInformation_List(b);
+            val_tmp = try internal.decode_CellSwitchTAInformation_List(b);
             const ptr = try b.create(root.CellSwitchTAInformation_List);
             ptr.* = val_tmp;
             return .{ .cell_switch_ta_information_list = ptr };
         },
         299 => {
             var val_tmp: root.TAInformation_List = undefined;
-            val_tmp = try root.decode_TAInformation_List(b);
+            val_tmp = try internal.decode_TAInformation_List(b);
             const ptr = try b.create(root.TAInformation_List);
             ptr.* = val_tmp;
             return .{ .ta_information_list = ptr };
         },
         300 => {
             var val_tmp: root.LTMUpdatesToCandidateNodeInformation = undefined;
-            val_tmp = try root.decode_LTMUpdatesToCandidateNodeInformation(b);
+            val_tmp = try internal.decode_LTMUpdatesToCandidateNodeInformation(b);
             const ptr = try b.create(root.LTMUpdatesToCandidateNodeInformation);
             ptr.* = val_tmp;
             return .{ .ltm_updates_to_candidate_node_information = ptr };
         },
         301 => {
             var val_tmp: root.LTMUpdatesToCandidateCellInformation_List = undefined;
-            val_tmp = try root.decode_LTMUpdatesToCandidateCellInformation_List(b);
+            val_tmp = try internal.decode_LTMUpdatesToCandidateCellInformation_List(b);
             const ptr = try b.create(root.LTMUpdatesToCandidateCellInformation_List);
             ptr.* = val_tmp;
             return .{ .ltm_updates_to_candidate_cell_information_list = ptr };
         },
         302 => {
             var val_tmp: root.LTMUESecurityInformation = undefined;
-            val_tmp = try root.decode_LTMUESecurityInformation(b);
+            val_tmp = try internal.decode_LTMUESecurityInformation(b);
             const ptr = try b.create(root.LTMUESecurityInformation);
             ptr.* = val_tmp;
             return .{ .ltmue_security_information = ptr };
         },
         303 => {
             var val_tmp: root.LTMUpdatesToSourceNodeInformation_List = undefined;
-            val_tmp = try root.decode_LTMUpdatesToSourceNodeInformation_List(b);
+            val_tmp = try internal.decode_LTMUpdatesToSourceNodeInformation_List(b);
             const ptr = try b.create(root.LTMUpdatesToSourceNodeInformation_List);
             ptr.* = val_tmp;
             return .{ .ltm_updates_to_source_node_information_list = ptr };
         },
         304 => {
             var val_tmp: root.LTMUpdatesFromCandidateCellInformation_List = undefined;
-            val_tmp = try root.decode_LTMUpdatesFromCandidateCellInformation_List(b);
+            val_tmp = try internal.decode_LTMUpdatesFromCandidateCellInformation_List(b);
             const ptr = try b.create(root.LTMUpdatesFromCandidateCellInformation_List);
             ptr.* = val_tmp;
             return .{ .ltm_updates_from_candidate_cell_information_list = ptr };
         },
         305 => {
             var val_tmp: root.CSI_RSCoordinationRequestList = undefined;
-            val_tmp = try root.decode_CSI_RSCoordinationRequestList(b);
+            val_tmp = try internal.decode_CSI_RSCoordinationRequestList(b);
             const ptr = try b.create(root.CSI_RSCoordinationRequestList);
             ptr.* = val_tmp;
             return .{ .csi_rs_coordination_request_list = ptr };
         },
         306 => {
             var val_tmp: root.CSI_RSCoordinationResultList = undefined;
-            val_tmp = try root.decode_CSI_RSCoordinationResultList(b);
+            val_tmp = try internal.decode_CSI_RSCoordinationResultList(b);
             const ptr = try b.create(root.CSI_RSCoordinationResultList);
             ptr.* = val_tmp;
             return .{ .csi_rs_coordination_result_list = ptr };
         },
         307 => {
             var val_tmp: root.CLI_MeasurementResult_List = undefined;
-            val_tmp = try root.decode_CLI_MeasurementResult_List(b);
+            val_tmp = try internal.decode_CLI_MeasurementResult_List(b);
             const ptr = try b.create(root.CLI_MeasurementResult_List);
             ptr.* = val_tmp;
             return .{ .cli_measurement_result_list = ptr };
         },
         308 => {
             var val_tmp: root.SRS_Resource_Indication = undefined;
-            val_tmp = try root.decode_SRS_Resource_Indication(b);
+            val_tmp = try internal.decode_SRS_Resource_Indication(b);
             const ptr = try b.create(root.SRS_Resource_Indication);
             ptr.* = val_tmp;
             return .{ .srs_resource_indication = ptr };
         },
         309 => {
             var val_tmp: root.PNI_NPNBasedMDT = undefined;
-            val_tmp = try root.decode_PNI_NPNBasedMDT(b);
+            val_tmp = try internal.decode_PNI_NPNBasedMDT(b);
             const ptr = try b.create(root.PNI_NPNBasedMDT);
             ptr.* = val_tmp;
             return .{ .pni_npn_based_mdt = ptr };
         },
         310 => {
             var val_tmp: root.SNPN_CellBasedMDT = undefined;
-            val_tmp = try root.decode_SNPN_CellBasedMDT(b);
+            val_tmp = try internal.decode_SNPN_CellBasedMDT(b);
             const ptr = try b.create(root.SNPN_CellBasedMDT);
             ptr.* = val_tmp;
             return .{ .snpn_cell_based_mdt = ptr };
         },
         311 => {
             var val_tmp: root.SNPN_TAIBasedMDT = undefined;
-            val_tmp = try root.decode_SNPN_TAIBasedMDT(b);
+            val_tmp = try internal.decode_SNPN_TAIBasedMDT(b);
             const ptr = try b.create(root.SNPN_TAIBasedMDT);
             ptr.* = val_tmp;
             return .{ .snpn_tai_based_mdt = ptr };
         },
         312 => {
             var val_tmp: root.SNPN_BasedMDT = undefined;
-            val_tmp = try root.decode_SNPN_BasedMDT(b);
+            val_tmp = try internal.decode_SNPN_BasedMDT(b);
             const ptr = try b.create(root.SNPN_BasedMDT);
             ptr.* = val_tmp;
             return .{ .snpn_based_mdt = ptr };
         },
         313 => {
             var val_tmp: root.GeographyBasedMDT = undefined;
-            val_tmp = try root.decode_GeographyBasedMDT(b);
+            val_tmp = try internal.decode_GeographyBasedMDT(b);
             const ptr = try b.create(root.GeographyBasedMDT);
             ptr.* = val_tmp;
             return .{ .geography_based_mdt = ptr };
         },
         314 => {
             var val_tmp: root.EndpointIPAddressAndPort = undefined;
-            val_tmp = try root.decode_EndpointIPAddressAndPort(b);
+            val_tmp = try internal.decode_EndpointIPAddressAndPort(b);
             const ptr = try b.create(root.EndpointIPAddressAndPort);
             ptr.* = val_tmp;
             return .{ .endpoint_ip_address_and_port = ptr };
         },
         315 => {
             var val_tmp: root.Full_and_Short_I_RNTI_Profile_List = undefined;
-            val_tmp = try root.decode_Full_and_Short_I_RNTI_Profile_List(b);
+            val_tmp = try internal.decode_Full_and_Short_I_RNTI_Profile_List(b);
             const ptr = try b.create(root.Full_and_Short_I_RNTI_Profile_List);
             ptr.* = val_tmp;
             return .{ .full_and_short_i_rnti_profile_list = ptr };
         },
         316 => {
             var val_tmp: root.UERLFReportContainerLTEExtension = undefined;
-            val_tmp = try root.decode_UERLFReportContainerLTEExtension(b);
+            val_tmp = try internal.decode_UERLFReportContainerLTEExtension(b);
             const ptr = try b.create(root.UERLFReportContainerLTEExtension);
             ptr.* = val_tmp;
             return .{ .uerlf_report_container_lte_extension = ptr };

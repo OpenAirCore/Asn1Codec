@@ -3,34 +3,58 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
+
+pub const DL_AoD_MeasCapabilityPerBand_r16_Simul_NR_DL_AoD_DL_TDOA_r16 = enum(i64) { supported = 0, };
+pub const DL_AoD_MeasCapabilityPerBand_r16_Simul_NR_DL_AoD_Multi_RTT_r16 = enum(i64) { supported = 0, };
+pub const DL_AoD_MeasCapabilityPerBand_r16_MaxDL_PRS_FirstPathRSRP_MeasPerTRP_r17 = enum(i64) { n1 = 0, n2 = 1, n4 = 2, n8 = 3, n16 = 4, n24 = 5, };
+pub const DL_AoD_MeasCapabilityPerBand_r16_Dl_PRS_MeasRRC_Inactive_r17 = enum(i64) { supported = 0, };
+pub const DL_AoD_MeasCapabilityPerBand_r16_SupportOfPRS_MeasurementRRC_Idle_r18 = enum(i64) { supported = 0, };
 
 // DL_AoD_MeasCapabilityPerBand_r16 is a SEQUENCE type
 pub const DL_AoD_MeasCapabilityPerBand_r16 = struct {
     freq_band_indicator_nr_r16: root.FreqBandIndicatorNR_r16 = 0,
-    simul_nr_dl_ao_d_dl_tdoa_r16: ?i64 = null,
-    simul_nr_dl_ao_d_multi_rtt_r16: ?i64 = null,
-    max_dl_prs_first_path_rsrp_meas_per_trp_r17: ?i64 = null,
-    dl_prs_meas_rrc_inactive_r17: ?i64 = null,
+    simul_nr_dl_ao_d_dl_tdoa_r16: ?DL_AoD_MeasCapabilityPerBand_r16_Simul_NR_DL_AoD_DL_TDOA_r16 = null,
+    simul_nr_dl_ao_d_multi_rtt_r16: ?DL_AoD_MeasCapabilityPerBand_r16_Simul_NR_DL_AoD_Multi_RTT_r16 = null,
+    max_dl_prs_first_path_rsrp_meas_per_trp_r17: ?DL_AoD_MeasCapabilityPerBand_r16_MaxDL_PRS_FirstPathRSRP_MeasPerTRP_r17 = null,
+    dl_prs_meas_rrc_inactive_r17: ?DL_AoD_MeasCapabilityPerBand_r16_Dl_PRS_MeasRRC_Inactive_r17 = null,
     support_of_measurements_in_time_window_r18: ?runtime.BitString = null,
-    support_of_prs_measurement_rrc_idle_r18: ?i64 = null,
+    support_of_prs_measurement_rrc_idle_r18: ?DL_AoD_MeasCapabilityPerBand_r16_SupportOfPRS_MeasurementRRC_Idle_r18 = null,
     unknown_extension_payloads: []?[]u8 = &.{},
     unknown_extension_raw: runtime.BitString = .{},
     pub fn useTypedExtensions(self: *@This()) void { self.unknown_extension_raw = .{}; }
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
@@ -45,19 +69,21 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const DL_AoD_MeasCapabilityPerBand_r1
     try b.encodeBoolean(v.simul_nr_dl_ao_d_dl_tdoa_r16 != null);
     try b.encodeBoolean(v.simul_nr_dl_ao_d_multi_rtt_r16 != null);
     b.setPath("DL_AoD_MeasCapabilityPerBand_r16.freqBandIndicatorNR-r16");
-    try root.encode_FreqBandIndicatorNR_r16(b, &v.freq_band_indicator_nr_r16);
+    try internal.encode_FreqBandIndicatorNR_r16(b, &v.freq_band_indicator_nr_r16);
     if (v.simul_nr_dl_ao_d_dl_tdoa_r16 != null) {
         b.setPath("DL_AoD_MeasCapabilityPerBand_r16.simul-NR-DL-AoD-DL-TDOA-r16");
         if (v.simul_nr_dl_ao_d_dl_tdoa_r16) |*val| {
             runtime.ignore(val);
-            try b.encodeEnumerated(@as(i64, val.*), 1);
+            const _enum_int_655: i64 = @intFromEnum(val.*);
+            try b.encodeEnumerated(_enum_int_655, 1);
         }
     }
     if (v.simul_nr_dl_ao_d_multi_rtt_r16 != null) {
         b.setPath("DL_AoD_MeasCapabilityPerBand_r16.simul-NR-DL-AoD-Multi-RTT-r16");
         if (v.simul_nr_dl_ao_d_multi_rtt_r16) |*val| {
             runtime.ignore(val);
-            try b.encodeEnumerated(@as(i64, val.*), 1);
+            const _enum_int_656: i64 = @intFromEnum(val.*);
+            try b.encodeEnumerated(_enum_int_656, 1);
         }
     }
     if (has_extensions) {
@@ -88,14 +114,16 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const DL_AoD_MeasCapabilityPerBand_r1
                 group_payload_0.setPath("DL_AoD_MeasCapabilityPerBand_r16.maxDL-PRS-FirstPathRSRP-MeasPerTRP-r17");
                 if (v.max_dl_prs_first_path_rsrp_meas_per_trp_r17) |*val| {
                     runtime.ignore(val);
-                    try group_payload_0.encodeEnumerated(@as(i64, val.*), 6);
+                    const _enum_int_657: i64 = @intFromEnum(val.*);
+                    try group_payload_0.encodeEnumerated(_enum_int_657, 6);
                 }
             }
             if (v.dl_prs_meas_rrc_inactive_r17 != null) {
                 group_payload_0.setPath("DL_AoD_MeasCapabilityPerBand_r16.dl-PRS-MeasRRC-Inactive-r17");
                 if (v.dl_prs_meas_rrc_inactive_r17) |*val| {
                     runtime.ignore(val);
-                    try group_payload_0.encodeEnumerated(@as(i64, val.*), 1);
+                    const _enum_int_658: i64 = @intFromEnum(val.*);
+                    try group_payload_0.encodeEnumerated(_enum_int_658, 1);
                 }
             }
             const _group_bytes = group_payload_0.bytes();
@@ -124,7 +152,8 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const DL_AoD_MeasCapabilityPerBand_r1
                 group_payload_1.setPath("DL_AoD_MeasCapabilityPerBand_r16.supportOfPRS-MeasurementRRC-Idle-r18");
                 if (v.support_of_prs_measurement_rrc_idle_r18) |*val| {
                     runtime.ignore(val);
-                    try group_payload_1.encodeEnumerated(@as(i64, val.*), 1);
+                    const _enum_int_659: i64 = @intFromEnum(val.*);
+                    try group_payload_1.encodeEnumerated(_enum_int_659, 1);
                 }
             }
             const _group_bytes = group_payload_1.bytes();
@@ -155,16 +184,16 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!DL_AoD_MeasCapabilityPerBan
     const _p_1 = try b.decodeBoolean();
     const _p_2 = try b.decodeBoolean();
     b.setPath("DL_AoD_MeasCapabilityPerBand_r16.freqBandIndicatorNR-r16");
-    v.freq_band_indicator_nr_r16 = try root.decode_FreqBandIndicatorNR_r16(b);
+    v.freq_band_indicator_nr_r16 = try internal.decode_FreqBandIndicatorNR_r16(b);
     if (_p_1) {
         b.setPath("DL_AoD_MeasCapabilityPerBand_r16.simul-NR-DL-AoD-DL-TDOA-r16");
-        v.simul_nr_dl_ao_d_dl_tdoa_r16 = try b.decodeEnumerated(1);
+        v.simul_nr_dl_ao_d_dl_tdoa_r16 = @enumFromInt(try b.decodeEnumerated(1));
     } else {
         v.simul_nr_dl_ao_d_dl_tdoa_r16 = null;
     }
     if (_p_2) {
         b.setPath("DL_AoD_MeasCapabilityPerBand_r16.simul-NR-DL-AoD-Multi-RTT-r16");
-        v.simul_nr_dl_ao_d_multi_rtt_r16 = try b.decodeEnumerated(1);
+        v.simul_nr_dl_ao_d_multi_rtt_r16 = @enumFromInt(try b.decodeEnumerated(1));
     } else {
         v.simul_nr_dl_ao_d_multi_rtt_r16 = null;
     }
@@ -199,13 +228,13 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!DL_AoD_MeasCapabilityPerBan
                     const p_1 = try payload.decodeBoolean();
                     if (p_0) {
                         payload.setPath("DL_AoD_MeasCapabilityPerBand_r16.maxDL-PRS-FirstPathRSRP-MeasPerTRP-r17");
-                        v.max_dl_prs_first_path_rsrp_meas_per_trp_r17 = try payload.decodeEnumerated(6);
+                        v.max_dl_prs_first_path_rsrp_meas_per_trp_r17 = @enumFromInt(try payload.decodeEnumerated(6));
                     } else {
                         v.max_dl_prs_first_path_rsrp_meas_per_trp_r17 = null;
                     }
                     if (p_1) {
                         payload.setPath("DL_AoD_MeasCapabilityPerBand_r16.dl-PRS-MeasRRC-Inactive-r17");
-                        v.dl_prs_meas_rrc_inactive_r17 = try payload.decodeEnumerated(1);
+                        v.dl_prs_meas_rrc_inactive_r17 = @enumFromInt(try payload.decodeEnumerated(1));
                     } else {
                         v.dl_prs_meas_rrc_inactive_r17 = null;
                     }
@@ -221,7 +250,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!DL_AoD_MeasCapabilityPerBan
                     }
                     if (p_1) {
                         payload.setPath("DL_AoD_MeasCapabilityPerBand_r16.supportOfPRS-MeasurementRRC-Idle-r18");
-                        v.support_of_prs_measurement_rrc_idle_r18 = try payload.decodeEnumerated(1);
+                        v.support_of_prs_measurement_rrc_idle_r18 = @enumFromInt(try payload.decodeEnumerated(1));
                     } else {
                         v.support_of_prs_measurement_rrc_idle_r18 = null;
                     }

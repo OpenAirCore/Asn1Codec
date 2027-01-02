@@ -3,11 +3,12 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // InterFreqNeighCellInfo is a SEQUENCE type
 pub const InterFreqNeighCellInfo = struct {
     phys_cell_id: root.PhysCellId = 0,
-    q_offset_cell: root.Q_OffsetRange = 0,
+    q_offset_cell: root.Q_OffsetRange = @as(root.Q_OffsetRange, .db_24),
     q_rx_lev_min_offset_cell: ?i64 = null,
     q_rx_lev_min_offset_cell_sul: ?i64 = null,
     q_qual_min_offset_cell: ?i64 = null,
@@ -15,20 +16,37 @@ pub const InterFreqNeighCellInfo = struct {
     unknown_extension_raw: runtime.BitString = .{},
     pub fn useTypedExtensions(self: *@This()) void { self.unknown_extension_raw = .{}; }
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
@@ -40,9 +58,9 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const InterFreqNeighCellInfo) runtime
     try b.encodeBoolean(v.q_rx_lev_min_offset_cell_sul != null);
     try b.encodeBoolean(v.q_qual_min_offset_cell != null);
     b.setPath("InterFreqNeighCellInfo.physCellId");
-    try root.encode_PhysCellId(b, &v.phys_cell_id);
+    try internal.encode_PhysCellId(b, &v.phys_cell_id);
     b.setPath("InterFreqNeighCellInfo.q-OffsetCell");
-    try root.encode_Q_OffsetRange(b, &v.q_offset_cell);
+    try internal.encode_Q_OffsetRange(b, &v.q_offset_cell);
     if (v.q_rx_lev_min_offset_cell != null) {
         b.setPath("InterFreqNeighCellInfo.q-RxLevMinOffsetCell");
         if (v.q_rx_lev_min_offset_cell) |*val| {
@@ -99,9 +117,9 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!InterFreqNeighCellInfo {
     const _p_3 = try b.decodeBoolean();
     const _p_4 = try b.decodeBoolean();
     b.setPath("InterFreqNeighCellInfo.physCellId");
-    v.phys_cell_id = try root.decode_PhysCellId(b);
+    v.phys_cell_id = try internal.decode_PhysCellId(b);
     b.setPath("InterFreqNeighCellInfo.q-OffsetCell");
-    v.q_offset_cell = try root.decode_Q_OffsetRange(b);
+    v.q_offset_cell = try internal.decode_Q_OffsetRange(b);
     if (_p_2) {
         b.setPath("InterFreqNeighCellInfo.q-RxLevMinOffsetCell");
         v.q_rx_lev_min_offset_cell = try b.decodeConstrainedInt(1, 8);

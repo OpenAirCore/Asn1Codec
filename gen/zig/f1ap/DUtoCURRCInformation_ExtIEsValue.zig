@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // DUtoCURRCInformation_ExtIEsValue is a CHOICE type for DUtoCURRCInformation_ExtIEs values
 pub const DUtoCURRCInformation_ExtIEsValue = union(enum) {
@@ -32,20 +33,37 @@ pub const DUtoCURRCInformation_ExtIEsValue = union(enum) {
     serv_cell_info_list: *root.ServCellInfoList,
     sl_phy_mac_rlc_config_ext: *root.SL_PHY_MAC_RLC_ConfigExt,
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
@@ -82,76 +100,76 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const DUtoCURRCInformation_ExtIEsValu
     switch (v.*) {
         .none => {},
         .drx_long_cycle_start_offset => |payload| {
-            try root.encode_DRX_LongCycleStartOffset(b, payload);
+            try internal.encode_DRX_LongCycleStartOffset(b, payload);
         },
         .selected_band_combination_index => |payload| {
-            try root.encode_SelectedBandCombinationIndex(b, payload);
+            try internal.encode_SelectedBandCombinationIndex(b, payload);
         },
         .selected_feature_set_entry_index => |payload| {
-            try root.encode_SelectedFeatureSetEntryIndex(b, payload);
+            try internal.encode_SelectedFeatureSetEntryIndex(b, payload);
         },
         .ph_info_scg => |payload| {
-            try root.encode_Ph_InfoSCG(b, payload);
+            try internal.encode_Ph_InfoSCG(b, payload);
         },
         .requested_band_combination_index => |payload| {
-            try root.encode_RequestedBandCombinationIndex(b, payload);
+            try internal.encode_RequestedBandCombinationIndex(b, payload);
         },
         .requested_feature_set_entry_index => |payload| {
-            try root.encode_RequestedFeatureSetEntryIndex(b, payload);
+            try internal.encode_RequestedFeatureSetEntryIndex(b, payload);
         },
         .drx_config => |payload| {
-            try root.encode_DRX_Config(b, payload);
+            try internal.encode_DRX_Config(b, payload);
         },
         .pdcch_blind_detection_scg => |payload| {
-            try root.encode_PDCCH_BlindDetectionSCG(b, payload);
+            try internal.encode_PDCCH_BlindDetectionSCG(b, payload);
         },
         .requested_pdcch_blind_detection_scg => |payload| {
-            try root.encode_Requested_PDCCH_BlindDetectionSCG(b, payload);
+            try internal.encode_Requested_PDCCH_BlindDetectionSCG(b, payload);
         },
         .ph_info_mcg => |payload| {
-            try root.encode_Ph_InfoMCG(b, payload);
+            try internal.encode_Ph_InfoMCG(b, payload);
         },
         .meas_gap_sharing_config => |payload| {
-            try root.encode_MeasGapSharingConfig(b, payload);
+            try internal.encode_MeasGapSharingConfig(b, payload);
         },
         .sl_phy_mac_rlc_config => |payload| {
-            try root.encode_SL_PHY_MAC_RLC_Config(b, payload);
+            try internal.encode_SL_PHY_MAC_RLC_Config(b, payload);
         },
         .sl_config_dedicated_eutra_info => |payload| {
-            try root.encode_SL_ConfigDedicatedEUTRA_Info(b, payload);
+            try internal.encode_SL_ConfigDedicatedEUTRA_Info(b, payload);
         },
         .requested_p_max_fr2 => |payload| {
-            try root.encode_RequestedP_MaxFR2(b, payload);
+            try internal.encode_RequestedP_MaxFR2(b, payload);
         },
         .sdt_mac_phy_cg_config => |payload| {
-            try root.encode_SDT_MAC_PHY_CG_Config(b, payload);
+            try internal.encode_SDT_MAC_PHY_CG_Config(b, payload);
         },
         .musim_gap_config => |payload| {
-            try root.encode_MUSIM_GapConfig(b, payload);
+            try internal.encode_MUSIM_GapConfig(b, payload);
         },
         .sl_rlc_channel_to_add_mod_list => |payload| {
-            try root.encode_SL_RLC_ChannelToAddModList(b, payload);
+            try internal.encode_SL_RLC_ChannelToAddModList(b, payload);
         },
         .inter_frequency_config_no_gap => |payload| {
-            try root.encode_InterFrequencyConfig_NoGap(b, payload);
+            try internal.encode_InterFrequencyConfig_NoGap(b, payload);
         },
         .ul_gap_fr2_config => |payload| {
-            try root.encode_UL_GapFR2_Config(b, payload);
+            try internal.encode_UL_GapFR2_Config(b, payload);
         },
         .two_phr_mode_mcg => |payload| {
-            try root.encode_TwoPHRModeMCG(b, payload);
+            try internal.encode_TwoPHRModeMCG(b, payload);
         },
         .two_phr_mode_scg => |payload| {
-            try root.encode_TwoPHRModeSCG(b, payload);
+            try internal.encode_TwoPHRModeSCG(b, payload);
         },
         .ncd_ssb_red_cap_initial_bwp_sdt => |payload| {
-            try root.encode_Ncd_SSB_RedCapInitialBWP_SDT(b, payload);
+            try internal.encode_Ncd_SSB_RedCapInitialBWP_SDT(b, payload);
         },
         .serv_cell_info_list => |payload| {
-            try root.encode_ServCellInfoList(b, payload);
+            try internal.encode_ServCellInfoList(b, payload);
         },
         .sl_phy_mac_rlc_config_ext => |payload| {
-            try root.encode_SL_PHY_MAC_RLC_ConfigExt(b, payload);
+            try internal.encode_SL_PHY_MAC_RLC_ConfigExt(b, payload);
         },
     }
 }
@@ -165,7 +183,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!DUtoCURRCInformation_ExtIEs
         0 => {
             if (b.encoding == .aper) b.alignToByte();
             var val_tmp: root.DRX_LongCycleStartOffset = undefined;
-            val_tmp = try root.decode_DRX_LongCycleStartOffset(b);
+            val_tmp = try internal.decode_DRX_LongCycleStartOffset(b);
             const ptr = try b.create(root.DRX_LongCycleStartOffset);
             ptr.* = val_tmp;
             return .{ .drx_long_cycle_start_offset = ptr };
@@ -173,7 +191,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!DUtoCURRCInformation_ExtIEs
         1 => {
             if (b.encoding == .aper) b.alignToByte();
             var val_tmp: root.SelectedBandCombinationIndex = undefined;
-            val_tmp = try root.decode_SelectedBandCombinationIndex(b);
+            val_tmp = try internal.decode_SelectedBandCombinationIndex(b);
             const ptr = try b.create(root.SelectedBandCombinationIndex);
             ptr.* = val_tmp;
             return .{ .selected_band_combination_index = ptr };
@@ -181,7 +199,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!DUtoCURRCInformation_ExtIEs
         2 => {
             if (b.encoding == .aper) b.alignToByte();
             var val_tmp: root.SelectedFeatureSetEntryIndex = undefined;
-            val_tmp = try root.decode_SelectedFeatureSetEntryIndex(b);
+            val_tmp = try internal.decode_SelectedFeatureSetEntryIndex(b);
             const ptr = try b.create(root.SelectedFeatureSetEntryIndex);
             ptr.* = val_tmp;
             return .{ .selected_feature_set_entry_index = ptr };
@@ -189,7 +207,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!DUtoCURRCInformation_ExtIEs
         3 => {
             if (b.encoding == .aper) b.alignToByte();
             var val_tmp: root.Ph_InfoSCG = undefined;
-            val_tmp = try root.decode_Ph_InfoSCG(b);
+            val_tmp = try internal.decode_Ph_InfoSCG(b);
             const ptr = try b.create(root.Ph_InfoSCG);
             ptr.* = val_tmp;
             return .{ .ph_info_scg = ptr };
@@ -197,7 +215,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!DUtoCURRCInformation_ExtIEs
         4 => {
             if (b.encoding == .aper) b.alignToByte();
             var val_tmp: root.RequestedBandCombinationIndex = undefined;
-            val_tmp = try root.decode_RequestedBandCombinationIndex(b);
+            val_tmp = try internal.decode_RequestedBandCombinationIndex(b);
             const ptr = try b.create(root.RequestedBandCombinationIndex);
             ptr.* = val_tmp;
             return .{ .requested_band_combination_index = ptr };
@@ -205,7 +223,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!DUtoCURRCInformation_ExtIEs
         5 => {
             if (b.encoding == .aper) b.alignToByte();
             var val_tmp: root.RequestedFeatureSetEntryIndex = undefined;
-            val_tmp = try root.decode_RequestedFeatureSetEntryIndex(b);
+            val_tmp = try internal.decode_RequestedFeatureSetEntryIndex(b);
             const ptr = try b.create(root.RequestedFeatureSetEntryIndex);
             ptr.* = val_tmp;
             return .{ .requested_feature_set_entry_index = ptr };
@@ -213,7 +231,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!DUtoCURRCInformation_ExtIEs
         6 => {
             if (b.encoding == .aper) b.alignToByte();
             var val_tmp: root.DRX_Config = undefined;
-            val_tmp = try root.decode_DRX_Config(b);
+            val_tmp = try internal.decode_DRX_Config(b);
             const ptr = try b.create(root.DRX_Config);
             ptr.* = val_tmp;
             return .{ .drx_config = ptr };
@@ -221,7 +239,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!DUtoCURRCInformation_ExtIEs
         7 => {
             if (b.encoding == .aper) b.alignToByte();
             var val_tmp: root.PDCCH_BlindDetectionSCG = undefined;
-            val_tmp = try root.decode_PDCCH_BlindDetectionSCG(b);
+            val_tmp = try internal.decode_PDCCH_BlindDetectionSCG(b);
             const ptr = try b.create(root.PDCCH_BlindDetectionSCG);
             ptr.* = val_tmp;
             return .{ .pdcch_blind_detection_scg = ptr };
@@ -229,7 +247,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!DUtoCURRCInformation_ExtIEs
         8 => {
             if (b.encoding == .aper) b.alignToByte();
             var val_tmp: root.Requested_PDCCH_BlindDetectionSCG = undefined;
-            val_tmp = try root.decode_Requested_PDCCH_BlindDetectionSCG(b);
+            val_tmp = try internal.decode_Requested_PDCCH_BlindDetectionSCG(b);
             const ptr = try b.create(root.Requested_PDCCH_BlindDetectionSCG);
             ptr.* = val_tmp;
             return .{ .requested_pdcch_blind_detection_scg = ptr };
@@ -237,7 +255,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!DUtoCURRCInformation_ExtIEs
         9 => {
             if (b.encoding == .aper) b.alignToByte();
             var val_tmp: root.Ph_InfoMCG = undefined;
-            val_tmp = try root.decode_Ph_InfoMCG(b);
+            val_tmp = try internal.decode_Ph_InfoMCG(b);
             const ptr = try b.create(root.Ph_InfoMCG);
             ptr.* = val_tmp;
             return .{ .ph_info_mcg = ptr };
@@ -245,7 +263,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!DUtoCURRCInformation_ExtIEs
         10 => {
             if (b.encoding == .aper) b.alignToByte();
             var val_tmp: root.MeasGapSharingConfig = undefined;
-            val_tmp = try root.decode_MeasGapSharingConfig(b);
+            val_tmp = try internal.decode_MeasGapSharingConfig(b);
             const ptr = try b.create(root.MeasGapSharingConfig);
             ptr.* = val_tmp;
             return .{ .meas_gap_sharing_config = ptr };
@@ -253,7 +271,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!DUtoCURRCInformation_ExtIEs
         11 => {
             if (b.encoding == .aper) b.alignToByte();
             var val_tmp: root.SL_PHY_MAC_RLC_Config = undefined;
-            val_tmp = try root.decode_SL_PHY_MAC_RLC_Config(b);
+            val_tmp = try internal.decode_SL_PHY_MAC_RLC_Config(b);
             const ptr = try b.create(root.SL_PHY_MAC_RLC_Config);
             ptr.* = val_tmp;
             return .{ .sl_phy_mac_rlc_config = ptr };
@@ -261,7 +279,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!DUtoCURRCInformation_ExtIEs
         12 => {
             if (b.encoding == .aper) b.alignToByte();
             var val_tmp: root.SL_ConfigDedicatedEUTRA_Info = undefined;
-            val_tmp = try root.decode_SL_ConfigDedicatedEUTRA_Info(b);
+            val_tmp = try internal.decode_SL_ConfigDedicatedEUTRA_Info(b);
             const ptr = try b.create(root.SL_ConfigDedicatedEUTRA_Info);
             ptr.* = val_tmp;
             return .{ .sl_config_dedicated_eutra_info = ptr };
@@ -269,7 +287,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!DUtoCURRCInformation_ExtIEs
         13 => {
             if (b.encoding == .aper) b.alignToByte();
             var val_tmp: root.RequestedP_MaxFR2 = undefined;
-            val_tmp = try root.decode_RequestedP_MaxFR2(b);
+            val_tmp = try internal.decode_RequestedP_MaxFR2(b);
             const ptr = try b.create(root.RequestedP_MaxFR2);
             ptr.* = val_tmp;
             return .{ .requested_p_max_fr2 = ptr };
@@ -277,7 +295,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!DUtoCURRCInformation_ExtIEs
         14 => {
             if (b.encoding == .aper) b.alignToByte();
             var val_tmp: root.SDT_MAC_PHY_CG_Config = undefined;
-            val_tmp = try root.decode_SDT_MAC_PHY_CG_Config(b);
+            val_tmp = try internal.decode_SDT_MAC_PHY_CG_Config(b);
             const ptr = try b.create(root.SDT_MAC_PHY_CG_Config);
             ptr.* = val_tmp;
             return .{ .sdt_mac_phy_cg_config = ptr };
@@ -285,7 +303,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!DUtoCURRCInformation_ExtIEs
         15 => {
             if (b.encoding == .aper) b.alignToByte();
             var val_tmp: root.MUSIM_GapConfig = undefined;
-            val_tmp = try root.decode_MUSIM_GapConfig(b);
+            val_tmp = try internal.decode_MUSIM_GapConfig(b);
             const ptr = try b.create(root.MUSIM_GapConfig);
             ptr.* = val_tmp;
             return .{ .musim_gap_config = ptr };
@@ -293,7 +311,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!DUtoCURRCInformation_ExtIEs
         16 => {
             if (b.encoding == .aper) b.alignToByte();
             var val_tmp: root.SL_RLC_ChannelToAddModList = undefined;
-            val_tmp = try root.decode_SL_RLC_ChannelToAddModList(b);
+            val_tmp = try internal.decode_SL_RLC_ChannelToAddModList(b);
             const ptr = try b.create(root.SL_RLC_ChannelToAddModList);
             ptr.* = val_tmp;
             return .{ .sl_rlc_channel_to_add_mod_list = ptr };
@@ -301,7 +319,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!DUtoCURRCInformation_ExtIEs
         17 => {
             if (b.encoding == .aper) b.alignToByte();
             var val_tmp: root.InterFrequencyConfig_NoGap = undefined;
-            val_tmp = try root.decode_InterFrequencyConfig_NoGap(b);
+            val_tmp = try internal.decode_InterFrequencyConfig_NoGap(b);
             const ptr = try b.create(root.InterFrequencyConfig_NoGap);
             ptr.* = val_tmp;
             return .{ .inter_frequency_config_no_gap = ptr };
@@ -309,7 +327,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!DUtoCURRCInformation_ExtIEs
         18 => {
             if (b.encoding == .aper) b.alignToByte();
             var val_tmp: root.UL_GapFR2_Config = undefined;
-            val_tmp = try root.decode_UL_GapFR2_Config(b);
+            val_tmp = try internal.decode_UL_GapFR2_Config(b);
             const ptr = try b.create(root.UL_GapFR2_Config);
             ptr.* = val_tmp;
             return .{ .ul_gap_fr2_config = ptr };
@@ -317,7 +335,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!DUtoCURRCInformation_ExtIEs
         19 => {
             if (b.encoding == .aper) b.alignToByte();
             var val_tmp: root.TwoPHRModeMCG = undefined;
-            val_tmp = try root.decode_TwoPHRModeMCG(b);
+            val_tmp = try internal.decode_TwoPHRModeMCG(b);
             const ptr = try b.create(root.TwoPHRModeMCG);
             ptr.* = val_tmp;
             return .{ .two_phr_mode_mcg = ptr };
@@ -325,7 +343,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!DUtoCURRCInformation_ExtIEs
         20 => {
             if (b.encoding == .aper) b.alignToByte();
             var val_tmp: root.TwoPHRModeSCG = undefined;
-            val_tmp = try root.decode_TwoPHRModeSCG(b);
+            val_tmp = try internal.decode_TwoPHRModeSCG(b);
             const ptr = try b.create(root.TwoPHRModeSCG);
             ptr.* = val_tmp;
             return .{ .two_phr_mode_scg = ptr };
@@ -333,7 +351,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!DUtoCURRCInformation_ExtIEs
         21 => {
             if (b.encoding == .aper) b.alignToByte();
             var val_tmp: root.Ncd_SSB_RedCapInitialBWP_SDT = undefined;
-            val_tmp = try root.decode_Ncd_SSB_RedCapInitialBWP_SDT(b);
+            val_tmp = try internal.decode_Ncd_SSB_RedCapInitialBWP_SDT(b);
             const ptr = try b.create(root.Ncd_SSB_RedCapInitialBWP_SDT);
             ptr.* = val_tmp;
             return .{ .ncd_ssb_red_cap_initial_bwp_sdt = ptr };
@@ -341,7 +359,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!DUtoCURRCInformation_ExtIEs
         22 => {
             if (b.encoding == .aper) b.alignToByte();
             var val_tmp: root.ServCellInfoList = undefined;
-            val_tmp = try root.decode_ServCellInfoList(b);
+            val_tmp = try internal.decode_ServCellInfoList(b);
             const ptr = try b.create(root.ServCellInfoList);
             ptr.* = val_tmp;
             return .{ .serv_cell_info_list = ptr };
@@ -349,7 +367,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!DUtoCURRCInformation_ExtIEs
         23 => {
             if (b.encoding == .aper) b.alignToByte();
             var val_tmp: root.SL_PHY_MAC_RLC_ConfigExt = undefined;
-            val_tmp = try root.decode_SL_PHY_MAC_RLC_ConfigExt(b);
+            val_tmp = try internal.decode_SL_PHY_MAC_RLC_ConfigExt(b);
             const ptr = try b.create(root.SL_PHY_MAC_RLC_ConfigExt);
             ptr.* = val_tmp;
             return .{ .sl_phy_mac_rlc_config_ext = ptr };

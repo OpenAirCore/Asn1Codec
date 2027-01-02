@@ -3,6 +3,9 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
+
+pub const PhysicalConfigDedicatedSCell_r10_Pucch_Cell_r13 = enum(i64) { true = 0, };
 
 // PhysicalConfigDedicatedSCell_r10 is a SEQUENCE type
 pub const PhysicalConfigDedicatedSCell_r10 = struct {
@@ -23,7 +26,7 @@ pub const PhysicalConfigDedicatedSCell_r10 = struct {
     uplink_power_control_dedicated_s_cell_v1250: ?root.UplinkPowerControlDedicated_v1250 = null,
     csi_rs_config_v1250: ?root.CSI_RS_Config_v1250 = null,
     pdsch_config_dedicated_v1280: ?root.PDSCH_ConfigDedicated_v1280 = null,
-    pucch_cell_r13: ?i64 = null,
+    pucch_cell_r13: ?PhysicalConfigDedicatedSCell_r10_Pucch_Cell_r13 = null,
     pucch_s_cell: ?root.PhysicalConfigDedicatedSCell_r10_Pucch_SCell = null,
     cross_carrier_scheduling_config_r13: ?root.CrossCarrierSchedulingConfig_r13 = null,
     pdcch_config_s_cell_r13: ?root.PDCCH_ConfigSCell_r13 = null,
@@ -73,20 +76,37 @@ pub const PhysicalConfigDedicatedSCell_r10 = struct {
     unknown_extension_raw: runtime.BitString = .{},
     pub fn useTypedExtensions(self: *@This()) void { self.unknown_extension_raw = .{}; }
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
@@ -161,14 +181,14 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const PhysicalConfigDedicatedSCell_r1
         b.setPath("PhysicalConfigDedicatedSCell_r10.nonUL-Configuration-r10");
         if (v.non_ul_configuration_r10) |*val| {
             runtime.ignore(val);
-            try root.encode_PhysicalConfigDedicatedSCell_r10_NonUL_Configuration_r10(b, &val.*);
+            try internal.encode_PhysicalConfigDedicatedSCell_r10_NonUL_Configuration_r10(b, &val.*);
         }
     }
     if (v.ul_configuration_r10 != null) {
         b.setPath("PhysicalConfigDedicatedSCell_r10.ul-Configuration-r10");
         if (v.ul_configuration_r10) |*val| {
             runtime.ignore(val);
-            try root.encode_PhysicalConfigDedicatedSCell_r10_Ul_Configuration_r10(b, &val.*);
+            try internal.encode_PhysicalConfigDedicatedSCell_r10_Ul_Configuration_r10(b, &val.*);
         }
     }
     if (has_extensions) {
@@ -206,63 +226,63 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const PhysicalConfigDedicatedSCell_r1
                 group_payload_0.setPath("PhysicalConfigDedicatedSCell_r10.csi-RS-ConfigNZPToReleaseList-r11");
                 if (v.csi_rs_config_nzp_to_release_list_r11) |*val| {
                     runtime.ignore(val);
-                    try root.encode_CSI_RS_ConfigNZPToReleaseList_r11(group_payload_0, &val.*);
+                    try internal.encode_CSI_RS_ConfigNZPToReleaseList_r11(group_payload_0, &val.*);
                 }
             }
             if (v.csi_rs_config_nzp_to_add_mod_list_r11 != null) {
                 group_payload_0.setPath("PhysicalConfigDedicatedSCell_r10.csi-RS-ConfigNZPToAddModList-r11");
                 if (v.csi_rs_config_nzp_to_add_mod_list_r11) |*val| {
                     runtime.ignore(val);
-                    try root.encode_CSI_RS_ConfigNZPToAddModList_r11(group_payload_0, &val.*);
+                    try internal.encode_CSI_RS_ConfigNZPToAddModList_r11(group_payload_0, &val.*);
                 }
             }
             if (v.csi_rs_config_zp_to_release_list_r11 != null) {
                 group_payload_0.setPath("PhysicalConfigDedicatedSCell_r10.csi-RS-ConfigZPToReleaseList-r11");
                 if (v.csi_rs_config_zp_to_release_list_r11) |*val| {
                     runtime.ignore(val);
-                    try root.encode_CSI_RS_ConfigZPToReleaseList_r11(group_payload_0, &val.*);
+                    try internal.encode_CSI_RS_ConfigZPToReleaseList_r11(group_payload_0, &val.*);
                 }
             }
             if (v.csi_rs_config_zp_to_add_mod_list_r11 != null) {
                 group_payload_0.setPath("PhysicalConfigDedicatedSCell_r10.csi-RS-ConfigZPToAddModList-r11");
                 if (v.csi_rs_config_zp_to_add_mod_list_r11) |*val| {
                     runtime.ignore(val);
-                    try root.encode_CSI_RS_ConfigZPToAddModList_r11(group_payload_0, &val.*);
+                    try internal.encode_CSI_RS_ConfigZPToAddModList_r11(group_payload_0, &val.*);
                 }
             }
             if (v.epdcch_config_r11 != null) {
                 group_payload_0.setPath("PhysicalConfigDedicatedSCell_r10.epdcch-Config-r11");
                 if (v.epdcch_config_r11) |*val| {
                     runtime.ignore(val);
-                    try root.encode_EPDCCH_Config_r11(group_payload_0, &val.*);
+                    try internal.encode_EPDCCH_Config_r11(group_payload_0, &val.*);
                 }
             }
             if (v.pdsch_config_dedicated_v1130 != null) {
                 group_payload_0.setPath("PhysicalConfigDedicatedSCell_r10.pdsch-ConfigDedicated-v1130");
                 if (v.pdsch_config_dedicated_v1130) |*val| {
                     runtime.ignore(val);
-                    try root.encode_PDSCH_ConfigDedicated_v1130(group_payload_0, &val.*);
+                    try internal.encode_PDSCH_ConfigDedicated_v1130(group_payload_0, &val.*);
                 }
             }
             if (v.cqi_report_config_v1130 != null) {
                 group_payload_0.setPath("PhysicalConfigDedicatedSCell_r10.cqi-ReportConfig-v1130");
                 if (v.cqi_report_config_v1130) |*val| {
                     runtime.ignore(val);
-                    try root.encode_CQI_ReportConfig_v1130(group_payload_0, &val.*);
+                    try internal.encode_CQI_ReportConfig_v1130(group_payload_0, &val.*);
                 }
             }
             if (v.pusch_config_dedicated_v1130 != null) {
                 group_payload_0.setPath("PhysicalConfigDedicatedSCell_r10.pusch-ConfigDedicated-v1130");
                 if (v.pusch_config_dedicated_v1130) |*val| {
                     runtime.ignore(val);
-                    try root.encode_PUSCH_ConfigDedicated_v1130(group_payload_0, &val.*);
+                    try internal.encode_PUSCH_ConfigDedicated_v1130(group_payload_0, &val.*);
                 }
             }
             if (v.uplink_power_control_dedicated_s_cell_v1130 != null) {
                 group_payload_0.setPath("PhysicalConfigDedicatedSCell_r10.uplinkPowerControlDedicatedSCell-v1130");
                 if (v.uplink_power_control_dedicated_s_cell_v1130) |*val| {
                     runtime.ignore(val);
-                    try root.encode_UplinkPowerControlDedicated_v1130(group_payload_0, &val.*);
+                    try internal.encode_UplinkPowerControlDedicated_v1130(group_payload_0, &val.*);
                 }
             }
             const _group_bytes = group_payload_0.bytes();
@@ -287,35 +307,35 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const PhysicalConfigDedicatedSCell_r1
                 group_payload_1.setPath("PhysicalConfigDedicatedSCell_r10.antennaInfo-v1250");
                 if (v.antenna_info_v1250) |*val| {
                     runtime.ignore(val);
-                    try root.encode_AntennaInfoDedicated_v1250(group_payload_1, &val.*);
+                    try internal.encode_AntennaInfoDedicated_v1250(group_payload_1, &val.*);
                 }
             }
             if (v.eimta_main_config_s_cell_r12 != null) {
                 group_payload_1.setPath("PhysicalConfigDedicatedSCell_r10.eimta-MainConfigSCell-r12");
                 if (v.eimta_main_config_s_cell_r12) |*val| {
                     runtime.ignore(val);
-                    try root.encode_EIMTA_MainConfigServCell_r12(group_payload_1, &val.*);
+                    try internal.encode_EIMTA_MainConfigServCell_r12(group_payload_1, &val.*);
                 }
             }
             if (v.cqi_report_config_s_cell_v1250 != null) {
                 group_payload_1.setPath("PhysicalConfigDedicatedSCell_r10.cqi-ReportConfigSCell-v1250");
                 if (v.cqi_report_config_s_cell_v1250) |*val| {
                     runtime.ignore(val);
-                    try root.encode_CQI_ReportConfig_v1250(group_payload_1, &val.*);
+                    try internal.encode_CQI_ReportConfig_v1250(group_payload_1, &val.*);
                 }
             }
             if (v.uplink_power_control_dedicated_s_cell_v1250 != null) {
                 group_payload_1.setPath("PhysicalConfigDedicatedSCell_r10.uplinkPowerControlDedicatedSCell-v1250");
                 if (v.uplink_power_control_dedicated_s_cell_v1250) |*val| {
                     runtime.ignore(val);
-                    try root.encode_UplinkPowerControlDedicated_v1250(group_payload_1, &val.*);
+                    try internal.encode_UplinkPowerControlDedicated_v1250(group_payload_1, &val.*);
                 }
             }
             if (v.csi_rs_config_v1250 != null) {
                 group_payload_1.setPath("PhysicalConfigDedicatedSCell_r10.csi-RS-Config-v1250");
                 if (v.csi_rs_config_v1250) |*val| {
                     runtime.ignore(val);
-                    try root.encode_CSI_RS_Config_v1250(group_payload_1, &val.*);
+                    try internal.encode_CSI_RS_Config_v1250(group_payload_1, &val.*);
                 }
             }
             const _group_bytes = group_payload_1.bytes();
@@ -336,7 +356,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const PhysicalConfigDedicatedSCell_r1
                 group_payload_2.setPath("PhysicalConfigDedicatedSCell_r10.pdsch-ConfigDedicated-v1280");
                 if (v.pdsch_config_dedicated_v1280) |*val| {
                     runtime.ignore(val);
-                    try root.encode_PDSCH_ConfigDedicated_v1280(group_payload_2, &val.*);
+                    try internal.encode_PDSCH_ConfigDedicated_v1280(group_payload_2, &val.*);
                 }
             }
             const _group_bytes = group_payload_2.bytes();
@@ -370,98 +390,99 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const PhysicalConfigDedicatedSCell_r1
                 group_payload_3.setPath("PhysicalConfigDedicatedSCell_r10.pucch-Cell-r13");
                 if (v.pucch_cell_r13) |*val| {
                     runtime.ignore(val);
-                    try group_payload_3.encodeEnumerated(@as(i64, val.*), 1);
+                    const _enum_int_396: i64 = @intFromEnum(val.*);
+                    try group_payload_3.encodeEnumerated(_enum_int_396, 1);
                 }
             }
             if (v.pucch_s_cell != null) {
                 group_payload_3.setPath("PhysicalConfigDedicatedSCell_r10.pucch-SCell");
                 if (v.pucch_s_cell) |*val| {
                     runtime.ignore(val);
-                    try root.encode_PhysicalConfigDedicatedSCell_r10_Pucch_SCell(group_payload_3, &val.*);
+                    try internal.encode_PhysicalConfigDedicatedSCell_r10_Pucch_SCell(group_payload_3, &val.*);
                 }
             }
             if (v.cross_carrier_scheduling_config_r13 != null) {
                 group_payload_3.setPath("PhysicalConfigDedicatedSCell_r10.crossCarrierSchedulingConfig-r13");
                 if (v.cross_carrier_scheduling_config_r13) |*val| {
                     runtime.ignore(val);
-                    try root.encode_CrossCarrierSchedulingConfig_r13(group_payload_3, &val.*);
+                    try internal.encode_CrossCarrierSchedulingConfig_r13(group_payload_3, &val.*);
                 }
             }
             if (v.pdcch_config_s_cell_r13 != null) {
                 group_payload_3.setPath("PhysicalConfigDedicatedSCell_r10.pdcch-ConfigSCell-r13");
                 if (v.pdcch_config_s_cell_r13) |*val| {
                     runtime.ignore(val);
-                    try root.encode_PDCCH_ConfigSCell_r13(group_payload_3, &val.*);
+                    try internal.encode_PDCCH_ConfigSCell_r13(group_payload_3, &val.*);
                 }
             }
             if (v.cqi_report_config_v1310 != null) {
                 group_payload_3.setPath("PhysicalConfigDedicatedSCell_r10.cqi-ReportConfig-v1310");
                 if (v.cqi_report_config_v1310) |*val| {
                     runtime.ignore(val);
-                    try root.encode_CQI_ReportConfig_v1310(group_payload_3, &val.*);
+                    try internal.encode_CQI_ReportConfig_v1310(group_payload_3, &val.*);
                 }
             }
             if (v.pdsch_config_dedicated_v1310 != null) {
                 group_payload_3.setPath("PhysicalConfigDedicatedSCell_r10.pdsch-ConfigDedicated-v1310");
                 if (v.pdsch_config_dedicated_v1310) |*val| {
                     runtime.ignore(val);
-                    try root.encode_PDSCH_ConfigDedicated_v1310(group_payload_3, &val.*);
+                    try internal.encode_PDSCH_ConfigDedicated_v1310(group_payload_3, &val.*);
                 }
             }
             if (v.sounding_rs_ul_config_dedicated_v1310 != null) {
                 group_payload_3.setPath("PhysicalConfigDedicatedSCell_r10.soundingRS-UL-ConfigDedicated-v1310");
                 if (v.sounding_rs_ul_config_dedicated_v1310) |*val| {
                     runtime.ignore(val);
-                    try root.encode_SoundingRS_UL_ConfigDedicated_v1310(group_payload_3, &val.*);
+                    try internal.encode_SoundingRS_UL_ConfigDedicated_v1310(group_payload_3, &val.*);
                 }
             }
             if (v.sounding_rs_ul_config_dedicated_up_p_ts_ext_r13 != null) {
                 group_payload_3.setPath("PhysicalConfigDedicatedSCell_r10.soundingRS-UL-ConfigDedicatedUpPTsExt-r13");
                 if (v.sounding_rs_ul_config_dedicated_up_p_ts_ext_r13) |*val| {
                     runtime.ignore(val);
-                    try root.encode_SoundingRS_UL_ConfigDedicatedUpPTsExt_r13(group_payload_3, &val.*);
+                    try internal.encode_SoundingRS_UL_ConfigDedicatedUpPTsExt_r13(group_payload_3, &val.*);
                 }
             }
             if (v.sounding_rs_ul_config_dedicated_aperiodic_v1310 != null) {
                 group_payload_3.setPath("PhysicalConfigDedicatedSCell_r10.soundingRS-UL-ConfigDedicatedAperiodic-v1310");
                 if (v.sounding_rs_ul_config_dedicated_aperiodic_v1310) |*val| {
                     runtime.ignore(val);
-                    try root.encode_SoundingRS_UL_ConfigDedicatedAperiodic_v1310(group_payload_3, &val.*);
+                    try internal.encode_SoundingRS_UL_ConfigDedicatedAperiodic_v1310(group_payload_3, &val.*);
                 }
             }
             if (v.sounding_rs_ul_config_dedicated_aperiodic_up_p_ts_ext_r13 != null) {
                 group_payload_3.setPath("PhysicalConfigDedicatedSCell_r10.soundingRS-UL-ConfigDedicatedAperiodicUpPTsExt-r13");
                 if (v.sounding_rs_ul_config_dedicated_aperiodic_up_p_ts_ext_r13) |*val| {
                     runtime.ignore(val);
-                    try root.encode_SoundingRS_UL_ConfigDedicatedAperiodicUpPTsExt_r13(group_payload_3, &val.*);
+                    try internal.encode_SoundingRS_UL_ConfigDedicatedAperiodicUpPTsExt_r13(group_payload_3, &val.*);
                 }
             }
             if (v.csi_rs_config_v1310 != null) {
                 group_payload_3.setPath("PhysicalConfigDedicatedSCell_r10.csi-RS-Config-v1310");
                 if (v.csi_rs_config_v1310) |*val| {
                     runtime.ignore(val);
-                    try root.encode_CSI_RS_Config_v1310(group_payload_3, &val.*);
+                    try internal.encode_CSI_RS_Config_v1310(group_payload_3, &val.*);
                 }
             }
             if (v.laa_s_cell_configuration_r13 != null) {
                 group_payload_3.setPath("PhysicalConfigDedicatedSCell_r10.laa-SCellConfiguration-r13");
                 if (v.laa_s_cell_configuration_r13) |*val| {
                     runtime.ignore(val);
-                    try root.encode_LAA_SCellConfiguration_r13(group_payload_3, &val.*);
+                    try internal.encode_LAA_SCellConfiguration_r13(group_payload_3, &val.*);
                 }
             }
             if (v.csi_rs_config_nzp_to_add_mod_list_ext_r13 != null) {
                 group_payload_3.setPath("PhysicalConfigDedicatedSCell_r10.csi-RS-ConfigNZPToAddModListExt-r13");
                 if (v.csi_rs_config_nzp_to_add_mod_list_ext_r13) |*val| {
                     runtime.ignore(val);
-                    try root.encode_CSI_RS_ConfigNZPToAddModListExt_r13(group_payload_3, &val.*);
+                    try internal.encode_CSI_RS_ConfigNZPToAddModListExt_r13(group_payload_3, &val.*);
                 }
             }
             if (v.csi_rs_config_nzp_to_release_list_ext_r13 != null) {
                 group_payload_3.setPath("PhysicalConfigDedicatedSCell_r10.csi-RS-ConfigNZPToReleaseListExt-r13");
                 if (v.csi_rs_config_nzp_to_release_list_ext_r13) |*val| {
                     runtime.ignore(val);
-                    try root.encode_CSI_RS_ConfigNZPToReleaseListExt_r13(group_payload_3, &val.*);
+                    try internal.encode_CSI_RS_ConfigNZPToReleaseListExt_r13(group_payload_3, &val.*);
                 }
             }
             const _group_bytes = group_payload_3.bytes();
@@ -482,7 +503,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const PhysicalConfigDedicatedSCell_r1
                 group_payload_4.setPath("PhysicalConfigDedicatedSCell_r10.cqi-ReportConfig-v1320");
                 if (v.cqi_report_config_v1320) |*val| {
                     runtime.ignore(val);
-                    try root.encode_CQI_ReportConfig_v1320(group_payload_4, &val.*);
+                    try internal.encode_CQI_ReportConfig_v1320(group_payload_4, &val.*);
                 }
             }
             const _group_bytes = group_payload_4.bytes();
@@ -516,84 +537,84 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const PhysicalConfigDedicatedSCell_r1
                 group_payload_5.setPath("PhysicalConfigDedicatedSCell_r10.laa-SCellConfiguration-v1430");
                 if (v.laa_s_cell_configuration_v1430) |*val| {
                     runtime.ignore(val);
-                    try root.encode_LAA_SCellConfiguration_v1430(group_payload_5, &val.*);
+                    try internal.encode_LAA_SCellConfiguration_v1430(group_payload_5, &val.*);
                 }
             }
             if (v.type_b_srs_tpc_pdcch_config_r14 != null) {
                 group_payload_5.setPath("PhysicalConfigDedicatedSCell_r10.typeB-SRS-TPC-PDCCH-Config-r14");
                 if (v.type_b_srs_tpc_pdcch_config_r14) |*val| {
                     runtime.ignore(val);
-                    try root.encode_SRS_TPC_PDCCH_Config_r14(group_payload_5, &val.*);
+                    try internal.encode_SRS_TPC_PDCCH_Config_r14(group_payload_5, &val.*);
                 }
             }
             if (v.uplink_pusch_less_power_control_dedicated_v1430 != null) {
                 group_payload_5.setPath("PhysicalConfigDedicatedSCell_r10.uplinkPUSCH-LessPowerControlDedicated-v1430");
                 if (v.uplink_pusch_less_power_control_dedicated_v1430) |*val| {
                     runtime.ignore(val);
-                    try root.encode_UplinkPUSCH_LessPowerControlDedicated_v1430(group_payload_5, &val.*);
+                    try internal.encode_UplinkPUSCH_LessPowerControlDedicated_v1430(group_payload_5, &val.*);
                 }
             }
             if (v.sounding_rs_ul_periodic_config_dedicated_list_r14 != null) {
                 group_payload_5.setPath("PhysicalConfigDedicatedSCell_r10.soundingRS-UL-PeriodicConfigDedicatedList-r14");
                 if (v.sounding_rs_ul_periodic_config_dedicated_list_r14) |*val| {
                     runtime.ignore(val);
-                    try runtime.encodeList(group_payload_5, root.SoundingRS_UL_ConfigDedicated, val.*, 1, 2, false, root.encode_SoundingRS_UL_ConfigDedicated);
+                    try runtime.encodeList(group_payload_5, root.SoundingRS_UL_ConfigDedicated, val.*, 1, 2, false, internal.encode_SoundingRS_UL_ConfigDedicated);
                 }
             }
             if (v.sounding_rs_ul_periodic_config_dedicated_up_p_ts_ext_list_r14 != null) {
                 group_payload_5.setPath("PhysicalConfigDedicatedSCell_r10.soundingRS-UL-PeriodicConfigDedicatedUpPTsExtList-r14");
                 if (v.sounding_rs_ul_periodic_config_dedicated_up_p_ts_ext_list_r14) |*val| {
                     runtime.ignore(val);
-                    try runtime.encodeList(group_payload_5, root.SoundingRS_UL_ConfigDedicatedUpPTsExt_r13, val.*, 1, 4, false, root.encode_SoundingRS_UL_ConfigDedicatedUpPTsExt_r13);
+                    try runtime.encodeList(group_payload_5, root.SoundingRS_UL_ConfigDedicatedUpPTsExt_r13, val.*, 1, 4, false, internal.encode_SoundingRS_UL_ConfigDedicatedUpPTsExt_r13);
                 }
             }
             if (v.sounding_rs_ul_aperiodic_config_dedicated_list_r14 != null) {
                 group_payload_5.setPath("PhysicalConfigDedicatedSCell_r10.soundingRS-UL-AperiodicConfigDedicatedList-r14");
                 if (v.sounding_rs_ul_aperiodic_config_dedicated_list_r14) |*val| {
                     runtime.ignore(val);
-                    try runtime.encodeList(group_payload_5, root.SoundingRS_AperiodicSet_r14, val.*, 1, 2, false, root.encode_SoundingRS_AperiodicSet_r14);
+                    try runtime.encodeList(group_payload_5, root.SoundingRS_AperiodicSet_r14, val.*, 1, 2, false, internal.encode_SoundingRS_AperiodicSet_r14);
                 }
             }
             if (v.sounding_rs_ul_config_dedicated_ap_up_p_ts_ext_list_r14 != null) {
                 group_payload_5.setPath("PhysicalConfigDedicatedSCell_r10.soundingRS-UL-ConfigDedicatedApUpPTsExtList-r14");
                 if (v.sounding_rs_ul_config_dedicated_ap_up_p_ts_ext_list_r14) |*val| {
                     runtime.ignore(val);
-                    try runtime.encodeList(group_payload_5, root.SoundingRS_AperiodicSetUpPTsExt_r14, val.*, 1, 4, false, root.encode_SoundingRS_AperiodicSetUpPTsExt_r14);
+                    try runtime.encodeList(group_payload_5, root.SoundingRS_AperiodicSetUpPTsExt_r14, val.*, 1, 4, false, internal.encode_SoundingRS_AperiodicSetUpPTsExt_r14);
                 }
             }
             if (v.must_config_r14 != null) {
                 group_payload_5.setPath("PhysicalConfigDedicatedSCell_r10.must-Config-r14");
                 if (v.must_config_r14) |*val| {
                     runtime.ignore(val);
-                    try root.encode_PhysicalConfigDedicatedSCell_r10_Must_Config_r14(group_payload_5, &val.*);
+                    try internal.encode_PhysicalConfigDedicatedSCell_r10_Must_Config_r14(group_payload_5, &val.*);
                 }
             }
             if (v.pusch_config_dedicated_v1430 != null) {
                 group_payload_5.setPath("PhysicalConfigDedicatedSCell_r10.pusch-ConfigDedicated-v1430");
                 if (v.pusch_config_dedicated_v1430) |*val| {
                     runtime.ignore(val);
-                    try root.encode_PUSCH_ConfigDedicatedSCell_v1430(group_payload_5, &val.*);
+                    try internal.encode_PUSCH_ConfigDedicatedSCell_v1430(group_payload_5, &val.*);
                 }
             }
             if (v.csi_rs_config_v1430 != null) {
                 group_payload_5.setPath("PhysicalConfigDedicatedSCell_r10.csi-RS-Config-v1430");
                 if (v.csi_rs_config_v1430) |*val| {
                     runtime.ignore(val);
-                    try root.encode_CSI_RS_Config_v1430(group_payload_5, &val.*);
+                    try internal.encode_CSI_RS_Config_v1430(group_payload_5, &val.*);
                 }
             }
             if (v.csi_rs_config_zp_ap_list_r14 != null) {
                 group_payload_5.setPath("PhysicalConfigDedicatedSCell_r10.csi-RS-ConfigZP-ApList-r14");
                 if (v.csi_rs_config_zp_ap_list_r14) |*val| {
                     runtime.ignore(val);
-                    try root.encode_CSI_RS_ConfigZP_ApList_r14(group_payload_5, &val.*);
+                    try internal.encode_CSI_RS_ConfigZP_ApList_r14(group_payload_5, &val.*);
                 }
             }
             if (v.cqi_report_config_v1430 != null) {
                 group_payload_5.setPath("PhysicalConfigDedicatedSCell_r10.cqi-ReportConfig-v1430");
                 if (v.cqi_report_config_v1430) |*val| {
                     runtime.ignore(val);
-                    try root.encode_CQI_ReportConfig_v1430(group_payload_5, &val.*);
+                    try internal.encode_CQI_ReportConfig_v1430(group_payload_5, &val.*);
                 }
             }
             if (v.semi_open_loop_r14 != null) {
@@ -607,7 +628,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const PhysicalConfigDedicatedSCell_r1
                 group_payload_5.setPath("PhysicalConfigDedicatedSCell_r10.pdsch-ConfigDedicatedSCell-v1430");
                 if (v.pdsch_config_dedicated_s_cell_v1430) |*val| {
                     runtime.ignore(val);
-                    try root.encode_PDSCH_ConfigDedicatedSCell_v1430(group_payload_5, &val.*);
+                    try internal.encode_PDSCH_ConfigDedicatedSCell_v1430(group_payload_5, &val.*);
                 }
             }
             const _group_bytes = group_payload_5.bytes();
@@ -628,7 +649,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const PhysicalConfigDedicatedSCell_r1
                 group_payload_6.setPath("PhysicalConfigDedicatedSCell_r10.csi-RS-Config-v1480");
                 if (v.csi_rs_config_v1480) |*val| {
                     runtime.ignore(val);
-                    try root.encode_CSI_RS_Config_v1480(group_payload_6, &val.*);
+                    try internal.encode_CSI_RS_Config_v1480(group_payload_6, &val.*);
                 }
             }
             const _group_bytes = group_payload_6.bytes();
@@ -659,77 +680,77 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const PhysicalConfigDedicatedSCell_r1
                 group_payload_7.setPath("PhysicalConfigDedicatedSCell_r10.physicalConfigDedicatedSTTI-r15");
                 if (v.physical_config_dedicated_stti_r15) |*val| {
                     runtime.ignore(val);
-                    try root.encode_PhysicalConfigDedicatedSTTI_r15(group_payload_7, &val.*);
+                    try internal.encode_PhysicalConfigDedicatedSTTI_r15(group_payload_7, &val.*);
                 }
             }
             if (v.pdsch_config_dedicated_v1530 != null) {
                 group_payload_7.setPath("PhysicalConfigDedicatedSCell_r10.pdsch-ConfigDedicated-v1530");
                 if (v.pdsch_config_dedicated_v1530) |*val| {
                     runtime.ignore(val);
-                    try root.encode_PDSCH_ConfigDedicated_v1530(group_payload_7, &val.*);
+                    try internal.encode_PDSCH_ConfigDedicated_v1530(group_payload_7, &val.*);
                 }
             }
             if (v.dummy != null) {
                 group_payload_7.setPath("PhysicalConfigDedicatedSCell_r10.dummy");
                 if (v.dummy) |*val| {
                     runtime.ignore(val);
-                    try root.encode_CQI_ReportConfig_v1530(group_payload_7, &val.*);
+                    try internal.encode_CQI_ReportConfig_v1530(group_payload_7, &val.*);
                 }
             }
             if (v.cqi_report_config_s_cell_r15 != null) {
                 group_payload_7.setPath("PhysicalConfigDedicatedSCell_r10.cqi-ReportConfigSCell-r15");
                 if (v.cqi_report_config_s_cell_r15) |*val| {
                     runtime.ignore(val);
-                    try root.encode_CQI_ReportConfigSCell_r15(group_payload_7, &val.*);
+                    try internal.encode_CQI_ReportConfigSCell_r15(group_payload_7, &val.*);
                 }
             }
             if (v.cqi_short_config_s_cell_r15 != null) {
                 group_payload_7.setPath("PhysicalConfigDedicatedSCell_r10.cqi-ShortConfigSCell-r15");
                 if (v.cqi_short_config_s_cell_r15) |*val| {
                     runtime.ignore(val);
-                    try root.encode_CQI_ShortConfigSCell_r15(group_payload_7, &val.*);
+                    try internal.encode_CQI_ShortConfigSCell_r15(group_payload_7, &val.*);
                 }
             }
             if (v.csi_rs_config_v1530 != null) {
                 group_payload_7.setPath("PhysicalConfigDedicatedSCell_r10.csi-RS-Config-v1530");
                 if (v.csi_rs_config_v1530) |*val| {
                     runtime.ignore(val);
-                    try root.encode_CSI_RS_Config_v1530(group_payload_7, &val.*);
+                    try internal.encode_CSI_RS_Config_v1530(group_payload_7, &val.*);
                 }
             }
             if (v.uplink_power_control_dedicated_s_cell_v1530 != null) {
                 group_payload_7.setPath("PhysicalConfigDedicatedSCell_r10.uplinkPowerControlDedicatedSCell-v1530");
                 if (v.uplink_power_control_dedicated_s_cell_v1530) |*val| {
                     runtime.ignore(val);
-                    try root.encode_UplinkPowerControlDedicated_v1530(group_payload_7, &val.*);
+                    try internal.encode_UplinkPowerControlDedicated_v1530(group_payload_7, &val.*);
                 }
             }
             if (v.laa_s_cell_configuration_v1530 != null) {
                 group_payload_7.setPath("PhysicalConfigDedicatedSCell_r10.laa-SCellConfiguration-v1530");
                 if (v.laa_s_cell_configuration_v1530) |*val| {
                     runtime.ignore(val);
-                    try root.encode_LAA_SCellConfiguration_v1530(group_payload_7, &val.*);
+                    try internal.encode_LAA_SCellConfiguration_v1530(group_payload_7, &val.*);
                 }
             }
             if (v.pusch_config_dedicated_v1530 != null) {
                 group_payload_7.setPath("PhysicalConfigDedicatedSCell_r10.pusch-ConfigDedicated-v1530");
                 if (v.pusch_config_dedicated_v1530) |*val| {
                     runtime.ignore(val);
-                    try root.encode_PUSCH_ConfigDedicatedScell_v1530(group_payload_7, &val.*);
+                    try internal.encode_PUSCH_ConfigDedicatedScell_v1530(group_payload_7, &val.*);
                 }
             }
             if (v.semi_static_cfi_config_r15 != null) {
                 group_payload_7.setPath("PhysicalConfigDedicatedSCell_r10.semiStaticCFI-Config-r15");
                 if (v.semi_static_cfi_config_r15) |*val| {
                     runtime.ignore(val);
-                    try root.encode_PhysicalConfigDedicatedSCell_r10_SemiStaticCFI_Config_r15(group_payload_7, &val.*);
+                    try internal.encode_PhysicalConfigDedicatedSCell_r10_SemiStaticCFI_Config_r15(group_payload_7, &val.*);
                 }
             }
             if (v.blind_pdsch_repetition_config_r15 != null) {
                 group_payload_7.setPath("PhysicalConfigDedicatedSCell_r10.blindPDSCH-Repetition-Config-r15");
                 if (v.blind_pdsch_repetition_config_r15) |*val| {
                     runtime.ignore(val);
-                    try root.encode_PhysicalConfigDedicatedSCell_r10_BlindPDSCH_Repetition_Config_r15(group_payload_7, &val.*);
+                    try internal.encode_PhysicalConfigDedicatedSCell_r10_BlindPDSCH_Repetition_Config_r15(group_payload_7, &val.*);
                 }
             }
             const _group_bytes = group_payload_7.bytes();
@@ -750,7 +771,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const PhysicalConfigDedicatedSCell_r1
                 group_payload_8.setPath("PhysicalConfigDedicatedSCell_r10.spucch-Config-v1550");
                 if (v.spucch_config_v1550) |*val| {
                     runtime.ignore(val);
-                    try root.encode_SPUCCH_Config_v1550(group_payload_8, &val.*);
+                    try internal.encode_SPUCCH_Config_v1550(group_payload_8, &val.*);
                 }
             }
             const _group_bytes = group_payload_8.bytes();
@@ -774,28 +795,28 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const PhysicalConfigDedicatedSCell_r1
                 group_payload_9.setPath("PhysicalConfigDedicatedSCell_r10.soundingRS-UL-ConfigDedicatedAdd-r16");
                 if (v.sounding_rs_ul_config_dedicated_add_r16) |*val| {
                     runtime.ignore(val);
-                    try root.encode_SetupRelease(group_payload_9, &val.*);
+                    try internal.encode_SetupRelease(group_payload_9, &val.*);
                 }
             }
             if (v.uplink_power_control_add_srs_r16 != null) {
                 group_payload_9.setPath("PhysicalConfigDedicatedSCell_r10.uplinkPowerControlAddSRS-r16");
                 if (v.uplink_power_control_add_srs_r16) |*val| {
                     runtime.ignore(val);
-                    try root.encode_SetupRelease(group_payload_9, &val.*);
+                    try internal.encode_SetupRelease(group_payload_9, &val.*);
                 }
             }
             if (v.sounding_rs_virtual_cell_id_r16 != null) {
                 group_payload_9.setPath("PhysicalConfigDedicatedSCell_r10.soundingRS-VirtualCellID-r16");
                 if (v.sounding_rs_virtual_cell_id_r16) |*val| {
                     runtime.ignore(val);
-                    try root.encode_SetupRelease(group_payload_9, &val.*);
+                    try internal.encode_SetupRelease(group_payload_9, &val.*);
                 }
             }
             if (v.wideband_prg_r16 != null) {
                 group_payload_9.setPath("PhysicalConfigDedicatedSCell_r10.widebandPRG-r16");
                 if (v.wideband_prg_r16) |*val| {
                     runtime.ignore(val);
-                    try root.encode_SetupRelease(group_payload_9, &val.*);
+                    try internal.encode_SetupRelease(group_payload_9, &val.*);
                 }
             }
             const _group_bytes = group_payload_9.bytes();
@@ -827,13 +848,13 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!PhysicalConfigDedicatedSCel
     const _p_1 = try b.decodeBoolean();
     if (_p_0) {
         b.setPath("PhysicalConfigDedicatedSCell_r10.nonUL-Configuration-r10");
-        v.non_ul_configuration_r10 = try root.decode_PhysicalConfigDedicatedSCell_r10_NonUL_Configuration_r10(b);
+        v.non_ul_configuration_r10 = try internal.decode_PhysicalConfigDedicatedSCell_r10_NonUL_Configuration_r10(b);
     } else {
         v.non_ul_configuration_r10 = null;
     }
     if (_p_1) {
         b.setPath("PhysicalConfigDedicatedSCell_r10.ul-Configuration-r10");
-        v.ul_configuration_r10 = try root.decode_PhysicalConfigDedicatedSCell_r10_Ul_Configuration_r10(b);
+        v.ul_configuration_r10 = try internal.decode_PhysicalConfigDedicatedSCell_r10_Ul_Configuration_r10(b);
     } else {
         v.ul_configuration_r10 = null;
     }
@@ -932,55 +953,55 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!PhysicalConfigDedicatedSCel
                     const p_8 = try payload.decodeBoolean();
                     if (p_0) {
                         payload.setPath("PhysicalConfigDedicatedSCell_r10.csi-RS-ConfigNZPToReleaseList-r11");
-                        v.csi_rs_config_nzp_to_release_list_r11 = try root.decode_CSI_RS_ConfigNZPToReleaseList_r11(payload);
+                        v.csi_rs_config_nzp_to_release_list_r11 = try internal.decode_CSI_RS_ConfigNZPToReleaseList_r11(payload);
                     } else {
                         v.csi_rs_config_nzp_to_release_list_r11 = null;
                     }
                     if (p_1) {
                         payload.setPath("PhysicalConfigDedicatedSCell_r10.csi-RS-ConfigNZPToAddModList-r11");
-                        v.csi_rs_config_nzp_to_add_mod_list_r11 = try root.decode_CSI_RS_ConfigNZPToAddModList_r11(payload);
+                        v.csi_rs_config_nzp_to_add_mod_list_r11 = try internal.decode_CSI_RS_ConfigNZPToAddModList_r11(payload);
                     } else {
                         v.csi_rs_config_nzp_to_add_mod_list_r11 = null;
                     }
                     if (p_2) {
                         payload.setPath("PhysicalConfigDedicatedSCell_r10.csi-RS-ConfigZPToReleaseList-r11");
-                        v.csi_rs_config_zp_to_release_list_r11 = try root.decode_CSI_RS_ConfigZPToReleaseList_r11(payload);
+                        v.csi_rs_config_zp_to_release_list_r11 = try internal.decode_CSI_RS_ConfigZPToReleaseList_r11(payload);
                     } else {
                         v.csi_rs_config_zp_to_release_list_r11 = null;
                     }
                     if (p_3) {
                         payload.setPath("PhysicalConfigDedicatedSCell_r10.csi-RS-ConfigZPToAddModList-r11");
-                        v.csi_rs_config_zp_to_add_mod_list_r11 = try root.decode_CSI_RS_ConfigZPToAddModList_r11(payload);
+                        v.csi_rs_config_zp_to_add_mod_list_r11 = try internal.decode_CSI_RS_ConfigZPToAddModList_r11(payload);
                     } else {
                         v.csi_rs_config_zp_to_add_mod_list_r11 = null;
                     }
                     if (p_4) {
                         payload.setPath("PhysicalConfigDedicatedSCell_r10.epdcch-Config-r11");
-                        v.epdcch_config_r11 = try root.decode_EPDCCH_Config_r11(payload);
+                        v.epdcch_config_r11 = try internal.decode_EPDCCH_Config_r11(payload);
                     } else {
                         v.epdcch_config_r11 = null;
                     }
                     if (p_5) {
                         payload.setPath("PhysicalConfigDedicatedSCell_r10.pdsch-ConfigDedicated-v1130");
-                        v.pdsch_config_dedicated_v1130 = try root.decode_PDSCH_ConfigDedicated_v1130(payload);
+                        v.pdsch_config_dedicated_v1130 = try internal.decode_PDSCH_ConfigDedicated_v1130(payload);
                     } else {
                         v.pdsch_config_dedicated_v1130 = null;
                     }
                     if (p_6) {
                         payload.setPath("PhysicalConfigDedicatedSCell_r10.cqi-ReportConfig-v1130");
-                        v.cqi_report_config_v1130 = try root.decode_CQI_ReportConfig_v1130(payload);
+                        v.cqi_report_config_v1130 = try internal.decode_CQI_ReportConfig_v1130(payload);
                     } else {
                         v.cqi_report_config_v1130 = null;
                     }
                     if (p_7) {
                         payload.setPath("PhysicalConfigDedicatedSCell_r10.pusch-ConfigDedicated-v1130");
-                        v.pusch_config_dedicated_v1130 = try root.decode_PUSCH_ConfigDedicated_v1130(payload);
+                        v.pusch_config_dedicated_v1130 = try internal.decode_PUSCH_ConfigDedicated_v1130(payload);
                     } else {
                         v.pusch_config_dedicated_v1130 = null;
                     }
                     if (p_8) {
                         payload.setPath("PhysicalConfigDedicatedSCell_r10.uplinkPowerControlDedicatedSCell-v1130");
-                        v.uplink_power_control_dedicated_s_cell_v1130 = try root.decode_UplinkPowerControlDedicated_v1130(payload);
+                        v.uplink_power_control_dedicated_s_cell_v1130 = try internal.decode_UplinkPowerControlDedicated_v1130(payload);
                     } else {
                         v.uplink_power_control_dedicated_s_cell_v1130 = null;
                     }
@@ -993,31 +1014,31 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!PhysicalConfigDedicatedSCel
                     const p_4 = try payload.decodeBoolean();
                     if (p_0) {
                         payload.setPath("PhysicalConfigDedicatedSCell_r10.antennaInfo-v1250");
-                        v.antenna_info_v1250 = try root.decode_AntennaInfoDedicated_v1250(payload);
+                        v.antenna_info_v1250 = try internal.decode_AntennaInfoDedicated_v1250(payload);
                     } else {
                         v.antenna_info_v1250 = null;
                     }
                     if (p_1) {
                         payload.setPath("PhysicalConfigDedicatedSCell_r10.eimta-MainConfigSCell-r12");
-                        v.eimta_main_config_s_cell_r12 = try root.decode_EIMTA_MainConfigServCell_r12(payload);
+                        v.eimta_main_config_s_cell_r12 = try internal.decode_EIMTA_MainConfigServCell_r12(payload);
                     } else {
                         v.eimta_main_config_s_cell_r12 = null;
                     }
                     if (p_2) {
                         payload.setPath("PhysicalConfigDedicatedSCell_r10.cqi-ReportConfigSCell-v1250");
-                        v.cqi_report_config_s_cell_v1250 = try root.decode_CQI_ReportConfig_v1250(payload);
+                        v.cqi_report_config_s_cell_v1250 = try internal.decode_CQI_ReportConfig_v1250(payload);
                     } else {
                         v.cqi_report_config_s_cell_v1250 = null;
                     }
                     if (p_3) {
                         payload.setPath("PhysicalConfigDedicatedSCell_r10.uplinkPowerControlDedicatedSCell-v1250");
-                        v.uplink_power_control_dedicated_s_cell_v1250 = try root.decode_UplinkPowerControlDedicated_v1250(payload);
+                        v.uplink_power_control_dedicated_s_cell_v1250 = try internal.decode_UplinkPowerControlDedicated_v1250(payload);
                     } else {
                         v.uplink_power_control_dedicated_s_cell_v1250 = null;
                     }
                     if (p_4) {
                         payload.setPath("PhysicalConfigDedicatedSCell_r10.csi-RS-Config-v1250");
-                        v.csi_rs_config_v1250 = try root.decode_CSI_RS_Config_v1250(payload);
+                        v.csi_rs_config_v1250 = try internal.decode_CSI_RS_Config_v1250(payload);
                     } else {
                         v.csi_rs_config_v1250 = null;
                     }
@@ -1026,7 +1047,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!PhysicalConfigDedicatedSCel
                     const p_0 = try payload.decodeBoolean();
                     if (p_0) {
                         payload.setPath("PhysicalConfigDedicatedSCell_r10.pdsch-ConfigDedicated-v1280");
-                        v.pdsch_config_dedicated_v1280 = try root.decode_PDSCH_ConfigDedicated_v1280(payload);
+                        v.pdsch_config_dedicated_v1280 = try internal.decode_PDSCH_ConfigDedicated_v1280(payload);
                     } else {
                         v.pdsch_config_dedicated_v1280 = null;
                     }
@@ -1048,85 +1069,85 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!PhysicalConfigDedicatedSCel
                     const p_13 = try payload.decodeBoolean();
                     if (p_0) {
                         payload.setPath("PhysicalConfigDedicatedSCell_r10.pucch-Cell-r13");
-                        v.pucch_cell_r13 = try payload.decodeEnumerated(1);
+                        v.pucch_cell_r13 = @enumFromInt(try payload.decodeEnumerated(1));
                     } else {
                         v.pucch_cell_r13 = null;
                     }
                     if (p_1) {
                         payload.setPath("PhysicalConfigDedicatedSCell_r10.pucch-SCell");
-                        v.pucch_s_cell = try root.decode_PhysicalConfigDedicatedSCell_r10_Pucch_SCell(payload);
+                        v.pucch_s_cell = try internal.decode_PhysicalConfigDedicatedSCell_r10_Pucch_SCell(payload);
                     } else {
                         v.pucch_s_cell = null;
                     }
                     if (p_2) {
                         payload.setPath("PhysicalConfigDedicatedSCell_r10.crossCarrierSchedulingConfig-r13");
-                        v.cross_carrier_scheduling_config_r13 = try root.decode_CrossCarrierSchedulingConfig_r13(payload);
+                        v.cross_carrier_scheduling_config_r13 = try internal.decode_CrossCarrierSchedulingConfig_r13(payload);
                     } else {
                         v.cross_carrier_scheduling_config_r13 = null;
                     }
                     if (p_3) {
                         payload.setPath("PhysicalConfigDedicatedSCell_r10.pdcch-ConfigSCell-r13");
-                        v.pdcch_config_s_cell_r13 = try root.decode_PDCCH_ConfigSCell_r13(payload);
+                        v.pdcch_config_s_cell_r13 = try internal.decode_PDCCH_ConfigSCell_r13(payload);
                     } else {
                         v.pdcch_config_s_cell_r13 = null;
                     }
                     if (p_4) {
                         payload.setPath("PhysicalConfigDedicatedSCell_r10.cqi-ReportConfig-v1310");
-                        v.cqi_report_config_v1310 = try root.decode_CQI_ReportConfig_v1310(payload);
+                        v.cqi_report_config_v1310 = try internal.decode_CQI_ReportConfig_v1310(payload);
                     } else {
                         v.cqi_report_config_v1310 = null;
                     }
                     if (p_5) {
                         payload.setPath("PhysicalConfigDedicatedSCell_r10.pdsch-ConfigDedicated-v1310");
-                        v.pdsch_config_dedicated_v1310 = try root.decode_PDSCH_ConfigDedicated_v1310(payload);
+                        v.pdsch_config_dedicated_v1310 = try internal.decode_PDSCH_ConfigDedicated_v1310(payload);
                     } else {
                         v.pdsch_config_dedicated_v1310 = null;
                     }
                     if (p_6) {
                         payload.setPath("PhysicalConfigDedicatedSCell_r10.soundingRS-UL-ConfigDedicated-v1310");
-                        v.sounding_rs_ul_config_dedicated_v1310 = try root.decode_SoundingRS_UL_ConfigDedicated_v1310(payload);
+                        v.sounding_rs_ul_config_dedicated_v1310 = try internal.decode_SoundingRS_UL_ConfigDedicated_v1310(payload);
                     } else {
                         v.sounding_rs_ul_config_dedicated_v1310 = null;
                     }
                     if (p_7) {
                         payload.setPath("PhysicalConfigDedicatedSCell_r10.soundingRS-UL-ConfigDedicatedUpPTsExt-r13");
-                        v.sounding_rs_ul_config_dedicated_up_p_ts_ext_r13 = try root.decode_SoundingRS_UL_ConfigDedicatedUpPTsExt_r13(payload);
+                        v.sounding_rs_ul_config_dedicated_up_p_ts_ext_r13 = try internal.decode_SoundingRS_UL_ConfigDedicatedUpPTsExt_r13(payload);
                     } else {
                         v.sounding_rs_ul_config_dedicated_up_p_ts_ext_r13 = null;
                     }
                     if (p_8) {
                         payload.setPath("PhysicalConfigDedicatedSCell_r10.soundingRS-UL-ConfigDedicatedAperiodic-v1310");
-                        v.sounding_rs_ul_config_dedicated_aperiodic_v1310 = try root.decode_SoundingRS_UL_ConfigDedicatedAperiodic_v1310(payload);
+                        v.sounding_rs_ul_config_dedicated_aperiodic_v1310 = try internal.decode_SoundingRS_UL_ConfigDedicatedAperiodic_v1310(payload);
                     } else {
                         v.sounding_rs_ul_config_dedicated_aperiodic_v1310 = null;
                     }
                     if (p_9) {
                         payload.setPath("PhysicalConfigDedicatedSCell_r10.soundingRS-UL-ConfigDedicatedAperiodicUpPTsExt-r13");
-                        v.sounding_rs_ul_config_dedicated_aperiodic_up_p_ts_ext_r13 = try root.decode_SoundingRS_UL_ConfigDedicatedAperiodicUpPTsExt_r13(payload);
+                        v.sounding_rs_ul_config_dedicated_aperiodic_up_p_ts_ext_r13 = try internal.decode_SoundingRS_UL_ConfigDedicatedAperiodicUpPTsExt_r13(payload);
                     } else {
                         v.sounding_rs_ul_config_dedicated_aperiodic_up_p_ts_ext_r13 = null;
                     }
                     if (p_10) {
                         payload.setPath("PhysicalConfigDedicatedSCell_r10.csi-RS-Config-v1310");
-                        v.csi_rs_config_v1310 = try root.decode_CSI_RS_Config_v1310(payload);
+                        v.csi_rs_config_v1310 = try internal.decode_CSI_RS_Config_v1310(payload);
                     } else {
                         v.csi_rs_config_v1310 = null;
                     }
                     if (p_11) {
                         payload.setPath("PhysicalConfigDedicatedSCell_r10.laa-SCellConfiguration-r13");
-                        v.laa_s_cell_configuration_r13 = try root.decode_LAA_SCellConfiguration_r13(payload);
+                        v.laa_s_cell_configuration_r13 = try internal.decode_LAA_SCellConfiguration_r13(payload);
                     } else {
                         v.laa_s_cell_configuration_r13 = null;
                     }
                     if (p_12) {
                         payload.setPath("PhysicalConfigDedicatedSCell_r10.csi-RS-ConfigNZPToAddModListExt-r13");
-                        v.csi_rs_config_nzp_to_add_mod_list_ext_r13 = try root.decode_CSI_RS_ConfigNZPToAddModListExt_r13(payload);
+                        v.csi_rs_config_nzp_to_add_mod_list_ext_r13 = try internal.decode_CSI_RS_ConfigNZPToAddModListExt_r13(payload);
                     } else {
                         v.csi_rs_config_nzp_to_add_mod_list_ext_r13 = null;
                     }
                     if (p_13) {
                         payload.setPath("PhysicalConfigDedicatedSCell_r10.csi-RS-ConfigNZPToReleaseListExt-r13");
-                        v.csi_rs_config_nzp_to_release_list_ext_r13 = try root.decode_CSI_RS_ConfigNZPToReleaseListExt_r13(payload);
+                        v.csi_rs_config_nzp_to_release_list_ext_r13 = try internal.decode_CSI_RS_ConfigNZPToReleaseListExt_r13(payload);
                     } else {
                         v.csi_rs_config_nzp_to_release_list_ext_r13 = null;
                     }
@@ -1135,7 +1156,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!PhysicalConfigDedicatedSCel
                     const p_0 = try payload.decodeBoolean();
                     if (p_0) {
                         payload.setPath("PhysicalConfigDedicatedSCell_r10.cqi-ReportConfig-v1320");
-                        v.cqi_report_config_v1320 = try root.decode_CQI_ReportConfig_v1320(payload);
+                        v.cqi_report_config_v1320 = try internal.decode_CQI_ReportConfig_v1320(payload);
                     } else {
                         v.cqi_report_config_v1320 = null;
                     }
@@ -1157,73 +1178,73 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!PhysicalConfigDedicatedSCel
                     const p_13 = try payload.decodeBoolean();
                     if (p_0) {
                         payload.setPath("PhysicalConfigDedicatedSCell_r10.laa-SCellConfiguration-v1430");
-                        v.laa_s_cell_configuration_v1430 = try root.decode_LAA_SCellConfiguration_v1430(payload);
+                        v.laa_s_cell_configuration_v1430 = try internal.decode_LAA_SCellConfiguration_v1430(payload);
                     } else {
                         v.laa_s_cell_configuration_v1430 = null;
                     }
                     if (p_1) {
                         payload.setPath("PhysicalConfigDedicatedSCell_r10.typeB-SRS-TPC-PDCCH-Config-r14");
-                        v.type_b_srs_tpc_pdcch_config_r14 = try root.decode_SRS_TPC_PDCCH_Config_r14(payload);
+                        v.type_b_srs_tpc_pdcch_config_r14 = try internal.decode_SRS_TPC_PDCCH_Config_r14(payload);
                     } else {
                         v.type_b_srs_tpc_pdcch_config_r14 = null;
                     }
                     if (p_2) {
                         payload.setPath("PhysicalConfigDedicatedSCell_r10.uplinkPUSCH-LessPowerControlDedicated-v1430");
-                        v.uplink_pusch_less_power_control_dedicated_v1430 = try root.decode_UplinkPUSCH_LessPowerControlDedicated_v1430(payload);
+                        v.uplink_pusch_less_power_control_dedicated_v1430 = try internal.decode_UplinkPUSCH_LessPowerControlDedicated_v1430(payload);
                     } else {
                         v.uplink_pusch_less_power_control_dedicated_v1430 = null;
                     }
                     if (p_3) {
                         payload.setPath("PhysicalConfigDedicatedSCell_r10.soundingRS-UL-PeriodicConfigDedicatedList-r14");
-                        v.sounding_rs_ul_periodic_config_dedicated_list_r14 = try runtime.decodeList(payload, root.SoundingRS_UL_ConfigDedicated, 1, 2, false, root.decode_SoundingRS_UL_ConfigDedicated);
+                        v.sounding_rs_ul_periodic_config_dedicated_list_r14 = try runtime.decodeList(payload, root.SoundingRS_UL_ConfigDedicated, 1, 2, false, internal.decode_SoundingRS_UL_ConfigDedicated);
                     } else {
                         v.sounding_rs_ul_periodic_config_dedicated_list_r14 = null;
                     }
                     if (p_4) {
                         payload.setPath("PhysicalConfigDedicatedSCell_r10.soundingRS-UL-PeriodicConfigDedicatedUpPTsExtList-r14");
-                        v.sounding_rs_ul_periodic_config_dedicated_up_p_ts_ext_list_r14 = try runtime.decodeList(payload, root.SoundingRS_UL_ConfigDedicatedUpPTsExt_r13, 1, 4, false, root.decode_SoundingRS_UL_ConfigDedicatedUpPTsExt_r13);
+                        v.sounding_rs_ul_periodic_config_dedicated_up_p_ts_ext_list_r14 = try runtime.decodeList(payload, root.SoundingRS_UL_ConfigDedicatedUpPTsExt_r13, 1, 4, false, internal.decode_SoundingRS_UL_ConfigDedicatedUpPTsExt_r13);
                     } else {
                         v.sounding_rs_ul_periodic_config_dedicated_up_p_ts_ext_list_r14 = null;
                     }
                     if (p_5) {
                         payload.setPath("PhysicalConfigDedicatedSCell_r10.soundingRS-UL-AperiodicConfigDedicatedList-r14");
-                        v.sounding_rs_ul_aperiodic_config_dedicated_list_r14 = try runtime.decodeList(payload, root.SoundingRS_AperiodicSet_r14, 1, 2, false, root.decode_SoundingRS_AperiodicSet_r14);
+                        v.sounding_rs_ul_aperiodic_config_dedicated_list_r14 = try runtime.decodeList(payload, root.SoundingRS_AperiodicSet_r14, 1, 2, false, internal.decode_SoundingRS_AperiodicSet_r14);
                     } else {
                         v.sounding_rs_ul_aperiodic_config_dedicated_list_r14 = null;
                     }
                     if (p_6) {
                         payload.setPath("PhysicalConfigDedicatedSCell_r10.soundingRS-UL-ConfigDedicatedApUpPTsExtList-r14");
-                        v.sounding_rs_ul_config_dedicated_ap_up_p_ts_ext_list_r14 = try runtime.decodeList(payload, root.SoundingRS_AperiodicSetUpPTsExt_r14, 1, 4, false, root.decode_SoundingRS_AperiodicSetUpPTsExt_r14);
+                        v.sounding_rs_ul_config_dedicated_ap_up_p_ts_ext_list_r14 = try runtime.decodeList(payload, root.SoundingRS_AperiodicSetUpPTsExt_r14, 1, 4, false, internal.decode_SoundingRS_AperiodicSetUpPTsExt_r14);
                     } else {
                         v.sounding_rs_ul_config_dedicated_ap_up_p_ts_ext_list_r14 = null;
                     }
                     if (p_7) {
                         payload.setPath("PhysicalConfigDedicatedSCell_r10.must-Config-r14");
-                        v.must_config_r14 = try root.decode_PhysicalConfigDedicatedSCell_r10_Must_Config_r14(payload);
+                        v.must_config_r14 = try internal.decode_PhysicalConfigDedicatedSCell_r10_Must_Config_r14(payload);
                     } else {
                         v.must_config_r14 = null;
                     }
                     if (p_8) {
                         payload.setPath("PhysicalConfigDedicatedSCell_r10.pusch-ConfigDedicated-v1430");
-                        v.pusch_config_dedicated_v1430 = try root.decode_PUSCH_ConfigDedicatedSCell_v1430(payload);
+                        v.pusch_config_dedicated_v1430 = try internal.decode_PUSCH_ConfigDedicatedSCell_v1430(payload);
                     } else {
                         v.pusch_config_dedicated_v1430 = null;
                     }
                     if (p_9) {
                         payload.setPath("PhysicalConfigDedicatedSCell_r10.csi-RS-Config-v1430");
-                        v.csi_rs_config_v1430 = try root.decode_CSI_RS_Config_v1430(payload);
+                        v.csi_rs_config_v1430 = try internal.decode_CSI_RS_Config_v1430(payload);
                     } else {
                         v.csi_rs_config_v1430 = null;
                     }
                     if (p_10) {
                         payload.setPath("PhysicalConfigDedicatedSCell_r10.csi-RS-ConfigZP-ApList-r14");
-                        v.csi_rs_config_zp_ap_list_r14 = try root.decode_CSI_RS_ConfigZP_ApList_r14(payload);
+                        v.csi_rs_config_zp_ap_list_r14 = try internal.decode_CSI_RS_ConfigZP_ApList_r14(payload);
                     } else {
                         v.csi_rs_config_zp_ap_list_r14 = null;
                     }
                     if (p_11) {
                         payload.setPath("PhysicalConfigDedicatedSCell_r10.cqi-ReportConfig-v1430");
-                        v.cqi_report_config_v1430 = try root.decode_CQI_ReportConfig_v1430(payload);
+                        v.cqi_report_config_v1430 = try internal.decode_CQI_ReportConfig_v1430(payload);
                     } else {
                         v.cqi_report_config_v1430 = null;
                     }
@@ -1235,7 +1256,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!PhysicalConfigDedicatedSCel
                     }
                     if (p_13) {
                         payload.setPath("PhysicalConfigDedicatedSCell_r10.pdsch-ConfigDedicatedSCell-v1430");
-                        v.pdsch_config_dedicated_s_cell_v1430 = try root.decode_PDSCH_ConfigDedicatedSCell_v1430(payload);
+                        v.pdsch_config_dedicated_s_cell_v1430 = try internal.decode_PDSCH_ConfigDedicatedSCell_v1430(payload);
                     } else {
                         v.pdsch_config_dedicated_s_cell_v1430 = null;
                     }
@@ -1244,7 +1265,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!PhysicalConfigDedicatedSCel
                     const p_0 = try payload.decodeBoolean();
                     if (p_0) {
                         payload.setPath("PhysicalConfigDedicatedSCell_r10.csi-RS-Config-v1480");
-                        v.csi_rs_config_v1480 = try root.decode_CSI_RS_Config_v1480(payload);
+                        v.csi_rs_config_v1480 = try internal.decode_CSI_RS_Config_v1480(payload);
                     } else {
                         v.csi_rs_config_v1480 = null;
                     }
@@ -1263,67 +1284,67 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!PhysicalConfigDedicatedSCel
                     const p_10 = try payload.decodeBoolean();
                     if (p_0) {
                         payload.setPath("PhysicalConfigDedicatedSCell_r10.physicalConfigDedicatedSTTI-r15");
-                        v.physical_config_dedicated_stti_r15 = try root.decode_PhysicalConfigDedicatedSTTI_r15(payload);
+                        v.physical_config_dedicated_stti_r15 = try internal.decode_PhysicalConfigDedicatedSTTI_r15(payload);
                     } else {
                         v.physical_config_dedicated_stti_r15 = null;
                     }
                     if (p_1) {
                         payload.setPath("PhysicalConfigDedicatedSCell_r10.pdsch-ConfigDedicated-v1530");
-                        v.pdsch_config_dedicated_v1530 = try root.decode_PDSCH_ConfigDedicated_v1530(payload);
+                        v.pdsch_config_dedicated_v1530 = try internal.decode_PDSCH_ConfigDedicated_v1530(payload);
                     } else {
                         v.pdsch_config_dedicated_v1530 = null;
                     }
                     if (p_2) {
                         payload.setPath("PhysicalConfigDedicatedSCell_r10.dummy");
-                        v.dummy = try root.decode_CQI_ReportConfig_v1530(payload);
+                        v.dummy = try internal.decode_CQI_ReportConfig_v1530(payload);
                     } else {
                         v.dummy = null;
                     }
                     if (p_3) {
                         payload.setPath("PhysicalConfigDedicatedSCell_r10.cqi-ReportConfigSCell-r15");
-                        v.cqi_report_config_s_cell_r15 = try root.decode_CQI_ReportConfigSCell_r15(payload);
+                        v.cqi_report_config_s_cell_r15 = try internal.decode_CQI_ReportConfigSCell_r15(payload);
                     } else {
                         v.cqi_report_config_s_cell_r15 = null;
                     }
                     if (p_4) {
                         payload.setPath("PhysicalConfigDedicatedSCell_r10.cqi-ShortConfigSCell-r15");
-                        v.cqi_short_config_s_cell_r15 = try root.decode_CQI_ShortConfigSCell_r15(payload);
+                        v.cqi_short_config_s_cell_r15 = try internal.decode_CQI_ShortConfigSCell_r15(payload);
                     } else {
                         v.cqi_short_config_s_cell_r15 = null;
                     }
                     if (p_5) {
                         payload.setPath("PhysicalConfigDedicatedSCell_r10.csi-RS-Config-v1530");
-                        v.csi_rs_config_v1530 = try root.decode_CSI_RS_Config_v1530(payload);
+                        v.csi_rs_config_v1530 = try internal.decode_CSI_RS_Config_v1530(payload);
                     } else {
                         v.csi_rs_config_v1530 = null;
                     }
                     if (p_6) {
                         payload.setPath("PhysicalConfigDedicatedSCell_r10.uplinkPowerControlDedicatedSCell-v1530");
-                        v.uplink_power_control_dedicated_s_cell_v1530 = try root.decode_UplinkPowerControlDedicated_v1530(payload);
+                        v.uplink_power_control_dedicated_s_cell_v1530 = try internal.decode_UplinkPowerControlDedicated_v1530(payload);
                     } else {
                         v.uplink_power_control_dedicated_s_cell_v1530 = null;
                     }
                     if (p_7) {
                         payload.setPath("PhysicalConfigDedicatedSCell_r10.laa-SCellConfiguration-v1530");
-                        v.laa_s_cell_configuration_v1530 = try root.decode_LAA_SCellConfiguration_v1530(payload);
+                        v.laa_s_cell_configuration_v1530 = try internal.decode_LAA_SCellConfiguration_v1530(payload);
                     } else {
                         v.laa_s_cell_configuration_v1530 = null;
                     }
                     if (p_8) {
                         payload.setPath("PhysicalConfigDedicatedSCell_r10.pusch-ConfigDedicated-v1530");
-                        v.pusch_config_dedicated_v1530 = try root.decode_PUSCH_ConfigDedicatedScell_v1530(payload);
+                        v.pusch_config_dedicated_v1530 = try internal.decode_PUSCH_ConfigDedicatedScell_v1530(payload);
                     } else {
                         v.pusch_config_dedicated_v1530 = null;
                     }
                     if (p_9) {
                         payload.setPath("PhysicalConfigDedicatedSCell_r10.semiStaticCFI-Config-r15");
-                        v.semi_static_cfi_config_r15 = try root.decode_PhysicalConfigDedicatedSCell_r10_SemiStaticCFI_Config_r15(payload);
+                        v.semi_static_cfi_config_r15 = try internal.decode_PhysicalConfigDedicatedSCell_r10_SemiStaticCFI_Config_r15(payload);
                     } else {
                         v.semi_static_cfi_config_r15 = null;
                     }
                     if (p_10) {
                         payload.setPath("PhysicalConfigDedicatedSCell_r10.blindPDSCH-Repetition-Config-r15");
-                        v.blind_pdsch_repetition_config_r15 = try root.decode_PhysicalConfigDedicatedSCell_r10_BlindPDSCH_Repetition_Config_r15(payload);
+                        v.blind_pdsch_repetition_config_r15 = try internal.decode_PhysicalConfigDedicatedSCell_r10_BlindPDSCH_Repetition_Config_r15(payload);
                     } else {
                         v.blind_pdsch_repetition_config_r15 = null;
                     }
@@ -1332,7 +1353,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!PhysicalConfigDedicatedSCel
                     const p_0 = try payload.decodeBoolean();
                     if (p_0) {
                         payload.setPath("PhysicalConfigDedicatedSCell_r10.spucch-Config-v1550");
-                        v.spucch_config_v1550 = try root.decode_SPUCCH_Config_v1550(payload);
+                        v.spucch_config_v1550 = try internal.decode_SPUCCH_Config_v1550(payload);
                     } else {
                         v.spucch_config_v1550 = null;
                     }
@@ -1344,25 +1365,25 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!PhysicalConfigDedicatedSCel
                     const p_3 = try payload.decodeBoolean();
                     if (p_0) {
                         payload.setPath("PhysicalConfigDedicatedSCell_r10.soundingRS-UL-ConfigDedicatedAdd-r16");
-                        v.sounding_rs_ul_config_dedicated_add_r16 = try root.decode_SetupRelease(payload);
+                        v.sounding_rs_ul_config_dedicated_add_r16 = try internal.decode_SetupRelease(payload);
                     } else {
                         v.sounding_rs_ul_config_dedicated_add_r16 = null;
                     }
                     if (p_1) {
                         payload.setPath("PhysicalConfigDedicatedSCell_r10.uplinkPowerControlAddSRS-r16");
-                        v.uplink_power_control_add_srs_r16 = try root.decode_SetupRelease(payload);
+                        v.uplink_power_control_add_srs_r16 = try internal.decode_SetupRelease(payload);
                     } else {
                         v.uplink_power_control_add_srs_r16 = null;
                     }
                     if (p_2) {
                         payload.setPath("PhysicalConfigDedicatedSCell_r10.soundingRS-VirtualCellID-r16");
-                        v.sounding_rs_virtual_cell_id_r16 = try root.decode_SetupRelease(payload);
+                        v.sounding_rs_virtual_cell_id_r16 = try internal.decode_SetupRelease(payload);
                     } else {
                         v.sounding_rs_virtual_cell_id_r16 = null;
                     }
                     if (p_3) {
                         payload.setPath("PhysicalConfigDedicatedSCell_r10.widebandPRG-r16");
-                        v.wideband_prg_r16 = try root.decode_SetupRelease(payload);
+                        v.wideband_prg_r16 = try internal.decode_SetupRelease(payload);
                     } else {
                         v.wideband_prg_r16 = null;
                     }

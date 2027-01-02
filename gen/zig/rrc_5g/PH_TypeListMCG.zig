@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // PH_TypeListMCG is a SEQUENCE OF type
 pub const PH_TypeListMCG = []root.PH_InfoMCG;
@@ -11,7 +12,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const PH_TypeListMCG) runtime.Error!v
     b.setPath("PH_TypeListMCG");
     try runtime.encodeList(b, root.PH_InfoMCG, v.*, 1, root.maxNrofServingCells, false, struct {
         fn item(enc: *runtime.Encoder, item_val: *const root.PH_InfoMCG) runtime.Error!void {
-            try root.encode_PH_InfoMCG(enc, &item_val.*);
+            try internal.encode_PH_InfoMCG(enc, &item_val.*);
         }
     }.item);
 }
@@ -22,7 +23,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!PH_TypeListMCG {
     b.setPath("PH_TypeListMCG");
     return try runtime.decodeList(b, root.PH_InfoMCG, 1, root.maxNrofServingCells, false, struct {
         fn item(dec: *runtime.Decoder) runtime.Error!root.PH_InfoMCG {
-            return try root.decode_PH_InfoMCG(dec);
+            return try internal.decode_PH_InfoMCG(dec);
         }
     }.item);
 }

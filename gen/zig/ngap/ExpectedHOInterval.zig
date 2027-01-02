@@ -3,18 +3,29 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // ExpectedHOInterval is an ENUMERATED type
-pub const ExpectedHOInterval = i64;
+pub const ExpectedHOInterval = enum(i64) {
+    sec15 = 0,
+    sec30 = 1,
+    sec60 = 2,
+    sec90 = 3,
+    sec120 = 4,
+    sec180 = 5,
+    long_time = 6,
+    _,
+};
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const ExpectedHOInterval) runtime.Error!void {
     b.setPath("ExpectedHOInterval");
-    if (v.* < 7) {
+    const _int: i64 = @intFromEnum(v.*);
+    if (_int < 7) {
         try b.encodeBoolean(false);
-        try b.encodeConstrainedInt(v.*, 0, 6);
+        try b.encodeConstrainedInt(_int, 0, 6);
     } else {
         try b.encodeBoolean(true);
-        try b.encodeNormallySmallLength(v.* - 7);
+        try b.encodeNormallySmallLength(_int - 7);
     }
 }
 
@@ -25,9 +36,20 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!ExpectedHOInterval {
     const ext = try b.decodeBoolean();
     if (ext) {
         const ns = try b.decodeNormallySmallLength();
-        return 7 + ns;
+        const _raw = std.math.add(i64, 7, ns) catch return b.fail(error.ConstraintViolation);
+        return @enumFromInt(_raw);
     }
-    return try b.decodeConstrainedInt(0, 6);
+    const _raw = try b.decodeConstrainedInt(0, 6);
+    return switch (_raw) {
+        0 => .sec15,
+        1 => .sec30,
+        2 => .sec60,
+        3 => .sec90,
+        4 => .sec120,
+        5 => .sec180,
+        6 => .long_time,
+        else => return b.fail(error.InvalidEnum),
+    };
 }
 
 pub fn validateImpl(v: *const ExpectedHOInterval) runtime.Error!void { _ = v; }

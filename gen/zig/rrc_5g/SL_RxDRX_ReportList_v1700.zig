@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // SL_RxDRX_ReportList_v1700 is a SEQUENCE OF type
 pub const SL_RxDRX_ReportList_v1700 = []root.SL_RxDRX_Report_v1700;
@@ -11,7 +12,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const SL_RxDRX_ReportList_v1700) runt
     b.setPath("SL_RxDRX_ReportList_v1700");
     try runtime.encodeList(b, root.SL_RxDRX_Report_v1700, v.*, 1, 32, false, struct {
         fn item(enc: *runtime.Encoder, item_val: *const root.SL_RxDRX_Report_v1700) runtime.Error!void {
-            try root.encode_SL_RxDRX_Report_v1700(enc, &item_val.*);
+            try internal.encode_SL_RxDRX_Report_v1700(enc, &item_val.*);
         }
     }.item);
 }
@@ -22,7 +23,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SL_RxDRX_ReportList_v1700 {
     b.setPath("SL_RxDRX_ReportList_v1700");
     return try runtime.decodeList(b, root.SL_RxDRX_Report_v1700, 1, 32, false, struct {
         fn item(dec: *runtime.Decoder) runtime.Error!root.SL_RxDRX_Report_v1700 {
-            return try root.decode_SL_RxDRX_Report_v1700(dec);
+            return try internal.decode_SL_RxDRX_Report_v1700(dec);
         }
     }.item);
 }

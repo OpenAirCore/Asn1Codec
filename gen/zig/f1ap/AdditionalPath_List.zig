@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // AdditionalPath_List is a SEQUENCE OF type
 pub const AdditionalPath_List = []root.AdditionalPath_Item;
@@ -11,7 +12,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const AdditionalPath_List) runtime.Er
     b.setPath("AdditionalPath_List");
     try runtime.encodeList(b, root.AdditionalPath_Item, v.*, 1, root.maxnoofPath, false, struct {
         fn item(enc: *runtime.Encoder, item_val: *const root.AdditionalPath_Item) runtime.Error!void {
-            try root.encode_AdditionalPath_Item(enc, &item_val.*);
+            try internal.encode_AdditionalPath_Item(enc, &item_val.*);
         }
     }.item);
 }
@@ -22,7 +23,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!AdditionalPath_List {
     b.setPath("AdditionalPath_List");
     return try runtime.decodeList(b, root.AdditionalPath_Item, 1, root.maxnoofPath, false, struct {
         fn item(dec: *runtime.Decoder) runtime.Error!root.AdditionalPath_Item {
-            return try root.decode_AdditionalPath_Item(dec);
+            return try internal.decode_AdditionalPath_Item(dec);
         }
     }.item);
 }

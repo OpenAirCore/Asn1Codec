@@ -3,41 +3,62 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
+
+pub const UL_AM_RLC_MaxRetxThreshold = enum(i64) { t1 = 0, t2 = 1, t3 = 2, t4 = 3, t6 = 4, t8 = 5, t16 = 6, t32 = 7, };
 
 // UL_AM_RLC is a SEQUENCE type
 pub const UL_AM_RLC = struct {
-    t_poll_retransmit: root.T_PollRetransmit = 0,
-    poll_pdu: root.PollPDU = 0,
-    poll_byte: root.PollByte = 0,
-    max_retx_threshold: i64 = 0,
+    t_poll_retransmit: root.T_PollRetransmit = @as(root.T_PollRetransmit, .ms5),
+    poll_pdu: root.PollPDU = @as(root.PollPDU, .p4),
+    poll_byte: root.PollByte = @as(root.PollByte, .kb25),
+    max_retx_threshold: UL_AM_RLC_MaxRetxThreshold = @as(UL_AM_RLC_MaxRetxThreshold, .t1),
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const UL_AM_RLC) runtime.Error!void {
     b.setPath("UL_AM_RLC");
     b.setPath("UL_AM_RLC.t-PollRetransmit");
-    try root.encode_T_PollRetransmit(b, &v.t_poll_retransmit);
+    try internal.encode_T_PollRetransmit(b, &v.t_poll_retransmit);
     b.setPath("UL_AM_RLC.pollPDU");
-    try root.encode_PollPDU(b, &v.poll_pdu);
+    try internal.encode_PollPDU(b, &v.poll_pdu);
     b.setPath("UL_AM_RLC.pollByte");
-    try root.encode_PollByte(b, &v.poll_byte);
+    try internal.encode_PollByte(b, &v.poll_byte);
     b.setPath("UL_AM_RLC.maxRetxThreshold");
-    try b.encodeEnumerated(@as(i64, v.max_retx_threshold), 8);
+    const _enum_int_482: i64 = @intFromEnum(v.max_retx_threshold);
+    try b.encodeEnumerated(_enum_int_482, 8);
 }
 
 pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!UL_AM_RLC {
@@ -46,13 +67,13 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!UL_AM_RLC {
     b.setPath("UL_AM_RLC");
     var v: UL_AM_RLC = .{};
     b.setPath("UL_AM_RLC.t-PollRetransmit");
-    v.t_poll_retransmit = try root.decode_T_PollRetransmit(b);
+    v.t_poll_retransmit = try internal.decode_T_PollRetransmit(b);
     b.setPath("UL_AM_RLC.pollPDU");
-    v.poll_pdu = try root.decode_PollPDU(b);
+    v.poll_pdu = try internal.decode_PollPDU(b);
     b.setPath("UL_AM_RLC.pollByte");
-    v.poll_byte = try root.decode_PollByte(b);
+    v.poll_byte = try internal.decode_PollByte(b);
     b.setPath("UL_AM_RLC.maxRetxThreshold");
-    v.max_retx_threshold = try b.decodeEnumerated(8);
+    v.max_retx_threshold = @enumFromInt(try b.decodeEnumerated(8));
     return v;
 }
 

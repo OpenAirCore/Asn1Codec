@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // InitialUEMessage_IEsValue is a CHOICE type for InitialUEMessage_IEs values
 pub const InitialUEMessage_IEsValue = union(enum) {
@@ -25,20 +26,37 @@ pub const InitialUEMessage_IEsValue = union(enum) {
     npn_access_information: *root.NPN_AccessInformation,
     red_cap_indication: *root.RedCapIndication,
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
@@ -68,55 +86,55 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const InitialUEMessage_IEsValue) runt
     switch (v.*) {
         .none => {},
         .ran_ue_ngap_id => |payload| {
-            try root.encode_RAN_UE_NGAP_ID(b, payload);
+            try internal.encode_RAN_UE_NGAP_ID(b, payload);
         },
         .nas_pdu => |payload| {
-            try root.encode_NAS_PDU(b, payload);
+            try internal.encode_NAS_PDU(b, payload);
         },
         .user_location_information => |payload| {
-            try root.encode_UserLocationInformation(b, payload);
+            try internal.encode_UserLocationInformation(b, payload);
         },
         .rrc_establishment_cause => |payload| {
-            try root.encode_RRCEstablishmentCause(b, payload);
+            try internal.encode_RRCEstablishmentCause(b, payload);
         },
         .five_g_s_tmsi => |payload| {
-            try root.encode_FiveG_S_TMSI(b, payload);
+            try internal.encode_FiveG_S_TMSI(b, payload);
         },
         .amf_set_id => |payload| {
-            try root.encode_AMFSetID(b, payload);
+            try internal.encode_AMFSetID(b, payload);
         },
         .ue_context_request => |payload| {
-            try root.encode_UEContextRequest(b, payload);
+            try internal.encode_UEContextRequest(b, payload);
         },
         .allowed_nssai => |payload| {
-            try root.encode_AllowedNSSAI(b, payload);
+            try internal.encode_AllowedNSSAI(b, payload);
         },
         .source_to_target_amf_information_reroute => |payload| {
-            try root.encode_SourceToTarget_AMFInformationReroute(b, payload);
+            try internal.encode_SourceToTarget_AMFInformationReroute(b, payload);
         },
         .plmn_identity => |payload| {
-            try root.encode_PLMNIdentity(b, payload);
+            try internal.encode_PLMNIdentity(b, payload);
         },
         .iab_node_indication => |payload| {
-            try root.encode_IABNodeIndication(b, payload);
+            try internal.encode_IABNodeIndication(b, payload);
         },
         .c_emode_b_support_indicator => |payload| {
-            try root.encode_CEmodeBSupport_Indicator(b, payload);
+            try internal.encode_CEmodeBSupport_Indicator(b, payload);
         },
         .ltem_indication => |payload| {
-            try root.encode_LTEM_Indication(b, payload);
+            try internal.encode_LTEM_Indication(b, payload);
         },
         .edt_session => |payload| {
-            try root.encode_EDT_Session(b, payload);
+            try internal.encode_EDT_Session(b, payload);
         },
         .authenticated_indication => |payload| {
-            try root.encode_AuthenticatedIndication(b, payload);
+            try internal.encode_AuthenticatedIndication(b, payload);
         },
         .npn_access_information => |payload| {
-            try root.encode_NPN_AccessInformation(b, payload);
+            try internal.encode_NPN_AccessInformation(b, payload);
         },
         .red_cap_indication => |payload| {
-            try root.encode_RedCapIndication(b, payload);
+            try internal.encode_RedCapIndication(b, payload);
         },
     }
 }
@@ -130,7 +148,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!InitialUEMessage_IEsValue {
         0 => {
             if (b.encoding == .aper) b.alignToByte();
             var val_tmp: root.RAN_UE_NGAP_ID = undefined;
-            val_tmp = try root.decode_RAN_UE_NGAP_ID(b);
+            val_tmp = try internal.decode_RAN_UE_NGAP_ID(b);
             const ptr = try b.create(root.RAN_UE_NGAP_ID);
             ptr.* = val_tmp;
             return .{ .ran_ue_ngap_id = ptr };
@@ -138,7 +156,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!InitialUEMessage_IEsValue {
         1 => {
             if (b.encoding == .aper) b.alignToByte();
             var val_tmp: root.NAS_PDU = undefined;
-            val_tmp = try root.decode_NAS_PDU(b);
+            val_tmp = try internal.decode_NAS_PDU(b);
             const ptr = try b.create(root.NAS_PDU);
             ptr.* = val_tmp;
             return .{ .nas_pdu = ptr };
@@ -146,7 +164,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!InitialUEMessage_IEsValue {
         2 => {
             if (b.encoding == .aper) b.alignToByte();
             var val_tmp: root.UserLocationInformation = undefined;
-            val_tmp = try root.decode_UserLocationInformation(b);
+            val_tmp = try internal.decode_UserLocationInformation(b);
             const ptr = try b.create(root.UserLocationInformation);
             ptr.* = val_tmp;
             return .{ .user_location_information = ptr };
@@ -154,7 +172,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!InitialUEMessage_IEsValue {
         3 => {
             if (b.encoding == .aper) b.alignToByte();
             var val_tmp: root.RRCEstablishmentCause = undefined;
-            val_tmp = try root.decode_RRCEstablishmentCause(b);
+            val_tmp = try internal.decode_RRCEstablishmentCause(b);
             const ptr = try b.create(root.RRCEstablishmentCause);
             ptr.* = val_tmp;
             return .{ .rrc_establishment_cause = ptr };
@@ -162,7 +180,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!InitialUEMessage_IEsValue {
         4 => {
             if (b.encoding == .aper) b.alignToByte();
             var val_tmp: root.FiveG_S_TMSI = undefined;
-            val_tmp = try root.decode_FiveG_S_TMSI(b);
+            val_tmp = try internal.decode_FiveG_S_TMSI(b);
             const ptr = try b.create(root.FiveG_S_TMSI);
             ptr.* = val_tmp;
             return .{ .five_g_s_tmsi = ptr };
@@ -170,7 +188,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!InitialUEMessage_IEsValue {
         5 => {
             if (b.encoding == .aper) b.alignToByte();
             var val_tmp: root.AMFSetID = undefined;
-            val_tmp = try root.decode_AMFSetID(b);
+            val_tmp = try internal.decode_AMFSetID(b);
             const ptr = try b.create(root.AMFSetID);
             ptr.* = val_tmp;
             return .{ .amf_set_id = ptr };
@@ -178,7 +196,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!InitialUEMessage_IEsValue {
         6 => {
             if (b.encoding == .aper) b.alignToByte();
             var val_tmp: root.UEContextRequest = undefined;
-            val_tmp = try root.decode_UEContextRequest(b);
+            val_tmp = try internal.decode_UEContextRequest(b);
             const ptr = try b.create(root.UEContextRequest);
             ptr.* = val_tmp;
             return .{ .ue_context_request = ptr };
@@ -186,7 +204,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!InitialUEMessage_IEsValue {
         7 => {
             if (b.encoding == .aper) b.alignToByte();
             var val_tmp: root.AllowedNSSAI = undefined;
-            val_tmp = try root.decode_AllowedNSSAI(b);
+            val_tmp = try internal.decode_AllowedNSSAI(b);
             const ptr = try b.create(root.AllowedNSSAI);
             ptr.* = val_tmp;
             return .{ .allowed_nssai = ptr };
@@ -194,7 +212,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!InitialUEMessage_IEsValue {
         8 => {
             if (b.encoding == .aper) b.alignToByte();
             var val_tmp: root.SourceToTarget_AMFInformationReroute = undefined;
-            val_tmp = try root.decode_SourceToTarget_AMFInformationReroute(b);
+            val_tmp = try internal.decode_SourceToTarget_AMFInformationReroute(b);
             const ptr = try b.create(root.SourceToTarget_AMFInformationReroute);
             ptr.* = val_tmp;
             return .{ .source_to_target_amf_information_reroute = ptr };
@@ -202,7 +220,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!InitialUEMessage_IEsValue {
         9 => {
             if (b.encoding == .aper) b.alignToByte();
             var val_tmp: root.PLMNIdentity = undefined;
-            val_tmp = try root.decode_PLMNIdentity(b);
+            val_tmp = try internal.decode_PLMNIdentity(b);
             const ptr = try b.create(root.PLMNIdentity);
             ptr.* = val_tmp;
             return .{ .plmn_identity = ptr };
@@ -210,7 +228,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!InitialUEMessage_IEsValue {
         10 => {
             if (b.encoding == .aper) b.alignToByte();
             var val_tmp: root.IABNodeIndication = undefined;
-            val_tmp = try root.decode_IABNodeIndication(b);
+            val_tmp = try internal.decode_IABNodeIndication(b);
             const ptr = try b.create(root.IABNodeIndication);
             ptr.* = val_tmp;
             return .{ .iab_node_indication = ptr };
@@ -218,7 +236,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!InitialUEMessage_IEsValue {
         11 => {
             if (b.encoding == .aper) b.alignToByte();
             var val_tmp: root.CEmodeBSupport_Indicator = undefined;
-            val_tmp = try root.decode_CEmodeBSupport_Indicator(b);
+            val_tmp = try internal.decode_CEmodeBSupport_Indicator(b);
             const ptr = try b.create(root.CEmodeBSupport_Indicator);
             ptr.* = val_tmp;
             return .{ .c_emode_b_support_indicator = ptr };
@@ -226,7 +244,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!InitialUEMessage_IEsValue {
         12 => {
             if (b.encoding == .aper) b.alignToByte();
             var val_tmp: root.LTEM_Indication = undefined;
-            val_tmp = try root.decode_LTEM_Indication(b);
+            val_tmp = try internal.decode_LTEM_Indication(b);
             const ptr = try b.create(root.LTEM_Indication);
             ptr.* = val_tmp;
             return .{ .ltem_indication = ptr };
@@ -234,7 +252,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!InitialUEMessage_IEsValue {
         13 => {
             if (b.encoding == .aper) b.alignToByte();
             var val_tmp: root.EDT_Session = undefined;
-            val_tmp = try root.decode_EDT_Session(b);
+            val_tmp = try internal.decode_EDT_Session(b);
             const ptr = try b.create(root.EDT_Session);
             ptr.* = val_tmp;
             return .{ .edt_session = ptr };
@@ -242,7 +260,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!InitialUEMessage_IEsValue {
         14 => {
             if (b.encoding == .aper) b.alignToByte();
             var val_tmp: root.AuthenticatedIndication = undefined;
-            val_tmp = try root.decode_AuthenticatedIndication(b);
+            val_tmp = try internal.decode_AuthenticatedIndication(b);
             const ptr = try b.create(root.AuthenticatedIndication);
             ptr.* = val_tmp;
             return .{ .authenticated_indication = ptr };
@@ -250,7 +268,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!InitialUEMessage_IEsValue {
         15 => {
             if (b.encoding == .aper) b.alignToByte();
             var val_tmp: root.NPN_AccessInformation = undefined;
-            val_tmp = try root.decode_NPN_AccessInformation(b);
+            val_tmp = try internal.decode_NPN_AccessInformation(b);
             const ptr = try b.create(root.NPN_AccessInformation);
             ptr.* = val_tmp;
             return .{ .npn_access_information = ptr };
@@ -258,7 +276,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!InitialUEMessage_IEsValue {
         16 => {
             if (b.encoding == .aper) b.alignToByte();
             var val_tmp: root.RedCapIndication = undefined;
-            val_tmp = try root.decode_RedCapIndication(b);
+            val_tmp = try internal.decode_RedCapIndication(b);
             const ptr = try b.create(root.RedCapIndication);
             ptr.* = val_tmp;
             return .{ .red_cap_indication = ptr };

@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // OTDOACells is a SEQUENCE OF type
 pub const OTDOACells = []root.OTDOACells_Item;
@@ -11,7 +12,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const OTDOACells) runtime.Error!void 
     b.setPath("OTDOACells");
     try runtime.encodeList(b, root.OTDOACells_Item, v.*, 1, root.maxCellinRANnode, false, struct {
         fn item(enc: *runtime.Encoder, item_val: *const root.OTDOACells_Item) runtime.Error!void {
-            try root.encode_OTDOACells_Item(enc, &item_val.*);
+            try internal.encode_OTDOACells_Item(enc, &item_val.*);
         }
     }.item);
 }
@@ -22,7 +23,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!OTDOACells {
     b.setPath("OTDOACells");
     return try runtime.decodeList(b, root.OTDOACells_Item, 1, root.maxCellinRANnode, false, struct {
         fn item(dec: *runtime.Decoder) runtime.Error!root.OTDOACells_Item {
-            return try root.decode_OTDOACells_Item(dec);
+            return try internal.decode_OTDOACells_Item(dec);
         }
     }.item);
 }

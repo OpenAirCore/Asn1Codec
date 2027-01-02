@@ -3,26 +3,44 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // SL_Preconfiguration_r12_PreconfigComm_v1310 is a SEQUENCE type
 pub const SL_Preconfiguration_r12_PreconfigComm_v1310 = struct {
     comm_rx_pool_list_r13: root.SL_PreconfigCommRxPoolList_r13 = &.{},
     comm_tx_pool_list_r13: ?root.SL_PreconfigCommTxPoolList_r13 = null,
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
@@ -30,12 +48,12 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const SL_Preconfiguration_r12_Preconf
     b.setPath("SL_Preconfiguration_r12_PreconfigComm_v1310");
     try b.encodeBoolean(v.comm_tx_pool_list_r13 != null);
     b.setPath("SL_Preconfiguration_r12_PreconfigComm_v1310.commRxPoolList-r13");
-    try root.encode_SL_PreconfigCommRxPoolList_r13(b, &v.comm_rx_pool_list_r13);
+    try internal.encode_SL_PreconfigCommRxPoolList_r13(b, &v.comm_rx_pool_list_r13);
     if (v.comm_tx_pool_list_r13 != null) {
         b.setPath("SL_Preconfiguration_r12_PreconfigComm_v1310.commTxPoolList-r13");
         if (v.comm_tx_pool_list_r13) |*val| {
             runtime.ignore(val);
-            try root.encode_SL_PreconfigCommTxPoolList_r13(b, &val.*);
+            try internal.encode_SL_PreconfigCommTxPoolList_r13(b, &val.*);
         }
     }
 }
@@ -47,10 +65,10 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SL_Preconfiguration_r12_Pre
     var v: SL_Preconfiguration_r12_PreconfigComm_v1310 = .{};
     const _p_1 = try b.decodeBoolean();
     b.setPath("SL_Preconfiguration_r12_PreconfigComm_v1310.commRxPoolList-r13");
-    v.comm_rx_pool_list_r13 = try root.decode_SL_PreconfigCommRxPoolList_r13(b);
+    v.comm_rx_pool_list_r13 = try internal.decode_SL_PreconfigCommRxPoolList_r13(b);
     if (_p_1) {
         b.setPath("SL_Preconfiguration_r12_PreconfigComm_v1310.commTxPoolList-r13");
-        v.comm_tx_pool_list_r13 = try root.decode_SL_PreconfigCommTxPoolList_r13(b);
+        v.comm_tx_pool_list_r13 = try internal.decode_SL_PreconfigCommTxPoolList_r13(b);
     } else {
         v.comm_tx_pool_list_r13 = null;
     }

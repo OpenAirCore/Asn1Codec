@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // Additional_UL_NG_U_TNLatUPF_List is a SEQUENCE OF type
 pub const Additional_UL_NG_U_TNLatUPF_List = []root.Additional_UL_NG_U_TNLatUPF_Item;
@@ -11,7 +12,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const Additional_UL_NG_U_TNLatUPF_Lis
     b.setPath("Additional_UL_NG_U_TNLatUPF_List");
     try runtime.encodeList(b, root.Additional_UL_NG_U_TNLatUPF_Item, v.*, 1, root.maxnoofMultiConnectivityMinusOne, false, struct {
         fn item(enc: *runtime.Encoder, item_val: *const root.Additional_UL_NG_U_TNLatUPF_Item) runtime.Error!void {
-            try root.encode_Additional_UL_NG_U_TNLatUPF_Item(enc, &item_val.*);
+            try internal.encode_Additional_UL_NG_U_TNLatUPF_Item(enc, &item_val.*);
         }
     }.item);
 }
@@ -22,7 +23,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!Additional_UL_NG_U_TNLatUPF
     b.setPath("Additional_UL_NG_U_TNLatUPF_List");
     return try runtime.decodeList(b, root.Additional_UL_NG_U_TNLatUPF_Item, 1, root.maxnoofMultiConnectivityMinusOne, false, struct {
         fn item(dec: *runtime.Decoder) runtime.Error!root.Additional_UL_NG_U_TNLatUPF_Item {
-            return try root.decode_Additional_UL_NG_U_TNLatUPF_Item(dec);
+            return try internal.decode_Additional_UL_NG_U_TNLatUPF_Item(dec);
         }
     }.item);
 }

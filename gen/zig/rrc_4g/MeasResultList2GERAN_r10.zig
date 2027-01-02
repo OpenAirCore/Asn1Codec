@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // MeasResultList2GERAN_r10 is a SEQUENCE OF type
 pub const MeasResultList2GERAN_r10 = []root.MeasResultListGERAN;
@@ -11,7 +12,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const MeasResultList2GERAN_r10) runti
     b.setPath("MeasResultList2GERAN_r10");
     try runtime.encodeList(b, root.MeasResultListGERAN, v.*, 1, root.maxCellListGERAN, false, struct {
         fn item(enc: *runtime.Encoder, item_val: *const root.MeasResultListGERAN) runtime.Error!void {
-            try root.encode_MeasResultListGERAN(enc, &item_val.*);
+            try internal.encode_MeasResultListGERAN(enc, &item_val.*);
         }
     }.item);
 }
@@ -22,7 +23,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!MeasResultList2GERAN_r10 {
     b.setPath("MeasResultList2GERAN_r10");
     return try runtime.decodeList(b, root.MeasResultListGERAN, 1, root.maxCellListGERAN, false, struct {
         fn item(dec: *runtime.Decoder) runtime.Error!root.MeasResultListGERAN {
-            return try root.decode_MeasResultListGERAN(dec);
+            return try internal.decode_MeasResultListGERAN(dec);
         }
     }.item);
 }

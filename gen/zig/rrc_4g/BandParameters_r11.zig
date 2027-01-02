@@ -3,28 +3,48 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
+
+pub const BandParameters_r11_SupportedCSI_Proc_r11 = enum(i64) { n1 = 0, n3 = 1, n4 = 2, };
 
 // BandParameters_r11 is a SEQUENCE type
 pub const BandParameters_r11 = struct {
     band_eutra_r11: root.FreqBandIndicator_r11 = 0,
     band_parameters_ul_r11: ?root.BandParametersUL_r10 = null,
     band_parameters_dl_r11: ?root.BandParametersDL_r10 = null,
-    supported_csi_proc_r11: ?i64 = null,
+    supported_csi_proc_r11: ?BandParameters_r11_SupportedCSI_Proc_r11 = null,
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
@@ -34,26 +54,27 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const BandParameters_r11) runtime.Err
     try b.encodeBoolean(v.band_parameters_dl_r11 != null);
     try b.encodeBoolean(v.supported_csi_proc_r11 != null);
     b.setPath("BandParameters_r11.bandEUTRA-r11");
-    try root.encode_FreqBandIndicator_r11(b, &v.band_eutra_r11);
+    try internal.encode_FreqBandIndicator_r11(b, &v.band_eutra_r11);
     if (v.band_parameters_ul_r11 != null) {
         b.setPath("BandParameters_r11.bandParametersUL-r11");
         if (v.band_parameters_ul_r11) |*val| {
             runtime.ignore(val);
-            try root.encode_BandParametersUL_r10(b, &val.*);
+            try internal.encode_BandParametersUL_r10(b, &val.*);
         }
     }
     if (v.band_parameters_dl_r11 != null) {
         b.setPath("BandParameters_r11.bandParametersDL-r11");
         if (v.band_parameters_dl_r11) |*val| {
             runtime.ignore(val);
-            try root.encode_BandParametersDL_r10(b, &val.*);
+            try internal.encode_BandParametersDL_r10(b, &val.*);
         }
     }
     if (v.supported_csi_proc_r11 != null) {
         b.setPath("BandParameters_r11.supportedCSI-Proc-r11");
         if (v.supported_csi_proc_r11) |*val| {
             runtime.ignore(val);
-            try b.encodeEnumerated(@as(i64, val.*), 3);
+            const _enum_int_882: i64 = @intFromEnum(val.*);
+            try b.encodeEnumerated(_enum_int_882, 3);
         }
     }
 }
@@ -67,22 +88,22 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!BandParameters_r11 {
     const _p_2 = try b.decodeBoolean();
     const _p_3 = try b.decodeBoolean();
     b.setPath("BandParameters_r11.bandEUTRA-r11");
-    v.band_eutra_r11 = try root.decode_FreqBandIndicator_r11(b);
+    v.band_eutra_r11 = try internal.decode_FreqBandIndicator_r11(b);
     if (_p_1) {
         b.setPath("BandParameters_r11.bandParametersUL-r11");
-        v.band_parameters_ul_r11 = try root.decode_BandParametersUL_r10(b);
+        v.band_parameters_ul_r11 = try internal.decode_BandParametersUL_r10(b);
     } else {
         v.band_parameters_ul_r11 = null;
     }
     if (_p_2) {
         b.setPath("BandParameters_r11.bandParametersDL-r11");
-        v.band_parameters_dl_r11 = try root.decode_BandParametersDL_r10(b);
+        v.band_parameters_dl_r11 = try internal.decode_BandParametersDL_r10(b);
     } else {
         v.band_parameters_dl_r11 = null;
     }
     if (_p_3) {
         b.setPath("BandParameters_r11.supportedCSI-Proc-r11");
-        v.supported_csi_proc_r11 = try b.decodeEnumerated(3);
+        v.supported_csi_proc_r11 = @enumFromInt(try b.decodeEnumerated(3));
     } else {
         v.supported_csi_proc_r11 = null;
     }

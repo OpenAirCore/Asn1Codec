@@ -3,18 +3,29 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // BroadcastPeriodicity is an ENUMERATED type
-pub const BroadcastPeriodicity = i64;
+pub const BroadcastPeriodicity = enum(i64) {
+    ms80 = 0,
+    ms160 = 1,
+    ms320 = 2,
+    ms640 = 3,
+    ms1280 = 4,
+    ms2560 = 5,
+    ms5120 = 6,
+    _,
+};
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const BroadcastPeriodicity) runtime.Error!void {
     b.setPath("BroadcastPeriodicity");
-    if (v.* < 7) {
+    const _int: i64 = @intFromEnum(v.*);
+    if (_int < 7) {
         try b.encodeBoolean(false);
-        try b.encodeConstrainedInt(v.*, 0, 6);
+        try b.encodeConstrainedInt(_int, 0, 6);
     } else {
         try b.encodeBoolean(true);
-        try b.encodeNormallySmallLength(v.* - 7);
+        try b.encodeNormallySmallLength(_int - 7);
     }
 }
 
@@ -25,9 +36,20 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!BroadcastPeriodicity {
     const ext = try b.decodeBoolean();
     if (ext) {
         const ns = try b.decodeNormallySmallLength();
-        return 7 + ns;
+        const _raw = std.math.add(i64, 7, ns) catch return b.fail(error.ConstraintViolation);
+        return @enumFromInt(_raw);
     }
-    return try b.decodeConstrainedInt(0, 6);
+    const _raw = try b.decodeConstrainedInt(0, 6);
+    return switch (_raw) {
+        0 => .ms80,
+        1 => .ms160,
+        2 => .ms320,
+        3 => .ms640,
+        4 => .ms1280,
+        5 => .ms2560,
+        6 => .ms5120,
+        else => return b.fail(error.InvalidEnum),
+    };
 }
 
 pub fn validateImpl(v: *const BroadcastPeriodicity) runtime.Error!void { _ = v; }

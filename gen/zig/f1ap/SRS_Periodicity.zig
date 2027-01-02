@@ -3,18 +3,47 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // SRS_Periodicity is an ENUMERATED type
-pub const SRS_Periodicity = i64;
+pub const SRS_Periodicity = enum(i64) {
+    slot1 = 0,
+    slot2 = 1,
+    slot4 = 2,
+    slot5 = 3,
+    slot8 = 4,
+    slot10 = 5,
+    slot16 = 6,
+    slot20 = 7,
+    slot32 = 8,
+    slot40 = 9,
+    slot64 = 10,
+    slot80 = 11,
+    slot160 = 12,
+    slot320 = 13,
+    slot640 = 14,
+    slot1280 = 15,
+    slot2560 = 16,
+    slot5120 = 17,
+    slot10240 = 18,
+    slot40960 = 19,
+    slot81920 = 20,
+    slot128 = 21,
+    slot256 = 22,
+    slot512 = 23,
+    slot20480 = 24,
+    _,
+};
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const SRS_Periodicity) runtime.Error!void {
     b.setPath("SRS_Periodicity");
-    if (v.* < 21) {
+    const _int: i64 = @intFromEnum(v.*);
+    if (_int < 21) {
         try b.encodeBoolean(false);
-        try b.encodeConstrainedInt(v.*, 0, 20);
+        try b.encodeConstrainedInt(_int, 0, 20);
     } else {
         try b.encodeBoolean(true);
-        try b.encodeNormallySmallLength(v.* - 21);
+        try b.encodeNormallySmallLength(_int - 21);
     }
 }
 
@@ -25,9 +54,34 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SRS_Periodicity {
     const ext = try b.decodeBoolean();
     if (ext) {
         const ns = try b.decodeNormallySmallLength();
-        return 21 + ns;
+        const _raw = std.math.add(i64, 21, ns) catch return b.fail(error.ConstraintViolation);
+        return @enumFromInt(_raw);
     }
-    return try b.decodeConstrainedInt(0, 20);
+    const _raw = try b.decodeConstrainedInt(0, 20);
+    return switch (_raw) {
+        0 => .slot1,
+        1 => .slot2,
+        2 => .slot4,
+        3 => .slot5,
+        4 => .slot8,
+        5 => .slot10,
+        6 => .slot16,
+        7 => .slot20,
+        8 => .slot32,
+        9 => .slot40,
+        10 => .slot64,
+        11 => .slot80,
+        12 => .slot160,
+        13 => .slot320,
+        14 => .slot640,
+        15 => .slot1280,
+        16 => .slot2560,
+        17 => .slot5120,
+        18 => .slot10240,
+        19 => .slot40960,
+        20 => .slot81920,
+        else => return b.fail(error.InvalidEnum),
+    };
 }
 
 pub fn validateImpl(v: *const SRS_Periodicity) runtime.Error!void { _ = v; }

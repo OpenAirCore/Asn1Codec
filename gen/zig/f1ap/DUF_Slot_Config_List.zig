@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // DUF_Slot_Config_List is a SEQUENCE OF type
 pub const DUF_Slot_Config_List = []root.DUF_Slot_Config_Item;
@@ -11,7 +12,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const DUF_Slot_Config_List) runtime.E
     b.setPath("DUF_Slot_Config_List");
     try runtime.encodeList(b, root.DUF_Slot_Config_Item, v.*, 1, root.maxnoofDUFSlots, false, struct {
         fn item(enc: *runtime.Encoder, item_val: *const root.DUF_Slot_Config_Item) runtime.Error!void {
-            try root.encode_DUF_Slot_Config_Item(enc, &item_val.*);
+            try internal.encode_DUF_Slot_Config_Item(enc, &item_val.*);
         }
     }.item);
 }
@@ -22,7 +23,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!DUF_Slot_Config_List {
     b.setPath("DUF_Slot_Config_List");
     return try runtime.decodeList(b, root.DUF_Slot_Config_Item, 1, root.maxnoofDUFSlots, false, struct {
         fn item(dec: *runtime.Decoder) runtime.Error!root.DUF_Slot_Config_Item {
-            return try root.decode_DUF_Slot_Config_Item(dec);
+            return try internal.decode_DUF_Slot_Config_Item(dec);
         }
     }.item);
 }

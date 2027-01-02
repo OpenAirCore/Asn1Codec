@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // TNLAssociationList is a SEQUENCE OF type
 pub const TNLAssociationList = []root.TNLAssociationItem;
@@ -11,7 +12,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const TNLAssociationList) runtime.Err
     b.setPath("TNLAssociationList");
     try runtime.encodeList(b, root.TNLAssociationItem, v.*, 1, root.maxnoofTNLAssociations, false, struct {
         fn item(enc: *runtime.Encoder, item_val: *const root.TNLAssociationItem) runtime.Error!void {
-            try root.encode_TNLAssociationItem(enc, &item_val.*);
+            try internal.encode_TNLAssociationItem(enc, &item_val.*);
         }
     }.item);
 }
@@ -22,7 +23,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!TNLAssociationList {
     b.setPath("TNLAssociationList");
     return try runtime.decodeList(b, root.TNLAssociationItem, 1, root.maxnoofTNLAssociations, false, struct {
         fn item(dec: *runtime.Decoder) runtime.Error!root.TNLAssociationItem {
-            return try root.decode_TNLAssociationItem(dec);
+            return try internal.decode_TNLAssociationItem(dec);
         }
     }.item);
 }

@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // HandoverCommandTransfer_ExtIEsValue is a CHOICE type for HandoverCommandTransfer_ExtIEs values
 pub const HandoverCommandTransfer_ExtIEsValue = union(enum) {
@@ -13,20 +14,37 @@ pub const HandoverCommandTransfer_ExtIEsValue = union(enum) {
     data_forwarding_response_erab_list: *root.DataForwardingResponseERABList,
     qos_flow_list_with_cause: *root.QosFlowListWithCause,
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
@@ -44,19 +62,19 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const HandoverCommandTransfer_ExtIEsV
     switch (v.*) {
         .none => {},
         .qos_flow_per_tnl_information_list => |payload| {
-            try root.encode_QosFlowPerTNLInformationList(b, payload);
+            try internal.encode_QosFlowPerTNLInformationList(b, payload);
         },
         .up_transport_layer_information => |payload| {
-            try root.encode_UPTransportLayerInformation(b, payload);
+            try internal.encode_UPTransportLayerInformation(b, payload);
         },
         .up_transport_layer_information_list => |payload| {
-            try root.encode_UPTransportLayerInformationList(b, payload);
+            try internal.encode_UPTransportLayerInformationList(b, payload);
         },
         .data_forwarding_response_erab_list => |payload| {
-            try root.encode_DataForwardingResponseERABList(b, payload);
+            try internal.encode_DataForwardingResponseERABList(b, payload);
         },
         .qos_flow_list_with_cause => |payload| {
-            try root.encode_QosFlowListWithCause(b, payload);
+            try internal.encode_QosFlowListWithCause(b, payload);
         },
     }
 }
@@ -70,7 +88,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!HandoverCommandTransfer_Ext
         0 => {
             if (b.encoding == .aper) b.alignToByte();
             var val_tmp: root.QosFlowPerTNLInformationList = undefined;
-            val_tmp = try root.decode_QosFlowPerTNLInformationList(b);
+            val_tmp = try internal.decode_QosFlowPerTNLInformationList(b);
             const ptr = try b.create(root.QosFlowPerTNLInformationList);
             ptr.* = val_tmp;
             return .{ .qos_flow_per_tnl_information_list = ptr };
@@ -78,7 +96,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!HandoverCommandTransfer_Ext
         1 => {
             if (b.encoding == .aper) b.alignToByte();
             var val_tmp: root.UPTransportLayerInformation = undefined;
-            val_tmp = try root.decode_UPTransportLayerInformation(b);
+            val_tmp = try internal.decode_UPTransportLayerInformation(b);
             const ptr = try b.create(root.UPTransportLayerInformation);
             ptr.* = val_tmp;
             return .{ .up_transport_layer_information = ptr };
@@ -86,7 +104,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!HandoverCommandTransfer_Ext
         2 => {
             if (b.encoding == .aper) b.alignToByte();
             var val_tmp: root.UPTransportLayerInformationList = undefined;
-            val_tmp = try root.decode_UPTransportLayerInformationList(b);
+            val_tmp = try internal.decode_UPTransportLayerInformationList(b);
             const ptr = try b.create(root.UPTransportLayerInformationList);
             ptr.* = val_tmp;
             return .{ .up_transport_layer_information_list = ptr };
@@ -94,7 +112,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!HandoverCommandTransfer_Ext
         3 => {
             if (b.encoding == .aper) b.alignToByte();
             var val_tmp: root.DataForwardingResponseERABList = undefined;
-            val_tmp = try root.decode_DataForwardingResponseERABList(b);
+            val_tmp = try internal.decode_DataForwardingResponseERABList(b);
             const ptr = try b.create(root.DataForwardingResponseERABList);
             ptr.* = val_tmp;
             return .{ .data_forwarding_response_erab_list = ptr };
@@ -102,7 +120,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!HandoverCommandTransfer_Ext
         4 => {
             if (b.encoding == .aper) b.alignToByte();
             var val_tmp: root.QosFlowListWithCause = undefined;
-            val_tmp = try root.decode_QosFlowListWithCause(b);
+            val_tmp = try internal.decode_QosFlowListWithCause(b);
             const ptr = try b.create(root.QosFlowListWithCause);
             ptr.* = val_tmp;
             return .{ .qos_flow_list_with_cause = ptr };

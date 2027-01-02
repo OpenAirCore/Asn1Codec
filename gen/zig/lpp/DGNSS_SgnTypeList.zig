@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // DGNSS_SgnTypeList is a SEQUENCE OF type
 pub const DGNSS_SgnTypeList = []root.DGNSS_SgnTypeElement;
@@ -11,7 +12,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const DGNSS_SgnTypeList) runtime.Erro
     b.setPath("DGNSS_SgnTypeList");
     try runtime.encodeList(b, root.DGNSS_SgnTypeElement, v.*, 1, 3, false, struct {
         fn item(enc: *runtime.Encoder, item_val: *const root.DGNSS_SgnTypeElement) runtime.Error!void {
-            try root.encode_DGNSS_SgnTypeElement(enc, &item_val.*);
+            try internal.encode_DGNSS_SgnTypeElement(enc, &item_val.*);
         }
     }.item);
 }
@@ -22,7 +23,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!DGNSS_SgnTypeList {
     b.setPath("DGNSS_SgnTypeList");
     return try runtime.decodeList(b, root.DGNSS_SgnTypeElement, 1, 3, false, struct {
         fn item(dec: *runtime.Decoder) runtime.Error!root.DGNSS_SgnTypeElement {
-            return try root.decode_DGNSS_SgnTypeElement(dec);
+            return try internal.decode_DGNSS_SgnTypeElement(dec);
         }
     }.item);
 }

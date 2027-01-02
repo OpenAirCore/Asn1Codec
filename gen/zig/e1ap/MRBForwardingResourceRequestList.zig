@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // MRBForwardingResourceRequestList is a SEQUENCE OF type
 pub const MRBForwardingResourceRequestList = []root.MRBForwardingResourceRequest_Item;
@@ -11,7 +12,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const MRBForwardingResourceRequestLis
     b.setPath("MRBForwardingResourceRequestList");
     try runtime.encodeList(b, root.MRBForwardingResourceRequest_Item, v.*, 1, root.maxnoofQoSFlows, false, struct {
         fn item(enc: *runtime.Encoder, item_val: *const root.MRBForwardingResourceRequest_Item) runtime.Error!void {
-            try root.encode_MRBForwardingResourceRequest_Item(enc, &item_val.*);
+            try internal.encode_MRBForwardingResourceRequest_Item(enc, &item_val.*);
         }
     }.item);
 }
@@ -22,7 +23,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!MRBForwardingResourceReques
     b.setPath("MRBForwardingResourceRequestList");
     return try runtime.decodeList(b, root.MRBForwardingResourceRequest_Item, 1, root.maxnoofQoSFlows, false, struct {
         fn item(dec: *runtime.Decoder) runtime.Error!root.MRBForwardingResourceRequest_Item {
-            return try root.decode_MRBForwardingResourceRequest_Item(dec);
+            return try internal.decode_MRBForwardingResourceRequest_Item(dec);
         }
     }.item);
 }

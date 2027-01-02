@@ -3,27 +3,47 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
+
+pub const PRSMutingOption1_MutingBitRepetitionFactor = enum(i64) { rf1 = 0, rf2 = 1, rf4 = 2, rf8 = 3, _, };
 
 // PRSMutingOption1 is a SEQUENCE type
 pub const PRSMutingOption1 = struct {
     muting_pattern: root.DL_PRSMutingPattern = .{ .none = {} },
-    muting_bit_repetition_factor: i64 = 0,
+    muting_bit_repetition_factor: PRSMutingOption1_MutingBitRepetitionFactor = @as(PRSMutingOption1_MutingBitRepetitionFactor, .rf1),
     ie_extensions: ?[]root.PRSMutingOption1_ExtIEs = null,
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
@@ -31,20 +51,21 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const PRSMutingOption1) runtime.Error
     b.setPath("PRSMutingOption1");
     try b.encodeBoolean(v.ie_extensions != null);
     b.setPath("PRSMutingOption1.mutingPattern");
-    try root.encode_DL_PRSMutingPattern(b, &v.muting_pattern);
+    try internal.encode_DL_PRSMutingPattern(b, &v.muting_pattern);
     b.setPath("PRSMutingOption1.mutingBitRepetitionFactor");
-    if (v.muting_bit_repetition_factor < 4) {
+    const _enum_int_135: i64 = @intFromEnum(v.muting_bit_repetition_factor);
+    if (_enum_int_135 < 4) {
         try b.encodeBoolean(false);
-        try b.encodeConstrainedInt(@as(i64, v.muting_bit_repetition_factor), 0, 3);
+        try b.encodeConstrainedInt(_enum_int_135, 0, 3);
     } else {
         try b.encodeBoolean(true);
-        try b.encodeNormallySmallLength(@as(i64, v.muting_bit_repetition_factor) - 4);
+        try b.encodeNormallySmallLength(_enum_int_135 - 4);
     }
     if (v.ie_extensions != null) {
         b.setPath("PRSMutingOption1.iE-Extensions");
         if (v.ie_extensions) |*val| {
             runtime.ignore(val);
-            try runtime.encodeList(b, root.PRSMutingOption1_ExtIEs, val.*, 1, root.maxProtocolExtensions, false, root.encode_PRSMutingOption1_ExtIEs);
+            try runtime.encodeList(b, root.PRSMutingOption1_ExtIEs, val.*, 1, root.maxProtocolExtensions, false, internal.encode_PRSMutingOption1_ExtIEs);
         }
     }
 }
@@ -56,18 +77,19 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!PRSMutingOption1 {
     var v: PRSMutingOption1 = .{};
     const _p_2 = try b.decodeBoolean();
     b.setPath("PRSMutingOption1.mutingPattern");
-    v.muting_pattern = try root.decode_DL_PRSMutingPattern(b);
+    v.muting_pattern = try internal.decode_DL_PRSMutingPattern(b);
     b.setPath("PRSMutingOption1.mutingBitRepetitionFactor");
-    const _ext_val_63 = try b.decodeBoolean();
-    if (_ext_val_63) {
-        const _ns_val_64 = try b.decodeNormallySmallLength();
-        v.muting_bit_repetition_factor = 4 + _ns_val_64;
+    const _ext_val_136 = try b.decodeBoolean();
+    if (_ext_val_136) {
+        const _ns_val_137 = try b.decodeNormallySmallLength();
+        const _enum_raw_138 = std.math.add(i64, 4, _ns_val_137) catch return b.fail(error.ConstraintViolation);
+        v.muting_bit_repetition_factor = @enumFromInt(_enum_raw_138);
     } else {
-        v.muting_bit_repetition_factor = try b.decodeConstrainedInt(0, 3);
+        v.muting_bit_repetition_factor = @enumFromInt(try b.decodeConstrainedInt(0, 3));
     }
     if (_p_2) {
         b.setPath("PRSMutingOption1.iE-Extensions");
-        v.ie_extensions = try runtime.decodeList(b, root.PRSMutingOption1_ExtIEs, 1, root.maxProtocolExtensions, false, root.decode_PRSMutingOption1_ExtIEs);
+        v.ie_extensions = try runtime.decodeList(b, root.PRSMutingOption1_ExtIEs, 1, root.maxProtocolExtensions, false, internal.decode_PRSMutingOption1_ExtIEs);
     } else {
         v.ie_extensions = null;
     }

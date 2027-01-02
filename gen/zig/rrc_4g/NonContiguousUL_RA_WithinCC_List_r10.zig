@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // NonContiguousUL_RA_WithinCC_List_r10 is a SEQUENCE OF type
 pub const NonContiguousUL_RA_WithinCC_List_r10 = []root.NonContiguousUL_RA_WithinCC_r10;
@@ -11,7 +12,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const NonContiguousUL_RA_WithinCC_Lis
     b.setPath("NonContiguousUL_RA_WithinCC_List_r10");
     try runtime.encodeList(b, root.NonContiguousUL_RA_WithinCC_r10, v.*, 1, root.maxBands, false, struct {
         fn item(enc: *runtime.Encoder, item_val: *const root.NonContiguousUL_RA_WithinCC_r10) runtime.Error!void {
-            try root.encode_NonContiguousUL_RA_WithinCC_r10(enc, &item_val.*);
+            try internal.encode_NonContiguousUL_RA_WithinCC_r10(enc, &item_val.*);
         }
     }.item);
 }
@@ -22,7 +23,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!NonContiguousUL_RA_WithinCC
     b.setPath("NonContiguousUL_RA_WithinCC_List_r10");
     return try runtime.decodeList(b, root.NonContiguousUL_RA_WithinCC_r10, 1, root.maxBands, false, struct {
         fn item(dec: *runtime.Decoder) runtime.Error!root.NonContiguousUL_RA_WithinCC_r10 {
-            return try root.decode_NonContiguousUL_RA_WithinCC_r10(dec);
+            return try internal.decode_NonContiguousUL_RA_WithinCC_r10(dec);
         }
     }.item);
 }

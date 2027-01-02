@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // CarrierFreqListUTRA_TDD_r10 is a SEQUENCE OF type
 pub const CarrierFreqListUTRA_TDD_r10 = []root.ARFCN_ValueUTRA;
@@ -11,7 +12,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const CarrierFreqListUTRA_TDD_r10) ru
     b.setPath("CarrierFreqListUTRA_TDD_r10");
     try runtime.encodeList(b, root.ARFCN_ValueUTRA, v.*, 1, 6, false, struct {
         fn item(enc: *runtime.Encoder, item_val: *const root.ARFCN_ValueUTRA) runtime.Error!void {
-            try root.encode_ARFCN_ValueUTRA(enc, &item_val.*);
+            try internal.encode_ARFCN_ValueUTRA(enc, &item_val.*);
         }
     }.item);
 }
@@ -22,7 +23,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!CarrierFreqListUTRA_TDD_r10
     b.setPath("CarrierFreqListUTRA_TDD_r10");
     return try runtime.decodeList(b, root.ARFCN_ValueUTRA, 1, 6, false, struct {
         fn item(dec: *runtime.Decoder) runtime.Error!root.ARFCN_ValueUTRA {
-            return try root.decode_ARFCN_ValueUTRA(dec);
+            return try internal.decode_ARFCN_ValueUTRA(dec);
         }
     }.item);
 }

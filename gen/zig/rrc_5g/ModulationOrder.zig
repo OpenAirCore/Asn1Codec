@@ -3,20 +3,38 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // ModulationOrder is an ENUMERATED type
-pub const ModulationOrder = i64;
+pub const ModulationOrder = enum(i64) {
+    bpsk_halfpi = 0,
+    bpsk = 1,
+    qpsk = 2,
+    qam16 = 3,
+    qam64 = 4,
+    qam256 = 5,
+};
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const ModulationOrder) runtime.Error!void {
     b.setPath("ModulationOrder");
-    try b.encodeEnumerated(v.*, 6);
+    const _int: i64 = @intFromEnum(v.*);
+    try b.encodeEnumerated(_int, 6);
 }
 
 pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!ModulationOrder {
     try b.enter();
     defer b.leave();
     b.setPath("ModulationOrder");
-    return try b.decodeEnumerated(6);
+    const _raw = try b.decodeEnumerated(6);
+    return switch (_raw) {
+        0 => .bpsk_halfpi,
+        1 => .bpsk,
+        2 => .qpsk,
+        3 => .qam16,
+        4 => .qam64,
+        5 => .qam256,
+        else => return b.fail(error.InvalidEnum),
+    };
 }
 
 pub fn validateImpl(v: *const ModulationOrder) runtime.Error!void { _ = v; }

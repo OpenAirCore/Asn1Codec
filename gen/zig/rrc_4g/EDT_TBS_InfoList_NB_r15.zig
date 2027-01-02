@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // EDT_TBS_InfoList_NB_r15 is a SEQUENCE OF type
 pub const EDT_TBS_InfoList_NB_r15 = []root.EDT_TBS_NB_r15;
@@ -11,7 +12,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const EDT_TBS_InfoList_NB_r15) runtim
     b.setPath("EDT_TBS_InfoList_NB_r15");
     try runtime.encodeList(b, root.EDT_TBS_NB_r15, v.*, 1, 3, false, struct {
         fn item(enc: *runtime.Encoder, item_val: *const root.EDT_TBS_NB_r15) runtime.Error!void {
-            try root.encode_EDT_TBS_NB_r15(enc, &item_val.*);
+            try internal.encode_EDT_TBS_NB_r15(enc, &item_val.*);
         }
     }.item);
 }
@@ -22,7 +23,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!EDT_TBS_InfoList_NB_r15 {
     b.setPath("EDT_TBS_InfoList_NB_r15");
     return try runtime.decodeList(b, root.EDT_TBS_NB_r15, 1, 3, false, struct {
         fn item(dec: *runtime.Decoder) runtime.Error!root.EDT_TBS_NB_r15 {
-            return try root.decode_EDT_TBS_NB_r15(dec);
+            return try internal.decode_EDT_TBS_NB_r15(dec);
         }
     }.item);
 }

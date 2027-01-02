@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // LTM_PSCell_Request_Item is a SEQUENCE type
 pub const LTM_PSCell_Request_Item = struct {
@@ -14,20 +15,37 @@ pub const LTM_PSCell_Request_Item = struct {
     unknown_extension_raw: runtime.BitString = .{},
     pub fn useTypedExtensions(self: *@This()) void { self.unknown_extension_raw = .{}; }
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
@@ -39,26 +57,26 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const LTM_PSCell_Request_Item) runtim
     try b.encodeBoolean(v.request_for_csi_rs_resource_config_for_layer1_measurements != null);
     try b.encodeBoolean(v.ie_extensions != null);
     b.setPath("LTM_PSCell_Request_Item.pscell-id");
-    try root.encode_NR_CGI(b, &v.pscell_id);
+    try internal.encode_NR_CGI(b, &v.pscell_id);
     if (v.early_sync_information_request != null) {
         b.setPath("LTM_PSCell_Request_Item.earlySyncInformationRequest");
         if (v.early_sync_information_request) |*val| {
             runtime.ignore(val);
-            try root.encode_EarlySyncInformationRequest(b, &val.*);
+            try internal.encode_EarlySyncInformationRequest(b, &val.*);
         }
     }
     if (v.request_for_csi_rs_resource_config_for_layer1_measurements != null) {
         b.setPath("LTM_PSCell_Request_Item.requestForCSI-RSResourceConfigForLayer1Measurements");
         if (v.request_for_csi_rs_resource_config_for_layer1_measurements) |*val| {
             runtime.ignore(val);
-            try root.encode_RequestForCSI_RSResourceConfigForLayer1Measurements(b, &val.*);
+            try internal.encode_RequestForCSI_RSResourceConfigForLayer1Measurements(b, &val.*);
         }
     }
     if (v.ie_extensions != null) {
         b.setPath("LTM_PSCell_Request_Item.iE-Extensions");
         if (v.ie_extensions) |*val| {
             runtime.ignore(val);
-            try runtime.encodeList(b, root.LTM_PSCell_Request_Item_ExtIEs, val.*, 1, root.maxProtocolExtensions, false, root.encode_LTM_PSCell_Request_Item_ExtIEs);
+            try runtime.encodeList(b, root.LTM_PSCell_Request_Item_ExtIEs, val.*, 1, root.maxProtocolExtensions, false, internal.encode_LTM_PSCell_Request_Item_ExtIEs);
         }
     }
     if (has_extensions) {
@@ -96,22 +114,22 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!LTM_PSCell_Request_Item {
     const _p_2 = try b.decodeBoolean();
     const _p_3 = try b.decodeBoolean();
     b.setPath("LTM_PSCell_Request_Item.pscell-id");
-    v.pscell_id = try root.decode_NR_CGI(b);
+    v.pscell_id = try internal.decode_NR_CGI(b);
     if (_p_1) {
         b.setPath("LTM_PSCell_Request_Item.earlySyncInformationRequest");
-        v.early_sync_information_request = try root.decode_EarlySyncInformationRequest(b);
+        v.early_sync_information_request = try internal.decode_EarlySyncInformationRequest(b);
     } else {
         v.early_sync_information_request = null;
     }
     if (_p_2) {
         b.setPath("LTM_PSCell_Request_Item.requestForCSI-RSResourceConfigForLayer1Measurements");
-        v.request_for_csi_rs_resource_config_for_layer1_measurements = try root.decode_RequestForCSI_RSResourceConfigForLayer1Measurements(b);
+        v.request_for_csi_rs_resource_config_for_layer1_measurements = try internal.decode_RequestForCSI_RSResourceConfigForLayer1Measurements(b);
     } else {
         v.request_for_csi_rs_resource_config_for_layer1_measurements = null;
     }
     if (_p_3) {
         b.setPath("LTM_PSCell_Request_Item.iE-Extensions");
-        v.ie_extensions = try runtime.decodeList(b, root.LTM_PSCell_Request_Item_ExtIEs, 1, root.maxProtocolExtensions, false, root.decode_LTM_PSCell_Request_Item_ExtIEs);
+        v.ie_extensions = try runtime.decodeList(b, root.LTM_PSCell_Request_Item_ExtIEs, 1, root.maxProtocolExtensions, false, internal.decode_LTM_PSCell_Request_Item_ExtIEs);
     } else {
         v.ie_extensions = null;
     }

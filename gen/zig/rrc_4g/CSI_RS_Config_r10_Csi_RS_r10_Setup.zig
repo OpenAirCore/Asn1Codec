@@ -3,35 +3,56 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
+
+pub const CSI_RS_Config_r10_Csi_RS_r10_Setup_AntennaPortsCount_r10 = enum(i64) { an1 = 0, an2 = 1, an4 = 2, an8 = 3, };
 
 // CSI_RS_Config_r10_Csi_RS_r10_Setup is a SEQUENCE type
 pub const CSI_RS_Config_r10_Csi_RS_r10_Setup = struct {
-    antenna_ports_count_r10: i64 = 0,
+    antenna_ports_count_r10: CSI_RS_Config_r10_Csi_RS_r10_Setup_AntennaPortsCount_r10 = @as(CSI_RS_Config_r10_Csi_RS_r10_Setup_AntennaPortsCount_r10, .an1),
     resource_config_r10: i64 = 0,
     subframe_config_r10: i64 = 0,
     p_c_r10: i64 = 0,
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const CSI_RS_Config_r10_Csi_RS_r10_Setup) runtime.Error!void {
     b.setPath("CSI_RS_Config_r10_Csi_RS_r10_Setup");
     b.setPath("CSI_RS_Config_r10_Csi_RS_r10_Setup.antennaPortsCount-r10");
-    try b.encodeEnumerated(@as(i64, v.antenna_ports_count_r10), 4);
+    const _enum_int_2034: i64 = @intFromEnum(v.antenna_ports_count_r10);
+    try b.encodeEnumerated(_enum_int_2034, 4);
     b.setPath("CSI_RS_Config_r10_Csi_RS_r10_Setup.resourceConfig-r10");
     try b.encodeConstrainedInt(@as(i64, v.resource_config_r10), 0, 31);
     b.setPath("CSI_RS_Config_r10_Csi_RS_r10_Setup.subframeConfig-r10");
@@ -46,7 +67,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!CSI_RS_Config_r10_Csi_RS_r1
     b.setPath("CSI_RS_Config_r10_Csi_RS_r10_Setup");
     var v: CSI_RS_Config_r10_Csi_RS_r10_Setup = .{};
     b.setPath("CSI_RS_Config_r10_Csi_RS_r10_Setup.antennaPortsCount-r10");
-    v.antenna_ports_count_r10 = try b.decodeEnumerated(4);
+    v.antenna_ports_count_r10 = @enumFromInt(try b.decodeEnumerated(4));
     b.setPath("CSI_RS_Config_r10_Csi_RS_r10_Setup.resourceConfig-r10");
     v.resource_config_r10 = try b.decodeConstrainedInt(0, 31);
     b.setPath("CSI_RS_Config_r10_Csi_RS_r10_Setup.subframeConfig-r10");

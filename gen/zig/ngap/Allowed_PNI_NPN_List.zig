@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // Allowed_PNI_NPN_List is a SEQUENCE OF type
 pub const Allowed_PNI_NPN_List = []root.Allowed_PNI_NPN_Item;
@@ -11,7 +12,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const Allowed_PNI_NPN_List) runtime.E
     b.setPath("Allowed_PNI_NPN_List");
     try runtime.encodeList(b, root.Allowed_PNI_NPN_Item, v.*, 1, root.maxnoofEPLMNsPlusOne, false, struct {
         fn item(enc: *runtime.Encoder, item_val: *const root.Allowed_PNI_NPN_Item) runtime.Error!void {
-            try root.encode_Allowed_PNI_NPN_Item(enc, &item_val.*);
+            try internal.encode_Allowed_PNI_NPN_Item(enc, &item_val.*);
         }
     }.item);
 }
@@ -22,7 +23,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!Allowed_PNI_NPN_List {
     b.setPath("Allowed_PNI_NPN_List");
     return try runtime.decodeList(b, root.Allowed_PNI_NPN_Item, 1, root.maxnoofEPLMNsPlusOne, false, struct {
         fn item(dec: *runtime.Decoder) runtime.Error!root.Allowed_PNI_NPN_Item {
-            return try root.decode_Allowed_PNI_NPN_Item(dec);
+            return try internal.decode_Allowed_PNI_NPN_Item(dec);
         }
     }.item);
 }

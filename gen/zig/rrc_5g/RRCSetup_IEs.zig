@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // RRCSetup_IEs is a SEQUENCE type
 pub const RRCSetup_IEs = struct {
@@ -13,27 +14,44 @@ pub const RRCSetup_IEs = struct {
     late_non_critical_extension: ?[]u8 = null,
     non_critical_extension: ?root.RRCSetup_v1700_IEs = null,
     non_critical_extension_trailing_raw: ?runtime.BitString = null,
-    pub fn setMasterCellGroupRaw(self: *@This(), data: []const u8) runtime.Error!void { self.master_cell_group_raw = data; self.master_cell_group = null; }
+    pub fn setMasterCellGroupRaw(self: *@This(), data: []const u8) void { self.master_cell_group_raw = data; self.master_cell_group = null; }
     pub fn getMasterCellGroupRaw(self: *const @This()) ?[]const u8 { return self.master_cell_group_raw; }
     pub fn useMasterCellGroupTyped(self: *@This()) void { self.master_cell_group_raw = null; self.master_cell_group_raw_decode_error = null; }
     pub fn MasterCellGroupDecodeError(self: *const @This()) ?runtime.Error { return self.master_cell_group_raw_decode_error; }
-    pub fn setContainingRaw(self: *@This(), data: []const u8) runtime.Error!void { return self.setMasterCellGroupRaw(data); }
+    pub fn setContainingRaw(self: *@This(), data: []const u8) void { self.setMasterCellGroupRaw(data); }
     pub fn getContainingRaw(self: *const @This()) ?[]const u8 { return self.getMasterCellGroupRaw(); }
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
@@ -42,14 +60,14 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const RRCSetup_IEs) runtime.Error!voi
     try b.encodeBoolean(v.late_non_critical_extension != null);
     try b.encodeBoolean(v.non_critical_extension_trailing_raw != null);
     b.setPath("RRCSetup_IEs.radioBearerConfig");
-    try root.encode_RadioBearerConfig(b, &v.radio_bearer_config);
+    try internal.encode_RadioBearerConfig(b, &v.radio_bearer_config);
     b.setPath("RRCSetup_IEs.masterCellGroup");
     if (v.master_cell_group == null and v.master_cell_group_raw != null) {
         try b.encodeOctetString(v.master_cell_group_raw.?, 0, -1);
     } else if (v.master_cell_group) |typed_val| {
         var child_master_cell_group = b.newChild();
         defer child_master_cell_group.deinit();
-        try root.encode_CellGroupConfig(&child_master_cell_group, typed_val);
+        try internal.encode_CellGroupConfig(&child_master_cell_group, typed_val);
         try b.encodeOctetString(child_master_cell_group.bytes(), 0, -1);
     } else {
         return b.fail(error.ConstraintViolation);
@@ -77,14 +95,14 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!RRCSetup_IEs {
     const _p_2 = try b.decodeBoolean();
     const _p_3 = try b.decodeBoolean();
     b.setPath("RRCSetup_IEs.radioBearerConfig");
-    v.radio_bearer_config = try root.decode_RadioBearerConfig(b);
+    v.radio_bearer_config = try internal.decode_RadioBearerConfig(b);
     b.setPath("RRCSetup_IEs.masterCellGroup");
     b.setPath("RRCSetup_IEs.masterCellGroup");
     const data_master_cell_group = try b.decodeOctetString(0, -1);
     v.master_cell_group_raw = data_master_cell_group;
     v.master_cell_group_raw_decode_error = null;
     var payload_master_cell_group = b.childNoDiag(data_master_cell_group);
-    const ptr_master_cell_group_val = root.decode_CellGroupConfig(&payload_master_cell_group) catch |err| blk: {
+    const ptr_master_cell_group_val = internal.decode_CellGroupConfig(&payload_master_cell_group) catch |err| blk: {
             v.master_cell_group_raw_decode_error = err;
             v.master_cell_group = null;
         break :blk null;

@@ -3,35 +3,53 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // OverheatingAssistance_ReducedMaxMIMO_LayersFR1 is a SEQUENCE type
 pub const OverheatingAssistance_ReducedMaxMIMO_LayersFR1 = struct {
-    reduced_mimo_layers_fr1_dl: root.MIMO_LayersDL = 0,
-    reduced_mimo_layers_fr1_ul: root.MIMO_LayersUL = 0,
+    reduced_mimo_layers_fr1_dl: root.MIMO_LayersDL = @as(root.MIMO_LayersDL, .two_layers),
+    reduced_mimo_layers_fr1_ul: root.MIMO_LayersUL = @as(root.MIMO_LayersUL, .one_layer),
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const OverheatingAssistance_ReducedMaxMIMO_LayersFR1) runtime.Error!void {
     b.setPath("OverheatingAssistance_ReducedMaxMIMO_LayersFR1");
     b.setPath("OverheatingAssistance_ReducedMaxMIMO_LayersFR1.reducedMIMO-LayersFR1-DL");
-    try root.encode_MIMO_LayersDL(b, &v.reduced_mimo_layers_fr1_dl);
+    try internal.encode_MIMO_LayersDL(b, &v.reduced_mimo_layers_fr1_dl);
     b.setPath("OverheatingAssistance_ReducedMaxMIMO_LayersFR1.reducedMIMO-LayersFR1-UL");
-    try root.encode_MIMO_LayersUL(b, &v.reduced_mimo_layers_fr1_ul);
+    try internal.encode_MIMO_LayersUL(b, &v.reduced_mimo_layers_fr1_ul);
 }
 
 pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!OverheatingAssistance_ReducedMaxMIMO_LayersFR1 {
@@ -40,9 +58,9 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!OverheatingAssistance_Reduc
     b.setPath("OverheatingAssistance_ReducedMaxMIMO_LayersFR1");
     var v: OverheatingAssistance_ReducedMaxMIMO_LayersFR1 = .{};
     b.setPath("OverheatingAssistance_ReducedMaxMIMO_LayersFR1.reducedMIMO-LayersFR1-DL");
-    v.reduced_mimo_layers_fr1_dl = try root.decode_MIMO_LayersDL(b);
+    v.reduced_mimo_layers_fr1_dl = try internal.decode_MIMO_LayersDL(b);
     b.setPath("OverheatingAssistance_ReducedMaxMIMO_LayersFR1.reducedMIMO-LayersFR1-UL");
-    v.reduced_mimo_layers_fr1_ul = try root.decode_MIMO_LayersUL(b);
+    v.reduced_mimo_layers_fr1_ul = try internal.decode_MIMO_LayersUL(b);
     return v;
 }
 

@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // E_RABToBeSetupListHOReq is a SEQUENCE OF type
 pub const E_RABToBeSetupListHOReq = []root.E_RABToBeSetupItemHOReqIEs;
@@ -11,7 +12,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const E_RABToBeSetupListHOReq) runtim
     b.setPath("E_RABToBeSetupListHOReq");
     try runtime.encodeList(b, root.E_RABToBeSetupItemHOReqIEs, v.*, 1, 256, false, struct {
         fn item(enc: *runtime.Encoder, item_val: *const root.E_RABToBeSetupItemHOReqIEs) runtime.Error!void {
-            try root.encode_E_RABToBeSetupItemHOReqIEs(enc, &item_val.*);
+            try internal.encode_E_RABToBeSetupItemHOReqIEs(enc, &item_val.*);
         }
     }.item);
 }
@@ -22,7 +23,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!E_RABToBeSetupListHOReq {
     b.setPath("E_RABToBeSetupListHOReq");
     return try runtime.decodeList(b, root.E_RABToBeSetupItemHOReqIEs, 1, 256, false, struct {
         fn item(dec: *runtime.Decoder) runtime.Error!root.E_RABToBeSetupItemHOReqIEs {
-            return try root.decode_E_RABToBeSetupItemHOReqIEs(dec);
+            return try internal.decode_E_RABToBeSetupItemHOReqIEs(dec);
         }
     }.item);
 }

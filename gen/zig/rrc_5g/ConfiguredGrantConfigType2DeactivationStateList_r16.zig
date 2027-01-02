@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // ConfiguredGrantConfigType2DeactivationStateList_r16 is a SEQUENCE OF type
 pub const ConfiguredGrantConfigType2DeactivationStateList_r16 = []root.ConfiguredGrantConfigType2DeactivationState_r16;
@@ -11,7 +12,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const ConfiguredGrantConfigType2Deact
     b.setPath("ConfiguredGrantConfigType2DeactivationStateList_r16");
     try runtime.encodeList(b, root.ConfiguredGrantConfigType2DeactivationState_r16, v.*, 1, 16, false, struct {
         fn item(enc: *runtime.Encoder, item_val: *const root.ConfiguredGrantConfigType2DeactivationState_r16) runtime.Error!void {
-            try root.encode_ConfiguredGrantConfigType2DeactivationState_r16(enc, &item_val.*);
+            try internal.encode_ConfiguredGrantConfigType2DeactivationState_r16(enc, &item_val.*);
         }
     }.item);
 }
@@ -22,7 +23,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!ConfiguredGrantConfigType2D
     b.setPath("ConfiguredGrantConfigType2DeactivationStateList_r16");
     return try runtime.decodeList(b, root.ConfiguredGrantConfigType2DeactivationState_r16, 1, 16, false, struct {
         fn item(dec: *runtime.Decoder) runtime.Error!root.ConfiguredGrantConfigType2DeactivationState_r16 {
-            return try root.decode_ConfiguredGrantConfigType2DeactivationState_r16(dec);
+            return try internal.decode_ConfiguredGrantConfigType2DeactivationState_r16(dec);
         }
     }.item);
 }

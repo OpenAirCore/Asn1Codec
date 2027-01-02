@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // MeasIdToAddMod is a SEQUENCE type
 pub const MeasIdToAddMod = struct {
@@ -10,31 +11,48 @@ pub const MeasIdToAddMod = struct {
     meas_object_id: root.MeasObjectId = 0,
     report_config_id: root.ReportConfigId = 0,
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const MeasIdToAddMod) runtime.Error!void {
     b.setPath("MeasIdToAddMod");
     b.setPath("MeasIdToAddMod.measId");
-    try root.encode_MeasId(b, &v.meas_id);
+    try internal.encode_MeasId(b, &v.meas_id);
     b.setPath("MeasIdToAddMod.measObjectId");
-    try root.encode_MeasObjectId(b, &v.meas_object_id);
+    try internal.encode_MeasObjectId(b, &v.meas_object_id);
     b.setPath("MeasIdToAddMod.reportConfigId");
-    try root.encode_ReportConfigId(b, &v.report_config_id);
+    try internal.encode_ReportConfigId(b, &v.report_config_id);
 }
 
 pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!MeasIdToAddMod {
@@ -43,11 +61,11 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!MeasIdToAddMod {
     b.setPath("MeasIdToAddMod");
     var v: MeasIdToAddMod = .{};
     b.setPath("MeasIdToAddMod.measId");
-    v.meas_id = try root.decode_MeasId(b);
+    v.meas_id = try internal.decode_MeasId(b);
     b.setPath("MeasIdToAddMod.measObjectId");
-    v.meas_object_id = try root.decode_MeasObjectId(b);
+    v.meas_object_id = try internal.decode_MeasObjectId(b);
     b.setPath("MeasIdToAddMod.reportConfigId");
-    v.report_config_id = try root.decode_ReportConfigId(b);
+    v.report_config_id = try internal.decode_ReportConfigId(b);
     return v;
 }
 

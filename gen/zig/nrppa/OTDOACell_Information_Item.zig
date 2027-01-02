@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // OTDOACell_Information_Item is a CHOICE type
 pub const OTDOACell_Information_Item = union(enum) {
@@ -29,20 +30,37 @@ pub const OTDOACell_Information_Item = union(enum) {
     prs_frequency_hopping_configuration_eutra: *root.PRSFrequencyHoppingConfiguration_EUTRA,
     choice_extension: []root.OTDOACell_Information_Item_ExtensionIE,
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
@@ -81,147 +99,147 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const OTDOACell_Information_Item) run
             runtime.ignore(payload);
             try b.encodeEnumerated(0, 21);
             b.setPath("OTDOACell_Information_Item.pCI-EUTRA");
-            try root.encode_PCI_EUTRA(b, &payload.*);
+            try internal.encode_PCI_EUTRA(b, &payload.*);
             return;
         },
         .cgi_eutra => |payload| {
             runtime.ignore(payload);
             try b.encodeEnumerated(1, 21);
             b.setPath("OTDOACell_Information_Item.cGI-EUTRA");
-            try root.encode_CGI_EUTRA(b, &payload.*);
+            try internal.encode_CGI_EUTRA(b, &payload.*);
             return;
         },
         .tac => |payload| {
             runtime.ignore(payload);
             try b.encodeEnumerated(2, 21);
             b.setPath("OTDOACell_Information_Item.tAC");
-            try root.encode_TAC(b, &payload.*);
+            try internal.encode_TAC(b, &payload.*);
             return;
         },
         .earfcn => |payload| {
             runtime.ignore(payload);
             try b.encodeEnumerated(3, 21);
             b.setPath("OTDOACell_Information_Item.eARFCN");
-            try root.encode_EARFCN(b, &payload.*);
+            try internal.encode_EARFCN(b, &payload.*);
             return;
         },
         .prs_bandwidth_eutra => |payload| {
             runtime.ignore(payload);
             try b.encodeEnumerated(4, 21);
             b.setPath("OTDOACell_Information_Item.pRS-Bandwidth-EUTRA");
-            try root.encode_PRS_Bandwidth_EUTRA(b, &payload.*);
+            try internal.encode_PRS_Bandwidth_EUTRA(b, &payload.*);
             return;
         },
         .prs_configuration_index_eutra => |payload| {
             runtime.ignore(payload);
             try b.encodeEnumerated(5, 21);
             b.setPath("OTDOACell_Information_Item.pRS-ConfigurationIndex-EUTRA");
-            try root.encode_PRS_ConfigurationIndex_EUTRA(b, &payload.*);
+            try internal.encode_PRS_ConfigurationIndex_EUTRA(b, &payload.*);
             return;
         },
         .cp_length_eutra => |payload| {
             runtime.ignore(payload);
             try b.encodeEnumerated(6, 21);
             b.setPath("OTDOACell_Information_Item.cPLength-EUTRA");
-            try root.encode_CPLength_EUTRA(b, &payload.*);
+            try internal.encode_CPLength_EUTRA(b, &payload.*);
             return;
         },
         .number_of_dl_frames_eutra => |payload| {
             runtime.ignore(payload);
             try b.encodeEnumerated(7, 21);
             b.setPath("OTDOACell_Information_Item.numberOfDlFrames-EUTRA");
-            try root.encode_NumberOfDlFrames_EUTRA(b, &payload.*);
+            try internal.encode_NumberOfDlFrames_EUTRA(b, &payload.*);
             return;
         },
         .number_of_antenna_ports_eutra => |payload| {
             runtime.ignore(payload);
             try b.encodeEnumerated(8, 21);
             b.setPath("OTDOACell_Information_Item.numberOfAntennaPorts-EUTRA");
-            try root.encode_NumberOfAntennaPorts_EUTRA(b, &payload.*);
+            try internal.encode_NumberOfAntennaPorts_EUTRA(b, &payload.*);
             return;
         },
         .sfn_initialisation_time_eutra => |payload| {
             runtime.ignore(payload);
             try b.encodeEnumerated(9, 21);
             b.setPath("OTDOACell_Information_Item.sFNInitialisationTime-EUTRA");
-            try root.encode_SFNInitialisationTime_EUTRA(b, &payload.*);
+            try internal.encode_SFNInitialisationTime_EUTRA(b, &payload.*);
             return;
         },
         .ng_ran_access_point_position => |payload| {
             runtime.ignore(payload);
             try b.encodeEnumerated(10, 21);
             b.setPath("OTDOACell_Information_Item.nG-RANAccessPointPosition");
-            try root.encode_NG_RANAccessPointPosition(b, &payload.*);
+            try internal.encode_NG_RANAccessPointPosition(b, &payload.*);
             return;
         },
         .prs_muting_configuration_eutra => |payload| {
             runtime.ignore(payload);
             try b.encodeEnumerated(11, 21);
             b.setPath("OTDOACell_Information_Item.pRSMutingConfiguration-EUTRA");
-            try root.encode_PRSMutingConfiguration_EUTRA(b, &payload.*);
+            try internal.encode_PRSMutingConfiguration_EUTRA(b, &payload.*);
             return;
         },
         .prsid_eutra => |payload| {
             runtime.ignore(payload);
             try b.encodeEnumerated(12, 21);
             b.setPath("OTDOACell_Information_Item.prsid-EUTRA");
-            try root.encode_PRS_ID_EUTRA(b, &payload.*);
+            try internal.encode_PRS_ID_EUTRA(b, &payload.*);
             return;
         },
         .tpid_eutra => |payload| {
             runtime.ignore(payload);
             try b.encodeEnumerated(13, 21);
             b.setPath("OTDOACell_Information_Item.tpid-EUTRA");
-            try root.encode_TP_ID_EUTRA(b, &payload.*);
+            try internal.encode_TP_ID_EUTRA(b, &payload.*);
             return;
         },
         .tp_type_eutra => |payload| {
             runtime.ignore(payload);
             try b.encodeEnumerated(14, 21);
             b.setPath("OTDOACell_Information_Item.tpType-EUTRA");
-            try root.encode_TP_Type_EUTRA(b, &payload.*);
+            try internal.encode_TP_Type_EUTRA(b, &payload.*);
             return;
         },
         .number_of_dl_frames_extended_eutra => |payload| {
             runtime.ignore(payload);
             try b.encodeEnumerated(15, 21);
             b.setPath("OTDOACell_Information_Item.numberOfDlFrames-Extended-EUTRA");
-            try root.encode_NumberOfDlFrames_Extended_EUTRA(b, &payload.*);
+            try internal.encode_NumberOfDlFrames_Extended_EUTRA(b, &payload.*);
             return;
         },
         .crs_c_plength_eutra => |payload| {
             runtime.ignore(payload);
             try b.encodeEnumerated(16, 21);
             b.setPath("OTDOACell_Information_Item.crsCPlength-EUTRA");
-            try root.encode_CPLength_EUTRA(b, &payload.*);
+            try internal.encode_CPLength_EUTRA(b, &payload.*);
             return;
         },
         .dl_bandwidth_eutra => |payload| {
             runtime.ignore(payload);
             try b.encodeEnumerated(17, 21);
             b.setPath("OTDOACell_Information_Item.dL-Bandwidth-EUTRA");
-            try root.encode_DL_Bandwidth_EUTRA(b, &payload.*);
+            try internal.encode_DL_Bandwidth_EUTRA(b, &payload.*);
             return;
         },
         .prs_occasion_group_eutra => |payload| {
             runtime.ignore(payload);
             try b.encodeEnumerated(18, 21);
             b.setPath("OTDOACell_Information_Item.pRSOccasionGroup-EUTRA");
-            try root.encode_PRSOccasionGroup_EUTRA(b, &payload.*);
+            try internal.encode_PRSOccasionGroup_EUTRA(b, &payload.*);
             return;
         },
         .prs_frequency_hopping_configuration_eutra => |payload| {
             runtime.ignore(payload);
             try b.encodeEnumerated(19, 21);
             b.setPath("OTDOACell_Information_Item.pRSFrequencyHoppingConfiguration-EUTRA");
-            try root.encode_PRSFrequencyHoppingConfiguration_EUTRA(b, &payload.*);
+            try internal.encode_PRSFrequencyHoppingConfiguration_EUTRA(b, &payload.*);
             return;
         },
         .choice_extension => |payload| {
             runtime.ignore(payload);
             try b.encodeEnumerated(20, 21);
             b.setPath("OTDOACell_Information_Item.choice-Extension");
-            try runtime.encodeList(b, root.OTDOACell_Information_Item_ExtensionIE, payload, 0, -1, false, root.encode_OTDOACell_Information_Item_ExtensionIE);
+            try runtime.encodeList(b, root.OTDOACell_Information_Item_ExtensionIE, payload, 0, -1, false, internal.encode_OTDOACell_Information_Item_ExtensionIE);
             return;
         },
     }
@@ -236,7 +254,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!OTDOACell_Information_Item 
         0 => {
             b.setPath("OTDOACell_Information_Item.pCI-EUTRA");
             var _val: root.PCI_EUTRA = undefined;
-            _val = try root.decode_PCI_EUTRA(b);
+            _val = try internal.decode_PCI_EUTRA(b);
             const _ptr = try b.create(root.PCI_EUTRA);
             _ptr.* = _val;
             return .{ .pci_eutra = _ptr };
@@ -244,7 +262,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!OTDOACell_Information_Item 
         1 => {
             b.setPath("OTDOACell_Information_Item.cGI-EUTRA");
             var _val: root.CGI_EUTRA = undefined;
-            _val = try root.decode_CGI_EUTRA(b);
+            _val = try internal.decode_CGI_EUTRA(b);
             const _ptr = try b.create(root.CGI_EUTRA);
             _ptr.* = _val;
             return .{ .cgi_eutra = _ptr };
@@ -252,7 +270,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!OTDOACell_Information_Item 
         2 => {
             b.setPath("OTDOACell_Information_Item.tAC");
             var _val: root.TAC = undefined;
-            _val = try root.decode_TAC(b);
+            _val = try internal.decode_TAC(b);
             const _ptr = try b.create(root.TAC);
             _ptr.* = _val;
             return .{ .tac = _ptr };
@@ -260,7 +278,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!OTDOACell_Information_Item 
         3 => {
             b.setPath("OTDOACell_Information_Item.eARFCN");
             var _val: root.EARFCN = undefined;
-            _val = try root.decode_EARFCN(b);
+            _val = try internal.decode_EARFCN(b);
             const _ptr = try b.create(root.EARFCN);
             _ptr.* = _val;
             return .{ .earfcn = _ptr };
@@ -268,7 +286,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!OTDOACell_Information_Item 
         4 => {
             b.setPath("OTDOACell_Information_Item.pRS-Bandwidth-EUTRA");
             var _val: root.PRS_Bandwidth_EUTRA = undefined;
-            _val = try root.decode_PRS_Bandwidth_EUTRA(b);
+            _val = try internal.decode_PRS_Bandwidth_EUTRA(b);
             const _ptr = try b.create(root.PRS_Bandwidth_EUTRA);
             _ptr.* = _val;
             return .{ .prs_bandwidth_eutra = _ptr };
@@ -276,7 +294,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!OTDOACell_Information_Item 
         5 => {
             b.setPath("OTDOACell_Information_Item.pRS-ConfigurationIndex-EUTRA");
             var _val: root.PRS_ConfigurationIndex_EUTRA = undefined;
-            _val = try root.decode_PRS_ConfigurationIndex_EUTRA(b);
+            _val = try internal.decode_PRS_ConfigurationIndex_EUTRA(b);
             const _ptr = try b.create(root.PRS_ConfigurationIndex_EUTRA);
             _ptr.* = _val;
             return .{ .prs_configuration_index_eutra = _ptr };
@@ -284,7 +302,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!OTDOACell_Information_Item 
         6 => {
             b.setPath("OTDOACell_Information_Item.cPLength-EUTRA");
             var _val: root.CPLength_EUTRA = undefined;
-            _val = try root.decode_CPLength_EUTRA(b);
+            _val = try internal.decode_CPLength_EUTRA(b);
             const _ptr = try b.create(root.CPLength_EUTRA);
             _ptr.* = _val;
             return .{ .cp_length_eutra = _ptr };
@@ -292,7 +310,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!OTDOACell_Information_Item 
         7 => {
             b.setPath("OTDOACell_Information_Item.numberOfDlFrames-EUTRA");
             var _val: root.NumberOfDlFrames_EUTRA = undefined;
-            _val = try root.decode_NumberOfDlFrames_EUTRA(b);
+            _val = try internal.decode_NumberOfDlFrames_EUTRA(b);
             const _ptr = try b.create(root.NumberOfDlFrames_EUTRA);
             _ptr.* = _val;
             return .{ .number_of_dl_frames_eutra = _ptr };
@@ -300,7 +318,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!OTDOACell_Information_Item 
         8 => {
             b.setPath("OTDOACell_Information_Item.numberOfAntennaPorts-EUTRA");
             var _val: root.NumberOfAntennaPorts_EUTRA = undefined;
-            _val = try root.decode_NumberOfAntennaPorts_EUTRA(b);
+            _val = try internal.decode_NumberOfAntennaPorts_EUTRA(b);
             const _ptr = try b.create(root.NumberOfAntennaPorts_EUTRA);
             _ptr.* = _val;
             return .{ .number_of_antenna_ports_eutra = _ptr };
@@ -308,7 +326,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!OTDOACell_Information_Item 
         9 => {
             b.setPath("OTDOACell_Information_Item.sFNInitialisationTime-EUTRA");
             var _val: root.SFNInitialisationTime_EUTRA = undefined;
-            _val = try root.decode_SFNInitialisationTime_EUTRA(b);
+            _val = try internal.decode_SFNInitialisationTime_EUTRA(b);
             const _ptr = try b.create(root.SFNInitialisationTime_EUTRA);
             _ptr.* = _val;
             return .{ .sfn_initialisation_time_eutra = _ptr };
@@ -316,7 +334,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!OTDOACell_Information_Item 
         10 => {
             b.setPath("OTDOACell_Information_Item.nG-RANAccessPointPosition");
             var _val: root.NG_RANAccessPointPosition = undefined;
-            _val = try root.decode_NG_RANAccessPointPosition(b);
+            _val = try internal.decode_NG_RANAccessPointPosition(b);
             const _ptr = try b.create(root.NG_RANAccessPointPosition);
             _ptr.* = _val;
             return .{ .ng_ran_access_point_position = _ptr };
@@ -324,7 +342,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!OTDOACell_Information_Item 
         11 => {
             b.setPath("OTDOACell_Information_Item.pRSMutingConfiguration-EUTRA");
             var _val: root.PRSMutingConfiguration_EUTRA = undefined;
-            _val = try root.decode_PRSMutingConfiguration_EUTRA(b);
+            _val = try internal.decode_PRSMutingConfiguration_EUTRA(b);
             const _ptr = try b.create(root.PRSMutingConfiguration_EUTRA);
             _ptr.* = _val;
             return .{ .prs_muting_configuration_eutra = _ptr };
@@ -332,7 +350,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!OTDOACell_Information_Item 
         12 => {
             b.setPath("OTDOACell_Information_Item.prsid-EUTRA");
             var _val: root.PRS_ID_EUTRA = undefined;
-            _val = try root.decode_PRS_ID_EUTRA(b);
+            _val = try internal.decode_PRS_ID_EUTRA(b);
             const _ptr = try b.create(root.PRS_ID_EUTRA);
             _ptr.* = _val;
             return .{ .prsid_eutra = _ptr };
@@ -340,7 +358,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!OTDOACell_Information_Item 
         13 => {
             b.setPath("OTDOACell_Information_Item.tpid-EUTRA");
             var _val: root.TP_ID_EUTRA = undefined;
-            _val = try root.decode_TP_ID_EUTRA(b);
+            _val = try internal.decode_TP_ID_EUTRA(b);
             const _ptr = try b.create(root.TP_ID_EUTRA);
             _ptr.* = _val;
             return .{ .tpid_eutra = _ptr };
@@ -348,7 +366,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!OTDOACell_Information_Item 
         14 => {
             b.setPath("OTDOACell_Information_Item.tpType-EUTRA");
             var _val: root.TP_Type_EUTRA = undefined;
-            _val = try root.decode_TP_Type_EUTRA(b);
+            _val = try internal.decode_TP_Type_EUTRA(b);
             const _ptr = try b.create(root.TP_Type_EUTRA);
             _ptr.* = _val;
             return .{ .tp_type_eutra = _ptr };
@@ -356,7 +374,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!OTDOACell_Information_Item 
         15 => {
             b.setPath("OTDOACell_Information_Item.numberOfDlFrames-Extended-EUTRA");
             var _val: root.NumberOfDlFrames_Extended_EUTRA = undefined;
-            _val = try root.decode_NumberOfDlFrames_Extended_EUTRA(b);
+            _val = try internal.decode_NumberOfDlFrames_Extended_EUTRA(b);
             const _ptr = try b.create(root.NumberOfDlFrames_Extended_EUTRA);
             _ptr.* = _val;
             return .{ .number_of_dl_frames_extended_eutra = _ptr };
@@ -364,7 +382,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!OTDOACell_Information_Item 
         16 => {
             b.setPath("OTDOACell_Information_Item.crsCPlength-EUTRA");
             var _val: root.CPLength_EUTRA = undefined;
-            _val = try root.decode_CPLength_EUTRA(b);
+            _val = try internal.decode_CPLength_EUTRA(b);
             const _ptr = try b.create(root.CPLength_EUTRA);
             _ptr.* = _val;
             return .{ .crs_c_plength_eutra = _ptr };
@@ -372,7 +390,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!OTDOACell_Information_Item 
         17 => {
             b.setPath("OTDOACell_Information_Item.dL-Bandwidth-EUTRA");
             var _val: root.DL_Bandwidth_EUTRA = undefined;
-            _val = try root.decode_DL_Bandwidth_EUTRA(b);
+            _val = try internal.decode_DL_Bandwidth_EUTRA(b);
             const _ptr = try b.create(root.DL_Bandwidth_EUTRA);
             _ptr.* = _val;
             return .{ .dl_bandwidth_eutra = _ptr };
@@ -380,7 +398,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!OTDOACell_Information_Item 
         18 => {
             b.setPath("OTDOACell_Information_Item.pRSOccasionGroup-EUTRA");
             var _val: root.PRSOccasionGroup_EUTRA = undefined;
-            _val = try root.decode_PRSOccasionGroup_EUTRA(b);
+            _val = try internal.decode_PRSOccasionGroup_EUTRA(b);
             const _ptr = try b.create(root.PRSOccasionGroup_EUTRA);
             _ptr.* = _val;
             return .{ .prs_occasion_group_eutra = _ptr };
@@ -388,7 +406,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!OTDOACell_Information_Item 
         19 => {
             b.setPath("OTDOACell_Information_Item.pRSFrequencyHoppingConfiguration-EUTRA");
             var _val: root.PRSFrequencyHoppingConfiguration_EUTRA = undefined;
-            _val = try root.decode_PRSFrequencyHoppingConfiguration_EUTRA(b);
+            _val = try internal.decode_PRSFrequencyHoppingConfiguration_EUTRA(b);
             const _ptr = try b.create(root.PRSFrequencyHoppingConfiguration_EUTRA);
             _ptr.* = _val;
             return .{ .prs_frequency_hopping_configuration_eutra = _ptr };
@@ -396,7 +414,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!OTDOACell_Information_Item 
         20 => {
             b.setPath("OTDOACell_Information_Item.choice-Extension");
             var _val: []root.OTDOACell_Information_Item_ExtensionIE = undefined;
-            _val = try runtime.decodeList(b, root.OTDOACell_Information_Item_ExtensionIE, 0, -1, false, root.decode_OTDOACell_Information_Item_ExtensionIE);
+            _val = try runtime.decodeList(b, root.OTDOACell_Information_Item_ExtensionIE, 0, -1, false, internal.decode_OTDOACell_Information_Item_ExtensionIE);
             return .{ .choice_extension = _val };
         },
         else => return b.fail(error.ConstraintViolation),

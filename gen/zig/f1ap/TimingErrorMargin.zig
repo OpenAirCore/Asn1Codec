@@ -3,18 +3,38 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // TimingErrorMargin is an ENUMERATED type
-pub const TimingErrorMargin = i64;
+pub const TimingErrorMargin = enum(i64) {
+    m0_tc = 0,
+    m2_tc = 1,
+    m4_tc = 2,
+    m6_tc = 3,
+    m8_tc = 4,
+    m12_tc = 5,
+    m16_tc = 6,
+    m20_tc = 7,
+    m24_tc = 8,
+    m32_tc = 9,
+    m40_tc = 10,
+    m48_tc = 11,
+    m56_tc = 12,
+    m64_tc = 13,
+    m72_tc = 14,
+    m80_tc = 15,
+    _,
+};
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const TimingErrorMargin) runtime.Error!void {
     b.setPath("TimingErrorMargin");
-    if (v.* < 16) {
+    const _int: i64 = @intFromEnum(v.*);
+    if (_int < 16) {
         try b.encodeBoolean(false);
-        try b.encodeConstrainedInt(v.*, 0, 15);
+        try b.encodeConstrainedInt(_int, 0, 15);
     } else {
         try b.encodeBoolean(true);
-        try b.encodeNormallySmallLength(v.* - 16);
+        try b.encodeNormallySmallLength(_int - 16);
     }
 }
 
@@ -25,9 +45,29 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!TimingErrorMargin {
     const ext = try b.decodeBoolean();
     if (ext) {
         const ns = try b.decodeNormallySmallLength();
-        return 16 + ns;
+        const _raw = std.math.add(i64, 16, ns) catch return b.fail(error.ConstraintViolation);
+        return @enumFromInt(_raw);
     }
-    return try b.decodeConstrainedInt(0, 15);
+    const _raw = try b.decodeConstrainedInt(0, 15);
+    return switch (_raw) {
+        0 => .m0_tc,
+        1 => .m2_tc,
+        2 => .m4_tc,
+        3 => .m6_tc,
+        4 => .m8_tc,
+        5 => .m12_tc,
+        6 => .m16_tc,
+        7 => .m20_tc,
+        8 => .m24_tc,
+        9 => .m32_tc,
+        10 => .m40_tc,
+        11 => .m48_tc,
+        12 => .m56_tc,
+        13 => .m64_tc,
+        14 => .m72_tc,
+        15 => .m80_tc,
+        else => return b.fail(error.InvalidEnum),
+    };
 }
 
 pub fn validateImpl(v: *const TimingErrorMargin) runtime.Error!void { _ = v; }

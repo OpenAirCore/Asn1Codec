@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // EmergencyAreaIDBroadcastEUTRA is a SEQUENCE OF type
 pub const EmergencyAreaIDBroadcastEUTRA = []root.EmergencyAreaIDBroadcastEUTRA_Item;
@@ -11,7 +12,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const EmergencyAreaIDBroadcastEUTRA) 
     b.setPath("EmergencyAreaIDBroadcastEUTRA");
     try runtime.encodeList(b, root.EmergencyAreaIDBroadcastEUTRA_Item, v.*, 1, root.maxnoofEmergencyAreaID, false, struct {
         fn item(enc: *runtime.Encoder, item_val: *const root.EmergencyAreaIDBroadcastEUTRA_Item) runtime.Error!void {
-            try root.encode_EmergencyAreaIDBroadcastEUTRA_Item(enc, &item_val.*);
+            try internal.encode_EmergencyAreaIDBroadcastEUTRA_Item(enc, &item_val.*);
         }
     }.item);
 }
@@ -22,7 +23,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!EmergencyAreaIDBroadcastEUT
     b.setPath("EmergencyAreaIDBroadcastEUTRA");
     return try runtime.decodeList(b, root.EmergencyAreaIDBroadcastEUTRA_Item, 1, root.maxnoofEmergencyAreaID, false, struct {
         fn item(dec: *runtime.Decoder) runtime.Error!root.EmergencyAreaIDBroadcastEUTRA_Item {
-            return try root.decode_EmergencyAreaIDBroadcastEUTRA_Item(dec);
+            return try internal.decode_EmergencyAreaIDBroadcastEUTRA_Item(dec);
         }
     }.item);
 }

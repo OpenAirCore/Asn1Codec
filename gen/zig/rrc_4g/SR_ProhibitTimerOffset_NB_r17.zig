@@ -3,20 +3,42 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // SR_ProhibitTimerOffset_NB_r17 is an ENUMERATED type
-pub const SR_ProhibitTimerOffset_NB_r17 = i64;
+pub const SR_ProhibitTimerOffset_NB_r17 = enum(i64) {
+    ms90 = 0,
+    ms180 = 1,
+    ms270 = 2,
+    ms360 = 3,
+    ms450 = 4,
+    ms540 = 5,
+    ms1080 = 6,
+    spare = 7,
+};
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const SR_ProhibitTimerOffset_NB_r17) runtime.Error!void {
     b.setPath("SR_ProhibitTimerOffset_NB_r17");
-    try b.encodeEnumerated(v.*, 8);
+    const _int: i64 = @intFromEnum(v.*);
+    try b.encodeEnumerated(_int, 8);
 }
 
 pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SR_ProhibitTimerOffset_NB_r17 {
     try b.enter();
     defer b.leave();
     b.setPath("SR_ProhibitTimerOffset_NB_r17");
-    return try b.decodeEnumerated(8);
+    const _raw = try b.decodeEnumerated(8);
+    return switch (_raw) {
+        0 => .ms90,
+        1 => .ms180,
+        2 => .ms270,
+        3 => .ms360,
+        4 => .ms450,
+        5 => .ms540,
+        6 => .ms1080,
+        7 => .spare,
+        else => return b.fail(error.InvalidEnum),
+    };
 }
 
 pub fn validateImpl(v: *const SR_ProhibitTimerOffset_NB_r17) runtime.Error!void { _ = v; }

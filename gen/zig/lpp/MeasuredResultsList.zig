@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // MeasuredResultsList is a SEQUENCE OF type
 pub const MeasuredResultsList = []root.MeasuredResultsElement;
@@ -11,7 +12,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const MeasuredResultsList) runtime.Er
     b.setPath("MeasuredResultsList");
     try runtime.encodeList(b, root.MeasuredResultsElement, v.*, 1, 32, false, struct {
         fn item(enc: *runtime.Encoder, item_val: *const root.MeasuredResultsElement) runtime.Error!void {
-            try root.encode_MeasuredResultsElement(enc, &item_val.*);
+            try internal.encode_MeasuredResultsElement(enc, &item_val.*);
         }
     }.item);
 }
@@ -22,7 +23,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!MeasuredResultsList {
     b.setPath("MeasuredResultsList");
     return try runtime.decodeList(b, root.MeasuredResultsElement, 1, 32, false, struct {
         fn item(dec: *runtime.Decoder) runtime.Error!root.MeasuredResultsElement {
-            return try root.decode_MeasuredResultsElement(dec);
+            return try internal.decode_MeasuredResultsElement(dec);
         }
     }.item);
 }

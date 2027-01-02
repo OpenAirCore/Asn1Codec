@@ -3,18 +3,27 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // CauseNas is an ENUMERATED type
-pub const CauseNas = i64;
+pub const CauseNas = enum(i64) {
+    normal_release = 0,
+    authentication_failure = 1,
+    deregister = 2,
+    unspecified = 3,
+    ue_not_in_plmn_serving_area = 4,
+    _,
+};
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const CauseNas) runtime.Error!void {
     b.setPath("CauseNas");
-    if (v.* < 4) {
+    const _int: i64 = @intFromEnum(v.*);
+    if (_int < 4) {
         try b.encodeBoolean(false);
-        try b.encodeConstrainedInt(v.*, 0, 3);
+        try b.encodeConstrainedInt(_int, 0, 3);
     } else {
         try b.encodeBoolean(true);
-        try b.encodeNormallySmallLength(v.* - 4);
+        try b.encodeNormallySmallLength(_int - 4);
     }
 }
 
@@ -25,9 +34,17 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!CauseNas {
     const ext = try b.decodeBoolean();
     if (ext) {
         const ns = try b.decodeNormallySmallLength();
-        return 4 + ns;
+        const _raw = std.math.add(i64, 4, ns) catch return b.fail(error.ConstraintViolation);
+        return @enumFromInt(_raw);
     }
-    return try b.decodeConstrainedInt(0, 3);
+    const _raw = try b.decodeConstrainedInt(0, 3);
+    return switch (_raw) {
+        0 => .normal_release,
+        1 => .authentication_failure,
+        2 => .deregister,
+        3 => .unspecified,
+        else => return b.fail(error.InvalidEnum),
+    };
 }
 
 pub fn validateImpl(v: *const CauseNas) runtime.Error!void { _ = v; }

@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // SSBInformation is a SEQUENCE OF type
 pub const SSBInformation = []root.SSBInformation_Item;
@@ -11,7 +12,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const SSBInformation) runtime.Error!v
     b.setPath("SSBInformation");
     try runtime.encodeList(b, root.SSBInformation_Item, v.*, 1, root.maxNoSSBs, false, struct {
         fn item(enc: *runtime.Encoder, item_val: *const root.SSBInformation_Item) runtime.Error!void {
-            try root.encode_SSBInformation_Item(enc, &item_val.*);
+            try internal.encode_SSBInformation_Item(enc, &item_val.*);
         }
     }.item);
 }
@@ -22,7 +23,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SSBInformation {
     b.setPath("SSBInformation");
     return try runtime.decodeList(b, root.SSBInformation_Item, 1, root.maxNoSSBs, false, struct {
         fn item(dec: *runtime.Decoder) runtime.Error!root.SSBInformation_Item {
-            return try root.decode_SSBInformation_Item(dec);
+            return try internal.decode_SSBInformation_Item(dec);
         }
     }.item);
 }

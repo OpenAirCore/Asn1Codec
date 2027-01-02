@@ -3,18 +3,25 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // NRPaging_eDRX_Cycle_Inactive is an ENUMERATED type
-pub const NRPaging_eDRX_Cycle_Inactive = i64;
+pub const NRPaging_eDRX_Cycle_Inactive = enum(i64) {
+    hfquarter = 0,
+    hfhalf = 1,
+    hf1 = 2,
+    _,
+};
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const NRPaging_eDRX_Cycle_Inactive) runtime.Error!void {
     b.setPath("NRPaging_eDRX_Cycle_Inactive");
-    if (v.* < 3) {
+    const _int: i64 = @intFromEnum(v.*);
+    if (_int < 3) {
         try b.encodeBoolean(false);
-        try b.encodeConstrainedInt(v.*, 0, 2);
+        try b.encodeConstrainedInt(_int, 0, 2);
     } else {
         try b.encodeBoolean(true);
-        try b.encodeNormallySmallLength(v.* - 3);
+        try b.encodeNormallySmallLength(_int - 3);
     }
 }
 
@@ -25,9 +32,16 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!NRPaging_eDRX_Cycle_Inactiv
     const ext = try b.decodeBoolean();
     if (ext) {
         const ns = try b.decodeNormallySmallLength();
-        return 3 + ns;
+        const _raw = std.math.add(i64, 3, ns) catch return b.fail(error.ConstraintViolation);
+        return @enumFromInt(_raw);
     }
-    return try b.decodeConstrainedInt(0, 2);
+    const _raw = try b.decodeConstrainedInt(0, 2);
+    return switch (_raw) {
+        0 => .hfquarter,
+        1 => .hfhalf,
+        2 => .hf1,
+        else => return b.fail(error.InvalidEnum),
+    };
 }
 
 pub fn validateImpl(v: *const NRPaging_eDRX_Cycle_Inactive) runtime.Error!void { _ = v; }

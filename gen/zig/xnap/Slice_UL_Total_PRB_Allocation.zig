@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // Slice_UL_Total_PRB_Allocation is an INTEGER type
 pub const Slice_UL_Total_PRB_Allocation = i64;

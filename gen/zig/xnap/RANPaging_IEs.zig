@@ -3,36 +3,54 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // RANPaging_IEs is an IE type of CLASS XNAP_PROTOCOL_IES
 pub const RANPaging_IEs = struct {
     id: root.ProtocolIE_ID = 0,
-    criticality: root.Criticality = 0,
+    criticality: root.Criticality = @as(root.Criticality, .reject),
     value: root.RANPaging_IEsValue = .{ .none = {} },
     unknown_value: ?[]u8 = null,
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const RANPaging_IEs) runtime.Error!void {
     b.setPath("RANPaging_IEs");
-    b.setIeContext(@as(i64, v.id), @as(i64, v.criticality));
-    try root.encode_ProtocolIE_ID(b, &v.id);
-    try root.encode_Criticality(b, &v.criticality);
+    b.setIeContext(@as(i64, v.id), @as(i64, @intFromEnum(v.criticality)));
+    try internal.encode_ProtocolIE_ID(b, &v.id);
+    try internal.encode_Criticality(b, &v.criticality);
     if (v.unknown_value) |data| {
         try b.encodeOctetString(data, 0, -1);
         return;
@@ -44,7 +62,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const RANPaging_IEs) runtime.Error!vo
             var child_storage = b.newChild();
             defer child_storage.deinit();
             const child = &child_storage;
-            try root.encode_UEIdentityIndexValue(child, payload);
+            try internal.encode_UEIdentityIndexValue(child, payload);
             if (b.encoding == .aper) b.alignToByte();
             try b.encodeOctetString(child.bytes(), 0, -1);
         },
@@ -53,7 +71,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const RANPaging_IEs) runtime.Error!vo
             var child_storage = b.newChild();
             defer child_storage.deinit();
             const child = &child_storage;
-            try root.encode_UERANPagingIdentity(child, payload);
+            try internal.encode_UERANPagingIdentity(child, payload);
             if (b.encoding == .aper) b.alignToByte();
             try b.encodeOctetString(child.bytes(), 0, -1);
         },
@@ -62,7 +80,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const RANPaging_IEs) runtime.Error!vo
             var child_storage = b.newChild();
             defer child_storage.deinit();
             const child = &child_storage;
-            try root.encode_PagingDRX(child, payload);
+            try internal.encode_PagingDRX(child, payload);
             if (b.encoding == .aper) b.alignToByte();
             try b.encodeOctetString(child.bytes(), 0, -1);
         },
@@ -71,7 +89,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const RANPaging_IEs) runtime.Error!vo
             var child_storage = b.newChild();
             defer child_storage.deinit();
             const child = &child_storage;
-            try root.encode_RANPagingArea(child, payload);
+            try internal.encode_RANPagingArea(child, payload);
             if (b.encoding == .aper) b.alignToByte();
             try b.encodeOctetString(child.bytes(), 0, -1);
         },
@@ -80,7 +98,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const RANPaging_IEs) runtime.Error!vo
             var child_storage = b.newChild();
             defer child_storage.deinit();
             const child = &child_storage;
-            try root.encode_PagingPriority(child, payload);
+            try internal.encode_PagingPriority(child, payload);
             if (b.encoding == .aper) b.alignToByte();
             try b.encodeOctetString(child.bytes(), 0, -1);
         },
@@ -89,7 +107,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const RANPaging_IEs) runtime.Error!vo
             var child_storage = b.newChild();
             defer child_storage.deinit();
             const child = &child_storage;
-            try root.encode_AssistanceDataForRANPaging(child, payload);
+            try internal.encode_AssistanceDataForRANPaging(child, payload);
             if (b.encoding == .aper) b.alignToByte();
             try b.encodeOctetString(child.bytes(), 0, -1);
         },
@@ -98,7 +116,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const RANPaging_IEs) runtime.Error!vo
             var child_storage = b.newChild();
             defer child_storage.deinit();
             const child = &child_storage;
-            try root.encode_UERadioCapabilityForPaging(child, payload);
+            try internal.encode_UERadioCapabilityForPaging(child, payload);
             if (b.encoding == .aper) b.alignToByte();
             try b.encodeOctetString(child.bytes(), 0, -1);
         },
@@ -107,7 +125,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const RANPaging_IEs) runtime.Error!vo
             var child_storage = b.newChild();
             defer child_storage.deinit();
             const child = &child_storage;
-            try root.encode_ExtendedUEIdentityIndexValue(child, payload);
+            try internal.encode_ExtendedUEIdentityIndexValue(child, payload);
             if (b.encoding == .aper) b.alignToByte();
             try b.encodeOctetString(child.bytes(), 0, -1);
         },
@@ -116,7 +134,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const RANPaging_IEs) runtime.Error!vo
             var child_storage = b.newChild();
             defer child_storage.deinit();
             const child = &child_storage;
-            try root.encode_EUTRAPagingeDRXInformation(child, payload);
+            try internal.encode_EUTRAPagingeDRXInformation(child, payload);
             if (b.encoding == .aper) b.alignToByte();
             try b.encodeOctetString(child.bytes(), 0, -1);
         },
@@ -125,7 +143,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const RANPaging_IEs) runtime.Error!vo
             var child_storage = b.newChild();
             defer child_storage.deinit();
             const child = &child_storage;
-            try root.encode_UESpecificDRX(child, payload);
+            try internal.encode_UESpecificDRX(child, payload);
             if (b.encoding == .aper) b.alignToByte();
             try b.encodeOctetString(child.bytes(), 0, -1);
         },
@@ -134,7 +152,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const RANPaging_IEs) runtime.Error!vo
             var child_storage = b.newChild();
             defer child_storage.deinit();
             const child = &child_storage;
-            try root.encode_NRPagingeDRXInformation(child, payload);
+            try internal.encode_NRPagingeDRXInformation(child, payload);
             if (b.encoding == .aper) b.alignToByte();
             try b.encodeOctetString(child.bytes(), 0, -1);
         },
@@ -143,7 +161,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const RANPaging_IEs) runtime.Error!vo
             var child_storage = b.newChild();
             defer child_storage.deinit();
             const child = &child_storage;
-            try root.encode_NRPagingeDRXInformationforRRCINACTIVE(child, payload);
+            try internal.encode_NRPagingeDRXInformationforRRCINACTIVE(child, payload);
             if (b.encoding == .aper) b.alignToByte();
             try b.encodeOctetString(child.bytes(), 0, -1);
         },
@@ -152,7 +170,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const RANPaging_IEs) runtime.Error!vo
             var child_storage = b.newChild();
             defer child_storage.deinit();
             const child = &child_storage;
-            try root.encode_PagingCause(child, payload);
+            try internal.encode_PagingCause(child, payload);
             if (b.encoding == .aper) b.alignToByte();
             try b.encodeOctetString(child.bytes(), 0, -1);
         },
@@ -161,7 +179,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const RANPaging_IEs) runtime.Error!vo
             var child_storage = b.newChild();
             defer child_storage.deinit();
             const child = &child_storage;
-            try root.encode_PEIPSassistanceInformation(child, payload);
+            try internal.encode_PEIPSassistanceInformation(child, payload);
             if (b.encoding == .aper) b.alignToByte();
             try b.encodeOctetString(child.bytes(), 0, -1);
         },
@@ -170,7 +188,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const RANPaging_IEs) runtime.Error!vo
             var child_storage = b.newChild();
             defer child_storage.deinit();
             const child = &child_storage;
-            try root.encode_HashedUEIdentityIndexValue(child, payload);
+            try internal.encode_HashedUEIdentityIndexValue(child, payload);
             if (b.encoding == .aper) b.alignToByte();
             try b.encodeOctetString(child.bytes(), 0, -1);
         },
@@ -179,7 +197,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const RANPaging_IEs) runtime.Error!vo
             var child_storage = b.newChild();
             defer child_storage.deinit();
             const child = &child_storage;
-            try root.encode_MT_SDT_Information(child, payload);
+            try internal.encode_MT_SDT_Information(child, payload);
             if (b.encoding == .aper) b.alignToByte();
             try b.encodeOctetString(child.bytes(), 0, -1);
         },
@@ -188,7 +206,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const RANPaging_IEs) runtime.Error!vo
             var child_storage = b.newChild();
             defer child_storage.deinit();
             const child = &child_storage;
-            try root.encode_NRPagingLongeDRXInformationforRRCINACTIVE(child, payload);
+            try internal.encode_NRPagingLongeDRXInformationforRRCINACTIVE(child, payload);
             if (b.encoding == .aper) b.alignToByte();
             try b.encodeOctetString(child.bytes(), 0, -1);
         },
@@ -197,7 +215,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const RANPaging_IEs) runtime.Error!vo
             var child_storage = b.newChild();
             defer child_storage.deinit();
             const child = &child_storage;
-            try root.encode_LPWUSPSassistanceInformation(child, payload);
+            try internal.encode_LPWUSPSassistanceInformation(child, payload);
             if (b.encoding == .aper) b.alignToByte();
             try b.encodeOctetString(child.bytes(), 0, -1);
         },
@@ -206,7 +224,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const RANPaging_IEs) runtime.Error!vo
             var child_storage = b.newChild();
             defer child_storage.deinit();
             const child = &child_storage;
-            try root.encode_FurtherExtended_UEIdentityIndexValue(child, payload);
+            try internal.encode_FurtherExtended_UEIdentityIndexValue(child, payload);
             if (b.encoding == .aper) b.alignToByte();
             try b.encodeOctetString(child.bytes(), 0, -1);
         },
@@ -215,7 +233,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const RANPaging_IEs) runtime.Error!vo
             var child_storage = b.newChild();
             defer child_storage.deinit();
             const child = &child_storage;
-            try root.encode_LP_WUS_Disable_Indication(child, payload);
+            try internal.encode_LP_WUS_Disable_Indication(child, payload);
             if (b.encoding == .aper) b.alignToByte();
             try b.encodeOctetString(child.bytes(), 0, -1);
         },
@@ -227,10 +245,10 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!RANPaging_IEs {
     defer b.leave();
     b.setPath("RANPaging_IEs");
     var v: RANPaging_IEs = .{};
-    v.id = try root.decode_ProtocolIE_ID(b);
-    v.criticality = try root.decode_Criticality(b);
-    b.setIeContext(@as(i64, v.id), @as(i64, v.criticality));
-    switch (@as(i64, v.id)) {
+    v.id = try internal.decode_ProtocolIE_ID(b);
+    v.criticality = try internal.decode_Criticality(b);
+    b.setIeContext(@as(i64, v.id), @as(i64, @intFromEnum(v.criticality)));
+    switch (v.id) {
         root.ProtocolIEID_id_UEIdentityIndexValue => {
             b.setPath("RANPaging_IEs.value.UEIdentityIndexValue");
             if (b.encoding == .aper) b.alignToByte();
@@ -238,7 +256,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!RANPaging_IEs {
             var child_storage = b.child(data);
             const child = &child_storage;
             var val_tmp: root.UEIdentityIndexValue = undefined;
-            val_tmp = try root.decode_UEIdentityIndexValue(child);
+            val_tmp = try internal.decode_UEIdentityIndexValue(child);
             const ptr = try b.create(root.UEIdentityIndexValue);
             ptr.* = val_tmp;
             v.value = .{ .ue_identity_index_value = ptr };
@@ -250,7 +268,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!RANPaging_IEs {
             var child_storage = b.child(data);
             const child = &child_storage;
             var val_tmp: root.UERANPagingIdentity = undefined;
-            val_tmp = try root.decode_UERANPagingIdentity(child);
+            val_tmp = try internal.decode_UERANPagingIdentity(child);
             const ptr = try b.create(root.UERANPagingIdentity);
             ptr.* = val_tmp;
             v.value = .{ .ueran_paging_identity = ptr };
@@ -262,7 +280,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!RANPaging_IEs {
             var child_storage = b.child(data);
             const child = &child_storage;
             var val_tmp: root.PagingDRX = undefined;
-            val_tmp = try root.decode_PagingDRX(child);
+            val_tmp = try internal.decode_PagingDRX(child);
             const ptr = try b.create(root.PagingDRX);
             ptr.* = val_tmp;
             v.value = .{ .paging_drx = ptr };
@@ -274,7 +292,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!RANPaging_IEs {
             var child_storage = b.child(data);
             const child = &child_storage;
             var val_tmp: root.RANPagingArea = undefined;
-            val_tmp = try root.decode_RANPagingArea(child);
+            val_tmp = try internal.decode_RANPagingArea(child);
             const ptr = try b.create(root.RANPagingArea);
             ptr.* = val_tmp;
             v.value = .{ .ran_paging_area = ptr };
@@ -286,7 +304,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!RANPaging_IEs {
             var child_storage = b.child(data);
             const child = &child_storage;
             var val_tmp: root.PagingPriority = undefined;
-            val_tmp = try root.decode_PagingPriority(child);
+            val_tmp = try internal.decode_PagingPriority(child);
             const ptr = try b.create(root.PagingPriority);
             ptr.* = val_tmp;
             v.value = .{ .paging_priority = ptr };
@@ -298,7 +316,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!RANPaging_IEs {
             var child_storage = b.child(data);
             const child = &child_storage;
             var val_tmp: root.AssistanceDataForRANPaging = undefined;
-            val_tmp = try root.decode_AssistanceDataForRANPaging(child);
+            val_tmp = try internal.decode_AssistanceDataForRANPaging(child);
             const ptr = try b.create(root.AssistanceDataForRANPaging);
             ptr.* = val_tmp;
             v.value = .{ .assistance_data_for_ran_paging = ptr };
@@ -310,7 +328,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!RANPaging_IEs {
             var child_storage = b.child(data);
             const child = &child_storage;
             var val_tmp: root.UERadioCapabilityForPaging = undefined;
-            val_tmp = try root.decode_UERadioCapabilityForPaging(child);
+            val_tmp = try internal.decode_UERadioCapabilityForPaging(child);
             const ptr = try b.create(root.UERadioCapabilityForPaging);
             ptr.* = val_tmp;
             v.value = .{ .ue_radio_capability_for_paging = ptr };
@@ -322,7 +340,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!RANPaging_IEs {
             var child_storage = b.child(data);
             const child = &child_storage;
             var val_tmp: root.ExtendedUEIdentityIndexValue = undefined;
-            val_tmp = try root.decode_ExtendedUEIdentityIndexValue(child);
+            val_tmp = try internal.decode_ExtendedUEIdentityIndexValue(child);
             const ptr = try b.create(root.ExtendedUEIdentityIndexValue);
             ptr.* = val_tmp;
             v.value = .{ .extended_ue_identity_index_value = ptr };
@@ -334,7 +352,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!RANPaging_IEs {
             var child_storage = b.child(data);
             const child = &child_storage;
             var val_tmp: root.EUTRAPagingeDRXInformation = undefined;
-            val_tmp = try root.decode_EUTRAPagingeDRXInformation(child);
+            val_tmp = try internal.decode_EUTRAPagingeDRXInformation(child);
             const ptr = try b.create(root.EUTRAPagingeDRXInformation);
             ptr.* = val_tmp;
             v.value = .{ .eutra_paginge_drx_information = ptr };
@@ -346,7 +364,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!RANPaging_IEs {
             var child_storage = b.child(data);
             const child = &child_storage;
             var val_tmp: root.UESpecificDRX = undefined;
-            val_tmp = try root.decode_UESpecificDRX(child);
+            val_tmp = try internal.decode_UESpecificDRX(child);
             const ptr = try b.create(root.UESpecificDRX);
             ptr.* = val_tmp;
             v.value = .{ .ue_specific_drx = ptr };
@@ -358,7 +376,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!RANPaging_IEs {
             var child_storage = b.child(data);
             const child = &child_storage;
             var val_tmp: root.NRPagingeDRXInformation = undefined;
-            val_tmp = try root.decode_NRPagingeDRXInformation(child);
+            val_tmp = try internal.decode_NRPagingeDRXInformation(child);
             const ptr = try b.create(root.NRPagingeDRXInformation);
             ptr.* = val_tmp;
             v.value = .{ .nr_paginge_drx_information = ptr };
@@ -370,7 +388,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!RANPaging_IEs {
             var child_storage = b.child(data);
             const child = &child_storage;
             var val_tmp: root.NRPagingeDRXInformationforRRCINACTIVE = undefined;
-            val_tmp = try root.decode_NRPagingeDRXInformationforRRCINACTIVE(child);
+            val_tmp = try internal.decode_NRPagingeDRXInformationforRRCINACTIVE(child);
             const ptr = try b.create(root.NRPagingeDRXInformationforRRCINACTIVE);
             ptr.* = val_tmp;
             v.value = .{ .nr_paginge_drx_informationfor_rrcinactive = ptr };
@@ -382,7 +400,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!RANPaging_IEs {
             var child_storage = b.child(data);
             const child = &child_storage;
             var val_tmp: root.PagingCause = undefined;
-            val_tmp = try root.decode_PagingCause(child);
+            val_tmp = try internal.decode_PagingCause(child);
             const ptr = try b.create(root.PagingCause);
             ptr.* = val_tmp;
             v.value = .{ .paging_cause = ptr };
@@ -394,7 +412,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!RANPaging_IEs {
             var child_storage = b.child(data);
             const child = &child_storage;
             var val_tmp: root.PEIPSassistanceInformation = undefined;
-            val_tmp = try root.decode_PEIPSassistanceInformation(child);
+            val_tmp = try internal.decode_PEIPSassistanceInformation(child);
             const ptr = try b.create(root.PEIPSassistanceInformation);
             ptr.* = val_tmp;
             v.value = .{ .peip_sassistance_information = ptr };
@@ -406,7 +424,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!RANPaging_IEs {
             var child_storage = b.child(data);
             const child = &child_storage;
             var val_tmp: root.HashedUEIdentityIndexValue = undefined;
-            val_tmp = try root.decode_HashedUEIdentityIndexValue(child);
+            val_tmp = try internal.decode_HashedUEIdentityIndexValue(child);
             const ptr = try b.create(root.HashedUEIdentityIndexValue);
             ptr.* = val_tmp;
             v.value = .{ .hashed_ue_identity_index_value = ptr };
@@ -418,7 +436,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!RANPaging_IEs {
             var child_storage = b.child(data);
             const child = &child_storage;
             var val_tmp: root.MT_SDT_Information = undefined;
-            val_tmp = try root.decode_MT_SDT_Information(child);
+            val_tmp = try internal.decode_MT_SDT_Information(child);
             const ptr = try b.create(root.MT_SDT_Information);
             ptr.* = val_tmp;
             v.value = .{ .mt_sdt_information = ptr };
@@ -430,7 +448,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!RANPaging_IEs {
             var child_storage = b.child(data);
             const child = &child_storage;
             var val_tmp: root.NRPagingLongeDRXInformationforRRCINACTIVE = undefined;
-            val_tmp = try root.decode_NRPagingLongeDRXInformationforRRCINACTIVE(child);
+            val_tmp = try internal.decode_NRPagingLongeDRXInformationforRRCINACTIVE(child);
             const ptr = try b.create(root.NRPagingLongeDRXInformationforRRCINACTIVE);
             ptr.* = val_tmp;
             v.value = .{ .nr_paging_longe_drx_informationfor_rrcinactive = ptr };
@@ -442,7 +460,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!RANPaging_IEs {
             var child_storage = b.child(data);
             const child = &child_storage;
             var val_tmp: root.LPWUSPSassistanceInformation = undefined;
-            val_tmp = try root.decode_LPWUSPSassistanceInformation(child);
+            val_tmp = try internal.decode_LPWUSPSassistanceInformation(child);
             const ptr = try b.create(root.LPWUSPSassistanceInformation);
             ptr.* = val_tmp;
             v.value = .{ .lpwusp_sassistance_information = ptr };
@@ -454,7 +472,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!RANPaging_IEs {
             var child_storage = b.child(data);
             const child = &child_storage;
             var val_tmp: root.FurtherExtended_UEIdentityIndexValue = undefined;
-            val_tmp = try root.decode_FurtherExtended_UEIdentityIndexValue(child);
+            val_tmp = try internal.decode_FurtherExtended_UEIdentityIndexValue(child);
             const ptr = try b.create(root.FurtherExtended_UEIdentityIndexValue);
             ptr.* = val_tmp;
             v.value = .{ .further_extended_ue_identity_index_value = ptr };
@@ -466,7 +484,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!RANPaging_IEs {
             var child_storage = b.child(data);
             const child = &child_storage;
             var val_tmp: root.LP_WUS_Disable_Indication = undefined;
-            val_tmp = try root.decode_LP_WUS_Disable_Indication(child);
+            val_tmp = try internal.decode_LP_WUS_Disable_Indication(child);
             const ptr = try b.create(root.LP_WUS_Disable_Indication);
             ptr.* = val_tmp;
             v.value = .{ .lp_wus_disable_indication = ptr };
@@ -479,205 +497,205 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!RANPaging_IEs {
 }
 
 pub fn validateImpl(v: *const RANPaging_IEs) runtime.Error!void {
-    switch (@as(i64, v.id)) {
+    switch (v.id) {
         root.ProtocolIEID_id_UEIdentityIndexValue => {
             switch (v.value) {
                 .ue_identity_index_value => |payload| {
-                    root.validate_UEIdentityIndexValue(payload) catch return error.ConstraintViolation;
+                    internal.validate_UEIdentityIndexValue(payload) catch return error.ConstraintViolation;
                 },
                 else => return error.ConstraintViolation,
             }
-            if (@as(i64, v.criticality) != root.CriticalityReject) return error.ConstraintViolation;
+            if (v.criticality != root.CriticalityReject) return error.ConstraintViolation;
             return;
         },
         root.ProtocolIEID_id_UERANPagingIdentity => {
             switch (v.value) {
                 .ueran_paging_identity => |payload| {
-                    root.validate_UERANPagingIdentity(payload) catch return error.ConstraintViolation;
+                    internal.validate_UERANPagingIdentity(payload) catch return error.ConstraintViolation;
                 },
                 else => return error.ConstraintViolation,
             }
-            if (@as(i64, v.criticality) != root.CriticalityIgnore) return error.ConstraintViolation;
+            if (v.criticality != root.CriticalityIgnore) return error.ConstraintViolation;
             return;
         },
         root.ProtocolIEID_id_PagingDRX => {
             switch (v.value) {
                 .paging_drx => |payload| {
-                    root.validate_PagingDRX(payload) catch return error.ConstraintViolation;
+                    internal.validate_PagingDRX(payload) catch return error.ConstraintViolation;
                 },
                 else => return error.ConstraintViolation,
             }
-            if (@as(i64, v.criticality) != root.CriticalityIgnore) return error.ConstraintViolation;
+            if (v.criticality != root.CriticalityIgnore) return error.ConstraintViolation;
             return;
         },
         root.ProtocolIEID_id_RANPagingArea => {
             switch (v.value) {
                 .ran_paging_area => |payload| {
-                    root.validate_RANPagingArea(payload) catch return error.ConstraintViolation;
+                    internal.validate_RANPagingArea(payload) catch return error.ConstraintViolation;
                 },
                 else => return error.ConstraintViolation,
             }
-            if (@as(i64, v.criticality) != root.CriticalityReject) return error.ConstraintViolation;
+            if (v.criticality != root.CriticalityReject) return error.ConstraintViolation;
             return;
         },
         root.ProtocolIEID_id_PagingPriority => {
             switch (v.value) {
                 .paging_priority => |payload| {
-                    root.validate_PagingPriority(payload) catch return error.ConstraintViolation;
+                    internal.validate_PagingPriority(payload) catch return error.ConstraintViolation;
                 },
                 else => return error.ConstraintViolation,
             }
-            if (@as(i64, v.criticality) != root.CriticalityIgnore) return error.ConstraintViolation;
+            if (v.criticality != root.CriticalityIgnore) return error.ConstraintViolation;
             return;
         },
         root.ProtocolIEID_id_AssistanceDataForRANPaging => {
             switch (v.value) {
                 .assistance_data_for_ran_paging => |payload| {
-                    root.validate_AssistanceDataForRANPaging(payload) catch return error.ConstraintViolation;
+                    internal.validate_AssistanceDataForRANPaging(payload) catch return error.ConstraintViolation;
                 },
                 else => return error.ConstraintViolation,
             }
-            if (@as(i64, v.criticality) != root.CriticalityIgnore) return error.ConstraintViolation;
+            if (v.criticality != root.CriticalityIgnore) return error.ConstraintViolation;
             return;
         },
         root.ProtocolIEID_id_UERadioCapabilityForPaging => {
             switch (v.value) {
                 .ue_radio_capability_for_paging => |payload| {
-                    root.validate_UERadioCapabilityForPaging(payload) catch return error.ConstraintViolation;
+                    internal.validate_UERadioCapabilityForPaging(payload) catch return error.ConstraintViolation;
                 },
                 else => return error.ConstraintViolation,
             }
-            if (@as(i64, v.criticality) != root.CriticalityIgnore) return error.ConstraintViolation;
+            if (v.criticality != root.CriticalityIgnore) return error.ConstraintViolation;
             return;
         },
         root.ProtocolIEID_id_ExtendedUEIdentityIndexValue => {
             switch (v.value) {
                 .extended_ue_identity_index_value => |payload| {
-                    root.validate_ExtendedUEIdentityIndexValue(payload) catch return error.ConstraintViolation;
+                    internal.validate_ExtendedUEIdentityIndexValue(payload) catch return error.ConstraintViolation;
                 },
                 else => return error.ConstraintViolation,
             }
-            if (@as(i64, v.criticality) != root.CriticalityIgnore) return error.ConstraintViolation;
+            if (v.criticality != root.CriticalityIgnore) return error.ConstraintViolation;
             return;
         },
         root.ProtocolIEID_id_EUTRAPagingeDRXInformation => {
             switch (v.value) {
                 .eutra_paginge_drx_information => |payload| {
-                    root.validate_EUTRAPagingeDRXInformation(payload) catch return error.ConstraintViolation;
+                    internal.validate_EUTRAPagingeDRXInformation(payload) catch return error.ConstraintViolation;
                 },
                 else => return error.ConstraintViolation,
             }
-            if (@as(i64, v.criticality) != root.CriticalityIgnore) return error.ConstraintViolation;
+            if (v.criticality != root.CriticalityIgnore) return error.ConstraintViolation;
             return;
         },
         root.ProtocolIEID_id_UESpecificDRX => {
             switch (v.value) {
                 .ue_specific_drx => |payload| {
-                    root.validate_UESpecificDRX(payload) catch return error.ConstraintViolation;
+                    internal.validate_UESpecificDRX(payload) catch return error.ConstraintViolation;
                 },
                 else => return error.ConstraintViolation,
             }
-            if (@as(i64, v.criticality) != root.CriticalityIgnore) return error.ConstraintViolation;
+            if (v.criticality != root.CriticalityIgnore) return error.ConstraintViolation;
             return;
         },
         root.ProtocolIEID_id_NRPagingeDRXInformation => {
             switch (v.value) {
                 .nr_paginge_drx_information => |payload| {
-                    root.validate_NRPagingeDRXInformation(payload) catch return error.ConstraintViolation;
+                    internal.validate_NRPagingeDRXInformation(payload) catch return error.ConstraintViolation;
                 },
                 else => return error.ConstraintViolation,
             }
-            if (@as(i64, v.criticality) != root.CriticalityIgnore) return error.ConstraintViolation;
+            if (v.criticality != root.CriticalityIgnore) return error.ConstraintViolation;
             return;
         },
         root.ProtocolIEID_id_NRPagingeDRXInformationforRRCINACTIVE => {
             switch (v.value) {
                 .nr_paginge_drx_informationfor_rrcinactive => |payload| {
-                    root.validate_NRPagingeDRXInformationforRRCINACTIVE(payload) catch return error.ConstraintViolation;
+                    internal.validate_NRPagingeDRXInformationforRRCINACTIVE(payload) catch return error.ConstraintViolation;
                 },
                 else => return error.ConstraintViolation,
             }
-            if (@as(i64, v.criticality) != root.CriticalityIgnore) return error.ConstraintViolation;
+            if (v.criticality != root.CriticalityIgnore) return error.ConstraintViolation;
             return;
         },
         root.ProtocolIEID_id_PagingCause => {
             switch (v.value) {
                 .paging_cause => |payload| {
-                    root.validate_PagingCause(payload) catch return error.ConstraintViolation;
+                    internal.validate_PagingCause(payload) catch return error.ConstraintViolation;
                 },
                 else => return error.ConstraintViolation,
             }
-            if (@as(i64, v.criticality) != root.CriticalityIgnore) return error.ConstraintViolation;
+            if (v.criticality != root.CriticalityIgnore) return error.ConstraintViolation;
             return;
         },
         root.ProtocolIEID_id_PEIPSassistanceInformation => {
             switch (v.value) {
                 .peip_sassistance_information => |payload| {
-                    root.validate_PEIPSassistanceInformation(payload) catch return error.ConstraintViolation;
+                    internal.validate_PEIPSassistanceInformation(payload) catch return error.ConstraintViolation;
                 },
                 else => return error.ConstraintViolation,
             }
-            if (@as(i64, v.criticality) != root.CriticalityIgnore) return error.ConstraintViolation;
+            if (v.criticality != root.CriticalityIgnore) return error.ConstraintViolation;
             return;
         },
         root.ProtocolIEID_id_HashedUEIdentityIndexValue => {
             switch (v.value) {
                 .hashed_ue_identity_index_value => |payload| {
-                    root.validate_HashedUEIdentityIndexValue(payload) catch return error.ConstraintViolation;
+                    internal.validate_HashedUEIdentityIndexValue(payload) catch return error.ConstraintViolation;
                 },
                 else => return error.ConstraintViolation,
             }
-            if (@as(i64, v.criticality) != root.CriticalityIgnore) return error.ConstraintViolation;
+            if (v.criticality != root.CriticalityIgnore) return error.ConstraintViolation;
             return;
         },
         root.ProtocolIEID_id_MT_SDT_Information => {
             switch (v.value) {
                 .mt_sdt_information => |payload| {
-                    root.validate_MT_SDT_Information(payload) catch return error.ConstraintViolation;
+                    internal.validate_MT_SDT_Information(payload) catch return error.ConstraintViolation;
                 },
                 else => return error.ConstraintViolation,
             }
-            if (@as(i64, v.criticality) != root.CriticalityIgnore) return error.ConstraintViolation;
+            if (v.criticality != root.CriticalityIgnore) return error.ConstraintViolation;
             return;
         },
         root.ProtocolIEID_id_NRPagingLongeDRXInformationforRRCINACTIVE => {
             switch (v.value) {
                 .nr_paging_longe_drx_informationfor_rrcinactive => |payload| {
-                    root.validate_NRPagingLongeDRXInformationforRRCINACTIVE(payload) catch return error.ConstraintViolation;
+                    internal.validate_NRPagingLongeDRXInformationforRRCINACTIVE(payload) catch return error.ConstraintViolation;
                 },
                 else => return error.ConstraintViolation,
             }
-            if (@as(i64, v.criticality) != root.CriticalityIgnore) return error.ConstraintViolation;
+            if (v.criticality != root.CriticalityIgnore) return error.ConstraintViolation;
             return;
         },
         root.ProtocolIEID_id_LPWUSPSassistanceInformation => {
             switch (v.value) {
                 .lpwusp_sassistance_information => |payload| {
-                    root.validate_LPWUSPSassistanceInformation(payload) catch return error.ConstraintViolation;
+                    internal.validate_LPWUSPSassistanceInformation(payload) catch return error.ConstraintViolation;
                 },
                 else => return error.ConstraintViolation,
             }
-            if (@as(i64, v.criticality) != root.CriticalityIgnore) return error.ConstraintViolation;
+            if (v.criticality != root.CriticalityIgnore) return error.ConstraintViolation;
             return;
         },
         root.ProtocolIEID_id_FurtherExtended_UEIdentityIndexValue => {
             switch (v.value) {
                 .further_extended_ue_identity_index_value => |payload| {
-                    root.validate_FurtherExtended_UEIdentityIndexValue(payload) catch return error.ConstraintViolation;
+                    internal.validate_FurtherExtended_UEIdentityIndexValue(payload) catch return error.ConstraintViolation;
                 },
                 else => return error.ConstraintViolation,
             }
-            if (@as(i64, v.criticality) != root.CriticalityIgnore) return error.ConstraintViolation;
+            if (v.criticality != root.CriticalityIgnore) return error.ConstraintViolation;
             return;
         },
         root.ProtocolIEID_id_LP_WUS_Disable_Indication => {
             switch (v.value) {
                 .lp_wus_disable_indication => |payload| {
-                    root.validate_LP_WUS_Disable_Indication(payload) catch return error.ConstraintViolation;
+                    internal.validate_LP_WUS_Disable_Indication(payload) catch return error.ConstraintViolation;
                 },
                 else => return error.ConstraintViolation,
             }
-            if (@as(i64, v.criticality) != root.CriticalityIgnore) return error.ConstraintViolation;
+            if (v.criticality != root.CriticalityIgnore) return error.ConstraintViolation;
             return;
         },
         else => {

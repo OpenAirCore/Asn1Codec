@@ -3,13 +3,16 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
+
+pub const SRB_ToAddMod_Pdcp_verChange_r15 = enum(i64) { true = 0, };
 
 // SRB_ToAddMod is a SEQUENCE type
 pub const SRB_ToAddMod = struct {
     srb_identity: i64 = 0,
     rlc_config: ?root.SRB_ToAddMod_Rlc_Config = null,
     logical_channel_config: ?root.SRB_ToAddMod_LogicalChannelConfig = null,
-    pdcp_ver_change_r15: ?i64 = null,
+    pdcp_ver_change_r15: ?SRB_ToAddMod_Pdcp_verChange_r15 = null,
     rlc_config_v1530: ?root.RLC_Config_v1530 = null,
     rlc_bearer_config_secondary_r15: ?root.RLC_BearerConfig_r15 = null,
     srb_identity_v1530: ?i64 = null,
@@ -19,20 +22,37 @@ pub const SRB_ToAddMod = struct {
     unknown_extension_raw: runtime.BitString = .{},
     pub fn useTypedExtensions(self: *@This()) void { self.unknown_extension_raw = .{}; }
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
@@ -54,14 +74,14 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const SRB_ToAddMod) runtime.Error!voi
         b.setPath("SRB_ToAddMod.rlc-Config");
         if (v.rlc_config) |*val| {
             runtime.ignore(val);
-            try root.encode_SRB_ToAddMod_Rlc_Config(b, &val.*);
+            try internal.encode_SRB_ToAddMod_Rlc_Config(b, &val.*);
         }
     }
     if (v.logical_channel_config != null) {
         b.setPath("SRB_ToAddMod.logicalChannelConfig");
         if (v.logical_channel_config) |*val| {
             runtime.ignore(val);
-            try root.encode_SRB_ToAddMod_LogicalChannelConfig(b, &val.*);
+            try internal.encode_SRB_ToAddMod_LogicalChannelConfig(b, &val.*);
         }
     }
     if (has_extensions) {
@@ -94,21 +114,22 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const SRB_ToAddMod) runtime.Error!voi
                 group_payload_0.setPath("SRB_ToAddMod.pdcp-verChange-r15");
                 if (v.pdcp_ver_change_r15) |*val| {
                     runtime.ignore(val);
-                    try group_payload_0.encodeEnumerated(@as(i64, val.*), 1);
+                    const _enum_int_470: i64 = @intFromEnum(val.*);
+                    try group_payload_0.encodeEnumerated(_enum_int_470, 1);
                 }
             }
             if (v.rlc_config_v1530 != null) {
                 group_payload_0.setPath("SRB_ToAddMod.rlc-Config-v1530");
                 if (v.rlc_config_v1530) |*val| {
                     runtime.ignore(val);
-                    try root.encode_RLC_Config_v1530(group_payload_0, &val.*);
+                    try internal.encode_RLC_Config_v1530(group_payload_0, &val.*);
                 }
             }
             if (v.rlc_bearer_config_secondary_r15 != null) {
                 group_payload_0.setPath("SRB_ToAddMod.rlc-BearerConfigSecondary-r15");
                 if (v.rlc_bearer_config_secondary_r15) |*val| {
                     runtime.ignore(val);
-                    try root.encode_RLC_BearerConfig_r15(group_payload_0, &val.*);
+                    try internal.encode_RLC_BearerConfig_r15(group_payload_0, &val.*);
                 }
             }
             if (v.srb_identity_v1530 != null) {
@@ -135,7 +156,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const SRB_ToAddMod) runtime.Error!voi
                 group_payload_1.setPath("SRB_ToAddMod.rlc-Config-v1560");
                 if (v.rlc_config_v1560) |*val| {
                     runtime.ignore(val);
-                    try root.encode_RLC_Config_v1510(group_payload_1, &val.*);
+                    try internal.encode_RLC_Config_v1510(group_payload_1, &val.*);
                 }
             }
             const _group_bytes = group_payload_1.bytes();
@@ -156,7 +177,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const SRB_ToAddMod) runtime.Error!voi
                 group_payload_2.setPath("SRB_ToAddMod.rlc-Config-v1700");
                 if (v.rlc_config_v1700) |*val| {
                     runtime.ignore(val);
-                    try root.encode_RLC_Config_v1700(group_payload_2, &val.*);
+                    try internal.encode_RLC_Config_v1700(group_payload_2, &val.*);
                 }
             }
             const _group_bytes = group_payload_2.bytes();
@@ -190,13 +211,13 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SRB_ToAddMod {
     v.srb_identity = try b.decodeConstrainedInt(1, 2);
     if (_p_1) {
         b.setPath("SRB_ToAddMod.rlc-Config");
-        v.rlc_config = try root.decode_SRB_ToAddMod_Rlc_Config(b);
+        v.rlc_config = try internal.decode_SRB_ToAddMod_Rlc_Config(b);
     } else {
         v.rlc_config = null;
     }
     if (_p_2) {
         b.setPath("SRB_ToAddMod.logicalChannelConfig");
-        v.logical_channel_config = try root.decode_SRB_ToAddMod_LogicalChannelConfig(b);
+        v.logical_channel_config = try internal.decode_SRB_ToAddMod_LogicalChannelConfig(b);
     } else {
         v.logical_channel_config = null;
     }
@@ -235,19 +256,19 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SRB_ToAddMod {
                     const p_3 = try payload.decodeBoolean();
                     if (p_0) {
                         payload.setPath("SRB_ToAddMod.pdcp-verChange-r15");
-                        v.pdcp_ver_change_r15 = try payload.decodeEnumerated(1);
+                        v.pdcp_ver_change_r15 = @enumFromInt(try payload.decodeEnumerated(1));
                     } else {
                         v.pdcp_ver_change_r15 = null;
                     }
                     if (p_1) {
                         payload.setPath("SRB_ToAddMod.rlc-Config-v1530");
-                        v.rlc_config_v1530 = try root.decode_RLC_Config_v1530(payload);
+                        v.rlc_config_v1530 = try internal.decode_RLC_Config_v1530(payload);
                     } else {
                         v.rlc_config_v1530 = null;
                     }
                     if (p_2) {
                         payload.setPath("SRB_ToAddMod.rlc-BearerConfigSecondary-r15");
-                        v.rlc_bearer_config_secondary_r15 = try root.decode_RLC_BearerConfig_r15(payload);
+                        v.rlc_bearer_config_secondary_r15 = try internal.decode_RLC_BearerConfig_r15(payload);
                     } else {
                         v.rlc_bearer_config_secondary_r15 = null;
                     }
@@ -262,7 +283,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SRB_ToAddMod {
                     const p_0 = try payload.decodeBoolean();
                     if (p_0) {
                         payload.setPath("SRB_ToAddMod.rlc-Config-v1560");
-                        v.rlc_config_v1560 = try root.decode_RLC_Config_v1510(payload);
+                        v.rlc_config_v1560 = try internal.decode_RLC_Config_v1510(payload);
                     } else {
                         v.rlc_config_v1560 = null;
                     }
@@ -271,7 +292,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SRB_ToAddMod {
                     const p_0 = try payload.decodeBoolean();
                     if (p_0) {
                         payload.setPath("SRB_ToAddMod.rlc-Config-v1700");
-                        v.rlc_config_v1700 = try root.decode_RLC_Config_v1700(payload);
+                        v.rlc_config_v1700 = try internal.decode_RLC_Config_v1700(payload);
                     } else {
                         v.rlc_config_v1700 = null;
                     }

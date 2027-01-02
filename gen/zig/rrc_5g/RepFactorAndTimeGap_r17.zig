@@ -3,35 +3,58 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
+
+pub const RepFactorAndTimeGap_r17_RepetitionFactor_r17 = enum(i64) { n2 = 0, n4 = 1, n6 = 2, n8 = 3, n16 = 4, n32 = 5, spare2 = 6, spare1 = 7, };
+pub const RepFactorAndTimeGap_r17_TimeGap_r17 = enum(i64) { s1 = 0, s2 = 1, s4 = 2, s8 = 3, s16 = 4, s32 = 5, spare2 = 6, spare1 = 7, };
 
 // RepFactorAndTimeGap_r17 is a SEQUENCE type
 pub const RepFactorAndTimeGap_r17 = struct {
-    repetition_factor_r17: i64 = 0,
-    time_gap_r17: i64 = 0,
+    repetition_factor_r17: RepFactorAndTimeGap_r17_RepetitionFactor_r17 = @as(RepFactorAndTimeGap_r17_RepetitionFactor_r17, .n2),
+    time_gap_r17: RepFactorAndTimeGap_r17_TimeGap_r17 = @as(RepFactorAndTimeGap_r17_TimeGap_r17, .s1),
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const RepFactorAndTimeGap_r17) runtime.Error!void {
     b.setPath("RepFactorAndTimeGap_r17");
     b.setPath("RepFactorAndTimeGap_r17.repetitionFactor-r17");
-    try b.encodeEnumerated(@as(i64, v.repetition_factor_r17), 8);
+    const _enum_int_362: i64 = @intFromEnum(v.repetition_factor_r17);
+    try b.encodeEnumerated(_enum_int_362, 8);
     b.setPath("RepFactorAndTimeGap_r17.timeGap-r17");
-    try b.encodeEnumerated(@as(i64, v.time_gap_r17), 8);
+    const _enum_int_363: i64 = @intFromEnum(v.time_gap_r17);
+    try b.encodeEnumerated(_enum_int_363, 8);
 }
 
 pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!RepFactorAndTimeGap_r17 {
@@ -40,9 +63,9 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!RepFactorAndTimeGap_r17 {
     b.setPath("RepFactorAndTimeGap_r17");
     var v: RepFactorAndTimeGap_r17 = .{};
     b.setPath("RepFactorAndTimeGap_r17.repetitionFactor-r17");
-    v.repetition_factor_r17 = try b.decodeEnumerated(8);
+    v.repetition_factor_r17 = @enumFromInt(try b.decodeEnumerated(8));
     b.setPath("RepFactorAndTimeGap_r17.timeGap-r17");
-    v.time_gap_r17 = try b.decodeEnumerated(8);
+    v.time_gap_r17 = @enumFromInt(try b.decodeEnumerated(8));
     return v;
 }
 

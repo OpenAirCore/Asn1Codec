@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // SRSCarrier_List_Item is a SEQUENCE type
 pub const SRSCarrier_List_Item = struct {
@@ -15,20 +16,37 @@ pub const SRSCarrier_List_Item = struct {
     unknown_extension_raw: runtime.BitString = .{},
     pub fn useTypedExtensions(self: *@This()) void { self.unknown_extension_raw = .{}; }
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
@@ -41,9 +59,9 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const SRSCarrier_List_Item) runtime.E
     b.setPath("SRSCarrier_List_Item.pointA");
     try b.encodeConstrainedInt(@as(i64, v.point_a), 0, 3279165);
     b.setPath("SRSCarrier_List_Item.uplinkChannelBW-PerSCS-List");
-    try root.encode_UplinkChannelBW_PerSCS_List(b, &v.uplink_channel_bw_per_scs_list);
+    try internal.encode_UplinkChannelBW_PerSCS_List(b, &v.uplink_channel_bw_per_scs_list);
     b.setPath("SRSCarrier_List_Item.activeULBWP");
-    try root.encode_ActiveULBWP(b, &v.active_ulbwp);
+    try internal.encode_ActiveULBWP(b, &v.active_ulbwp);
     if (v.pci_nr != null) {
         b.setPath("SRSCarrier_List_Item.pCI-NR");
         if (v.pci_nr) |*val| {
@@ -55,7 +73,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const SRSCarrier_List_Item) runtime.E
         b.setPath("SRSCarrier_List_Item.iE-Extensions");
         if (v.ie_extensions) |*val| {
             runtime.ignore(val);
-            try runtime.encodeList(b, root.SRSCarrier_List_Item_ExtIEs, val.*, 1, root.maxProtocolExtensions, false, root.encode_SRSCarrier_List_Item_ExtIEs);
+            try runtime.encodeList(b, root.SRSCarrier_List_Item_ExtIEs, val.*, 1, root.maxProtocolExtensions, false, internal.encode_SRSCarrier_List_Item_ExtIEs);
         }
     }
     if (has_extensions) {
@@ -94,9 +112,9 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SRSCarrier_List_Item {
     b.setPath("SRSCarrier_List_Item.pointA");
     v.point_a = try b.decodeConstrainedInt(0, 3279165);
     b.setPath("SRSCarrier_List_Item.uplinkChannelBW-PerSCS-List");
-    v.uplink_channel_bw_per_scs_list = try root.decode_UplinkChannelBW_PerSCS_List(b);
+    v.uplink_channel_bw_per_scs_list = try internal.decode_UplinkChannelBW_PerSCS_List(b);
     b.setPath("SRSCarrier_List_Item.activeULBWP");
-    v.active_ulbwp = try root.decode_ActiveULBWP(b);
+    v.active_ulbwp = try internal.decode_ActiveULBWP(b);
     if (_p_3) {
         b.setPath("SRSCarrier_List_Item.pCI-NR");
         v.pci_nr = try b.decodeConstrainedInt(0, 1007);
@@ -105,7 +123,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SRSCarrier_List_Item {
     }
     if (_p_4) {
         b.setPath("SRSCarrier_List_Item.iE-Extensions");
-        v.ie_extensions = try runtime.decodeList(b, root.SRSCarrier_List_Item_ExtIEs, 1, root.maxProtocolExtensions, false, root.decode_SRSCarrier_List_Item_ExtIEs);
+        v.ie_extensions = try runtime.decodeList(b, root.SRSCarrier_List_Item_ExtIEs, 1, root.maxProtocolExtensions, false, internal.decode_SRSCarrier_List_Item_ExtIEs);
     } else {
         v.ie_extensions = null;
     }

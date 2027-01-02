@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // SIB8_PerPLMN_List_r11 is a SEQUENCE OF type
 pub const SIB8_PerPLMN_List_r11 = []root.SIB8_PerPLMN_r11;
@@ -11,7 +12,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const SIB8_PerPLMN_List_r11) runtime.
     b.setPath("SIB8_PerPLMN_List_r11");
     try runtime.encodeList(b, root.SIB8_PerPLMN_r11, v.*, 1, 6, false, struct {
         fn item(enc: *runtime.Encoder, item_val: *const root.SIB8_PerPLMN_r11) runtime.Error!void {
-            try root.encode_SIB8_PerPLMN_r11(enc, &item_val.*);
+            try internal.encode_SIB8_PerPLMN_r11(enc, &item_val.*);
         }
     }.item);
 }
@@ -22,7 +23,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SIB8_PerPLMN_List_r11 {
     b.setPath("SIB8_PerPLMN_List_r11");
     return try runtime.decodeList(b, root.SIB8_PerPLMN_r11, 1, 6, false, struct {
         fn item(dec: *runtime.Decoder) runtime.Error!root.SIB8_PerPLMN_r11 {
-            return try root.decode_SIB8_PerPLMN_r11(dec);
+            return try internal.decode_SIB8_PerPLMN_r11(dec);
         }
     }.item);
 }

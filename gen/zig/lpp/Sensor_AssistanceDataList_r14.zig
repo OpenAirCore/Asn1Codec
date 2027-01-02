@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // Sensor_AssistanceDataList_r14 is a SEQUENCE type
 pub const Sensor_AssistanceDataList_r14 = struct {
@@ -15,20 +16,37 @@ pub const Sensor_AssistanceDataList_r14 = struct {
     unknown_extension_raw: runtime.BitString = .{},
     pub fn useTypedExtensions(self: *@This()) void { self.unknown_extension_raw = .{}; }
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
@@ -46,7 +64,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const Sensor_AssistanceDataList_r14) 
         b.setPath("Sensor_AssistanceDataList_r14.refPosition-r14");
         if (v.ref_position_r14) |*val| {
             runtime.ignore(val);
-            try root.encode_EllipsoidPointWithAltitudeAndUncertaintyEllipsoid(b, &val.*);
+            try internal.encode_EllipsoidPointWithAltitudeAndUncertaintyEllipsoid(b, &val.*);
         }
     }
     if (v.ref_temperature_r14 != null) {
@@ -84,14 +102,14 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const Sensor_AssistanceDataList_r14) 
                 group_payload_0.setPath("Sensor_AssistanceDataList_r14.period-v1520");
                 if (v.period_v1520) |*val| {
                     runtime.ignore(val);
-                    try root.encode_Sensor_AssistanceDataList_r14_Period_v1520(group_payload_0, &val.*);
+                    try internal.encode_Sensor_AssistanceDataList_r14_Period_v1520(group_payload_0, &val.*);
                 }
             }
             if (v.area_v1520 != null) {
                 group_payload_0.setPath("Sensor_AssistanceDataList_r14.area-v1520");
                 if (v.area_v1520) |*val| {
                     runtime.ignore(val);
-                    try root.encode_Sensor_AssistanceDataList_r14_Area_v1520(group_payload_0, &val.*);
+                    try internal.encode_Sensor_AssistanceDataList_r14_Area_v1520(group_payload_0, &val.*);
                 }
             }
             const _group_bytes = group_payload_0.bytes();
@@ -125,7 +143,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!Sensor_AssistanceDataList_r
     v.ref_pressure_r14 = try b.decodeConstrainedInt(-20000, 10000);
     if (_p_1) {
         b.setPath("Sensor_AssistanceDataList_r14.refPosition-r14");
-        v.ref_position_r14 = try root.decode_EllipsoidPointWithAltitudeAndUncertaintyEllipsoid(b);
+        v.ref_position_r14 = try internal.decode_EllipsoidPointWithAltitudeAndUncertaintyEllipsoid(b);
     } else {
         v.ref_position_r14 = null;
     }
@@ -164,13 +182,13 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!Sensor_AssistanceDataList_r
                     const p_1 = try payload.decodeBoolean();
                     if (p_0) {
                         payload.setPath("Sensor_AssistanceDataList_r14.period-v1520");
-                        v.period_v1520 = try root.decode_Sensor_AssistanceDataList_r14_Period_v1520(payload);
+                        v.period_v1520 = try internal.decode_Sensor_AssistanceDataList_r14_Period_v1520(payload);
                     } else {
                         v.period_v1520 = null;
                     }
                     if (p_1) {
                         payload.setPath("Sensor_AssistanceDataList_r14.area-v1520");
-                        v.area_v1520 = try root.decode_Sensor_AssistanceDataList_r14_Area_v1520(payload);
+                        v.area_v1520 = try internal.decode_Sensor_AssistanceDataList_r14_Area_v1520(payload);
                     } else {
                         v.area_v1520 = null;
                     }

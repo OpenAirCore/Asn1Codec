@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // CellChangeOrder_TargetRAT_Type_Geran is a SEQUENCE type
 pub const CellChangeOrder_TargetRAT_Type_Geran = struct {
@@ -11,20 +12,37 @@ pub const CellChangeOrder_TargetRAT_Type_Geran = struct {
     network_control_order: ?runtime.BitString = null,
     system_information: ?root.SI_OrPSI_GERAN = null,
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
@@ -33,9 +51,9 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const CellChangeOrder_TargetRAT_Type_
     try b.encodeBoolean(v.network_control_order != null);
     try b.encodeBoolean(v.system_information != null);
     b.setPath("CellChangeOrder_TargetRAT_Type_Geran.physCellId");
-    try root.encode_PhysCellIdGERAN(b, &v.phys_cell_id);
+    try internal.encode_PhysCellIdGERAN(b, &v.phys_cell_id);
     b.setPath("CellChangeOrder_TargetRAT_Type_Geran.carrierFreq");
-    try root.encode_CarrierFreqGERAN(b, &v.carrier_freq);
+    try internal.encode_CarrierFreqGERAN(b, &v.carrier_freq);
     if (v.network_control_order != null) {
         b.setPath("CellChangeOrder_TargetRAT_Type_Geran.networkControlOrder");
         if (v.network_control_order) |*val| {
@@ -47,7 +65,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const CellChangeOrder_TargetRAT_Type_
         b.setPath("CellChangeOrder_TargetRAT_Type_Geran.systemInformation");
         if (v.system_information) |*val| {
             runtime.ignore(val);
-            try root.encode_SI_OrPSI_GERAN(b, &val.*);
+            try internal.encode_SI_OrPSI_GERAN(b, &val.*);
         }
     }
 }
@@ -60,9 +78,9 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!CellChangeOrder_TargetRAT_T
     const _p_2 = try b.decodeBoolean();
     const _p_3 = try b.decodeBoolean();
     b.setPath("CellChangeOrder_TargetRAT_Type_Geran.physCellId");
-    v.phys_cell_id = try root.decode_PhysCellIdGERAN(b);
+    v.phys_cell_id = try internal.decode_PhysCellIdGERAN(b);
     b.setPath("CellChangeOrder_TargetRAT_Type_Geran.carrierFreq");
-    v.carrier_freq = try root.decode_CarrierFreqGERAN(b);
+    v.carrier_freq = try internal.decode_CarrierFreqGERAN(b);
     if (_p_2) {
         b.setPath("CellChangeOrder_TargetRAT_Type_Geran.networkControlOrder");
         v.network_control_order = try b.decodeBitString(2, 2);
@@ -71,7 +89,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!CellChangeOrder_TargetRAT_T
     }
     if (_p_3) {
         b.setPath("CellChangeOrder_TargetRAT_Type_Geran.systemInformation");
-        v.system_information = try root.decode_SI_OrPSI_GERAN(b);
+        v.system_information = try internal.decode_SI_OrPSI_GERAN(b);
     } else {
         v.system_information = null;
     }

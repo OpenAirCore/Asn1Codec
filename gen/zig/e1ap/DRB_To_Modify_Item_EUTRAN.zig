@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // DRB_To_Modify_Item_EUTRAN is a SEQUENCE type
 pub const DRB_To_Modify_Item_EUTRAN = struct {
@@ -23,20 +24,37 @@ pub const DRB_To_Modify_Item_EUTRAN = struct {
     unknown_extension_raw: runtime.BitString = .{},
     pub fn useTypedExtensions(self: *@This()) void { self.unknown_extension_raw = .{}; }
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
@@ -57,89 +75,89 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const DRB_To_Modify_Item_EUTRAN) runt
     try b.encodeBoolean(v.drb_inactivity_timer != null);
     try b.encodeBoolean(v.ie_extensions != null);
     b.setPath("DRB_To_Modify_Item_EUTRAN.dRB-ID");
-    try root.encode_DRB_ID(b, &v.drb_id);
+    try internal.encode_DRB_ID(b, &v.drb_id);
     if (v.pdcp_configuration != null) {
         b.setPath("DRB_To_Modify_Item_EUTRAN.pDCP-Configuration");
         if (v.pdcp_configuration) |*val| {
             runtime.ignore(val);
-            try root.encode_PDCP_Configuration(b, &val.*);
+            try internal.encode_PDCP_Configuration(b, &val.*);
         }
     }
     if (v.eutran_qo_s != null) {
         b.setPath("DRB_To_Modify_Item_EUTRAN.eUTRAN-QoS");
         if (v.eutran_qo_s) |*val| {
             runtime.ignore(val);
-            try root.encode_EUTRAN_QoS(b, &val.*);
+            try internal.encode_EUTRAN_QoS(b, &val.*);
         }
     }
     if (v.s1_ul_up_tnl_information != null) {
         b.setPath("DRB_To_Modify_Item_EUTRAN.s1-UL-UP-TNL-Information");
         if (v.s1_ul_up_tnl_information) |*val| {
             runtime.ignore(val);
-            try root.encode_UP_TNL_Information(b, &val.*);
+            try internal.encode_UP_TNL_Information(b, &val.*);
         }
     }
     if (v.data_forwarding_information != null) {
         b.setPath("DRB_To_Modify_Item_EUTRAN.data-Forwarding-Information");
         if (v.data_forwarding_information) |*val| {
             runtime.ignore(val);
-            try root.encode_Data_Forwarding_Information(b, &val.*);
+            try internal.encode_Data_Forwarding_Information(b, &val.*);
         }
     }
     if (v.pdcp_sn_status_request != null) {
         b.setPath("DRB_To_Modify_Item_EUTRAN.pDCP-SN-Status-Request");
         if (v.pdcp_sn_status_request) |*val| {
             runtime.ignore(val);
-            try root.encode_PDCP_SN_Status_Request(b, &val.*);
+            try internal.encode_PDCP_SN_Status_Request(b, &val.*);
         }
     }
     if (v.pdcp_sn_status_information != null) {
         b.setPath("DRB_To_Modify_Item_EUTRAN.pDCP-SN-Status-Information");
         if (v.pdcp_sn_status_information) |*val| {
             runtime.ignore(val);
-            try root.encode_PDCP_SN_Status_Information(b, &val.*);
+            try internal.encode_PDCP_SN_Status_Information(b, &val.*);
         }
     }
     if (v.dl_up_parameters != null) {
         b.setPath("DRB_To_Modify_Item_EUTRAN.dL-UP-Parameters");
         if (v.dl_up_parameters) |*val| {
             runtime.ignore(val);
-            try root.encode_UP_Parameters(b, &val.*);
+            try internal.encode_UP_Parameters(b, &val.*);
         }
     }
     if (v.cell_group_to_add != null) {
         b.setPath("DRB_To_Modify_Item_EUTRAN.cell-Group-To-Add");
         if (v.cell_group_to_add) |*val| {
             runtime.ignore(val);
-            try root.encode_Cell_Group_Information(b, &val.*);
+            try internal.encode_Cell_Group_Information(b, &val.*);
         }
     }
     if (v.cell_group_to_modify != null) {
         b.setPath("DRB_To_Modify_Item_EUTRAN.cell-Group-To-Modify");
         if (v.cell_group_to_modify) |*val| {
             runtime.ignore(val);
-            try root.encode_Cell_Group_Information(b, &val.*);
+            try internal.encode_Cell_Group_Information(b, &val.*);
         }
     }
     if (v.cell_group_to_remove != null) {
         b.setPath("DRB_To_Modify_Item_EUTRAN.cell-Group-To-Remove");
         if (v.cell_group_to_remove) |*val| {
             runtime.ignore(val);
-            try root.encode_Cell_Group_Information(b, &val.*);
+            try internal.encode_Cell_Group_Information(b, &val.*);
         }
     }
     if (v.drb_inactivity_timer != null) {
         b.setPath("DRB_To_Modify_Item_EUTRAN.dRB-Inactivity-Timer");
         if (v.drb_inactivity_timer) |*val| {
             runtime.ignore(val);
-            try root.encode_Inactivity_Timer(b, &val.*);
+            try internal.encode_Inactivity_Timer(b, &val.*);
         }
     }
     if (v.ie_extensions != null) {
         b.setPath("DRB_To_Modify_Item_EUTRAN.iE-Extensions");
         if (v.ie_extensions) |*val| {
             runtime.ignore(val);
-            try runtime.encodeList(b, root.DRB_To_Modify_Item_EUTRAN_ExtIEs, val.*, 1, root.maxProtocolExtensions, false, root.encode_DRB_To_Modify_Item_EUTRAN_ExtIEs);
+            try runtime.encodeList(b, root.DRB_To_Modify_Item_EUTRAN_ExtIEs, val.*, 1, root.maxProtocolExtensions, false, internal.encode_DRB_To_Modify_Item_EUTRAN_ExtIEs);
         }
     }
     if (has_extensions) {
@@ -186,76 +204,76 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!DRB_To_Modify_Item_EUTRAN {
     const _p_11 = try b.decodeBoolean();
     const _p_12 = try b.decodeBoolean();
     b.setPath("DRB_To_Modify_Item_EUTRAN.dRB-ID");
-    v.drb_id = try root.decode_DRB_ID(b);
+    v.drb_id = try internal.decode_DRB_ID(b);
     if (_p_1) {
         b.setPath("DRB_To_Modify_Item_EUTRAN.pDCP-Configuration");
-        v.pdcp_configuration = try root.decode_PDCP_Configuration(b);
+        v.pdcp_configuration = try internal.decode_PDCP_Configuration(b);
     } else {
         v.pdcp_configuration = null;
     }
     if (_p_2) {
         b.setPath("DRB_To_Modify_Item_EUTRAN.eUTRAN-QoS");
-        v.eutran_qo_s = try root.decode_EUTRAN_QoS(b);
+        v.eutran_qo_s = try internal.decode_EUTRAN_QoS(b);
     } else {
         v.eutran_qo_s = null;
     }
     if (_p_3) {
         b.setPath("DRB_To_Modify_Item_EUTRAN.s1-UL-UP-TNL-Information");
-        v.s1_ul_up_tnl_information = try root.decode_UP_TNL_Information(b);
+        v.s1_ul_up_tnl_information = try internal.decode_UP_TNL_Information(b);
     } else {
         v.s1_ul_up_tnl_information = null;
     }
     if (_p_4) {
         b.setPath("DRB_To_Modify_Item_EUTRAN.data-Forwarding-Information");
-        v.data_forwarding_information = try root.decode_Data_Forwarding_Information(b);
+        v.data_forwarding_information = try internal.decode_Data_Forwarding_Information(b);
     } else {
         v.data_forwarding_information = null;
     }
     if (_p_5) {
         b.setPath("DRB_To_Modify_Item_EUTRAN.pDCP-SN-Status-Request");
-        v.pdcp_sn_status_request = try root.decode_PDCP_SN_Status_Request(b);
+        v.pdcp_sn_status_request = try internal.decode_PDCP_SN_Status_Request(b);
     } else {
         v.pdcp_sn_status_request = null;
     }
     if (_p_6) {
         b.setPath("DRB_To_Modify_Item_EUTRAN.pDCP-SN-Status-Information");
-        v.pdcp_sn_status_information = try root.decode_PDCP_SN_Status_Information(b);
+        v.pdcp_sn_status_information = try internal.decode_PDCP_SN_Status_Information(b);
     } else {
         v.pdcp_sn_status_information = null;
     }
     if (_p_7) {
         b.setPath("DRB_To_Modify_Item_EUTRAN.dL-UP-Parameters");
-        v.dl_up_parameters = try root.decode_UP_Parameters(b);
+        v.dl_up_parameters = try internal.decode_UP_Parameters(b);
     } else {
         v.dl_up_parameters = null;
     }
     if (_p_8) {
         b.setPath("DRB_To_Modify_Item_EUTRAN.cell-Group-To-Add");
-        v.cell_group_to_add = try root.decode_Cell_Group_Information(b);
+        v.cell_group_to_add = try internal.decode_Cell_Group_Information(b);
     } else {
         v.cell_group_to_add = null;
     }
     if (_p_9) {
         b.setPath("DRB_To_Modify_Item_EUTRAN.cell-Group-To-Modify");
-        v.cell_group_to_modify = try root.decode_Cell_Group_Information(b);
+        v.cell_group_to_modify = try internal.decode_Cell_Group_Information(b);
     } else {
         v.cell_group_to_modify = null;
     }
     if (_p_10) {
         b.setPath("DRB_To_Modify_Item_EUTRAN.cell-Group-To-Remove");
-        v.cell_group_to_remove = try root.decode_Cell_Group_Information(b);
+        v.cell_group_to_remove = try internal.decode_Cell_Group_Information(b);
     } else {
         v.cell_group_to_remove = null;
     }
     if (_p_11) {
         b.setPath("DRB_To_Modify_Item_EUTRAN.dRB-Inactivity-Timer");
-        v.drb_inactivity_timer = try root.decode_Inactivity_Timer(b);
+        v.drb_inactivity_timer = try internal.decode_Inactivity_Timer(b);
     } else {
         v.drb_inactivity_timer = null;
     }
     if (_p_12) {
         b.setPath("DRB_To_Modify_Item_EUTRAN.iE-Extensions");
-        v.ie_extensions = try runtime.decodeList(b, root.DRB_To_Modify_Item_EUTRAN_ExtIEs, 1, root.maxProtocolExtensions, false, root.decode_DRB_To_Modify_Item_EUTRAN_ExtIEs);
+        v.ie_extensions = try runtime.decodeList(b, root.DRB_To_Modify_Item_EUTRAN_ExtIEs, 1, root.maxProtocolExtensions, false, internal.decode_DRB_To_Modify_Item_EUTRAN_ExtIEs);
     } else {
         v.ie_extensions = null;
     }

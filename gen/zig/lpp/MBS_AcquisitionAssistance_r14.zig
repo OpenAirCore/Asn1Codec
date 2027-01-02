@@ -3,31 +3,51 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
+
+pub const MBS_AcquisitionAssistance_r14_MbsConfiguration_r14 = enum(i64) { tb1 = 0, tb2 = 1, tb3 = 2, tb4 = 3, _, };
 
 // MBS_AcquisitionAssistance_r14 is a SEQUENCE type
 pub const MBS_AcquisitionAssistance_r14 = struct {
     transmitter_id_r14: ?i64 = null,
-    mbs_configuration_r14: ?i64 = null,
+    mbs_configuration_r14: ?MBS_AcquisitionAssistance_r14_MbsConfiguration_r14 = null,
     pn_code_index_r14: ?i64 = null,
     freq_r14: ?i64 = null,
     unknown_extension_payloads: []?[]u8 = &.{},
     unknown_extension_raw: runtime.BitString = .{},
     pub fn useTypedExtensions(self: *@This()) void { self.unknown_extension_raw = .{}; }
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
@@ -50,12 +70,13 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const MBS_AcquisitionAssistance_r14) 
         b.setPath("MBS_AcquisitionAssistance_r14.mbsConfiguration-r14");
         if (v.mbs_configuration_r14) |*val| {
             runtime.ignore(val);
-            if (val.* < 4) {
+            const _enum_int_522: i64 = @intFromEnum(val.*);
+            if (_enum_int_522 < 4) {
                 try b.encodeBoolean(false);
-                try b.encodeConstrainedInt(@as(i64, val.*), 0, 3);
+                try b.encodeConstrainedInt(_enum_int_522, 0, 3);
             } else {
                 try b.encodeBoolean(true);
-                try b.encodeNormallySmallLength(@as(i64, val.*) - 4);
+                try b.encodeNormallySmallLength(_enum_int_522 - 4);
             }
         }
     }
@@ -116,12 +137,13 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!MBS_AcquisitionAssistance_r
     }
     if (_p_1) {
         b.setPath("MBS_AcquisitionAssistance_r14.mbsConfiguration-r14");
-        const _ext_val_141 = try b.decodeBoolean();
-        if (_ext_val_141) {
-            const _ns_val_142 = try b.decodeNormallySmallLength();
-            v.mbs_configuration_r14 = 4 + _ns_val_142;
+        const _ext_val_523 = try b.decodeBoolean();
+        if (_ext_val_523) {
+            const _ns_val_524 = try b.decodeNormallySmallLength();
+            const _enum_raw_525 = std.math.add(i64, 4, _ns_val_524) catch return b.fail(error.ConstraintViolation);
+            v.mbs_configuration_r14 = @enumFromInt(_enum_raw_525);
         } else {
-            v.mbs_configuration_r14 = try b.decodeConstrainedInt(0, 3);
+            v.mbs_configuration_r14 = @enumFromInt(try b.decodeConstrainedInt(0, 3));
         }
     } else {
         v.mbs_configuration_r14 = null;

@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // SchedulingInfoList_NB_v1530 is a SEQUENCE OF type
 pub const SchedulingInfoList_NB_v1530 = []root.SchedulingInfo_NB_v1530;
@@ -11,7 +12,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const SchedulingInfoList_NB_v1530) ru
     b.setPath("SchedulingInfoList_NB_v1530");
     try runtime.encodeList(b, root.SchedulingInfo_NB_v1530, v.*, 1, 8, false, struct {
         fn item(enc: *runtime.Encoder, item_val: *const root.SchedulingInfo_NB_v1530) runtime.Error!void {
-            try root.encode_SchedulingInfo_NB_v1530(enc, &item_val.*);
+            try internal.encode_SchedulingInfo_NB_v1530(enc, &item_val.*);
         }
     }.item);
 }
@@ -22,7 +23,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SchedulingInfoList_NB_v1530
     b.setPath("SchedulingInfoList_NB_v1530");
     return try runtime.decodeList(b, root.SchedulingInfo_NB_v1530, 1, 8, false, struct {
         fn item(dec: *runtime.Decoder) runtime.Error!root.SchedulingInfo_NB_v1530 {
-            return try root.decode_SchedulingInfo_NB_v1530(dec);
+            return try internal.decode_SchedulingInfo_NB_v1530(dec);
         }
     }.item);
 }

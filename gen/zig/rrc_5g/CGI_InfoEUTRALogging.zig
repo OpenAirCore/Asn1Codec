@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // CGI_InfoEUTRALogging is a SEQUENCE type
 pub const CGI_InfoEUTRALogging = struct {
@@ -13,20 +14,37 @@ pub const CGI_InfoEUTRALogging = struct {
     tracking_area_code_eutra_epc: ?runtime.BitString = null,
     cell_identity_eutra_epc: ?runtime.BitString = null,
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
@@ -42,14 +60,14 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const CGI_InfoEUTRALogging) runtime.E
         b.setPath("CGI_InfoEUTRALogging.plmn-Identity-eutra-5gc");
         if (v.plmn_identity_eutra_5gc) |*val| {
             runtime.ignore(val);
-            try root.encode_PLMN_Identity(b, &val.*);
+            try internal.encode_PLMN_Identity(b, &val.*);
         }
     }
     if (v.tracking_area_code_eutra_5gc != null) {
         b.setPath("CGI_InfoEUTRALogging.trackingAreaCode-eutra-5gc");
         if (v.tracking_area_code_eutra_5gc) |*val| {
             runtime.ignore(val);
-            try root.encode_TrackingAreaCode(b, &val.*);
+            try internal.encode_TrackingAreaCode(b, &val.*);
         }
     }
     if (v.cell_identity_eutra_5gc != null) {
@@ -63,7 +81,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const CGI_InfoEUTRALogging) runtime.E
         b.setPath("CGI_InfoEUTRALogging.plmn-Identity-eutra-epc");
         if (v.plmn_identity_eutra_epc) |*val| {
             runtime.ignore(val);
-            try root.encode_PLMN_Identity(b, &val.*);
+            try internal.encode_PLMN_Identity(b, &val.*);
         }
     }
     if (v.tracking_area_code_eutra_epc != null) {
@@ -95,13 +113,13 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!CGI_InfoEUTRALogging {
     const _p_5 = try b.decodeBoolean();
     if (_p_0) {
         b.setPath("CGI_InfoEUTRALogging.plmn-Identity-eutra-5gc");
-        v.plmn_identity_eutra_5gc = try root.decode_PLMN_Identity(b);
+        v.plmn_identity_eutra_5gc = try internal.decode_PLMN_Identity(b);
     } else {
         v.plmn_identity_eutra_5gc = null;
     }
     if (_p_1) {
         b.setPath("CGI_InfoEUTRALogging.trackingAreaCode-eutra-5gc");
-        v.tracking_area_code_eutra_5gc = try root.decode_TrackingAreaCode(b);
+        v.tracking_area_code_eutra_5gc = try internal.decode_TrackingAreaCode(b);
     } else {
         v.tracking_area_code_eutra_5gc = null;
     }
@@ -113,7 +131,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!CGI_InfoEUTRALogging {
     }
     if (_p_3) {
         b.setPath("CGI_InfoEUTRALogging.plmn-Identity-eutra-epc");
-        v.plmn_identity_eutra_epc = try root.decode_PLMN_Identity(b);
+        v.plmn_identity_eutra_epc = try internal.decode_PLMN_Identity(b);
     } else {
         v.plmn_identity_eutra_epc = null;
     }

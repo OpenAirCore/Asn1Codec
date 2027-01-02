@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // AssociatedMBSQosFlowSetupRequestList is a SEQUENCE OF type
 pub const AssociatedMBSQosFlowSetupRequestList = []root.AssociatedMBSQosFlowSetupRequestItem;
@@ -11,7 +12,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const AssociatedMBSQosFlowSetupReques
     b.setPath("AssociatedMBSQosFlowSetupRequestList");
     try runtime.encodeList(b, root.AssociatedMBSQosFlowSetupRequestItem, v.*, 1, root.maxnoofMBSQoSFlows, false, struct {
         fn item(enc: *runtime.Encoder, item_val: *const root.AssociatedMBSQosFlowSetupRequestItem) runtime.Error!void {
-            try root.encode_AssociatedMBSQosFlowSetupRequestItem(enc, &item_val.*);
+            try internal.encode_AssociatedMBSQosFlowSetupRequestItem(enc, &item_val.*);
         }
     }.item);
 }
@@ -22,7 +23,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!AssociatedMBSQosFlowSetupRe
     b.setPath("AssociatedMBSQosFlowSetupRequestList");
     return try runtime.decodeList(b, root.AssociatedMBSQosFlowSetupRequestItem, 1, root.maxnoofMBSQoSFlows, false, struct {
         fn item(dec: *runtime.Decoder) runtime.Error!root.AssociatedMBSQosFlowSetupRequestItem {
-            return try root.decode_AssociatedMBSQosFlowSetupRequestItem(dec);
+            return try internal.decode_AssociatedMBSQosFlowSetupRequestItem(dec);
         }
     }.item);
 }

@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // PRACH_ParametersListCE_r13 is a SEQUENCE OF type
 pub const PRACH_ParametersListCE_r13 = []root.PRACH_ParametersCE_r13;
@@ -11,7 +12,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const PRACH_ParametersListCE_r13) run
     b.setPath("PRACH_ParametersListCE_r13");
     try runtime.encodeList(b, root.PRACH_ParametersCE_r13, v.*, 1, 4, false, struct {
         fn item(enc: *runtime.Encoder, item_val: *const root.PRACH_ParametersCE_r13) runtime.Error!void {
-            try root.encode_PRACH_ParametersCE_r13(enc, &item_val.*);
+            try internal.encode_PRACH_ParametersCE_r13(enc, &item_val.*);
         }
     }.item);
 }
@@ -22,7 +23,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!PRACH_ParametersListCE_r13 
     b.setPath("PRACH_ParametersListCE_r13");
     return try runtime.decodeList(b, root.PRACH_ParametersCE_r13, 1, 4, false, struct {
         fn item(dec: *runtime.Decoder) runtime.Error!root.PRACH_ParametersCE_r13 {
-            return try root.decode_PRACH_ParametersCE_r13(dec);
+            return try internal.decode_PRACH_ParametersCE_r13(dec);
         }
     }.item);
 }

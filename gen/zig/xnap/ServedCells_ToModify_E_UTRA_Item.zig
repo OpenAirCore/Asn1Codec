@@ -3,6 +3,9 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
+
+pub const ServedCells_ToModify_E_UTRA_Item_Deactivation_indication = enum(i64) { deactivated = 0, _, };
 
 // ServedCells_ToModify_E_UTRA_Item is a SEQUENCE type
 pub const ServedCells_ToModify_E_UTRA_Item = struct {
@@ -10,26 +13,43 @@ pub const ServedCells_ToModify_E_UTRA_Item = struct {
     served_cell_info_e_utra: root.ServedCellInformation_E_UTRA = .{},
     neighbour_info_nr: ?root.NeighbourInformation_NR = null,
     neighbour_info_e_utra: ?root.NeighbourInformation_E_UTRA = null,
-    deactivation_indication: ?i64 = null,
+    deactivation_indication: ?ServedCells_ToModify_E_UTRA_Item_Deactivation_indication = null,
     ie_extensions: ?[]root.Served_cells_ToModify_E_UTRA_Item_ExtIEs = null,
     unknown_extension_payloads: []?[]u8 = &.{},
     unknown_extension_raw: runtime.BitString = .{},
     pub fn useTypedExtensions(self: *@This()) void { self.unknown_extension_raw = .{}; }
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
@@ -42,33 +62,34 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const ServedCells_ToModify_E_UTRA_Ite
     try b.encodeBoolean(v.deactivation_indication != null);
     try b.encodeBoolean(v.ie_extensions != null);
     b.setPath("ServedCells_ToModify_E_UTRA_Item.old-ECGI");
-    try root.encode_E_UTRA_CGI(b, &v.old_ecgi);
+    try internal.encode_E_UTRA_CGI(b, &v.old_ecgi);
     b.setPath("ServedCells_ToModify_E_UTRA_Item.served-cell-info-E-UTRA");
-    try root.encode_ServedCellInformation_E_UTRA(b, &v.served_cell_info_e_utra);
+    try internal.encode_ServedCellInformation_E_UTRA(b, &v.served_cell_info_e_utra);
     if (v.neighbour_info_nr != null) {
         b.setPath("ServedCells_ToModify_E_UTRA_Item.neighbour-info-NR");
         if (v.neighbour_info_nr) |*val| {
             runtime.ignore(val);
-            try root.encode_NeighbourInformation_NR(b, &val.*);
+            try internal.encode_NeighbourInformation_NR(b, &val.*);
         }
     }
     if (v.neighbour_info_e_utra != null) {
         b.setPath("ServedCells_ToModify_E_UTRA_Item.neighbour-info-E-UTRA");
         if (v.neighbour_info_e_utra) |*val| {
             runtime.ignore(val);
-            try root.encode_NeighbourInformation_E_UTRA(b, &val.*);
+            try internal.encode_NeighbourInformation_E_UTRA(b, &val.*);
         }
     }
     if (v.deactivation_indication != null) {
         b.setPath("ServedCells_ToModify_E_UTRA_Item.deactivation-indication");
         if (v.deactivation_indication) |*val| {
             runtime.ignore(val);
-            if (val.* < 1) {
+            const _enum_int_318: i64 = @intFromEnum(val.*);
+            if (_enum_int_318 < 1) {
                 try b.encodeBoolean(false);
-                try b.encodeConstrainedInt(@as(i64, val.*), 0, 0);
+                try b.encodeConstrainedInt(_enum_int_318, 0, 0);
             } else {
                 try b.encodeBoolean(true);
-                try b.encodeNormallySmallLength(@as(i64, val.*) - 1);
+                try b.encodeNormallySmallLength(_enum_int_318 - 1);
             }
         }
     }
@@ -76,7 +97,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const ServedCells_ToModify_E_UTRA_Ite
         b.setPath("ServedCells_ToModify_E_UTRA_Item.iE-Extensions");
         if (v.ie_extensions) |*val| {
             runtime.ignore(val);
-            try runtime.encodeList(b, root.Served_cells_ToModify_E_UTRA_Item_ExtIEs, val.*, 1, root.maxProtocolExtensions, false, root.encode_Served_cells_ToModify_E_UTRA_Item_ExtIEs);
+            try runtime.encodeList(b, root.Served_cells_ToModify_E_UTRA_Item_ExtIEs, val.*, 1, root.maxProtocolExtensions, false, internal.encode_Served_cells_ToModify_E_UTRA_Item_ExtIEs);
         }
     }
     if (has_extensions) {
@@ -115,36 +136,37 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!ServedCells_ToModify_E_UTRA
     const _p_4 = try b.decodeBoolean();
     const _p_5 = try b.decodeBoolean();
     b.setPath("ServedCells_ToModify_E_UTRA_Item.old-ECGI");
-    v.old_ecgi = try root.decode_E_UTRA_CGI(b);
+    v.old_ecgi = try internal.decode_E_UTRA_CGI(b);
     b.setPath("ServedCells_ToModify_E_UTRA_Item.served-cell-info-E-UTRA");
-    v.served_cell_info_e_utra = try root.decode_ServedCellInformation_E_UTRA(b);
+    v.served_cell_info_e_utra = try internal.decode_ServedCellInformation_E_UTRA(b);
     if (_p_2) {
         b.setPath("ServedCells_ToModify_E_UTRA_Item.neighbour-info-NR");
-        v.neighbour_info_nr = try root.decode_NeighbourInformation_NR(b);
+        v.neighbour_info_nr = try internal.decode_NeighbourInformation_NR(b);
     } else {
         v.neighbour_info_nr = null;
     }
     if (_p_3) {
         b.setPath("ServedCells_ToModify_E_UTRA_Item.neighbour-info-E-UTRA");
-        v.neighbour_info_e_utra = try root.decode_NeighbourInformation_E_UTRA(b);
+        v.neighbour_info_e_utra = try internal.decode_NeighbourInformation_E_UTRA(b);
     } else {
         v.neighbour_info_e_utra = null;
     }
     if (_p_4) {
         b.setPath("ServedCells_ToModify_E_UTRA_Item.deactivation-indication");
-        const _ext_val_157 = try b.decodeBoolean();
-        if (_ext_val_157) {
-            const _ns_val_158 = try b.decodeNormallySmallLength();
-            v.deactivation_indication = 1 + _ns_val_158;
+        const _ext_val_319 = try b.decodeBoolean();
+        if (_ext_val_319) {
+            const _ns_val_320 = try b.decodeNormallySmallLength();
+            const _enum_raw_321 = std.math.add(i64, 1, _ns_val_320) catch return b.fail(error.ConstraintViolation);
+            v.deactivation_indication = @enumFromInt(_enum_raw_321);
         } else {
-            v.deactivation_indication = try b.decodeConstrainedInt(0, 0);
+            v.deactivation_indication = @enumFromInt(try b.decodeConstrainedInt(0, 0));
         }
     } else {
         v.deactivation_indication = null;
     }
     if (_p_5) {
         b.setPath("ServedCells_ToModify_E_UTRA_Item.iE-Extensions");
-        v.ie_extensions = try runtime.decodeList(b, root.Served_cells_ToModify_E_UTRA_Item_ExtIEs, 1, root.maxProtocolExtensions, false, root.decode_Served_cells_ToModify_E_UTRA_Item_ExtIEs);
+        v.ie_extensions = try runtime.decodeList(b, root.Served_cells_ToModify_E_UTRA_Item_ExtIEs, 1, root.maxProtocolExtensions, false, internal.decode_Served_cells_ToModify_E_UTRA_Item_ExtIEs);
     } else {
         v.ie_extensions = null;
     }
@@ -185,7 +207,7 @@ pub fn validateImpl(v: *const ServedCells_ToModify_E_UTRA_Item) runtime.Error!vo
             for (items[0..item_i]) |prev| {
                 if (prev.id == item.id) return error.ConstraintViolation;
             }
-            root.validate_Served_cells_ToModify_E_UTRA_Item_ExtIEs(&item) catch return error.ConstraintViolation;
+            internal.validate_Served_cells_ToModify_E_UTRA_Item_ExtIEs(&item) catch return error.ConstraintViolation;
         }
     }
     return;

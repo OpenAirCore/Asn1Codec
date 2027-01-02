@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // IAB_DU_Cell_Resource_Configuration_Mode_Info is a CHOICE type
 pub const IAB_DU_Cell_Resource_Configuration_Mode_Info = union(enum) {
@@ -11,20 +12,37 @@ pub const IAB_DU_Cell_Resource_Configuration_Mode_Info = union(enum) {
     tdd: *root.IAB_DU_Cell_Resource_Configuration_TDD_Info,
     choice_extension: []root.IAB_DU_Cell_Resource_Configuration_Mode_Info_ExtIEs,
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
@@ -45,21 +63,21 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const IAB_DU_Cell_Resource_Configurat
             runtime.ignore(payload);
             try b.encodeEnumerated(0, 3);
             b.setPath("IAB_DU_Cell_Resource_Configuration_Mode_Info.fDD");
-            try root.encode_IAB_DU_Cell_Resource_Configuration_FDD_Info(b, &payload.*);
+            try internal.encode_IAB_DU_Cell_Resource_Configuration_FDD_Info(b, &payload.*);
             return;
         },
         .tdd => |payload| {
             runtime.ignore(payload);
             try b.encodeEnumerated(1, 3);
             b.setPath("IAB_DU_Cell_Resource_Configuration_Mode_Info.tDD");
-            try root.encode_IAB_DU_Cell_Resource_Configuration_TDD_Info(b, &payload.*);
+            try internal.encode_IAB_DU_Cell_Resource_Configuration_TDD_Info(b, &payload.*);
             return;
         },
         .choice_extension => |payload| {
             runtime.ignore(payload);
             try b.encodeEnumerated(2, 3);
             b.setPath("IAB_DU_Cell_Resource_Configuration_Mode_Info.choice-extension");
-            try runtime.encodeList(b, root.IAB_DU_Cell_Resource_Configuration_Mode_Info_ExtIEs, payload, 0, -1, false, root.encode_IAB_DU_Cell_Resource_Configuration_Mode_Info_ExtIEs);
+            try runtime.encodeList(b, root.IAB_DU_Cell_Resource_Configuration_Mode_Info_ExtIEs, payload, 0, -1, false, internal.encode_IAB_DU_Cell_Resource_Configuration_Mode_Info_ExtIEs);
             return;
         },
     }
@@ -74,7 +92,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!IAB_DU_Cell_Resource_Config
         0 => {
             b.setPath("IAB_DU_Cell_Resource_Configuration_Mode_Info.fDD");
             var _val: root.IAB_DU_Cell_Resource_Configuration_FDD_Info = undefined;
-            _val = try root.decode_IAB_DU_Cell_Resource_Configuration_FDD_Info(b);
+            _val = try internal.decode_IAB_DU_Cell_Resource_Configuration_FDD_Info(b);
             const _ptr = try b.create(root.IAB_DU_Cell_Resource_Configuration_FDD_Info);
             _ptr.* = _val;
             return .{ .fdd = _ptr };
@@ -82,7 +100,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!IAB_DU_Cell_Resource_Config
         1 => {
             b.setPath("IAB_DU_Cell_Resource_Configuration_Mode_Info.tDD");
             var _val: root.IAB_DU_Cell_Resource_Configuration_TDD_Info = undefined;
-            _val = try root.decode_IAB_DU_Cell_Resource_Configuration_TDD_Info(b);
+            _val = try internal.decode_IAB_DU_Cell_Resource_Configuration_TDD_Info(b);
             const _ptr = try b.create(root.IAB_DU_Cell_Resource_Configuration_TDD_Info);
             _ptr.* = _val;
             return .{ .tdd = _ptr };
@@ -90,7 +108,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!IAB_DU_Cell_Resource_Config
         2 => {
             b.setPath("IAB_DU_Cell_Resource_Configuration_Mode_Info.choice-extension");
             var _val: []root.IAB_DU_Cell_Resource_Configuration_Mode_Info_ExtIEs = undefined;
-            _val = try runtime.decodeList(b, root.IAB_DU_Cell_Resource_Configuration_Mode_Info_ExtIEs, 0, -1, false, root.decode_IAB_DU_Cell_Resource_Configuration_Mode_Info_ExtIEs);
+            _val = try runtime.decodeList(b, root.IAB_DU_Cell_Resource_Configuration_Mode_Info_ExtIEs, 0, -1, false, internal.decode_IAB_DU_Cell_Resource_Configuration_Mode_Info_ExtIEs);
             return .{ .choice_extension = _val };
         },
         else => return b.fail(error.ConstraintViolation),

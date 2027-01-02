@@ -3,10 +3,14 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
+
+pub const TRS_ResourceSet_r17_PowerControlOffsetSS_r17 = enum(i64) { db_3 = 0, db0 = 1, db3 = 2, db6 = 3, };
+pub const TRS_ResourceSet_r17_NrofResources_r17 = enum(i64) { n2 = 0, n4 = 1, };
 
 // TRS_ResourceSet_r17 is a SEQUENCE type
 pub const TRS_ResourceSet_r17 = struct {
-    power_control_offset_ss_r17: i64 = 0,
+    power_control_offset_ss_r17: TRS_ResourceSet_r17_PowerControlOffsetSS_r17 = @as(TRS_ResourceSet_r17_PowerControlOffsetSS_r17, .db_3),
     scrambling_id_info_r17: root.TRS_ResourceSet_r17_ScramblingID_Info_r17 = .{ .none = {} },
     first_ofdm_symbol_in_time_domain_r17: i64 = 0,
     starting_rb_r17: i64 = 0,
@@ -15,31 +19,49 @@ pub const TRS_ResourceSet_r17 = struct {
     periodicity_and_offset_r17: root.TRS_ResourceSet_r17_PeriodicityAndOffset_r17 = .{ .none = {} },
     frequency_domain_allocation_r17: runtime.BitString = .{},
     ind_bit_id_r17: i64 = 0,
-    nrof_resources_r17: i64 = 0,
+    nrof_resources_r17: TRS_ResourceSet_r17_NrofResources_r17 = @as(TRS_ResourceSet_r17_NrofResources_r17, .n2),
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const TRS_ResourceSet_r17) runtime.Error!void {
     b.setPath("TRS_ResourceSet_r17");
     b.setPath("TRS_ResourceSet_r17.powerControlOffsetSS-r17");
-    try b.encodeEnumerated(@as(i64, v.power_control_offset_ss_r17), 4);
+    const _enum_int_149: i64 = @intFromEnum(v.power_control_offset_ss_r17);
+    try b.encodeEnumerated(_enum_int_149, 4);
     b.setPath("TRS_ResourceSet_r17.scramblingID-Info-r17");
-    try root.encode_TRS_ResourceSet_r17_ScramblingID_Info_r17(b, &v.scrambling_id_info_r17);
+    try internal.encode_TRS_ResourceSet_r17_ScramblingID_Info_r17(b, &v.scrambling_id_info_r17);
     b.setPath("TRS_ResourceSet_r17.firstOFDMSymbolInTimeDomain-r17");
     try b.encodeConstrainedInt(@as(i64, v.first_ofdm_symbol_in_time_domain_r17), 0, 9);
     b.setPath("TRS_ResourceSet_r17.startingRB-r17");
@@ -47,15 +69,16 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const TRS_ResourceSet_r17) runtime.Er
     b.setPath("TRS_ResourceSet_r17.nrofRBs-r17");
     try b.encodeConstrainedInt(@as(i64, v.nrof_r_bs_r17), 24, root.maxNrofPhysicalResourceBlocksPlus1);
     b.setPath("TRS_ResourceSet_r17.ssb-Index-r17");
-    try root.encode_SSB_Index(b, &v.ssb_index_r17);
+    try internal.encode_SSB_Index(b, &v.ssb_index_r17);
     b.setPath("TRS_ResourceSet_r17.periodicityAndOffset-r17");
-    try root.encode_TRS_ResourceSet_r17_PeriodicityAndOffset_r17(b, &v.periodicity_and_offset_r17);
+    try internal.encode_TRS_ResourceSet_r17_PeriodicityAndOffset_r17(b, &v.periodicity_and_offset_r17);
     b.setPath("TRS_ResourceSet_r17.frequencyDomainAllocation-r17");
     try b.encodeBitString((v.frequency_domain_allocation_r17).data, 4, 4, 4);
     b.setPath("TRS_ResourceSet_r17.indBitID-r17");
     try b.encodeConstrainedInt(@as(i64, v.ind_bit_id_r17), 0, 5);
     b.setPath("TRS_ResourceSet_r17.nrofResources-r17");
-    try b.encodeEnumerated(@as(i64, v.nrof_resources_r17), 2);
+    const _enum_int_150: i64 = @intFromEnum(v.nrof_resources_r17);
+    try b.encodeEnumerated(_enum_int_150, 2);
 }
 
 pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!TRS_ResourceSet_r17 {
@@ -64,9 +87,9 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!TRS_ResourceSet_r17 {
     b.setPath("TRS_ResourceSet_r17");
     var v: TRS_ResourceSet_r17 = .{};
     b.setPath("TRS_ResourceSet_r17.powerControlOffsetSS-r17");
-    v.power_control_offset_ss_r17 = try b.decodeEnumerated(4);
+    v.power_control_offset_ss_r17 = @enumFromInt(try b.decodeEnumerated(4));
     b.setPath("TRS_ResourceSet_r17.scramblingID-Info-r17");
-    v.scrambling_id_info_r17 = try root.decode_TRS_ResourceSet_r17_ScramblingID_Info_r17(b);
+    v.scrambling_id_info_r17 = try internal.decode_TRS_ResourceSet_r17_ScramblingID_Info_r17(b);
     b.setPath("TRS_ResourceSet_r17.firstOFDMSymbolInTimeDomain-r17");
     v.first_ofdm_symbol_in_time_domain_r17 = try b.decodeConstrainedInt(0, 9);
     b.setPath("TRS_ResourceSet_r17.startingRB-r17");
@@ -74,15 +97,15 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!TRS_ResourceSet_r17 {
     b.setPath("TRS_ResourceSet_r17.nrofRBs-r17");
     v.nrof_r_bs_r17 = try b.decodeConstrainedInt(24, root.maxNrofPhysicalResourceBlocksPlus1);
     b.setPath("TRS_ResourceSet_r17.ssb-Index-r17");
-    v.ssb_index_r17 = try root.decode_SSB_Index(b);
+    v.ssb_index_r17 = try internal.decode_SSB_Index(b);
     b.setPath("TRS_ResourceSet_r17.periodicityAndOffset-r17");
-    v.periodicity_and_offset_r17 = try root.decode_TRS_ResourceSet_r17_PeriodicityAndOffset_r17(b);
+    v.periodicity_and_offset_r17 = try internal.decode_TRS_ResourceSet_r17_PeriodicityAndOffset_r17(b);
     b.setPath("TRS_ResourceSet_r17.frequencyDomainAllocation-r17");
     v.frequency_domain_allocation_r17 = try b.decodeBitString(4, 4);
     b.setPath("TRS_ResourceSet_r17.indBitID-r17");
     v.ind_bit_id_r17 = try b.decodeConstrainedInt(0, 5);
     b.setPath("TRS_ResourceSet_r17.nrofResources-r17");
-    v.nrof_resources_r17 = try b.decodeEnumerated(2);
+    v.nrof_resources_r17 = @enumFromInt(try b.decodeEnumerated(2));
     return v;
 }
 

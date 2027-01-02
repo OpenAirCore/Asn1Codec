@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // Geometric_Ionospheric_Corrections_Differences_r15 is a SEQUENCE OF type
 pub const Geometric_Ionospheric_Corrections_Differences_r15 = []root.Geometric_Ionospheric_Corrections_Differences_Element_r15;
@@ -11,7 +12,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const Geometric_Ionospheric_Correctio
     b.setPath("Geometric_Ionospheric_Corrections_Differences_r15");
     try runtime.encodeList(b, root.Geometric_Ionospheric_Corrections_Differences_Element_r15, v.*, 1, 64, false, struct {
         fn item(enc: *runtime.Encoder, item_val: *const root.Geometric_Ionospheric_Corrections_Differences_Element_r15) runtime.Error!void {
-            try root.encode_Geometric_Ionospheric_Corrections_Differences_Element_r15(enc, &item_val.*);
+            try internal.encode_Geometric_Ionospheric_Corrections_Differences_Element_r15(enc, &item_val.*);
         }
     }.item);
 }
@@ -22,7 +23,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!Geometric_Ionospheric_Corre
     b.setPath("Geometric_Ionospheric_Corrections_Differences_r15");
     return try runtime.decodeList(b, root.Geometric_Ionospheric_Corrections_Differences_Element_r15, 1, 64, false, struct {
         fn item(dec: *runtime.Decoder) runtime.Error!root.Geometric_Ionospheric_Corrections_Differences_Element_r15 {
-            return try root.decode_Geometric_Ionospheric_Corrections_Differences_Element_r15(dec);
+            return try internal.decode_Geometric_Ionospheric_Corrections_Differences_Element_r15(dec);
         }
     }.item);
 }

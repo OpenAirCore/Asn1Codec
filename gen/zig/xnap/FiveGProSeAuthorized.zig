@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // FiveGProSeAuthorized is a SEQUENCE type
 pub const FiveGProSeAuthorized = struct {
@@ -16,20 +17,37 @@ pub const FiveGProSeAuthorized = struct {
     unknown_extension_raw: runtime.BitString = .{},
     pub fn useTypedExtensions(self: *@This()) void { self.unknown_extension_raw = .{}; }
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
@@ -47,42 +65,42 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const FiveGProSeAuthorized) runtime.E
         b.setPath("FiveGProSeAuthorized.fiveGproSeDirectDiscovery");
         if (v.five_gpro_se_direct_discovery) |*val| {
             runtime.ignore(val);
-            try root.encode_FiveGProSeDirectDiscovery(b, &val.*);
+            try internal.encode_FiveGProSeDirectDiscovery(b, &val.*);
         }
     }
     if (v.five_gpro_se_direct_communication != null) {
         b.setPath("FiveGProSeAuthorized.fiveGproSeDirectCommunication");
         if (v.five_gpro_se_direct_communication) |*val| {
             runtime.ignore(val);
-            try root.encode_FiveGProSeDirectCommunication(b, &val.*);
+            try internal.encode_FiveGProSeDirectCommunication(b, &val.*);
         }
     }
     if (v.five_gnr_pro_se_layer2_u_eto_network_relay != null) {
         b.setPath("FiveGProSeAuthorized.fiveGnrProSeLayer2UEtoNetworkRelay");
         if (v.five_gnr_pro_se_layer2_u_eto_network_relay) |*val| {
             runtime.ignore(val);
-            try root.encode_FiveGProSeLayer2UEtoNetworkRelay(b, &val.*);
+            try internal.encode_FiveGProSeLayer2UEtoNetworkRelay(b, &val.*);
         }
     }
     if (v.five_gnr_pro_se_layer3_u_eto_network_relay != null) {
         b.setPath("FiveGProSeAuthorized.fiveGnrProSeLayer3UEtoNetworkRelay");
         if (v.five_gnr_pro_se_layer3_u_eto_network_relay) |*val| {
             runtime.ignore(val);
-            try root.encode_FiveGProSeLayer3UEtoNetworkRelay(b, &val.*);
+            try internal.encode_FiveGProSeLayer3UEtoNetworkRelay(b, &val.*);
         }
     }
     if (v.five_gnr_pro_se_layer2_remote_ue != null) {
         b.setPath("FiveGProSeAuthorized.fiveGnrProSeLayer2RemoteUE");
         if (v.five_gnr_pro_se_layer2_remote_ue) |*val| {
             runtime.ignore(val);
-            try root.encode_FiveGProSeLayer2RemoteUE(b, &val.*);
+            try internal.encode_FiveGProSeLayer2RemoteUE(b, &val.*);
         }
     }
     if (v.ie_extensions != null) {
         b.setPath("FiveGProSeAuthorized.iE-Extensions");
         if (v.ie_extensions) |*val| {
             runtime.ignore(val);
-            try runtime.encodeList(b, root.FiveGProSeAuthorized_ExtIEs, val.*, 1, root.maxProtocolExtensions, false, root.encode_FiveGProSeAuthorized_ExtIEs);
+            try runtime.encodeList(b, root.FiveGProSeAuthorized_ExtIEs, val.*, 1, root.maxProtocolExtensions, false, internal.encode_FiveGProSeAuthorized_ExtIEs);
         }
     }
     if (has_extensions) {
@@ -124,37 +142,37 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!FiveGProSeAuthorized {
     const _p_5 = try b.decodeBoolean();
     if (_p_0) {
         b.setPath("FiveGProSeAuthorized.fiveGproSeDirectDiscovery");
-        v.five_gpro_se_direct_discovery = try root.decode_FiveGProSeDirectDiscovery(b);
+        v.five_gpro_se_direct_discovery = try internal.decode_FiveGProSeDirectDiscovery(b);
     } else {
         v.five_gpro_se_direct_discovery = null;
     }
     if (_p_1) {
         b.setPath("FiveGProSeAuthorized.fiveGproSeDirectCommunication");
-        v.five_gpro_se_direct_communication = try root.decode_FiveGProSeDirectCommunication(b);
+        v.five_gpro_se_direct_communication = try internal.decode_FiveGProSeDirectCommunication(b);
     } else {
         v.five_gpro_se_direct_communication = null;
     }
     if (_p_2) {
         b.setPath("FiveGProSeAuthorized.fiveGnrProSeLayer2UEtoNetworkRelay");
-        v.five_gnr_pro_se_layer2_u_eto_network_relay = try root.decode_FiveGProSeLayer2UEtoNetworkRelay(b);
+        v.five_gnr_pro_se_layer2_u_eto_network_relay = try internal.decode_FiveGProSeLayer2UEtoNetworkRelay(b);
     } else {
         v.five_gnr_pro_se_layer2_u_eto_network_relay = null;
     }
     if (_p_3) {
         b.setPath("FiveGProSeAuthorized.fiveGnrProSeLayer3UEtoNetworkRelay");
-        v.five_gnr_pro_se_layer3_u_eto_network_relay = try root.decode_FiveGProSeLayer3UEtoNetworkRelay(b);
+        v.five_gnr_pro_se_layer3_u_eto_network_relay = try internal.decode_FiveGProSeLayer3UEtoNetworkRelay(b);
     } else {
         v.five_gnr_pro_se_layer3_u_eto_network_relay = null;
     }
     if (_p_4) {
         b.setPath("FiveGProSeAuthorized.fiveGnrProSeLayer2RemoteUE");
-        v.five_gnr_pro_se_layer2_remote_ue = try root.decode_FiveGProSeLayer2RemoteUE(b);
+        v.five_gnr_pro_se_layer2_remote_ue = try internal.decode_FiveGProSeLayer2RemoteUE(b);
     } else {
         v.five_gnr_pro_se_layer2_remote_ue = null;
     }
     if (_p_5) {
         b.setPath("FiveGProSeAuthorized.iE-Extensions");
-        v.ie_extensions = try runtime.decodeList(b, root.FiveGProSeAuthorized_ExtIEs, 1, root.maxProtocolExtensions, false, root.decode_FiveGProSeAuthorized_ExtIEs);
+        v.ie_extensions = try runtime.decodeList(b, root.FiveGProSeAuthorized_ExtIEs, 1, root.maxProtocolExtensions, false, internal.decode_FiveGProSeAuthorized_ExtIEs);
     } else {
         v.ie_extensions = null;
     }
@@ -195,7 +213,7 @@ pub fn validateImpl(v: *const FiveGProSeAuthorized) runtime.Error!void {
             for (items[0..item_i]) |prev| {
                 if (prev.id == item.id) return error.ConstraintViolation;
             }
-            root.validate_FiveGProSeAuthorized_ExtIEs(&item) catch return error.ConstraintViolation;
+            internal.validate_FiveGProSeAuthorized_ExtIEs(&item) catch return error.ConstraintViolation;
         }
     }
     return;

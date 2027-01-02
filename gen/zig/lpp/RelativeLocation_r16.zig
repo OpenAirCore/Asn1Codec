@@ -3,11 +3,15 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
+
+pub const RelativeLocation_r16_Milli_arc_second_units_r16 = enum(i64) { mas0_03 = 0, mas0_3 = 1, mas3 = 2, mas30 = 3, _, };
+pub const RelativeLocation_r16_Height_units_r16 = enum(i64) { mm = 0, cm = 1, m = 2, _, };
 
 // RelativeLocation_r16 is a SEQUENCE type
 pub const RelativeLocation_r16 = struct {
-    milli_arc_second_units_r16: i64 = 0,
-    height_units_r16: i64 = 0,
+    milli_arc_second_units_r16: RelativeLocation_r16_Milli_arc_second_units_r16 = @as(RelativeLocation_r16_Milli_arc_second_units_r16, .mas0_03),
+    height_units_r16: RelativeLocation_r16_Height_units_r16 = @as(RelativeLocation_r16_Height_units_r16, .mm),
     delta_latitude_r16: root.Delta_Latitude_r16 = .{},
     delta_longitude_r16: root.Delta_Longitude_r16 = .{},
     delta_height_r16: root.Delta_Height_r16 = .{},
@@ -16,20 +20,37 @@ pub const RelativeLocation_r16 = struct {
     unknown_extension_raw: runtime.BitString = .{},
     pub fn useTypedExtensions(self: *@This()) void { self.unknown_extension_raw = .{}; }
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
@@ -39,32 +60,34 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const RelativeLocation_r16) runtime.E
     try b.encodeBoolean(has_extensions);
     try b.encodeBoolean(v.location_unc_r16 != null);
     b.setPath("RelativeLocation_r16.milli-arc-second-units-r16");
-    if (v.milli_arc_second_units_r16 < 4) {
+    const _enum_int_325: i64 = @intFromEnum(v.milli_arc_second_units_r16);
+    if (_enum_int_325 < 4) {
         try b.encodeBoolean(false);
-        try b.encodeConstrainedInt(@as(i64, v.milli_arc_second_units_r16), 0, 3);
+        try b.encodeConstrainedInt(_enum_int_325, 0, 3);
     } else {
         try b.encodeBoolean(true);
-        try b.encodeNormallySmallLength(@as(i64, v.milli_arc_second_units_r16) - 4);
+        try b.encodeNormallySmallLength(_enum_int_325 - 4);
     }
     b.setPath("RelativeLocation_r16.height-units-r16");
-    if (v.height_units_r16 < 3) {
+    const _enum_int_326: i64 = @intFromEnum(v.height_units_r16);
+    if (_enum_int_326 < 3) {
         try b.encodeBoolean(false);
-        try b.encodeConstrainedInt(@as(i64, v.height_units_r16), 0, 2);
+        try b.encodeConstrainedInt(_enum_int_326, 0, 2);
     } else {
         try b.encodeBoolean(true);
-        try b.encodeNormallySmallLength(@as(i64, v.height_units_r16) - 3);
+        try b.encodeNormallySmallLength(_enum_int_326 - 3);
     }
     b.setPath("RelativeLocation_r16.delta-latitude-r16");
-    try root.encode_Delta_Latitude_r16(b, &v.delta_latitude_r16);
+    try internal.encode_Delta_Latitude_r16(b, &v.delta_latitude_r16);
     b.setPath("RelativeLocation_r16.delta-longitude-r16");
-    try root.encode_Delta_Longitude_r16(b, &v.delta_longitude_r16);
+    try internal.encode_Delta_Longitude_r16(b, &v.delta_longitude_r16);
     b.setPath("RelativeLocation_r16.delta-height-r16");
-    try root.encode_Delta_Height_r16(b, &v.delta_height_r16);
+    try internal.encode_Delta_Height_r16(b, &v.delta_height_r16);
     if (v.location_unc_r16 != null) {
         b.setPath("RelativeLocation_r16.locationUNC-r16");
         if (v.location_unc_r16) |*val| {
             runtime.ignore(val);
-            try root.encode_LocationUncertainty_r16(b, &val.*);
+            try internal.encode_LocationUncertainty_r16(b, &val.*);
         }
     }
     if (has_extensions) {
@@ -100,30 +123,32 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!RelativeLocation_r16 {
     const has_extensions = try b.decodeBoolean();
     const _p_5 = try b.decodeBoolean();
     b.setPath("RelativeLocation_r16.milli-arc-second-units-r16");
-    const _ext_val_71 = try b.decodeBoolean();
-    if (_ext_val_71) {
-        const _ns_val_72 = try b.decodeNormallySmallLength();
-        v.milli_arc_second_units_r16 = 4 + _ns_val_72;
+    const _ext_val_327 = try b.decodeBoolean();
+    if (_ext_val_327) {
+        const _ns_val_328 = try b.decodeNormallySmallLength();
+        const _enum_raw_329 = std.math.add(i64, 4, _ns_val_328) catch return b.fail(error.ConstraintViolation);
+        v.milli_arc_second_units_r16 = @enumFromInt(_enum_raw_329);
     } else {
-        v.milli_arc_second_units_r16 = try b.decodeConstrainedInt(0, 3);
+        v.milli_arc_second_units_r16 = @enumFromInt(try b.decodeConstrainedInt(0, 3));
     }
     b.setPath("RelativeLocation_r16.height-units-r16");
-    const _ext_val_73 = try b.decodeBoolean();
-    if (_ext_val_73) {
-        const _ns_val_74 = try b.decodeNormallySmallLength();
-        v.height_units_r16 = 3 + _ns_val_74;
+    const _ext_val_330 = try b.decodeBoolean();
+    if (_ext_val_330) {
+        const _ns_val_331 = try b.decodeNormallySmallLength();
+        const _enum_raw_332 = std.math.add(i64, 3, _ns_val_331) catch return b.fail(error.ConstraintViolation);
+        v.height_units_r16 = @enumFromInt(_enum_raw_332);
     } else {
-        v.height_units_r16 = try b.decodeConstrainedInt(0, 2);
+        v.height_units_r16 = @enumFromInt(try b.decodeConstrainedInt(0, 2));
     }
     b.setPath("RelativeLocation_r16.delta-latitude-r16");
-    v.delta_latitude_r16 = try root.decode_Delta_Latitude_r16(b);
+    v.delta_latitude_r16 = try internal.decode_Delta_Latitude_r16(b);
     b.setPath("RelativeLocation_r16.delta-longitude-r16");
-    v.delta_longitude_r16 = try root.decode_Delta_Longitude_r16(b);
+    v.delta_longitude_r16 = try internal.decode_Delta_Longitude_r16(b);
     b.setPath("RelativeLocation_r16.delta-height-r16");
-    v.delta_height_r16 = try root.decode_Delta_Height_r16(b);
+    v.delta_height_r16 = try internal.decode_Delta_Height_r16(b);
     if (_p_5) {
         b.setPath("RelativeLocation_r16.locationUNC-r16");
-        v.location_unc_r16 = try root.decode_LocationUncertainty_r16(b);
+        v.location_unc_r16 = try internal.decode_LocationUncertainty_r16(b);
     } else {
         v.location_unc_r16 = null;
     }

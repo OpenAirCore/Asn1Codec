@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // EUTRA_Cell_ID is a BIT STRING type
 pub const EUTRA_Cell_ID = runtime.BitString;

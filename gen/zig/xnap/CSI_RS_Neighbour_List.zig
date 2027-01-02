@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // CSI_RS_Neighbour_List is a SEQUENCE OF type
 pub const CSI_RS_Neighbour_List = []root.CSI_RS_Neighbour_Item;
@@ -11,7 +12,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const CSI_RS_Neighbour_List) runtime.
     b.setPath("CSI_RS_Neighbour_List");
     try runtime.encodeList(b, root.CSI_RS_Neighbour_Item, v.*, 1, root.maxnoofCSIRSneighbourCells, false, struct {
         fn item(enc: *runtime.Encoder, item_val: *const root.CSI_RS_Neighbour_Item) runtime.Error!void {
-            try root.encode_CSI_RS_Neighbour_Item(enc, &item_val.*);
+            try internal.encode_CSI_RS_Neighbour_Item(enc, &item_val.*);
         }
     }.item);
 }
@@ -22,7 +23,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!CSI_RS_Neighbour_List {
     b.setPath("CSI_RS_Neighbour_List");
     return try runtime.decodeList(b, root.CSI_RS_Neighbour_Item, 1, root.maxnoofCSIRSneighbourCells, false, struct {
         fn item(dec: *runtime.Decoder) runtime.Error!root.CSI_RS_Neighbour_Item {
-            return try root.decode_CSI_RS_Neighbour_Item(dec);
+            return try internal.decode_CSI_RS_Neighbour_Item(dec);
         }
     }.item);
 }

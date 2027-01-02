@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // MeasResultCellListSFTD_NR is a SEQUENCE OF type
 pub const MeasResultCellListSFTD_NR = []root.MeasResultCellSFTD_NR;
@@ -11,7 +12,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const MeasResultCellListSFTD_NR) runt
     b.setPath("MeasResultCellListSFTD_NR");
     try runtime.encodeList(b, root.MeasResultCellSFTD_NR, v.*, 1, root.maxCellSFTD, false, struct {
         fn item(enc: *runtime.Encoder, item_val: *const root.MeasResultCellSFTD_NR) runtime.Error!void {
-            try root.encode_MeasResultCellSFTD_NR(enc, &item_val.*);
+            try internal.encode_MeasResultCellSFTD_NR(enc, &item_val.*);
         }
     }.item);
 }
@@ -22,7 +23,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!MeasResultCellListSFTD_NR {
     b.setPath("MeasResultCellListSFTD_NR");
     return try runtime.decodeList(b, root.MeasResultCellSFTD_NR, 1, root.maxCellSFTD, false, struct {
         fn item(dec: *runtime.Decoder) runtime.Error!root.MeasResultCellSFTD_NR {
-            return try root.decode_MeasResultCellSFTD_NR(dec);
+            return try internal.decode_MeasResultCellSFTD_NR(dec);
         }
     }.item);
 }

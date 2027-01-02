@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // ServingCellMO_List is a SEQUENCE OF type
 pub const ServingCellMO_List = []root.ServingCellMO_List_ItemIEs;
@@ -11,7 +12,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const ServingCellMO_List) runtime.Err
     b.setPath("ServingCellMO_List");
     try runtime.encodeList(b, root.ServingCellMO_List_ItemIEs, v.*, 1, root.maxnoofServingCellMOs, false, struct {
         fn item(enc: *runtime.Encoder, item_val: *const root.ServingCellMO_List_ItemIEs) runtime.Error!void {
-            try root.encode_ServingCellMO_List_ItemIEs(enc, &item_val.*);
+            try internal.encode_ServingCellMO_List_ItemIEs(enc, &item_val.*);
         }
     }.item);
 }
@@ -22,7 +23,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!ServingCellMO_List {
     b.setPath("ServingCellMO_List");
     return try runtime.decodeList(b, root.ServingCellMO_List_ItemIEs, 1, root.maxnoofServingCellMOs, false, struct {
         fn item(dec: *runtime.Decoder) runtime.Error!root.ServingCellMO_List_ItemIEs {
-            return try root.decode_ServingCellMO_List_ItemIEs(dec);
+            return try internal.decode_ServingCellMO_List_ItemIEs(dec);
         }
     }.item);
 }

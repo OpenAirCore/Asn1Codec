@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // SL_V2X_SyncFreqList_r15 is a SEQUENCE OF type
 pub const SL_V2X_SyncFreqList_r15 = []root.ARFCN_ValueEUTRA_r9;
@@ -11,7 +12,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const SL_V2X_SyncFreqList_r15) runtim
     b.setPath("SL_V2X_SyncFreqList_r15");
     try runtime.encodeList(b, root.ARFCN_ValueEUTRA_r9, v.*, 1, 8, false, struct {
         fn item(enc: *runtime.Encoder, item_val: *const root.ARFCN_ValueEUTRA_r9) runtime.Error!void {
-            try root.encode_ARFCN_ValueEUTRA_r9(enc, &item_val.*);
+            try internal.encode_ARFCN_ValueEUTRA_r9(enc, &item_val.*);
         }
     }.item);
 }
@@ -22,7 +23,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SL_V2X_SyncFreqList_r15 {
     b.setPath("SL_V2X_SyncFreqList_r15");
     return try runtime.decodeList(b, root.ARFCN_ValueEUTRA_r9, 1, 8, false, struct {
         fn item(dec: *runtime.Decoder) runtime.Error!root.ARFCN_ValueEUTRA_r9 {
-            return try root.decode_ARFCN_ValueEUTRA_r9(dec);
+            return try internal.decode_ARFCN_ValueEUTRA_r9(dec);
         }
     }.item);
 }

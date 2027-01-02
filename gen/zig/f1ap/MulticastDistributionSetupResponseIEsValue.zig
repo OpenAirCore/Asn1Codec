@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // MulticastDistributionSetupResponseIEsValue is a CHOICE type for MulticastDistributionSetupResponseIEs values
 pub const MulticastDistributionSetupResponseIEsValue = union(enum) {
@@ -15,20 +16,37 @@ pub const MulticastDistributionSetupResponseIEsValue = union(enum) {
     criticality_diagnostics: *root.CriticalityDiagnostics,
     multicast_f1_u_context_reference_cu: *root.MulticastF1UContextReferenceCU,
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
@@ -48,25 +66,25 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const MulticastDistributionSetupRespo
     switch (v.*) {
         .none => {},
         .gnb_cu_mbs_f1_ap_id => |payload| {
-            try root.encode_GNB_CU_MBS_F1AP_ID(b, payload);
+            try internal.encode_GNB_CU_MBS_F1AP_ID(b, payload);
         },
         .gnb_du_mbs_f1_ap_id => |payload| {
-            try root.encode_GNB_DU_MBS_F1AP_ID(b, payload);
+            try internal.encode_GNB_DU_MBS_F1AP_ID(b, payload);
         },
         .mbs_multicast_f1_u_context_descriptor => |payload| {
-            try root.encode_MBSMulticastF1UContextDescriptor(b, payload);
+            try internal.encode_MBSMulticastF1UContextDescriptor(b, payload);
         },
         .multicast_f1_u_context_setup_list => |payload| {
-            try root.encode_MulticastF1UContext_Setup_List(b, payload);
+            try internal.encode_MulticastF1UContext_Setup_List(b, payload);
         },
         .multicast_f1_u_context_failed_to_be_setup_list => |payload| {
-            try root.encode_MulticastF1UContext_FailedToBeSetup_List(b, payload);
+            try internal.encode_MulticastF1UContext_FailedToBeSetup_List(b, payload);
         },
         .criticality_diagnostics => |payload| {
-            try root.encode_CriticalityDiagnostics(b, payload);
+            try internal.encode_CriticalityDiagnostics(b, payload);
         },
         .multicast_f1_u_context_reference_cu => |payload| {
-            try root.encode_MulticastF1UContextReferenceCU(b, payload);
+            try internal.encode_MulticastF1UContextReferenceCU(b, payload);
         },
     }
 }
@@ -80,7 +98,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!MulticastDistributionSetupR
         0 => {
             if (b.encoding == .aper) b.alignToByte();
             var val_tmp: root.GNB_CU_MBS_F1AP_ID = undefined;
-            val_tmp = try root.decode_GNB_CU_MBS_F1AP_ID(b);
+            val_tmp = try internal.decode_GNB_CU_MBS_F1AP_ID(b);
             const ptr = try b.create(root.GNB_CU_MBS_F1AP_ID);
             ptr.* = val_tmp;
             return .{ .gnb_cu_mbs_f1_ap_id = ptr };
@@ -88,7 +106,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!MulticastDistributionSetupR
         1 => {
             if (b.encoding == .aper) b.alignToByte();
             var val_tmp: root.GNB_DU_MBS_F1AP_ID = undefined;
-            val_tmp = try root.decode_GNB_DU_MBS_F1AP_ID(b);
+            val_tmp = try internal.decode_GNB_DU_MBS_F1AP_ID(b);
             const ptr = try b.create(root.GNB_DU_MBS_F1AP_ID);
             ptr.* = val_tmp;
             return .{ .gnb_du_mbs_f1_ap_id = ptr };
@@ -96,7 +114,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!MulticastDistributionSetupR
         2 => {
             if (b.encoding == .aper) b.alignToByte();
             var val_tmp: root.MBSMulticastF1UContextDescriptor = undefined;
-            val_tmp = try root.decode_MBSMulticastF1UContextDescriptor(b);
+            val_tmp = try internal.decode_MBSMulticastF1UContextDescriptor(b);
             const ptr = try b.create(root.MBSMulticastF1UContextDescriptor);
             ptr.* = val_tmp;
             return .{ .mbs_multicast_f1_u_context_descriptor = ptr };
@@ -104,7 +122,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!MulticastDistributionSetupR
         3 => {
             if (b.encoding == .aper) b.alignToByte();
             var val_tmp: root.MulticastF1UContext_Setup_List = undefined;
-            val_tmp = try root.decode_MulticastF1UContext_Setup_List(b);
+            val_tmp = try internal.decode_MulticastF1UContext_Setup_List(b);
             const ptr = try b.create(root.MulticastF1UContext_Setup_List);
             ptr.* = val_tmp;
             return .{ .multicast_f1_u_context_setup_list = ptr };
@@ -112,7 +130,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!MulticastDistributionSetupR
         4 => {
             if (b.encoding == .aper) b.alignToByte();
             var val_tmp: root.MulticastF1UContext_FailedToBeSetup_List = undefined;
-            val_tmp = try root.decode_MulticastF1UContext_FailedToBeSetup_List(b);
+            val_tmp = try internal.decode_MulticastF1UContext_FailedToBeSetup_List(b);
             const ptr = try b.create(root.MulticastF1UContext_FailedToBeSetup_List);
             ptr.* = val_tmp;
             return .{ .multicast_f1_u_context_failed_to_be_setup_list = ptr };
@@ -120,7 +138,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!MulticastDistributionSetupR
         5 => {
             if (b.encoding == .aper) b.alignToByte();
             var val_tmp: root.CriticalityDiagnostics = undefined;
-            val_tmp = try root.decode_CriticalityDiagnostics(b);
+            val_tmp = try internal.decode_CriticalityDiagnostics(b);
             const ptr = try b.create(root.CriticalityDiagnostics);
             ptr.* = val_tmp;
             return .{ .criticality_diagnostics = ptr };
@@ -128,7 +146,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!MulticastDistributionSetupR
         6 => {
             if (b.encoding == .aper) b.alignToByte();
             var val_tmp: root.MulticastF1UContextReferenceCU = undefined;
-            val_tmp = try root.decode_MulticastF1UContextReferenceCU(b);
+            val_tmp = try internal.decode_MulticastF1UContextReferenceCU(b);
             const ptr = try b.create(root.MulticastF1UContextReferenceCU);
             ptr.* = val_tmp;
             return .{ .multicast_f1_u_context_reference_cu = ptr };

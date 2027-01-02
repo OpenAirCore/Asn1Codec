@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // SSR_CodeBiasSignalList_r15 is a SEQUENCE OF type
 pub const SSR_CodeBiasSignalList_r15 = []root.SSR_CodeBiasSignalElement_r15;
@@ -11,7 +12,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const SSR_CodeBiasSignalList_r15) run
     b.setPath("SSR_CodeBiasSignalList_r15");
     try runtime.encodeList(b, root.SSR_CodeBiasSignalElement_r15, v.*, 1, 16, false, struct {
         fn item(enc: *runtime.Encoder, item_val: *const root.SSR_CodeBiasSignalElement_r15) runtime.Error!void {
-            try root.encode_SSR_CodeBiasSignalElement_r15(enc, &item_val.*);
+            try internal.encode_SSR_CodeBiasSignalElement_r15(enc, &item_val.*);
         }
     }.item);
 }
@@ -22,7 +23,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SSR_CodeBiasSignalList_r15 
     b.setPath("SSR_CodeBiasSignalList_r15");
     return try runtime.decodeList(b, root.SSR_CodeBiasSignalElement_r15, 1, 16, false, struct {
         fn item(dec: *runtime.Decoder) runtime.Error!root.SSR_CodeBiasSignalElement_r15 {
-            return try root.decode_SSR_CodeBiasSignalElement_r15(dec);
+            return try internal.decode_SSR_CodeBiasSignalElement_r15(dec);
         }
     }.item);
 }

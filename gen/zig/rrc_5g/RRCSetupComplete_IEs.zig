@@ -3,12 +3,15 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
+
+pub const RRCSetupComplete_IEs_Guami_Type = enum(i64) { native = 0, mapped = 1, };
 
 // RRCSetupComplete_IEs is a SEQUENCE type
 pub const RRCSetupComplete_IEs = struct {
     selected_plmn_identity: i64 = 0,
     registered_amf: ?root.RegisteredAMF = null,
-    guami_type: ?i64 = null,
+    guami_type: ?RRCSetupComplete_IEs_Guami_Type = null,
     s_nssai_list: ?[]root.S_NSSAI = null,
     dedicated_nas_message: root.DedicatedNAS_Message = &.{},
     ng_5_g_s_tmsi_value: ?root.RRCSetupComplete_IEs_Ng_5G_S_TMSI_Value = null,
@@ -16,20 +19,37 @@ pub const RRCSetupComplete_IEs = struct {
     non_critical_extension: ?root.RRCSetupComplete_v1610_IEs = null,
     non_critical_extension_trailing_raw: ?runtime.BitString = null,
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
@@ -47,30 +67,31 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const RRCSetupComplete_IEs) runtime.E
         b.setPath("RRCSetupComplete_IEs.registeredAMF");
         if (v.registered_amf) |*val| {
             runtime.ignore(val);
-            try root.encode_RegisteredAMF(b, &val.*);
+            try internal.encode_RegisteredAMF(b, &val.*);
         }
     }
     if (v.guami_type != null) {
         b.setPath("RRCSetupComplete_IEs.guami-Type");
         if (v.guami_type) |*val| {
             runtime.ignore(val);
-            try b.encodeEnumerated(@as(i64, val.*), 2);
+            const _enum_int_54: i64 = @intFromEnum(val.*);
+            try b.encodeEnumerated(_enum_int_54, 2);
         }
     }
     if (v.s_nssai_list != null) {
         b.setPath("RRCSetupComplete_IEs.s-NSSAI-List");
         if (v.s_nssai_list) |*val| {
             runtime.ignore(val);
-            try runtime.encodeList(b, root.S_NSSAI, val.*, 1, 8, false, root.encode_S_NSSAI);
+            try runtime.encodeList(b, root.S_NSSAI, val.*, 1, 8, false, internal.encode_S_NSSAI);
         }
     }
     b.setPath("RRCSetupComplete_IEs.dedicatedNAS-Message");
-    try root.encode_DedicatedNAS_Message(b, &v.dedicated_nas_message);
+    try internal.encode_DedicatedNAS_Message(b, &v.dedicated_nas_message);
     if (v.ng_5_g_s_tmsi_value != null) {
         b.setPath("RRCSetupComplete_IEs.ng-5G-S-TMSI-Value");
         if (v.ng_5_g_s_tmsi_value) |*val| {
             runtime.ignore(val);
-            try root.encode_RRCSetupComplete_IEs_Ng_5G_S_TMSI_Value(b, &val.*);
+            try internal.encode_RRCSetupComplete_IEs_Ng_5G_S_TMSI_Value(b, &val.*);
         }
     }
     if (v.late_non_critical_extension != null) {
@@ -103,27 +124,27 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!RRCSetupComplete_IEs {
     v.selected_plmn_identity = try b.decodeConstrainedInt(1, root.maxPLMN);
     if (_p_1) {
         b.setPath("RRCSetupComplete_IEs.registeredAMF");
-        v.registered_amf = try root.decode_RegisteredAMF(b);
+        v.registered_amf = try internal.decode_RegisteredAMF(b);
     } else {
         v.registered_amf = null;
     }
     if (_p_2) {
         b.setPath("RRCSetupComplete_IEs.guami-Type");
-        v.guami_type = try b.decodeEnumerated(2);
+        v.guami_type = @enumFromInt(try b.decodeEnumerated(2));
     } else {
         v.guami_type = null;
     }
     if (_p_3) {
         b.setPath("RRCSetupComplete_IEs.s-NSSAI-List");
-        v.s_nssai_list = try runtime.decodeList(b, root.S_NSSAI, 1, 8, false, root.decode_S_NSSAI);
+        v.s_nssai_list = try runtime.decodeList(b, root.S_NSSAI, 1, 8, false, internal.decode_S_NSSAI);
     } else {
         v.s_nssai_list = null;
     }
     b.setPath("RRCSetupComplete_IEs.dedicatedNAS-Message");
-    v.dedicated_nas_message = try root.decode_DedicatedNAS_Message(b);
+    v.dedicated_nas_message = try internal.decode_DedicatedNAS_Message(b);
     if (_p_5) {
         b.setPath("RRCSetupComplete_IEs.ng-5G-S-TMSI-Value");
-        v.ng_5_g_s_tmsi_value = try root.decode_RRCSetupComplete_IEs_Ng_5G_S_TMSI_Value(b);
+        v.ng_5_g_s_tmsi_value = try internal.decode_RRCSetupComplete_IEs_Ng_5G_S_TMSI_Value(b);
     } else {
         v.ng_5_g_s_tmsi_value = null;
     }

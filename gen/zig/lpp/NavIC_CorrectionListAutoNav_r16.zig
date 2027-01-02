@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // NavIC_CorrectionListAutoNav_r16 is a SEQUENCE OF type
 pub const NavIC_CorrectionListAutoNav_r16 = []root.NavIC_CorrectionElementAutoNav_r16;
@@ -11,7 +12,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const NavIC_CorrectionListAutoNav_r16
     b.setPath("NavIC_CorrectionListAutoNav_r16");
     try runtime.encodeList(b, root.NavIC_CorrectionElementAutoNav_r16, v.*, 1, 64, false, struct {
         fn item(enc: *runtime.Encoder, item_val: *const root.NavIC_CorrectionElementAutoNav_r16) runtime.Error!void {
-            try root.encode_NavIC_CorrectionElementAutoNav_r16(enc, &item_val.*);
+            try internal.encode_NavIC_CorrectionElementAutoNav_r16(enc, &item_val.*);
         }
     }.item);
 }
@@ -22,7 +23,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!NavIC_CorrectionListAutoNav
     b.setPath("NavIC_CorrectionListAutoNav_r16");
     return try runtime.decodeList(b, root.NavIC_CorrectionElementAutoNav_r16, 1, 64, false, struct {
         fn item(dec: *runtime.Decoder) runtime.Error!root.NavIC_CorrectionElementAutoNav_r16 {
-            return try root.decode_NavIC_CorrectionElementAutoNav_r16(dec);
+            return try internal.decode_NavIC_CorrectionElementAutoNav_r16(dec);
         }
     }.item);
 }

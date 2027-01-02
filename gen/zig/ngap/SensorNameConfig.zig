@@ -3,29 +3,51 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
+
+pub const SensorNameConfig_UncompensatedBarometricConfig = enum(i64) { true = 0, _, };
+pub const SensorNameConfig_UeSpeedConfig = enum(i64) { true = 0, _, };
+pub const SensorNameConfig_UeOrientationConfig = enum(i64) { true = 0, _, };
 
 // SensorNameConfig is a CHOICE type
 pub const SensorNameConfig = union(enum) {
     none: void,
-    uncompensated_barometric_config: i64,
-    ue_speed_config: i64,
-    ue_orientation_config: i64,
+    uncompensated_barometric_config: SensorNameConfig_UncompensatedBarometricConfig,
+    ue_speed_config: SensorNameConfig_UeSpeedConfig,
+    ue_orientation_config: SensorNameConfig_UeOrientationConfig,
     choice_extensions: []root.SensorNameConfig_ExtIEs,
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
@@ -47,12 +69,13 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const SensorNameConfig) runtime.Error
             runtime.ignore(payload);
             try b.encodeEnumerated(0, 4);
             b.setPath("SensorNameConfig.uncompensatedBarometricConfig");
-            if (payload < 1) {
+            const _enum_int_81: i64 = @intFromEnum(payload);
+            if (_enum_int_81 < 1) {
                 try b.encodeBoolean(false);
-                try b.encodeConstrainedInt(@as(i64, payload), 0, 0);
+                try b.encodeConstrainedInt(_enum_int_81, 0, 0);
             } else {
                 try b.encodeBoolean(true);
-                try b.encodeNormallySmallLength(@as(i64, payload) - 1);
+                try b.encodeNormallySmallLength(_enum_int_81 - 1);
             }
             return;
         },
@@ -60,12 +83,13 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const SensorNameConfig) runtime.Error
             runtime.ignore(payload);
             try b.encodeEnumerated(1, 4);
             b.setPath("SensorNameConfig.ueSpeedConfig");
-            if (payload < 1) {
+            const _enum_int_82: i64 = @intFromEnum(payload);
+            if (_enum_int_82 < 1) {
                 try b.encodeBoolean(false);
-                try b.encodeConstrainedInt(@as(i64, payload), 0, 0);
+                try b.encodeConstrainedInt(_enum_int_82, 0, 0);
             } else {
                 try b.encodeBoolean(true);
-                try b.encodeNormallySmallLength(@as(i64, payload) - 1);
+                try b.encodeNormallySmallLength(_enum_int_82 - 1);
             }
             return;
         },
@@ -73,12 +97,13 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const SensorNameConfig) runtime.Error
             runtime.ignore(payload);
             try b.encodeEnumerated(2, 4);
             b.setPath("SensorNameConfig.ueOrientationConfig");
-            if (payload < 1) {
+            const _enum_int_83: i64 = @intFromEnum(payload);
+            if (_enum_int_83 < 1) {
                 try b.encodeBoolean(false);
-                try b.encodeConstrainedInt(@as(i64, payload), 0, 0);
+                try b.encodeConstrainedInt(_enum_int_83, 0, 0);
             } else {
                 try b.encodeBoolean(true);
-                try b.encodeNormallySmallLength(@as(i64, payload) - 1);
+                try b.encodeNormallySmallLength(_enum_int_83 - 1);
             }
             return;
         },
@@ -86,7 +111,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const SensorNameConfig) runtime.Error
             runtime.ignore(payload);
             try b.encodeEnumerated(3, 4);
             b.setPath("SensorNameConfig.choice-Extensions");
-            try runtime.encodeList(b, root.SensorNameConfig_ExtIEs, payload, 0, -1, false, root.encode_SensorNameConfig_ExtIEs);
+            try runtime.encodeList(b, root.SensorNameConfig_ExtIEs, payload, 0, -1, false, internal.encode_SensorNameConfig_ExtIEs);
             return;
         },
     }
@@ -100,44 +125,47 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SensorNameConfig {
     switch (idx) {
         0 => {
             b.setPath("SensorNameConfig.uncompensatedBarometricConfig");
-            var _val: i64 = undefined;
-            const _ext_val_41 = try b.decodeBoolean();
-            if (_ext_val_41) {
-                const _ns_val_42 = try b.decodeNormallySmallLength();
-                _val = 1 + _ns_val_42;
+            var _val: SensorNameConfig_UncompensatedBarometricConfig = undefined;
+            const _ext_val_84 = try b.decodeBoolean();
+            if (_ext_val_84) {
+                const _ns_val_85 = try b.decodeNormallySmallLength();
+                const _enum_raw_86 = std.math.add(i64, 1, _ns_val_85) catch return b.fail(error.ConstraintViolation);
+                _val = @enumFromInt(_enum_raw_86);
             } else {
-                _val = try b.decodeConstrainedInt(0, 0);
+                _val = @enumFromInt(try b.decodeConstrainedInt(0, 0));
             }
             return .{ .uncompensated_barometric_config = _val };
         },
         1 => {
             b.setPath("SensorNameConfig.ueSpeedConfig");
-            var _val: i64 = undefined;
-            const _ext_val_43 = try b.decodeBoolean();
-            if (_ext_val_43) {
-                const _ns_val_44 = try b.decodeNormallySmallLength();
-                _val = 1 + _ns_val_44;
+            var _val: SensorNameConfig_UeSpeedConfig = undefined;
+            const _ext_val_87 = try b.decodeBoolean();
+            if (_ext_val_87) {
+                const _ns_val_88 = try b.decodeNormallySmallLength();
+                const _enum_raw_89 = std.math.add(i64, 1, _ns_val_88) catch return b.fail(error.ConstraintViolation);
+                _val = @enumFromInt(_enum_raw_89);
             } else {
-                _val = try b.decodeConstrainedInt(0, 0);
+                _val = @enumFromInt(try b.decodeConstrainedInt(0, 0));
             }
             return .{ .ue_speed_config = _val };
         },
         2 => {
             b.setPath("SensorNameConfig.ueOrientationConfig");
-            var _val: i64 = undefined;
-            const _ext_val_45 = try b.decodeBoolean();
-            if (_ext_val_45) {
-                const _ns_val_46 = try b.decodeNormallySmallLength();
-                _val = 1 + _ns_val_46;
+            var _val: SensorNameConfig_UeOrientationConfig = undefined;
+            const _ext_val_90 = try b.decodeBoolean();
+            if (_ext_val_90) {
+                const _ns_val_91 = try b.decodeNormallySmallLength();
+                const _enum_raw_92 = std.math.add(i64, 1, _ns_val_91) catch return b.fail(error.ConstraintViolation);
+                _val = @enumFromInt(_enum_raw_92);
             } else {
-                _val = try b.decodeConstrainedInt(0, 0);
+                _val = @enumFromInt(try b.decodeConstrainedInt(0, 0));
             }
             return .{ .ue_orientation_config = _val };
         },
         3 => {
             b.setPath("SensorNameConfig.choice-Extensions");
             var _val: []root.SensorNameConfig_ExtIEs = undefined;
-            _val = try runtime.decodeList(b, root.SensorNameConfig_ExtIEs, 0, -1, false, root.decode_SensorNameConfig_ExtIEs);
+            _val = try runtime.decodeList(b, root.SensorNameConfig_ExtIEs, 0, -1, false, internal.decode_SensorNameConfig_ExtIEs);
             return .{ .choice_extensions = _val };
         },
         else => return b.fail(error.ConstraintViolation),

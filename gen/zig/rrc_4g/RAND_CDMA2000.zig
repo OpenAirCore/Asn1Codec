@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // RAND_CDMA2000 is a BIT STRING type
 pub const RAND_CDMA2000 = runtime.BitString;

@@ -3,22 +3,23 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // SBCCH_SL_BCH_MessageType_V2X_r14 is a reference to MasterInformationBlock_SL_V2X_r14
 pub const SBCCH_SL_BCH_MessageType_V2X_r14 = root.MasterInformationBlock_SL_V2X_r14;
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const SBCCH_SL_BCH_MessageType_V2X_r14) runtime.Error!void {
     b.setPath("SBCCH_SL_BCH_MessageType_V2X_r14");
-    return root.encode_MasterInformationBlock_SL_V2X_r14(b, v);
+    return internal.encode_MasterInformationBlock_SL_V2X_r14(b, v);
 }
 
 pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SBCCH_SL_BCH_MessageType_V2X_r14 {
     try b.enter();
     defer b.leave();
     b.setPath("SBCCH_SL_BCH_MessageType_V2X_r14");
-    return root.decode_MasterInformationBlock_SL_V2X_r14(b);
+    return internal.decode_MasterInformationBlock_SL_V2X_r14(b);
 }
 
 pub fn validateImpl(v: *const SBCCH_SL_BCH_MessageType_V2X_r14) runtime.Error!void {
-    return root.validate_MasterInformationBlock_SL_V2X_r14(v);
+    return internal.validate_MasterInformationBlock_SL_V2X_r14(v);
 }

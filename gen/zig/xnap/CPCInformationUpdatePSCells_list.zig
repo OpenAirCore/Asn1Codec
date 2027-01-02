@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // CPCInformationUpdatePSCells_list is a SEQUENCE OF type
 pub const CPCInformationUpdatePSCells_list = []root.CPCInformationUpdatePSCells_item;
@@ -11,7 +12,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const CPCInformationUpdatePSCells_lis
     b.setPath("CPCInformationUpdatePSCells_list");
     try runtime.encodeList(b, root.CPCInformationUpdatePSCells_item, v.*, 1, root.maxnoofPSCellCandidates, false, struct {
         fn item(enc: *runtime.Encoder, item_val: *const root.CPCInformationUpdatePSCells_item) runtime.Error!void {
-            try root.encode_CPCInformationUpdatePSCells_item(enc, &item_val.*);
+            try internal.encode_CPCInformationUpdatePSCells_item(enc, &item_val.*);
         }
     }.item);
 }
@@ -22,7 +23,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!CPCInformationUpdatePSCells
     b.setPath("CPCInformationUpdatePSCells_list");
     return try runtime.decodeList(b, root.CPCInformationUpdatePSCells_item, 1, root.maxnoofPSCellCandidates, false, struct {
         fn item(dec: *runtime.Decoder) runtime.Error!root.CPCInformationUpdatePSCells_item {
-            return try root.decode_CPCInformationUpdatePSCells_item(dec);
+            return try internal.decode_CPCInformationUpdatePSCells_item(dec);
         }
     }.item);
 }

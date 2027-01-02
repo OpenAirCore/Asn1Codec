@@ -3,18 +3,64 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // NRNRB is an ENUMERATED type
-pub const NRNRB = i64;
+pub const NRNRB = enum(i64) {
+    nrb11 = 0,
+    nrb18 = 1,
+    nrb24 = 2,
+    nrb25 = 3,
+    nrb31 = 4,
+    nrb32 = 5,
+    nrb38 = 6,
+    nrb51 = 7,
+    nrb52 = 8,
+    nrb65 = 9,
+    nrb66 = 10,
+    nrb78 = 11,
+    nrb79 = 12,
+    nrb93 = 13,
+    nrb106 = 14,
+    nrb107 = 15,
+    nrb121 = 16,
+    nrb132 = 17,
+    nrb133 = 18,
+    nrb135 = 19,
+    nrb160 = 20,
+    nrb162 = 21,
+    nrb189 = 22,
+    nrb216 = 23,
+    nrb217 = 24,
+    nrb245 = 25,
+    nrb264 = 26,
+    nrb270 = 27,
+    nrb273 = 28,
+    nrb33 = 29,
+    nrb62 = 30,
+    nrb124 = 31,
+    nrb148 = 32,
+    nrb248 = 33,
+    nrb44 = 34,
+    nrb58 = 35,
+    nrb92 = 36,
+    nrb119 = 37,
+    nrb188 = 38,
+    nrb242 = 39,
+    nrb15 = 40,
+    nrb35 = 41,
+    _,
+};
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const NRNRB) runtime.Error!void {
     b.setPath("NRNRB");
-    if (v.* < 29) {
+    const _int: i64 = @intFromEnum(v.*);
+    if (_int < 29) {
         try b.encodeBoolean(false);
-        try b.encodeConstrainedInt(v.*, 0, 28);
+        try b.encodeConstrainedInt(_int, 0, 28);
     } else {
         try b.encodeBoolean(true);
-        try b.encodeNormallySmallLength(v.* - 29);
+        try b.encodeNormallySmallLength(_int - 29);
     }
 }
 
@@ -25,9 +71,42 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!NRNRB {
     const ext = try b.decodeBoolean();
     if (ext) {
         const ns = try b.decodeNormallySmallLength();
-        return 29 + ns;
+        const _raw = std.math.add(i64, 29, ns) catch return b.fail(error.ConstraintViolation);
+        return @enumFromInt(_raw);
     }
-    return try b.decodeConstrainedInt(0, 28);
+    const _raw = try b.decodeConstrainedInt(0, 28);
+    return switch (_raw) {
+        0 => .nrb11,
+        1 => .nrb18,
+        2 => .nrb24,
+        3 => .nrb25,
+        4 => .nrb31,
+        5 => .nrb32,
+        6 => .nrb38,
+        7 => .nrb51,
+        8 => .nrb52,
+        9 => .nrb65,
+        10 => .nrb66,
+        11 => .nrb78,
+        12 => .nrb79,
+        13 => .nrb93,
+        14 => .nrb106,
+        15 => .nrb107,
+        16 => .nrb121,
+        17 => .nrb132,
+        18 => .nrb133,
+        19 => .nrb135,
+        20 => .nrb160,
+        21 => .nrb162,
+        22 => .nrb189,
+        23 => .nrb216,
+        24 => .nrb217,
+        25 => .nrb245,
+        26 => .nrb264,
+        27 => .nrb270,
+        28 => .nrb273,
+        else => return b.fail(error.InvalidEnum),
+    };
 }
 
 pub fn validateImpl(v: *const NRNRB) runtime.Error!void { _ = v; }

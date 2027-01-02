@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // CPC_target_SN_confirm_list is a SEQUENCE OF type
 pub const CPC_target_SN_confirm_list = []root.CPC_target_SN_confirm_list_Item;
@@ -11,7 +12,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const CPC_target_SN_confirm_list) run
     b.setPath("CPC_target_SN_confirm_list");
     try runtime.encodeList(b, root.CPC_target_SN_confirm_list_Item, v.*, 1, root.maxnoofTargetSNs, false, struct {
         fn item(enc: *runtime.Encoder, item_val: *const root.CPC_target_SN_confirm_list_Item) runtime.Error!void {
-            try root.encode_CPC_target_SN_confirm_list_Item(enc, &item_val.*);
+            try internal.encode_CPC_target_SN_confirm_list_Item(enc, &item_val.*);
         }
     }.item);
 }
@@ -22,7 +23,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!CPC_target_SN_confirm_list 
     b.setPath("CPC_target_SN_confirm_list");
     return try runtime.decodeList(b, root.CPC_target_SN_confirm_list_Item, 1, root.maxnoofTargetSNs, false, struct {
         fn item(dec: *runtime.Decoder) runtime.Error!root.CPC_target_SN_confirm_list_Item {
-            return try root.decode_CPC_target_SN_confirm_list_Item(dec);
+            return try internal.decode_CPC_target_SN_confirm_list_Item(dec);
         }
     }.item);
 }

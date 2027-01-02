@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // CellMeasurementInitiationResult_List is a SEQUENCE OF type
 pub const CellMeasurementInitiationResult_List = []root.CellMeasurementInitiationResult_Item;
@@ -11,7 +12,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const CellMeasurementInitiationResult
     b.setPath("CellMeasurementInitiationResult_List");
     try runtime.encodeList(b, root.CellMeasurementInitiationResult_Item, v.*, 1, 16384, false, struct {
         fn item(enc: *runtime.Encoder, item_val: *const root.CellMeasurementInitiationResult_Item) runtime.Error!void {
-            try root.encode_CellMeasurementInitiationResult_Item(enc, &item_val.*);
+            try internal.encode_CellMeasurementInitiationResult_Item(enc, &item_val.*);
         }
     }.item);
 }
@@ -22,7 +23,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!CellMeasurementInitiationRe
     b.setPath("CellMeasurementInitiationResult_List");
     return try runtime.decodeList(b, root.CellMeasurementInitiationResult_Item, 1, 16384, false, struct {
         fn item(dec: *runtime.Decoder) runtime.Error!root.CellMeasurementInitiationResult_Item {
-            return try root.decode_CellMeasurementInitiationResult_Item(dec);
+            return try internal.decode_CellMeasurementInitiationResult_Item(dec);
         }
     }.item);
 }

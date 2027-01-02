@@ -3,42 +3,67 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
+
+pub const EPDCCH_SetConfig_r11_Mpdcch_config_r13_Setup_Csi_NumRepetitionCE_r13 = enum(i64) { sf1 = 0, sf2 = 1, sf4 = 2, sf8 = 3, sf16 = 4, sf32 = 5, };
+pub const EPDCCH_SetConfig_r11_Mpdcch_config_r13_Setup_Mpdcch_pdsch_HoppingConfig_r13 = enum(i64) { on = 0, off = 1, };
+pub const EPDCCH_SetConfig_r11_Mpdcch_config_r13_Setup_Mpdcch_NumRepetition_r13 = enum(i64) { r1 = 0, r2 = 1, r4 = 2, r8 = 3, r16 = 4, r32 = 5, r64 = 6, r128 = 7, r256 = 8, };
 
 // EPDCCH_SetConfig_r11_Mpdcch_config_r13_Setup is a SEQUENCE type
 pub const EPDCCH_SetConfig_r11_Mpdcch_config_r13_Setup = struct {
-    csi_num_repetition_ce_r13: i64 = 0,
-    mpdcch_pdsch_hopping_config_r13: i64 = 0,
+    csi_num_repetition_ce_r13: EPDCCH_SetConfig_r11_Mpdcch_config_r13_Setup_Csi_NumRepetitionCE_r13 = @as(EPDCCH_SetConfig_r11_Mpdcch_config_r13_Setup_Csi_NumRepetitionCE_r13, .sf1),
+    mpdcch_pdsch_hopping_config_r13: EPDCCH_SetConfig_r11_Mpdcch_config_r13_Setup_Mpdcch_pdsch_HoppingConfig_r13 = @as(EPDCCH_SetConfig_r11_Mpdcch_config_r13_Setup_Mpdcch_pdsch_HoppingConfig_r13, .on),
     mpdcch_start_sf_uess_r13: root.EPDCCH_SetConfig_r11_Mpdcch_config_r13_Setup_Mpdcch_StartSF_UESS_r13 = .{ .none = {} },
-    mpdcch_num_repetition_r13: i64 = 0,
+    mpdcch_num_repetition_r13: EPDCCH_SetConfig_r11_Mpdcch_config_r13_Setup_Mpdcch_NumRepetition_r13 = @as(EPDCCH_SetConfig_r11_Mpdcch_config_r13_Setup_Mpdcch_NumRepetition_r13, .r1),
     mpdcch_narrowband_r13: i64 = 0,
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const EPDCCH_SetConfig_r11_Mpdcch_config_r13_Setup) runtime.Error!void {
     b.setPath("EPDCCH_SetConfig_r11_Mpdcch_config_r13_Setup");
     b.setPath("EPDCCH_SetConfig_r11_Mpdcch_config_r13_Setup.csi-NumRepetitionCE-r13");
-    try b.encodeEnumerated(@as(i64, v.csi_num_repetition_ce_r13), 6);
+    const _enum_int_2035: i64 = @intFromEnum(v.csi_num_repetition_ce_r13);
+    try b.encodeEnumerated(_enum_int_2035, 6);
     b.setPath("EPDCCH_SetConfig_r11_Mpdcch_config_r13_Setup.mpdcch-pdsch-HoppingConfig-r13");
-    try b.encodeEnumerated(@as(i64, v.mpdcch_pdsch_hopping_config_r13), 2);
+    const _enum_int_2036: i64 = @intFromEnum(v.mpdcch_pdsch_hopping_config_r13);
+    try b.encodeEnumerated(_enum_int_2036, 2);
     b.setPath("EPDCCH_SetConfig_r11_Mpdcch_config_r13_Setup.mpdcch-StartSF-UESS-r13");
-    try root.encode_EPDCCH_SetConfig_r11_Mpdcch_config_r13_Setup_Mpdcch_StartSF_UESS_r13(b, &v.mpdcch_start_sf_uess_r13);
+    try internal.encode_EPDCCH_SetConfig_r11_Mpdcch_config_r13_Setup_Mpdcch_StartSF_UESS_r13(b, &v.mpdcch_start_sf_uess_r13);
     b.setPath("EPDCCH_SetConfig_r11_Mpdcch_config_r13_Setup.mpdcch-NumRepetition-r13");
-    try b.encodeEnumerated(@as(i64, v.mpdcch_num_repetition_r13), 9);
+    const _enum_int_2037: i64 = @intFromEnum(v.mpdcch_num_repetition_r13);
+    try b.encodeEnumerated(_enum_int_2037, 9);
     b.setPath("EPDCCH_SetConfig_r11_Mpdcch_config_r13_Setup.mpdcch-Narrowband-r13");
     try b.encodeConstrainedInt(@as(i64, v.mpdcch_narrowband_r13), 1, 16);
 }
@@ -49,13 +74,13 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!EPDCCH_SetConfig_r11_Mpdcch
     b.setPath("EPDCCH_SetConfig_r11_Mpdcch_config_r13_Setup");
     var v: EPDCCH_SetConfig_r11_Mpdcch_config_r13_Setup = .{};
     b.setPath("EPDCCH_SetConfig_r11_Mpdcch_config_r13_Setup.csi-NumRepetitionCE-r13");
-    v.csi_num_repetition_ce_r13 = try b.decodeEnumerated(6);
+    v.csi_num_repetition_ce_r13 = @enumFromInt(try b.decodeEnumerated(6));
     b.setPath("EPDCCH_SetConfig_r11_Mpdcch_config_r13_Setup.mpdcch-pdsch-HoppingConfig-r13");
-    v.mpdcch_pdsch_hopping_config_r13 = try b.decodeEnumerated(2);
+    v.mpdcch_pdsch_hopping_config_r13 = @enumFromInt(try b.decodeEnumerated(2));
     b.setPath("EPDCCH_SetConfig_r11_Mpdcch_config_r13_Setup.mpdcch-StartSF-UESS-r13");
-    v.mpdcch_start_sf_uess_r13 = try root.decode_EPDCCH_SetConfig_r11_Mpdcch_config_r13_Setup_Mpdcch_StartSF_UESS_r13(b);
+    v.mpdcch_start_sf_uess_r13 = try internal.decode_EPDCCH_SetConfig_r11_Mpdcch_config_r13_Setup_Mpdcch_StartSF_UESS_r13(b);
     b.setPath("EPDCCH_SetConfig_r11_Mpdcch_config_r13_Setup.mpdcch-NumRepetition-r13");
-    v.mpdcch_num_repetition_r13 = try b.decodeEnumerated(9);
+    v.mpdcch_num_repetition_r13 = @enumFromInt(try b.decodeEnumerated(9));
     b.setPath("EPDCCH_SetConfig_r11_Mpdcch_config_r13_Setup.mpdcch-Narrowband-r13");
     v.mpdcch_narrowband_r13 = try b.decodeConstrainedInt(1, 16);
     return v;

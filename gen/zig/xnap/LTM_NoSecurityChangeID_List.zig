@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // LTM_NoSecurityChangeID_List is a SEQUENCE OF type
 pub const LTM_NoSecurityChangeID_List = []root.LTM_NoSecurityChangeID;
@@ -11,7 +12,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const LTM_NoSecurityChangeID_List) ru
     b.setPath("LTM_NoSecurityChangeID_List");
     try runtime.encodeList(b, root.LTM_NoSecurityChangeID, v.*, 1, root.maxnoofLTMCells, false, struct {
         fn item(enc: *runtime.Encoder, item_val: *const root.LTM_NoSecurityChangeID) runtime.Error!void {
-            try root.encode_LTM_NoSecurityChangeID(enc, &item_val.*);
+            try internal.encode_LTM_NoSecurityChangeID(enc, &item_val.*);
         }
     }.item);
 }
@@ -22,7 +23,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!LTM_NoSecurityChangeID_List
     b.setPath("LTM_NoSecurityChangeID_List");
     return try runtime.decodeList(b, root.LTM_NoSecurityChangeID, 1, root.maxnoofLTMCells, false, struct {
         fn item(dec: *runtime.Decoder) runtime.Error!root.LTM_NoSecurityChangeID {
-            return try root.decode_LTM_NoSecurityChangeID(dec);
+            return try internal.decode_LTM_NoSecurityChangeID(dec);
         }
     }.item);
 }

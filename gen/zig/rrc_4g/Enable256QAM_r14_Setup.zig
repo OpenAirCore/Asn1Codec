@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // Enable256QAM_r14_Setup is a CHOICE type
 pub const Enable256QAM_r14_Setup = union(enum) {
@@ -10,20 +11,37 @@ pub const Enable256QAM_r14_Setup = union(enum) {
     tpc_subframe_set_configured_r14: *root.Enable256QAM_r14_Setup_Tpc_SubframeSet_Configured_r14,
     tpc_subframe_set_not_configured_r14: *root.Enable256QAM_r14_Setup_Tpc_SubframeSet_NotConfigured_r14,
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
@@ -43,14 +61,14 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const Enable256QAM_r14_Setup) runtime
             runtime.ignore(payload);
             try b.encodeEnumerated(0, 2);
             b.setPath("Enable256QAM_r14_Setup.tpc-SubframeSet-Configured-r14");
-            try root.encode_Enable256QAM_r14_Setup_Tpc_SubframeSet_Configured_r14(b, payload);
+            try internal.encode_Enable256QAM_r14_Setup_Tpc_SubframeSet_Configured_r14(b, payload);
             return;
         },
         .tpc_subframe_set_not_configured_r14 => |payload| {
             runtime.ignore(payload);
             try b.encodeEnumerated(1, 2);
             b.setPath("Enable256QAM_r14_Setup.tpc-SubframeSet-NotConfigured-r14");
-            try root.encode_Enable256QAM_r14_Setup_Tpc_SubframeSet_NotConfigured_r14(b, payload);
+            try internal.encode_Enable256QAM_r14_Setup_Tpc_SubframeSet_NotConfigured_r14(b, payload);
             return;
         },
     }
@@ -65,7 +83,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!Enable256QAM_r14_Setup {
         0 => {
             b.setPath("Enable256QAM_r14_Setup.tpc-SubframeSet-Configured-r14");
             var _val: root.Enable256QAM_r14_Setup_Tpc_SubframeSet_Configured_r14 = undefined;
-            _val = try root.decode_Enable256QAM_r14_Setup_Tpc_SubframeSet_Configured_r14(b);
+            _val = try internal.decode_Enable256QAM_r14_Setup_Tpc_SubframeSet_Configured_r14(b);
             const _ptr = try b.create(root.Enable256QAM_r14_Setup_Tpc_SubframeSet_Configured_r14);
             _ptr.* = _val;
             return .{ .tpc_subframe_set_configured_r14 = _ptr };
@@ -73,7 +91,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!Enable256QAM_r14_Setup {
         1 => {
             b.setPath("Enable256QAM_r14_Setup.tpc-SubframeSet-NotConfigured-r14");
             var _val: root.Enable256QAM_r14_Setup_Tpc_SubframeSet_NotConfigured_r14 = undefined;
-            _val = try root.decode_Enable256QAM_r14_Setup_Tpc_SubframeSet_NotConfigured_r14(b);
+            _val = try internal.decode_Enable256QAM_r14_Setup_Tpc_SubframeSet_NotConfigured_r14(b);
             const _ptr = try b.create(root.Enable256QAM_r14_Setup_Tpc_SubframeSet_NotConfigured_r14);
             _ptr.* = _val;
             return .{ .tpc_subframe_set_not_configured_r14 = _ptr };

@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // LTMConfiguration is a SEQUENCE type
 pub const LTMConfiguration = struct {
@@ -16,20 +17,37 @@ pub const LTMConfiguration = struct {
     unknown_extension_raw: runtime.BitString = .{},
     pub fn useTypedExtensions(self: *@This()) void { self.unknown_extension_raw = .{}; }
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
@@ -43,40 +61,40 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const LTMConfiguration) runtime.Error
     try b.encodeBoolean(v.ltmcfra_resource_config_sul != null);
     try b.encodeBoolean(v.ie_extensions != null);
     b.setPath("LTMConfiguration.sSBInformation");
-    try root.encode_SSBInformation(b, &v.ssb_information);
+    try internal.encode_SSBInformation(b, &v.ssb_information);
     if (v.reference_configuration_information != null) {
         b.setPath("LTMConfiguration.referenceConfigurationInformation");
         if (v.reference_configuration_information) |*val| {
             runtime.ignore(val);
-            try root.encode_ReferenceConfigurationInformation(b, &val.*);
+            try internal.encode_ReferenceConfigurationInformation(b, &val.*);
         }
     }
     if (v.complete_candidate_configuration_indicator != null) {
         b.setPath("LTMConfiguration.completeCandidateConfigurationIndicator");
         if (v.complete_candidate_configuration_indicator) |*val| {
             runtime.ignore(val);
-            try root.encode_CompleteCandidateConfigurationIndicator(b, &val.*);
+            try internal.encode_CompleteCandidateConfigurationIndicator(b, &val.*);
         }
     }
     if (v.ltmcfra_resource_config != null) {
         b.setPath("LTMConfiguration.lTMCFRAResourceConfig");
         if (v.ltmcfra_resource_config) |*val| {
             runtime.ignore(val);
-            try root.encode_LTMCFRAResourceConfig(b, &val.*);
+            try internal.encode_LTMCFRAResourceConfig(b, &val.*);
         }
     }
     if (v.ltmcfra_resource_config_sul != null) {
         b.setPath("LTMConfiguration.lTMCFRAResourceConfigSUL");
         if (v.ltmcfra_resource_config_sul) |*val| {
             runtime.ignore(val);
-            try root.encode_LTMCFRAResourceConfig(b, &val.*);
+            try internal.encode_LTMCFRAResourceConfig(b, &val.*);
         }
     }
     if (v.ie_extensions != null) {
         b.setPath("LTMConfiguration.iE-Extensions");
         if (v.ie_extensions) |*val| {
             runtime.ignore(val);
-            try runtime.encodeList(b, root.LTMConfiguration_ExtIEs, val.*, 1, root.maxProtocolExtensions, false, root.encode_LTMConfiguration_ExtIEs);
+            try runtime.encodeList(b, root.LTMConfiguration_ExtIEs, val.*, 1, root.maxProtocolExtensions, false, internal.encode_LTMConfiguration_ExtIEs);
         }
     }
     if (has_extensions) {
@@ -116,34 +134,34 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!LTMConfiguration {
     const _p_4 = try b.decodeBoolean();
     const _p_5 = try b.decodeBoolean();
     b.setPath("LTMConfiguration.sSBInformation");
-    v.ssb_information = try root.decode_SSBInformation(b);
+    v.ssb_information = try internal.decode_SSBInformation(b);
     if (_p_1) {
         b.setPath("LTMConfiguration.referenceConfigurationInformation");
-        v.reference_configuration_information = try root.decode_ReferenceConfigurationInformation(b);
+        v.reference_configuration_information = try internal.decode_ReferenceConfigurationInformation(b);
     } else {
         v.reference_configuration_information = null;
     }
     if (_p_2) {
         b.setPath("LTMConfiguration.completeCandidateConfigurationIndicator");
-        v.complete_candidate_configuration_indicator = try root.decode_CompleteCandidateConfigurationIndicator(b);
+        v.complete_candidate_configuration_indicator = try internal.decode_CompleteCandidateConfigurationIndicator(b);
     } else {
         v.complete_candidate_configuration_indicator = null;
     }
     if (_p_3) {
         b.setPath("LTMConfiguration.lTMCFRAResourceConfig");
-        v.ltmcfra_resource_config = try root.decode_LTMCFRAResourceConfig(b);
+        v.ltmcfra_resource_config = try internal.decode_LTMCFRAResourceConfig(b);
     } else {
         v.ltmcfra_resource_config = null;
     }
     if (_p_4) {
         b.setPath("LTMConfiguration.lTMCFRAResourceConfigSUL");
-        v.ltmcfra_resource_config_sul = try root.decode_LTMCFRAResourceConfig(b);
+        v.ltmcfra_resource_config_sul = try internal.decode_LTMCFRAResourceConfig(b);
     } else {
         v.ltmcfra_resource_config_sul = null;
     }
     if (_p_5) {
         b.setPath("LTMConfiguration.iE-Extensions");
-        v.ie_extensions = try runtime.decodeList(b, root.LTMConfiguration_ExtIEs, 1, root.maxProtocolExtensions, false, root.decode_LTMConfiguration_ExtIEs);
+        v.ie_extensions = try runtime.decodeList(b, root.LTMConfiguration_ExtIEs, 1, root.maxProtocolExtensions, false, internal.decode_LTMConfiguration_ExtIEs);
     } else {
         v.ie_extensions = null;
     }
@@ -184,7 +202,7 @@ pub fn validateImpl(v: *const LTMConfiguration) runtime.Error!void {
             for (items[0..item_i]) |prev| {
                 if (prev.id == item.id) return error.ConstraintViolation;
             }
-            root.validate_LTMConfiguration_ExtIEs(&item) catch return error.ConstraintViolation;
+            internal.validate_LTMConfiguration_ExtIEs(&item) catch return error.ConstraintViolation;
         }
     }
     return;

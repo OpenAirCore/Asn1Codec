@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // ServedPLMNs_ItemExtIEsValue is a CHOICE type for ServedPLMNs_ItemExtIEs values
 pub const ServedPLMNs_ItemExtIEsValue = union(enum) {
@@ -12,20 +13,37 @@ pub const ServedPLMNs_ItemExtIEsValue = union(enum) {
     extended_slice_support_list: *root.ExtendedSliceSupportList,
     nsag_support_list: *root.NSAGSupportList,
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
@@ -42,16 +60,16 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const ServedPLMNs_ItemExtIEsValue) ru
     switch (v.*) {
         .none => {},
         .slice_support_list => |payload| {
-            try root.encode_SliceSupportList(b, payload);
+            try internal.encode_SliceSupportList(b, payload);
         },
         .npn_support_info => |payload| {
-            try root.encode_NPNSupportInfo(b, payload);
+            try internal.encode_NPNSupportInfo(b, payload);
         },
         .extended_slice_support_list => |payload| {
-            try root.encode_ExtendedSliceSupportList(b, payload);
+            try internal.encode_ExtendedSliceSupportList(b, payload);
         },
         .nsag_support_list => |payload| {
-            try root.encode_NSAGSupportList(b, payload);
+            try internal.encode_NSAGSupportList(b, payload);
         },
     }
 }
@@ -65,7 +83,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!ServedPLMNs_ItemExtIEsValue
         0 => {
             if (b.encoding == .aper) b.alignToByte();
             var val_tmp: root.SliceSupportList = undefined;
-            val_tmp = try root.decode_SliceSupportList(b);
+            val_tmp = try internal.decode_SliceSupportList(b);
             const ptr = try b.create(root.SliceSupportList);
             ptr.* = val_tmp;
             return .{ .slice_support_list = ptr };
@@ -73,7 +91,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!ServedPLMNs_ItemExtIEsValue
         1 => {
             if (b.encoding == .aper) b.alignToByte();
             var val_tmp: root.NPNSupportInfo = undefined;
-            val_tmp = try root.decode_NPNSupportInfo(b);
+            val_tmp = try internal.decode_NPNSupportInfo(b);
             const ptr = try b.create(root.NPNSupportInfo);
             ptr.* = val_tmp;
             return .{ .npn_support_info = ptr };
@@ -81,7 +99,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!ServedPLMNs_ItemExtIEsValue
         2 => {
             if (b.encoding == .aper) b.alignToByte();
             var val_tmp: root.ExtendedSliceSupportList = undefined;
-            val_tmp = try root.decode_ExtendedSliceSupportList(b);
+            val_tmp = try internal.decode_ExtendedSliceSupportList(b);
             const ptr = try b.create(root.ExtendedSliceSupportList);
             ptr.* = val_tmp;
             return .{ .extended_slice_support_list = ptr };
@@ -89,7 +107,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!ServedPLMNs_ItemExtIEsValue
         3 => {
             if (b.encoding == .aper) b.alignToByte();
             var val_tmp: root.NSAGSupportList = undefined;
-            val_tmp = try root.decode_NSAGSupportList(b);
+            val_tmp = try internal.decode_NSAGSupportList(b);
             const ptr = try b.create(root.NSAGSupportList);
             ptr.* = val_tmp;
             return .{ .nsag_support_list = ptr };

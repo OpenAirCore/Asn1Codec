@@ -3,18 +3,29 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // DiscardTimerExtended is an ENUMERATED type
-pub const DiscardTimerExtended = i64;
+pub const DiscardTimerExtended = enum(i64) {
+    ms0dot5 = 0,
+    ms1 = 1,
+    ms2 = 2,
+    ms4 = 3,
+    ms6 = 4,
+    ms8 = 5,
+    ms2000 = 6,
+    _,
+};
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const DiscardTimerExtended) runtime.Error!void {
     b.setPath("DiscardTimerExtended");
-    if (v.* < 6) {
+    const _int: i64 = @intFromEnum(v.*);
+    if (_int < 6) {
         try b.encodeBoolean(false);
-        try b.encodeConstrainedInt(v.*, 0, 5);
+        try b.encodeConstrainedInt(_int, 0, 5);
     } else {
         try b.encodeBoolean(true);
-        try b.encodeNormallySmallLength(v.* - 6);
+        try b.encodeNormallySmallLength(_int - 6);
     }
 }
 
@@ -25,9 +36,19 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!DiscardTimerExtended {
     const ext = try b.decodeBoolean();
     if (ext) {
         const ns = try b.decodeNormallySmallLength();
-        return 6 + ns;
+        const _raw = std.math.add(i64, 6, ns) catch return b.fail(error.ConstraintViolation);
+        return @enumFromInt(_raw);
     }
-    return try b.decodeConstrainedInt(0, 5);
+    const _raw = try b.decodeConstrainedInt(0, 5);
+    return switch (_raw) {
+        0 => .ms0dot5,
+        1 => .ms1,
+        2 => .ms2,
+        3 => .ms4,
+        4 => .ms6,
+        5 => .ms8,
+        else => return b.fail(error.InvalidEnum),
+    };
 }
 
 pub fn validateImpl(v: *const DiscardTimerExtended) runtime.Error!void { _ = v; }

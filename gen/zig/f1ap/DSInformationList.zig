@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // DSInformationList is a SEQUENCE OF type
 pub const DSInformationList = []root.DSCP;
@@ -11,7 +12,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const DSInformationList) runtime.Erro
     b.setPath("DSInformationList");
     try runtime.encodeList(b, root.DSCP, v.*, 0, root.maxnoofDSInfo, false, struct {
         fn item(enc: *runtime.Encoder, item_val: *const root.DSCP) runtime.Error!void {
-            try root.encode_DSCP(enc, &item_val.*);
+            try internal.encode_DSCP(enc, &item_val.*);
         }
     }.item);
 }
@@ -22,7 +23,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!DSInformationList {
     b.setPath("DSInformationList");
     return try runtime.decodeList(b, root.DSCP, 0, root.maxnoofDSInfo, false, struct {
         fn item(dec: *runtime.Decoder) runtime.Error!root.DSCP {
-            return try root.decode_DSCP(dec);
+            return try internal.decode_DSCP(dec);
         }
     }.item);
 }

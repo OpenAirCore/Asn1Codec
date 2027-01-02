@@ -3,6 +3,10 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
+
+pub const GNSS_PositioningInstructions_Ha_GNSS_Req_r15 = enum(i64) { true = 0, };
+pub const GNSS_PositioningInstructions_Ha_GNSS_MetricsReq_r17 = enum(i64) { true = 0, };
 
 // GNSS_PositioningInstructions is a SEQUENCE type
 pub const GNSS_PositioningInstructions = struct {
@@ -11,26 +15,43 @@ pub const GNSS_PositioningInstructions = struct {
     adr_meas_req: bool = false,
     multi_freq_meas_req: bool = false,
     assistance_availability: bool = false,
-    ha_gnss_req_r15: ?i64 = null,
-    ha_gnss_metrics_req_r17: ?i64 = null,
+    ha_gnss_req_r15: ?GNSS_PositioningInstructions_Ha_GNSS_Req_r15 = null,
+    ha_gnss_metrics_req_r17: ?GNSS_PositioningInstructions_Ha_GNSS_MetricsReq_r17 = null,
     unknown_extension_payloads: []?[]u8 = &.{},
     unknown_extension_raw: runtime.BitString = .{},
     pub fn useTypedExtensions(self: *@This()) void { self.unknown_extension_raw = .{}; }
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
@@ -41,7 +62,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const GNSS_PositioningInstructions) r
     if (!has_extensions) has_extensions = v.ha_gnss_metrics_req_r17 != null;
     try b.encodeBoolean(has_extensions);
     b.setPath("GNSS_PositioningInstructions.gnss-Methods");
-    try root.encode_GNSS_ID_Bitmap(b, &v.gnss_methods);
+    try internal.encode_GNSS_ID_Bitmap(b, &v.gnss_methods);
     b.setPath("GNSS_PositioningInstructions.fineTimeAssistanceMeasReq");
     try b.encodeBoolean(v.fine_time_assistance_meas_req);
     b.setPath("GNSS_PositioningInstructions.adrMeasReq");
@@ -77,7 +98,8 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const GNSS_PositioningInstructions) r
                 group_payload_0.setPath("GNSS_PositioningInstructions.ha-GNSS-Req-r15");
                 if (v.ha_gnss_req_r15) |*val| {
                     runtime.ignore(val);
-                    try group_payload_0.encodeEnumerated(@as(i64, val.*), 1);
+                    const _enum_int_471: i64 = @intFromEnum(val.*);
+                    try group_payload_0.encodeEnumerated(_enum_int_471, 1);
                 }
             }
             const _group_bytes = group_payload_0.bytes();
@@ -98,7 +120,8 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const GNSS_PositioningInstructions) r
                 group_payload_1.setPath("GNSS_PositioningInstructions.ha-GNSS-MetricsReq-r17");
                 if (v.ha_gnss_metrics_req_r17) |*val| {
                     runtime.ignore(val);
-                    try group_payload_1.encodeEnumerated(@as(i64, val.*), 1);
+                    const _enum_int_472: i64 = @intFromEnum(val.*);
+                    try group_payload_1.encodeEnumerated(_enum_int_472, 1);
                 }
             }
             const _group_bytes = group_payload_1.bytes();
@@ -127,7 +150,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!GNSS_PositioningInstruction
     var v: GNSS_PositioningInstructions = .{};
     const has_extensions = try b.decodeBoolean();
     b.setPath("GNSS_PositioningInstructions.gnss-Methods");
-    v.gnss_methods = try root.decode_GNSS_ID_Bitmap(b);
+    v.gnss_methods = try internal.decode_GNSS_ID_Bitmap(b);
     b.setPath("GNSS_PositioningInstructions.fineTimeAssistanceMeasReq");
     v.fine_time_assistance_meas_req = try b.decodeBoolean();
     b.setPath("GNSS_PositioningInstructions.adrMeasReq");
@@ -164,7 +187,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!GNSS_PositioningInstruction
                     const p_0 = try payload.decodeBoolean();
                     if (p_0) {
                         payload.setPath("GNSS_PositioningInstructions.ha-GNSS-Req-r15");
-                        v.ha_gnss_req_r15 = try payload.decodeEnumerated(1);
+                        v.ha_gnss_req_r15 = @enumFromInt(try payload.decodeEnumerated(1));
                     } else {
                         v.ha_gnss_req_r15 = null;
                     }
@@ -173,7 +196,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!GNSS_PositioningInstruction
                     const p_0 = try payload.decodeBoolean();
                     if (p_0) {
                         payload.setPath("GNSS_PositioningInstructions.ha-GNSS-MetricsReq-r17");
-                        v.ha_gnss_metrics_req_r17 = try payload.decodeEnumerated(1);
+                        v.ha_gnss_metrics_req_r17 = @enumFromInt(try payload.decodeEnumerated(1));
                     } else {
                         v.ha_gnss_metrics_req_r17 = null;
                     }

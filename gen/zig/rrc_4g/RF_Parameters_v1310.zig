@@ -3,30 +3,52 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
+
+pub const RF_Parameters_v1310_MaximumCCsRetrieval_r13 = enum(i64) { supported = 0, };
+pub const RF_Parameters_v1310_SkipFallbackCombinations_r13 = enum(i64) { supported = 0, };
+pub const RF_Parameters_v1310_ReducedIntNonContComb_r13 = enum(i64) { supported = 0, };
 
 // RF_Parameters_v1310 is a SEQUENCE type
 pub const RF_Parameters_v1310 = struct {
     enb_requested_parameters_r13: ?root.RF_Parameters_v1310_ENB_RequestedParameters_r13 = null,
-    maximum_c_cs_retrieval_r13: ?i64 = null,
-    skip_fallback_combinations_r13: ?i64 = null,
-    reduced_int_non_cont_comb_r13: ?i64 = null,
+    maximum_c_cs_retrieval_r13: ?RF_Parameters_v1310_MaximumCCsRetrieval_r13 = null,
+    skip_fallback_combinations_r13: ?RF_Parameters_v1310_SkipFallbackCombinations_r13 = null,
+    reduced_int_non_cont_comb_r13: ?RF_Parameters_v1310_ReducedIntNonContComb_r13 = null,
     supported_band_list_eutra_v1310: ?root.SupportedBandListEUTRA_v1310 = null,
     supported_band_combination_reduced_r13: ?root.SupportedBandCombinationReduced_r13 = null,
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
@@ -42,42 +64,45 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const RF_Parameters_v1310) runtime.Er
         b.setPath("RF_Parameters_v1310.eNB-RequestedParameters-r13");
         if (v.enb_requested_parameters_r13) |*val| {
             runtime.ignore(val);
-            try root.encode_RF_Parameters_v1310_ENB_RequestedParameters_r13(b, &val.*);
+            try internal.encode_RF_Parameters_v1310_ENB_RequestedParameters_r13(b, &val.*);
         }
     }
     if (v.maximum_c_cs_retrieval_r13 != null) {
         b.setPath("RF_Parameters_v1310.maximumCCsRetrieval-r13");
         if (v.maximum_c_cs_retrieval_r13) |*val| {
             runtime.ignore(val);
-            try b.encodeEnumerated(@as(i64, val.*), 1);
+            const _enum_int_853: i64 = @intFromEnum(val.*);
+            try b.encodeEnumerated(_enum_int_853, 1);
         }
     }
     if (v.skip_fallback_combinations_r13 != null) {
         b.setPath("RF_Parameters_v1310.skipFallbackCombinations-r13");
         if (v.skip_fallback_combinations_r13) |*val| {
             runtime.ignore(val);
-            try b.encodeEnumerated(@as(i64, val.*), 1);
+            const _enum_int_854: i64 = @intFromEnum(val.*);
+            try b.encodeEnumerated(_enum_int_854, 1);
         }
     }
     if (v.reduced_int_non_cont_comb_r13 != null) {
         b.setPath("RF_Parameters_v1310.reducedIntNonContComb-r13");
         if (v.reduced_int_non_cont_comb_r13) |*val| {
             runtime.ignore(val);
-            try b.encodeEnumerated(@as(i64, val.*), 1);
+            const _enum_int_855: i64 = @intFromEnum(val.*);
+            try b.encodeEnumerated(_enum_int_855, 1);
         }
     }
     if (v.supported_band_list_eutra_v1310 != null) {
         b.setPath("RF_Parameters_v1310.supportedBandListEUTRA-v1310");
         if (v.supported_band_list_eutra_v1310) |*val| {
             runtime.ignore(val);
-            try root.encode_SupportedBandListEUTRA_v1310(b, &val.*);
+            try internal.encode_SupportedBandListEUTRA_v1310(b, &val.*);
         }
     }
     if (v.supported_band_combination_reduced_r13 != null) {
         b.setPath("RF_Parameters_v1310.supportedBandCombinationReduced-r13");
         if (v.supported_band_combination_reduced_r13) |*val| {
             runtime.ignore(val);
-            try root.encode_SupportedBandCombinationReduced_r13(b, &val.*);
+            try internal.encode_SupportedBandCombinationReduced_r13(b, &val.*);
         }
     }
 }
@@ -95,37 +120,37 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!RF_Parameters_v1310 {
     const _p_5 = try b.decodeBoolean();
     if (_p_0) {
         b.setPath("RF_Parameters_v1310.eNB-RequestedParameters-r13");
-        v.enb_requested_parameters_r13 = try root.decode_RF_Parameters_v1310_ENB_RequestedParameters_r13(b);
+        v.enb_requested_parameters_r13 = try internal.decode_RF_Parameters_v1310_ENB_RequestedParameters_r13(b);
     } else {
         v.enb_requested_parameters_r13 = null;
     }
     if (_p_1) {
         b.setPath("RF_Parameters_v1310.maximumCCsRetrieval-r13");
-        v.maximum_c_cs_retrieval_r13 = try b.decodeEnumerated(1);
+        v.maximum_c_cs_retrieval_r13 = @enumFromInt(try b.decodeEnumerated(1));
     } else {
         v.maximum_c_cs_retrieval_r13 = null;
     }
     if (_p_2) {
         b.setPath("RF_Parameters_v1310.skipFallbackCombinations-r13");
-        v.skip_fallback_combinations_r13 = try b.decodeEnumerated(1);
+        v.skip_fallback_combinations_r13 = @enumFromInt(try b.decodeEnumerated(1));
     } else {
         v.skip_fallback_combinations_r13 = null;
     }
     if (_p_3) {
         b.setPath("RF_Parameters_v1310.reducedIntNonContComb-r13");
-        v.reduced_int_non_cont_comb_r13 = try b.decodeEnumerated(1);
+        v.reduced_int_non_cont_comb_r13 = @enumFromInt(try b.decodeEnumerated(1));
     } else {
         v.reduced_int_non_cont_comb_r13 = null;
     }
     if (_p_4) {
         b.setPath("RF_Parameters_v1310.supportedBandListEUTRA-v1310");
-        v.supported_band_list_eutra_v1310 = try root.decode_SupportedBandListEUTRA_v1310(b);
+        v.supported_band_list_eutra_v1310 = try internal.decode_SupportedBandListEUTRA_v1310(b);
     } else {
         v.supported_band_list_eutra_v1310 = null;
     }
     if (_p_5) {
         b.setPath("RF_Parameters_v1310.supportedBandCombinationReduced-r13");
-        v.supported_band_combination_reduced_r13 = try root.decode_SupportedBandCombinationReduced_r13(b);
+        v.supported_band_combination_reduced_r13 = try internal.decode_SupportedBandCombinationReduced_r13(b);
     } else {
         v.supported_band_combination_reduced_r13 = null;
     }

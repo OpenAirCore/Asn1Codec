@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // RLF_Report_r9_ReconnectCellId_r16 is a CHOICE type
 pub const RLF_Report_r9_ReconnectCellId_r16 = union(enum) {
@@ -10,20 +11,37 @@ pub const RLF_Report_r9_ReconnectCellId_r16 = union(enum) {
     nr_reconnect_cell_id: *root.CellGlobalIdNR_r16,
     eutra_reconnect_cell_id: *root.RLF_Report_r9_ReconnectCellId_r16_EutraReconnectCellId,
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
@@ -43,14 +61,14 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const RLF_Report_r9_ReconnectCellId_r
             runtime.ignore(payload);
             try b.encodeEnumerated(0, 2);
             b.setPath("RLF_Report_r9_ReconnectCellId_r16.nrReconnectCellId");
-            try root.encode_CellGlobalIdNR_r16(b, &payload.*);
+            try internal.encode_CellGlobalIdNR_r16(b, &payload.*);
             return;
         },
         .eutra_reconnect_cell_id => |payload| {
             runtime.ignore(payload);
             try b.encodeEnumerated(1, 2);
             b.setPath("RLF_Report_r9_ReconnectCellId_r16.eutraReconnectCellId");
-            try root.encode_RLF_Report_r9_ReconnectCellId_r16_EutraReconnectCellId(b, payload);
+            try internal.encode_RLF_Report_r9_ReconnectCellId_r16_EutraReconnectCellId(b, payload);
             return;
         },
     }
@@ -65,7 +83,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!RLF_Report_r9_ReconnectCell
         0 => {
             b.setPath("RLF_Report_r9_ReconnectCellId_r16.nrReconnectCellId");
             var _val: root.CellGlobalIdNR_r16 = undefined;
-            _val = try root.decode_CellGlobalIdNR_r16(b);
+            _val = try internal.decode_CellGlobalIdNR_r16(b);
             const _ptr = try b.create(root.CellGlobalIdNR_r16);
             _ptr.* = _val;
             return .{ .nr_reconnect_cell_id = _ptr };
@@ -73,7 +91,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!RLF_Report_r9_ReconnectCell
         1 => {
             b.setPath("RLF_Report_r9_ReconnectCellId_r16.eutraReconnectCellId");
             var _val: root.RLF_Report_r9_ReconnectCellId_r16_EutraReconnectCellId = undefined;
-            _val = try root.decode_RLF_Report_r9_ReconnectCellId_r16_EutraReconnectCellId(b);
+            _val = try internal.decode_RLF_Report_r9_ReconnectCellId_r16_EutraReconnectCellId(b);
             const _ptr = try b.create(root.RLF_Report_r9_ReconnectCellId_r16_EutraReconnectCellId);
             _ptr.* = _val;
             return .{ .eutra_reconnect_cell_id = _ptr };

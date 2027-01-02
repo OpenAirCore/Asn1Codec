@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // SNodeModificationRequest_IEsValue is a CHOICE type for SNodeModificationRequest_IEs values
 pub const SNodeModificationRequest_IEsValue = union(enum) {
@@ -43,20 +44,37 @@ pub const SNodeModificationRequest_IEsValue = union(enum) {
     ltm_information_scg_mod_req: *root.LTMInformationSCG_ModReq,
     ltm_inter_sn_execution_notification: *root.LTMInterSNExecutionNotification,
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
@@ -104,109 +122,109 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const SNodeModificationRequest_IEsVal
     switch (v.*) {
         .none => {},
         .ng_ra_nnode_ue_xn_apid => |payload| {
-            try root.encode_NG_RANnodeUEXnAPID(b, payload);
+            try internal.encode_NG_RANnodeUEXnAPID(b, payload);
         },
         .cause => |payload| {
-            try root.encode_Cause(b, payload);
+            try internal.encode_Cause(b, payload);
         },
         .pdcp_change_indication => |payload| {
-            try root.encode_PDCPChangeIndication(b, payload);
+            try internal.encode_PDCPChangeIndication(b, payload);
         },
         .plmn_identity => |payload| {
-            try root.encode_PLMN_Identity(b, payload);
+            try internal.encode_PLMN_Identity(b, payload);
         },
         .mobility_restriction_list => |payload| {
-            try root.encode_MobilityRestrictionList(b, payload);
+            try internal.encode_MobilityRestrictionList(b, payload);
         },
         .scg_configuration_query => |payload| {
-            try root.encode_SCGConfigurationQuery(b, payload);
+            try internal.encode_SCGConfigurationQuery(b, payload);
         },
         .ue_context_info_sn_mod_request => |payload| {
-            try root.encode_UEContextInfo_SNModRequest(b, payload);
+            try internal.encode_UEContextInfo_SNModRequest(b, payload);
         },
         .octet_string => |payload| {
             try b.encodeOctetString(payload, 0, -1);
         },
         .split_sr_bs_types => |payload| {
-            try root.encode_SplitSRBsTypes(b, payload);
+            try internal.encode_SplitSRBsTypes(b, payload);
         },
         .desired_act_notification_level => |payload| {
-            try root.encode_DesiredActNotificationLevel(b, payload);
+            try internal.encode_DesiredActNotificationLevel(b, payload);
         },
         .drb_list => |payload| {
-            try root.encode_DRB_List(b, payload);
+            try internal.encode_DRB_List(b, payload);
         },
         .bit_rate => |payload| {
-            try root.encode_BitRate(b, payload);
+            try internal.encode_BitRate(b, payload);
         },
         .location_information_sn_reporting => |payload| {
-            try root.encode_LocationInformationSNReporting(b, payload);
+            try internal.encode_LocationInformationSNReporting(b, payload);
         },
         .mr_dc_resource_coordination_info => |payload| {
-            try root.encode_MR_DC_ResourceCoordinationInfo(b, payload);
+            try internal.encode_MR_DC_ResourceCoordinationInfo(b, payload);
         },
         .global_ng_ran_cell_id => |payload| {
-            try root.encode_GlobalNG_RANCell_ID(b, payload);
+            try internal.encode_GlobalNG_RANCell_ID(b, payload);
         },
         .ne_dc_tdm_pattern => |payload| {
-            try root.encode_NE_DC_TDM_Pattern(b, payload);
+            try internal.encode_NE_DC_TDM_Pattern(b, payload);
         },
         .requested_fast_mcg_recovery_via_srb3 => |payload| {
-            try root.encode_RequestedFastMCGRecoveryViaSRB3(b, payload);
+            try internal.encode_RequestedFastMCGRecoveryViaSRB3(b, payload);
         },
         .requested_fast_mcg_recovery_via_srb3_release => |payload| {
-            try root.encode_RequestedFastMCGRecoveryViaSRB3Release(b, payload);
+            try internal.encode_RequestedFastMCGRecoveryViaSRB3Release(b, payload);
         },
         .sn_triggered => |payload| {
-            try root.encode_SNTriggered(b, payload);
+            try internal.encode_SNTriggered(b, payload);
         },
         .global_ng_ran_node_id => |payload| {
-            try root.encode_GlobalNG_RANNode_ID(b, payload);
+            try internal.encode_GlobalNG_RANNode_ID(b, payload);
         },
         .ps_cell_history_information_retrieve => |payload| {
-            try root.encode_PSCellHistoryInformationRetrieve(b, payload);
+            try internal.encode_PSCellHistoryInformationRetrieve(b, payload);
         },
         .ue_history_information_from_the_ue => |payload| {
-            try root.encode_UEHistoryInformationFromTheUE(b, payload);
+            try internal.encode_UEHistoryInformationFromTheUE(b, payload);
         },
         .ch_oinformation_mod_req => |payload| {
-            try root.encode_CHOinformation_ModReq(b, payload);
+            try internal.encode_CHOinformation_ModReq(b, payload);
         },
         .scg_activation_request => |payload| {
-            try root.encode_SCGActivationRequest(b, payload);
+            try internal.encode_SCGActivationRequest(b, payload);
         },
         .cpa_information_mod_req => |payload| {
-            try root.encode_CPAInformationModReq(b, payload);
+            try internal.encode_CPAInformationModReq(b, payload);
         },
         .cpc_information_update => |payload| {
-            try root.encode_CPCInformationUpdate(b, payload);
+            try internal.encode_CPCInformationUpdate(b, payload);
         },
         .ue_slice_maximum_bit_rate_list => |payload| {
-            try root.encode_UESliceMaximumBitRateList(b, payload);
+            try internal.encode_UESliceMaximumBitRateList(b, payload);
         },
         .mdtplmn_modification_list => |payload| {
-            try root.encode_MDTPLMNModificationList(b, payload);
+            try internal.encode_MDTPLMNModificationList(b, payload);
         },
         .nid => |payload| {
-            try root.encode_NID(b, payload);
+            try internal.encode_NID(b, payload);
         },
         .qmc_coordination_request => |payload| {
-            try root.encode_QMCCoordinationRequest(b, payload);
+            try internal.encode_QMCCoordinationRequest(b, payload);
         },
         .src_sn_to_tgt_snqmc_info_inquiry => |payload| {
-            try root.encode_Src_SN_to_Tgt_SNQMCInfoInquiry(b, payload);
+            try internal.encode_Src_SN_to_Tgt_SNQMCInfoInquiry(b, payload);
         },
         .iab_authorization_status => |payload| {
-            try root.encode_IABAuthorizationStatus(b, payload);
+            try internal.encode_IABAuthorizationStatus(b, payload);
         },
         .ltmps_cell_information_update_req => |payload| {
-            try root.encode_LTMPSCellInformation_UpdateReq(b, payload);
+            try internal.encode_LTMPSCellInformation_UpdateReq(b, payload);
         },
         .ltm_information_scg_mod_req => |payload| {
-            try root.encode_LTMInformationSCG_ModReq(b, payload);
+            try internal.encode_LTMInformationSCG_ModReq(b, payload);
         },
         .ltm_inter_sn_execution_notification => |payload| {
-            try root.encode_LTMInterSNExecutionNotification(b, payload);
+            try internal.encode_LTMInterSNExecutionNotification(b, payload);
         },
     }
 }
@@ -220,7 +238,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SNodeModificationRequest_IE
         0 => {
             if (b.encoding == .aper) b.alignToByte();
             var val_tmp: root.NG_RANnodeUEXnAPID = undefined;
-            val_tmp = try root.decode_NG_RANnodeUEXnAPID(b);
+            val_tmp = try internal.decode_NG_RANnodeUEXnAPID(b);
             const ptr = try b.create(root.NG_RANnodeUEXnAPID);
             ptr.* = val_tmp;
             return .{ .ng_ra_nnode_ue_xn_apid = ptr };
@@ -228,7 +246,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SNodeModificationRequest_IE
         1 => {
             if (b.encoding == .aper) b.alignToByte();
             var val_tmp: root.Cause = undefined;
-            val_tmp = try root.decode_Cause(b);
+            val_tmp = try internal.decode_Cause(b);
             const ptr = try b.create(root.Cause);
             ptr.* = val_tmp;
             return .{ .cause = ptr };
@@ -236,7 +254,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SNodeModificationRequest_IE
         2 => {
             if (b.encoding == .aper) b.alignToByte();
             var val_tmp: root.PDCPChangeIndication = undefined;
-            val_tmp = try root.decode_PDCPChangeIndication(b);
+            val_tmp = try internal.decode_PDCPChangeIndication(b);
             const ptr = try b.create(root.PDCPChangeIndication);
             ptr.* = val_tmp;
             return .{ .pdcp_change_indication = ptr };
@@ -244,7 +262,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SNodeModificationRequest_IE
         3 => {
             if (b.encoding == .aper) b.alignToByte();
             var val_tmp: root.PLMN_Identity = undefined;
-            val_tmp = try root.decode_PLMN_Identity(b);
+            val_tmp = try internal.decode_PLMN_Identity(b);
             const ptr = try b.create(root.PLMN_Identity);
             ptr.* = val_tmp;
             return .{ .plmn_identity = ptr };
@@ -252,7 +270,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SNodeModificationRequest_IE
         4 => {
             if (b.encoding == .aper) b.alignToByte();
             var val_tmp: root.MobilityRestrictionList = undefined;
-            val_tmp = try root.decode_MobilityRestrictionList(b);
+            val_tmp = try internal.decode_MobilityRestrictionList(b);
             const ptr = try b.create(root.MobilityRestrictionList);
             ptr.* = val_tmp;
             return .{ .mobility_restriction_list = ptr };
@@ -260,7 +278,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SNodeModificationRequest_IE
         5 => {
             if (b.encoding == .aper) b.alignToByte();
             var val_tmp: root.SCGConfigurationQuery = undefined;
-            val_tmp = try root.decode_SCGConfigurationQuery(b);
+            val_tmp = try internal.decode_SCGConfigurationQuery(b);
             const ptr = try b.create(root.SCGConfigurationQuery);
             ptr.* = val_tmp;
             return .{ .scg_configuration_query = ptr };
@@ -268,7 +286,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SNodeModificationRequest_IE
         6 => {
             if (b.encoding == .aper) b.alignToByte();
             var val_tmp: root.UEContextInfo_SNModRequest = undefined;
-            val_tmp = try root.decode_UEContextInfo_SNModRequest(b);
+            val_tmp = try internal.decode_UEContextInfo_SNModRequest(b);
             const ptr = try b.create(root.UEContextInfo_SNModRequest);
             ptr.* = val_tmp;
             return .{ .ue_context_info_sn_mod_request = ptr };
@@ -279,7 +297,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SNodeModificationRequest_IE
         8 => {
             if (b.encoding == .aper) b.alignToByte();
             var val_tmp: root.SplitSRBsTypes = undefined;
-            val_tmp = try root.decode_SplitSRBsTypes(b);
+            val_tmp = try internal.decode_SplitSRBsTypes(b);
             const ptr = try b.create(root.SplitSRBsTypes);
             ptr.* = val_tmp;
             return .{ .split_sr_bs_types = ptr };
@@ -287,7 +305,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SNodeModificationRequest_IE
         9 => {
             if (b.encoding == .aper) b.alignToByte();
             var val_tmp: root.DesiredActNotificationLevel = undefined;
-            val_tmp = try root.decode_DesiredActNotificationLevel(b);
+            val_tmp = try internal.decode_DesiredActNotificationLevel(b);
             const ptr = try b.create(root.DesiredActNotificationLevel);
             ptr.* = val_tmp;
             return .{ .desired_act_notification_level = ptr };
@@ -295,7 +313,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SNodeModificationRequest_IE
         10 => {
             if (b.encoding == .aper) b.alignToByte();
             var val_tmp: root.DRB_List = undefined;
-            val_tmp = try root.decode_DRB_List(b);
+            val_tmp = try internal.decode_DRB_List(b);
             const ptr = try b.create(root.DRB_List);
             ptr.* = val_tmp;
             return .{ .drb_list = ptr };
@@ -303,7 +321,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SNodeModificationRequest_IE
         11 => {
             if (b.encoding == .aper) b.alignToByte();
             var val_tmp: root.BitRate = undefined;
-            val_tmp = try root.decode_BitRate(b);
+            val_tmp = try internal.decode_BitRate(b);
             const ptr = try b.create(root.BitRate);
             ptr.* = val_tmp;
             return .{ .bit_rate = ptr };
@@ -311,7 +329,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SNodeModificationRequest_IE
         12 => {
             if (b.encoding == .aper) b.alignToByte();
             var val_tmp: root.LocationInformationSNReporting = undefined;
-            val_tmp = try root.decode_LocationInformationSNReporting(b);
+            val_tmp = try internal.decode_LocationInformationSNReporting(b);
             const ptr = try b.create(root.LocationInformationSNReporting);
             ptr.* = val_tmp;
             return .{ .location_information_sn_reporting = ptr };
@@ -319,7 +337,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SNodeModificationRequest_IE
         13 => {
             if (b.encoding == .aper) b.alignToByte();
             var val_tmp: root.MR_DC_ResourceCoordinationInfo = undefined;
-            val_tmp = try root.decode_MR_DC_ResourceCoordinationInfo(b);
+            val_tmp = try internal.decode_MR_DC_ResourceCoordinationInfo(b);
             const ptr = try b.create(root.MR_DC_ResourceCoordinationInfo);
             ptr.* = val_tmp;
             return .{ .mr_dc_resource_coordination_info = ptr };
@@ -327,7 +345,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SNodeModificationRequest_IE
         14 => {
             if (b.encoding == .aper) b.alignToByte();
             var val_tmp: root.GlobalNG_RANCell_ID = undefined;
-            val_tmp = try root.decode_GlobalNG_RANCell_ID(b);
+            val_tmp = try internal.decode_GlobalNG_RANCell_ID(b);
             const ptr = try b.create(root.GlobalNG_RANCell_ID);
             ptr.* = val_tmp;
             return .{ .global_ng_ran_cell_id = ptr };
@@ -335,7 +353,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SNodeModificationRequest_IE
         15 => {
             if (b.encoding == .aper) b.alignToByte();
             var val_tmp: root.NE_DC_TDM_Pattern = undefined;
-            val_tmp = try root.decode_NE_DC_TDM_Pattern(b);
+            val_tmp = try internal.decode_NE_DC_TDM_Pattern(b);
             const ptr = try b.create(root.NE_DC_TDM_Pattern);
             ptr.* = val_tmp;
             return .{ .ne_dc_tdm_pattern = ptr };
@@ -343,7 +361,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SNodeModificationRequest_IE
         16 => {
             if (b.encoding == .aper) b.alignToByte();
             var val_tmp: root.RequestedFastMCGRecoveryViaSRB3 = undefined;
-            val_tmp = try root.decode_RequestedFastMCGRecoveryViaSRB3(b);
+            val_tmp = try internal.decode_RequestedFastMCGRecoveryViaSRB3(b);
             const ptr = try b.create(root.RequestedFastMCGRecoveryViaSRB3);
             ptr.* = val_tmp;
             return .{ .requested_fast_mcg_recovery_via_srb3 = ptr };
@@ -351,7 +369,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SNodeModificationRequest_IE
         17 => {
             if (b.encoding == .aper) b.alignToByte();
             var val_tmp: root.RequestedFastMCGRecoveryViaSRB3Release = undefined;
-            val_tmp = try root.decode_RequestedFastMCGRecoveryViaSRB3Release(b);
+            val_tmp = try internal.decode_RequestedFastMCGRecoveryViaSRB3Release(b);
             const ptr = try b.create(root.RequestedFastMCGRecoveryViaSRB3Release);
             ptr.* = val_tmp;
             return .{ .requested_fast_mcg_recovery_via_srb3_release = ptr };
@@ -359,7 +377,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SNodeModificationRequest_IE
         18 => {
             if (b.encoding == .aper) b.alignToByte();
             var val_tmp: root.SNTriggered = undefined;
-            val_tmp = try root.decode_SNTriggered(b);
+            val_tmp = try internal.decode_SNTriggered(b);
             const ptr = try b.create(root.SNTriggered);
             ptr.* = val_tmp;
             return .{ .sn_triggered = ptr };
@@ -367,7 +385,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SNodeModificationRequest_IE
         19 => {
             if (b.encoding == .aper) b.alignToByte();
             var val_tmp: root.GlobalNG_RANNode_ID = undefined;
-            val_tmp = try root.decode_GlobalNG_RANNode_ID(b);
+            val_tmp = try internal.decode_GlobalNG_RANNode_ID(b);
             const ptr = try b.create(root.GlobalNG_RANNode_ID);
             ptr.* = val_tmp;
             return .{ .global_ng_ran_node_id = ptr };
@@ -375,7 +393,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SNodeModificationRequest_IE
         20 => {
             if (b.encoding == .aper) b.alignToByte();
             var val_tmp: root.PSCellHistoryInformationRetrieve = undefined;
-            val_tmp = try root.decode_PSCellHistoryInformationRetrieve(b);
+            val_tmp = try internal.decode_PSCellHistoryInformationRetrieve(b);
             const ptr = try b.create(root.PSCellHistoryInformationRetrieve);
             ptr.* = val_tmp;
             return .{ .ps_cell_history_information_retrieve = ptr };
@@ -383,7 +401,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SNodeModificationRequest_IE
         21 => {
             if (b.encoding == .aper) b.alignToByte();
             var val_tmp: root.UEHistoryInformationFromTheUE = undefined;
-            val_tmp = try root.decode_UEHistoryInformationFromTheUE(b);
+            val_tmp = try internal.decode_UEHistoryInformationFromTheUE(b);
             const ptr = try b.create(root.UEHistoryInformationFromTheUE);
             ptr.* = val_tmp;
             return .{ .ue_history_information_from_the_ue = ptr };
@@ -391,7 +409,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SNodeModificationRequest_IE
         22 => {
             if (b.encoding == .aper) b.alignToByte();
             var val_tmp: root.CHOinformation_ModReq = undefined;
-            val_tmp = try root.decode_CHOinformation_ModReq(b);
+            val_tmp = try internal.decode_CHOinformation_ModReq(b);
             const ptr = try b.create(root.CHOinformation_ModReq);
             ptr.* = val_tmp;
             return .{ .ch_oinformation_mod_req = ptr };
@@ -399,7 +417,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SNodeModificationRequest_IE
         23 => {
             if (b.encoding == .aper) b.alignToByte();
             var val_tmp: root.SCGActivationRequest = undefined;
-            val_tmp = try root.decode_SCGActivationRequest(b);
+            val_tmp = try internal.decode_SCGActivationRequest(b);
             const ptr = try b.create(root.SCGActivationRequest);
             ptr.* = val_tmp;
             return .{ .scg_activation_request = ptr };
@@ -407,7 +425,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SNodeModificationRequest_IE
         24 => {
             if (b.encoding == .aper) b.alignToByte();
             var val_tmp: root.CPAInformationModReq = undefined;
-            val_tmp = try root.decode_CPAInformationModReq(b);
+            val_tmp = try internal.decode_CPAInformationModReq(b);
             const ptr = try b.create(root.CPAInformationModReq);
             ptr.* = val_tmp;
             return .{ .cpa_information_mod_req = ptr };
@@ -415,7 +433,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SNodeModificationRequest_IE
         25 => {
             if (b.encoding == .aper) b.alignToByte();
             var val_tmp: root.CPCInformationUpdate = undefined;
-            val_tmp = try root.decode_CPCInformationUpdate(b);
+            val_tmp = try internal.decode_CPCInformationUpdate(b);
             const ptr = try b.create(root.CPCInformationUpdate);
             ptr.* = val_tmp;
             return .{ .cpc_information_update = ptr };
@@ -423,7 +441,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SNodeModificationRequest_IE
         26 => {
             if (b.encoding == .aper) b.alignToByte();
             var val_tmp: root.UESliceMaximumBitRateList = undefined;
-            val_tmp = try root.decode_UESliceMaximumBitRateList(b);
+            val_tmp = try internal.decode_UESliceMaximumBitRateList(b);
             const ptr = try b.create(root.UESliceMaximumBitRateList);
             ptr.* = val_tmp;
             return .{ .ue_slice_maximum_bit_rate_list = ptr };
@@ -431,7 +449,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SNodeModificationRequest_IE
         27 => {
             if (b.encoding == .aper) b.alignToByte();
             var val_tmp: root.MDTPLMNModificationList = undefined;
-            val_tmp = try root.decode_MDTPLMNModificationList(b);
+            val_tmp = try internal.decode_MDTPLMNModificationList(b);
             const ptr = try b.create(root.MDTPLMNModificationList);
             ptr.* = val_tmp;
             return .{ .mdtplmn_modification_list = ptr };
@@ -439,7 +457,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SNodeModificationRequest_IE
         28 => {
             if (b.encoding == .aper) b.alignToByte();
             var val_tmp: root.NID = undefined;
-            val_tmp = try root.decode_NID(b);
+            val_tmp = try internal.decode_NID(b);
             const ptr = try b.create(root.NID);
             ptr.* = val_tmp;
             return .{ .nid = ptr };
@@ -447,7 +465,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SNodeModificationRequest_IE
         29 => {
             if (b.encoding == .aper) b.alignToByte();
             var val_tmp: root.QMCCoordinationRequest = undefined;
-            val_tmp = try root.decode_QMCCoordinationRequest(b);
+            val_tmp = try internal.decode_QMCCoordinationRequest(b);
             const ptr = try b.create(root.QMCCoordinationRequest);
             ptr.* = val_tmp;
             return .{ .qmc_coordination_request = ptr };
@@ -455,7 +473,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SNodeModificationRequest_IE
         30 => {
             if (b.encoding == .aper) b.alignToByte();
             var val_tmp: root.Src_SN_to_Tgt_SNQMCInfoInquiry = undefined;
-            val_tmp = try root.decode_Src_SN_to_Tgt_SNQMCInfoInquiry(b);
+            val_tmp = try internal.decode_Src_SN_to_Tgt_SNQMCInfoInquiry(b);
             const ptr = try b.create(root.Src_SN_to_Tgt_SNQMCInfoInquiry);
             ptr.* = val_tmp;
             return .{ .src_sn_to_tgt_snqmc_info_inquiry = ptr };
@@ -463,7 +481,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SNodeModificationRequest_IE
         31 => {
             if (b.encoding == .aper) b.alignToByte();
             var val_tmp: root.IABAuthorizationStatus = undefined;
-            val_tmp = try root.decode_IABAuthorizationStatus(b);
+            val_tmp = try internal.decode_IABAuthorizationStatus(b);
             const ptr = try b.create(root.IABAuthorizationStatus);
             ptr.* = val_tmp;
             return .{ .iab_authorization_status = ptr };
@@ -471,7 +489,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SNodeModificationRequest_IE
         32 => {
             if (b.encoding == .aper) b.alignToByte();
             var val_tmp: root.LTMPSCellInformation_UpdateReq = undefined;
-            val_tmp = try root.decode_LTMPSCellInformation_UpdateReq(b);
+            val_tmp = try internal.decode_LTMPSCellInformation_UpdateReq(b);
             const ptr = try b.create(root.LTMPSCellInformation_UpdateReq);
             ptr.* = val_tmp;
             return .{ .ltmps_cell_information_update_req = ptr };
@@ -479,7 +497,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SNodeModificationRequest_IE
         33 => {
             if (b.encoding == .aper) b.alignToByte();
             var val_tmp: root.LTMInformationSCG_ModReq = undefined;
-            val_tmp = try root.decode_LTMInformationSCG_ModReq(b);
+            val_tmp = try internal.decode_LTMInformationSCG_ModReq(b);
             const ptr = try b.create(root.LTMInformationSCG_ModReq);
             ptr.* = val_tmp;
             return .{ .ltm_information_scg_mod_req = ptr };
@@ -487,7 +505,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SNodeModificationRequest_IE
         34 => {
             if (b.encoding == .aper) b.alignToByte();
             var val_tmp: root.LTMInterSNExecutionNotification = undefined;
-            val_tmp = try root.decode_LTMInterSNExecutionNotification(b);
+            val_tmp = try internal.decode_LTMInterSNExecutionNotification(b);
             const ptr = try b.create(root.LTMInterSNExecutionNotification);
             ptr.* = val_tmp;
             return .{ .ltm_inter_sn_execution_notification = ptr };

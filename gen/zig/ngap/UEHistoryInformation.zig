@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // UEHistoryInformation is a SEQUENCE OF type
 pub const UEHistoryInformation = []root.LastVisitedCellItem;
@@ -11,7 +12,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const UEHistoryInformation) runtime.E
     b.setPath("UEHistoryInformation");
     try runtime.encodeList(b, root.LastVisitedCellItem, v.*, 1, root.maxnoofCellsinUEHistoryInfo, false, struct {
         fn item(enc: *runtime.Encoder, item_val: *const root.LastVisitedCellItem) runtime.Error!void {
-            try root.encode_LastVisitedCellItem(enc, &item_val.*);
+            try internal.encode_LastVisitedCellItem(enc, &item_val.*);
         }
     }.item);
 }
@@ -22,7 +23,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!UEHistoryInformation {
     b.setPath("UEHistoryInformation");
     return try runtime.decodeList(b, root.LastVisitedCellItem, 1, root.maxnoofCellsinUEHistoryInfo, false, struct {
         fn item(dec: *runtime.Decoder) runtime.Error!root.LastVisitedCellItem {
-            return try root.decode_LastVisitedCellItem(dec);
+            return try internal.decode_LastVisitedCellItem(dec);
         }
     }.item);
 }

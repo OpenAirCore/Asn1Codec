@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // CondReconfigToRemoveList_r16 is a SEQUENCE OF type
 pub const CondReconfigToRemoveList_r16 = []root.CondReconfigId_r16;
@@ -11,7 +12,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const CondReconfigToRemoveList_r16) r
     b.setPath("CondReconfigToRemoveList_r16");
     try runtime.encodeList(b, root.CondReconfigId_r16, v.*, 1, 8, false, struct {
         fn item(enc: *runtime.Encoder, item_val: *const root.CondReconfigId_r16) runtime.Error!void {
-            try root.encode_CondReconfigId_r16(enc, &item_val.*);
+            try internal.encode_CondReconfigId_r16(enc, &item_val.*);
         }
     }.item);
 }
@@ -22,7 +23,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!CondReconfigToRemoveList_r1
     b.setPath("CondReconfigToRemoveList_r16");
     return try runtime.decodeList(b, root.CondReconfigId_r16, 1, 8, false, struct {
         fn item(dec: *runtime.Decoder) runtime.Error!root.CondReconfigId_r16 {
-            return try root.decode_CondReconfigId_r16(dec);
+            return try internal.decode_CondReconfigId_r16(dec);
         }
     }.item);
 }

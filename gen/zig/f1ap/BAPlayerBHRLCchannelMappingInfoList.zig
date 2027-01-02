@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // BAPlayerBHRLCchannelMappingInfoList is a SEQUENCE OF type
 pub const BAPlayerBHRLCchannelMappingInfoList = []root.BAPlayerBHRLCchannelMappingInfo_Item;
@@ -11,7 +12,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const BAPlayerBHRLCchannelMappingInfo
     b.setPath("BAPlayerBHRLCchannelMappingInfoList");
     try runtime.encodeList(b, root.BAPlayerBHRLCchannelMappingInfo_Item, v.*, 1, root.maxnoofMappingEntries, false, struct {
         fn item(enc: *runtime.Encoder, item_val: *const root.BAPlayerBHRLCchannelMappingInfo_Item) runtime.Error!void {
-            try root.encode_BAPlayerBHRLCchannelMappingInfo_Item(enc, &item_val.*);
+            try internal.encode_BAPlayerBHRLCchannelMappingInfo_Item(enc, &item_val.*);
         }
     }.item);
 }
@@ -22,7 +23,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!BAPlayerBHRLCchannelMapping
     b.setPath("BAPlayerBHRLCchannelMappingInfoList");
     return try runtime.decodeList(b, root.BAPlayerBHRLCchannelMappingInfo_Item, 1, root.maxnoofMappingEntries, false, struct {
         fn item(dec: *runtime.Decoder) runtime.Error!root.BAPlayerBHRLCchannelMappingInfo_Item {
-            return try root.decode_BAPlayerBHRLCchannelMappingInfo_Item(dec);
+            return try internal.decode_BAPlayerBHRLCchannelMappingInfo_Item(dec);
         }
     }.item);
 }

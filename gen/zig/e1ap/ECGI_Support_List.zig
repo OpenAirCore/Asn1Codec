@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // ECGI_Support_List is a SEQUENCE OF type
 pub const ECGI_Support_List = []root.ECGI_Support_Item;
@@ -11,7 +12,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const ECGI_Support_List) runtime.Erro
     b.setPath("ECGI_Support_List");
     try runtime.encodeList(b, root.ECGI_Support_Item, v.*, 1, root.maxnoofECGI, false, struct {
         fn item(enc: *runtime.Encoder, item_val: *const root.ECGI_Support_Item) runtime.Error!void {
-            try root.encode_ECGI_Support_Item(enc, &item_val.*);
+            try internal.encode_ECGI_Support_Item(enc, &item_val.*);
         }
     }.item);
 }
@@ -22,7 +23,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!ECGI_Support_List {
     b.setPath("ECGI_Support_List");
     return try runtime.decodeList(b, root.ECGI_Support_Item, 1, root.maxnoofECGI, false, struct {
         fn item(dec: *runtime.Decoder) runtime.Error!root.ECGI_Support_Item {
-            return try root.decode_ECGI_Support_Item(dec);
+            return try internal.decode_ECGI_Support_Item(dec);
         }
     }.item);
 }

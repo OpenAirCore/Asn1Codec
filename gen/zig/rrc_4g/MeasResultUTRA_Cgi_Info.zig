@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // MeasResultUTRA_Cgi_Info is a SEQUENCE type
 pub const MeasResultUTRA_Cgi_Info = struct {
@@ -11,20 +12,37 @@ pub const MeasResultUTRA_Cgi_Info = struct {
     routing_area_code: ?runtime.BitString = null,
     plmn_identity_list: ?root.PLMN_IdentityList2 = null,
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
@@ -34,7 +52,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const MeasResultUTRA_Cgi_Info) runtim
     try b.encodeBoolean(v.routing_area_code != null);
     try b.encodeBoolean(v.plmn_identity_list != null);
     b.setPath("MeasResultUTRA_Cgi_Info.cellGlobalId");
-    try root.encode_CellGlobalIdUTRA(b, &v.cell_global_id);
+    try internal.encode_CellGlobalIdUTRA(b, &v.cell_global_id);
     if (v.location_area_code != null) {
         b.setPath("MeasResultUTRA_Cgi_Info.locationAreaCode");
         if (v.location_area_code) |*val| {
@@ -53,7 +71,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const MeasResultUTRA_Cgi_Info) runtim
         b.setPath("MeasResultUTRA_Cgi_Info.plmn-IdentityList");
         if (v.plmn_identity_list) |*val| {
             runtime.ignore(val);
-            try root.encode_PLMN_IdentityList2(b, &val.*);
+            try internal.encode_PLMN_IdentityList2(b, &val.*);
         }
     }
 }
@@ -67,7 +85,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!MeasResultUTRA_Cgi_Info {
     const _p_2 = try b.decodeBoolean();
     const _p_3 = try b.decodeBoolean();
     b.setPath("MeasResultUTRA_Cgi_Info.cellGlobalId");
-    v.cell_global_id = try root.decode_CellGlobalIdUTRA(b);
+    v.cell_global_id = try internal.decode_CellGlobalIdUTRA(b);
     if (_p_1) {
         b.setPath("MeasResultUTRA_Cgi_Info.locationAreaCode");
         v.location_area_code = try b.decodeBitString(16, 16);
@@ -82,7 +100,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!MeasResultUTRA_Cgi_Info {
     }
     if (_p_3) {
         b.setPath("MeasResultUTRA_Cgi_Info.plmn-IdentityList");
-        v.plmn_identity_list = try root.decode_PLMN_IdentityList2(b);
+        v.plmn_identity_list = try internal.decode_PLMN_IdentityList2(b);
     } else {
         v.plmn_identity_list = null;
     }

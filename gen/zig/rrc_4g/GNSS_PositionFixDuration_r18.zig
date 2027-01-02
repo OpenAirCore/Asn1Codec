@@ -3,20 +3,48 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // GNSS_PositionFixDuration_r18 is an ENUMERATED type
-pub const GNSS_PositionFixDuration_r18 = i64;
+pub const GNSS_PositionFixDuration_r18 = enum(i64) {
+    s1 = 0,
+    s2 = 1,
+    s3 = 2,
+    s4 = 3,
+    s5 = 4,
+    s6 = 5,
+    s7 = 6,
+    s13 = 7,
+    s19 = 8,
+    s25 = 9,
+    s31 = 10,
+};
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const GNSS_PositionFixDuration_r18) runtime.Error!void {
     b.setPath("GNSS_PositionFixDuration_r18");
-    try b.encodeEnumerated(v.*, 11);
+    const _int: i64 = @intFromEnum(v.*);
+    try b.encodeEnumerated(_int, 11);
 }
 
 pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!GNSS_PositionFixDuration_r18 {
     try b.enter();
     defer b.leave();
     b.setPath("GNSS_PositionFixDuration_r18");
-    return try b.decodeEnumerated(11);
+    const _raw = try b.decodeEnumerated(11);
+    return switch (_raw) {
+        0 => .s1,
+        1 => .s2,
+        2 => .s3,
+        3 => .s4,
+        4 => .s5,
+        5 => .s6,
+        6 => .s7,
+        7 => .s13,
+        8 => .s19,
+        9 => .s25,
+        10 => .s31,
+        else => return b.fail(error.InvalidEnum),
+    };
 }
 
 pub fn validateImpl(v: *const GNSS_PositionFixDuration_r18) runtime.Error!void { _ = v; }

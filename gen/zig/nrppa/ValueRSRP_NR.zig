@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // ValueRSRP_NR is an INTEGER type
 pub const ValueRSRP_NR = i64;

@@ -3,18 +3,30 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // IntegrityProtAlgorithm is an ENUMERATED type
-pub const IntegrityProtAlgorithm = i64;
+pub const IntegrityProtAlgorithm = enum(i64) {
+    nia0 = 0,
+    nia1 = 1,
+    nia2 = 2,
+    nia3 = 3,
+    spare4 = 4,
+    spare3 = 5,
+    spare2 = 6,
+    spare1 = 7,
+    _,
+};
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const IntegrityProtAlgorithm) runtime.Error!void {
     b.setPath("IntegrityProtAlgorithm");
-    if (v.* < 8) {
+    const _int: i64 = @intFromEnum(v.*);
+    if (_int < 8) {
         try b.encodeBoolean(false);
-        try b.encodeConstrainedInt(v.*, 0, 7);
+        try b.encodeConstrainedInt(_int, 0, 7);
     } else {
         try b.encodeBoolean(true);
-        try b.encodeNormallySmallLength(v.* - 8);
+        try b.encodeNormallySmallLength(_int - 8);
     }
 }
 
@@ -25,9 +37,21 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!IntegrityProtAlgorithm {
     const ext = try b.decodeBoolean();
     if (ext) {
         const ns = try b.decodeNormallySmallLength();
-        return 8 + ns;
+        const _raw = std.math.add(i64, 8, ns) catch return b.fail(error.ConstraintViolation);
+        return @enumFromInt(_raw);
     }
-    return try b.decodeConstrainedInt(0, 7);
+    const _raw = try b.decodeConstrainedInt(0, 7);
+    return switch (_raw) {
+        0 => .nia0,
+        1 => .nia1,
+        2 => .nia2,
+        3 => .nia3,
+        4 => .spare4,
+        5 => .spare3,
+        6 => .spare2,
+        7 => .spare1,
+        else => return b.fail(error.InvalidEnum),
+    };
 }
 
 pub fn validateImpl(v: *const IntegrityProtAlgorithm) runtime.Error!void { _ = v; }

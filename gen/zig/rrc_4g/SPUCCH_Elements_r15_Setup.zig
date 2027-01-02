@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // SPUCCH_Elements_r15_Setup is a SEQUENCE type
 pub const SPUCCH_Elements_r15_Setup = struct {
@@ -17,20 +18,37 @@ pub const SPUCCH_Elements_r15_Setup = struct {
     n4max_coderate_multi_resource_slot_pucch_r15: ?i64 = null,
     n4max_coderate_multi_resource_subslot_pucch_r15: ?i64 = null,
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
@@ -82,14 +100,14 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const SPUCCH_Elements_r15_Setup) runt
         b.setPath("SPUCCH_Elements_r15_Setup.n4SPUCCHSlot-Resource-r15");
         if (v.n4_spucch_slot_resource_r15) |*val| {
             runtime.ignore(val);
-            try runtime.encodeList(b, root.N4SPUCCH_Resource_r15, val.*, 1, 2, false, root.encode_N4SPUCCH_Resource_r15);
+            try runtime.encodeList(b, root.N4SPUCCH_Resource_r15, val.*, 1, 2, false, internal.encode_N4SPUCCH_Resource_r15);
         }
     }
     if (v.n4_spucch_subslot_resource_r15 != null) {
         b.setPath("SPUCCH_Elements_r15_Setup.n4SPUCCHSubslot-Resource-r15");
         if (v.n4_spucch_subslot_resource_r15) |*val| {
             runtime.ignore(val);
-            try runtime.encodeList(b, root.N4SPUCCH_Resource_r15, val.*, 1, 2, false, root.encode_N4SPUCCH_Resource_r15);
+            try runtime.encodeList(b, root.N4SPUCCH_Resource_r15, val.*, 1, 2, false, internal.encode_N4SPUCCH_Resource_r15);
         }
     }
     if (v.n4max_coderate_slot_pucch_r15 != null) {
@@ -167,13 +185,13 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SPUCCH_Elements_r15_Setup {
     }
     if (_p_4) {
         b.setPath("SPUCCH_Elements_r15_Setup.n4SPUCCHSlot-Resource-r15");
-        v.n4_spucch_slot_resource_r15 = try runtime.decodeList(b, root.N4SPUCCH_Resource_r15, 1, 2, false, root.decode_N4SPUCCH_Resource_r15);
+        v.n4_spucch_slot_resource_r15 = try runtime.decodeList(b, root.N4SPUCCH_Resource_r15, 1, 2, false, internal.decode_N4SPUCCH_Resource_r15);
     } else {
         v.n4_spucch_slot_resource_r15 = null;
     }
     if (_p_5) {
         b.setPath("SPUCCH_Elements_r15_Setup.n4SPUCCHSubslot-Resource-r15");
-        v.n4_spucch_subslot_resource_r15 = try runtime.decodeList(b, root.N4SPUCCH_Resource_r15, 1, 2, false, root.decode_N4SPUCCH_Resource_r15);
+        v.n4_spucch_subslot_resource_r15 = try runtime.decodeList(b, root.N4SPUCCH_Resource_r15, 1, 2, false, internal.decode_N4SPUCCH_Resource_r15);
     } else {
         v.n4_spucch_subslot_resource_r15 = null;
     }

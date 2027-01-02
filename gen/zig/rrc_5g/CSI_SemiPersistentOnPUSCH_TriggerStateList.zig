@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // CSI_SemiPersistentOnPUSCH_TriggerStateList is a SEQUENCE OF type
 pub const CSI_SemiPersistentOnPUSCH_TriggerStateList = []root.CSI_SemiPersistentOnPUSCH_TriggerState;
@@ -11,7 +12,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const CSI_SemiPersistentOnPUSCH_Trigg
     b.setPath("CSI_SemiPersistentOnPUSCH_TriggerStateList");
     try runtime.encodeList(b, root.CSI_SemiPersistentOnPUSCH_TriggerState, v.*, 1, 64, false, struct {
         fn item(enc: *runtime.Encoder, item_val: *const root.CSI_SemiPersistentOnPUSCH_TriggerState) runtime.Error!void {
-            try root.encode_CSI_SemiPersistentOnPUSCH_TriggerState(enc, &item_val.*);
+            try internal.encode_CSI_SemiPersistentOnPUSCH_TriggerState(enc, &item_val.*);
         }
     }.item);
 }
@@ -22,7 +23,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!CSI_SemiPersistentOnPUSCH_T
     b.setPath("CSI_SemiPersistentOnPUSCH_TriggerStateList");
     return try runtime.decodeList(b, root.CSI_SemiPersistentOnPUSCH_TriggerState, 1, 64, false, struct {
         fn item(dec: *runtime.Decoder) runtime.Error!root.CSI_SemiPersistentOnPUSCH_TriggerState {
-            return try root.decode_CSI_SemiPersistentOnPUSCH_TriggerState(dec);
+            return try internal.decode_CSI_SemiPersistentOnPUSCH_TriggerState(dec);
         }
     }.item);
 }

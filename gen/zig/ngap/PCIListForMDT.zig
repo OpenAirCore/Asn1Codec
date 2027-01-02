@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // PCIListForMDT is a SEQUENCE OF type
 pub const PCIListForMDT = []root.NR_PCI;
@@ -11,7 +12,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const PCIListForMDT) runtime.Error!vo
     b.setPath("PCIListForMDT");
     try runtime.encodeList(b, root.NR_PCI, v.*, 1, root.maxnoofNeighPCIforMDT, false, struct {
         fn item(enc: *runtime.Encoder, item_val: *const root.NR_PCI) runtime.Error!void {
-            try root.encode_NR_PCI(enc, &item_val.*);
+            try internal.encode_NR_PCI(enc, &item_val.*);
         }
     }.item);
 }
@@ -22,7 +23,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!PCIListForMDT {
     b.setPath("PCIListForMDT");
     return try runtime.decodeList(b, root.NR_PCI, 1, root.maxnoofNeighPCIforMDT, false, struct {
         fn item(dec: *runtime.Decoder) runtime.Error!root.NR_PCI {
-            return try root.decode_NR_PCI(dec);
+            return try internal.decode_NR_PCI(dec);
         }
     }.item);
 }

@@ -3,18 +3,36 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // MeasurementPeriodicityNR_AoA is an ENUMERATED type
-pub const MeasurementPeriodicityNR_AoA = i64;
+pub const MeasurementPeriodicityNR_AoA = enum(i64) {
+    ms160 = 0,
+    ms320 = 1,
+    ms640 = 2,
+    ms1280 = 3,
+    ms2560 = 4,
+    ms5120 = 5,
+    ms10240 = 6,
+    ms20480 = 7,
+    ms40960 = 8,
+    ms61440 = 9,
+    ms81920 = 10,
+    ms368640 = 11,
+    ms737280 = 12,
+    ms1843200 = 13,
+    _,
+};
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const MeasurementPeriodicityNR_AoA) runtime.Error!void {
     b.setPath("MeasurementPeriodicityNR_AoA");
-    if (v.* < 14) {
+    const _int: i64 = @intFromEnum(v.*);
+    if (_int < 14) {
         try b.encodeBoolean(false);
-        try b.encodeConstrainedInt(v.*, 0, 13);
+        try b.encodeConstrainedInt(_int, 0, 13);
     } else {
         try b.encodeBoolean(true);
-        try b.encodeNormallySmallLength(v.* - 14);
+        try b.encodeNormallySmallLength(_int - 14);
     }
 }
 
@@ -25,9 +43,27 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!MeasurementPeriodicityNR_Ao
     const ext = try b.decodeBoolean();
     if (ext) {
         const ns = try b.decodeNormallySmallLength();
-        return 14 + ns;
+        const _raw = std.math.add(i64, 14, ns) catch return b.fail(error.ConstraintViolation);
+        return @enumFromInt(_raw);
     }
-    return try b.decodeConstrainedInt(0, 13);
+    const _raw = try b.decodeConstrainedInt(0, 13);
+    return switch (_raw) {
+        0 => .ms160,
+        1 => .ms320,
+        2 => .ms640,
+        3 => .ms1280,
+        4 => .ms2560,
+        5 => .ms5120,
+        6 => .ms10240,
+        7 => .ms20480,
+        8 => .ms40960,
+        9 => .ms61440,
+        10 => .ms81920,
+        11 => .ms368640,
+        12 => .ms737280,
+        13 => .ms1843200,
+        else => return b.fail(error.InvalidEnum),
+    };
 }
 
 pub fn validateImpl(v: *const MeasurementPeriodicityNR_AoA) runtime.Error!void { _ = v; }

@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // AlternativeQoSParaSetItem is a SEQUENCE type
 pub const AlternativeQoSParaSetItem = struct {
@@ -16,20 +17,37 @@ pub const AlternativeQoSParaSetItem = struct {
     unknown_extension_raw: runtime.BitString = .{},
     pub fn useTypedExtensions(self: *@This()) void { self.unknown_extension_raw = .{}; }
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
@@ -48,35 +66,35 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const AlternativeQoSParaSetItem) runt
         b.setPath("AlternativeQoSParaSetItem.guaranteedFlowBitRateDL");
         if (v.guaranteed_flow_bit_rate_dl) |*val| {
             runtime.ignore(val);
-            try root.encode_BitRate(b, &val.*);
+            try internal.encode_BitRate(b, &val.*);
         }
     }
     if (v.guaranteed_flow_bit_rate_ul != null) {
         b.setPath("AlternativeQoSParaSetItem.guaranteedFlowBitRateUL");
         if (v.guaranteed_flow_bit_rate_ul) |*val| {
             runtime.ignore(val);
-            try root.encode_BitRate(b, &val.*);
+            try internal.encode_BitRate(b, &val.*);
         }
     }
     if (v.packet_delay_budget != null) {
         b.setPath("AlternativeQoSParaSetItem.packetDelayBudget");
         if (v.packet_delay_budget) |*val| {
             runtime.ignore(val);
-            try root.encode_PacketDelayBudget(b, &val.*);
+            try internal.encode_PacketDelayBudget(b, &val.*);
         }
     }
     if (v.packet_error_rate != null) {
         b.setPath("AlternativeQoSParaSetItem.packetErrorRate");
         if (v.packet_error_rate) |*val| {
             runtime.ignore(val);
-            try root.encode_PacketErrorRate(b, &val.*);
+            try internal.encode_PacketErrorRate(b, &val.*);
         }
     }
     if (v.ie_extensions != null) {
         b.setPath("AlternativeQoSParaSetItem.iE-Extensions");
         if (v.ie_extensions) |*val| {
             runtime.ignore(val);
-            try runtime.encodeList(b, root.AlternativeQoSParaSetItem_ExtIEs, val.*, 1, root.maxProtocolExtensions, false, root.encode_AlternativeQoSParaSetItem_ExtIEs);
+            try runtime.encodeList(b, root.AlternativeQoSParaSetItem_ExtIEs, val.*, 1, root.maxProtocolExtensions, false, internal.encode_AlternativeQoSParaSetItem_ExtIEs);
         }
     }
     if (has_extensions) {
@@ -119,31 +137,31 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!AlternativeQoSParaSetItem {
     v.alternative_qo_s_parameter_index = try b.decodeExtensibleInt(1, 8);
     if (_p_1) {
         b.setPath("AlternativeQoSParaSetItem.guaranteedFlowBitRateDL");
-        v.guaranteed_flow_bit_rate_dl = try root.decode_BitRate(b);
+        v.guaranteed_flow_bit_rate_dl = try internal.decode_BitRate(b);
     } else {
         v.guaranteed_flow_bit_rate_dl = null;
     }
     if (_p_2) {
         b.setPath("AlternativeQoSParaSetItem.guaranteedFlowBitRateUL");
-        v.guaranteed_flow_bit_rate_ul = try root.decode_BitRate(b);
+        v.guaranteed_flow_bit_rate_ul = try internal.decode_BitRate(b);
     } else {
         v.guaranteed_flow_bit_rate_ul = null;
     }
     if (_p_3) {
         b.setPath("AlternativeQoSParaSetItem.packetDelayBudget");
-        v.packet_delay_budget = try root.decode_PacketDelayBudget(b);
+        v.packet_delay_budget = try internal.decode_PacketDelayBudget(b);
     } else {
         v.packet_delay_budget = null;
     }
     if (_p_4) {
         b.setPath("AlternativeQoSParaSetItem.packetErrorRate");
-        v.packet_error_rate = try root.decode_PacketErrorRate(b);
+        v.packet_error_rate = try internal.decode_PacketErrorRate(b);
     } else {
         v.packet_error_rate = null;
     }
     if (_p_5) {
         b.setPath("AlternativeQoSParaSetItem.iE-Extensions");
-        v.ie_extensions = try runtime.decodeList(b, root.AlternativeQoSParaSetItem_ExtIEs, 1, root.maxProtocolExtensions, false, root.decode_AlternativeQoSParaSetItem_ExtIEs);
+        v.ie_extensions = try runtime.decodeList(b, root.AlternativeQoSParaSetItem_ExtIEs, 1, root.maxProtocolExtensions, false, internal.decode_AlternativeQoSParaSetItem_ExtIEs);
     } else {
         v.ie_extensions = null;
     }
@@ -184,7 +202,7 @@ pub fn validateImpl(v: *const AlternativeQoSParaSetItem) runtime.Error!void {
             for (items[0..item_i]) |prev| {
                 if (prev.id == item.id) return error.ConstraintViolation;
             }
-            root.validate_AlternativeQoSParaSetItem_ExtIEs(&item) catch return error.ConstraintViolation;
+            internal.validate_AlternativeQoSParaSetItem_ExtIEs(&item) catch return error.ConstraintViolation;
         }
     }
     return;

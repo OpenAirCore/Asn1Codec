@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // PDUSessionResourceSetupItemSUReq is a SEQUENCE type
 pub const PDUSessionResourceSetupItemSUReq = struct {
@@ -15,28 +16,45 @@ pub const PDUSessionResourceSetupItemSUReq = struct {
     ie_extensions: ?[]root.PDUSessionResourceSetupItemSUReq_ExtIEs = null,
     unknown_extension_payloads: []?[]u8 = &.{},
     unknown_extension_raw: runtime.BitString = .{},
-    pub fn setPDUSessionResourceSetupRequestTransferRaw(self: *@This(), data: []const u8) runtime.Error!void { self.pdu_session_resource_setup_request_transfer_raw = data; self.pdu_session_resource_setup_request_transfer = null; }
+    pub fn setPDUSessionResourceSetupRequestTransferRaw(self: *@This(), data: []const u8) void { self.pdu_session_resource_setup_request_transfer_raw = data; self.pdu_session_resource_setup_request_transfer = null; }
     pub fn getPDUSessionResourceSetupRequestTransferRaw(self: *const @This()) ?[]const u8 { return self.pdu_session_resource_setup_request_transfer_raw; }
     pub fn usePDUSessionResourceSetupRequestTransferTyped(self: *@This()) void { self.pdu_session_resource_setup_request_transfer_raw = null; self.pdu_session_resource_setup_request_transfer_raw_decode_error = null; }
     pub fn PDUSessionResourceSetupRequestTransferDecodeError(self: *const @This()) ?runtime.Error { return self.pdu_session_resource_setup_request_transfer_raw_decode_error; }
-    pub fn setContainingRaw(self: *@This(), data: []const u8) runtime.Error!void { return self.setPDUSessionResourceSetupRequestTransferRaw(data); }
+    pub fn setContainingRaw(self: *@This(), data: []const u8) void { self.setPDUSessionResourceSetupRequestTransferRaw(data); }
     pub fn getContainingRaw(self: *const @This()) ?[]const u8 { return self.getPDUSessionResourceSetupRequestTransferRaw(); }
     pub fn useTypedExtensions(self: *@This()) void { self.unknown_extension_raw = .{}; }
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
@@ -47,23 +65,23 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const PDUSessionResourceSetupItemSURe
     try b.encodeBoolean(v.pdu_session_nas_pdu != null);
     try b.encodeBoolean(v.ie_extensions != null);
     b.setPath("PDUSessionResourceSetupItemSUReq.pDUSessionID");
-    try root.encode_PDUSessionID(b, &v.pdu_session_id);
+    try internal.encode_PDUSessionID(b, &v.pdu_session_id);
     if (v.pdu_session_nas_pdu != null) {
         b.setPath("PDUSessionResourceSetupItemSUReq.pDUSessionNAS-PDU");
         if (v.pdu_session_nas_pdu) |*val| {
             runtime.ignore(val);
-            try root.encode_NAS_PDU(b, &val.*);
+            try internal.encode_NAS_PDU(b, &val.*);
         }
     }
     b.setPath("PDUSessionResourceSetupItemSUReq.s-NSSAI");
-    try root.encode_S_NSSAI(b, &v.s_nssai);
+    try internal.encode_S_NSSAI(b, &v.s_nssai);
     b.setPath("PDUSessionResourceSetupItemSUReq.pDUSessionResourceSetupRequestTransfer");
     if (v.pdu_session_resource_setup_request_transfer == null and v.pdu_session_resource_setup_request_transfer_raw != null) {
         try b.encodeOctetString(v.pdu_session_resource_setup_request_transfer_raw.?, 0, -1);
     } else if (v.pdu_session_resource_setup_request_transfer) |typed_val| {
         var child_pdu_session_resource_setup_request_transfer = b.newChild();
         defer child_pdu_session_resource_setup_request_transfer.deinit();
-        try root.encode_PDUSessionResourceSetupRequestTransfer(&child_pdu_session_resource_setup_request_transfer, typed_val);
+        try internal.encode_PDUSessionResourceSetupRequestTransfer(&child_pdu_session_resource_setup_request_transfer, typed_val);
         try b.encodeOctetString(child_pdu_session_resource_setup_request_transfer.bytes(), 0, -1);
     } else {
         return b.fail(error.ConstraintViolation);
@@ -72,7 +90,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const PDUSessionResourceSetupItemSURe
         b.setPath("PDUSessionResourceSetupItemSUReq.iE-Extensions");
         if (v.ie_extensions) |*val| {
             runtime.ignore(val);
-            try runtime.encodeList(b, root.PDUSessionResourceSetupItemSUReq_ExtIEs, val.*, 1, root.maxProtocolExtensions, false, root.encode_PDUSessionResourceSetupItemSUReq_ExtIEs);
+            try runtime.encodeList(b, root.PDUSessionResourceSetupItemSUReq_ExtIEs, val.*, 1, root.maxProtocolExtensions, false, internal.encode_PDUSessionResourceSetupItemSUReq_ExtIEs);
         }
     }
     if (has_extensions) {
@@ -109,22 +127,22 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!PDUSessionResourceSetupItem
     const _p_1 = try b.decodeBoolean();
     const _p_4 = try b.decodeBoolean();
     b.setPath("PDUSessionResourceSetupItemSUReq.pDUSessionID");
-    v.pdu_session_id = try root.decode_PDUSessionID(b);
+    v.pdu_session_id = try internal.decode_PDUSessionID(b);
     if (_p_1) {
         b.setPath("PDUSessionResourceSetupItemSUReq.pDUSessionNAS-PDU");
-        v.pdu_session_nas_pdu = try root.decode_NAS_PDU(b);
+        v.pdu_session_nas_pdu = try internal.decode_NAS_PDU(b);
     } else {
         v.pdu_session_nas_pdu = null;
     }
     b.setPath("PDUSessionResourceSetupItemSUReq.s-NSSAI");
-    v.s_nssai = try root.decode_S_NSSAI(b);
+    v.s_nssai = try internal.decode_S_NSSAI(b);
     b.setPath("PDUSessionResourceSetupItemSUReq.pDUSessionResourceSetupRequestTransfer");
     b.setPath("PDUSessionResourceSetupItemSUReq.pDUSessionResourceSetupRequestTransfer");
     const data_pdu_session_resource_setup_request_transfer = try b.decodeOctetString(0, -1);
     v.pdu_session_resource_setup_request_transfer_raw = data_pdu_session_resource_setup_request_transfer;
     v.pdu_session_resource_setup_request_transfer_raw_decode_error = null;
     var payload_pdu_session_resource_setup_request_transfer = b.childNoDiag(data_pdu_session_resource_setup_request_transfer);
-    const ptr_pdu_session_resource_setup_request_transfer_val = root.decode_PDUSessionResourceSetupRequestTransfer(&payload_pdu_session_resource_setup_request_transfer) catch |err| blk: {
+    const ptr_pdu_session_resource_setup_request_transfer_val = internal.decode_PDUSessionResourceSetupRequestTransfer(&payload_pdu_session_resource_setup_request_transfer) catch |err| blk: {
             v.pdu_session_resource_setup_request_transfer_raw_decode_error = err;
             v.pdu_session_resource_setup_request_transfer = null;
         break :blk null;
@@ -138,7 +156,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!PDUSessionResourceSetupItem
     }
     if (_p_4) {
         b.setPath("PDUSessionResourceSetupItemSUReq.iE-Extensions");
-        v.ie_extensions = try runtime.decodeList(b, root.PDUSessionResourceSetupItemSUReq_ExtIEs, 1, root.maxProtocolExtensions, false, root.decode_PDUSessionResourceSetupItemSUReq_ExtIEs);
+        v.ie_extensions = try runtime.decodeList(b, root.PDUSessionResourceSetupItemSUReq_ExtIEs, 1, root.maxProtocolExtensions, false, internal.decode_PDUSessionResourceSetupItemSUReq_ExtIEs);
     } else {
         v.ie_extensions = null;
     }
@@ -179,7 +197,7 @@ pub fn validateImpl(v: *const PDUSessionResourceSetupItemSUReq) runtime.Error!vo
             for (items[0..item_i]) |prev| {
                 if (prev.id == item.id) return error.ConstraintViolation;
             }
-            root.validate_PDUSessionResourceSetupItemSUReq_ExtIEs(&item) catch return error.ConstraintViolation;
+            internal.validate_PDUSessionResourceSetupItemSUReq_ExtIEs(&item) catch return error.ConstraintViolation;
         }
     }
     return;

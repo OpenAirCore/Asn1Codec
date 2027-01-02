@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // NeedForGapsIntraFreqList_r16 is a SEQUENCE OF type
 pub const NeedForGapsIntraFreqList_r16 = []root.NeedForGapsIntraFreq_r16;
@@ -11,7 +12,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const NeedForGapsIntraFreqList_r16) r
     b.setPath("NeedForGapsIntraFreqList_r16");
     try runtime.encodeList(b, root.NeedForGapsIntraFreq_r16, v.*, 1, root.maxNrofServingCells, false, struct {
         fn item(enc: *runtime.Encoder, item_val: *const root.NeedForGapsIntraFreq_r16) runtime.Error!void {
-            try root.encode_NeedForGapsIntraFreq_r16(enc, &item_val.*);
+            try internal.encode_NeedForGapsIntraFreq_r16(enc, &item_val.*);
         }
     }.item);
 }
@@ -22,7 +23,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!NeedForGapsIntraFreqList_r1
     b.setPath("NeedForGapsIntraFreqList_r16");
     return try runtime.decodeList(b, root.NeedForGapsIntraFreq_r16, 1, root.maxNrofServingCells, false, struct {
         fn item(dec: *runtime.Decoder) runtime.Error!root.NeedForGapsIntraFreq_r16 {
-            return try root.decode_NeedForGapsIntraFreq_r16(dec);
+            return try internal.decode_NeedForGapsIntraFreq_r16(dec);
         }
     }.item);
 }

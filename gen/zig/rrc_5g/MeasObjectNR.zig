@@ -3,6 +3,10 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
+
+pub const MeasObjectNR_MeasCycleSCell = enum(i64) { sf160 = 0, sf256 = 1, sf320 = 2, sf512 = 3, sf640 = 4, sf1024 = 5, sf1280 = 6, };
+pub const MeasObjectNR_MeasCyclePSCell_r17 = enum(i64) { ms160 = 0, ms256 = 1, ms320 = 2, ms512 = 3, ms640 = 4, ms1024 = 5, ms1280 = 6, spare1 = 7, };
 
 // MeasObjectNR is a SEQUENCE type
 pub const MeasObjectNR = struct {
@@ -25,14 +29,14 @@ pub const MeasObjectNR = struct {
     allowed_cells_to_remove_list: ?root.PCI_RangeIndexList = null,
     allowed_cells_to_add_mod_list: ?[]root.PCI_RangeElement = null,
     freq_band_indicator_nr: ?root.FreqBandIndicatorNR = null,
-    meas_cycle_s_cell: ?i64 = null,
+    meas_cycle_s_cell: ?MeasObjectNR_MeasCycleSCell = null,
     smtc3list_r16: ?root.SSB_MTC3List_r16 = null,
     rmtc_config_r16: ?root.SetupRelease = null,
     t312_r16: ?root.SetupRelease = null,
     associated_meas_gap_ssb_r17: ?root.MeasGapId_r17 = null,
     associated_meas_gap_csirs_r17: ?root.MeasGapId_r17 = null,
     smtc4list_r17: ?root.SSB_MTC4List_r17 = null,
-    meas_cycle_ps_cell_r17: ?i64 = null,
+    meas_cycle_ps_cell_r17: ?MeasObjectNR_MeasCyclePSCell_r17 = null,
     cells_to_add_mod_list_ext_v1710: ?root.CellsToAddModListExt_v1710 = null,
     associated_meas_gap_ssb2_v1720: ?root.MeasGapId_r17 = null,
     associated_meas_gap_csirs2_v1720: ?root.MeasGapId_r17 = null,
@@ -40,20 +44,37 @@ pub const MeasObjectNR = struct {
     unknown_extension_raw: runtime.BitString = .{},
     pub fn useTypedExtensions(self: *@This()) void { self.unknown_extension_raw = .{}; }
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
@@ -92,51 +113,51 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const MeasObjectNR) runtime.Error!voi
         b.setPath("MeasObjectNR.ssbFrequency");
         if (v.ssb_frequency) |*val| {
             runtime.ignore(val);
-            try root.encode_ARFCN_ValueNR(b, &val.*);
+            try internal.encode_ARFCN_ValueNR(b, &val.*);
         }
     }
     if (v.ssb_subcarrier_spacing != null) {
         b.setPath("MeasObjectNR.ssbSubcarrierSpacing");
         if (v.ssb_subcarrier_spacing) |*val| {
             runtime.ignore(val);
-            try root.encode_SubcarrierSpacing(b, &val.*);
+            try internal.encode_SubcarrierSpacing(b, &val.*);
         }
     }
     if (v.smtc1 != null) {
         b.setPath("MeasObjectNR.smtc1");
         if (v.smtc1) |*val| {
             runtime.ignore(val);
-            try root.encode_SSB_MTC(b, &val.*);
+            try internal.encode_SSB_MTC(b, &val.*);
         }
     }
     if (v.smtc2 != null) {
         b.setPath("MeasObjectNR.smtc2");
         if (v.smtc2) |*val| {
             runtime.ignore(val);
-            try root.encode_SSB_MTC2(b, &val.*);
+            try internal.encode_SSB_MTC2(b, &val.*);
         }
     }
     if (v.ref_freq_csi_rs != null) {
         b.setPath("MeasObjectNR.refFreqCSI-RS");
         if (v.ref_freq_csi_rs) |*val| {
             runtime.ignore(val);
-            try root.encode_ARFCN_ValueNR(b, &val.*);
+            try internal.encode_ARFCN_ValueNR(b, &val.*);
         }
     }
     b.setPath("MeasObjectNR.referenceSignalConfig");
-    try root.encode_ReferenceSignalConfig(b, &v.reference_signal_config);
+    try internal.encode_ReferenceSignalConfig(b, &v.reference_signal_config);
     if (v.abs_thresh_ss_blocks_consolidation != null) {
         b.setPath("MeasObjectNR.absThreshSS-BlocksConsolidation");
         if (v.abs_thresh_ss_blocks_consolidation) |*val| {
             runtime.ignore(val);
-            try root.encode_ThresholdNR(b, &val.*);
+            try internal.encode_ThresholdNR(b, &val.*);
         }
     }
     if (v.abs_thresh_csi_rs_consolidation != null) {
         b.setPath("MeasObjectNR.absThreshCSI-RS-Consolidation");
         if (v.abs_thresh_csi_rs_consolidation) |*val| {
             runtime.ignore(val);
-            try root.encode_ThresholdNR(b, &val.*);
+            try internal.encode_ThresholdNR(b, &val.*);
         }
     }
     if (v.nrof_ss_blocks_to_average != null) {
@@ -156,47 +177,47 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const MeasObjectNR) runtime.Error!voi
     b.setPath("MeasObjectNR.quantityConfigIndex");
     try b.encodeConstrainedInt(@as(i64, v.quantity_config_index), 1, root.maxNrofQuantityConfig);
     b.setPath("MeasObjectNR.offsetMO");
-    try root.encode_Q_OffsetRangeList(b, &v.offset_mo);
+    try internal.encode_Q_OffsetRangeList(b, &v.offset_mo);
     if (v.cells_to_remove_list != null) {
         b.setPath("MeasObjectNR.cellsToRemoveList");
         if (v.cells_to_remove_list) |*val| {
             runtime.ignore(val);
-            try root.encode_PCI_List(b, &val.*);
+            try internal.encode_PCI_List(b, &val.*);
         }
     }
     if (v.cells_to_add_mod_list != null) {
         b.setPath("MeasObjectNR.cellsToAddModList");
         if (v.cells_to_add_mod_list) |*val| {
             runtime.ignore(val);
-            try root.encode_CellsToAddModList(b, &val.*);
+            try internal.encode_CellsToAddModList(b, &val.*);
         }
     }
     if (v.excluded_cells_to_remove_list != null) {
         b.setPath("MeasObjectNR.excludedCellsToRemoveList");
         if (v.excluded_cells_to_remove_list) |*val| {
             runtime.ignore(val);
-            try root.encode_PCI_RangeIndexList(b, &val.*);
+            try internal.encode_PCI_RangeIndexList(b, &val.*);
         }
     }
     if (v.excluded_cells_to_add_mod_list != null) {
         b.setPath("MeasObjectNR.excludedCellsToAddModList");
         if (v.excluded_cells_to_add_mod_list) |*val| {
             runtime.ignore(val);
-            try runtime.encodeList(b, root.PCI_RangeElement, val.*, 1, 8, false, root.encode_PCI_RangeElement);
+            try runtime.encodeList(b, root.PCI_RangeElement, val.*, 1, 8, false, internal.encode_PCI_RangeElement);
         }
     }
     if (v.allowed_cells_to_remove_list != null) {
         b.setPath("MeasObjectNR.allowedCellsToRemoveList");
         if (v.allowed_cells_to_remove_list) |*val| {
             runtime.ignore(val);
-            try root.encode_PCI_RangeIndexList(b, &val.*);
+            try internal.encode_PCI_RangeIndexList(b, &val.*);
         }
     }
     if (v.allowed_cells_to_add_mod_list != null) {
         b.setPath("MeasObjectNR.allowedCellsToAddModList");
         if (v.allowed_cells_to_add_mod_list) |*val| {
             runtime.ignore(val);
-            try runtime.encodeList(b, root.PCI_RangeElement, val.*, 1, 8, false, root.encode_PCI_RangeElement);
+            try runtime.encodeList(b, root.PCI_RangeElement, val.*, 1, 8, false, internal.encode_PCI_RangeElement);
         }
     }
     if (has_extensions) {
@@ -227,14 +248,15 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const MeasObjectNR) runtime.Error!voi
                 group_payload_0.setPath("MeasObjectNR.freqBandIndicatorNR");
                 if (v.freq_band_indicator_nr) |*val| {
                     runtime.ignore(val);
-                    try root.encode_FreqBandIndicatorNR(group_payload_0, &val.*);
+                    try internal.encode_FreqBandIndicatorNR(group_payload_0, &val.*);
                 }
             }
             if (v.meas_cycle_s_cell != null) {
                 group_payload_0.setPath("MeasObjectNR.measCycleSCell");
                 if (v.meas_cycle_s_cell) |*val| {
                     runtime.ignore(val);
-                    try group_payload_0.encodeEnumerated(@as(i64, val.*), 7);
+                    const _enum_int_329: i64 = @intFromEnum(val.*);
+                    try group_payload_0.encodeEnumerated(_enum_int_329, 7);
                 }
             }
             const _group_bytes = group_payload_0.bytes();
@@ -257,21 +279,21 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const MeasObjectNR) runtime.Error!voi
                 group_payload_1.setPath("MeasObjectNR.smtc3list-r16");
                 if (v.smtc3list_r16) |*val| {
                     runtime.ignore(val);
-                    try root.encode_SSB_MTC3List_r16(group_payload_1, &val.*);
+                    try internal.encode_SSB_MTC3List_r16(group_payload_1, &val.*);
                 }
             }
             if (v.rmtc_config_r16 != null) {
                 group_payload_1.setPath("MeasObjectNR.rmtc-Config-r16");
                 if (v.rmtc_config_r16) |*val| {
                     runtime.ignore(val);
-                    try root.encode_SetupRelease(group_payload_1, &val.*);
+                    try internal.encode_SetupRelease(group_payload_1, &val.*);
                 }
             }
             if (v.t312_r16 != null) {
                 group_payload_1.setPath("MeasObjectNR.t312-r16");
                 if (v.t312_r16) |*val| {
                     runtime.ignore(val);
-                    try root.encode_SetupRelease(group_payload_1, &val.*);
+                    try internal.encode_SetupRelease(group_payload_1, &val.*);
                 }
             }
             const _group_bytes = group_payload_1.bytes();
@@ -296,35 +318,36 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const MeasObjectNR) runtime.Error!voi
                 group_payload_2.setPath("MeasObjectNR.associatedMeasGapSSB-r17");
                 if (v.associated_meas_gap_ssb_r17) |*val| {
                     runtime.ignore(val);
-                    try root.encode_MeasGapId_r17(group_payload_2, &val.*);
+                    try internal.encode_MeasGapId_r17(group_payload_2, &val.*);
                 }
             }
             if (v.associated_meas_gap_csirs_r17 != null) {
                 group_payload_2.setPath("MeasObjectNR.associatedMeasGapCSIRS-r17");
                 if (v.associated_meas_gap_csirs_r17) |*val| {
                     runtime.ignore(val);
-                    try root.encode_MeasGapId_r17(group_payload_2, &val.*);
+                    try internal.encode_MeasGapId_r17(group_payload_2, &val.*);
                 }
             }
             if (v.smtc4list_r17 != null) {
                 group_payload_2.setPath("MeasObjectNR.smtc4list-r17");
                 if (v.smtc4list_r17) |*val| {
                     runtime.ignore(val);
-                    try root.encode_SSB_MTC4List_r17(group_payload_2, &val.*);
+                    try internal.encode_SSB_MTC4List_r17(group_payload_2, &val.*);
                 }
             }
             if (v.meas_cycle_ps_cell_r17 != null) {
                 group_payload_2.setPath("MeasObjectNR.measCyclePSCell-r17");
                 if (v.meas_cycle_ps_cell_r17) |*val| {
                     runtime.ignore(val);
-                    try group_payload_2.encodeEnumerated(@as(i64, val.*), 8);
+                    const _enum_int_330: i64 = @intFromEnum(val.*);
+                    try group_payload_2.encodeEnumerated(_enum_int_330, 8);
                 }
             }
             if (v.cells_to_add_mod_list_ext_v1710 != null) {
                 group_payload_2.setPath("MeasObjectNR.cellsToAddModListExt-v1710");
                 if (v.cells_to_add_mod_list_ext_v1710) |*val| {
                     runtime.ignore(val);
-                    try root.encode_CellsToAddModListExt_v1710(group_payload_2, &val.*);
+                    try internal.encode_CellsToAddModListExt_v1710(group_payload_2, &val.*);
                 }
             }
             const _group_bytes = group_payload_2.bytes();
@@ -346,14 +369,14 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const MeasObjectNR) runtime.Error!voi
                 group_payload_3.setPath("MeasObjectNR.associatedMeasGapSSB2-v1720");
                 if (v.associated_meas_gap_ssb2_v1720) |*val| {
                     runtime.ignore(val);
-                    try root.encode_MeasGapId_r17(group_payload_3, &val.*);
+                    try internal.encode_MeasGapId_r17(group_payload_3, &val.*);
                 }
             }
             if (v.associated_meas_gap_csirs2_v1720 != null) {
                 group_payload_3.setPath("MeasObjectNR.associatedMeasGapCSIRS2-v1720");
                 if (v.associated_meas_gap_csirs2_v1720) |*val| {
                     runtime.ignore(val);
-                    try root.encode_MeasGapId_r17(group_payload_3, &val.*);
+                    try internal.encode_MeasGapId_r17(group_payload_3, &val.*);
                 }
             }
             const _group_bytes = group_payload_3.bytes();
@@ -398,45 +421,45 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!MeasObjectNR {
     const _p_17 = try b.decodeBoolean();
     if (_p_0) {
         b.setPath("MeasObjectNR.ssbFrequency");
-        v.ssb_frequency = try root.decode_ARFCN_ValueNR(b);
+        v.ssb_frequency = try internal.decode_ARFCN_ValueNR(b);
     } else {
         v.ssb_frequency = null;
     }
     if (_p_1) {
         b.setPath("MeasObjectNR.ssbSubcarrierSpacing");
-        v.ssb_subcarrier_spacing = try root.decode_SubcarrierSpacing(b);
+        v.ssb_subcarrier_spacing = try internal.decode_SubcarrierSpacing(b);
     } else {
         v.ssb_subcarrier_spacing = null;
     }
     if (_p_2) {
         b.setPath("MeasObjectNR.smtc1");
-        v.smtc1 = try root.decode_SSB_MTC(b);
+        v.smtc1 = try internal.decode_SSB_MTC(b);
     } else {
         v.smtc1 = null;
     }
     if (_p_3) {
         b.setPath("MeasObjectNR.smtc2");
-        v.smtc2 = try root.decode_SSB_MTC2(b);
+        v.smtc2 = try internal.decode_SSB_MTC2(b);
     } else {
         v.smtc2 = null;
     }
     if (_p_4) {
         b.setPath("MeasObjectNR.refFreqCSI-RS");
-        v.ref_freq_csi_rs = try root.decode_ARFCN_ValueNR(b);
+        v.ref_freq_csi_rs = try internal.decode_ARFCN_ValueNR(b);
     } else {
         v.ref_freq_csi_rs = null;
     }
     b.setPath("MeasObjectNR.referenceSignalConfig");
-    v.reference_signal_config = try root.decode_ReferenceSignalConfig(b);
+    v.reference_signal_config = try internal.decode_ReferenceSignalConfig(b);
     if (_p_6) {
         b.setPath("MeasObjectNR.absThreshSS-BlocksConsolidation");
-        v.abs_thresh_ss_blocks_consolidation = try root.decode_ThresholdNR(b);
+        v.abs_thresh_ss_blocks_consolidation = try internal.decode_ThresholdNR(b);
     } else {
         v.abs_thresh_ss_blocks_consolidation = null;
     }
     if (_p_7) {
         b.setPath("MeasObjectNR.absThreshCSI-RS-Consolidation");
-        v.abs_thresh_csi_rs_consolidation = try root.decode_ThresholdNR(b);
+        v.abs_thresh_csi_rs_consolidation = try internal.decode_ThresholdNR(b);
     } else {
         v.abs_thresh_csi_rs_consolidation = null;
     }
@@ -455,40 +478,40 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!MeasObjectNR {
     b.setPath("MeasObjectNR.quantityConfigIndex");
     v.quantity_config_index = try b.decodeConstrainedInt(1, root.maxNrofQuantityConfig);
     b.setPath("MeasObjectNR.offsetMO");
-    v.offset_mo = try root.decode_Q_OffsetRangeList(b);
+    v.offset_mo = try internal.decode_Q_OffsetRangeList(b);
     if (_p_12) {
         b.setPath("MeasObjectNR.cellsToRemoveList");
-        v.cells_to_remove_list = try root.decode_PCI_List(b);
+        v.cells_to_remove_list = try internal.decode_PCI_List(b);
     } else {
         v.cells_to_remove_list = null;
     }
     if (_p_13) {
         b.setPath("MeasObjectNR.cellsToAddModList");
-        v.cells_to_add_mod_list = try root.decode_CellsToAddModList(b);
+        v.cells_to_add_mod_list = try internal.decode_CellsToAddModList(b);
     } else {
         v.cells_to_add_mod_list = null;
     }
     if (_p_14) {
         b.setPath("MeasObjectNR.excludedCellsToRemoveList");
-        v.excluded_cells_to_remove_list = try root.decode_PCI_RangeIndexList(b);
+        v.excluded_cells_to_remove_list = try internal.decode_PCI_RangeIndexList(b);
     } else {
         v.excluded_cells_to_remove_list = null;
     }
     if (_p_15) {
         b.setPath("MeasObjectNR.excludedCellsToAddModList");
-        v.excluded_cells_to_add_mod_list = try runtime.decodeList(b, root.PCI_RangeElement, 1, 8, false, root.decode_PCI_RangeElement);
+        v.excluded_cells_to_add_mod_list = try runtime.decodeList(b, root.PCI_RangeElement, 1, 8, false, internal.decode_PCI_RangeElement);
     } else {
         v.excluded_cells_to_add_mod_list = null;
     }
     if (_p_16) {
         b.setPath("MeasObjectNR.allowedCellsToRemoveList");
-        v.allowed_cells_to_remove_list = try root.decode_PCI_RangeIndexList(b);
+        v.allowed_cells_to_remove_list = try internal.decode_PCI_RangeIndexList(b);
     } else {
         v.allowed_cells_to_remove_list = null;
     }
     if (_p_17) {
         b.setPath("MeasObjectNR.allowedCellsToAddModList");
-        v.allowed_cells_to_add_mod_list = try runtime.decodeList(b, root.PCI_RangeElement, 1, 8, false, root.decode_PCI_RangeElement);
+        v.allowed_cells_to_add_mod_list = try runtime.decodeList(b, root.PCI_RangeElement, 1, 8, false, internal.decode_PCI_RangeElement);
     } else {
         v.allowed_cells_to_add_mod_list = null;
     }
@@ -531,13 +554,13 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!MeasObjectNR {
                     const p_1 = try payload.decodeBoolean();
                     if (p_0) {
                         payload.setPath("MeasObjectNR.freqBandIndicatorNR");
-                        v.freq_band_indicator_nr = try root.decode_FreqBandIndicatorNR(payload);
+                        v.freq_band_indicator_nr = try internal.decode_FreqBandIndicatorNR(payload);
                     } else {
                         v.freq_band_indicator_nr = null;
                     }
                     if (p_1) {
                         payload.setPath("MeasObjectNR.measCycleSCell");
-                        v.meas_cycle_s_cell = try payload.decodeEnumerated(7);
+                        v.meas_cycle_s_cell = @enumFromInt(try payload.decodeEnumerated(7));
                     } else {
                         v.meas_cycle_s_cell = null;
                     }
@@ -548,19 +571,19 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!MeasObjectNR {
                     const p_2 = try payload.decodeBoolean();
                     if (p_0) {
                         payload.setPath("MeasObjectNR.smtc3list-r16");
-                        v.smtc3list_r16 = try root.decode_SSB_MTC3List_r16(payload);
+                        v.smtc3list_r16 = try internal.decode_SSB_MTC3List_r16(payload);
                     } else {
                         v.smtc3list_r16 = null;
                     }
                     if (p_1) {
                         payload.setPath("MeasObjectNR.rmtc-Config-r16");
-                        v.rmtc_config_r16 = try root.decode_SetupRelease(payload);
+                        v.rmtc_config_r16 = try internal.decode_SetupRelease(payload);
                     } else {
                         v.rmtc_config_r16 = null;
                     }
                     if (p_2) {
                         payload.setPath("MeasObjectNR.t312-r16");
-                        v.t312_r16 = try root.decode_SetupRelease(payload);
+                        v.t312_r16 = try internal.decode_SetupRelease(payload);
                     } else {
                         v.t312_r16 = null;
                     }
@@ -573,31 +596,31 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!MeasObjectNR {
                     const p_4 = try payload.decodeBoolean();
                     if (p_0) {
                         payload.setPath("MeasObjectNR.associatedMeasGapSSB-r17");
-                        v.associated_meas_gap_ssb_r17 = try root.decode_MeasGapId_r17(payload);
+                        v.associated_meas_gap_ssb_r17 = try internal.decode_MeasGapId_r17(payload);
                     } else {
                         v.associated_meas_gap_ssb_r17 = null;
                     }
                     if (p_1) {
                         payload.setPath("MeasObjectNR.associatedMeasGapCSIRS-r17");
-                        v.associated_meas_gap_csirs_r17 = try root.decode_MeasGapId_r17(payload);
+                        v.associated_meas_gap_csirs_r17 = try internal.decode_MeasGapId_r17(payload);
                     } else {
                         v.associated_meas_gap_csirs_r17 = null;
                     }
                     if (p_2) {
                         payload.setPath("MeasObjectNR.smtc4list-r17");
-                        v.smtc4list_r17 = try root.decode_SSB_MTC4List_r17(payload);
+                        v.smtc4list_r17 = try internal.decode_SSB_MTC4List_r17(payload);
                     } else {
                         v.smtc4list_r17 = null;
                     }
                     if (p_3) {
                         payload.setPath("MeasObjectNR.measCyclePSCell-r17");
-                        v.meas_cycle_ps_cell_r17 = try payload.decodeEnumerated(8);
+                        v.meas_cycle_ps_cell_r17 = @enumFromInt(try payload.decodeEnumerated(8));
                     } else {
                         v.meas_cycle_ps_cell_r17 = null;
                     }
                     if (p_4) {
                         payload.setPath("MeasObjectNR.cellsToAddModListExt-v1710");
-                        v.cells_to_add_mod_list_ext_v1710 = try root.decode_CellsToAddModListExt_v1710(payload);
+                        v.cells_to_add_mod_list_ext_v1710 = try internal.decode_CellsToAddModListExt_v1710(payload);
                     } else {
                         v.cells_to_add_mod_list_ext_v1710 = null;
                     }
@@ -607,13 +630,13 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!MeasObjectNR {
                     const p_1 = try payload.decodeBoolean();
                     if (p_0) {
                         payload.setPath("MeasObjectNR.associatedMeasGapSSB2-v1720");
-                        v.associated_meas_gap_ssb2_v1720 = try root.decode_MeasGapId_r17(payload);
+                        v.associated_meas_gap_ssb2_v1720 = try internal.decode_MeasGapId_r17(payload);
                     } else {
                         v.associated_meas_gap_ssb2_v1720 = null;
                     }
                     if (p_1) {
                         payload.setPath("MeasObjectNR.associatedMeasGapCSIRS2-v1720");
-                        v.associated_meas_gap_csirs2_v1720 = try root.decode_MeasGapId_r17(payload);
+                        v.associated_meas_gap_csirs2_v1720 = try internal.decode_MeasGapId_r17(payload);
                     } else {
                         v.associated_meas_gap_csirs2_v1720 = null;
                     }

@@ -3,29 +3,49 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
+
+pub const QoSFlowLevelQoSParameters_Reflective_QoS_Attribute = enum(i64) { subject_to = 0, _, };
 
 // QoSFlowLevelQoSParameters is a SEQUENCE type
 pub const QoSFlowLevelQoSParameters = struct {
     qo_s_characteristics: root.QoS_Characteristics = .{ .none = {} },
     ngra_nallocation_retention_priority: root.NGRANAllocationAndRetentionPriority = .{},
     gbr_qo_s_flow_information: ?root.GBR_QoSFlowInformation = null,
-    reflective_qo_s_attribute: ?i64 = null,
+    reflective_qo_s_attribute: ?QoSFlowLevelQoSParameters_Reflective_QoS_Attribute = null,
     ie_extensions: ?[]root.QoSFlowLevelQoSParameters_ExtIEs = null,
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
@@ -35,26 +55,27 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const QoSFlowLevelQoSParameters) runt
     try b.encodeBoolean(v.reflective_qo_s_attribute != null);
     try b.encodeBoolean(v.ie_extensions != null);
     b.setPath("QoSFlowLevelQoSParameters.qoS-Characteristics");
-    try root.encode_QoS_Characteristics(b, &v.qo_s_characteristics);
+    try internal.encode_QoS_Characteristics(b, &v.qo_s_characteristics);
     b.setPath("QoSFlowLevelQoSParameters.nGRANallocationRetentionPriority");
-    try root.encode_NGRANAllocationAndRetentionPriority(b, &v.ngra_nallocation_retention_priority);
+    try internal.encode_NGRANAllocationAndRetentionPriority(b, &v.ngra_nallocation_retention_priority);
     if (v.gbr_qo_s_flow_information != null) {
         b.setPath("QoSFlowLevelQoSParameters.gBR-QoS-Flow-Information");
         if (v.gbr_qo_s_flow_information) |*val| {
             runtime.ignore(val);
-            try root.encode_GBR_QoSFlowInformation(b, &val.*);
+            try internal.encode_GBR_QoSFlowInformation(b, &val.*);
         }
     }
     if (v.reflective_qo_s_attribute != null) {
         b.setPath("QoSFlowLevelQoSParameters.reflective-QoS-Attribute");
         if (v.reflective_qo_s_attribute) |*val| {
             runtime.ignore(val);
-            if (val.* < 1) {
+            const _enum_int_187: i64 = @intFromEnum(val.*);
+            if (_enum_int_187 < 1) {
                 try b.encodeBoolean(false);
-                try b.encodeConstrainedInt(@as(i64, val.*), 0, 0);
+                try b.encodeConstrainedInt(_enum_int_187, 0, 0);
             } else {
                 try b.encodeBoolean(true);
-                try b.encodeNormallySmallLength(@as(i64, val.*) - 1);
+                try b.encodeNormallySmallLength(_enum_int_187 - 1);
             }
         }
     }
@@ -62,7 +83,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const QoSFlowLevelQoSParameters) runt
         b.setPath("QoSFlowLevelQoSParameters.iE-Extensions");
         if (v.ie_extensions) |*val| {
             runtime.ignore(val);
-            try runtime.encodeList(b, root.QoSFlowLevelQoSParameters_ExtIEs, val.*, 1, root.maxProtocolExtensions, false, root.encode_QoSFlowLevelQoSParameters_ExtIEs);
+            try runtime.encodeList(b, root.QoSFlowLevelQoSParameters_ExtIEs, val.*, 1, root.maxProtocolExtensions, false, internal.encode_QoSFlowLevelQoSParameters_ExtIEs);
         }
     }
 }
@@ -76,30 +97,31 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!QoSFlowLevelQoSParameters {
     const _p_3 = try b.decodeBoolean();
     const _p_4 = try b.decodeBoolean();
     b.setPath("QoSFlowLevelQoSParameters.qoS-Characteristics");
-    v.qo_s_characteristics = try root.decode_QoS_Characteristics(b);
+    v.qo_s_characteristics = try internal.decode_QoS_Characteristics(b);
     b.setPath("QoSFlowLevelQoSParameters.nGRANallocationRetentionPriority");
-    v.ngra_nallocation_retention_priority = try root.decode_NGRANAllocationAndRetentionPriority(b);
+    v.ngra_nallocation_retention_priority = try internal.decode_NGRANAllocationAndRetentionPriority(b);
     if (_p_2) {
         b.setPath("QoSFlowLevelQoSParameters.gBR-QoS-Flow-Information");
-        v.gbr_qo_s_flow_information = try root.decode_GBR_QoSFlowInformation(b);
+        v.gbr_qo_s_flow_information = try internal.decode_GBR_QoSFlowInformation(b);
     } else {
         v.gbr_qo_s_flow_information = null;
     }
     if (_p_3) {
         b.setPath("QoSFlowLevelQoSParameters.reflective-QoS-Attribute");
-        const _ext_val_89 = try b.decodeBoolean();
-        if (_ext_val_89) {
-            const _ns_val_90 = try b.decodeNormallySmallLength();
-            v.reflective_qo_s_attribute = 1 + _ns_val_90;
+        const _ext_val_188 = try b.decodeBoolean();
+        if (_ext_val_188) {
+            const _ns_val_189 = try b.decodeNormallySmallLength();
+            const _enum_raw_190 = std.math.add(i64, 1, _ns_val_189) catch return b.fail(error.ConstraintViolation);
+            v.reflective_qo_s_attribute = @enumFromInt(_enum_raw_190);
         } else {
-            v.reflective_qo_s_attribute = try b.decodeConstrainedInt(0, 0);
+            v.reflective_qo_s_attribute = @enumFromInt(try b.decodeConstrainedInt(0, 0));
         }
     } else {
         v.reflective_qo_s_attribute = null;
     }
     if (_p_4) {
         b.setPath("QoSFlowLevelQoSParameters.iE-Extensions");
-        v.ie_extensions = try runtime.decodeList(b, root.QoSFlowLevelQoSParameters_ExtIEs, 1, root.maxProtocolExtensions, false, root.decode_QoSFlowLevelQoSParameters_ExtIEs);
+        v.ie_extensions = try runtime.decodeList(b, root.QoSFlowLevelQoSParameters_ExtIEs, 1, root.maxProtocolExtensions, false, internal.decode_QoSFlowLevelQoSParameters_ExtIEs);
     } else {
         v.ie_extensions = null;
     }
@@ -113,7 +135,7 @@ pub fn validateImpl(v: *const QoSFlowLevelQoSParameters) runtime.Error!void {
             for (items[0..item_i]) |prev| {
                 if (prev.id == item.id) return error.ConstraintViolation;
             }
-            root.validate_QoSFlowLevelQoSParameters_ExtIEs(&item) catch return error.ConstraintViolation;
+            internal.validate_QoSFlowLevelQoSParameters_ExtIEs(&item) catch return error.ConstraintViolation;
         }
     }
     return;

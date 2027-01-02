@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // Cells_Broadcast_Completed_List is a SEQUENCE OF type
 pub const Cells_Broadcast_Completed_List = []root.Cells_Broadcast_Completed_List_ItemIEs;
@@ -11,7 +12,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const Cells_Broadcast_Completed_List)
     b.setPath("Cells_Broadcast_Completed_List");
     try runtime.encodeList(b, root.Cells_Broadcast_Completed_List_ItemIEs, v.*, 1, root.maxCellingNBDU, false, struct {
         fn item(enc: *runtime.Encoder, item_val: *const root.Cells_Broadcast_Completed_List_ItemIEs) runtime.Error!void {
-            try root.encode_Cells_Broadcast_Completed_List_ItemIEs(enc, &item_val.*);
+            try internal.encode_Cells_Broadcast_Completed_List_ItemIEs(enc, &item_val.*);
         }
     }.item);
 }
@@ -22,7 +23,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!Cells_Broadcast_Completed_L
     b.setPath("Cells_Broadcast_Completed_List");
     return try runtime.decodeList(b, root.Cells_Broadcast_Completed_List_ItemIEs, 1, root.maxCellingNBDU, false, struct {
         fn item(dec: *runtime.Decoder) runtime.Error!root.Cells_Broadcast_Completed_List_ItemIEs {
-            return try root.decode_Cells_Broadcast_Completed_List_ItemIEs(dec);
+            return try internal.decode_Cells_Broadcast_Completed_List_ItemIEs(dec);
         }
     }.item);
 }

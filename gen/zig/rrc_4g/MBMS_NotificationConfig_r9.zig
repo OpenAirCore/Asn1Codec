@@ -3,34 +3,55 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
+
+pub const MBMS_NotificationConfig_r9_NotificationRepetitionCoeff_r9 = enum(i64) { n2 = 0, n4 = 1, };
 
 // MBMS_NotificationConfig_r9 is a SEQUENCE type
 pub const MBMS_NotificationConfig_r9 = struct {
-    notification_repetition_coeff_r9: i64 = 0,
+    notification_repetition_coeff_r9: MBMS_NotificationConfig_r9_NotificationRepetitionCoeff_r9 = @as(MBMS_NotificationConfig_r9_NotificationRepetitionCoeff_r9, .n2),
     notification_offset_r9: i64 = 0,
     notification_sf_index_r9: i64 = 0,
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const MBMS_NotificationConfig_r9) runtime.Error!void {
     b.setPath("MBMS_NotificationConfig_r9");
     b.setPath("MBMS_NotificationConfig_r9.notificationRepetitionCoeff-r9");
-    try b.encodeEnumerated(@as(i64, v.notification_repetition_coeff_r9), 2);
+    const _enum_int_1257: i64 = @intFromEnum(v.notification_repetition_coeff_r9);
+    try b.encodeEnumerated(_enum_int_1257, 2);
     b.setPath("MBMS_NotificationConfig_r9.notificationOffset-r9");
     try b.encodeConstrainedInt(@as(i64, v.notification_offset_r9), 0, 10);
     b.setPath("MBMS_NotificationConfig_r9.notificationSF-Index-r9");
@@ -43,7 +64,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!MBMS_NotificationConfig_r9 
     b.setPath("MBMS_NotificationConfig_r9");
     var v: MBMS_NotificationConfig_r9 = .{};
     b.setPath("MBMS_NotificationConfig_r9.notificationRepetitionCoeff-r9");
-    v.notification_repetition_coeff_r9 = try b.decodeEnumerated(2);
+    v.notification_repetition_coeff_r9 = @enumFromInt(try b.decodeEnumerated(2));
     b.setPath("MBMS_NotificationConfig_r9.notificationOffset-r9");
     v.notification_offset_r9 = try b.decodeConstrainedInt(0, 10);
     b.setPath("MBMS_NotificationConfig_r9.notificationSF-Index-r9");

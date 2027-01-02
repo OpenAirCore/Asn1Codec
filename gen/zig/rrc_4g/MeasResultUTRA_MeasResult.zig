@@ -3,31 +3,51 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
+
+pub const MeasResultUTRA_MeasResult_PrimaryPLMN_Suitable_r12 = enum(i64) { true = 0, };
 
 // MeasResultUTRA_MeasResult is a SEQUENCE type
 pub const MeasResultUTRA_MeasResult = struct {
     utra_rscp: ?i64 = null,
     utra_ec_n0: ?i64 = null,
     additional_si_info_r9: ?root.AdditionalSI_Info_r9 = null,
-    primary_plmn_suitable_r12: ?i64 = null,
+    primary_plmn_suitable_r12: ?MeasResultUTRA_MeasResult_PrimaryPLMN_Suitable_r12 = null,
     unknown_extension_payloads: []?[]u8 = &.{},
     unknown_extension_raw: runtime.BitString = .{},
     pub fn useTypedExtensions(self: *@This()) void { self.unknown_extension_raw = .{}; }
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
@@ -80,7 +100,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const MeasResultUTRA_MeasResult) runt
                 group_payload_0.setPath("MeasResultUTRA_MeasResult.additionalSI-Info-r9");
                 if (v.additional_si_info_r9) |*val| {
                     runtime.ignore(val);
-                    try root.encode_AdditionalSI_Info_r9(group_payload_0, &val.*);
+                    try internal.encode_AdditionalSI_Info_r9(group_payload_0, &val.*);
                 }
             }
             const _group_bytes = group_payload_0.bytes();
@@ -101,7 +121,8 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const MeasResultUTRA_MeasResult) runt
                 group_payload_1.setPath("MeasResultUTRA_MeasResult.primaryPLMN-Suitable-r12");
                 if (v.primary_plmn_suitable_r12) |*val| {
                     runtime.ignore(val);
-                    try group_payload_1.encodeEnumerated(@as(i64, val.*), 1);
+                    const _enum_int_1825: i64 = @intFromEnum(val.*);
+                    try group_payload_1.encodeEnumerated(_enum_int_1825, 1);
                 }
             }
             const _group_bytes = group_payload_1.bytes();
@@ -171,7 +192,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!MeasResultUTRA_MeasResult {
                     const p_0 = try payload.decodeBoolean();
                     if (p_0) {
                         payload.setPath("MeasResultUTRA_MeasResult.additionalSI-Info-r9");
-                        v.additional_si_info_r9 = try root.decode_AdditionalSI_Info_r9(payload);
+                        v.additional_si_info_r9 = try internal.decode_AdditionalSI_Info_r9(payload);
                     } else {
                         v.additional_si_info_r9 = null;
                     }
@@ -180,7 +201,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!MeasResultUTRA_MeasResult {
                     const p_0 = try payload.decodeBoolean();
                     if (p_0) {
                         payload.setPath("MeasResultUTRA_MeasResult.primaryPLMN-Suitable-r12");
-                        v.primary_plmn_suitable_r12 = try payload.decodeEnumerated(1);
+                        v.primary_plmn_suitable_r12 = @enumFromInt(try payload.decodeEnumerated(1));
                     } else {
                         v.primary_plmn_suitable_r12 = null;
                     }

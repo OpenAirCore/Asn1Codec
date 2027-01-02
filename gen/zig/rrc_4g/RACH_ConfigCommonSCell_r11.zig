@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // RACH_ConfigCommonSCell_r11 is a SEQUENCE type
 pub const RACH_ConfigCommonSCell_r11 = struct {
@@ -12,20 +13,37 @@ pub const RACH_ConfigCommonSCell_r11 = struct {
     unknown_extension_raw: runtime.BitString = .{},
     pub fn useTypedExtensions(self: *@This()) void { self.unknown_extension_raw = .{}; }
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
@@ -34,9 +52,9 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const RACH_ConfigCommonSCell_r11) run
     const has_extensions: bool = v.unknown_extension_payloads.len > 0 or v.unknown_extension_raw.bit_len > 0;
     try b.encodeBoolean(has_extensions);
     b.setPath("RACH_ConfigCommonSCell_r11.powerRampingParameters-r11");
-    try root.encode_PowerRampingParameters(b, &v.power_ramping_parameters_r11);
+    try internal.encode_PowerRampingParameters(b, &v.power_ramping_parameters_r11);
     b.setPath("RACH_ConfigCommonSCell_r11.ra-SupervisionInfo-r11");
-    try root.encode_RACH_ConfigCommonSCell_r11_Ra_SupervisionInfo_r11(b, &v.ra_supervision_info_r11);
+    try internal.encode_RACH_ConfigCommonSCell_r11_Ra_SupervisionInfo_r11(b, &v.ra_supervision_info_r11);
     if (has_extensions) {
         if (v.unknown_extension_raw.bit_len > 0) {
             try b.writeBitStringRaw(v.unknown_extension_raw);
@@ -69,9 +87,9 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!RACH_ConfigCommonSCell_r11 
     var v: RACH_ConfigCommonSCell_r11 = .{};
     const has_extensions = try b.decodeBoolean();
     b.setPath("RACH_ConfigCommonSCell_r11.powerRampingParameters-r11");
-    v.power_ramping_parameters_r11 = try root.decode_PowerRampingParameters(b);
+    v.power_ramping_parameters_r11 = try internal.decode_PowerRampingParameters(b);
     b.setPath("RACH_ConfigCommonSCell_r11.ra-SupervisionInfo-r11");
-    v.ra_supervision_info_r11 = try root.decode_RACH_ConfigCommonSCell_r11_Ra_SupervisionInfo_r11(b);
+    v.ra_supervision_info_r11 = try internal.decode_RACH_ConfigCommonSCell_r11_Ra_SupervisionInfo_r11(b);
     v.unknown_extension_payloads = &.{};
     v.unknown_extension_raw = .{};
     if (has_extensions) {

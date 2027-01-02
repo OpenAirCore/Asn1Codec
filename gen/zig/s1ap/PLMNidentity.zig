@@ -3,22 +3,23 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // PLMNidentity is a reference to TBCD_STRING
 pub const PLMNidentity = root.TBCD_STRING;
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const PLMNidentity) runtime.Error!void {
     b.setPath("PLMNidentity");
-    return root.encode_TBCD_STRING(b, v);
+    return internal.encode_TBCD_STRING(b, v);
 }
 
 pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!PLMNidentity {
     try b.enter();
     defer b.leave();
     b.setPath("PLMNidentity");
-    return root.decode_TBCD_STRING(b);
+    return internal.decode_TBCD_STRING(b);
 }
 
 pub fn validateImpl(v: *const PLMNidentity) runtime.Error!void {
-    return root.validate_TBCD_STRING(v);
+    return internal.validate_TBCD_STRING(v);
 }

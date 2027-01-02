@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // SatListRelatedDataList is a SEQUENCE OF type
 pub const SatListRelatedDataList = []root.SatListRelatedDataElement;
@@ -11,7 +12,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const SatListRelatedDataList) runtime
     b.setPath("SatListRelatedDataList");
     try runtime.encodeList(b, root.SatListRelatedDataElement, v.*, 1, 64, false, struct {
         fn item(enc: *runtime.Encoder, item_val: *const root.SatListRelatedDataElement) runtime.Error!void {
-            try root.encode_SatListRelatedDataElement(enc, &item_val.*);
+            try internal.encode_SatListRelatedDataElement(enc, &item_val.*);
         }
     }.item);
 }
@@ -22,7 +23,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SatListRelatedDataList {
     b.setPath("SatListRelatedDataList");
     return try runtime.decodeList(b, root.SatListRelatedDataElement, 1, 64, false, struct {
         fn item(dec: *runtime.Decoder) runtime.Error!root.SatListRelatedDataElement {
-            return try root.decode_SatListRelatedDataElement(dec);
+            return try internal.decode_SatListRelatedDataElement(dec);
         }
     }.item);
 }

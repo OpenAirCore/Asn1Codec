@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // Ncd_SSB_RedCapInitialBWP_SDT is an OCTET STRING type
 pub const Ncd_SSB_RedCapInitialBWP_SDT = []u8;

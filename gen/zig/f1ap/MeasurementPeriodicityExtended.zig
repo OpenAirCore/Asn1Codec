@@ -3,18 +3,31 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // MeasurementPeriodicityExtended is an ENUMERATED type
-pub const MeasurementPeriodicityExtended = i64;
+pub const MeasurementPeriodicityExtended = enum(i64) {
+    ms160 = 0,
+    ms320 = 1,
+    ms1280 = 2,
+    ms2560 = 3,
+    ms61440 = 4,
+    ms81920 = 5,
+    ms368640 = 6,
+    ms737280 = 7,
+    ms1843200 = 8,
+    _,
+};
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const MeasurementPeriodicityExtended) runtime.Error!void {
     b.setPath("MeasurementPeriodicityExtended");
-    if (v.* < 9) {
+    const _int: i64 = @intFromEnum(v.*);
+    if (_int < 9) {
         try b.encodeBoolean(false);
-        try b.encodeConstrainedInt(v.*, 0, 8);
+        try b.encodeConstrainedInt(_int, 0, 8);
     } else {
         try b.encodeBoolean(true);
-        try b.encodeNormallySmallLength(v.* - 9);
+        try b.encodeNormallySmallLength(_int - 9);
     }
 }
 
@@ -25,9 +38,22 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!MeasurementPeriodicityExten
     const ext = try b.decodeBoolean();
     if (ext) {
         const ns = try b.decodeNormallySmallLength();
-        return 9 + ns;
+        const _raw = std.math.add(i64, 9, ns) catch return b.fail(error.ConstraintViolation);
+        return @enumFromInt(_raw);
     }
-    return try b.decodeConstrainedInt(0, 8);
+    const _raw = try b.decodeConstrainedInt(0, 8);
+    return switch (_raw) {
+        0 => .ms160,
+        1 => .ms320,
+        2 => .ms1280,
+        3 => .ms2560,
+        4 => .ms61440,
+        5 => .ms81920,
+        6 => .ms368640,
+        7 => .ms737280,
+        8 => .ms1843200,
+        else => return b.fail(error.InvalidEnum),
+    };
 }
 
 pub fn validateImpl(v: *const MeasurementPeriodicityExtended) runtime.Error!void { _ = v; }

@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // RRCReconfiguration_IEs is a SEQUENCE type
 pub const RRCReconfiguration_IEs = struct {
@@ -14,27 +15,44 @@ pub const RRCReconfiguration_IEs = struct {
     late_non_critical_extension: ?[]u8 = null,
     non_critical_extension: ?root.RRCReconfiguration_v1530_IEs = null,
     non_critical_extension_trailing_raw: ?runtime.BitString = null,
-    pub fn setSecondaryCellGroupRaw(self: *@This(), data: []const u8) runtime.Error!void { self.secondary_cell_group_raw = data; self.secondary_cell_group = null; }
+    pub fn setSecondaryCellGroupRaw(self: *@This(), data: []const u8) void { self.secondary_cell_group_raw = data; self.secondary_cell_group = null; }
     pub fn getSecondaryCellGroupRaw(self: *const @This()) ?[]const u8 { return self.secondary_cell_group_raw; }
     pub fn useSecondaryCellGroupTyped(self: *@This()) void { self.secondary_cell_group_raw = null; self.secondary_cell_group_raw_decode_error = null; }
     pub fn SecondaryCellGroupDecodeError(self: *const @This()) ?runtime.Error { return self.secondary_cell_group_raw_decode_error; }
-    pub fn setContainingRaw(self: *@This(), data: []const u8) runtime.Error!void { return self.setSecondaryCellGroupRaw(data); }
+    pub fn setContainingRaw(self: *@This(), data: []const u8) void { self.setSecondaryCellGroupRaw(data); }
     pub fn getContainingRaw(self: *const @This()) ?[]const u8 { return self.getSecondaryCellGroupRaw(); }
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
@@ -49,7 +67,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const RRCReconfiguration_IEs) runtime
         b.setPath("RRCReconfiguration_IEs.radioBearerConfig");
         if (v.radio_bearer_config) |*val| {
             runtime.ignore(val);
-            try root.encode_RadioBearerConfig(b, &val.*);
+            try internal.encode_RadioBearerConfig(b, &val.*);
         }
     }
     if ((v.secondary_cell_group != null or v.secondary_cell_group_raw != null)) {
@@ -59,7 +77,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const RRCReconfiguration_IEs) runtime
         } else if (v.secondary_cell_group) |typed_val| {
             var child_secondary_cell_group = b.newChild();
             defer child_secondary_cell_group.deinit();
-            try root.encode_CellGroupConfig(&child_secondary_cell_group, typed_val);
+            try internal.encode_CellGroupConfig(&child_secondary_cell_group, typed_val);
             try b.encodeOctetString(child_secondary_cell_group.bytes(), 0, -1);
         } else {
             return b.fail(error.ConstraintViolation);
@@ -69,7 +87,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const RRCReconfiguration_IEs) runtime
         b.setPath("RRCReconfiguration_IEs.measConfig");
         if (v.meas_config) |*val| {
             runtime.ignore(val);
-            try root.encode_MeasConfig(b, &val.*);
+            try internal.encode_MeasConfig(b, &val.*);
         }
     }
     if (v.late_non_critical_extension != null) {
@@ -99,7 +117,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!RRCReconfiguration_IEs {
     const _p_4 = try b.decodeBoolean();
     if (_p_0) {
         b.setPath("RRCReconfiguration_IEs.radioBearerConfig");
-        v.radio_bearer_config = try root.decode_RadioBearerConfig(b);
+        v.radio_bearer_config = try internal.decode_RadioBearerConfig(b);
     } else {
         v.radio_bearer_config = null;
     }
@@ -109,7 +127,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!RRCReconfiguration_IEs {
         v.secondary_cell_group_raw = data_secondary_cell_group;
         v.secondary_cell_group_raw_decode_error = null;
         var payload_secondary_cell_group = b.childNoDiag(data_secondary_cell_group);
-        const ptr_secondary_cell_group_val = root.decode_CellGroupConfig(&payload_secondary_cell_group) catch |err| blk: {
+        const ptr_secondary_cell_group_val = internal.decode_CellGroupConfig(&payload_secondary_cell_group) catch |err| blk: {
                 v.secondary_cell_group_raw_decode_error = err;
                 v.secondary_cell_group = null;
             break :blk null;
@@ -128,7 +146,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!RRCReconfiguration_IEs {
     }
     if (_p_2) {
         b.setPath("RRCReconfiguration_IEs.measConfig");
-        v.meas_config = try root.decode_MeasConfig(b);
+        v.meas_config = try internal.decode_MeasConfig(b);
     } else {
         v.meas_config = null;
     }

@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // AggregatedPosSRSResourceIDList is a SEQUENCE OF type
 pub const AggregatedPosSRSResourceIDList = []root.Aggregated_PosSRS_Resource_ID_Item;
@@ -11,7 +12,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const AggregatedPosSRSResourceIDList)
     b.setPath("AggregatedPosSRSResourceIDList");
     try runtime.encodeList(b, root.Aggregated_PosSRS_Resource_ID_Item, v.*, 2, 3, false, struct {
         fn item(enc: *runtime.Encoder, item_val: *const root.Aggregated_PosSRS_Resource_ID_Item) runtime.Error!void {
-            try root.encode_Aggregated_PosSRS_Resource_ID_Item(enc, &item_val.*);
+            try internal.encode_Aggregated_PosSRS_Resource_ID_Item(enc, &item_val.*);
         }
     }.item);
 }
@@ -22,7 +23,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!AggregatedPosSRSResourceIDL
     b.setPath("AggregatedPosSRSResourceIDList");
     return try runtime.decodeList(b, root.Aggregated_PosSRS_Resource_ID_Item, 2, 3, false, struct {
         fn item(dec: *runtime.Decoder) runtime.Error!root.Aggregated_PosSRS_Resource_ID_Item {
-            return try root.decode_Aggregated_PosSRS_Resource_ID_Item(dec);
+            return try internal.decode_Aggregated_PosSRS_Resource_ID_Item(dec);
         }
     }.item);
 }

@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // CSI_AperiodicTriggerStateList is a SEQUENCE OF type
 pub const CSI_AperiodicTriggerStateList = []root.CSI_AperiodicTriggerState;
@@ -11,7 +12,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const CSI_AperiodicTriggerStateList) 
     b.setPath("CSI_AperiodicTriggerStateList");
     try runtime.encodeList(b, root.CSI_AperiodicTriggerState, v.*, 1, 128, false, struct {
         fn item(enc: *runtime.Encoder, item_val: *const root.CSI_AperiodicTriggerState) runtime.Error!void {
-            try root.encode_CSI_AperiodicTriggerState(enc, &item_val.*);
+            try internal.encode_CSI_AperiodicTriggerState(enc, &item_val.*);
         }
     }.item);
 }
@@ -22,7 +23,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!CSI_AperiodicTriggerStateLi
     b.setPath("CSI_AperiodicTriggerStateList");
     return try runtime.decodeList(b, root.CSI_AperiodicTriggerState, 1, 128, false, struct {
         fn item(dec: *runtime.Decoder) runtime.Error!root.CSI_AperiodicTriggerState {
-            return try root.decode_CSI_AperiodicTriggerState(dec);
+            return try internal.decode_CSI_AperiodicTriggerState(dec);
         }
     }.item);
 }

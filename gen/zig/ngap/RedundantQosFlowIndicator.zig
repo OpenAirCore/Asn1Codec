@@ -3,20 +3,30 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // RedundantQosFlowIndicator is an ENUMERATED type
-pub const RedundantQosFlowIndicator = i64;
+pub const RedundantQosFlowIndicator = enum(i64) {
+    true = 0,
+    false = 1,
+};
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const RedundantQosFlowIndicator) runtime.Error!void {
     b.setPath("RedundantQosFlowIndicator");
-    try b.encodeEnumerated(v.*, 2);
+    const _int: i64 = @intFromEnum(v.*);
+    try b.encodeEnumerated(_int, 2);
 }
 
 pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!RedundantQosFlowIndicator {
     try b.enter();
     defer b.leave();
     b.setPath("RedundantQosFlowIndicator");
-    return try b.decodeEnumerated(2);
+    const _raw = try b.decodeEnumerated(2);
+    return switch (_raw) {
+        0 => .true,
+        1 => .false,
+        else => return b.fail(error.InvalidEnum),
+    };
 }
 
 pub fn validateImpl(v: *const RedundantQosFlowIndicator) runtime.Error!void { _ = v; }

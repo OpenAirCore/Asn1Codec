@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // QoS_Flow_Identifier is an INTEGER type
 pub const QoS_Flow_Identifier = i64;

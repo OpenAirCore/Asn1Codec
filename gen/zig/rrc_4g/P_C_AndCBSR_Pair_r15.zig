@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // P_C_AndCBSR_Pair_r15 is a SEQUENCE OF type
 pub const P_C_AndCBSR_Pair_r15 = []root.P_C_AndCBSR_r15;
@@ -11,7 +12,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const P_C_AndCBSR_Pair_r15) runtime.E
     b.setPath("P_C_AndCBSR_Pair_r15");
     try runtime.encodeList(b, root.P_C_AndCBSR_r15, v.*, 1, 2, false, struct {
         fn item(enc: *runtime.Encoder, item_val: *const root.P_C_AndCBSR_r15) runtime.Error!void {
-            try root.encode_P_C_AndCBSR_r15(enc, &item_val.*);
+            try internal.encode_P_C_AndCBSR_r15(enc, &item_val.*);
         }
     }.item);
 }
@@ -22,7 +23,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!P_C_AndCBSR_Pair_r15 {
     b.setPath("P_C_AndCBSR_Pair_r15");
     return try runtime.decodeList(b, root.P_C_AndCBSR_r15, 1, 2, false, struct {
         fn item(dec: *runtime.Decoder) runtime.Error!root.P_C_AndCBSR_r15 {
-            return try root.decode_P_C_AndCBSR_r15(dec);
+            return try internal.decode_P_C_AndCBSR_r15(dec);
         }
     }.item);
 }

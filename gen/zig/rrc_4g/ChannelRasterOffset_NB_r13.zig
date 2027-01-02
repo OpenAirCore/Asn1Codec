@@ -3,20 +3,34 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // ChannelRasterOffset_NB_r13 is an ENUMERATED type
-pub const ChannelRasterOffset_NB_r13 = i64;
+pub const ChannelRasterOffset_NB_r13 = enum(i64) {
+    khz_7dot5 = 0,
+    khz_2dot5 = 1,
+    khz2dot5 = 2,
+    khz7dot5 = 3,
+};
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const ChannelRasterOffset_NB_r13) runtime.Error!void {
     b.setPath("ChannelRasterOffset_NB_r13");
-    try b.encodeEnumerated(v.*, 4);
+    const _int: i64 = @intFromEnum(v.*);
+    try b.encodeEnumerated(_int, 4);
 }
 
 pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!ChannelRasterOffset_NB_r13 {
     try b.enter();
     defer b.leave();
     b.setPath("ChannelRasterOffset_NB_r13");
-    return try b.decodeEnumerated(4);
+    const _raw = try b.decodeEnumerated(4);
+    return switch (_raw) {
+        0 => .khz_7dot5,
+        1 => .khz_2dot5,
+        2 => .khz2dot5,
+        3 => .khz7dot5,
+        else => return b.fail(error.InvalidEnum),
+    };
 }
 
 pub fn validateImpl(v: *const ChannelRasterOffset_NB_r13) runtime.Error!void { _ = v; }

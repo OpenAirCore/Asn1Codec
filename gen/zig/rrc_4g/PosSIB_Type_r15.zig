@@ -3,31 +3,52 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
+
+pub const PosSIB_Type_r15_Encrypted_r15 = enum(i64) { true = 0, };
+pub const PosSIB_Type_r15_PosSibType_r15 = enum(i64) { pos_sib_type1_1 = 0, pos_sib_type1_2 = 1, pos_sib_type1_3 = 2, pos_sib_type1_4 = 3, pos_sib_type1_5 = 4, pos_sib_type1_6 = 5, pos_sib_type1_7 = 6, pos_sib_type2_1 = 7, pos_sib_type2_2 = 8, pos_sib_type2_3 = 9, pos_sib_type2_4 = 10, pos_sib_type2_5 = 11, pos_sib_type2_6 = 12, pos_sib_type2_7 = 13, pos_sib_type2_8 = 14, pos_sib_type2_9 = 15, pos_sib_type2_10 = 16, pos_sib_type2_11 = 17, pos_sib_type2_12 = 18, pos_sib_type2_13 = 19, pos_sib_type2_14 = 20, pos_sib_type2_15 = 21, pos_sib_type2_16 = 22, pos_sib_type2_17 = 23, pos_sib_type2_18 = 24, pos_sib_type2_19 = 25, pos_sib_type3_1 = 26, pos_sib_type1_8_v1610 = 27, pos_sib_type2_20_v1610 = 28, pos_sib_type2_21_v1610 = 29, pos_sib_type2_22_v1610 = 30, pos_sib_type2_23_v1610 = 31, pos_sib_type2_24_v1610 = 32, pos_sib_type2_25_v1610 = 33, pos_sib_type4_1_v1610 = 34, pos_sib_type5_1_v1610 = 35, pos_sib_type1_9_v1700 = 36, pos_sib_type1_10_v1700 = 37, pos_sib_type2_17a_v1770 = 38, pos_sib_type2_18a_v1770 = 39, pos_sib_type2_20a_v1770 = 40, pos_sib_type1_11_v1800 = 41, pos_sib_type1_12_v1800 = 42, pos_sib_type2_26_v1800 = 43, pos_sib_type2_27_v1800 = 44, _, };
 
 // PosSIB_Type_r15 is a SEQUENCE type
 pub const PosSIB_Type_r15 = struct {
-    encrypted_r15: ?i64 = null,
+    encrypted_r15: ?PosSIB_Type_r15_Encrypted_r15 = null,
     gnss_id_r15: ?root.GNSS_ID_r15 = null,
     sbas_id_r15: ?root.SBAS_ID_r15 = null,
-    pos_sib_type_r15: i64 = 0,
+    pos_sib_type_r15: PosSIB_Type_r15_PosSibType_r15 = @as(PosSIB_Type_r15_PosSibType_r15, .pos_sib_type1_1),
     unknown_extension_payloads: []?[]u8 = &.{},
     unknown_extension_raw: runtime.BitString = .{},
     pub fn useTypedExtensions(self: *@This()) void { self.unknown_extension_raw = .{}; }
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
@@ -42,30 +63,32 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const PosSIB_Type_r15) runtime.Error!
         b.setPath("PosSIB_Type_r15.encrypted-r15");
         if (v.encrypted_r15) |*val| {
             runtime.ignore(val);
-            try b.encodeEnumerated(@as(i64, val.*), 1);
+            const _enum_int_163: i64 = @intFromEnum(val.*);
+            try b.encodeEnumerated(_enum_int_163, 1);
         }
     }
     if (v.gnss_id_r15 != null) {
         b.setPath("PosSIB_Type_r15.gnss-id-r15");
         if (v.gnss_id_r15) |*val| {
             runtime.ignore(val);
-            try root.encode_GNSS_ID_r15(b, &val.*);
+            try internal.encode_GNSS_ID_r15(b, &val.*);
         }
     }
     if (v.sbas_id_r15 != null) {
         b.setPath("PosSIB_Type_r15.sbas-id-r15");
         if (v.sbas_id_r15) |*val| {
             runtime.ignore(val);
-            try root.encode_SBAS_ID_r15(b, &val.*);
+            try internal.encode_SBAS_ID_r15(b, &val.*);
         }
     }
     b.setPath("PosSIB_Type_r15.posSibType-r15");
-    if (v.pos_sib_type_r15 < 27) {
+    const _enum_int_164: i64 = @intFromEnum(v.pos_sib_type_r15);
+    if (_enum_int_164 < 27) {
         try b.encodeBoolean(false);
-        try b.encodeConstrainedInt(@as(i64, v.pos_sib_type_r15), 0, 26);
+        try b.encodeConstrainedInt(_enum_int_164, 0, 26);
     } else {
         try b.encodeBoolean(true);
-        try b.encodeNormallySmallLength(@as(i64, v.pos_sib_type_r15) - 27);
+        try b.encodeNormallySmallLength(_enum_int_164 - 27);
     }
     if (has_extensions) {
         if (v.unknown_extension_raw.bit_len > 0) {
@@ -103,29 +126,30 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!PosSIB_Type_r15 {
     const _p_2 = try b.decodeBoolean();
     if (_p_0) {
         b.setPath("PosSIB_Type_r15.encrypted-r15");
-        v.encrypted_r15 = try b.decodeEnumerated(1);
+        v.encrypted_r15 = @enumFromInt(try b.decodeEnumerated(1));
     } else {
         v.encrypted_r15 = null;
     }
     if (_p_1) {
         b.setPath("PosSIB_Type_r15.gnss-id-r15");
-        v.gnss_id_r15 = try root.decode_GNSS_ID_r15(b);
+        v.gnss_id_r15 = try internal.decode_GNSS_ID_r15(b);
     } else {
         v.gnss_id_r15 = null;
     }
     if (_p_2) {
         b.setPath("PosSIB_Type_r15.sbas-id-r15");
-        v.sbas_id_r15 = try root.decode_SBAS_ID_r15(b);
+        v.sbas_id_r15 = try internal.decode_SBAS_ID_r15(b);
     } else {
         v.sbas_id_r15 = null;
     }
     b.setPath("PosSIB_Type_r15.posSibType-r15");
-    const _ext_val_3 = try b.decodeBoolean();
-    if (_ext_val_3) {
-        const _ns_val_4 = try b.decodeNormallySmallLength();
-        v.pos_sib_type_r15 = 27 + _ns_val_4;
+    const _ext_val_165 = try b.decodeBoolean();
+    if (_ext_val_165) {
+        const _ns_val_166 = try b.decodeNormallySmallLength();
+        const _enum_raw_167 = std.math.add(i64, 27, _ns_val_166) catch return b.fail(error.ConstraintViolation);
+        v.pos_sib_type_r15 = @enumFromInt(_enum_raw_167);
     } else {
-        v.pos_sib_type_r15 = try b.decodeConstrainedInt(0, 26);
+        v.pos_sib_type_r15 = @enumFromInt(try b.decodeConstrainedInt(0, 26));
     }
     v.unknown_extension_payloads = &.{};
     v.unknown_extension_raw = .{};

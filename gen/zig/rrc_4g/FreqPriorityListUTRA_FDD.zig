@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // FreqPriorityListUTRA_FDD is a SEQUENCE OF type
 pub const FreqPriorityListUTRA_FDD = []root.FreqPriorityUTRA_FDD;
@@ -11,7 +12,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const FreqPriorityListUTRA_FDD) runti
     b.setPath("FreqPriorityListUTRA_FDD");
     try runtime.encodeList(b, root.FreqPriorityUTRA_FDD, v.*, 1, 16, false, struct {
         fn item(enc: *runtime.Encoder, item_val: *const root.FreqPriorityUTRA_FDD) runtime.Error!void {
-            try root.encode_FreqPriorityUTRA_FDD(enc, &item_val.*);
+            try internal.encode_FreqPriorityUTRA_FDD(enc, &item_val.*);
         }
     }.item);
 }
@@ -22,7 +23,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!FreqPriorityListUTRA_FDD {
     b.setPath("FreqPriorityListUTRA_FDD");
     return try runtime.decodeList(b, root.FreqPriorityUTRA_FDD, 1, 16, false, struct {
         fn item(dec: *runtime.Decoder) runtime.Error!root.FreqPriorityUTRA_FDD {
-            return try root.decode_FreqPriorityUTRA_FDD(dec);
+            return try internal.decode_FreqPriorityUTRA_FDD(dec);
         }
     }.item);
 }

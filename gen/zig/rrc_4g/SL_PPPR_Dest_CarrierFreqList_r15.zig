@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // SL_PPPR_Dest_CarrierFreqList_r15 is a SEQUENCE OF type
 pub const SL_PPPR_Dest_CarrierFreqList_r15 = []root.SL_PPPR_Dest_CarrierFreq;
@@ -11,7 +12,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const SL_PPPR_Dest_CarrierFreqList_r1
     b.setPath("SL_PPPR_Dest_CarrierFreqList_r15");
     try runtime.encodeList(b, root.SL_PPPR_Dest_CarrierFreq, v.*, 1, 16, false, struct {
         fn item(enc: *runtime.Encoder, item_val: *const root.SL_PPPR_Dest_CarrierFreq) runtime.Error!void {
-            try root.encode_SL_PPPR_Dest_CarrierFreq(enc, &item_val.*);
+            try internal.encode_SL_PPPR_Dest_CarrierFreq(enc, &item_val.*);
         }
     }.item);
 }
@@ -22,7 +23,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SL_PPPR_Dest_CarrierFreqLis
     b.setPath("SL_PPPR_Dest_CarrierFreqList_r15");
     return try runtime.decodeList(b, root.SL_PPPR_Dest_CarrierFreq, 1, 16, false, struct {
         fn item(dec: *runtime.Decoder) runtime.Error!root.SL_PPPR_Dest_CarrierFreq {
-            return try root.decode_SL_PPPR_Dest_CarrierFreq(dec);
+            return try internal.decode_SL_PPPR_Dest_CarrierFreq(dec);
         }
     }.item);
 }

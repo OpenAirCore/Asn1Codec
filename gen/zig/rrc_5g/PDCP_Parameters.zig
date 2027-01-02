@@ -3,45 +3,80 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
+
+pub const PDCP_Parameters_MaxNumberROHC_ContextSessions = enum(i64) { cs2 = 0, cs4 = 1, cs8 = 2, cs12 = 3, cs16 = 4, cs24 = 5, cs32 = 6, cs48 = 7, cs64 = 8, cs128 = 9, cs256 = 10, cs512 = 11, cs1024 = 12, cs16384 = 13, spare2 = 14, spare1 = 15, };
+pub const PDCP_Parameters_UplinkOnlyROHC_Profiles = enum(i64) { supported = 0, };
+pub const PDCP_Parameters_ContinueROHC_Context = enum(i64) { supported = 0, };
+pub const PDCP_Parameters_OutOfOrderDelivery = enum(i64) { supported = 0, };
+pub const PDCP_Parameters_ShortSN = enum(i64) { supported = 0, };
+pub const PDCP_Parameters_Pdcp_DuplicationSRB = enum(i64) { supported = 0, };
+pub const PDCP_Parameters_Pdcp_DuplicationMCG_OrSCG_DRB = enum(i64) { supported = 0, };
+pub const PDCP_Parameters_Drb_IAB_r16 = enum(i64) { supported = 0, };
+pub const PDCP_Parameters_Non_DRB_IAB_r16 = enum(i64) { supported = 0, };
+pub const PDCP_Parameters_ExtendedDiscardTimer_r16 = enum(i64) { supported = 0, };
+pub const PDCP_Parameters_ContinueEHC_Context_r16 = enum(i64) { supported = 0, };
+pub const PDCP_Parameters_Ehc_r16 = enum(i64) { supported = 0, };
+pub const PDCP_Parameters_MaxNumberEHC_Contexts_r16 = enum(i64) { cs2 = 0, cs4 = 1, cs8 = 2, cs16 = 3, cs32 = 4, cs64 = 5, cs128 = 6, cs256 = 7, cs512 = 8, cs1024 = 9, cs2048 = 10, cs4096 = 11, cs8192 = 12, cs16384 = 13, cs32768 = 14, cs65536 = 15, };
+pub const PDCP_Parameters_JointEHC_ROHC_Config_r16 = enum(i64) { supported = 0, };
+pub const PDCP_Parameters_Pdcp_DuplicationMoreThanTwoRLC_r16 = enum(i64) { supported = 0, };
+pub const PDCP_Parameters_LongSN_RedCap_r17 = enum(i64) { supported = 0, };
 
 // PDCP_Parameters is a SEQUENCE type
 pub const PDCP_Parameters = struct {
     supported_rohc_profiles: root.PDCP_Parameters_SupportedROHC_Profiles = .{},
-    max_number_rohc_context_sessions: i64 = 0,
-    uplink_only_rohc_profiles: ?i64 = null,
-    continue_rohc_context: ?i64 = null,
-    out_of_order_delivery: ?i64 = null,
-    short_sn: ?i64 = null,
-    pdcp_duplication_srb: ?i64 = null,
-    pdcp_duplication_mcg_or_scg_drb: ?i64 = null,
-    drb_iab_r16: ?i64 = null,
-    non_drb_iab_r16: ?i64 = null,
-    extended_discard_timer_r16: ?i64 = null,
-    continue_ehc_context_r16: ?i64 = null,
-    ehc_r16: ?i64 = null,
-    max_number_ehc_contexts_r16: ?i64 = null,
-    joint_ehc_rohc_config_r16: ?i64 = null,
-    pdcp_duplication_more_than_two_rlc_r16: ?i64 = null,
-    long_sn_red_cap_r17: ?i64 = null,
+    max_number_rohc_context_sessions: PDCP_Parameters_MaxNumberROHC_ContextSessions = @as(PDCP_Parameters_MaxNumberROHC_ContextSessions, .cs2),
+    uplink_only_rohc_profiles: ?PDCP_Parameters_UplinkOnlyROHC_Profiles = null,
+    continue_rohc_context: ?PDCP_Parameters_ContinueROHC_Context = null,
+    out_of_order_delivery: ?PDCP_Parameters_OutOfOrderDelivery = null,
+    short_sn: ?PDCP_Parameters_ShortSN = null,
+    pdcp_duplication_srb: ?PDCP_Parameters_Pdcp_DuplicationSRB = null,
+    pdcp_duplication_mcg_or_scg_drb: ?PDCP_Parameters_Pdcp_DuplicationMCG_OrSCG_DRB = null,
+    drb_iab_r16: ?PDCP_Parameters_Drb_IAB_r16 = null,
+    non_drb_iab_r16: ?PDCP_Parameters_Non_DRB_IAB_r16 = null,
+    extended_discard_timer_r16: ?PDCP_Parameters_ExtendedDiscardTimer_r16 = null,
+    continue_ehc_context_r16: ?PDCP_Parameters_ContinueEHC_Context_r16 = null,
+    ehc_r16: ?PDCP_Parameters_Ehc_r16 = null,
+    max_number_ehc_contexts_r16: ?PDCP_Parameters_MaxNumberEHC_Contexts_r16 = null,
+    joint_ehc_rohc_config_r16: ?PDCP_Parameters_JointEHC_ROHC_Config_r16 = null,
+    pdcp_duplication_more_than_two_rlc_r16: ?PDCP_Parameters_Pdcp_DuplicationMoreThanTwoRLC_r16 = null,
+    long_sn_red_cap_r17: ?PDCP_Parameters_LongSN_RedCap_r17 = null,
     udc_r17: ?root.PDCP_Parameters_Udc_r17 = null,
     unknown_extension_payloads: []?[]u8 = &.{},
     unknown_extension_raw: runtime.BitString = .{},
     pub fn useTypedExtensions(self: *@This()) void { self.unknown_extension_raw = .{}; }
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
@@ -66,49 +101,56 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const PDCP_Parameters) runtime.Error!
     try b.encodeBoolean(v.pdcp_duplication_srb != null);
     try b.encodeBoolean(v.pdcp_duplication_mcg_or_scg_drb != null);
     b.setPath("PDCP_Parameters.supportedROHC-Profiles");
-    try root.encode_PDCP_Parameters_SupportedROHC_Profiles(b, &v.supported_rohc_profiles);
+    try internal.encode_PDCP_Parameters_SupportedROHC_Profiles(b, &v.supported_rohc_profiles);
     b.setPath("PDCP_Parameters.maxNumberROHC-ContextSessions");
-    try b.encodeEnumerated(@as(i64, v.max_number_rohc_context_sessions), 16);
+    const _enum_int_1257: i64 = @intFromEnum(v.max_number_rohc_context_sessions);
+    try b.encodeEnumerated(_enum_int_1257, 16);
     if (v.uplink_only_rohc_profiles != null) {
         b.setPath("PDCP_Parameters.uplinkOnlyROHC-Profiles");
         if (v.uplink_only_rohc_profiles) |*val| {
             runtime.ignore(val);
-            try b.encodeEnumerated(@as(i64, val.*), 1);
+            const _enum_int_1258: i64 = @intFromEnum(val.*);
+            try b.encodeEnumerated(_enum_int_1258, 1);
         }
     }
     if (v.continue_rohc_context != null) {
         b.setPath("PDCP_Parameters.continueROHC-Context");
         if (v.continue_rohc_context) |*val| {
             runtime.ignore(val);
-            try b.encodeEnumerated(@as(i64, val.*), 1);
+            const _enum_int_1259: i64 = @intFromEnum(val.*);
+            try b.encodeEnumerated(_enum_int_1259, 1);
         }
     }
     if (v.out_of_order_delivery != null) {
         b.setPath("PDCP_Parameters.outOfOrderDelivery");
         if (v.out_of_order_delivery) |*val| {
             runtime.ignore(val);
-            try b.encodeEnumerated(@as(i64, val.*), 1);
+            const _enum_int_1260: i64 = @intFromEnum(val.*);
+            try b.encodeEnumerated(_enum_int_1260, 1);
         }
     }
     if (v.short_sn != null) {
         b.setPath("PDCP_Parameters.shortSN");
         if (v.short_sn) |*val| {
             runtime.ignore(val);
-            try b.encodeEnumerated(@as(i64, val.*), 1);
+            const _enum_int_1261: i64 = @intFromEnum(val.*);
+            try b.encodeEnumerated(_enum_int_1261, 1);
         }
     }
     if (v.pdcp_duplication_srb != null) {
         b.setPath("PDCP_Parameters.pdcp-DuplicationSRB");
         if (v.pdcp_duplication_srb) |*val| {
             runtime.ignore(val);
-            try b.encodeEnumerated(@as(i64, val.*), 1);
+            const _enum_int_1262: i64 = @intFromEnum(val.*);
+            try b.encodeEnumerated(_enum_int_1262, 1);
         }
     }
     if (v.pdcp_duplication_mcg_or_scg_drb != null) {
         b.setPath("PDCP_Parameters.pdcp-DuplicationMCG-OrSCG-DRB");
         if (v.pdcp_duplication_mcg_or_scg_drb) |*val| {
             runtime.ignore(val);
-            try b.encodeEnumerated(@as(i64, val.*), 1);
+            const _enum_int_1263: i64 = @intFromEnum(val.*);
+            try b.encodeEnumerated(_enum_int_1263, 1);
         }
     }
     if (has_extensions) {
@@ -145,56 +187,64 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const PDCP_Parameters) runtime.Error!
                 group_payload_0.setPath("PDCP_Parameters.drb-IAB-r16");
                 if (v.drb_iab_r16) |*val| {
                     runtime.ignore(val);
-                    try group_payload_0.encodeEnumerated(@as(i64, val.*), 1);
+                    const _enum_int_1264: i64 = @intFromEnum(val.*);
+                    try group_payload_0.encodeEnumerated(_enum_int_1264, 1);
                 }
             }
             if (v.non_drb_iab_r16 != null) {
                 group_payload_0.setPath("PDCP_Parameters.non-DRB-IAB-r16");
                 if (v.non_drb_iab_r16) |*val| {
                     runtime.ignore(val);
-                    try group_payload_0.encodeEnumerated(@as(i64, val.*), 1);
+                    const _enum_int_1265: i64 = @intFromEnum(val.*);
+                    try group_payload_0.encodeEnumerated(_enum_int_1265, 1);
                 }
             }
             if (v.extended_discard_timer_r16 != null) {
                 group_payload_0.setPath("PDCP_Parameters.extendedDiscardTimer-r16");
                 if (v.extended_discard_timer_r16) |*val| {
                     runtime.ignore(val);
-                    try group_payload_0.encodeEnumerated(@as(i64, val.*), 1);
+                    const _enum_int_1266: i64 = @intFromEnum(val.*);
+                    try group_payload_0.encodeEnumerated(_enum_int_1266, 1);
                 }
             }
             if (v.continue_ehc_context_r16 != null) {
                 group_payload_0.setPath("PDCP_Parameters.continueEHC-Context-r16");
                 if (v.continue_ehc_context_r16) |*val| {
                     runtime.ignore(val);
-                    try group_payload_0.encodeEnumerated(@as(i64, val.*), 1);
+                    const _enum_int_1267: i64 = @intFromEnum(val.*);
+                    try group_payload_0.encodeEnumerated(_enum_int_1267, 1);
                 }
             }
             if (v.ehc_r16 != null) {
                 group_payload_0.setPath("PDCP_Parameters.ehc-r16");
                 if (v.ehc_r16) |*val| {
                     runtime.ignore(val);
-                    try group_payload_0.encodeEnumerated(@as(i64, val.*), 1);
+                    const _enum_int_1268: i64 = @intFromEnum(val.*);
+                    try group_payload_0.encodeEnumerated(_enum_int_1268, 1);
                 }
             }
             if (v.max_number_ehc_contexts_r16 != null) {
                 group_payload_0.setPath("PDCP_Parameters.maxNumberEHC-Contexts-r16");
                 if (v.max_number_ehc_contexts_r16) |*val| {
                     runtime.ignore(val);
-                    try group_payload_0.encodeEnumerated(@as(i64, val.*), 16);
+                    const _enum_int_1269: i64 = @intFromEnum(val.*);
+                    try group_payload_0.encodeEnumerated(_enum_int_1269, 16);
                 }
             }
             if (v.joint_ehc_rohc_config_r16 != null) {
                 group_payload_0.setPath("PDCP_Parameters.jointEHC-ROHC-Config-r16");
                 if (v.joint_ehc_rohc_config_r16) |*val| {
                     runtime.ignore(val);
-                    try group_payload_0.encodeEnumerated(@as(i64, val.*), 1);
+                    const _enum_int_1270: i64 = @intFromEnum(val.*);
+                    try group_payload_0.encodeEnumerated(_enum_int_1270, 1);
                 }
             }
             if (v.pdcp_duplication_more_than_two_rlc_r16 != null) {
                 group_payload_0.setPath("PDCP_Parameters.pdcp-DuplicationMoreThanTwoRLC-r16");
                 if (v.pdcp_duplication_more_than_two_rlc_r16) |*val| {
                     runtime.ignore(val);
-                    try group_payload_0.encodeEnumerated(@as(i64, val.*), 1);
+                    const _enum_int_1271: i64 = @intFromEnum(val.*);
+                    try group_payload_0.encodeEnumerated(_enum_int_1271, 1);
                 }
             }
             const _group_bytes = group_payload_0.bytes();
@@ -216,14 +266,15 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const PDCP_Parameters) runtime.Error!
                 group_payload_1.setPath("PDCP_Parameters.longSN-RedCap-r17");
                 if (v.long_sn_red_cap_r17) |*val| {
                     runtime.ignore(val);
-                    try group_payload_1.encodeEnumerated(@as(i64, val.*), 1);
+                    const _enum_int_1272: i64 = @intFromEnum(val.*);
+                    try group_payload_1.encodeEnumerated(_enum_int_1272, 1);
                 }
             }
             if (v.udc_r17 != null) {
                 group_payload_1.setPath("PDCP_Parameters.udc-r17");
                 if (v.udc_r17) |*val| {
                     runtime.ignore(val);
-                    try root.encode_PDCP_Parameters_Udc_r17(group_payload_1, &val.*);
+                    try internal.encode_PDCP_Parameters_Udc_r17(group_payload_1, &val.*);
                 }
             }
             const _group_bytes = group_payload_1.bytes();
@@ -258,42 +309,42 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!PDCP_Parameters {
     const _p_6 = try b.decodeBoolean();
     const _p_7 = try b.decodeBoolean();
     b.setPath("PDCP_Parameters.supportedROHC-Profiles");
-    v.supported_rohc_profiles = try root.decode_PDCP_Parameters_SupportedROHC_Profiles(b);
+    v.supported_rohc_profiles = try internal.decode_PDCP_Parameters_SupportedROHC_Profiles(b);
     b.setPath("PDCP_Parameters.maxNumberROHC-ContextSessions");
-    v.max_number_rohc_context_sessions = try b.decodeEnumerated(16);
+    v.max_number_rohc_context_sessions = @enumFromInt(try b.decodeEnumerated(16));
     if (_p_2) {
         b.setPath("PDCP_Parameters.uplinkOnlyROHC-Profiles");
-        v.uplink_only_rohc_profiles = try b.decodeEnumerated(1);
+        v.uplink_only_rohc_profiles = @enumFromInt(try b.decodeEnumerated(1));
     } else {
         v.uplink_only_rohc_profiles = null;
     }
     if (_p_3) {
         b.setPath("PDCP_Parameters.continueROHC-Context");
-        v.continue_rohc_context = try b.decodeEnumerated(1);
+        v.continue_rohc_context = @enumFromInt(try b.decodeEnumerated(1));
     } else {
         v.continue_rohc_context = null;
     }
     if (_p_4) {
         b.setPath("PDCP_Parameters.outOfOrderDelivery");
-        v.out_of_order_delivery = try b.decodeEnumerated(1);
+        v.out_of_order_delivery = @enumFromInt(try b.decodeEnumerated(1));
     } else {
         v.out_of_order_delivery = null;
     }
     if (_p_5) {
         b.setPath("PDCP_Parameters.shortSN");
-        v.short_sn = try b.decodeEnumerated(1);
+        v.short_sn = @enumFromInt(try b.decodeEnumerated(1));
     } else {
         v.short_sn = null;
     }
     if (_p_6) {
         b.setPath("PDCP_Parameters.pdcp-DuplicationSRB");
-        v.pdcp_duplication_srb = try b.decodeEnumerated(1);
+        v.pdcp_duplication_srb = @enumFromInt(try b.decodeEnumerated(1));
     } else {
         v.pdcp_duplication_srb = null;
     }
     if (_p_7) {
         b.setPath("PDCP_Parameters.pdcp-DuplicationMCG-OrSCG-DRB");
-        v.pdcp_duplication_mcg_or_scg_drb = try b.decodeEnumerated(1);
+        v.pdcp_duplication_mcg_or_scg_drb = @enumFromInt(try b.decodeEnumerated(1));
     } else {
         v.pdcp_duplication_mcg_or_scg_drb = null;
     }
@@ -340,49 +391,49 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!PDCP_Parameters {
                     const p_7 = try payload.decodeBoolean();
                     if (p_0) {
                         payload.setPath("PDCP_Parameters.drb-IAB-r16");
-                        v.drb_iab_r16 = try payload.decodeEnumerated(1);
+                        v.drb_iab_r16 = @enumFromInt(try payload.decodeEnumerated(1));
                     } else {
                         v.drb_iab_r16 = null;
                     }
                     if (p_1) {
                         payload.setPath("PDCP_Parameters.non-DRB-IAB-r16");
-                        v.non_drb_iab_r16 = try payload.decodeEnumerated(1);
+                        v.non_drb_iab_r16 = @enumFromInt(try payload.decodeEnumerated(1));
                     } else {
                         v.non_drb_iab_r16 = null;
                     }
                     if (p_2) {
                         payload.setPath("PDCP_Parameters.extendedDiscardTimer-r16");
-                        v.extended_discard_timer_r16 = try payload.decodeEnumerated(1);
+                        v.extended_discard_timer_r16 = @enumFromInt(try payload.decodeEnumerated(1));
                     } else {
                         v.extended_discard_timer_r16 = null;
                     }
                     if (p_3) {
                         payload.setPath("PDCP_Parameters.continueEHC-Context-r16");
-                        v.continue_ehc_context_r16 = try payload.decodeEnumerated(1);
+                        v.continue_ehc_context_r16 = @enumFromInt(try payload.decodeEnumerated(1));
                     } else {
                         v.continue_ehc_context_r16 = null;
                     }
                     if (p_4) {
                         payload.setPath("PDCP_Parameters.ehc-r16");
-                        v.ehc_r16 = try payload.decodeEnumerated(1);
+                        v.ehc_r16 = @enumFromInt(try payload.decodeEnumerated(1));
                     } else {
                         v.ehc_r16 = null;
                     }
                     if (p_5) {
                         payload.setPath("PDCP_Parameters.maxNumberEHC-Contexts-r16");
-                        v.max_number_ehc_contexts_r16 = try payload.decodeEnumerated(16);
+                        v.max_number_ehc_contexts_r16 = @enumFromInt(try payload.decodeEnumerated(16));
                     } else {
                         v.max_number_ehc_contexts_r16 = null;
                     }
                     if (p_6) {
                         payload.setPath("PDCP_Parameters.jointEHC-ROHC-Config-r16");
-                        v.joint_ehc_rohc_config_r16 = try payload.decodeEnumerated(1);
+                        v.joint_ehc_rohc_config_r16 = @enumFromInt(try payload.decodeEnumerated(1));
                     } else {
                         v.joint_ehc_rohc_config_r16 = null;
                     }
                     if (p_7) {
                         payload.setPath("PDCP_Parameters.pdcp-DuplicationMoreThanTwoRLC-r16");
-                        v.pdcp_duplication_more_than_two_rlc_r16 = try payload.decodeEnumerated(1);
+                        v.pdcp_duplication_more_than_two_rlc_r16 = @enumFromInt(try payload.decodeEnumerated(1));
                     } else {
                         v.pdcp_duplication_more_than_two_rlc_r16 = null;
                     }
@@ -392,13 +443,13 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!PDCP_Parameters {
                     const p_1 = try payload.decodeBoolean();
                     if (p_0) {
                         payload.setPath("PDCP_Parameters.longSN-RedCap-r17");
-                        v.long_sn_red_cap_r17 = try payload.decodeEnumerated(1);
+                        v.long_sn_red_cap_r17 = @enumFromInt(try payload.decodeEnumerated(1));
                     } else {
                         v.long_sn_red_cap_r17 = null;
                     }
                     if (p_1) {
                         payload.setPath("PDCP_Parameters.udc-r17");
-                        v.udc_r17 = try root.decode_PDCP_Parameters_Udc_r17(payload);
+                        v.udc_r17 = try internal.decode_PDCP_Parameters_Udc_r17(payload);
                     } else {
                         v.udc_r17 = null;
                     }

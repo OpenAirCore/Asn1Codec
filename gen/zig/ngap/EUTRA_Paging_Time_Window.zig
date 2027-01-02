@@ -3,18 +3,38 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // EUTRA_Paging_Time_Window is an ENUMERATED type
-pub const EUTRA_Paging_Time_Window = i64;
+pub const EUTRA_Paging_Time_Window = enum(i64) {
+    s1 = 0,
+    s2 = 1,
+    s3 = 2,
+    s4 = 3,
+    s5 = 4,
+    s6 = 5,
+    s7 = 6,
+    s8 = 7,
+    s9 = 8,
+    s10 = 9,
+    s11 = 10,
+    s12 = 11,
+    s13 = 12,
+    s14 = 13,
+    s15 = 14,
+    s16 = 15,
+    _,
+};
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const EUTRA_Paging_Time_Window) runtime.Error!void {
     b.setPath("EUTRA_Paging_Time_Window");
-    if (v.* < 16) {
+    const _int: i64 = @intFromEnum(v.*);
+    if (_int < 16) {
         try b.encodeBoolean(false);
-        try b.encodeConstrainedInt(v.*, 0, 15);
+        try b.encodeConstrainedInt(_int, 0, 15);
     } else {
         try b.encodeBoolean(true);
-        try b.encodeNormallySmallLength(v.* - 16);
+        try b.encodeNormallySmallLength(_int - 16);
     }
 }
 
@@ -25,9 +45,29 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!EUTRA_Paging_Time_Window {
     const ext = try b.decodeBoolean();
     if (ext) {
         const ns = try b.decodeNormallySmallLength();
-        return 16 + ns;
+        const _raw = std.math.add(i64, 16, ns) catch return b.fail(error.ConstraintViolation);
+        return @enumFromInt(_raw);
     }
-    return try b.decodeConstrainedInt(0, 15);
+    const _raw = try b.decodeConstrainedInt(0, 15);
+    return switch (_raw) {
+        0 => .s1,
+        1 => .s2,
+        2 => .s3,
+        3 => .s4,
+        4 => .s5,
+        5 => .s6,
+        6 => .s7,
+        7 => .s8,
+        8 => .s9,
+        9 => .s10,
+        10 => .s11,
+        11 => .s12,
+        12 => .s13,
+        13 => .s14,
+        14 => .s15,
+        15 => .s16,
+        else => return b.fail(error.InvalidEnum),
+    };
 }
 
 pub fn validateImpl(v: *const EUTRA_Paging_Time_Window) runtime.Error!void { _ = v; }

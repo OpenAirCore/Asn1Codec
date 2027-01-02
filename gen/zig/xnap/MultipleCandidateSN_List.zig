@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // MultipleCandidateSN_List is a SEQUENCE OF type
 pub const MultipleCandidateSN_List = []root.MultipleCandidateSN_Item;
@@ -11,7 +12,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const MultipleCandidateSN_List) runti
     b.setPath("MultipleCandidateSN_List");
     try runtime.encodeList(b, root.MultipleCandidateSN_Item, v.*, 1, root.maxnoofTargetSNs, false, struct {
         fn item(enc: *runtime.Encoder, item_val: *const root.MultipleCandidateSN_Item) runtime.Error!void {
-            try root.encode_MultipleCandidateSN_Item(enc, &item_val.*);
+            try internal.encode_MultipleCandidateSN_Item(enc, &item_val.*);
         }
     }.item);
 }
@@ -22,7 +23,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!MultipleCandidateSN_List {
     b.setPath("MultipleCandidateSN_List");
     return try runtime.decodeList(b, root.MultipleCandidateSN_Item, 1, root.maxnoofTargetSNs, false, struct {
         fn item(dec: *runtime.Decoder) runtime.Error!root.MultipleCandidateSN_Item {
-            return try root.decode_MultipleCandidateSN_Item(dec);
+            return try internal.decode_MultipleCandidateSN_Item(dec);
         }
     }.item);
 }

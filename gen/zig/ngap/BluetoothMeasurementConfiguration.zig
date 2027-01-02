@@ -3,31 +3,51 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
+
+pub const BluetoothMeasurementConfiguration_Bt_rssi = enum(i64) { true = 0, _, };
 
 // BluetoothMeasurementConfiguration is a SEQUENCE type
 pub const BluetoothMeasurementConfiguration = struct {
-    bluetooth_meas_config: root.BluetoothMeasConfig = 0,
+    bluetooth_meas_config: root.BluetoothMeasConfig = @as(root.BluetoothMeasConfig, .setup),
     bluetooth_meas_config_name_list: ?root.BluetoothMeasConfigNameList = null,
-    bt_rssi: ?i64 = null,
+    bt_rssi: ?BluetoothMeasurementConfiguration_Bt_rssi = null,
     ie_extensions: ?[]root.BluetoothMeasurementConfiguration_ExtIEs = null,
     unknown_extension_payloads: []?[]u8 = &.{},
     unknown_extension_raw: runtime.BitString = .{},
     pub fn useTypedExtensions(self: *@This()) void { self.unknown_extension_raw = .{}; }
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
@@ -39,24 +59,25 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const BluetoothMeasurementConfigurati
     try b.encodeBoolean(v.bt_rssi != null);
     try b.encodeBoolean(v.ie_extensions != null);
     b.setPath("BluetoothMeasurementConfiguration.bluetoothMeasConfig");
-    try root.encode_BluetoothMeasConfig(b, &v.bluetooth_meas_config);
+    try internal.encode_BluetoothMeasConfig(b, &v.bluetooth_meas_config);
     if (v.bluetooth_meas_config_name_list != null) {
         b.setPath("BluetoothMeasurementConfiguration.bluetoothMeasConfigNameList");
         if (v.bluetooth_meas_config_name_list) |*val| {
             runtime.ignore(val);
-            try root.encode_BluetoothMeasConfigNameList(b, &val.*);
+            try internal.encode_BluetoothMeasConfigNameList(b, &val.*);
         }
     }
     if (v.bt_rssi != null) {
         b.setPath("BluetoothMeasurementConfiguration.bt-rssi");
         if (v.bt_rssi) |*val| {
             runtime.ignore(val);
-            if (val.* < 1) {
+            const _enum_int_29: i64 = @intFromEnum(val.*);
+            if (_enum_int_29 < 1) {
                 try b.encodeBoolean(false);
-                try b.encodeConstrainedInt(@as(i64, val.*), 0, 0);
+                try b.encodeConstrainedInt(_enum_int_29, 0, 0);
             } else {
                 try b.encodeBoolean(true);
-                try b.encodeNormallySmallLength(@as(i64, val.*) - 1);
+                try b.encodeNormallySmallLength(_enum_int_29 - 1);
             }
         }
     }
@@ -64,7 +85,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const BluetoothMeasurementConfigurati
         b.setPath("BluetoothMeasurementConfiguration.iE-Extensions");
         if (v.ie_extensions) |*val| {
             runtime.ignore(val);
-            try runtime.encodeList(b, root.BluetoothMeasurementConfiguration_ExtIEs, val.*, 1, root.maxProtocolExtensions, false, root.encode_BluetoothMeasurementConfiguration_ExtIEs);
+            try runtime.encodeList(b, root.BluetoothMeasurementConfiguration_ExtIEs, val.*, 1, root.maxProtocolExtensions, false, internal.encode_BluetoothMeasurementConfiguration_ExtIEs);
         }
     }
     if (has_extensions) {
@@ -102,28 +123,29 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!BluetoothMeasurementConfigu
     const _p_2 = try b.decodeBoolean();
     const _p_3 = try b.decodeBoolean();
     b.setPath("BluetoothMeasurementConfiguration.bluetoothMeasConfig");
-    v.bluetooth_meas_config = try root.decode_BluetoothMeasConfig(b);
+    v.bluetooth_meas_config = try internal.decode_BluetoothMeasConfig(b);
     if (_p_1) {
         b.setPath("BluetoothMeasurementConfiguration.bluetoothMeasConfigNameList");
-        v.bluetooth_meas_config_name_list = try root.decode_BluetoothMeasConfigNameList(b);
+        v.bluetooth_meas_config_name_list = try internal.decode_BluetoothMeasConfigNameList(b);
     } else {
         v.bluetooth_meas_config_name_list = null;
     }
     if (_p_2) {
         b.setPath("BluetoothMeasurementConfiguration.bt-rssi");
-        const _ext_val_15 = try b.decodeBoolean();
-        if (_ext_val_15) {
-            const _ns_val_16 = try b.decodeNormallySmallLength();
-            v.bt_rssi = 1 + _ns_val_16;
+        const _ext_val_30 = try b.decodeBoolean();
+        if (_ext_val_30) {
+            const _ns_val_31 = try b.decodeNormallySmallLength();
+            const _enum_raw_32 = std.math.add(i64, 1, _ns_val_31) catch return b.fail(error.ConstraintViolation);
+            v.bt_rssi = @enumFromInt(_enum_raw_32);
         } else {
-            v.bt_rssi = try b.decodeConstrainedInt(0, 0);
+            v.bt_rssi = @enumFromInt(try b.decodeConstrainedInt(0, 0));
         }
     } else {
         v.bt_rssi = null;
     }
     if (_p_3) {
         b.setPath("BluetoothMeasurementConfiguration.iE-Extensions");
-        v.ie_extensions = try runtime.decodeList(b, root.BluetoothMeasurementConfiguration_ExtIEs, 1, root.maxProtocolExtensions, false, root.decode_BluetoothMeasurementConfiguration_ExtIEs);
+        v.ie_extensions = try runtime.decodeList(b, root.BluetoothMeasurementConfiguration_ExtIEs, 1, root.maxProtocolExtensions, false, internal.decode_BluetoothMeasurementConfiguration_ExtIEs);
     } else {
         v.ie_extensions = null;
     }

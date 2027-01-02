@@ -3,28 +3,48 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
+
+pub const OTDOA_LocationServerErrorCauses_Cause = enum(i64) { undefined = 0, assistance_data_not_supported_by_server = 1, assistance_data_supported_but_currently_not_available_by_server = 2, _, };
 
 // OTDOA_LocationServerErrorCauses is a SEQUENCE type
 pub const OTDOA_LocationServerErrorCauses = struct {
-    cause: i64 = 0,
+    cause: OTDOA_LocationServerErrorCauses_Cause = @as(OTDOA_LocationServerErrorCauses_Cause, .undefined),
     unknown_extension_payloads: []?[]u8 = &.{},
     unknown_extension_raw: runtime.BitString = .{},
     pub fn useTypedExtensions(self: *@This()) void { self.unknown_extension_raw = .{}; }
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
@@ -33,12 +53,13 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const OTDOA_LocationServerErrorCauses
     const has_extensions: bool = v.unknown_extension_payloads.len > 0 or v.unknown_extension_raw.bit_len > 0;
     try b.encodeBoolean(has_extensions);
     b.setPath("OTDOA_LocationServerErrorCauses.cause");
-    if (v.cause < 3) {
+    const _enum_int_411: i64 = @intFromEnum(v.cause);
+    if (_enum_int_411 < 3) {
         try b.encodeBoolean(false);
-        try b.encodeConstrainedInt(@as(i64, v.cause), 0, 2);
+        try b.encodeConstrainedInt(_enum_int_411, 0, 2);
     } else {
         try b.encodeBoolean(true);
-        try b.encodeNormallySmallLength(@as(i64, v.cause) - 3);
+        try b.encodeNormallySmallLength(_enum_int_411 - 3);
     }
     if (has_extensions) {
         if (v.unknown_extension_raw.bit_len > 0) {
@@ -72,12 +93,13 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!OTDOA_LocationServerErrorCa
     var v: OTDOA_LocationServerErrorCauses = .{};
     const has_extensions = try b.decodeBoolean();
     b.setPath("OTDOA_LocationServerErrorCauses.cause");
-    const _ext_val_101 = try b.decodeBoolean();
-    if (_ext_val_101) {
-        const _ns_val_102 = try b.decodeNormallySmallLength();
-        v.cause = 3 + _ns_val_102;
+    const _ext_val_412 = try b.decodeBoolean();
+    if (_ext_val_412) {
+        const _ns_val_413 = try b.decodeNormallySmallLength();
+        const _enum_raw_414 = std.math.add(i64, 3, _ns_val_413) catch return b.fail(error.ConstraintViolation);
+        v.cause = @enumFromInt(_enum_raw_414);
     } else {
-        v.cause = try b.decodeConstrainedInt(0, 2);
+        v.cause = @enumFromInt(try b.decodeConstrainedInt(0, 2));
     }
     v.unknown_extension_payloads = &.{};
     v.unknown_extension_raw = .{};

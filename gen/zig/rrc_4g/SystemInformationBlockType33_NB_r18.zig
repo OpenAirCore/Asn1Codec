@@ -3,11 +3,14 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
+
+pub const SystemInformationBlockType33_NB_r18_NeighValidityDuration_r18 = enum(i64) { s5 = 0, s10 = 1, s15 = 2, s20 = 3, s25 = 4, s30 = 5, s35 = 6, s40 = 7, s45 = 8, s50 = 9, s55 = 10, s60 = 11, s120 = 12, s180 = 13, s240 = 14, s900 = 15, };
 
 // SystemInformationBlockType33_NB_r18 is a SEQUENCE type
 pub const SystemInformationBlockType33_NB_r18 = struct {
     neigh_satellite_info_list_r18: ?root.NeighSatelliteInfoList_r18 = null,
-    neigh_validity_duration_r18: ?i64 = null,
+    neigh_validity_duration_r18: ?SystemInformationBlockType33_NB_r18_NeighValidityDuration_r18 = null,
     late_non_critical_extension: ?[]u8 = null,
     neigh_satellite_info_list_io_t_tdd_v1900: ?root.NeighSatelliteInfoList_IoT_TDD_v1900 = null,
     neigh_satellite_info_list_v1910: ?root.NeighSatelliteInfoList_v1900 = null,
@@ -16,20 +19,37 @@ pub const SystemInformationBlockType33_NB_r18 = struct {
     unknown_extension_raw: runtime.BitString = .{},
     pub fn useTypedExtensions(self: *@This()) void { self.unknown_extension_raw = .{}; }
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
@@ -47,14 +67,15 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const SystemInformationBlockType33_NB
         b.setPath("SystemInformationBlockType33_NB_r18.neighSatelliteInfoList-r18");
         if (v.neigh_satellite_info_list_r18) |*val| {
             runtime.ignore(val);
-            try root.encode_NeighSatelliteInfoList_r18(b, &val.*);
+            try internal.encode_NeighSatelliteInfoList_r18(b, &val.*);
         }
     }
     if (v.neigh_validity_duration_r18 != null) {
         b.setPath("SystemInformationBlockType33_NB_r18.neighValidityDuration-r18");
         if (v.neigh_validity_duration_r18) |*val| {
             runtime.ignore(val);
-            try b.encodeEnumerated(@as(i64, val.*), 16);
+            const _enum_int_1416: i64 = @intFromEnum(val.*);
+            try b.encodeEnumerated(_enum_int_1416, 16);
         }
     }
     if (v.late_non_critical_extension != null) {
@@ -93,21 +114,21 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const SystemInformationBlockType33_NB
                 group_payload_0.setPath("SystemInformationBlockType33_NB_r18.neighSatelliteInfoList-IoT-TDD-v1900");
                 if (v.neigh_satellite_info_list_io_t_tdd_v1900) |*val| {
                     runtime.ignore(val);
-                    try root.encode_NeighSatelliteInfoList_IoT_TDD_v1900(group_payload_0, &val.*);
+                    try internal.encode_NeighSatelliteInfoList_IoT_TDD_v1900(group_payload_0, &val.*);
                 }
             }
             if (v.neigh_satellite_info_list_v1910 != null) {
                 group_payload_0.setPath("SystemInformationBlockType33_NB_r18.neighSatelliteInfoList-v1910");
                 if (v.neigh_satellite_info_list_v1910) |*val| {
                     runtime.ignore(val);
-                    try root.encode_NeighSatelliteInfoList_v1900(group_payload_0, &val.*);
+                    try internal.encode_NeighSatelliteInfoList_v1900(group_payload_0, &val.*);
                 }
             }
             if (v.neigh_satellite_info_list_nr_r19 != null) {
                 group_payload_0.setPath("SystemInformationBlockType33_NB_r18.neighSatelliteInfoListNR-r19");
                 if (v.neigh_satellite_info_list_nr_r19) |*val| {
                     runtime.ignore(val);
-                    try root.encode_NeighSatelliteInfoListNR_r19(group_payload_0, &val.*);
+                    try internal.encode_NeighSatelliteInfoListNR_r19(group_payload_0, &val.*);
                 }
             }
             const _group_bytes = group_payload_0.bytes();
@@ -140,13 +161,13 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SystemInformationBlockType3
     const _p_2 = try b.decodeBoolean();
     if (_p_0) {
         b.setPath("SystemInformationBlockType33_NB_r18.neighSatelliteInfoList-r18");
-        v.neigh_satellite_info_list_r18 = try root.decode_NeighSatelliteInfoList_r18(b);
+        v.neigh_satellite_info_list_r18 = try internal.decode_NeighSatelliteInfoList_r18(b);
     } else {
         v.neigh_satellite_info_list_r18 = null;
     }
     if (_p_1) {
         b.setPath("SystemInformationBlockType33_NB_r18.neighValidityDuration-r18");
-        v.neigh_validity_duration_r18 = try b.decodeEnumerated(16);
+        v.neigh_validity_duration_r18 = @enumFromInt(try b.decodeEnumerated(16));
     } else {
         v.neigh_validity_duration_r18 = null;
     }
@@ -187,19 +208,19 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SystemInformationBlockType3
                     const p_2 = try payload.decodeBoolean();
                     if (p_0) {
                         payload.setPath("SystemInformationBlockType33_NB_r18.neighSatelliteInfoList-IoT-TDD-v1900");
-                        v.neigh_satellite_info_list_io_t_tdd_v1900 = try root.decode_NeighSatelliteInfoList_IoT_TDD_v1900(payload);
+                        v.neigh_satellite_info_list_io_t_tdd_v1900 = try internal.decode_NeighSatelliteInfoList_IoT_TDD_v1900(payload);
                     } else {
                         v.neigh_satellite_info_list_io_t_tdd_v1900 = null;
                     }
                     if (p_1) {
                         payload.setPath("SystemInformationBlockType33_NB_r18.neighSatelliteInfoList-v1910");
-                        v.neigh_satellite_info_list_v1910 = try root.decode_NeighSatelliteInfoList_v1900(payload);
+                        v.neigh_satellite_info_list_v1910 = try internal.decode_NeighSatelliteInfoList_v1900(payload);
                     } else {
                         v.neigh_satellite_info_list_v1910 = null;
                     }
                     if (p_2) {
                         payload.setPath("SystemInformationBlockType33_NB_r18.neighSatelliteInfoListNR-r19");
-                        v.neigh_satellite_info_list_nr_r19 = try root.decode_NeighSatelliteInfoListNR_r19(payload);
+                        v.neigh_satellite_info_list_nr_r19 = try internal.decode_NeighSatelliteInfoListNR_r19(payload);
                     } else {
                         v.neigh_satellite_info_list_nr_r19 = null;
                     }

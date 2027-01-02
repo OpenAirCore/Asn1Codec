@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // MulticastF1UContextReferenceE1 is an OCTET STRING type
 pub const MulticastF1UContextReferenceE1 = []u8;

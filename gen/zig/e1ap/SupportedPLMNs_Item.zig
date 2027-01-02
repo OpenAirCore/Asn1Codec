@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // SupportedPLMNs_Item is a SEQUENCE type
 pub const SupportedPLMNs_Item = struct {
@@ -15,20 +16,37 @@ pub const SupportedPLMNs_Item = struct {
     unknown_extension_raw: runtime.BitString = .{},
     pub fn useTypedExtensions(self: *@This()) void { self.unknown_extension_raw = .{}; }
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
@@ -41,33 +59,33 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const SupportedPLMNs_Item) runtime.Er
     try b.encodeBoolean(v.qo_s_parameters_support_list != null);
     try b.encodeBoolean(v.ie_extensions != null);
     b.setPath("SupportedPLMNs_Item.pLMN-Identity");
-    try root.encode_PLMN_Identity(b, &v.plmn_identity);
+    try internal.encode_PLMN_Identity(b, &v.plmn_identity);
     if (v.slice_support_list != null) {
         b.setPath("SupportedPLMNs_Item.slice-Support-List");
         if (v.slice_support_list) |*val| {
             runtime.ignore(val);
-            try root.encode_Slice_Support_List(b, &val.*);
+            try internal.encode_Slice_Support_List(b, &val.*);
         }
     }
     if (v.nr_cgi_support_list != null) {
         b.setPath("SupportedPLMNs_Item.nR-CGI-Support-List");
         if (v.nr_cgi_support_list) |*val| {
             runtime.ignore(val);
-            try root.encode_NR_CGI_Support_List(b, &val.*);
+            try internal.encode_NR_CGI_Support_List(b, &val.*);
         }
     }
     if (v.qo_s_parameters_support_list != null) {
         b.setPath("SupportedPLMNs_Item.qoS-Parameters-Support-List");
         if (v.qo_s_parameters_support_list) |*val| {
             runtime.ignore(val);
-            try root.encode_QoS_Parameters_Support_List(b, &val.*);
+            try internal.encode_QoS_Parameters_Support_List(b, &val.*);
         }
     }
     if (v.ie_extensions != null) {
         b.setPath("SupportedPLMNs_Item.iE-Extensions");
         if (v.ie_extensions) |*val| {
             runtime.ignore(val);
-            try runtime.encodeList(b, root.SupportedPLMNs_ExtIEs, val.*, 1, root.maxProtocolExtensions, false, root.encode_SupportedPLMNs_ExtIEs);
+            try runtime.encodeList(b, root.SupportedPLMNs_ExtIEs, val.*, 1, root.maxProtocolExtensions, false, internal.encode_SupportedPLMNs_ExtIEs);
         }
     }
     if (has_extensions) {
@@ -106,28 +124,28 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SupportedPLMNs_Item {
     const _p_3 = try b.decodeBoolean();
     const _p_4 = try b.decodeBoolean();
     b.setPath("SupportedPLMNs_Item.pLMN-Identity");
-    v.plmn_identity = try root.decode_PLMN_Identity(b);
+    v.plmn_identity = try internal.decode_PLMN_Identity(b);
     if (_p_1) {
         b.setPath("SupportedPLMNs_Item.slice-Support-List");
-        v.slice_support_list = try root.decode_Slice_Support_List(b);
+        v.slice_support_list = try internal.decode_Slice_Support_List(b);
     } else {
         v.slice_support_list = null;
     }
     if (_p_2) {
         b.setPath("SupportedPLMNs_Item.nR-CGI-Support-List");
-        v.nr_cgi_support_list = try root.decode_NR_CGI_Support_List(b);
+        v.nr_cgi_support_list = try internal.decode_NR_CGI_Support_List(b);
     } else {
         v.nr_cgi_support_list = null;
     }
     if (_p_3) {
         b.setPath("SupportedPLMNs_Item.qoS-Parameters-Support-List");
-        v.qo_s_parameters_support_list = try root.decode_QoS_Parameters_Support_List(b);
+        v.qo_s_parameters_support_list = try internal.decode_QoS_Parameters_Support_List(b);
     } else {
         v.qo_s_parameters_support_list = null;
     }
     if (_p_4) {
         b.setPath("SupportedPLMNs_Item.iE-Extensions");
-        v.ie_extensions = try runtime.decodeList(b, root.SupportedPLMNs_ExtIEs, 1, root.maxProtocolExtensions, false, root.decode_SupportedPLMNs_ExtIEs);
+        v.ie_extensions = try runtime.decodeList(b, root.SupportedPLMNs_ExtIEs, 1, root.maxProtocolExtensions, false, internal.decode_SupportedPLMNs_ExtIEs);
     } else {
         v.ie_extensions = null;
     }
@@ -168,7 +186,7 @@ pub fn validateImpl(v: *const SupportedPLMNs_Item) runtime.Error!void {
             for (items[0..item_i]) |prev| {
                 if (prev.id == item.id) return error.ConstraintViolation;
             }
-            root.validate_SupportedPLMNs_ExtIEs(&item) catch return error.ConstraintViolation;
+            internal.validate_SupportedPLMNs_ExtIEs(&item) catch return error.ConstraintViolation;
         }
     }
     return;

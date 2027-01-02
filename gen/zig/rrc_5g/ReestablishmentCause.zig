@@ -3,20 +3,34 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // ReestablishmentCause is an ENUMERATED type
-pub const ReestablishmentCause = i64;
+pub const ReestablishmentCause = enum(i64) {
+    reconfiguration_failure = 0,
+    handover_failure = 1,
+    other_failure = 2,
+    spare1 = 3,
+};
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const ReestablishmentCause) runtime.Error!void {
     b.setPath("ReestablishmentCause");
-    try b.encodeEnumerated(v.*, 4);
+    const _int: i64 = @intFromEnum(v.*);
+    try b.encodeEnumerated(_int, 4);
 }
 
 pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!ReestablishmentCause {
     try b.enter();
     defer b.leave();
     b.setPath("ReestablishmentCause");
-    return try b.decodeEnumerated(4);
+    const _raw = try b.decodeEnumerated(4);
+    return switch (_raw) {
+        0 => .reconfiguration_failure,
+        1 => .handover_failure,
+        2 => .other_failure,
+        3 => .spare1,
+        else => return b.fail(error.InvalidEnum),
+    };
 }
 
 pub fn validateImpl(v: *const ReestablishmentCause) runtime.Error!void { _ = v; }

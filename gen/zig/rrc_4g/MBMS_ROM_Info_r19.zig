@@ -3,41 +3,64 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
+
+pub const MBMS_ROM_Info_r19_Mbms_ROM_SubcarrierSpacing_r19 = enum(i64) { k_hz15 = 0, k_hz7dot5 = 1, k_hz2dot5 = 2, k_hz1dot25 = 3, };
+pub const MBMS_ROM_Info_r19_Mbms_Bandwidth_r19 = enum(i64) { n6 = 0, n15 = 1, n25 = 2, n30 = 3, n35 = 4, n40 = 5, n50 = 6, n75 = 7, n100 = 8, };
 
 // MBMS_ROM_Info_r19 is a SEQUENCE type
 pub const MBMS_ROM_Info_r19 = struct {
     mbms_rom_freq_r19: root.ARFCN_ValueEUTRA_r9 = 0,
-    mbms_rom_subcarrier_spacing_r19: i64 = 0,
-    mbms_bandwidth_r19: i64 = 0,
+    mbms_rom_subcarrier_spacing_r19: MBMS_ROM_Info_r19_Mbms_ROM_SubcarrierSpacing_r19 = @as(MBMS_ROM_Info_r19_Mbms_ROM_SubcarrierSpacing_r19, .k_hz15),
+    mbms_bandwidth_r19: MBMS_ROM_Info_r19_Mbms_Bandwidth_r19 = @as(MBMS_ROM_Info_r19_Mbms_Bandwidth_r19, .n6),
     mbms_soft_buffer_size_parameters_r19: root.PMCH_SoftBufferSizeParameters_r19 = .{},
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const MBMS_ROM_Info_r19) runtime.Error!void {
     b.setPath("MBMS_ROM_Info_r19");
     b.setPath("MBMS_ROM_Info_r19.mbms-ROM-Freq-r19");
-    try root.encode_ARFCN_ValueEUTRA_r9(b, &v.mbms_rom_freq_r19);
+    try internal.encode_ARFCN_ValueEUTRA_r9(b, &v.mbms_rom_freq_r19);
     b.setPath("MBMS_ROM_Info_r19.mbms-ROM-SubcarrierSpacing-r19");
-    try b.encodeEnumerated(@as(i64, v.mbms_rom_subcarrier_spacing_r19), 4);
+    const _enum_int_25: i64 = @intFromEnum(v.mbms_rom_subcarrier_spacing_r19);
+    try b.encodeEnumerated(_enum_int_25, 4);
     b.setPath("MBMS_ROM_Info_r19.mbms-Bandwidth-r19");
-    try b.encodeEnumerated(@as(i64, v.mbms_bandwidth_r19), 9);
+    const _enum_int_26: i64 = @intFromEnum(v.mbms_bandwidth_r19);
+    try b.encodeEnumerated(_enum_int_26, 9);
     b.setPath("MBMS_ROM_Info_r19.mbms-SoftBufferSizeParameters-r19");
-    try root.encode_PMCH_SoftBufferSizeParameters_r19(b, &v.mbms_soft_buffer_size_parameters_r19);
+    try internal.encode_PMCH_SoftBufferSizeParameters_r19(b, &v.mbms_soft_buffer_size_parameters_r19);
 }
 
 pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!MBMS_ROM_Info_r19 {
@@ -46,13 +69,13 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!MBMS_ROM_Info_r19 {
     b.setPath("MBMS_ROM_Info_r19");
     var v: MBMS_ROM_Info_r19 = .{};
     b.setPath("MBMS_ROM_Info_r19.mbms-ROM-Freq-r19");
-    v.mbms_rom_freq_r19 = try root.decode_ARFCN_ValueEUTRA_r9(b);
+    v.mbms_rom_freq_r19 = try internal.decode_ARFCN_ValueEUTRA_r9(b);
     b.setPath("MBMS_ROM_Info_r19.mbms-ROM-SubcarrierSpacing-r19");
-    v.mbms_rom_subcarrier_spacing_r19 = try b.decodeEnumerated(4);
+    v.mbms_rom_subcarrier_spacing_r19 = @enumFromInt(try b.decodeEnumerated(4));
     b.setPath("MBMS_ROM_Info_r19.mbms-Bandwidth-r19");
-    v.mbms_bandwidth_r19 = try b.decodeEnumerated(9);
+    v.mbms_bandwidth_r19 = @enumFromInt(try b.decodeEnumerated(9));
     b.setPath("MBMS_ROM_Info_r19.mbms-SoftBufferSizeParameters-r19");
-    v.mbms_soft_buffer_size_parameters_r19 = try root.decode_PMCH_SoftBufferSizeParameters_r19(b);
+    v.mbms_soft_buffer_size_parameters_r19 = try internal.decode_PMCH_SoftBufferSizeParameters_r19(b);
     return v;
 }
 

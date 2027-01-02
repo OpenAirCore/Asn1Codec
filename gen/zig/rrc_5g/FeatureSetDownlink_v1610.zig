@@ -3,6 +3,10 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
+
+pub const FeatureSetDownlink_v1610_Pdcch_MonitoringMixed_r16 = enum(i64) { supported = 0, };
+pub const FeatureSetDownlink_v1610_SingleDCI_SDM_scheme_r16 = enum(i64) { supported = 0, };
 
 // FeatureSetDownlink_v1610 is a SEQUENCE type
 pub const FeatureSetDownlink_v1610 = struct {
@@ -12,24 +16,41 @@ pub const FeatureSetDownlink_v1610 = struct {
     intra_band_freq_separation_dl_v1620: ?root.FreqSeparationClassDL_v1620 = null,
     intra_band_freq_separation_dl_only_r16: ?root.FreqSeparationClassDL_Only_r16 = null,
     pdcch_monitoring_r16: ?root.FeatureSetDownlink_v1610_Pdcch_Monitoring_r16 = null,
-    pdcch_monitoring_mixed_r16: ?i64 = null,
+    pdcch_monitoring_mixed_r16: ?FeatureSetDownlink_v1610_Pdcch_MonitoringMixed_r16 = null,
     cross_carrier_scheduling_processing_diff_scs_r16: ?root.FeatureSetDownlink_v1610_CrossCarrierSchedulingProcessing_DiffSCS_r16 = null,
-    single_dci_sdm_scheme_r16: ?i64 = null,
+    single_dci_sdm_scheme_r16: ?FeatureSetDownlink_v1610_SingleDCI_SDM_scheme_r16 = null,
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
@@ -48,63 +69,65 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const FeatureSetDownlink_v1610) runti
         b.setPath("FeatureSetDownlink_v1610.cbgPDSCH-ProcessingType1-DifferentTB-PerSlot-r16");
         if (v.cbg_pdsch_processing_type1_different_tb_per_slot_r16) |*val| {
             runtime.ignore(val);
-            try root.encode_FeatureSetDownlink_v1610_CbgPDSCH_ProcessingType1_DifferentTB_PerSlot_r16(b, &val.*);
+            try internal.encode_FeatureSetDownlink_v1610_CbgPDSCH_ProcessingType1_DifferentTB_PerSlot_r16(b, &val.*);
         }
     }
     if (v.cbg_pdsch_processing_type2_different_tb_per_slot_r16 != null) {
         b.setPath("FeatureSetDownlink_v1610.cbgPDSCH-ProcessingType2-DifferentTB-PerSlot-r16");
         if (v.cbg_pdsch_processing_type2_different_tb_per_slot_r16) |*val| {
             runtime.ignore(val);
-            try root.encode_FeatureSetDownlink_v1610_CbgPDSCH_ProcessingType2_DifferentTB_PerSlot_r16(b, &val.*);
+            try internal.encode_FeatureSetDownlink_v1610_CbgPDSCH_ProcessingType2_DifferentTB_PerSlot_r16(b, &val.*);
         }
     }
     if (v.intra_freq_daps_r16 != null) {
         b.setPath("FeatureSetDownlink_v1610.intraFreqDAPS-r16");
         if (v.intra_freq_daps_r16) |*val| {
             runtime.ignore(val);
-            try root.encode_FeatureSetDownlink_v1610_IntraFreqDAPS_r16(b, &val.*);
+            try internal.encode_FeatureSetDownlink_v1610_IntraFreqDAPS_r16(b, &val.*);
         }
     }
     if (v.intra_band_freq_separation_dl_v1620 != null) {
         b.setPath("FeatureSetDownlink_v1610.intraBandFreqSeparationDL-v1620");
         if (v.intra_band_freq_separation_dl_v1620) |*val| {
             runtime.ignore(val);
-            try root.encode_FreqSeparationClassDL_v1620(b, &val.*);
+            try internal.encode_FreqSeparationClassDL_v1620(b, &val.*);
         }
     }
     if (v.intra_band_freq_separation_dl_only_r16 != null) {
         b.setPath("FeatureSetDownlink_v1610.intraBandFreqSeparationDL-Only-r16");
         if (v.intra_band_freq_separation_dl_only_r16) |*val| {
             runtime.ignore(val);
-            try root.encode_FreqSeparationClassDL_Only_r16(b, &val.*);
+            try internal.encode_FreqSeparationClassDL_Only_r16(b, &val.*);
         }
     }
     if (v.pdcch_monitoring_r16 != null) {
         b.setPath("FeatureSetDownlink_v1610.pdcch-Monitoring-r16");
         if (v.pdcch_monitoring_r16) |*val| {
             runtime.ignore(val);
-            try root.encode_FeatureSetDownlink_v1610_Pdcch_Monitoring_r16(b, &val.*);
+            try internal.encode_FeatureSetDownlink_v1610_Pdcch_Monitoring_r16(b, &val.*);
         }
     }
     if (v.pdcch_monitoring_mixed_r16 != null) {
         b.setPath("FeatureSetDownlink_v1610.pdcch-MonitoringMixed-r16");
         if (v.pdcch_monitoring_mixed_r16) |*val| {
             runtime.ignore(val);
-            try b.encodeEnumerated(@as(i64, val.*), 1);
+            const _enum_int_833: i64 = @intFromEnum(val.*);
+            try b.encodeEnumerated(_enum_int_833, 1);
         }
     }
     if (v.cross_carrier_scheduling_processing_diff_scs_r16 != null) {
         b.setPath("FeatureSetDownlink_v1610.crossCarrierSchedulingProcessing-DiffSCS-r16");
         if (v.cross_carrier_scheduling_processing_diff_scs_r16) |*val| {
             runtime.ignore(val);
-            try root.encode_FeatureSetDownlink_v1610_CrossCarrierSchedulingProcessing_DiffSCS_r16(b, &val.*);
+            try internal.encode_FeatureSetDownlink_v1610_CrossCarrierSchedulingProcessing_DiffSCS_r16(b, &val.*);
         }
     }
     if (v.single_dci_sdm_scheme_r16 != null) {
         b.setPath("FeatureSetDownlink_v1610.singleDCI-SDM-scheme-r16");
         if (v.single_dci_sdm_scheme_r16) |*val| {
             runtime.ignore(val);
-            try b.encodeEnumerated(@as(i64, val.*), 1);
+            const _enum_int_834: i64 = @intFromEnum(val.*);
+            try b.encodeEnumerated(_enum_int_834, 1);
         }
     }
 }
@@ -125,55 +148,55 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!FeatureSetDownlink_v1610 {
     const _p_8 = try b.decodeBoolean();
     if (_p_0) {
         b.setPath("FeatureSetDownlink_v1610.cbgPDSCH-ProcessingType1-DifferentTB-PerSlot-r16");
-        v.cbg_pdsch_processing_type1_different_tb_per_slot_r16 = try root.decode_FeatureSetDownlink_v1610_CbgPDSCH_ProcessingType1_DifferentTB_PerSlot_r16(b);
+        v.cbg_pdsch_processing_type1_different_tb_per_slot_r16 = try internal.decode_FeatureSetDownlink_v1610_CbgPDSCH_ProcessingType1_DifferentTB_PerSlot_r16(b);
     } else {
         v.cbg_pdsch_processing_type1_different_tb_per_slot_r16 = null;
     }
     if (_p_1) {
         b.setPath("FeatureSetDownlink_v1610.cbgPDSCH-ProcessingType2-DifferentTB-PerSlot-r16");
-        v.cbg_pdsch_processing_type2_different_tb_per_slot_r16 = try root.decode_FeatureSetDownlink_v1610_CbgPDSCH_ProcessingType2_DifferentTB_PerSlot_r16(b);
+        v.cbg_pdsch_processing_type2_different_tb_per_slot_r16 = try internal.decode_FeatureSetDownlink_v1610_CbgPDSCH_ProcessingType2_DifferentTB_PerSlot_r16(b);
     } else {
         v.cbg_pdsch_processing_type2_different_tb_per_slot_r16 = null;
     }
     if (_p_2) {
         b.setPath("FeatureSetDownlink_v1610.intraFreqDAPS-r16");
-        v.intra_freq_daps_r16 = try root.decode_FeatureSetDownlink_v1610_IntraFreqDAPS_r16(b);
+        v.intra_freq_daps_r16 = try internal.decode_FeatureSetDownlink_v1610_IntraFreqDAPS_r16(b);
     } else {
         v.intra_freq_daps_r16 = null;
     }
     if (_p_3) {
         b.setPath("FeatureSetDownlink_v1610.intraBandFreqSeparationDL-v1620");
-        v.intra_band_freq_separation_dl_v1620 = try root.decode_FreqSeparationClassDL_v1620(b);
+        v.intra_band_freq_separation_dl_v1620 = try internal.decode_FreqSeparationClassDL_v1620(b);
     } else {
         v.intra_band_freq_separation_dl_v1620 = null;
     }
     if (_p_4) {
         b.setPath("FeatureSetDownlink_v1610.intraBandFreqSeparationDL-Only-r16");
-        v.intra_band_freq_separation_dl_only_r16 = try root.decode_FreqSeparationClassDL_Only_r16(b);
+        v.intra_band_freq_separation_dl_only_r16 = try internal.decode_FreqSeparationClassDL_Only_r16(b);
     } else {
         v.intra_band_freq_separation_dl_only_r16 = null;
     }
     if (_p_5) {
         b.setPath("FeatureSetDownlink_v1610.pdcch-Monitoring-r16");
-        v.pdcch_monitoring_r16 = try root.decode_FeatureSetDownlink_v1610_Pdcch_Monitoring_r16(b);
+        v.pdcch_monitoring_r16 = try internal.decode_FeatureSetDownlink_v1610_Pdcch_Monitoring_r16(b);
     } else {
         v.pdcch_monitoring_r16 = null;
     }
     if (_p_6) {
         b.setPath("FeatureSetDownlink_v1610.pdcch-MonitoringMixed-r16");
-        v.pdcch_monitoring_mixed_r16 = try b.decodeEnumerated(1);
+        v.pdcch_monitoring_mixed_r16 = @enumFromInt(try b.decodeEnumerated(1));
     } else {
         v.pdcch_monitoring_mixed_r16 = null;
     }
     if (_p_7) {
         b.setPath("FeatureSetDownlink_v1610.crossCarrierSchedulingProcessing-DiffSCS-r16");
-        v.cross_carrier_scheduling_processing_diff_scs_r16 = try root.decode_FeatureSetDownlink_v1610_CrossCarrierSchedulingProcessing_DiffSCS_r16(b);
+        v.cross_carrier_scheduling_processing_diff_scs_r16 = try internal.decode_FeatureSetDownlink_v1610_CrossCarrierSchedulingProcessing_DiffSCS_r16(b);
     } else {
         v.cross_carrier_scheduling_processing_diff_scs_r16 = null;
     }
     if (_p_8) {
         b.setPath("FeatureSetDownlink_v1610.singleDCI-SDM-scheme-r16");
-        v.single_dci_sdm_scheme_r16 = try b.decodeEnumerated(1);
+        v.single_dci_sdm_scheme_r16 = @enumFromInt(try b.decodeEnumerated(1));
     } else {
         v.single_dci_sdm_scheme_r16 = null;
     }

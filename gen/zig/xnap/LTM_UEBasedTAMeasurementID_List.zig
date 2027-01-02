@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // LTM_UEBasedTAMeasurementID_List is a SEQUENCE OF type
 pub const LTM_UEBasedTAMeasurementID_List = []root.LTM_UEBasedTAMeasurementID_Item;
@@ -11,7 +12,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const LTM_UEBasedTAMeasurementID_List
     b.setPath("LTM_UEBasedTAMeasurementID_List");
     try runtime.encodeList(b, root.LTM_UEBasedTAMeasurementID_Item, v.*, 1, root.maxnoofLTMCells, false, struct {
         fn item(enc: *runtime.Encoder, item_val: *const root.LTM_UEBasedTAMeasurementID_Item) runtime.Error!void {
-            try root.encode_LTM_UEBasedTAMeasurementID_Item(enc, &item_val.*);
+            try internal.encode_LTM_UEBasedTAMeasurementID_Item(enc, &item_val.*);
         }
     }.item);
 }
@@ -22,7 +23,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!LTM_UEBasedTAMeasurementID_
     b.setPath("LTM_UEBasedTAMeasurementID_List");
     return try runtime.decodeList(b, root.LTM_UEBasedTAMeasurementID_Item, 1, root.maxnoofLTMCells, false, struct {
         fn item(dec: *runtime.Decoder) runtime.Error!root.LTM_UEBasedTAMeasurementID_Item {
-            return try root.decode_LTM_UEBasedTAMeasurementID_Item(dec);
+            return try internal.decode_LTM_UEBasedTAMeasurementID_Item(dec);
         }
     }.item);
 }

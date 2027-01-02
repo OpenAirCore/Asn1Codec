@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // MCBearerContextToModify_ExtIEsValue is a CHOICE type for MCBearerContextToModify_ExtIEs values
 pub const MCBearerContextToModify_ExtIEsValue = union(enum) {
@@ -15,20 +16,37 @@ pub const MCBearerContextToModify_ExtIEsValue = union(enum) {
     mc_bearer_context_status_change: *root.MCBearerContextStatusChange,
     mc_bearer_context_ngu_tnl_infoat_ngran_request: *root.MCBearerContextNGUTnlInfoatNGRANRequest,
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
@@ -48,25 +66,25 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const MCBearerContextToModify_ExtIEsV
     switch (v.*) {
         .none => {},
         .mc_forwarding_resource_request => |payload| {
-            try root.encode_MCForwardingResourceRequest(b, payload);
+            try internal.encode_MCForwardingResourceRequest(b, payload);
         },
         .mc_forwarding_resource_indication => |payload| {
-            try root.encode_MCForwardingResourceIndication(b, payload);
+            try internal.encode_MCForwardingResourceIndication(b, payload);
         },
         .mc_forwarding_resource_release => |payload| {
-            try root.encode_MCForwardingResourceRelease(b, payload);
+            try internal.encode_MCForwardingResourceRelease(b, payload);
         },
         .mbs_session_associated_info_non_support_to_support => |payload| {
-            try root.encode_MBSSessionAssociatedInfoNonSupportToSupport(b, payload);
+            try internal.encode_MBSSessionAssociatedInfoNonSupportToSupport(b, payload);
         },
         .inactivity_timer => |payload| {
-            try root.encode_Inactivity_Timer(b, payload);
+            try internal.encode_Inactivity_Timer(b, payload);
         },
         .mc_bearer_context_status_change => |payload| {
-            try root.encode_MCBearerContextStatusChange(b, payload);
+            try internal.encode_MCBearerContextStatusChange(b, payload);
         },
         .mc_bearer_context_ngu_tnl_infoat_ngran_request => |payload| {
-            try root.encode_MCBearerContextNGUTnlInfoatNGRANRequest(b, payload);
+            try internal.encode_MCBearerContextNGUTnlInfoatNGRANRequest(b, payload);
         },
     }
 }
@@ -80,7 +98,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!MCBearerContextToModify_Ext
         0 => {
             if (b.encoding == .aper) b.alignToByte();
             var val_tmp: root.MCForwardingResourceRequest = undefined;
-            val_tmp = try root.decode_MCForwardingResourceRequest(b);
+            val_tmp = try internal.decode_MCForwardingResourceRequest(b);
             const ptr = try b.create(root.MCForwardingResourceRequest);
             ptr.* = val_tmp;
             return .{ .mc_forwarding_resource_request = ptr };
@@ -88,7 +106,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!MCBearerContextToModify_Ext
         1 => {
             if (b.encoding == .aper) b.alignToByte();
             var val_tmp: root.MCForwardingResourceIndication = undefined;
-            val_tmp = try root.decode_MCForwardingResourceIndication(b);
+            val_tmp = try internal.decode_MCForwardingResourceIndication(b);
             const ptr = try b.create(root.MCForwardingResourceIndication);
             ptr.* = val_tmp;
             return .{ .mc_forwarding_resource_indication = ptr };
@@ -96,7 +114,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!MCBearerContextToModify_Ext
         2 => {
             if (b.encoding == .aper) b.alignToByte();
             var val_tmp: root.MCForwardingResourceRelease = undefined;
-            val_tmp = try root.decode_MCForwardingResourceRelease(b);
+            val_tmp = try internal.decode_MCForwardingResourceRelease(b);
             const ptr = try b.create(root.MCForwardingResourceRelease);
             ptr.* = val_tmp;
             return .{ .mc_forwarding_resource_release = ptr };
@@ -104,7 +122,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!MCBearerContextToModify_Ext
         3 => {
             if (b.encoding == .aper) b.alignToByte();
             var val_tmp: root.MBSSessionAssociatedInfoNonSupportToSupport = undefined;
-            val_tmp = try root.decode_MBSSessionAssociatedInfoNonSupportToSupport(b);
+            val_tmp = try internal.decode_MBSSessionAssociatedInfoNonSupportToSupport(b);
             const ptr = try b.create(root.MBSSessionAssociatedInfoNonSupportToSupport);
             ptr.* = val_tmp;
             return .{ .mbs_session_associated_info_non_support_to_support = ptr };
@@ -112,7 +130,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!MCBearerContextToModify_Ext
         4 => {
             if (b.encoding == .aper) b.alignToByte();
             var val_tmp: root.Inactivity_Timer = undefined;
-            val_tmp = try root.decode_Inactivity_Timer(b);
+            val_tmp = try internal.decode_Inactivity_Timer(b);
             const ptr = try b.create(root.Inactivity_Timer);
             ptr.* = val_tmp;
             return .{ .inactivity_timer = ptr };
@@ -120,7 +138,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!MCBearerContextToModify_Ext
         5 => {
             if (b.encoding == .aper) b.alignToByte();
             var val_tmp: root.MCBearerContextStatusChange = undefined;
-            val_tmp = try root.decode_MCBearerContextStatusChange(b);
+            val_tmp = try internal.decode_MCBearerContextStatusChange(b);
             const ptr = try b.create(root.MCBearerContextStatusChange);
             ptr.* = val_tmp;
             return .{ .mc_bearer_context_status_change = ptr };
@@ -128,7 +146,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!MCBearerContextToModify_Ext
         6 => {
             if (b.encoding == .aper) b.alignToByte();
             var val_tmp: root.MCBearerContextNGUTnlInfoatNGRANRequest = undefined;
-            val_tmp = try root.decode_MCBearerContextNGUTnlInfoatNGRANRequest(b);
+            val_tmp = try internal.decode_MCBearerContextNGUTnlInfoatNGRANRequest(b);
             const ptr = try b.create(root.MCBearerContextNGUTnlInfoatNGRANRequest);
             ptr.* = val_tmp;
             return .{ .mc_bearer_context_ngu_tnl_infoat_ngran_request = ptr };

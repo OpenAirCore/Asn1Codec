@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // Neighbour_Cell_Information_Item is a SEQUENCE type
 pub const Neighbour_Cell_Information_Item = struct {
@@ -10,20 +11,37 @@ pub const Neighbour_Cell_Information_Item = struct {
     intended_tdd_dl_ul_config: ?root.IntendedTDD_DL_ULConfig = null,
     ie_extensions: ?[]root.Neighbour_Cell_Information_ItemExtIEs = null,
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
@@ -32,19 +50,19 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const Neighbour_Cell_Information_Item
     try b.encodeBoolean(v.intended_tdd_dl_ul_config != null);
     try b.encodeBoolean(v.ie_extensions != null);
     b.setPath("Neighbour_Cell_Information_Item.nRCGI");
-    try root.encode_NRCGI(b, &v.nrcgi);
+    try internal.encode_NRCGI(b, &v.nrcgi);
     if (v.intended_tdd_dl_ul_config != null) {
         b.setPath("Neighbour_Cell_Information_Item.intendedTDD-DL-ULConfig");
         if (v.intended_tdd_dl_ul_config) |*val| {
             runtime.ignore(val);
-            try root.encode_IntendedTDD_DL_ULConfig(b, &val.*);
+            try internal.encode_IntendedTDD_DL_ULConfig(b, &val.*);
         }
     }
     if (v.ie_extensions != null) {
         b.setPath("Neighbour_Cell_Information_Item.iE-Extensions");
         if (v.ie_extensions) |*val| {
             runtime.ignore(val);
-            try runtime.encodeList(b, root.Neighbour_Cell_Information_ItemExtIEs, val.*, 1, root.maxProtocolExtensions, false, root.encode_Neighbour_Cell_Information_ItemExtIEs);
+            try runtime.encodeList(b, root.Neighbour_Cell_Information_ItemExtIEs, val.*, 1, root.maxProtocolExtensions, false, internal.encode_Neighbour_Cell_Information_ItemExtIEs);
         }
     }
 }
@@ -57,16 +75,16 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!Neighbour_Cell_Information_
     const _p_1 = try b.decodeBoolean();
     const _p_2 = try b.decodeBoolean();
     b.setPath("Neighbour_Cell_Information_Item.nRCGI");
-    v.nrcgi = try root.decode_NRCGI(b);
+    v.nrcgi = try internal.decode_NRCGI(b);
     if (_p_1) {
         b.setPath("Neighbour_Cell_Information_Item.intendedTDD-DL-ULConfig");
-        v.intended_tdd_dl_ul_config = try root.decode_IntendedTDD_DL_ULConfig(b);
+        v.intended_tdd_dl_ul_config = try internal.decode_IntendedTDD_DL_ULConfig(b);
     } else {
         v.intended_tdd_dl_ul_config = null;
     }
     if (_p_2) {
         b.setPath("Neighbour_Cell_Information_Item.iE-Extensions");
-        v.ie_extensions = try runtime.decodeList(b, root.Neighbour_Cell_Information_ItemExtIEs, 1, root.maxProtocolExtensions, false, root.decode_Neighbour_Cell_Information_ItemExtIEs);
+        v.ie_extensions = try runtime.decodeList(b, root.Neighbour_Cell_Information_ItemExtIEs, 1, root.maxProtocolExtensions, false, internal.decode_Neighbour_Cell_Information_ItemExtIEs);
     } else {
         v.ie_extensions = null;
     }
@@ -80,7 +98,7 @@ pub fn validateImpl(v: *const Neighbour_Cell_Information_Item) runtime.Error!voi
             for (items[0..item_i]) |prev| {
                 if (prev.id == item.id) return error.ConstraintViolation;
             }
-            root.validate_Neighbour_Cell_Information_ItemExtIEs(&item) catch return error.ConstraintViolation;
+            internal.validate_Neighbour_Cell_Information_ItemExtIEs(&item) catch return error.ConstraintViolation;
         }
     }
     return;

@@ -3,13 +3,16 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
+
+pub const Neighbour_Node_Cells_List_Item_Peer_Parent_Node_Indicator = enum(i64) { true = 0, _, };
 
 // Neighbour_Node_Cells_List_Item is a SEQUENCE type
 pub const Neighbour_Node_Cells_List_Item = struct {
     nrcgi: root.NRCGI = .{},
     gnb_cu_ue_f1_ap_id: ?root.GNB_CU_UE_F1AP_ID = null,
     gnb_du_ue_f1_ap_id: ?root.GNB_DU_UE_F1AP_ID = null,
-    peer_parent_node_indicator: ?i64 = null,
+    peer_parent_node_indicator: ?Neighbour_Node_Cells_List_Item_Peer_Parent_Node_Indicator = null,
     iab_du_cell_resource_configuration_mode_info: ?root.IAB_DU_Cell_Resource_Configuration_Mode_Info = null,
     iab_stc_info: ?root.IAB_STC_Info = null,
     rach_config_common: ?root.RACH_Config_Common = null,
@@ -20,20 +23,37 @@ pub const Neighbour_Node_Cells_List_Item = struct {
     scs_common: ?[]u8 = null,
     ie_extensions: ?[]root.Neighbour_Node_Cells_List_Item_ExtIEs = null,
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
@@ -52,31 +72,32 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const Neighbour_Node_Cells_List_Item)
     try b.encodeBoolean(v.scs_common != null);
     try b.encodeBoolean(v.ie_extensions != null);
     b.setPath("Neighbour_Node_Cells_List_Item.nRCGI");
-    try root.encode_NRCGI(b, &v.nrcgi);
+    try internal.encode_NRCGI(b, &v.nrcgi);
     if (v.gnb_cu_ue_f1_ap_id != null) {
         b.setPath("Neighbour_Node_Cells_List_Item.gNB-CU-UE-F1AP-ID");
         if (v.gnb_cu_ue_f1_ap_id) |*val| {
             runtime.ignore(val);
-            try root.encode_GNB_CU_UE_F1AP_ID(b, &val.*);
+            try internal.encode_GNB_CU_UE_F1AP_ID(b, &val.*);
         }
     }
     if (v.gnb_du_ue_f1_ap_id != null) {
         b.setPath("Neighbour_Node_Cells_List_Item.gNB-DU-UE-F1AP-ID");
         if (v.gnb_du_ue_f1_ap_id) |*val| {
             runtime.ignore(val);
-            try root.encode_GNB_DU_UE_F1AP_ID(b, &val.*);
+            try internal.encode_GNB_DU_UE_F1AP_ID(b, &val.*);
         }
     }
     if (v.peer_parent_node_indicator != null) {
         b.setPath("Neighbour_Node_Cells_List_Item.peer-Parent-Node-Indicator");
         if (v.peer_parent_node_indicator) |*val| {
             runtime.ignore(val);
-            if (val.* < 1) {
+            const _enum_int_95: i64 = @intFromEnum(val.*);
+            if (_enum_int_95 < 1) {
                 try b.encodeBoolean(false);
-                try b.encodeConstrainedInt(@as(i64, val.*), 0, 0);
+                try b.encodeConstrainedInt(_enum_int_95, 0, 0);
             } else {
                 try b.encodeBoolean(true);
-                try b.encodeNormallySmallLength(@as(i64, val.*) - 1);
+                try b.encodeNormallySmallLength(_enum_int_95 - 1);
             }
         }
     }
@@ -84,28 +105,28 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const Neighbour_Node_Cells_List_Item)
         b.setPath("Neighbour_Node_Cells_List_Item.iAB-DU-Cell-Resource-Configuration-Mode-Info");
         if (v.iab_du_cell_resource_configuration_mode_info) |*val| {
             runtime.ignore(val);
-            try root.encode_IAB_DU_Cell_Resource_Configuration_Mode_Info(b, &val.*);
+            try internal.encode_IAB_DU_Cell_Resource_Configuration_Mode_Info(b, &val.*);
         }
     }
     if (v.iab_stc_info != null) {
         b.setPath("Neighbour_Node_Cells_List_Item.iAB-STC-Info");
         if (v.iab_stc_info) |*val| {
             runtime.ignore(val);
-            try root.encode_IAB_STC_Info(b, &val.*);
+            try internal.encode_IAB_STC_Info(b, &val.*);
         }
     }
     if (v.rach_config_common != null) {
         b.setPath("Neighbour_Node_Cells_List_Item.rACH-Config-Common");
         if (v.rach_config_common) |*val| {
             runtime.ignore(val);
-            try root.encode_RACH_Config_Common(b, &val.*);
+            try internal.encode_RACH_Config_Common(b, &val.*);
         }
     }
     if (v.rach_config_common_iab != null) {
         b.setPath("Neighbour_Node_Cells_List_Item.rACH-Config-Common-IAB");
         if (v.rach_config_common_iab) |*val| {
             runtime.ignore(val);
-            try root.encode_RACH_Config_Common_IAB(b, &val.*);
+            try internal.encode_RACH_Config_Common_IAB(b, &val.*);
         }
     }
     if (v.csi_rs_configuration != null) {
@@ -140,7 +161,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const Neighbour_Node_Cells_List_Item)
         b.setPath("Neighbour_Node_Cells_List_Item.iE-Extensions");
         if (v.ie_extensions) |*val| {
             runtime.ignore(val);
-            try runtime.encodeList(b, root.Neighbour_Node_Cells_List_Item_ExtIEs, val.*, 1, root.maxProtocolExtensions, false, root.encode_Neighbour_Node_Cells_List_Item_ExtIEs);
+            try runtime.encodeList(b, root.Neighbour_Node_Cells_List_Item_ExtIEs, val.*, 1, root.maxProtocolExtensions, false, internal.encode_Neighbour_Node_Cells_List_Item_ExtIEs);
         }
     }
 }
@@ -163,52 +184,53 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!Neighbour_Node_Cells_List_I
     const _p_11 = try b.decodeBoolean();
     const _p_12 = try b.decodeBoolean();
     b.setPath("Neighbour_Node_Cells_List_Item.nRCGI");
-    v.nrcgi = try root.decode_NRCGI(b);
+    v.nrcgi = try internal.decode_NRCGI(b);
     if (_p_1) {
         b.setPath("Neighbour_Node_Cells_List_Item.gNB-CU-UE-F1AP-ID");
-        v.gnb_cu_ue_f1_ap_id = try root.decode_GNB_CU_UE_F1AP_ID(b);
+        v.gnb_cu_ue_f1_ap_id = try internal.decode_GNB_CU_UE_F1AP_ID(b);
     } else {
         v.gnb_cu_ue_f1_ap_id = null;
     }
     if (_p_2) {
         b.setPath("Neighbour_Node_Cells_List_Item.gNB-DU-UE-F1AP-ID");
-        v.gnb_du_ue_f1_ap_id = try root.decode_GNB_DU_UE_F1AP_ID(b);
+        v.gnb_du_ue_f1_ap_id = try internal.decode_GNB_DU_UE_F1AP_ID(b);
     } else {
         v.gnb_du_ue_f1_ap_id = null;
     }
     if (_p_3) {
         b.setPath("Neighbour_Node_Cells_List_Item.peer-Parent-Node-Indicator");
-        const _ext_val_45 = try b.decodeBoolean();
-        if (_ext_val_45) {
-            const _ns_val_46 = try b.decodeNormallySmallLength();
-            v.peer_parent_node_indicator = 1 + _ns_val_46;
+        const _ext_val_96 = try b.decodeBoolean();
+        if (_ext_val_96) {
+            const _ns_val_97 = try b.decodeNormallySmallLength();
+            const _enum_raw_98 = std.math.add(i64, 1, _ns_val_97) catch return b.fail(error.ConstraintViolation);
+            v.peer_parent_node_indicator = @enumFromInt(_enum_raw_98);
         } else {
-            v.peer_parent_node_indicator = try b.decodeConstrainedInt(0, 0);
+            v.peer_parent_node_indicator = @enumFromInt(try b.decodeConstrainedInt(0, 0));
         }
     } else {
         v.peer_parent_node_indicator = null;
     }
     if (_p_4) {
         b.setPath("Neighbour_Node_Cells_List_Item.iAB-DU-Cell-Resource-Configuration-Mode-Info");
-        v.iab_du_cell_resource_configuration_mode_info = try root.decode_IAB_DU_Cell_Resource_Configuration_Mode_Info(b);
+        v.iab_du_cell_resource_configuration_mode_info = try internal.decode_IAB_DU_Cell_Resource_Configuration_Mode_Info(b);
     } else {
         v.iab_du_cell_resource_configuration_mode_info = null;
     }
     if (_p_5) {
         b.setPath("Neighbour_Node_Cells_List_Item.iAB-STC-Info");
-        v.iab_stc_info = try root.decode_IAB_STC_Info(b);
+        v.iab_stc_info = try internal.decode_IAB_STC_Info(b);
     } else {
         v.iab_stc_info = null;
     }
     if (_p_6) {
         b.setPath("Neighbour_Node_Cells_List_Item.rACH-Config-Common");
-        v.rach_config_common = try root.decode_RACH_Config_Common(b);
+        v.rach_config_common = try internal.decode_RACH_Config_Common(b);
     } else {
         v.rach_config_common = null;
     }
     if (_p_7) {
         b.setPath("Neighbour_Node_Cells_List_Item.rACH-Config-Common-IAB");
-        v.rach_config_common_iab = try root.decode_RACH_Config_Common_IAB(b);
+        v.rach_config_common_iab = try internal.decode_RACH_Config_Common_IAB(b);
     } else {
         v.rach_config_common_iab = null;
     }
@@ -238,7 +260,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!Neighbour_Node_Cells_List_I
     }
     if (_p_12) {
         b.setPath("Neighbour_Node_Cells_List_Item.iE-Extensions");
-        v.ie_extensions = try runtime.decodeList(b, root.Neighbour_Node_Cells_List_Item_ExtIEs, 1, root.maxProtocolExtensions, false, root.decode_Neighbour_Node_Cells_List_Item_ExtIEs);
+        v.ie_extensions = try runtime.decodeList(b, root.Neighbour_Node_Cells_List_Item_ExtIEs, 1, root.maxProtocolExtensions, false, internal.decode_Neighbour_Node_Cells_List_Item_ExtIEs);
     } else {
         v.ie_extensions = null;
     }

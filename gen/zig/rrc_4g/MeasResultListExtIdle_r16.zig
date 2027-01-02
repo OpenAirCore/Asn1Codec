@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // MeasResultListExtIdle_r16 is a SEQUENCE OF type
 pub const MeasResultListExtIdle_r16 = []root.MeasResultIdleListEUTRA_r15;
@@ -11,7 +12,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const MeasResultListExtIdle_r16) runt
     b.setPath("MeasResultListExtIdle_r16");
     try runtime.encodeList(b, root.MeasResultIdleListEUTRA_r15, v.*, 1, 5, false, struct {
         fn item(enc: *runtime.Encoder, item_val: *const root.MeasResultIdleListEUTRA_r15) runtime.Error!void {
-            try root.encode_MeasResultIdleListEUTRA_r15(enc, &item_val.*);
+            try internal.encode_MeasResultIdleListEUTRA_r15(enc, &item_val.*);
         }
     }.item);
 }
@@ -22,7 +23,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!MeasResultListExtIdle_r16 {
     b.setPath("MeasResultListExtIdle_r16");
     return try runtime.decodeList(b, root.MeasResultIdleListEUTRA_r15, 1, 5, false, struct {
         fn item(dec: *runtime.Decoder) runtime.Error!root.MeasResultIdleListEUTRA_r15 {
-            return try root.decode_MeasResultIdleListEUTRA_r15(dec);
+            return try internal.decode_MeasResultIdleListEUTRA_r15(dec);
         }
     }.item);
 }

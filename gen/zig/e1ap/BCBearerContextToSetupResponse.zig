@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // BCBearerContextToSetupResponse is a SEQUENCE type
 pub const BCBearerContextToSetupResponse = struct {
@@ -15,20 +16,37 @@ pub const BCBearerContextToSetupResponse = struct {
     unknown_extension_raw: runtime.BitString = .{},
     pub fn useTypedExtensions(self: *@This()) void { self.unknown_extension_raw = .{}; }
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
@@ -44,30 +62,30 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const BCBearerContextToSetupResponse)
         b.setPath("BCBearerContextToSetupResponse.bcBearerContextNGU-TNLInfoatNGRAN");
         if (v.bc_bearer_context_ngu_tnl_infoat_ngran) |*val| {
             runtime.ignore(val);
-            try root.encode_BCBearerContextNGU_TNLInfoatNGRAN(b, &val.*);
+            try internal.encode_BCBearerContextNGU_TNLInfoatNGRAN(b, &val.*);
         }
     }
     b.setPath("BCBearerContextToSetupResponse.bcMRBSetupResponseList");
-    try root.encode_BCMRBSetupResponseList(b, &v.bc_mrb_setup_response_list);
+    try internal.encode_BCMRBSetupResponseList(b, &v.bc_mrb_setup_response_list);
     if (v.bc_mrb_failed_list != null) {
         b.setPath("BCBearerContextToSetupResponse.bcMRBFailedList");
         if (v.bc_mrb_failed_list) |*val| {
             runtime.ignore(val);
-            try root.encode_BCMRBFailedList(b, &val.*);
+            try internal.encode_BCMRBFailedList(b, &val.*);
         }
     }
     if (v.available_bcmrb_config != null) {
         b.setPath("BCBearerContextToSetupResponse.availableBCMRBConfig");
         if (v.available_bcmrb_config) |*val| {
             runtime.ignore(val);
-            try root.encode_BCMRBSetupConfiguration(b, &val.*);
+            try internal.encode_BCMRBSetupConfiguration(b, &val.*);
         }
     }
     if (v.ie_extensions != null) {
         b.setPath("BCBearerContextToSetupResponse.iE-Extensions");
         if (v.ie_extensions) |*val| {
             runtime.ignore(val);
-            try runtime.encodeList(b, root.BCBearerContextToSetupResponse_ExtIEs, val.*, 1, root.maxProtocolExtensions, false, root.encode_BCBearerContextToSetupResponse_ExtIEs);
+            try runtime.encodeList(b, root.BCBearerContextToSetupResponse_ExtIEs, val.*, 1, root.maxProtocolExtensions, false, internal.encode_BCBearerContextToSetupResponse_ExtIEs);
         }
     }
     if (has_extensions) {
@@ -107,27 +125,27 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!BCBearerContextToSetupRespo
     const _p_4 = try b.decodeBoolean();
     if (_p_0) {
         b.setPath("BCBearerContextToSetupResponse.bcBearerContextNGU-TNLInfoatNGRAN");
-        v.bc_bearer_context_ngu_tnl_infoat_ngran = try root.decode_BCBearerContextNGU_TNLInfoatNGRAN(b);
+        v.bc_bearer_context_ngu_tnl_infoat_ngran = try internal.decode_BCBearerContextNGU_TNLInfoatNGRAN(b);
     } else {
         v.bc_bearer_context_ngu_tnl_infoat_ngran = null;
     }
     b.setPath("BCBearerContextToSetupResponse.bcMRBSetupResponseList");
-    v.bc_mrb_setup_response_list = try root.decode_BCMRBSetupResponseList(b);
+    v.bc_mrb_setup_response_list = try internal.decode_BCMRBSetupResponseList(b);
     if (_p_2) {
         b.setPath("BCBearerContextToSetupResponse.bcMRBFailedList");
-        v.bc_mrb_failed_list = try root.decode_BCMRBFailedList(b);
+        v.bc_mrb_failed_list = try internal.decode_BCMRBFailedList(b);
     } else {
         v.bc_mrb_failed_list = null;
     }
     if (_p_3) {
         b.setPath("BCBearerContextToSetupResponse.availableBCMRBConfig");
-        v.available_bcmrb_config = try root.decode_BCMRBSetupConfiguration(b);
+        v.available_bcmrb_config = try internal.decode_BCMRBSetupConfiguration(b);
     } else {
         v.available_bcmrb_config = null;
     }
     if (_p_4) {
         b.setPath("BCBearerContextToSetupResponse.iE-Extensions");
-        v.ie_extensions = try runtime.decodeList(b, root.BCBearerContextToSetupResponse_ExtIEs, 1, root.maxProtocolExtensions, false, root.decode_BCBearerContextToSetupResponse_ExtIEs);
+        v.ie_extensions = try runtime.decodeList(b, root.BCBearerContextToSetupResponse_ExtIEs, 1, root.maxProtocolExtensions, false, internal.decode_BCBearerContextToSetupResponse_ExtIEs);
     } else {
         v.ie_extensions = null;
     }

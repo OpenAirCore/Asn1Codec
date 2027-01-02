@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // PerCC_GapIndicationList_r14 is a SEQUENCE OF type
 pub const PerCC_GapIndicationList_r14 = []root.PerCC_GapIndication_r14;
@@ -11,7 +12,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const PerCC_GapIndicationList_r14) ru
     b.setPath("PerCC_GapIndicationList_r14");
     try runtime.encodeList(b, root.PerCC_GapIndication_r14, v.*, 1, 32, false, struct {
         fn item(enc: *runtime.Encoder, item_val: *const root.PerCC_GapIndication_r14) runtime.Error!void {
-            try root.encode_PerCC_GapIndication_r14(enc, &item_val.*);
+            try internal.encode_PerCC_GapIndication_r14(enc, &item_val.*);
         }
     }.item);
 }
@@ -22,7 +23,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!PerCC_GapIndicationList_r14
     b.setPath("PerCC_GapIndicationList_r14");
     return try runtime.decodeList(b, root.PerCC_GapIndication_r14, 1, 32, false, struct {
         fn item(dec: *runtime.Decoder) runtime.Error!root.PerCC_GapIndication_r14 {
-            return try root.decode_PerCC_GapIndication_r14(dec);
+            return try internal.decode_PerCC_GapIndication_r14(dec);
         }
     }.item);
 }

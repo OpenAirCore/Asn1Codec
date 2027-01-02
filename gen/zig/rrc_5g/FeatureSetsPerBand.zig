@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // FeatureSetsPerBand is a SEQUENCE OF type
 pub const FeatureSetsPerBand = []root.FeatureSet;
@@ -11,7 +12,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const FeatureSetsPerBand) runtime.Err
     b.setPath("FeatureSetsPerBand");
     try runtime.encodeList(b, root.FeatureSet, v.*, 1, root.maxFeatureSetsPerBand, false, struct {
         fn item(enc: *runtime.Encoder, item_val: *const root.FeatureSet) runtime.Error!void {
-            try root.encode_FeatureSet(enc, &item_val.*);
+            try internal.encode_FeatureSet(enc, &item_val.*);
         }
     }.item);
 }
@@ -22,7 +23,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!FeatureSetsPerBand {
     b.setPath("FeatureSetsPerBand");
     return try runtime.decodeList(b, root.FeatureSet, 1, root.maxFeatureSetsPerBand, false, struct {
         fn item(dec: *runtime.Decoder) runtime.Error!root.FeatureSet {
-            return try root.decode_FeatureSet(dec);
+            return try internal.decode_FeatureSet(dec);
         }
     }.item);
 }

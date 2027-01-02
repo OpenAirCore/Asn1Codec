@@ -3,10 +3,11 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // UE_EUTRA_Capability is a SEQUENCE type
 pub const UE_EUTRA_Capability = struct {
-    access_stratum_release: root.AccessStratumRelease = 0,
+    access_stratum_release: root.AccessStratumRelease = @as(root.AccessStratumRelease, .rel8),
     ue_category: i64 = 0,
     pdcp_parameters: root.PDCP_Parameters = .{},
     phy_layer_parameters: root.PhyLayerParameters = .{},
@@ -17,20 +18,37 @@ pub const UE_EUTRA_Capability = struct {
     non_critical_extension: ?root.UE_EUTRA_Capability_v920_IEs = null,
     non_critical_extension_trailing_raw: ?runtime.BitString = null,
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
@@ -39,17 +57,17 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const UE_EUTRA_Capability) runtime.Er
     try b.encodeBoolean(v.feature_group_indicators != null);
     try b.encodeBoolean(v.non_critical_extension_trailing_raw != null);
     b.setPath("UE_EUTRA_Capability.accessStratumRelease");
-    try root.encode_AccessStratumRelease(b, &v.access_stratum_release);
+    try internal.encode_AccessStratumRelease(b, &v.access_stratum_release);
     b.setPath("UE_EUTRA_Capability.ue-Category");
     try b.encodeConstrainedInt(@as(i64, v.ue_category), 1, 5);
     b.setPath("UE_EUTRA_Capability.pdcp-Parameters");
-    try root.encode_PDCP_Parameters(b, &v.pdcp_parameters);
+    try internal.encode_PDCP_Parameters(b, &v.pdcp_parameters);
     b.setPath("UE_EUTRA_Capability.phyLayerParameters");
-    try root.encode_PhyLayerParameters(b, &v.phy_layer_parameters);
+    try internal.encode_PhyLayerParameters(b, &v.phy_layer_parameters);
     b.setPath("UE_EUTRA_Capability.rf-Parameters");
-    try root.encode_RF_Parameters(b, &v.rf_parameters);
+    try internal.encode_RF_Parameters(b, &v.rf_parameters);
     b.setPath("UE_EUTRA_Capability.measParameters");
-    try root.encode_MeasParameters(b, &v.meas_parameters);
+    try internal.encode_MeasParameters(b, &v.meas_parameters);
     if (v.feature_group_indicators != null) {
         b.setPath("UE_EUTRA_Capability.featureGroupIndicators");
         if (v.feature_group_indicators) |*val| {
@@ -58,7 +76,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const UE_EUTRA_Capability) runtime.Er
         }
     }
     b.setPath("UE_EUTRA_Capability.interRAT-Parameters");
-    try root.encode_UE_EUTRA_Capability_InterRAT_Parameters(b, &v.inter_rat_parameters);
+    try internal.encode_UE_EUTRA_Capability_InterRAT_Parameters(b, &v.inter_rat_parameters);
     if (v.non_critical_extension_trailing_raw != null) {
         b.setPath("UE_EUTRA_Capability.nonCriticalExtension");
         if (v.non_critical_extension_trailing_raw) |bits| {
@@ -75,17 +93,17 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!UE_EUTRA_Capability {
     const _p_6 = try b.decodeBoolean();
     const _p_8 = try b.decodeBoolean();
     b.setPath("UE_EUTRA_Capability.accessStratumRelease");
-    v.access_stratum_release = try root.decode_AccessStratumRelease(b);
+    v.access_stratum_release = try internal.decode_AccessStratumRelease(b);
     b.setPath("UE_EUTRA_Capability.ue-Category");
     v.ue_category = try b.decodeConstrainedInt(1, 5);
     b.setPath("UE_EUTRA_Capability.pdcp-Parameters");
-    v.pdcp_parameters = try root.decode_PDCP_Parameters(b);
+    v.pdcp_parameters = try internal.decode_PDCP_Parameters(b);
     b.setPath("UE_EUTRA_Capability.phyLayerParameters");
-    v.phy_layer_parameters = try root.decode_PhyLayerParameters(b);
+    v.phy_layer_parameters = try internal.decode_PhyLayerParameters(b);
     b.setPath("UE_EUTRA_Capability.rf-Parameters");
-    v.rf_parameters = try root.decode_RF_Parameters(b);
+    v.rf_parameters = try internal.decode_RF_Parameters(b);
     b.setPath("UE_EUTRA_Capability.measParameters");
-    v.meas_parameters = try root.decode_MeasParameters(b);
+    v.meas_parameters = try internal.decode_MeasParameters(b);
     if (_p_6) {
         b.setPath("UE_EUTRA_Capability.featureGroupIndicators");
         v.feature_group_indicators = try b.decodeBitString(32, 32);
@@ -93,7 +111,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!UE_EUTRA_Capability {
         v.feature_group_indicators = null;
     }
     b.setPath("UE_EUTRA_Capability.interRAT-Parameters");
-    v.inter_rat_parameters = try root.decode_UE_EUTRA_Capability_InterRAT_Parameters(b);
+    v.inter_rat_parameters = try internal.decode_UE_EUTRA_Capability_InterRAT_Parameters(b);
     if (_p_8) {
         b.setPath("UE_EUTRA_Capability.nonCriticalExtension");
         v.non_critical_extension_trailing_raw = try b.decodeRemainingBits();

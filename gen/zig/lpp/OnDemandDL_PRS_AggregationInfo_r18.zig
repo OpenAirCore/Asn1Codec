@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // OnDemandDL_PRS_AggregationInfo_r18 is a SEQUENCE OF type
 pub const OnDemandDL_PRS_AggregationInfo_r18 = []root.DL_PRS_Configuration_ID_r17;
@@ -11,7 +12,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const OnDemandDL_PRS_AggregationInfo_
     b.setPath("OnDemandDL_PRS_AggregationInfo_r18");
     try runtime.encodeList(b, root.DL_PRS_Configuration_ID_r17, v.*, 2, 3, false, struct {
         fn item(enc: *runtime.Encoder, item_val: *const root.DL_PRS_Configuration_ID_r17) runtime.Error!void {
-            try root.encode_DL_PRS_Configuration_ID_r17(enc, &item_val.*);
+            try internal.encode_DL_PRS_Configuration_ID_r17(enc, &item_val.*);
         }
     }.item);
 }
@@ -22,7 +23,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!OnDemandDL_PRS_AggregationI
     b.setPath("OnDemandDL_PRS_AggregationInfo_r18");
     return try runtime.decodeList(b, root.DL_PRS_Configuration_ID_r17, 2, 3, false, struct {
         fn item(dec: *runtime.Decoder) runtime.Error!root.DL_PRS_Configuration_ID_r17 {
-            return try root.decode_DL_PRS_Configuration_ID_r17(dec);
+            return try internal.decode_DL_PRS_Configuration_ID_r17(dec);
         }
     }.item);
 }

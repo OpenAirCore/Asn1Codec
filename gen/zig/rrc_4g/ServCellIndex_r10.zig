@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // ServCellIndex_r10 is an INTEGER type
 pub const ServCellIndex_r10 = i64;

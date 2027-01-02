@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // SliceToReportForDataCollection_List is a SEQUENCE OF type
 pub const SliceToReportForDataCollection_List = []root.SliceToReportForDataCollection_List_Item;
@@ -11,7 +12,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const SliceToReportForDataCollection_
     b.setPath("SliceToReportForDataCollection_List");
     try runtime.encodeList(b, root.SliceToReportForDataCollection_List_Item, v.*, 1, root.maxnoofBPLMNs, false, struct {
         fn item(enc: *runtime.Encoder, item_val: *const root.SliceToReportForDataCollection_List_Item) runtime.Error!void {
-            try root.encode_SliceToReportForDataCollection_List_Item(enc, &item_val.*);
+            try internal.encode_SliceToReportForDataCollection_List_Item(enc, &item_val.*);
         }
     }.item);
 }
@@ -22,7 +23,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SliceToReportForDataCollect
     b.setPath("SliceToReportForDataCollection_List");
     return try runtime.decodeList(b, root.SliceToReportForDataCollection_List_Item, 1, root.maxnoofBPLMNs, false, struct {
         fn item(dec: *runtime.Decoder) runtime.Error!root.SliceToReportForDataCollection_List_Item {
-            return try root.decode_SliceToReportForDataCollection_List_Item(dec);
+            return try internal.decode_SliceToReportForDataCollection_List_Item(dec);
         }
     }.item);
 }

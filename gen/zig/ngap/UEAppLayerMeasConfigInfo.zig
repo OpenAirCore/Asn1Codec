@@ -3,14 +3,17 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
+
+pub const UEAppLayerMeasConfigInfo_QoEMeasurementStatus = enum(i64) { ongoing = 0, _, };
 
 // UEAppLayerMeasConfigInfo is a SEQUENCE type
 pub const UEAppLayerMeasConfigInfo = struct {
     qo_e_reference: root.QoEReference = &.{},
-    service_type: root.ServiceType = 0,
+    service_type: root.ServiceType = @as(root.ServiceType, .streaming),
     area_scope_of_qmc: root.AreaScopeOfQMC = .{ .none = {} },
     meas_coll_entity_ip_address: root.TransportLayerAddress = .{},
-    qo_e_measurement_status: ?i64 = null,
+    qo_e_measurement_status: ?UEAppLayerMeasConfigInfo_QoEMeasurementStatus = null,
     container_for_app_layer_meas_config: ?[]u8 = null,
     meas_config_app_layer_id: ?i64 = null,
     slice_support_list_qmc: ?root.SliceSupportListQMC = null,
@@ -21,20 +24,37 @@ pub const UEAppLayerMeasConfigInfo = struct {
     unknown_extension_raw: runtime.BitString = .{},
     pub fn useTypedExtensions(self: *@This()) void { self.unknown_extension_raw = .{}; }
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
@@ -50,23 +70,24 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const UEAppLayerMeasConfigInfo) runti
     try b.encodeBoolean(v.available_ran_visible_qo_e_metrics != null);
     try b.encodeBoolean(v.ie_extensions != null);
     b.setPath("UEAppLayerMeasConfigInfo.qoEReference");
-    try root.encode_QoEReference(b, &v.qo_e_reference);
+    try internal.encode_QoEReference(b, &v.qo_e_reference);
     b.setPath("UEAppLayerMeasConfigInfo.serviceType");
-    try root.encode_ServiceType(b, &v.service_type);
+    try internal.encode_ServiceType(b, &v.service_type);
     b.setPath("UEAppLayerMeasConfigInfo.areaScopeOfQMC");
-    try root.encode_AreaScopeOfQMC(b, &v.area_scope_of_qmc);
+    try internal.encode_AreaScopeOfQMC(b, &v.area_scope_of_qmc);
     b.setPath("UEAppLayerMeasConfigInfo.measCollEntityIPAddress");
-    try root.encode_TransportLayerAddress(b, &v.meas_coll_entity_ip_address);
+    try internal.encode_TransportLayerAddress(b, &v.meas_coll_entity_ip_address);
     if (v.qo_e_measurement_status != null) {
         b.setPath("UEAppLayerMeasConfigInfo.qoEMeasurementStatus");
         if (v.qo_e_measurement_status) |*val| {
             runtime.ignore(val);
-            if (val.* < 1) {
+            const _enum_int_97: i64 = @intFromEnum(val.*);
+            if (_enum_int_97 < 1) {
                 try b.encodeBoolean(false);
-                try b.encodeConstrainedInt(@as(i64, val.*), 0, 0);
+                try b.encodeConstrainedInt(_enum_int_97, 0, 0);
             } else {
                 try b.encodeBoolean(true);
-                try b.encodeNormallySmallLength(@as(i64, val.*) - 1);
+                try b.encodeNormallySmallLength(_enum_int_97 - 1);
             }
         }
     }
@@ -88,28 +109,28 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const UEAppLayerMeasConfigInfo) runti
         b.setPath("UEAppLayerMeasConfigInfo.sliceSupportListQMC");
         if (v.slice_support_list_qmc) |*val| {
             runtime.ignore(val);
-            try root.encode_SliceSupportListQMC(b, &val.*);
+            try internal.encode_SliceSupportListQMC(b, &val.*);
         }
     }
     if (v.mdt_alignment_info != null) {
         b.setPath("UEAppLayerMeasConfigInfo.mDT-AlignmentInfo");
         if (v.mdt_alignment_info) |*val| {
             runtime.ignore(val);
-            try root.encode_MDT_AlignmentInfo(b, &val.*);
+            try internal.encode_MDT_AlignmentInfo(b, &val.*);
         }
     }
     if (v.available_ran_visible_qo_e_metrics != null) {
         b.setPath("UEAppLayerMeasConfigInfo.availableRANVisibleQoEMetrics");
         if (v.available_ran_visible_qo_e_metrics) |*val| {
             runtime.ignore(val);
-            try root.encode_AvailableRANVisibleQoEMetrics(b, &val.*);
+            try internal.encode_AvailableRANVisibleQoEMetrics(b, &val.*);
         }
     }
     if (v.ie_extensions != null) {
         b.setPath("UEAppLayerMeasConfigInfo.iE-Extensions");
         if (v.ie_extensions) |*val| {
             runtime.ignore(val);
-            try runtime.encodeList(b, root.UEAppLayerMeasConfigInfo_ExtIEs, val.*, 1, root.maxProtocolExtensions, false, root.encode_UEAppLayerMeasConfigInfo_ExtIEs);
+            try runtime.encodeList(b, root.UEAppLayerMeasConfigInfo_ExtIEs, val.*, 1, root.maxProtocolExtensions, false, internal.encode_UEAppLayerMeasConfigInfo_ExtIEs);
         }
     }
     if (has_extensions) {
@@ -151,21 +172,22 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!UEAppLayerMeasConfigInfo {
     const _p_9 = try b.decodeBoolean();
     const _p_10 = try b.decodeBoolean();
     b.setPath("UEAppLayerMeasConfigInfo.qoEReference");
-    v.qo_e_reference = try root.decode_QoEReference(b);
+    v.qo_e_reference = try internal.decode_QoEReference(b);
     b.setPath("UEAppLayerMeasConfigInfo.serviceType");
-    v.service_type = try root.decode_ServiceType(b);
+    v.service_type = try internal.decode_ServiceType(b);
     b.setPath("UEAppLayerMeasConfigInfo.areaScopeOfQMC");
-    v.area_scope_of_qmc = try root.decode_AreaScopeOfQMC(b);
+    v.area_scope_of_qmc = try internal.decode_AreaScopeOfQMC(b);
     b.setPath("UEAppLayerMeasConfigInfo.measCollEntityIPAddress");
-    v.meas_coll_entity_ip_address = try root.decode_TransportLayerAddress(b);
+    v.meas_coll_entity_ip_address = try internal.decode_TransportLayerAddress(b);
     if (_p_4) {
         b.setPath("UEAppLayerMeasConfigInfo.qoEMeasurementStatus");
-        const _ext_val_49 = try b.decodeBoolean();
-        if (_ext_val_49) {
-            const _ns_val_50 = try b.decodeNormallySmallLength();
-            v.qo_e_measurement_status = 1 + _ns_val_50;
+        const _ext_val_98 = try b.decodeBoolean();
+        if (_ext_val_98) {
+            const _ns_val_99 = try b.decodeNormallySmallLength();
+            const _enum_raw_100 = std.math.add(i64, 1, _ns_val_99) catch return b.fail(error.ConstraintViolation);
+            v.qo_e_measurement_status = @enumFromInt(_enum_raw_100);
         } else {
-            v.qo_e_measurement_status = try b.decodeConstrainedInt(0, 0);
+            v.qo_e_measurement_status = @enumFromInt(try b.decodeConstrainedInt(0, 0));
         }
     } else {
         v.qo_e_measurement_status = null;
@@ -184,25 +206,25 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!UEAppLayerMeasConfigInfo {
     }
     if (_p_7) {
         b.setPath("UEAppLayerMeasConfigInfo.sliceSupportListQMC");
-        v.slice_support_list_qmc = try root.decode_SliceSupportListQMC(b);
+        v.slice_support_list_qmc = try internal.decode_SliceSupportListQMC(b);
     } else {
         v.slice_support_list_qmc = null;
     }
     if (_p_8) {
         b.setPath("UEAppLayerMeasConfigInfo.mDT-AlignmentInfo");
-        v.mdt_alignment_info = try root.decode_MDT_AlignmentInfo(b);
+        v.mdt_alignment_info = try internal.decode_MDT_AlignmentInfo(b);
     } else {
         v.mdt_alignment_info = null;
     }
     if (_p_9) {
         b.setPath("UEAppLayerMeasConfigInfo.availableRANVisibleQoEMetrics");
-        v.available_ran_visible_qo_e_metrics = try root.decode_AvailableRANVisibleQoEMetrics(b);
+        v.available_ran_visible_qo_e_metrics = try internal.decode_AvailableRANVisibleQoEMetrics(b);
     } else {
         v.available_ran_visible_qo_e_metrics = null;
     }
     if (_p_10) {
         b.setPath("UEAppLayerMeasConfigInfo.iE-Extensions");
-        v.ie_extensions = try runtime.decodeList(b, root.UEAppLayerMeasConfigInfo_ExtIEs, 1, root.maxProtocolExtensions, false, root.decode_UEAppLayerMeasConfigInfo_ExtIEs);
+        v.ie_extensions = try runtime.decodeList(b, root.UEAppLayerMeasConfigInfo_ExtIEs, 1, root.maxProtocolExtensions, false, internal.decode_UEAppLayerMeasConfigInfo_ExtIEs);
     } else {
         v.ie_extensions = null;
     }

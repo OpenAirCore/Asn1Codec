@@ -3,20 +3,32 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // TriggeringMessage is an ENUMERATED type
-pub const TriggeringMessage = i64;
+pub const TriggeringMessage = enum(i64) {
+    initiating_message = 0,
+    successful_outcome = 1,
+    unsuccessfull_outcome = 2,
+};
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const TriggeringMessage) runtime.Error!void {
     b.setPath("TriggeringMessage");
-    try b.encodeEnumerated(v.*, 3);
+    const _int: i64 = @intFromEnum(v.*);
+    try b.encodeEnumerated(_int, 3);
 }
 
 pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!TriggeringMessage {
     try b.enter();
     defer b.leave();
     b.setPath("TriggeringMessage");
-    return try b.decodeEnumerated(3);
+    const _raw = try b.decodeEnumerated(3);
+    return switch (_raw) {
+        0 => .initiating_message,
+        1 => .successful_outcome,
+        2 => .unsuccessfull_outcome,
+        else => return b.fail(error.InvalidEnum),
+    };
 }
 
 pub fn validateImpl(v: *const TriggeringMessage) runtime.Error!void { _ = v; }

@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // PathlossReferenceRSs_v1610 is a SEQUENCE OF type
 pub const PathlossReferenceRSs_v1610 = []root.PUCCH_PathlossReferenceRS_r16;
@@ -11,7 +12,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const PathlossReferenceRSs_v1610) run
     b.setPath("PathlossReferenceRSs_v1610");
     try runtime.encodeList(b, root.PUCCH_PathlossReferenceRS_r16, v.*, 1, 60, false, struct {
         fn item(enc: *runtime.Encoder, item_val: *const root.PUCCH_PathlossReferenceRS_r16) runtime.Error!void {
-            try root.encode_PUCCH_PathlossReferenceRS_r16(enc, &item_val.*);
+            try internal.encode_PUCCH_PathlossReferenceRS_r16(enc, &item_val.*);
         }
     }.item);
 }
@@ -22,7 +23,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!PathlossReferenceRSs_v1610 
     b.setPath("PathlossReferenceRSs_v1610");
     return try runtime.decodeList(b, root.PUCCH_PathlossReferenceRS_r16, 1, 60, false, struct {
         fn item(dec: *runtime.Decoder) runtime.Error!root.PUCCH_PathlossReferenceRS_r16 {
-            return try root.decode_PUCCH_PathlossReferenceRS_r16(dec);
+            return try internal.decode_PUCCH_PathlossReferenceRS_r16(dec);
         }
     }.item);
 }

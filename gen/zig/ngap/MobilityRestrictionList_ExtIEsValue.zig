@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // MobilityRestrictionList_ExtIEsValue is a CHOICE type for MobilityRestrictionList_ExtIEs values
 pub const MobilityRestrictionList_ExtIEsValue = union(enum) {
@@ -12,20 +13,37 @@ pub const MobilityRestrictionList_ExtIEsValue = union(enum) {
     cn_type_restrictions_for_equivalent: *root.CNTypeRestrictionsForEquivalent,
     npn_mobility_information: *root.NPN_MobilityInformation,
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
@@ -42,16 +60,16 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const MobilityRestrictionList_ExtIEsV
     switch (v.*) {
         .none => {},
         .plmn_identity => |payload| {
-            try root.encode_PLMNIdentity(b, payload);
+            try internal.encode_PLMNIdentity(b, payload);
         },
         .cn_type_restrictions_for_serving => |payload| {
-            try root.encode_CNTypeRestrictionsForServing(b, payload);
+            try internal.encode_CNTypeRestrictionsForServing(b, payload);
         },
         .cn_type_restrictions_for_equivalent => |payload| {
-            try root.encode_CNTypeRestrictionsForEquivalent(b, payload);
+            try internal.encode_CNTypeRestrictionsForEquivalent(b, payload);
         },
         .npn_mobility_information => |payload| {
-            try root.encode_NPN_MobilityInformation(b, payload);
+            try internal.encode_NPN_MobilityInformation(b, payload);
         },
     }
 }
@@ -65,7 +83,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!MobilityRestrictionList_Ext
         0 => {
             if (b.encoding == .aper) b.alignToByte();
             var val_tmp: root.PLMNIdentity = undefined;
-            val_tmp = try root.decode_PLMNIdentity(b);
+            val_tmp = try internal.decode_PLMNIdentity(b);
             const ptr = try b.create(root.PLMNIdentity);
             ptr.* = val_tmp;
             return .{ .plmn_identity = ptr };
@@ -73,7 +91,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!MobilityRestrictionList_Ext
         1 => {
             if (b.encoding == .aper) b.alignToByte();
             var val_tmp: root.CNTypeRestrictionsForServing = undefined;
-            val_tmp = try root.decode_CNTypeRestrictionsForServing(b);
+            val_tmp = try internal.decode_CNTypeRestrictionsForServing(b);
             const ptr = try b.create(root.CNTypeRestrictionsForServing);
             ptr.* = val_tmp;
             return .{ .cn_type_restrictions_for_serving = ptr };
@@ -81,7 +99,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!MobilityRestrictionList_Ext
         2 => {
             if (b.encoding == .aper) b.alignToByte();
             var val_tmp: root.CNTypeRestrictionsForEquivalent = undefined;
-            val_tmp = try root.decode_CNTypeRestrictionsForEquivalent(b);
+            val_tmp = try internal.decode_CNTypeRestrictionsForEquivalent(b);
             const ptr = try b.create(root.CNTypeRestrictionsForEquivalent);
             ptr.* = val_tmp;
             return .{ .cn_type_restrictions_for_equivalent = ptr };
@@ -89,7 +107,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!MobilityRestrictionList_Ext
         3 => {
             if (b.encoding == .aper) b.alignToByte();
             var val_tmp: root.NPN_MobilityInformation = undefined;
-            val_tmp = try root.decode_NPN_MobilityInformation(b);
+            val_tmp = try internal.decode_NPN_MobilityInformation(b);
             const ptr = try b.create(root.NPN_MobilityInformation);
             ptr.* = val_tmp;
             return .{ .npn_mobility_information = ptr };

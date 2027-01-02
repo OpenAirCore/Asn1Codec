@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // UE_Application_Layer_Measurement_Capability is a BIT STRING type
 pub const UE_Application_Layer_Measurement_Capability = runtime.BitString;

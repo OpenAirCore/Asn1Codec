@@ -3,20 +3,32 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // F1CPathNRDC is an ENUMERATED type
-pub const F1CPathNRDC = i64;
+pub const F1CPathNRDC = enum(i64) {
+    mcg = 0,
+    scg = 1,
+    both = 2,
+};
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const F1CPathNRDC) runtime.Error!void {
     b.setPath("F1CPathNRDC");
-    try b.encodeEnumerated(v.*, 3);
+    const _int: i64 = @intFromEnum(v.*);
+    try b.encodeEnumerated(_int, 3);
 }
 
 pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!F1CPathNRDC {
     try b.enter();
     defer b.leave();
     b.setPath("F1CPathNRDC");
-    return try b.decodeEnumerated(3);
+    const _raw = try b.decodeEnumerated(3);
+    return switch (_raw) {
+        0 => .mcg,
+        1 => .scg,
+        2 => .both,
+        else => return b.fail(error.InvalidEnum),
+    };
 }
 
 pub fn validateImpl(v: *const F1CPathNRDC) runtime.Error!void { _ = v; }

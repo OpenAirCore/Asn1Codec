@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // Supported_MBS_FSA_ID_List is a SEQUENCE OF type
 pub const Supported_MBS_FSA_ID_List = []root.MBS_FrequencySelectionArea_Identity;
@@ -11,7 +12,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const Supported_MBS_FSA_ID_List) runt
     b.setPath("Supported_MBS_FSA_ID_List");
     try runtime.encodeList(b, root.MBS_FrequencySelectionArea_Identity, v.*, 1, root.maxnoofMBSFSAs, false, struct {
         fn item(enc: *runtime.Encoder, item_val: *const root.MBS_FrequencySelectionArea_Identity) runtime.Error!void {
-            try root.encode_MBS_FrequencySelectionArea_Identity(enc, &item_val.*);
+            try internal.encode_MBS_FrequencySelectionArea_Identity(enc, &item_val.*);
         }
     }.item);
 }
@@ -22,7 +23,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!Supported_MBS_FSA_ID_List {
     b.setPath("Supported_MBS_FSA_ID_List");
     return try runtime.decodeList(b, root.MBS_FrequencySelectionArea_Identity, 1, root.maxnoofMBSFSAs, false, struct {
         fn item(dec: *runtime.Decoder) runtime.Error!root.MBS_FrequencySelectionArea_Identity {
-            return try root.decode_MBS_FrequencySelectionArea_Identity(dec);
+            return try internal.decode_MBS_FrequencySelectionArea_Identity(dec);
         }
     }.item);
 }

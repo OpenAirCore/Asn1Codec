@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // UEIdentity_List_For_Paging_List is a SEQUENCE OF type
 pub const UEIdentity_List_For_Paging_List = []root.UEIdentity_List_For_Paging_ItemIEs;
@@ -11,7 +12,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const UEIdentity_List_For_Paging_List
     b.setPath("UEIdentity_List_For_Paging_List");
     try runtime.encodeList(b, root.UEIdentity_List_For_Paging_ItemIEs, v.*, 1, root.maxnoofUEIDforPaging, false, struct {
         fn item(enc: *runtime.Encoder, item_val: *const root.UEIdentity_List_For_Paging_ItemIEs) runtime.Error!void {
-            try root.encode_UEIdentity_List_For_Paging_ItemIEs(enc, &item_val.*);
+            try internal.encode_UEIdentity_List_For_Paging_ItemIEs(enc, &item_val.*);
         }
     }.item);
 }
@@ -22,7 +23,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!UEIdentity_List_For_Paging_
     b.setPath("UEIdentity_List_For_Paging_List");
     return try runtime.decodeList(b, root.UEIdentity_List_For_Paging_ItemIEs, 1, root.maxnoofUEIDforPaging, false, struct {
         fn item(dec: *runtime.Decoder) runtime.Error!root.UEIdentity_List_For_Paging_ItemIEs {
-            return try root.decode_UEIdentity_List_For_Paging_ItemIEs(dec);
+            return try internal.decode_UEIdentity_List_For_Paging_ItemIEs(dec);
         }
     }.item);
 }

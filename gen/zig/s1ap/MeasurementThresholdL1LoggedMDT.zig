@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // MeasurementThresholdL1LoggedMDT is a CHOICE type
 pub const MeasurementThresholdL1LoggedMDT = union(enum) {
@@ -11,20 +12,37 @@ pub const MeasurementThresholdL1LoggedMDT = union(enum) {
     threshold_rsrq: *root.Threshold_RSRQ,
     choice_extensions: []root.MeasurementThresholdL1LoggedMDT_ExtIEs,
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
@@ -45,21 +63,21 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const MeasurementThresholdL1LoggedMDT
             runtime.ignore(payload);
             try b.encodeEnumerated(0, 3);
             b.setPath("MeasurementThresholdL1LoggedMDT.threshold-RSRP");
-            try root.encode_Threshold_RSRP(b, &payload.*);
+            try internal.encode_Threshold_RSRP(b, &payload.*);
             return;
         },
         .threshold_rsrq => |payload| {
             runtime.ignore(payload);
             try b.encodeEnumerated(1, 3);
             b.setPath("MeasurementThresholdL1LoggedMDT.threshold-RSRQ");
-            try root.encode_Threshold_RSRQ(b, &payload.*);
+            try internal.encode_Threshold_RSRQ(b, &payload.*);
             return;
         },
         .choice_extensions => |payload| {
             runtime.ignore(payload);
             try b.encodeEnumerated(2, 3);
             b.setPath("MeasurementThresholdL1LoggedMDT.choice-Extensions");
-            try runtime.encodeList(b, root.MeasurementThresholdL1LoggedMDT_ExtIEs, payload, 0, -1, false, root.encode_MeasurementThresholdL1LoggedMDT_ExtIEs);
+            try runtime.encodeList(b, root.MeasurementThresholdL1LoggedMDT_ExtIEs, payload, 0, -1, false, internal.encode_MeasurementThresholdL1LoggedMDT_ExtIEs);
             return;
         },
     }
@@ -74,7 +92,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!MeasurementThresholdL1Logge
         0 => {
             b.setPath("MeasurementThresholdL1LoggedMDT.threshold-RSRP");
             var _val: root.Threshold_RSRP = undefined;
-            _val = try root.decode_Threshold_RSRP(b);
+            _val = try internal.decode_Threshold_RSRP(b);
             const _ptr = try b.create(root.Threshold_RSRP);
             _ptr.* = _val;
             return .{ .threshold_rsrp = _ptr };
@@ -82,7 +100,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!MeasurementThresholdL1Logge
         1 => {
             b.setPath("MeasurementThresholdL1LoggedMDT.threshold-RSRQ");
             var _val: root.Threshold_RSRQ = undefined;
-            _val = try root.decode_Threshold_RSRQ(b);
+            _val = try internal.decode_Threshold_RSRQ(b);
             const _ptr = try b.create(root.Threshold_RSRQ);
             _ptr.* = _val;
             return .{ .threshold_rsrq = _ptr };
@@ -90,7 +108,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!MeasurementThresholdL1Logge
         2 => {
             b.setPath("MeasurementThresholdL1LoggedMDT.choice-Extensions");
             var _val: []root.MeasurementThresholdL1LoggedMDT_ExtIEs = undefined;
-            _val = try runtime.decodeList(b, root.MeasurementThresholdL1LoggedMDT_ExtIEs, 0, -1, false, root.decode_MeasurementThresholdL1LoggedMDT_ExtIEs);
+            _val = try runtime.decodeList(b, root.MeasurementThresholdL1LoggedMDT_ExtIEs, 0, -1, false, internal.decode_MeasurementThresholdL1LoggedMDT_ExtIEs);
             return .{ .choice_extensions = _val };
         },
         else => return b.fail(error.ConstraintViolation),

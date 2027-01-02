@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // PathSwitchRequestAcknowledgeIEsValue is a CHOICE type for PathSwitchRequestAcknowledgeIEs values
 pub const PathSwitchRequestAcknowledgeIEsValue = union(enum) {
@@ -35,20 +36,37 @@ pub const PathSwitchRequestAcknowledgeIEsValue = union(enum) {
     e_rab_to_be_updated_list: *root.E_RABToBeUpdatedList,
     time_ref_distribution: *root.TimeRefDistribution,
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
@@ -88,85 +106,85 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const PathSwitchRequestAcknowledgeIEs
     switch (v.*) {
         .none => {},
         .mme_ue_s1_ap_id => |payload| {
-            try root.encode_MME_UE_S1AP_ID(b, payload);
+            try internal.encode_MME_UE_S1AP_ID(b, payload);
         },
         .enb_ue_s1_ap_id => |payload| {
-            try root.encode_ENB_UE_S1AP_ID(b, payload);
+            try internal.encode_ENB_UE_S1AP_ID(b, payload);
         },
         .ue_aggregate_maximum_bitrate => |payload| {
-            try root.encode_UEAggregateMaximumBitrate(b, payload);
+            try internal.encode_UEAggregateMaximumBitrate(b, payload);
         },
         .e_rab_to_be_switched_ul_list => |payload| {
-            try root.encode_E_RABToBeSwitchedULList(b, payload);
+            try internal.encode_E_RABToBeSwitchedULList(b, payload);
         },
         .e_rab_list => |payload| {
-            try root.encode_E_RABList(b, payload);
+            try internal.encode_E_RABList(b, payload);
         },
         .security_context => |payload| {
-            try root.encode_SecurityContext(b, payload);
+            try internal.encode_SecurityContext(b, payload);
         },
         .criticality_diagnostics => |payload| {
-            try root.encode_CriticalityDiagnostics(b, payload);
+            try internal.encode_CriticalityDiagnostics(b, payload);
         },
         .csg_membership_status => |payload| {
-            try root.encode_CSGMembershipStatus(b, payload);
+            try internal.encode_CSGMembershipStatus(b, payload);
         },
         .pro_se_authorized => |payload| {
-            try root.encode_ProSeAuthorized(b, payload);
+            try internal.encode_ProSeAuthorized(b, payload);
         },
         .ue_user_plane_c_io_t_support_indicator => |payload| {
-            try root.encode_UEUserPlaneCIoTSupportIndicator(b, payload);
+            try internal.encode_UEUserPlaneCIoTSupportIndicator(b, payload);
         },
         .v2_x_services_authorized => |payload| {
-            try root.encode_V2XServicesAuthorized(b, payload);
+            try internal.encode_V2XServicesAuthorized(b, payload);
         },
         .ue_sidelink_aggregate_maximum_bitrate => |payload| {
-            try root.encode_UESidelinkAggregateMaximumBitrate(b, payload);
+            try internal.encode_UESidelinkAggregateMaximumBitrate(b, payload);
         },
         .enhanced_coverage_restricted => |payload| {
-            try root.encode_EnhancedCoverageRestricted(b, payload);
+            try internal.encode_EnhancedCoverageRestricted(b, payload);
         },
         .nrue_security_capabilities => |payload| {
-            try root.encode_NRUESecurityCapabilities(b, payload);
+            try internal.encode_NRUESecurityCapabilities(b, payload);
         },
         .ce_mode_b_restricted => |payload| {
-            try root.encode_CE_ModeBRestricted(b, payload);
+            try internal.encode_CE_ModeBRestricted(b, payload);
         },
         .aerial_u_esubscription_information => |payload| {
-            try root.encode_AerialUEsubscriptionInformation(b, payload);
+            try internal.encode_AerialUEsubscriptionInformation(b, payload);
         },
         .pending_data_indication => |payload| {
-            try root.encode_PendingDataIndication(b, payload);
+            try internal.encode_PendingDataIndication(b, payload);
         },
         .subscription_based_ue_differentiation_info => |payload| {
-            try root.encode_Subscription_Based_UE_DifferentiationInfo(b, payload);
+            try internal.encode_Subscription_Based_UE_DifferentiationInfo(b, payload);
         },
         .handover_restriction_list => |payload| {
-            try root.encode_HandoverRestrictionList(b, payload);
+            try internal.encode_HandoverRestrictionList(b, payload);
         },
         .additional_rrm_priority_index => |payload| {
-            try root.encode_AdditionalRRMPriorityIndex(b, payload);
+            try internal.encode_AdditionalRRMPriorityIndex(b, payload);
         },
         .nrv2_x_services_authorized => |payload| {
-            try root.encode_NRV2XServicesAuthorized(b, payload);
+            try internal.encode_NRV2XServicesAuthorized(b, payload);
         },
         .nrue_sidelink_aggregate_maximum_bitrate => |payload| {
-            try root.encode_NRUESidelinkAggregateMaximumBitrate(b, payload);
+            try internal.encode_NRUESidelinkAggregateMaximumBitrate(b, payload);
         },
         .pc5_qo_s_parameters => |payload| {
-            try root.encode_PC5QoSParameters(b, payload);
+            try internal.encode_PC5QoSParameters(b, payload);
         },
         .ue_radio_capability_id => |payload| {
-            try root.encode_UERadioCapabilityID(b, payload);
+            try internal.encode_UERadioCapabilityID(b, payload);
         },
         .ue_security_capabilities => |payload| {
-            try root.encode_UESecurityCapabilities(b, payload);
+            try internal.encode_UESecurityCapabilities(b, payload);
         },
         .e_rab_to_be_updated_list => |payload| {
-            try root.encode_E_RABToBeUpdatedList(b, payload);
+            try internal.encode_E_RABToBeUpdatedList(b, payload);
         },
         .time_ref_distribution => |payload| {
-            try root.encode_TimeRefDistribution(b, payload);
+            try internal.encode_TimeRefDistribution(b, payload);
         },
     }
 }
@@ -180,7 +198,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!PathSwitchRequestAcknowledg
         0 => {
             if (b.encoding == .aper) b.alignToByte();
             var val_tmp: root.MME_UE_S1AP_ID = undefined;
-            val_tmp = try root.decode_MME_UE_S1AP_ID(b);
+            val_tmp = try internal.decode_MME_UE_S1AP_ID(b);
             const ptr = try b.create(root.MME_UE_S1AP_ID);
             ptr.* = val_tmp;
             return .{ .mme_ue_s1_ap_id = ptr };
@@ -188,7 +206,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!PathSwitchRequestAcknowledg
         1 => {
             if (b.encoding == .aper) b.alignToByte();
             var val_tmp: root.ENB_UE_S1AP_ID = undefined;
-            val_tmp = try root.decode_ENB_UE_S1AP_ID(b);
+            val_tmp = try internal.decode_ENB_UE_S1AP_ID(b);
             const ptr = try b.create(root.ENB_UE_S1AP_ID);
             ptr.* = val_tmp;
             return .{ .enb_ue_s1_ap_id = ptr };
@@ -196,7 +214,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!PathSwitchRequestAcknowledg
         2 => {
             if (b.encoding == .aper) b.alignToByte();
             var val_tmp: root.UEAggregateMaximumBitrate = undefined;
-            val_tmp = try root.decode_UEAggregateMaximumBitrate(b);
+            val_tmp = try internal.decode_UEAggregateMaximumBitrate(b);
             const ptr = try b.create(root.UEAggregateMaximumBitrate);
             ptr.* = val_tmp;
             return .{ .ue_aggregate_maximum_bitrate = ptr };
@@ -204,7 +222,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!PathSwitchRequestAcknowledg
         3 => {
             if (b.encoding == .aper) b.alignToByte();
             var val_tmp: root.E_RABToBeSwitchedULList = undefined;
-            val_tmp = try root.decode_E_RABToBeSwitchedULList(b);
+            val_tmp = try internal.decode_E_RABToBeSwitchedULList(b);
             const ptr = try b.create(root.E_RABToBeSwitchedULList);
             ptr.* = val_tmp;
             return .{ .e_rab_to_be_switched_ul_list = ptr };
@@ -212,7 +230,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!PathSwitchRequestAcknowledg
         4 => {
             if (b.encoding == .aper) b.alignToByte();
             var val_tmp: root.E_RABList = undefined;
-            val_tmp = try root.decode_E_RABList(b);
+            val_tmp = try internal.decode_E_RABList(b);
             const ptr = try b.create(root.E_RABList);
             ptr.* = val_tmp;
             return .{ .e_rab_list = ptr };
@@ -220,7 +238,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!PathSwitchRequestAcknowledg
         5 => {
             if (b.encoding == .aper) b.alignToByte();
             var val_tmp: root.SecurityContext = undefined;
-            val_tmp = try root.decode_SecurityContext(b);
+            val_tmp = try internal.decode_SecurityContext(b);
             const ptr = try b.create(root.SecurityContext);
             ptr.* = val_tmp;
             return .{ .security_context = ptr };
@@ -228,7 +246,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!PathSwitchRequestAcknowledg
         6 => {
             if (b.encoding == .aper) b.alignToByte();
             var val_tmp: root.CriticalityDiagnostics = undefined;
-            val_tmp = try root.decode_CriticalityDiagnostics(b);
+            val_tmp = try internal.decode_CriticalityDiagnostics(b);
             const ptr = try b.create(root.CriticalityDiagnostics);
             ptr.* = val_tmp;
             return .{ .criticality_diagnostics = ptr };
@@ -236,7 +254,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!PathSwitchRequestAcknowledg
         7 => {
             if (b.encoding == .aper) b.alignToByte();
             var val_tmp: root.CSGMembershipStatus = undefined;
-            val_tmp = try root.decode_CSGMembershipStatus(b);
+            val_tmp = try internal.decode_CSGMembershipStatus(b);
             const ptr = try b.create(root.CSGMembershipStatus);
             ptr.* = val_tmp;
             return .{ .csg_membership_status = ptr };
@@ -244,7 +262,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!PathSwitchRequestAcknowledg
         8 => {
             if (b.encoding == .aper) b.alignToByte();
             var val_tmp: root.ProSeAuthorized = undefined;
-            val_tmp = try root.decode_ProSeAuthorized(b);
+            val_tmp = try internal.decode_ProSeAuthorized(b);
             const ptr = try b.create(root.ProSeAuthorized);
             ptr.* = val_tmp;
             return .{ .pro_se_authorized = ptr };
@@ -252,7 +270,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!PathSwitchRequestAcknowledg
         9 => {
             if (b.encoding == .aper) b.alignToByte();
             var val_tmp: root.UEUserPlaneCIoTSupportIndicator = undefined;
-            val_tmp = try root.decode_UEUserPlaneCIoTSupportIndicator(b);
+            val_tmp = try internal.decode_UEUserPlaneCIoTSupportIndicator(b);
             const ptr = try b.create(root.UEUserPlaneCIoTSupportIndicator);
             ptr.* = val_tmp;
             return .{ .ue_user_plane_c_io_t_support_indicator = ptr };
@@ -260,7 +278,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!PathSwitchRequestAcknowledg
         10 => {
             if (b.encoding == .aper) b.alignToByte();
             var val_tmp: root.V2XServicesAuthorized = undefined;
-            val_tmp = try root.decode_V2XServicesAuthorized(b);
+            val_tmp = try internal.decode_V2XServicesAuthorized(b);
             const ptr = try b.create(root.V2XServicesAuthorized);
             ptr.* = val_tmp;
             return .{ .v2_x_services_authorized = ptr };
@@ -268,7 +286,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!PathSwitchRequestAcknowledg
         11 => {
             if (b.encoding == .aper) b.alignToByte();
             var val_tmp: root.UESidelinkAggregateMaximumBitrate = undefined;
-            val_tmp = try root.decode_UESidelinkAggregateMaximumBitrate(b);
+            val_tmp = try internal.decode_UESidelinkAggregateMaximumBitrate(b);
             const ptr = try b.create(root.UESidelinkAggregateMaximumBitrate);
             ptr.* = val_tmp;
             return .{ .ue_sidelink_aggregate_maximum_bitrate = ptr };
@@ -276,7 +294,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!PathSwitchRequestAcknowledg
         12 => {
             if (b.encoding == .aper) b.alignToByte();
             var val_tmp: root.EnhancedCoverageRestricted = undefined;
-            val_tmp = try root.decode_EnhancedCoverageRestricted(b);
+            val_tmp = try internal.decode_EnhancedCoverageRestricted(b);
             const ptr = try b.create(root.EnhancedCoverageRestricted);
             ptr.* = val_tmp;
             return .{ .enhanced_coverage_restricted = ptr };
@@ -284,7 +302,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!PathSwitchRequestAcknowledg
         13 => {
             if (b.encoding == .aper) b.alignToByte();
             var val_tmp: root.NRUESecurityCapabilities = undefined;
-            val_tmp = try root.decode_NRUESecurityCapabilities(b);
+            val_tmp = try internal.decode_NRUESecurityCapabilities(b);
             const ptr = try b.create(root.NRUESecurityCapabilities);
             ptr.* = val_tmp;
             return .{ .nrue_security_capabilities = ptr };
@@ -292,7 +310,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!PathSwitchRequestAcknowledg
         14 => {
             if (b.encoding == .aper) b.alignToByte();
             var val_tmp: root.CE_ModeBRestricted = undefined;
-            val_tmp = try root.decode_CE_ModeBRestricted(b);
+            val_tmp = try internal.decode_CE_ModeBRestricted(b);
             const ptr = try b.create(root.CE_ModeBRestricted);
             ptr.* = val_tmp;
             return .{ .ce_mode_b_restricted = ptr };
@@ -300,7 +318,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!PathSwitchRequestAcknowledg
         15 => {
             if (b.encoding == .aper) b.alignToByte();
             var val_tmp: root.AerialUEsubscriptionInformation = undefined;
-            val_tmp = try root.decode_AerialUEsubscriptionInformation(b);
+            val_tmp = try internal.decode_AerialUEsubscriptionInformation(b);
             const ptr = try b.create(root.AerialUEsubscriptionInformation);
             ptr.* = val_tmp;
             return .{ .aerial_u_esubscription_information = ptr };
@@ -308,7 +326,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!PathSwitchRequestAcknowledg
         16 => {
             if (b.encoding == .aper) b.alignToByte();
             var val_tmp: root.PendingDataIndication = undefined;
-            val_tmp = try root.decode_PendingDataIndication(b);
+            val_tmp = try internal.decode_PendingDataIndication(b);
             const ptr = try b.create(root.PendingDataIndication);
             ptr.* = val_tmp;
             return .{ .pending_data_indication = ptr };
@@ -316,7 +334,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!PathSwitchRequestAcknowledg
         17 => {
             if (b.encoding == .aper) b.alignToByte();
             var val_tmp: root.Subscription_Based_UE_DifferentiationInfo = undefined;
-            val_tmp = try root.decode_Subscription_Based_UE_DifferentiationInfo(b);
+            val_tmp = try internal.decode_Subscription_Based_UE_DifferentiationInfo(b);
             const ptr = try b.create(root.Subscription_Based_UE_DifferentiationInfo);
             ptr.* = val_tmp;
             return .{ .subscription_based_ue_differentiation_info = ptr };
@@ -324,7 +342,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!PathSwitchRequestAcknowledg
         18 => {
             if (b.encoding == .aper) b.alignToByte();
             var val_tmp: root.HandoverRestrictionList = undefined;
-            val_tmp = try root.decode_HandoverRestrictionList(b);
+            val_tmp = try internal.decode_HandoverRestrictionList(b);
             const ptr = try b.create(root.HandoverRestrictionList);
             ptr.* = val_tmp;
             return .{ .handover_restriction_list = ptr };
@@ -332,7 +350,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!PathSwitchRequestAcknowledg
         19 => {
             if (b.encoding == .aper) b.alignToByte();
             var val_tmp: root.AdditionalRRMPriorityIndex = undefined;
-            val_tmp = try root.decode_AdditionalRRMPriorityIndex(b);
+            val_tmp = try internal.decode_AdditionalRRMPriorityIndex(b);
             const ptr = try b.create(root.AdditionalRRMPriorityIndex);
             ptr.* = val_tmp;
             return .{ .additional_rrm_priority_index = ptr };
@@ -340,7 +358,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!PathSwitchRequestAcknowledg
         20 => {
             if (b.encoding == .aper) b.alignToByte();
             var val_tmp: root.NRV2XServicesAuthorized = undefined;
-            val_tmp = try root.decode_NRV2XServicesAuthorized(b);
+            val_tmp = try internal.decode_NRV2XServicesAuthorized(b);
             const ptr = try b.create(root.NRV2XServicesAuthorized);
             ptr.* = val_tmp;
             return .{ .nrv2_x_services_authorized = ptr };
@@ -348,7 +366,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!PathSwitchRequestAcknowledg
         21 => {
             if (b.encoding == .aper) b.alignToByte();
             var val_tmp: root.NRUESidelinkAggregateMaximumBitrate = undefined;
-            val_tmp = try root.decode_NRUESidelinkAggregateMaximumBitrate(b);
+            val_tmp = try internal.decode_NRUESidelinkAggregateMaximumBitrate(b);
             const ptr = try b.create(root.NRUESidelinkAggregateMaximumBitrate);
             ptr.* = val_tmp;
             return .{ .nrue_sidelink_aggregate_maximum_bitrate = ptr };
@@ -356,7 +374,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!PathSwitchRequestAcknowledg
         22 => {
             if (b.encoding == .aper) b.alignToByte();
             var val_tmp: root.PC5QoSParameters = undefined;
-            val_tmp = try root.decode_PC5QoSParameters(b);
+            val_tmp = try internal.decode_PC5QoSParameters(b);
             const ptr = try b.create(root.PC5QoSParameters);
             ptr.* = val_tmp;
             return .{ .pc5_qo_s_parameters = ptr };
@@ -364,7 +382,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!PathSwitchRequestAcknowledg
         23 => {
             if (b.encoding == .aper) b.alignToByte();
             var val_tmp: root.UERadioCapabilityID = undefined;
-            val_tmp = try root.decode_UERadioCapabilityID(b);
+            val_tmp = try internal.decode_UERadioCapabilityID(b);
             const ptr = try b.create(root.UERadioCapabilityID);
             ptr.* = val_tmp;
             return .{ .ue_radio_capability_id = ptr };
@@ -372,7 +390,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!PathSwitchRequestAcknowledg
         24 => {
             if (b.encoding == .aper) b.alignToByte();
             var val_tmp: root.UESecurityCapabilities = undefined;
-            val_tmp = try root.decode_UESecurityCapabilities(b);
+            val_tmp = try internal.decode_UESecurityCapabilities(b);
             const ptr = try b.create(root.UESecurityCapabilities);
             ptr.* = val_tmp;
             return .{ .ue_security_capabilities = ptr };
@@ -380,7 +398,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!PathSwitchRequestAcknowledg
         25 => {
             if (b.encoding == .aper) b.alignToByte();
             var val_tmp: root.E_RABToBeUpdatedList = undefined;
-            val_tmp = try root.decode_E_RABToBeUpdatedList(b);
+            val_tmp = try internal.decode_E_RABToBeUpdatedList(b);
             const ptr = try b.create(root.E_RABToBeUpdatedList);
             ptr.* = val_tmp;
             return .{ .e_rab_to_be_updated_list = ptr };
@@ -388,7 +406,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!PathSwitchRequestAcknowledg
         26 => {
             if (b.encoding == .aper) b.alignToByte();
             var val_tmp: root.TimeRefDistribution = undefined;
-            val_tmp = try root.decode_TimeRefDistribution(b);
+            val_tmp = try internal.decode_TimeRefDistribution(b);
             const ptr = try b.create(root.TimeRefDistribution);
             ptr.* = val_tmp;
             return .{ .time_ref_distribution = ptr };

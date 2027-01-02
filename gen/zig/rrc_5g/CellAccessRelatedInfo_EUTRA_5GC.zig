@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // CellAccessRelatedInfo_EUTRA_5GC is a SEQUENCE type
 pub const CellAccessRelatedInfo_EUTRA_5GC = struct {
@@ -11,20 +12,37 @@ pub const CellAccessRelatedInfo_EUTRA_5GC = struct {
     ranac_5gc: ?root.RAN_AreaCode = null,
     cell_identity_eutra_5gc: root.CellIdentity_EUTRA_5GC = .{ .none = {} },
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
@@ -32,18 +50,18 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const CellAccessRelatedInfo_EUTRA_5GC
     b.setPath("CellAccessRelatedInfo_EUTRA_5GC");
     try b.encodeBoolean(v.ranac_5gc != null);
     b.setPath("CellAccessRelatedInfo_EUTRA_5GC.plmn-IdentityList-eutra-5gc");
-    try root.encode_PLMN_IdentityList_EUTRA_5GC(b, &v.plmn_identity_list_eutra_5gc);
+    try internal.encode_PLMN_IdentityList_EUTRA_5GC(b, &v.plmn_identity_list_eutra_5gc);
     b.setPath("CellAccessRelatedInfo_EUTRA_5GC.trackingAreaCode-eutra-5gc");
-    try root.encode_TrackingAreaCode(b, &v.tracking_area_code_eutra_5gc);
+    try internal.encode_TrackingAreaCode(b, &v.tracking_area_code_eutra_5gc);
     if (v.ranac_5gc != null) {
         b.setPath("CellAccessRelatedInfo_EUTRA_5GC.ranac-5gc");
         if (v.ranac_5gc) |*val| {
             runtime.ignore(val);
-            try root.encode_RAN_AreaCode(b, &val.*);
+            try internal.encode_RAN_AreaCode(b, &val.*);
         }
     }
     b.setPath("CellAccessRelatedInfo_EUTRA_5GC.cellIdentity-eutra-5gc");
-    try root.encode_CellIdentity_EUTRA_5GC(b, &v.cell_identity_eutra_5gc);
+    try internal.encode_CellIdentity_EUTRA_5GC(b, &v.cell_identity_eutra_5gc);
 }
 
 pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!CellAccessRelatedInfo_EUTRA_5GC {
@@ -53,17 +71,17 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!CellAccessRelatedInfo_EUTRA
     var v: CellAccessRelatedInfo_EUTRA_5GC = .{};
     const _p_2 = try b.decodeBoolean();
     b.setPath("CellAccessRelatedInfo_EUTRA_5GC.plmn-IdentityList-eutra-5gc");
-    v.plmn_identity_list_eutra_5gc = try root.decode_PLMN_IdentityList_EUTRA_5GC(b);
+    v.plmn_identity_list_eutra_5gc = try internal.decode_PLMN_IdentityList_EUTRA_5GC(b);
     b.setPath("CellAccessRelatedInfo_EUTRA_5GC.trackingAreaCode-eutra-5gc");
-    v.tracking_area_code_eutra_5gc = try root.decode_TrackingAreaCode(b);
+    v.tracking_area_code_eutra_5gc = try internal.decode_TrackingAreaCode(b);
     if (_p_2) {
         b.setPath("CellAccessRelatedInfo_EUTRA_5GC.ranac-5gc");
-        v.ranac_5gc = try root.decode_RAN_AreaCode(b);
+        v.ranac_5gc = try internal.decode_RAN_AreaCode(b);
     } else {
         v.ranac_5gc = null;
     }
     b.setPath("CellAccessRelatedInfo_EUTRA_5GC.cellIdentity-eutra-5gc");
-    v.cell_identity_eutra_5gc = try root.decode_CellIdentity_EUTRA_5GC(b);
+    v.cell_identity_eutra_5gc = try internal.decode_CellIdentity_EUTRA_5GC(b);
     return v;
 }
 

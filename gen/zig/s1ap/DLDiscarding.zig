@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // DLDiscarding is a CHOICE type
 pub const DLDiscardingUnknownExtension = struct {
@@ -17,20 +18,37 @@ pub const DLDiscarding = union(enum) {
     discard_dlcount_value_pdcp_s_nlength18: *root.COUNTvaluePDCP_SNlength18,
     unknown_extension: DLDiscardingUnknownExtension,
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
@@ -59,7 +77,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const DLDiscarding) runtime.Error!voi
             try b.encodeBoolean(false);
             try b.encodeEnumerated(0, 3);
             b.setPath("DLDiscarding.discardDLCOUNTValuePDCP-SNlength12");
-            try root.encode_COUNTvalue(b, &payload.*);
+            try internal.encode_COUNTvalue(b, &payload.*);
             return;
         },
         .discard_dlcount_value_pdcp_s_nlength15 => |payload| {
@@ -67,7 +85,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const DLDiscarding) runtime.Error!voi
             try b.encodeBoolean(false);
             try b.encodeEnumerated(1, 3);
             b.setPath("DLDiscarding.discardDLCOUNTValuePDCP-SNlength15");
-            try root.encode_COUNTValueExtended(b, &payload.*);
+            try internal.encode_COUNTValueExtended(b, &payload.*);
             return;
         },
         .discard_dlcount_value_pdcp_s_nlength18 => |payload| {
@@ -75,7 +93,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const DLDiscarding) runtime.Error!voi
             try b.encodeBoolean(false);
             try b.encodeEnumerated(2, 3);
             b.setPath("DLDiscarding.discardDLCOUNTValuePDCP-SNlength18");
-            try root.encode_COUNTvaluePDCP_SNlength18(b, &payload.*);
+            try internal.encode_COUNTvaluePDCP_SNlength18(b, &payload.*);
             return;
         },
     }
@@ -96,7 +114,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!DLDiscarding {
         0 => {
             b.setPath("DLDiscarding.discardDLCOUNTValuePDCP-SNlength12");
             var _val: root.COUNTvalue = undefined;
-            _val = try root.decode_COUNTvalue(b);
+            _val = try internal.decode_COUNTvalue(b);
             const _ptr = try b.create(root.COUNTvalue);
             _ptr.* = _val;
             return .{ .discard_dlcount_value_pdcp_s_nlength12 = _ptr };
@@ -104,7 +122,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!DLDiscarding {
         1 => {
             b.setPath("DLDiscarding.discardDLCOUNTValuePDCP-SNlength15");
             var _val: root.COUNTValueExtended = undefined;
-            _val = try root.decode_COUNTValueExtended(b);
+            _val = try internal.decode_COUNTValueExtended(b);
             const _ptr = try b.create(root.COUNTValueExtended);
             _ptr.* = _val;
             return .{ .discard_dlcount_value_pdcp_s_nlength15 = _ptr };
@@ -112,7 +130,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!DLDiscarding {
         2 => {
             b.setPath("DLDiscarding.discardDLCOUNTValuePDCP-SNlength18");
             var _val: root.COUNTvaluePDCP_SNlength18 = undefined;
-            _val = try root.decode_COUNTvaluePDCP_SNlength18(b);
+            _val = try internal.decode_COUNTvaluePDCP_SNlength18(b);
             const _ptr = try b.create(root.COUNTvaluePDCP_SNlength18);
             _ptr.* = _val;
             return .{ .discard_dlcount_value_pdcp_s_nlength18 = _ptr };

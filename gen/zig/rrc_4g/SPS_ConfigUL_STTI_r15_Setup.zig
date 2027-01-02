@@ -3,42 +3,68 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
+
+pub const SPS_ConfigUL_STTI_r15_Setup_SemiPersistSchedIntervalUL_STTI_r15 = enum(i64) { stti1 = 0, stti2 = 1, stti3 = 2, stti4 = 3, stti6 = 4, stti8 = 5, stti12 = 6, stti16 = 7, stti20 = 8, stti40 = 9, stti60 = 10, stti80 = 11, stti120 = 12, stti240 = 13, spare2 = 14, spare1 = 15, };
+pub const SPS_ConfigUL_STTI_r15_Setup_ImplicitReleaseAfter = enum(i64) { e2 = 0, e3 = 1, e4 = 2, e8 = 3, };
+pub const SPS_ConfigUL_STTI_r15_Setup_TwoIntervalsConfig_r15 = enum(i64) { true = 0, };
+pub const SPS_ConfigUL_STTI_r15_Setup_CyclicShiftSPS_sTTI_r15 = enum(i64) { cs0 = 0, cs1 = 1, cs2 = 2, cs3 = 3, cs4 = 4, cs5 = 5, cs6 = 6, cs7 = 7, };
+pub const SPS_ConfigUL_STTI_r15_Setup_Rv_SPS_STTI_UL_Repetitions_r15 = enum(i64) { ulrvseq1 = 0, ulrvseq2 = 1, ulrvseq3 = 2, };
+pub const SPS_ConfigUL_STTI_r15_Setup_Tbs_scalingFactorSubslotSPS_UL_Repetitions_r15 = enum(i64) { n6 = 0, n12 = 1, };
+pub const SPS_ConfigUL_STTI_r15_Setup_TotalNumberPUSCH_SPS_STTI_UL_Repetitions_r15 = enum(i64) { n2 = 0, n3 = 1, n4 = 2, n6 = 3, };
 
 // SPS_ConfigUL_STTI_r15_Setup is a SEQUENCE type
 pub const SPS_ConfigUL_STTI_r15_Setup = struct {
-    semi_persist_sched_interval_ul_stti_r15: i64 = 0,
-    implicit_release_after: i64 = 0,
+    semi_persist_sched_interval_ul_stti_r15: SPS_ConfigUL_STTI_r15_Setup_SemiPersistSchedIntervalUL_STTI_r15 = @as(SPS_ConfigUL_STTI_r15_Setup_SemiPersistSchedIntervalUL_STTI_r15, .stti1),
+    implicit_release_after: SPS_ConfigUL_STTI_r15_Setup_ImplicitReleaseAfter = @as(SPS_ConfigUL_STTI_r15_Setup_ImplicitReleaseAfter, .e2),
     p0_persistent_r15: ?root.SPS_ConfigUL_STTI_r15_Setup_P0_Persistent_r15 = null,
-    two_intervals_config_r15: ?i64 = null,
+    two_intervals_config_r15: ?SPS_ConfigUL_STTI_r15_Setup_TwoIntervalsConfig_r15 = null,
     p0_persistent_subframe_set2_r15: ?root.SPS_ConfigUL_STTI_r15_Setup_P0_PersistentSubframeSet2_r15 = null,
     number_of_conf_ul_sps_processes_stti_r15: ?i64 = null,
     stti_start_time_ul_r15: i64 = 0,
     tpc_pdcch_config_pusch_sps_r15: ?root.TPC_PDCCH_Config = null,
-    cyclic_shift_sps_s_tti_r15: ?i64 = null,
+    cyclic_shift_sps_s_tti_r15: ?SPS_ConfigUL_STTI_r15_Setup_CyclicShiftSPS_sTTI_r15 = null,
     ifdma_config_sps_r15: ?bool = null,
     harq_proc_id_offset_r15: ?i64 = null,
-    rv_sps_stti_ul_repetitions_r15: ?i64 = null,
+    rv_sps_stti_ul_repetitions_r15: ?SPS_ConfigUL_STTI_r15_Setup_Rv_SPS_STTI_UL_Repetitions_r15 = null,
     sps_config_index_r15: ?root.SPS_ConfigIndex_r15 = null,
-    tbs_scaling_factor_subslot_sps_ul_repetitions_r15: ?i64 = null,
-    total_number_pusch_sps_stti_ul_repetitions_r15: ?i64 = null,
+    tbs_scaling_factor_subslot_sps_ul_repetitions_r15: ?SPS_ConfigUL_STTI_r15_Setup_Tbs_scalingFactorSubslotSPS_UL_Repetitions_r15 = null,
+    total_number_pusch_sps_stti_ul_repetitions_r15: ?SPS_ConfigUL_STTI_r15_Setup_TotalNumberPUSCH_SPS_STTI_UL_Repetitions_r15 = null,
     unknown_extension_payloads: []?[]u8 = &.{},
     unknown_extension_raw: runtime.BitString = .{},
     pub fn useTypedExtensions(self: *@This()) void { self.unknown_extension_raw = .{}; }
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
@@ -59,28 +85,31 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const SPS_ConfigUL_STTI_r15_Setup) ru
     try b.encodeBoolean(v.tbs_scaling_factor_subslot_sps_ul_repetitions_r15 != null);
     try b.encodeBoolean(v.total_number_pusch_sps_stti_ul_repetitions_r15 != null);
     b.setPath("SPS_ConfigUL_STTI_r15_Setup.semiPersistSchedIntervalUL-STTI-r15");
-    try b.encodeEnumerated(@as(i64, v.semi_persist_sched_interval_ul_stti_r15), 16);
+    const _enum_int_1800: i64 = @intFromEnum(v.semi_persist_sched_interval_ul_stti_r15);
+    try b.encodeEnumerated(_enum_int_1800, 16);
     b.setPath("SPS_ConfigUL_STTI_r15_Setup.implicitReleaseAfter");
-    try b.encodeEnumerated(@as(i64, v.implicit_release_after), 4);
+    const _enum_int_1801: i64 = @intFromEnum(v.implicit_release_after);
+    try b.encodeEnumerated(_enum_int_1801, 4);
     if (v.p0_persistent_r15 != null) {
         b.setPath("SPS_ConfigUL_STTI_r15_Setup.p0-Persistent-r15");
         if (v.p0_persistent_r15) |*val| {
             runtime.ignore(val);
-            try root.encode_SPS_ConfigUL_STTI_r15_Setup_P0_Persistent_r15(b, &val.*);
+            try internal.encode_SPS_ConfigUL_STTI_r15_Setup_P0_Persistent_r15(b, &val.*);
         }
     }
     if (v.two_intervals_config_r15 != null) {
         b.setPath("SPS_ConfigUL_STTI_r15_Setup.twoIntervalsConfig-r15");
         if (v.two_intervals_config_r15) |*val| {
             runtime.ignore(val);
-            try b.encodeEnumerated(@as(i64, val.*), 1);
+            const _enum_int_1802: i64 = @intFromEnum(val.*);
+            try b.encodeEnumerated(_enum_int_1802, 1);
         }
     }
     if (v.p0_persistent_subframe_set2_r15 != null) {
         b.setPath("SPS_ConfigUL_STTI_r15_Setup.p0-PersistentSubframeSet2-r15");
         if (v.p0_persistent_subframe_set2_r15) |*val| {
             runtime.ignore(val);
-            try root.encode_SPS_ConfigUL_STTI_r15_Setup_P0_PersistentSubframeSet2_r15(b, &val.*);
+            try internal.encode_SPS_ConfigUL_STTI_r15_Setup_P0_PersistentSubframeSet2_r15(b, &val.*);
         }
     }
     if (v.number_of_conf_ul_sps_processes_stti_r15 != null) {
@@ -96,14 +125,15 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const SPS_ConfigUL_STTI_r15_Setup) ru
         b.setPath("SPS_ConfigUL_STTI_r15_Setup.tpc-PDCCH-ConfigPUSCH-SPS-r15");
         if (v.tpc_pdcch_config_pusch_sps_r15) |*val| {
             runtime.ignore(val);
-            try root.encode_TPC_PDCCH_Config(b, &val.*);
+            try internal.encode_TPC_PDCCH_Config(b, &val.*);
         }
     }
     if (v.cyclic_shift_sps_s_tti_r15 != null) {
         b.setPath("SPS_ConfigUL_STTI_r15_Setup.cyclicShiftSPS-sTTI-r15");
         if (v.cyclic_shift_sps_s_tti_r15) |*val| {
             runtime.ignore(val);
-            try b.encodeEnumerated(@as(i64, val.*), 8);
+            const _enum_int_1803: i64 = @intFromEnum(val.*);
+            try b.encodeEnumerated(_enum_int_1803, 8);
         }
     }
     if (v.ifdma_config_sps_r15 != null) {
@@ -124,28 +154,31 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const SPS_ConfigUL_STTI_r15_Setup) ru
         b.setPath("SPS_ConfigUL_STTI_r15_Setup.rv-SPS-STTI-UL-Repetitions-r15");
         if (v.rv_sps_stti_ul_repetitions_r15) |*val| {
             runtime.ignore(val);
-            try b.encodeEnumerated(@as(i64, val.*), 3);
+            const _enum_int_1804: i64 = @intFromEnum(val.*);
+            try b.encodeEnumerated(_enum_int_1804, 3);
         }
     }
     if (v.sps_config_index_r15 != null) {
         b.setPath("SPS_ConfigUL_STTI_r15_Setup.sps-ConfigIndex-r15");
         if (v.sps_config_index_r15) |*val| {
             runtime.ignore(val);
-            try root.encode_SPS_ConfigIndex_r15(b, &val.*);
+            try internal.encode_SPS_ConfigIndex_r15(b, &val.*);
         }
     }
     if (v.tbs_scaling_factor_subslot_sps_ul_repetitions_r15 != null) {
         b.setPath("SPS_ConfigUL_STTI_r15_Setup.tbs-scalingFactorSubslotSPS-UL-Repetitions-r15");
         if (v.tbs_scaling_factor_subslot_sps_ul_repetitions_r15) |*val| {
             runtime.ignore(val);
-            try b.encodeEnumerated(@as(i64, val.*), 2);
+            const _enum_int_1805: i64 = @intFromEnum(val.*);
+            try b.encodeEnumerated(_enum_int_1805, 2);
         }
     }
     if (v.total_number_pusch_sps_stti_ul_repetitions_r15 != null) {
         b.setPath("SPS_ConfigUL_STTI_r15_Setup.totalNumberPUSCH-SPS-STTI-UL-Repetitions-r15");
         if (v.total_number_pusch_sps_stti_ul_repetitions_r15) |*val| {
             runtime.ignore(val);
-            try b.encodeEnumerated(@as(i64, val.*), 4);
+            const _enum_int_1806: i64 = @intFromEnum(val.*);
+            try b.encodeEnumerated(_enum_int_1806, 4);
         }
     }
     if (has_extensions) {
@@ -192,24 +225,24 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SPS_ConfigUL_STTI_r15_Setup
     const _p_13 = try b.decodeBoolean();
     const _p_14 = try b.decodeBoolean();
     b.setPath("SPS_ConfigUL_STTI_r15_Setup.semiPersistSchedIntervalUL-STTI-r15");
-    v.semi_persist_sched_interval_ul_stti_r15 = try b.decodeEnumerated(16);
+    v.semi_persist_sched_interval_ul_stti_r15 = @enumFromInt(try b.decodeEnumerated(16));
     b.setPath("SPS_ConfigUL_STTI_r15_Setup.implicitReleaseAfter");
-    v.implicit_release_after = try b.decodeEnumerated(4);
+    v.implicit_release_after = @enumFromInt(try b.decodeEnumerated(4));
     if (_p_2) {
         b.setPath("SPS_ConfigUL_STTI_r15_Setup.p0-Persistent-r15");
-        v.p0_persistent_r15 = try root.decode_SPS_ConfigUL_STTI_r15_Setup_P0_Persistent_r15(b);
+        v.p0_persistent_r15 = try internal.decode_SPS_ConfigUL_STTI_r15_Setup_P0_Persistent_r15(b);
     } else {
         v.p0_persistent_r15 = null;
     }
     if (_p_3) {
         b.setPath("SPS_ConfigUL_STTI_r15_Setup.twoIntervalsConfig-r15");
-        v.two_intervals_config_r15 = try b.decodeEnumerated(1);
+        v.two_intervals_config_r15 = @enumFromInt(try b.decodeEnumerated(1));
     } else {
         v.two_intervals_config_r15 = null;
     }
     if (_p_4) {
         b.setPath("SPS_ConfigUL_STTI_r15_Setup.p0-PersistentSubframeSet2-r15");
-        v.p0_persistent_subframe_set2_r15 = try root.decode_SPS_ConfigUL_STTI_r15_Setup_P0_PersistentSubframeSet2_r15(b);
+        v.p0_persistent_subframe_set2_r15 = try internal.decode_SPS_ConfigUL_STTI_r15_Setup_P0_PersistentSubframeSet2_r15(b);
     } else {
         v.p0_persistent_subframe_set2_r15 = null;
     }
@@ -223,13 +256,13 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SPS_ConfigUL_STTI_r15_Setup
     v.stti_start_time_ul_r15 = try b.decodeConstrainedInt(0, 5);
     if (_p_7) {
         b.setPath("SPS_ConfigUL_STTI_r15_Setup.tpc-PDCCH-ConfigPUSCH-SPS-r15");
-        v.tpc_pdcch_config_pusch_sps_r15 = try root.decode_TPC_PDCCH_Config(b);
+        v.tpc_pdcch_config_pusch_sps_r15 = try internal.decode_TPC_PDCCH_Config(b);
     } else {
         v.tpc_pdcch_config_pusch_sps_r15 = null;
     }
     if (_p_8) {
         b.setPath("SPS_ConfigUL_STTI_r15_Setup.cyclicShiftSPS-sTTI-r15");
-        v.cyclic_shift_sps_s_tti_r15 = try b.decodeEnumerated(8);
+        v.cyclic_shift_sps_s_tti_r15 = @enumFromInt(try b.decodeEnumerated(8));
     } else {
         v.cyclic_shift_sps_s_tti_r15 = null;
     }
@@ -247,25 +280,25 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SPS_ConfigUL_STTI_r15_Setup
     }
     if (_p_11) {
         b.setPath("SPS_ConfigUL_STTI_r15_Setup.rv-SPS-STTI-UL-Repetitions-r15");
-        v.rv_sps_stti_ul_repetitions_r15 = try b.decodeEnumerated(3);
+        v.rv_sps_stti_ul_repetitions_r15 = @enumFromInt(try b.decodeEnumerated(3));
     } else {
         v.rv_sps_stti_ul_repetitions_r15 = null;
     }
     if (_p_12) {
         b.setPath("SPS_ConfigUL_STTI_r15_Setup.sps-ConfigIndex-r15");
-        v.sps_config_index_r15 = try root.decode_SPS_ConfigIndex_r15(b);
+        v.sps_config_index_r15 = try internal.decode_SPS_ConfigIndex_r15(b);
     } else {
         v.sps_config_index_r15 = null;
     }
     if (_p_13) {
         b.setPath("SPS_ConfigUL_STTI_r15_Setup.tbs-scalingFactorSubslotSPS-UL-Repetitions-r15");
-        v.tbs_scaling_factor_subslot_sps_ul_repetitions_r15 = try b.decodeEnumerated(2);
+        v.tbs_scaling_factor_subslot_sps_ul_repetitions_r15 = @enumFromInt(try b.decodeEnumerated(2));
     } else {
         v.tbs_scaling_factor_subslot_sps_ul_repetitions_r15 = null;
     }
     if (_p_14) {
         b.setPath("SPS_ConfigUL_STTI_r15_Setup.totalNumberPUSCH-SPS-STTI-UL-Repetitions-r15");
-        v.total_number_pusch_sps_stti_ul_repetitions_r15 = try b.decodeEnumerated(4);
+        v.total_number_pusch_sps_stti_ul_repetitions_r15 = @enumFromInt(try b.decodeEnumerated(4));
     } else {
         v.total_number_pusch_sps_stti_ul_repetitions_r15 = null;
     }

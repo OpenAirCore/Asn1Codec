@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // MBSFN_ResultToLog is a SEQUENCE OF type
 pub const MBSFN_ResultToLog = []root.MBSFN_ResultToLogInfo;
@@ -11,7 +12,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const MBSFN_ResultToLog) runtime.Erro
     b.setPath("MBSFN_ResultToLog");
     try runtime.encodeList(b, root.MBSFN_ResultToLogInfo, v.*, 1, root.maxnoofMBSFNAreaMDT, false, struct {
         fn item(enc: *runtime.Encoder, item_val: *const root.MBSFN_ResultToLogInfo) runtime.Error!void {
-            try root.encode_MBSFN_ResultToLogInfo(enc, &item_val.*);
+            try internal.encode_MBSFN_ResultToLogInfo(enc, &item_val.*);
         }
     }.item);
 }
@@ -22,7 +23,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!MBSFN_ResultToLog {
     b.setPath("MBSFN_ResultToLog");
     return try runtime.decodeList(b, root.MBSFN_ResultToLogInfo, 1, root.maxnoofMBSFNAreaMDT, false, struct {
         fn item(dec: *runtime.Decoder) runtime.Error!root.MBSFN_ResultToLogInfo {
-            return try root.decode_MBSFN_ResultToLogInfo(dec);
+            return try internal.decode_MBSFN_ResultToLogInfo(dec);
         }
     }.item);
 }

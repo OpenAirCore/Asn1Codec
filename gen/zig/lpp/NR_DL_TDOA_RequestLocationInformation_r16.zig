@@ -3,39 +3,64 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
+
+pub const NR_DL_TDOA_RequestLocationInformation_r16_Nr_DL_PRS_RstdMeasurementInfoRequest_r16 = enum(i64) { true = 0, };
+pub const NR_DL_TDOA_RequestLocationInformation_r16_AdditionalPaths_r16 = enum(i64) { requested = 0, };
+pub const NR_DL_TDOA_RequestLocationInformation_r16_Nr_UE_RxTEG_Request_r17 = enum(i64) { requested = 0, };
+pub const NR_DL_TDOA_RequestLocationInformation_r16_AdditionalPathsExt_r17 = enum(i64) { requested = 0, };
+pub const NR_DL_TDOA_RequestLocationInformation_r16_AdditionalPathsDL_PRS_RSRP_Request_r17 = enum(i64) { requested = 0, };
+pub const NR_DL_TDOA_RequestLocationInformation_r16_MultiMeasInSameReport_r17 = enum(i64) { requested = 0, };
 
 // NR_DL_TDOA_RequestLocationInformation_r16 is a SEQUENCE type
 pub const NR_DL_TDOA_RequestLocationInformation_r16 = struct {
-    nr_dl_prs_rstd_measurement_info_request_r16: ?i64 = null,
+    nr_dl_prs_rstd_measurement_info_request_r16: ?NR_DL_TDOA_RequestLocationInformation_r16_Nr_DL_PRS_RstdMeasurementInfoRequest_r16 = null,
     nr_requested_measurements_r16: runtime.BitString = .{},
     nr_assistance_availability_r16: bool = false,
     nr_dl_tdoa_report_config_r16: ?root.NR_DL_TDOA_ReportConfig_r16 = null,
-    additional_paths_r16: ?i64 = null,
-    nr_ue_rx_teg_request_r17: ?i64 = null,
+    additional_paths_r16: ?NR_DL_TDOA_RequestLocationInformation_r16_AdditionalPaths_r16 = null,
+    nr_ue_rx_teg_request_r17: ?NR_DL_TDOA_RequestLocationInformation_r16_Nr_UE_RxTEG_Request_r17 = null,
     nr_los_nlos_indicator_request_r17: ?root.NR_DL_TDOA_RequestLocationInformation_r16_Nr_los_nlos_IndicatorRequest_r17 = null,
-    additional_paths_ext_r17: ?i64 = null,
-    additional_paths_dl_prs_rsrp_request_r17: ?i64 = null,
-    multi_meas_in_same_report_r17: ?i64 = null,
+    additional_paths_ext_r17: ?NR_DL_TDOA_RequestLocationInformation_r16_AdditionalPathsExt_r17 = null,
+    additional_paths_dl_prs_rsrp_request_r17: ?NR_DL_TDOA_RequestLocationInformation_r16_AdditionalPathsDL_PRS_RSRP_Request_r17 = null,
+    multi_meas_in_same_report_r17: ?NR_DL_TDOA_RequestLocationInformation_r16_MultiMeasInSameReport_r17 = null,
     nr_dl_prs_joint_measurement_request_r18: ?root.NR_DL_TDOA_RequestLocationInformation_r16_Nr_DL_PRS_JointMeasurementRequest_r18 = null,
     nr_dl_prs_rx_hopping_request_r18: ?root.NR_DL_TDOA_RequestLocationInformation_r16_Nr_DL_PRS_RxHoppingRequest_r18 = null,
     unknown_extension_payloads: []?[]u8 = &.{},
     unknown_extension_raw: runtime.BitString = .{},
     pub fn useTypedExtensions(self: *@This()) void { self.unknown_extension_raw = .{}; }
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
@@ -57,7 +82,8 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const NR_DL_TDOA_RequestLocationInfor
         b.setPath("NR_DL_TDOA_RequestLocationInformation_r16.nr-DL-PRS-RstdMeasurementInfoRequest-r16");
         if (v.nr_dl_prs_rstd_measurement_info_request_r16) |*val| {
             runtime.ignore(val);
-            try b.encodeEnumerated(@as(i64, val.*), 1);
+            const _enum_int_590: i64 = @intFromEnum(val.*);
+            try b.encodeEnumerated(_enum_int_590, 1);
         }
     }
     b.setPath("NR_DL_TDOA_RequestLocationInformation_r16.nr-RequestedMeasurements-r16");
@@ -68,14 +94,15 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const NR_DL_TDOA_RequestLocationInfor
         b.setPath("NR_DL_TDOA_RequestLocationInformation_r16.nr-DL-TDOA-ReportConfig-r16");
         if (v.nr_dl_tdoa_report_config_r16) |*val| {
             runtime.ignore(val);
-            try root.encode_NR_DL_TDOA_ReportConfig_r16(b, &val.*);
+            try internal.encode_NR_DL_TDOA_ReportConfig_r16(b, &val.*);
         }
     }
     if (v.additional_paths_r16 != null) {
         b.setPath("NR_DL_TDOA_RequestLocationInformation_r16.additionalPaths-r16");
         if (v.additional_paths_r16) |*val| {
             runtime.ignore(val);
-            try b.encodeEnumerated(@as(i64, val.*), 1);
+            const _enum_int_591: i64 = @intFromEnum(val.*);
+            try b.encodeEnumerated(_enum_int_591, 1);
         }
     }
     if (has_extensions) {
@@ -109,35 +136,39 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const NR_DL_TDOA_RequestLocationInfor
                 group_payload_0.setPath("NR_DL_TDOA_RequestLocationInformation_r16.nr-UE-RxTEG-Request-r17");
                 if (v.nr_ue_rx_teg_request_r17) |*val| {
                     runtime.ignore(val);
-                    try group_payload_0.encodeEnumerated(@as(i64, val.*), 1);
+                    const _enum_int_592: i64 = @intFromEnum(val.*);
+                    try group_payload_0.encodeEnumerated(_enum_int_592, 1);
                 }
             }
             if (v.nr_los_nlos_indicator_request_r17 != null) {
                 group_payload_0.setPath("NR_DL_TDOA_RequestLocationInformation_r16.nr-los-nlos-IndicatorRequest-r17");
                 if (v.nr_los_nlos_indicator_request_r17) |*val| {
                     runtime.ignore(val);
-                    try root.encode_NR_DL_TDOA_RequestLocationInformation_r16_Nr_los_nlos_IndicatorRequest_r17(group_payload_0, &val.*);
+                    try internal.encode_NR_DL_TDOA_RequestLocationInformation_r16_Nr_los_nlos_IndicatorRequest_r17(group_payload_0, &val.*);
                 }
             }
             if (v.additional_paths_ext_r17 != null) {
                 group_payload_0.setPath("NR_DL_TDOA_RequestLocationInformation_r16.additionalPathsExt-r17");
                 if (v.additional_paths_ext_r17) |*val| {
                     runtime.ignore(val);
-                    try group_payload_0.encodeEnumerated(@as(i64, val.*), 1);
+                    const _enum_int_593: i64 = @intFromEnum(val.*);
+                    try group_payload_0.encodeEnumerated(_enum_int_593, 1);
                 }
             }
             if (v.additional_paths_dl_prs_rsrp_request_r17 != null) {
                 group_payload_0.setPath("NR_DL_TDOA_RequestLocationInformation_r16.additionalPathsDL-PRS-RSRP-Request-r17");
                 if (v.additional_paths_dl_prs_rsrp_request_r17) |*val| {
                     runtime.ignore(val);
-                    try group_payload_0.encodeEnumerated(@as(i64, val.*), 1);
+                    const _enum_int_594: i64 = @intFromEnum(val.*);
+                    try group_payload_0.encodeEnumerated(_enum_int_594, 1);
                 }
             }
             if (v.multi_meas_in_same_report_r17 != null) {
                 group_payload_0.setPath("NR_DL_TDOA_RequestLocationInformation_r16.multiMeasInSameReport-r17");
                 if (v.multi_meas_in_same_report_r17) |*val| {
                     runtime.ignore(val);
-                    try group_payload_0.encodeEnumerated(@as(i64, val.*), 1);
+                    const _enum_int_595: i64 = @intFromEnum(val.*);
+                    try group_payload_0.encodeEnumerated(_enum_int_595, 1);
                 }
             }
             const _group_bytes = group_payload_0.bytes();
@@ -159,14 +190,14 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const NR_DL_TDOA_RequestLocationInfor
                 group_payload_1.setPath("NR_DL_TDOA_RequestLocationInformation_r16.nr-DL-PRS-JointMeasurementRequest-r18");
                 if (v.nr_dl_prs_joint_measurement_request_r18) |*val| {
                     runtime.ignore(val);
-                    try root.encode_NR_DL_TDOA_RequestLocationInformation_r16_Nr_DL_PRS_JointMeasurementRequest_r18(group_payload_1, &val.*);
+                    try internal.encode_NR_DL_TDOA_RequestLocationInformation_r16_Nr_DL_PRS_JointMeasurementRequest_r18(group_payload_1, &val.*);
                 }
             }
             if (v.nr_dl_prs_rx_hopping_request_r18 != null) {
                 group_payload_1.setPath("NR_DL_TDOA_RequestLocationInformation_r16.nr-DL-PRS-RxHoppingRequest-r18");
                 if (v.nr_dl_prs_rx_hopping_request_r18) |*val| {
                     runtime.ignore(val);
-                    try root.encode_NR_DL_TDOA_RequestLocationInformation_r16_Nr_DL_PRS_RxHoppingRequest_r18(group_payload_1, &val.*);
+                    try internal.encode_NR_DL_TDOA_RequestLocationInformation_r16_Nr_DL_PRS_RxHoppingRequest_r18(group_payload_1, &val.*);
                 }
             }
             const _group_bytes = group_payload_1.bytes();
@@ -199,7 +230,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!NR_DL_TDOA_RequestLocationI
     const _p_4 = try b.decodeBoolean();
     if (_p_0) {
         b.setPath("NR_DL_TDOA_RequestLocationInformation_r16.nr-DL-PRS-RstdMeasurementInfoRequest-r16");
-        v.nr_dl_prs_rstd_measurement_info_request_r16 = try b.decodeEnumerated(1);
+        v.nr_dl_prs_rstd_measurement_info_request_r16 = @enumFromInt(try b.decodeEnumerated(1));
     } else {
         v.nr_dl_prs_rstd_measurement_info_request_r16 = null;
     }
@@ -209,13 +240,13 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!NR_DL_TDOA_RequestLocationI
     v.nr_assistance_availability_r16 = try b.decodeBoolean();
     if (_p_3) {
         b.setPath("NR_DL_TDOA_RequestLocationInformation_r16.nr-DL-TDOA-ReportConfig-r16");
-        v.nr_dl_tdoa_report_config_r16 = try root.decode_NR_DL_TDOA_ReportConfig_r16(b);
+        v.nr_dl_tdoa_report_config_r16 = try internal.decode_NR_DL_TDOA_ReportConfig_r16(b);
     } else {
         v.nr_dl_tdoa_report_config_r16 = null;
     }
     if (_p_4) {
         b.setPath("NR_DL_TDOA_RequestLocationInformation_r16.additionalPaths-r16");
-        v.additional_paths_r16 = try b.decodeEnumerated(1);
+        v.additional_paths_r16 = @enumFromInt(try b.decodeEnumerated(1));
     } else {
         v.additional_paths_r16 = null;
     }
@@ -256,31 +287,31 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!NR_DL_TDOA_RequestLocationI
                     const p_4 = try payload.decodeBoolean();
                     if (p_0) {
                         payload.setPath("NR_DL_TDOA_RequestLocationInformation_r16.nr-UE-RxTEG-Request-r17");
-                        v.nr_ue_rx_teg_request_r17 = try payload.decodeEnumerated(1);
+                        v.nr_ue_rx_teg_request_r17 = @enumFromInt(try payload.decodeEnumerated(1));
                     } else {
                         v.nr_ue_rx_teg_request_r17 = null;
                     }
                     if (p_1) {
                         payload.setPath("NR_DL_TDOA_RequestLocationInformation_r16.nr-los-nlos-IndicatorRequest-r17");
-                        v.nr_los_nlos_indicator_request_r17 = try root.decode_NR_DL_TDOA_RequestLocationInformation_r16_Nr_los_nlos_IndicatorRequest_r17(payload);
+                        v.nr_los_nlos_indicator_request_r17 = try internal.decode_NR_DL_TDOA_RequestLocationInformation_r16_Nr_los_nlos_IndicatorRequest_r17(payload);
                     } else {
                         v.nr_los_nlos_indicator_request_r17 = null;
                     }
                     if (p_2) {
                         payload.setPath("NR_DL_TDOA_RequestLocationInformation_r16.additionalPathsExt-r17");
-                        v.additional_paths_ext_r17 = try payload.decodeEnumerated(1);
+                        v.additional_paths_ext_r17 = @enumFromInt(try payload.decodeEnumerated(1));
                     } else {
                         v.additional_paths_ext_r17 = null;
                     }
                     if (p_3) {
                         payload.setPath("NR_DL_TDOA_RequestLocationInformation_r16.additionalPathsDL-PRS-RSRP-Request-r17");
-                        v.additional_paths_dl_prs_rsrp_request_r17 = try payload.decodeEnumerated(1);
+                        v.additional_paths_dl_prs_rsrp_request_r17 = @enumFromInt(try payload.decodeEnumerated(1));
                     } else {
                         v.additional_paths_dl_prs_rsrp_request_r17 = null;
                     }
                     if (p_4) {
                         payload.setPath("NR_DL_TDOA_RequestLocationInformation_r16.multiMeasInSameReport-r17");
-                        v.multi_meas_in_same_report_r17 = try payload.decodeEnumerated(1);
+                        v.multi_meas_in_same_report_r17 = @enumFromInt(try payload.decodeEnumerated(1));
                     } else {
                         v.multi_meas_in_same_report_r17 = null;
                     }
@@ -290,13 +321,13 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!NR_DL_TDOA_RequestLocationI
                     const p_1 = try payload.decodeBoolean();
                     if (p_0) {
                         payload.setPath("NR_DL_TDOA_RequestLocationInformation_r16.nr-DL-PRS-JointMeasurementRequest-r18");
-                        v.nr_dl_prs_joint_measurement_request_r18 = try root.decode_NR_DL_TDOA_RequestLocationInformation_r16_Nr_DL_PRS_JointMeasurementRequest_r18(payload);
+                        v.nr_dl_prs_joint_measurement_request_r18 = try internal.decode_NR_DL_TDOA_RequestLocationInformation_r16_Nr_DL_PRS_JointMeasurementRequest_r18(payload);
                     } else {
                         v.nr_dl_prs_joint_measurement_request_r18 = null;
                     }
                     if (p_1) {
                         payload.setPath("NR_DL_TDOA_RequestLocationInformation_r16.nr-DL-PRS-RxHoppingRequest-r18");
-                        v.nr_dl_prs_rx_hopping_request_r18 = try root.decode_NR_DL_TDOA_RequestLocationInformation_r16_Nr_DL_PRS_RxHoppingRequest_r18(payload);
+                        v.nr_dl_prs_rx_hopping_request_r18 = try internal.decode_NR_DL_TDOA_RequestLocationInformation_r16_Nr_DL_PRS_RxHoppingRequest_r18(payload);
                     } else {
                         v.nr_dl_prs_rx_hopping_request_r18 = null;
                     }

@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // UnsuccessfulOutcomeValue is a CHOICE type
 pub const UnsuccessfulOutcomeValue = union(enum) {
@@ -36,20 +37,37 @@ pub const UnsuccessfulOutcomeValue = union(enum) {
     multicast_context_notification_refuse: *root.MulticastContextNotificationRefuse,
     multicast_common_configuration_refuse: *root.MulticastCommonConfigurationRefuse,
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
@@ -94,88 +112,88 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const UnsuccessfulOutcomeValue) runti
     switch (v.*) {
         .none => {},
         .f1_setup_failure => |payload| {
-            try root.encode_F1SetupFailure(b, payload);
+            try internal.encode_F1SetupFailure(b, payload);
         },
         .gnbdu_configuration_update_failure => |payload| {
-            try root.encode_GNBDUConfigurationUpdateFailure(b, payload);
+            try internal.encode_GNBDUConfigurationUpdateFailure(b, payload);
         },
         .gnbcu_configuration_update_failure => |payload| {
-            try root.encode_GNBCUConfigurationUpdateFailure(b, payload);
+            try internal.encode_GNBCUConfigurationUpdateFailure(b, payload);
         },
         .ue_context_setup_failure => |payload| {
-            try root.encode_UEContextSetupFailure(b, payload);
+            try internal.encode_UEContextSetupFailure(b, payload);
         },
         .ue_context_modification_failure => |payload| {
-            try root.encode_UEContextModificationFailure(b, payload);
+            try internal.encode_UEContextModificationFailure(b, payload);
         },
         .ue_context_modification_refuse => |payload| {
-            try root.encode_UEContextModificationRefuse(b, payload);
+            try internal.encode_UEContextModificationRefuse(b, payload);
         },
         .f1_removal_failure => |payload| {
-            try root.encode_F1RemovalFailure(b, payload);
+            try internal.encode_F1RemovalFailure(b, payload);
         },
         .bap_mapping_configuration_failure => |payload| {
-            try root.encode_BAPMappingConfigurationFailure(b, payload);
+            try internal.encode_BAPMappingConfigurationFailure(b, payload);
         },
         .gnbdu_resource_configuration_failure => |payload| {
-            try root.encode_GNBDUResourceConfigurationFailure(b, payload);
+            try internal.encode_GNBDUResourceConfigurationFailure(b, payload);
         },
         .iabtnl_address_failure => |payload| {
-            try root.encode_IABTNLAddressFailure(b, payload);
+            try internal.encode_IABTNLAddressFailure(b, payload);
         },
         .iabup_configuration_update_failure => |payload| {
-            try root.encode_IABUPConfigurationUpdateFailure(b, payload);
+            try internal.encode_IABUPConfigurationUpdateFailure(b, payload);
         },
         .resource_status_failure => |payload| {
-            try root.encode_ResourceStatusFailure(b, payload);
+            try internal.encode_ResourceStatusFailure(b, payload);
         },
         .positioning_measurement_failure => |payload| {
-            try root.encode_PositioningMeasurementFailure(b, payload);
+            try internal.encode_PositioningMeasurementFailure(b, payload);
         },
         .trp_information_failure => |payload| {
-            try root.encode_TRPInformationFailure(b, payload);
+            try internal.encode_TRPInformationFailure(b, payload);
         },
         .positioning_information_failure => |payload| {
-            try root.encode_PositioningInformationFailure(b, payload);
+            try internal.encode_PositioningInformationFailure(b, payload);
         },
         .positioning_activation_failure => |payload| {
-            try root.encode_PositioningActivationFailure(b, payload);
+            try internal.encode_PositioningActivationFailure(b, payload);
         },
         .e_cid_measurement_initiation_failure => |payload| {
-            try root.encode_E_CIDMeasurementInitiationFailure(b, payload);
+            try internal.encode_E_CIDMeasurementInitiationFailure(b, payload);
         },
         .broadcast_context_setup_failure => |payload| {
-            try root.encode_BroadcastContextSetupFailure(b, payload);
+            try internal.encode_BroadcastContextSetupFailure(b, payload);
         },
         .broadcast_context_modification_failure => |payload| {
-            try root.encode_BroadcastContextModificationFailure(b, payload);
+            try internal.encode_BroadcastContextModificationFailure(b, payload);
         },
         .multicast_context_setup_failure => |payload| {
-            try root.encode_MulticastContextSetupFailure(b, payload);
+            try internal.encode_MulticastContextSetupFailure(b, payload);
         },
         .multicast_context_modification_failure => |payload| {
-            try root.encode_MulticastContextModificationFailure(b, payload);
+            try internal.encode_MulticastContextModificationFailure(b, payload);
         },
         .multicast_distribution_setup_failure => |payload| {
-            try root.encode_MulticastDistributionSetupFailure(b, payload);
+            try internal.encode_MulticastDistributionSetupFailure(b, payload);
         },
         .pdc_measurement_initiation_failure => |payload| {
-            try root.encode_PDCMeasurementInitiationFailure(b, payload);
+            try internal.encode_PDCMeasurementInitiationFailure(b, payload);
         },
         .prs_configuration_failure => |payload| {
-            try root.encode_PRSConfigurationFailure(b, payload);
+            try internal.encode_PRSConfigurationFailure(b, payload);
         },
         .measurement_preconfiguration_refuse => |payload| {
-            try root.encode_MeasurementPreconfigurationRefuse(b, payload);
+            try internal.encode_MeasurementPreconfigurationRefuse(b, payload);
         },
         .timing_synchronisation_status_failure => |payload| {
-            try root.encode_TimingSynchronisationStatusFailure(b, payload);
+            try internal.encode_TimingSynchronisationStatusFailure(b, payload);
         },
         .multicast_context_notification_refuse => |payload| {
-            try root.encode_MulticastContextNotificationRefuse(b, payload);
+            try internal.encode_MulticastContextNotificationRefuse(b, payload);
         },
         .multicast_common_configuration_refuse => |payload| {
-            try root.encode_MulticastCommonConfigurationRefuse(b, payload);
+            try internal.encode_MulticastCommonConfigurationRefuse(b, payload);
         },
     }
 }
@@ -188,196 +206,196 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!UnsuccessfulOutcomeValue {
     switch (idx) {
         0 => {
             var val_tmp: root.F1SetupFailure = undefined;
-            val_tmp = try root.decode_F1SetupFailure(b);
+            val_tmp = try internal.decode_F1SetupFailure(b);
             const ptr = try b.create(root.F1SetupFailure);
             ptr.* = val_tmp;
             return .{ .f1_setup_failure = ptr };
         },
         1 => {
             var val_tmp: root.GNBDUConfigurationUpdateFailure = undefined;
-            val_tmp = try root.decode_GNBDUConfigurationUpdateFailure(b);
+            val_tmp = try internal.decode_GNBDUConfigurationUpdateFailure(b);
             const ptr = try b.create(root.GNBDUConfigurationUpdateFailure);
             ptr.* = val_tmp;
             return .{ .gnbdu_configuration_update_failure = ptr };
         },
         2 => {
             var val_tmp: root.GNBCUConfigurationUpdateFailure = undefined;
-            val_tmp = try root.decode_GNBCUConfigurationUpdateFailure(b);
+            val_tmp = try internal.decode_GNBCUConfigurationUpdateFailure(b);
             const ptr = try b.create(root.GNBCUConfigurationUpdateFailure);
             ptr.* = val_tmp;
             return .{ .gnbcu_configuration_update_failure = ptr };
         },
         3 => {
             var val_tmp: root.UEContextSetupFailure = undefined;
-            val_tmp = try root.decode_UEContextSetupFailure(b);
+            val_tmp = try internal.decode_UEContextSetupFailure(b);
             const ptr = try b.create(root.UEContextSetupFailure);
             ptr.* = val_tmp;
             return .{ .ue_context_setup_failure = ptr };
         },
         4 => {
             var val_tmp: root.UEContextModificationFailure = undefined;
-            val_tmp = try root.decode_UEContextModificationFailure(b);
+            val_tmp = try internal.decode_UEContextModificationFailure(b);
             const ptr = try b.create(root.UEContextModificationFailure);
             ptr.* = val_tmp;
             return .{ .ue_context_modification_failure = ptr };
         },
         5 => {
             var val_tmp: root.UEContextModificationRefuse = undefined;
-            val_tmp = try root.decode_UEContextModificationRefuse(b);
+            val_tmp = try internal.decode_UEContextModificationRefuse(b);
             const ptr = try b.create(root.UEContextModificationRefuse);
             ptr.* = val_tmp;
             return .{ .ue_context_modification_refuse = ptr };
         },
         6 => {
             var val_tmp: root.F1RemovalFailure = undefined;
-            val_tmp = try root.decode_F1RemovalFailure(b);
+            val_tmp = try internal.decode_F1RemovalFailure(b);
             const ptr = try b.create(root.F1RemovalFailure);
             ptr.* = val_tmp;
             return .{ .f1_removal_failure = ptr };
         },
         7 => {
             var val_tmp: root.BAPMappingConfigurationFailure = undefined;
-            val_tmp = try root.decode_BAPMappingConfigurationFailure(b);
+            val_tmp = try internal.decode_BAPMappingConfigurationFailure(b);
             const ptr = try b.create(root.BAPMappingConfigurationFailure);
             ptr.* = val_tmp;
             return .{ .bap_mapping_configuration_failure = ptr };
         },
         8 => {
             var val_tmp: root.GNBDUResourceConfigurationFailure = undefined;
-            val_tmp = try root.decode_GNBDUResourceConfigurationFailure(b);
+            val_tmp = try internal.decode_GNBDUResourceConfigurationFailure(b);
             const ptr = try b.create(root.GNBDUResourceConfigurationFailure);
             ptr.* = val_tmp;
             return .{ .gnbdu_resource_configuration_failure = ptr };
         },
         9 => {
             var val_tmp: root.IABTNLAddressFailure = undefined;
-            val_tmp = try root.decode_IABTNLAddressFailure(b);
+            val_tmp = try internal.decode_IABTNLAddressFailure(b);
             const ptr = try b.create(root.IABTNLAddressFailure);
             ptr.* = val_tmp;
             return .{ .iabtnl_address_failure = ptr };
         },
         10 => {
             var val_tmp: root.IABUPConfigurationUpdateFailure = undefined;
-            val_tmp = try root.decode_IABUPConfigurationUpdateFailure(b);
+            val_tmp = try internal.decode_IABUPConfigurationUpdateFailure(b);
             const ptr = try b.create(root.IABUPConfigurationUpdateFailure);
             ptr.* = val_tmp;
             return .{ .iabup_configuration_update_failure = ptr };
         },
         11 => {
             var val_tmp: root.ResourceStatusFailure = undefined;
-            val_tmp = try root.decode_ResourceStatusFailure(b);
+            val_tmp = try internal.decode_ResourceStatusFailure(b);
             const ptr = try b.create(root.ResourceStatusFailure);
             ptr.* = val_tmp;
             return .{ .resource_status_failure = ptr };
         },
         12 => {
             var val_tmp: root.PositioningMeasurementFailure = undefined;
-            val_tmp = try root.decode_PositioningMeasurementFailure(b);
+            val_tmp = try internal.decode_PositioningMeasurementFailure(b);
             const ptr = try b.create(root.PositioningMeasurementFailure);
             ptr.* = val_tmp;
             return .{ .positioning_measurement_failure = ptr };
         },
         13 => {
             var val_tmp: root.TRPInformationFailure = undefined;
-            val_tmp = try root.decode_TRPInformationFailure(b);
+            val_tmp = try internal.decode_TRPInformationFailure(b);
             const ptr = try b.create(root.TRPInformationFailure);
             ptr.* = val_tmp;
             return .{ .trp_information_failure = ptr };
         },
         14 => {
             var val_tmp: root.PositioningInformationFailure = undefined;
-            val_tmp = try root.decode_PositioningInformationFailure(b);
+            val_tmp = try internal.decode_PositioningInformationFailure(b);
             const ptr = try b.create(root.PositioningInformationFailure);
             ptr.* = val_tmp;
             return .{ .positioning_information_failure = ptr };
         },
         15 => {
             var val_tmp: root.PositioningActivationFailure = undefined;
-            val_tmp = try root.decode_PositioningActivationFailure(b);
+            val_tmp = try internal.decode_PositioningActivationFailure(b);
             const ptr = try b.create(root.PositioningActivationFailure);
             ptr.* = val_tmp;
             return .{ .positioning_activation_failure = ptr };
         },
         16 => {
             var val_tmp: root.E_CIDMeasurementInitiationFailure = undefined;
-            val_tmp = try root.decode_E_CIDMeasurementInitiationFailure(b);
+            val_tmp = try internal.decode_E_CIDMeasurementInitiationFailure(b);
             const ptr = try b.create(root.E_CIDMeasurementInitiationFailure);
             ptr.* = val_tmp;
             return .{ .e_cid_measurement_initiation_failure = ptr };
         },
         17 => {
             var val_tmp: root.BroadcastContextSetupFailure = undefined;
-            val_tmp = try root.decode_BroadcastContextSetupFailure(b);
+            val_tmp = try internal.decode_BroadcastContextSetupFailure(b);
             const ptr = try b.create(root.BroadcastContextSetupFailure);
             ptr.* = val_tmp;
             return .{ .broadcast_context_setup_failure = ptr };
         },
         18 => {
             var val_tmp: root.BroadcastContextModificationFailure = undefined;
-            val_tmp = try root.decode_BroadcastContextModificationFailure(b);
+            val_tmp = try internal.decode_BroadcastContextModificationFailure(b);
             const ptr = try b.create(root.BroadcastContextModificationFailure);
             ptr.* = val_tmp;
             return .{ .broadcast_context_modification_failure = ptr };
         },
         19 => {
             var val_tmp: root.MulticastContextSetupFailure = undefined;
-            val_tmp = try root.decode_MulticastContextSetupFailure(b);
+            val_tmp = try internal.decode_MulticastContextSetupFailure(b);
             const ptr = try b.create(root.MulticastContextSetupFailure);
             ptr.* = val_tmp;
             return .{ .multicast_context_setup_failure = ptr };
         },
         20 => {
             var val_tmp: root.MulticastContextModificationFailure = undefined;
-            val_tmp = try root.decode_MulticastContextModificationFailure(b);
+            val_tmp = try internal.decode_MulticastContextModificationFailure(b);
             const ptr = try b.create(root.MulticastContextModificationFailure);
             ptr.* = val_tmp;
             return .{ .multicast_context_modification_failure = ptr };
         },
         21 => {
             var val_tmp: root.MulticastDistributionSetupFailure = undefined;
-            val_tmp = try root.decode_MulticastDistributionSetupFailure(b);
+            val_tmp = try internal.decode_MulticastDistributionSetupFailure(b);
             const ptr = try b.create(root.MulticastDistributionSetupFailure);
             ptr.* = val_tmp;
             return .{ .multicast_distribution_setup_failure = ptr };
         },
         22 => {
             var val_tmp: root.PDCMeasurementInitiationFailure = undefined;
-            val_tmp = try root.decode_PDCMeasurementInitiationFailure(b);
+            val_tmp = try internal.decode_PDCMeasurementInitiationFailure(b);
             const ptr = try b.create(root.PDCMeasurementInitiationFailure);
             ptr.* = val_tmp;
             return .{ .pdc_measurement_initiation_failure = ptr };
         },
         23 => {
             var val_tmp: root.PRSConfigurationFailure = undefined;
-            val_tmp = try root.decode_PRSConfigurationFailure(b);
+            val_tmp = try internal.decode_PRSConfigurationFailure(b);
             const ptr = try b.create(root.PRSConfigurationFailure);
             ptr.* = val_tmp;
             return .{ .prs_configuration_failure = ptr };
         },
         24 => {
             var val_tmp: root.MeasurementPreconfigurationRefuse = undefined;
-            val_tmp = try root.decode_MeasurementPreconfigurationRefuse(b);
+            val_tmp = try internal.decode_MeasurementPreconfigurationRefuse(b);
             const ptr = try b.create(root.MeasurementPreconfigurationRefuse);
             ptr.* = val_tmp;
             return .{ .measurement_preconfiguration_refuse = ptr };
         },
         25 => {
             var val_tmp: root.TimingSynchronisationStatusFailure = undefined;
-            val_tmp = try root.decode_TimingSynchronisationStatusFailure(b);
+            val_tmp = try internal.decode_TimingSynchronisationStatusFailure(b);
             const ptr = try b.create(root.TimingSynchronisationStatusFailure);
             ptr.* = val_tmp;
             return .{ .timing_synchronisation_status_failure = ptr };
         },
         26 => {
             var val_tmp: root.MulticastContextNotificationRefuse = undefined;
-            val_tmp = try root.decode_MulticastContextNotificationRefuse(b);
+            val_tmp = try internal.decode_MulticastContextNotificationRefuse(b);
             const ptr = try b.create(root.MulticastContextNotificationRefuse);
             ptr.* = val_tmp;
             return .{ .multicast_context_notification_refuse = ptr };
         },
         27 => {
             var val_tmp: root.MulticastCommonConfigurationRefuse = undefined;
-            val_tmp = try root.decode_MulticastCommonConfigurationRefuse(b);
+            val_tmp = try internal.decode_MulticastCommonConfigurationRefuse(b);
             const ptr = try b.create(root.MulticastCommonConfigurationRefuse);
             ptr.* = val_tmp;
             return .{ .multicast_common_configuration_refuse = ptr };

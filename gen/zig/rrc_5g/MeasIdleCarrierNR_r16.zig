@@ -3,14 +3,17 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
+
+pub const MeasIdleCarrierNR_r16_ReportQuantities_r16 = enum(i64) { rsrp = 0, rsrq = 1, both = 2, };
 
 // MeasIdleCarrierNR_r16 is a SEQUENCE type
 pub const MeasIdleCarrierNR_r16 = struct {
     carrier_freq_r16: root.ARFCN_ValueNR = 0,
-    ssb_subcarrier_spacing_r16: root.SubcarrierSpacing = 0,
+    ssb_subcarrier_spacing_r16: root.SubcarrierSpacing = @as(root.SubcarrierSpacing, .k_hz15),
     frequency_band_list: ?root.MultiFrequencyBandListNR = null,
     meas_cell_list_nr_r16: ?root.CellListNR_r16 = null,
-    report_quantities_r16: i64 = 0,
+    report_quantities_r16: MeasIdleCarrierNR_r16_ReportQuantities_r16 = @as(MeasIdleCarrierNR_r16_ReportQuantities_r16, .rsrp),
     quality_threshold_r16: ?root.MeasIdleCarrierNR_r16_QualityThreshold_r16 = null,
     ssb_meas_config_r16: ?root.MeasIdleCarrierNR_r16_Ssb_MeasConfig_r16 = null,
     beam_meas_config_idle_r16: ?root.BeamMeasConfigIdle_NR_r16 = null,
@@ -18,20 +21,37 @@ pub const MeasIdleCarrierNR_r16 = struct {
     unknown_extension_raw: runtime.BitString = .{},
     pub fn useTypedExtensions(self: *@This()) void { self.unknown_extension_raw = .{}; }
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
@@ -45,44 +65,45 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const MeasIdleCarrierNR_r16) runtime.
     try b.encodeBoolean(v.ssb_meas_config_r16 != null);
     try b.encodeBoolean(v.beam_meas_config_idle_r16 != null);
     b.setPath("MeasIdleCarrierNR_r16.carrierFreq-r16");
-    try root.encode_ARFCN_ValueNR(b, &v.carrier_freq_r16);
+    try internal.encode_ARFCN_ValueNR(b, &v.carrier_freq_r16);
     b.setPath("MeasIdleCarrierNR_r16.ssbSubcarrierSpacing-r16");
-    try root.encode_SubcarrierSpacing(b, &v.ssb_subcarrier_spacing_r16);
+    try internal.encode_SubcarrierSpacing(b, &v.ssb_subcarrier_spacing_r16);
     if (v.frequency_band_list != null) {
         b.setPath("MeasIdleCarrierNR_r16.frequencyBandList");
         if (v.frequency_band_list) |*val| {
             runtime.ignore(val);
-            try root.encode_MultiFrequencyBandListNR(b, &val.*);
+            try internal.encode_MultiFrequencyBandListNR(b, &val.*);
         }
     }
     if (v.meas_cell_list_nr_r16 != null) {
         b.setPath("MeasIdleCarrierNR_r16.measCellListNR-r16");
         if (v.meas_cell_list_nr_r16) |*val| {
             runtime.ignore(val);
-            try root.encode_CellListNR_r16(b, &val.*);
+            try internal.encode_CellListNR_r16(b, &val.*);
         }
     }
     b.setPath("MeasIdleCarrierNR_r16.reportQuantities-r16");
-    try b.encodeEnumerated(@as(i64, v.report_quantities_r16), 3);
+    const _enum_int_326: i64 = @intFromEnum(v.report_quantities_r16);
+    try b.encodeEnumerated(_enum_int_326, 3);
     if (v.quality_threshold_r16 != null) {
         b.setPath("MeasIdleCarrierNR_r16.qualityThreshold-r16");
         if (v.quality_threshold_r16) |*val| {
             runtime.ignore(val);
-            try root.encode_MeasIdleCarrierNR_r16_QualityThreshold_r16(b, &val.*);
+            try internal.encode_MeasIdleCarrierNR_r16_QualityThreshold_r16(b, &val.*);
         }
     }
     if (v.ssb_meas_config_r16 != null) {
         b.setPath("MeasIdleCarrierNR_r16.ssb-MeasConfig-r16");
         if (v.ssb_meas_config_r16) |*val| {
             runtime.ignore(val);
-            try root.encode_MeasIdleCarrierNR_r16_Ssb_MeasConfig_r16(b, &val.*);
+            try internal.encode_MeasIdleCarrierNR_r16_Ssb_MeasConfig_r16(b, &val.*);
         }
     }
     if (v.beam_meas_config_idle_r16 != null) {
         b.setPath("MeasIdleCarrierNR_r16.beamMeasConfigIdle-r16");
         if (v.beam_meas_config_idle_r16) |*val| {
             runtime.ignore(val);
-            try root.encode_BeamMeasConfigIdle_NR_r16(b, &val.*);
+            try internal.encode_BeamMeasConfigIdle_NR_r16(b, &val.*);
         }
     }
     if (has_extensions) {
@@ -122,38 +143,38 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!MeasIdleCarrierNR_r16 {
     const _p_6 = try b.decodeBoolean();
     const _p_7 = try b.decodeBoolean();
     b.setPath("MeasIdleCarrierNR_r16.carrierFreq-r16");
-    v.carrier_freq_r16 = try root.decode_ARFCN_ValueNR(b);
+    v.carrier_freq_r16 = try internal.decode_ARFCN_ValueNR(b);
     b.setPath("MeasIdleCarrierNR_r16.ssbSubcarrierSpacing-r16");
-    v.ssb_subcarrier_spacing_r16 = try root.decode_SubcarrierSpacing(b);
+    v.ssb_subcarrier_spacing_r16 = try internal.decode_SubcarrierSpacing(b);
     if (_p_2) {
         b.setPath("MeasIdleCarrierNR_r16.frequencyBandList");
-        v.frequency_band_list = try root.decode_MultiFrequencyBandListNR(b);
+        v.frequency_band_list = try internal.decode_MultiFrequencyBandListNR(b);
     } else {
         v.frequency_band_list = null;
     }
     if (_p_3) {
         b.setPath("MeasIdleCarrierNR_r16.measCellListNR-r16");
-        v.meas_cell_list_nr_r16 = try root.decode_CellListNR_r16(b);
+        v.meas_cell_list_nr_r16 = try internal.decode_CellListNR_r16(b);
     } else {
         v.meas_cell_list_nr_r16 = null;
     }
     b.setPath("MeasIdleCarrierNR_r16.reportQuantities-r16");
-    v.report_quantities_r16 = try b.decodeEnumerated(3);
+    v.report_quantities_r16 = @enumFromInt(try b.decodeEnumerated(3));
     if (_p_5) {
         b.setPath("MeasIdleCarrierNR_r16.qualityThreshold-r16");
-        v.quality_threshold_r16 = try root.decode_MeasIdleCarrierNR_r16_QualityThreshold_r16(b);
+        v.quality_threshold_r16 = try internal.decode_MeasIdleCarrierNR_r16_QualityThreshold_r16(b);
     } else {
         v.quality_threshold_r16 = null;
     }
     if (_p_6) {
         b.setPath("MeasIdleCarrierNR_r16.ssb-MeasConfig-r16");
-        v.ssb_meas_config_r16 = try root.decode_MeasIdleCarrierNR_r16_Ssb_MeasConfig_r16(b);
+        v.ssb_meas_config_r16 = try internal.decode_MeasIdleCarrierNR_r16_Ssb_MeasConfig_r16(b);
     } else {
         v.ssb_meas_config_r16 = null;
     }
     if (_p_7) {
         b.setPath("MeasIdleCarrierNR_r16.beamMeasConfigIdle-r16");
-        v.beam_meas_config_idle_r16 = try root.decode_BeamMeasConfigIdle_NR_r16(b);
+        v.beam_meas_config_idle_r16 = try internal.decode_BeamMeasConfigIdle_NR_r16(b);
     } else {
         v.beam_meas_config_idle_r16 = null;
     }

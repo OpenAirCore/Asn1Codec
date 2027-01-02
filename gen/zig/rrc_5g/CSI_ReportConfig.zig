@@ -3,6 +3,17 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
+
+pub const CSI_ReportConfig_TimeRestrictionForChannelMeasurements = enum(i64) { configured = 0, not_configured = 1, };
+pub const CSI_ReportConfig_TimeRestrictionForInterferenceMeasurements = enum(i64) { configured = 0, not_configured = 1, };
+pub const CSI_ReportConfig_Dummy = enum(i64) { n1 = 0, n2 = 1, };
+pub const CSI_ReportConfig_Cqi_Table = enum(i64) { table1 = 0, table2 = 1, table3 = 2, table4_r17 = 3, };
+pub const CSI_ReportConfig_SubbandSize = enum(i64) { value1 = 0, value2 = 1, };
+pub const CSI_ReportConfig_Cqi_BitsPerSubband_r17 = enum(i64) { bits4 = 0, };
+pub const CSI_ReportConfig_SharedCMR_r17 = enum(i64) { enable = 0, };
+pub const CSI_ReportConfig_Csi_ReportMode_r17 = enum(i64) { mode1 = 0, mode2 = 1, };
+pub const CSI_ReportConfig_NumberOfSingleTRP_CSI_Mode1_r17 = enum(i64) { n0 = 0, n1 = 1, n2 = 2, };
 
 // CSI_ReportConfig is a SEQUENCE type
 pub const CSI_ReportConfig = struct {
@@ -14,25 +25,25 @@ pub const CSI_ReportConfig = struct {
     report_config_type: root.CSI_ReportConfig_ReportConfigType = .{ .none = {} },
     report_quantity: root.CSI_ReportConfig_ReportQuantity = .{ .none = {} },
     report_freq_configuration: ?root.CSI_ReportConfig_ReportFreqConfiguration = null,
-    time_restriction_for_channel_measurements: i64 = 0,
-    time_restriction_for_interference_measurements: i64 = 0,
+    time_restriction_for_channel_measurements: CSI_ReportConfig_TimeRestrictionForChannelMeasurements = @as(CSI_ReportConfig_TimeRestrictionForChannelMeasurements, .configured),
+    time_restriction_for_interference_measurements: CSI_ReportConfig_TimeRestrictionForInterferenceMeasurements = @as(CSI_ReportConfig_TimeRestrictionForInterferenceMeasurements, .configured),
     codebook_config: ?root.CodebookConfig = null,
-    dummy: ?i64 = null,
+    dummy: ?CSI_ReportConfig_Dummy = null,
     group_based_beam_reporting: root.CSI_ReportConfig_GroupBasedBeamReporting = .{ .none = {} },
-    cqi_table: ?i64 = null,
-    subband_size: i64 = 0,
+    cqi_table: ?CSI_ReportConfig_Cqi_Table = null,
+    subband_size: CSI_ReportConfig_SubbandSize = @as(CSI_ReportConfig_SubbandSize, .value1),
     non_pmi_port_indication: ?[]root.PortIndexFor8Ranks = null,
     semi_persistent_on_pusch_v1530: ?root.CSI_ReportConfig_SemiPersistentOnPUSCH_v1530 = null,
     semi_persistent_on_pusch_v1610: ?root.CSI_ReportConfig_SemiPersistentOnPUSCH_v1610 = null,
     aperiodic_v1610: ?root.CSI_ReportConfig_Aperiodic_v1610 = null,
     report_quantity_r16: ?root.CSI_ReportConfig_ReportQuantity_r16 = null,
     codebook_config_r16: ?root.CodebookConfig_r16 = null,
-    cqi_bits_per_subband_r17: ?i64 = null,
+    cqi_bits_per_subband_r17: ?CSI_ReportConfig_Cqi_BitsPerSubband_r17 = null,
     group_based_beam_reporting_v1710: ?root.CSI_ReportConfig_GroupBasedBeamReporting_v1710 = null,
     codebook_config_r17: ?root.CodebookConfig_r17 = null,
-    shared_cmr_r17: ?i64 = null,
-    csi_report_mode_r17: ?i64 = null,
-    number_of_single_trp_csi_mode1_r17: ?i64 = null,
+    shared_cmr_r17: ?CSI_ReportConfig_SharedCMR_r17 = null,
+    csi_report_mode_r17: ?CSI_ReportConfig_Csi_ReportMode_r17 = null,
+    number_of_single_trp_csi_mode1_r17: ?CSI_ReportConfig_NumberOfSingleTRP_CSI_Mode1_r17 = null,
     report_quantity_r17: ?root.CSI_ReportConfig_ReportQuantity_r17 = null,
     semi_persistent_on_pusch_v1720: ?root.CSI_ReportConfig_SemiPersistentOnPUSCH_v1720 = null,
     aperiodic_v1720: ?root.CSI_ReportConfig_Aperiodic_v1720 = null,
@@ -40,20 +51,37 @@ pub const CSI_ReportConfig = struct {
     unknown_extension_raw: runtime.BitString = .{},
     pub fn useTypedExtensions(self: *@This()) void { self.unknown_extension_raw = .{}; }
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
@@ -84,75 +112,80 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const CSI_ReportConfig) runtime.Error
     try b.encodeBoolean(v.cqi_table != null);
     try b.encodeBoolean(v.non_pmi_port_indication != null);
     b.setPath("CSI_ReportConfig.reportConfigId");
-    try root.encode_CSI_ReportConfigId(b, &v.report_config_id);
+    try internal.encode_CSI_ReportConfigId(b, &v.report_config_id);
     if (v.carrier != null) {
         b.setPath("CSI_ReportConfig.carrier");
         if (v.carrier) |*val| {
             runtime.ignore(val);
-            try root.encode_ServCellIndex(b, &val.*);
+            try internal.encode_ServCellIndex(b, &val.*);
         }
     }
     b.setPath("CSI_ReportConfig.resourcesForChannelMeasurement");
-    try root.encode_CSI_ResourceConfigId(b, &v.resources_for_channel_measurement);
+    try internal.encode_CSI_ResourceConfigId(b, &v.resources_for_channel_measurement);
     if (v.csi_im_resources_for_interference != null) {
         b.setPath("CSI_ReportConfig.csi-IM-ResourcesForInterference");
         if (v.csi_im_resources_for_interference) |*val| {
             runtime.ignore(val);
-            try root.encode_CSI_ResourceConfigId(b, &val.*);
+            try internal.encode_CSI_ResourceConfigId(b, &val.*);
         }
     }
     if (v.nzp_csi_rs_resources_for_interference != null) {
         b.setPath("CSI_ReportConfig.nzp-CSI-RS-ResourcesForInterference");
         if (v.nzp_csi_rs_resources_for_interference) |*val| {
             runtime.ignore(val);
-            try root.encode_CSI_ResourceConfigId(b, &val.*);
+            try internal.encode_CSI_ResourceConfigId(b, &val.*);
         }
     }
     b.setPath("CSI_ReportConfig.reportConfigType");
-    try root.encode_CSI_ReportConfig_ReportConfigType(b, &v.report_config_type);
+    try internal.encode_CSI_ReportConfig_ReportConfigType(b, &v.report_config_type);
     b.setPath("CSI_ReportConfig.reportQuantity");
-    try root.encode_CSI_ReportConfig_ReportQuantity(b, &v.report_quantity);
+    try internal.encode_CSI_ReportConfig_ReportQuantity(b, &v.report_quantity);
     if (v.report_freq_configuration != null) {
         b.setPath("CSI_ReportConfig.reportFreqConfiguration");
         if (v.report_freq_configuration) |*val| {
             runtime.ignore(val);
-            try root.encode_CSI_ReportConfig_ReportFreqConfiguration(b, &val.*);
+            try internal.encode_CSI_ReportConfig_ReportFreqConfiguration(b, &val.*);
         }
     }
     b.setPath("CSI_ReportConfig.timeRestrictionForChannelMeasurements");
-    try b.encodeEnumerated(@as(i64, v.time_restriction_for_channel_measurements), 2);
+    const _enum_int_233: i64 = @intFromEnum(v.time_restriction_for_channel_measurements);
+    try b.encodeEnumerated(_enum_int_233, 2);
     b.setPath("CSI_ReportConfig.timeRestrictionForInterferenceMeasurements");
-    try b.encodeEnumerated(@as(i64, v.time_restriction_for_interference_measurements), 2);
+    const _enum_int_234: i64 = @intFromEnum(v.time_restriction_for_interference_measurements);
+    try b.encodeEnumerated(_enum_int_234, 2);
     if (v.codebook_config != null) {
         b.setPath("CSI_ReportConfig.codebookConfig");
         if (v.codebook_config) |*val| {
             runtime.ignore(val);
-            try root.encode_CodebookConfig(b, &val.*);
+            try internal.encode_CodebookConfig(b, &val.*);
         }
     }
     if (v.dummy != null) {
         b.setPath("CSI_ReportConfig.dummy");
         if (v.dummy) |*val| {
             runtime.ignore(val);
-            try b.encodeEnumerated(@as(i64, val.*), 2);
+            const _enum_int_235: i64 = @intFromEnum(val.*);
+            try b.encodeEnumerated(_enum_int_235, 2);
         }
     }
     b.setPath("CSI_ReportConfig.groupBasedBeamReporting");
-    try root.encode_CSI_ReportConfig_GroupBasedBeamReporting(b, &v.group_based_beam_reporting);
+    try internal.encode_CSI_ReportConfig_GroupBasedBeamReporting(b, &v.group_based_beam_reporting);
     if (v.cqi_table != null) {
         b.setPath("CSI_ReportConfig.cqi-Table");
         if (v.cqi_table) |*val| {
             runtime.ignore(val);
-            try b.encodeEnumerated(@as(i64, val.*), 4);
+            const _enum_int_236: i64 = @intFromEnum(val.*);
+            try b.encodeEnumerated(_enum_int_236, 4);
         }
     }
     b.setPath("CSI_ReportConfig.subbandSize");
-    try b.encodeEnumerated(@as(i64, v.subband_size), 2);
+    const _enum_int_237: i64 = @intFromEnum(v.subband_size);
+    try b.encodeEnumerated(_enum_int_237, 2);
     if (v.non_pmi_port_indication != null) {
         b.setPath("CSI_ReportConfig.non-PMI-PortIndication");
         if (v.non_pmi_port_indication) |*val| {
             runtime.ignore(val);
-            try runtime.encodeList(b, root.PortIndexFor8Ranks, val.*, 1, 128, false, root.encode_PortIndexFor8Ranks);
+            try runtime.encodeList(b, root.PortIndexFor8Ranks, val.*, 1, 128, false, internal.encode_PortIndexFor8Ranks);
         }
     }
     if (has_extensions) {
@@ -182,7 +215,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const CSI_ReportConfig) runtime.Error
                 group_payload_0.setPath("CSI_ReportConfig.semiPersistentOnPUSCH-v1530");
                 if (v.semi_persistent_on_pusch_v1530) |*val| {
                     runtime.ignore(val);
-                    try root.encode_CSI_ReportConfig_SemiPersistentOnPUSCH_v1530(group_payload_0, &val.*);
+                    try internal.encode_CSI_ReportConfig_SemiPersistentOnPUSCH_v1530(group_payload_0, &val.*);
                 }
             }
             const _group_bytes = group_payload_0.bytes();
@@ -206,28 +239,28 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const CSI_ReportConfig) runtime.Error
                 group_payload_1.setPath("CSI_ReportConfig.semiPersistentOnPUSCH-v1610");
                 if (v.semi_persistent_on_pusch_v1610) |*val| {
                     runtime.ignore(val);
-                    try root.encode_CSI_ReportConfig_SemiPersistentOnPUSCH_v1610(group_payload_1, &val.*);
+                    try internal.encode_CSI_ReportConfig_SemiPersistentOnPUSCH_v1610(group_payload_1, &val.*);
                 }
             }
             if (v.aperiodic_v1610 != null) {
                 group_payload_1.setPath("CSI_ReportConfig.aperiodic-v1610");
                 if (v.aperiodic_v1610) |*val| {
                     runtime.ignore(val);
-                    try root.encode_CSI_ReportConfig_Aperiodic_v1610(group_payload_1, &val.*);
+                    try internal.encode_CSI_ReportConfig_Aperiodic_v1610(group_payload_1, &val.*);
                 }
             }
             if (v.report_quantity_r16 != null) {
                 group_payload_1.setPath("CSI_ReportConfig.reportQuantity-r16");
                 if (v.report_quantity_r16) |*val| {
                     runtime.ignore(val);
-                    try root.encode_CSI_ReportConfig_ReportQuantity_r16(group_payload_1, &val.*);
+                    try internal.encode_CSI_ReportConfig_ReportQuantity_r16(group_payload_1, &val.*);
                 }
             }
             if (v.codebook_config_r16 != null) {
                 group_payload_1.setPath("CSI_ReportConfig.codebookConfig-r16");
                 if (v.codebook_config_r16) |*val| {
                     runtime.ignore(val);
-                    try root.encode_CodebookConfig_r16(group_payload_1, &val.*);
+                    try internal.encode_CodebookConfig_r16(group_payload_1, &val.*);
                 }
             }
             const _group_bytes = group_payload_1.bytes();
@@ -254,49 +287,53 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const CSI_ReportConfig) runtime.Error
                 group_payload_2.setPath("CSI_ReportConfig.cqi-BitsPerSubband-r17");
                 if (v.cqi_bits_per_subband_r17) |*val| {
                     runtime.ignore(val);
-                    try group_payload_2.encodeEnumerated(@as(i64, val.*), 1);
+                    const _enum_int_238: i64 = @intFromEnum(val.*);
+                    try group_payload_2.encodeEnumerated(_enum_int_238, 1);
                 }
             }
             if (v.group_based_beam_reporting_v1710 != null) {
                 group_payload_2.setPath("CSI_ReportConfig.groupBasedBeamReporting-v1710");
                 if (v.group_based_beam_reporting_v1710) |*val| {
                     runtime.ignore(val);
-                    try root.encode_CSI_ReportConfig_GroupBasedBeamReporting_v1710(group_payload_2, &val.*);
+                    try internal.encode_CSI_ReportConfig_GroupBasedBeamReporting_v1710(group_payload_2, &val.*);
                 }
             }
             if (v.codebook_config_r17 != null) {
                 group_payload_2.setPath("CSI_ReportConfig.codebookConfig-r17");
                 if (v.codebook_config_r17) |*val| {
                     runtime.ignore(val);
-                    try root.encode_CodebookConfig_r17(group_payload_2, &val.*);
+                    try internal.encode_CodebookConfig_r17(group_payload_2, &val.*);
                 }
             }
             if (v.shared_cmr_r17 != null) {
                 group_payload_2.setPath("CSI_ReportConfig.sharedCMR-r17");
                 if (v.shared_cmr_r17) |*val| {
                     runtime.ignore(val);
-                    try group_payload_2.encodeEnumerated(@as(i64, val.*), 1);
+                    const _enum_int_239: i64 = @intFromEnum(val.*);
+                    try group_payload_2.encodeEnumerated(_enum_int_239, 1);
                 }
             }
             if (v.csi_report_mode_r17 != null) {
                 group_payload_2.setPath("CSI_ReportConfig.csi-ReportMode-r17");
                 if (v.csi_report_mode_r17) |*val| {
                     runtime.ignore(val);
-                    try group_payload_2.encodeEnumerated(@as(i64, val.*), 2);
+                    const _enum_int_240: i64 = @intFromEnum(val.*);
+                    try group_payload_2.encodeEnumerated(_enum_int_240, 2);
                 }
             }
             if (v.number_of_single_trp_csi_mode1_r17 != null) {
                 group_payload_2.setPath("CSI_ReportConfig.numberOfSingleTRP-CSI-Mode1-r17");
                 if (v.number_of_single_trp_csi_mode1_r17) |*val| {
                     runtime.ignore(val);
-                    try group_payload_2.encodeEnumerated(@as(i64, val.*), 3);
+                    const _enum_int_241: i64 = @intFromEnum(val.*);
+                    try group_payload_2.encodeEnumerated(_enum_int_241, 3);
                 }
             }
             if (v.report_quantity_r17 != null) {
                 group_payload_2.setPath("CSI_ReportConfig.reportQuantity-r17");
                 if (v.report_quantity_r17) |*val| {
                     runtime.ignore(val);
-                    try root.encode_CSI_ReportConfig_ReportQuantity_r17(group_payload_2, &val.*);
+                    try internal.encode_CSI_ReportConfig_ReportQuantity_r17(group_payload_2, &val.*);
                 }
             }
             const _group_bytes = group_payload_2.bytes();
@@ -318,14 +355,14 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const CSI_ReportConfig) runtime.Error
                 group_payload_3.setPath("CSI_ReportConfig.semiPersistentOnPUSCH-v1720");
                 if (v.semi_persistent_on_pusch_v1720) |*val| {
                     runtime.ignore(val);
-                    try root.encode_CSI_ReportConfig_SemiPersistentOnPUSCH_v1720(group_payload_3, &val.*);
+                    try internal.encode_CSI_ReportConfig_SemiPersistentOnPUSCH_v1720(group_payload_3, &val.*);
                 }
             }
             if (v.aperiodic_v1720 != null) {
                 group_payload_3.setPath("CSI_ReportConfig.aperiodic-v1720");
                 if (v.aperiodic_v1720) |*val| {
                     runtime.ignore(val);
-                    try root.encode_CSI_ReportConfig_Aperiodic_v1720(group_payload_3, &val.*);
+                    try internal.encode_CSI_ReportConfig_Aperiodic_v1720(group_payload_3, &val.*);
                 }
             }
             const _group_bytes = group_payload_3.bytes();
@@ -362,66 +399,66 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!CSI_ReportConfig {
     const _p_13 = try b.decodeBoolean();
     const _p_15 = try b.decodeBoolean();
     b.setPath("CSI_ReportConfig.reportConfigId");
-    v.report_config_id = try root.decode_CSI_ReportConfigId(b);
+    v.report_config_id = try internal.decode_CSI_ReportConfigId(b);
     if (_p_1) {
         b.setPath("CSI_ReportConfig.carrier");
-        v.carrier = try root.decode_ServCellIndex(b);
+        v.carrier = try internal.decode_ServCellIndex(b);
     } else {
         v.carrier = null;
     }
     b.setPath("CSI_ReportConfig.resourcesForChannelMeasurement");
-    v.resources_for_channel_measurement = try root.decode_CSI_ResourceConfigId(b);
+    v.resources_for_channel_measurement = try internal.decode_CSI_ResourceConfigId(b);
     if (_p_3) {
         b.setPath("CSI_ReportConfig.csi-IM-ResourcesForInterference");
-        v.csi_im_resources_for_interference = try root.decode_CSI_ResourceConfigId(b);
+        v.csi_im_resources_for_interference = try internal.decode_CSI_ResourceConfigId(b);
     } else {
         v.csi_im_resources_for_interference = null;
     }
     if (_p_4) {
         b.setPath("CSI_ReportConfig.nzp-CSI-RS-ResourcesForInterference");
-        v.nzp_csi_rs_resources_for_interference = try root.decode_CSI_ResourceConfigId(b);
+        v.nzp_csi_rs_resources_for_interference = try internal.decode_CSI_ResourceConfigId(b);
     } else {
         v.nzp_csi_rs_resources_for_interference = null;
     }
     b.setPath("CSI_ReportConfig.reportConfigType");
-    v.report_config_type = try root.decode_CSI_ReportConfig_ReportConfigType(b);
+    v.report_config_type = try internal.decode_CSI_ReportConfig_ReportConfigType(b);
     b.setPath("CSI_ReportConfig.reportQuantity");
-    v.report_quantity = try root.decode_CSI_ReportConfig_ReportQuantity(b);
+    v.report_quantity = try internal.decode_CSI_ReportConfig_ReportQuantity(b);
     if (_p_7) {
         b.setPath("CSI_ReportConfig.reportFreqConfiguration");
-        v.report_freq_configuration = try root.decode_CSI_ReportConfig_ReportFreqConfiguration(b);
+        v.report_freq_configuration = try internal.decode_CSI_ReportConfig_ReportFreqConfiguration(b);
     } else {
         v.report_freq_configuration = null;
     }
     b.setPath("CSI_ReportConfig.timeRestrictionForChannelMeasurements");
-    v.time_restriction_for_channel_measurements = try b.decodeEnumerated(2);
+    v.time_restriction_for_channel_measurements = @enumFromInt(try b.decodeEnumerated(2));
     b.setPath("CSI_ReportConfig.timeRestrictionForInterferenceMeasurements");
-    v.time_restriction_for_interference_measurements = try b.decodeEnumerated(2);
+    v.time_restriction_for_interference_measurements = @enumFromInt(try b.decodeEnumerated(2));
     if (_p_10) {
         b.setPath("CSI_ReportConfig.codebookConfig");
-        v.codebook_config = try root.decode_CodebookConfig(b);
+        v.codebook_config = try internal.decode_CodebookConfig(b);
     } else {
         v.codebook_config = null;
     }
     if (_p_11) {
         b.setPath("CSI_ReportConfig.dummy");
-        v.dummy = try b.decodeEnumerated(2);
+        v.dummy = @enumFromInt(try b.decodeEnumerated(2));
     } else {
         v.dummy = null;
     }
     b.setPath("CSI_ReportConfig.groupBasedBeamReporting");
-    v.group_based_beam_reporting = try root.decode_CSI_ReportConfig_GroupBasedBeamReporting(b);
+    v.group_based_beam_reporting = try internal.decode_CSI_ReportConfig_GroupBasedBeamReporting(b);
     if (_p_13) {
         b.setPath("CSI_ReportConfig.cqi-Table");
-        v.cqi_table = try b.decodeEnumerated(4);
+        v.cqi_table = @enumFromInt(try b.decodeEnumerated(4));
     } else {
         v.cqi_table = null;
     }
     b.setPath("CSI_ReportConfig.subbandSize");
-    v.subband_size = try b.decodeEnumerated(2);
+    v.subband_size = @enumFromInt(try b.decodeEnumerated(2));
     if (_p_15) {
         b.setPath("CSI_ReportConfig.non-PMI-PortIndication");
-        v.non_pmi_port_indication = try runtime.decodeList(b, root.PortIndexFor8Ranks, 1, 128, false, root.decode_PortIndexFor8Ranks);
+        v.non_pmi_port_indication = try runtime.decodeList(b, root.PortIndexFor8Ranks, 1, 128, false, internal.decode_PortIndexFor8Ranks);
     } else {
         v.non_pmi_port_indication = null;
     }
@@ -465,7 +502,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!CSI_ReportConfig {
                     const p_0 = try payload.decodeBoolean();
                     if (p_0) {
                         payload.setPath("CSI_ReportConfig.semiPersistentOnPUSCH-v1530");
-                        v.semi_persistent_on_pusch_v1530 = try root.decode_CSI_ReportConfig_SemiPersistentOnPUSCH_v1530(payload);
+                        v.semi_persistent_on_pusch_v1530 = try internal.decode_CSI_ReportConfig_SemiPersistentOnPUSCH_v1530(payload);
                     } else {
                         v.semi_persistent_on_pusch_v1530 = null;
                     }
@@ -477,25 +514,25 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!CSI_ReportConfig {
                     const p_3 = try payload.decodeBoolean();
                     if (p_0) {
                         payload.setPath("CSI_ReportConfig.semiPersistentOnPUSCH-v1610");
-                        v.semi_persistent_on_pusch_v1610 = try root.decode_CSI_ReportConfig_SemiPersistentOnPUSCH_v1610(payload);
+                        v.semi_persistent_on_pusch_v1610 = try internal.decode_CSI_ReportConfig_SemiPersistentOnPUSCH_v1610(payload);
                     } else {
                         v.semi_persistent_on_pusch_v1610 = null;
                     }
                     if (p_1) {
                         payload.setPath("CSI_ReportConfig.aperiodic-v1610");
-                        v.aperiodic_v1610 = try root.decode_CSI_ReportConfig_Aperiodic_v1610(payload);
+                        v.aperiodic_v1610 = try internal.decode_CSI_ReportConfig_Aperiodic_v1610(payload);
                     } else {
                         v.aperiodic_v1610 = null;
                     }
                     if (p_2) {
                         payload.setPath("CSI_ReportConfig.reportQuantity-r16");
-                        v.report_quantity_r16 = try root.decode_CSI_ReportConfig_ReportQuantity_r16(payload);
+                        v.report_quantity_r16 = try internal.decode_CSI_ReportConfig_ReportQuantity_r16(payload);
                     } else {
                         v.report_quantity_r16 = null;
                     }
                     if (p_3) {
                         payload.setPath("CSI_ReportConfig.codebookConfig-r16");
-                        v.codebook_config_r16 = try root.decode_CodebookConfig_r16(payload);
+                        v.codebook_config_r16 = try internal.decode_CodebookConfig_r16(payload);
                     } else {
                         v.codebook_config_r16 = null;
                     }
@@ -510,43 +547,43 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!CSI_ReportConfig {
                     const p_6 = try payload.decodeBoolean();
                     if (p_0) {
                         payload.setPath("CSI_ReportConfig.cqi-BitsPerSubband-r17");
-                        v.cqi_bits_per_subband_r17 = try payload.decodeEnumerated(1);
+                        v.cqi_bits_per_subband_r17 = @enumFromInt(try payload.decodeEnumerated(1));
                     } else {
                         v.cqi_bits_per_subband_r17 = null;
                     }
                     if (p_1) {
                         payload.setPath("CSI_ReportConfig.groupBasedBeamReporting-v1710");
-                        v.group_based_beam_reporting_v1710 = try root.decode_CSI_ReportConfig_GroupBasedBeamReporting_v1710(payload);
+                        v.group_based_beam_reporting_v1710 = try internal.decode_CSI_ReportConfig_GroupBasedBeamReporting_v1710(payload);
                     } else {
                         v.group_based_beam_reporting_v1710 = null;
                     }
                     if (p_2) {
                         payload.setPath("CSI_ReportConfig.codebookConfig-r17");
-                        v.codebook_config_r17 = try root.decode_CodebookConfig_r17(payload);
+                        v.codebook_config_r17 = try internal.decode_CodebookConfig_r17(payload);
                     } else {
                         v.codebook_config_r17 = null;
                     }
                     if (p_3) {
                         payload.setPath("CSI_ReportConfig.sharedCMR-r17");
-                        v.shared_cmr_r17 = try payload.decodeEnumerated(1);
+                        v.shared_cmr_r17 = @enumFromInt(try payload.decodeEnumerated(1));
                     } else {
                         v.shared_cmr_r17 = null;
                     }
                     if (p_4) {
                         payload.setPath("CSI_ReportConfig.csi-ReportMode-r17");
-                        v.csi_report_mode_r17 = try payload.decodeEnumerated(2);
+                        v.csi_report_mode_r17 = @enumFromInt(try payload.decodeEnumerated(2));
                     } else {
                         v.csi_report_mode_r17 = null;
                     }
                     if (p_5) {
                         payload.setPath("CSI_ReportConfig.numberOfSingleTRP-CSI-Mode1-r17");
-                        v.number_of_single_trp_csi_mode1_r17 = try payload.decodeEnumerated(3);
+                        v.number_of_single_trp_csi_mode1_r17 = @enumFromInt(try payload.decodeEnumerated(3));
                     } else {
                         v.number_of_single_trp_csi_mode1_r17 = null;
                     }
                     if (p_6) {
                         payload.setPath("CSI_ReportConfig.reportQuantity-r17");
-                        v.report_quantity_r17 = try root.decode_CSI_ReportConfig_ReportQuantity_r17(payload);
+                        v.report_quantity_r17 = try internal.decode_CSI_ReportConfig_ReportQuantity_r17(payload);
                     } else {
                         v.report_quantity_r17 = null;
                     }
@@ -556,13 +593,13 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!CSI_ReportConfig {
                     const p_1 = try payload.decodeBoolean();
                     if (p_0) {
                         payload.setPath("CSI_ReportConfig.semiPersistentOnPUSCH-v1720");
-                        v.semi_persistent_on_pusch_v1720 = try root.decode_CSI_ReportConfig_SemiPersistentOnPUSCH_v1720(payload);
+                        v.semi_persistent_on_pusch_v1720 = try internal.decode_CSI_ReportConfig_SemiPersistentOnPUSCH_v1720(payload);
                     } else {
                         v.semi_persistent_on_pusch_v1720 = null;
                     }
                     if (p_1) {
                         payload.setPath("CSI_ReportConfig.aperiodic-v1720");
-                        v.aperiodic_v1720 = try root.decode_CSI_ReportConfig_Aperiodic_v1720(payload);
+                        v.aperiodic_v1720 = try internal.decode_CSI_ReportConfig_Aperiodic_v1720(payload);
                     } else {
                         v.aperiodic_v1720 = null;
                     }

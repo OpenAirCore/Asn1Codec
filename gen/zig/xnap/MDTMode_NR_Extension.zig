@@ -3,22 +3,23 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // MDTMode_NR_Extension is a reference to ProtocolIE_Single_Container
 pub const MDTMode_NR_Extension = root.ProtocolIE_Single_Container;
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const MDTMode_NR_Extension) runtime.Error!void {
     b.setPath("MDTMode_NR_Extension");
-    return root.encode_ProtocolIE_Single_Container(b, v);
+    return internal.encode_ProtocolIE_Single_Container(b, v);
 }
 
 pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!MDTMode_NR_Extension {
     try b.enter();
     defer b.leave();
     b.setPath("MDTMode_NR_Extension");
-    return root.decode_ProtocolIE_Single_Container(b);
+    return internal.decode_ProtocolIE_Single_Container(b);
 }
 
 pub fn validateImpl(v: *const MDTMode_NR_Extension) runtime.Error!void {
-    return root.validate_ProtocolIE_Single_Container(v);
+    return internal.validate_ProtocolIE_Single_Container(v);
 }

@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // DL_PRS_ResourcePrioritySubset_r17 is a SEQUENCE OF type
 pub const DL_PRS_ResourcePrioritySubset_r17 = []root.NR_DL_PRSResourcePriorityItem_r17;
@@ -11,7 +12,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const DL_PRS_ResourcePrioritySubset_r
     b.setPath("DL_PRS_ResourcePrioritySubset_r17");
     try runtime.encodeList(b, root.NR_DL_PRSResourcePriorityItem_r17, v.*, 1, 24, false, struct {
         fn item(enc: *runtime.Encoder, item_val: *const root.NR_DL_PRSResourcePriorityItem_r17) runtime.Error!void {
-            try root.encode_NR_DL_PRSResourcePriorityItem_r17(enc, &item_val.*);
+            try internal.encode_NR_DL_PRSResourcePriorityItem_r17(enc, &item_val.*);
         }
     }.item);
 }
@@ -22,7 +23,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!DL_PRS_ResourcePrioritySubs
     b.setPath("DL_PRS_ResourcePrioritySubset_r17");
     return try runtime.decodeList(b, root.NR_DL_PRSResourcePriorityItem_r17, 1, 24, false, struct {
         fn item(dec: *runtime.Decoder) runtime.Error!root.NR_DL_PRSResourcePriorityItem_r17 {
-            return try root.decode_NR_DL_PRSResourcePriorityItem_r17(dec);
+            return try internal.decode_NR_DL_PRSResourcePriorityItem_r17(dec);
         }
     }.item);
 }

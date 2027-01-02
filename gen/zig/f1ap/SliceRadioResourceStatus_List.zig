@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // SliceRadioResourceStatus_List is a SEQUENCE OF type
 pub const SliceRadioResourceStatus_List = []root.SliceRadioResourceStatus_Item;
@@ -11,7 +12,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const SliceRadioResourceStatus_List) 
     b.setPath("SliceRadioResourceStatus_List");
     try runtime.encodeList(b, root.SliceRadioResourceStatus_Item, v.*, 1, root.maxnoofBPLMNsNR, false, struct {
         fn item(enc: *runtime.Encoder, item_val: *const root.SliceRadioResourceStatus_Item) runtime.Error!void {
-            try root.encode_SliceRadioResourceStatus_Item(enc, &item_val.*);
+            try internal.encode_SliceRadioResourceStatus_Item(enc, &item_val.*);
         }
     }.item);
 }
@@ -22,7 +23,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SliceRadioResourceStatus_Li
     b.setPath("SliceRadioResourceStatus_List");
     return try runtime.decodeList(b, root.SliceRadioResourceStatus_Item, 1, root.maxnoofBPLMNsNR, false, struct {
         fn item(dec: *runtime.Decoder) runtime.Error!root.SliceRadioResourceStatus_Item {
-            return try root.decode_SliceRadioResourceStatus_Item(dec);
+            return try internal.decode_SliceRadioResourceStatus_Item(dec);
         }
     }.item);
 }

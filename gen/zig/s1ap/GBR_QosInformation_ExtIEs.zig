@@ -3,36 +3,54 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // GBR_QosInformation_ExtIEs is an IE type of CLASS S1AP_PROTOCOL_EXTENSION
 pub const GBR_QosInformation_ExtIEs = struct {
     id: root.ProtocolExtensionID = 0,
-    criticality: root.Criticality = 0,
+    criticality: root.Criticality = @as(root.Criticality, .reject),
     extension: root.GBR_QosInformation_ExtIEsValue = .{ .none = {} },
     unknown_value: ?[]u8 = null,
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const GBR_QosInformation_ExtIEs) runtime.Error!void {
     b.setPath("GBR_QosInformation_ExtIEs");
-    b.setIeContext(@as(i64, v.id), @as(i64, v.criticality));
-    try root.encode_ProtocolExtensionID(b, &v.id);
-    try root.encode_Criticality(b, &v.criticality);
+    b.setIeContext(@as(i64, v.id), @as(i64, @intFromEnum(v.criticality)));
+    try internal.encode_ProtocolExtensionID(b, &v.id);
+    try internal.encode_Criticality(b, &v.criticality);
     if (v.unknown_value) |data| {
         try b.encodeOctetString(data, 0, -1);
         return;
@@ -44,7 +62,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const GBR_QosInformation_ExtIEs) runt
             var child_storage = b.newChild();
             defer child_storage.deinit();
             const child = &child_storage;
-            try root.encode_ExtendedBitRate(child, payload);
+            try internal.encode_ExtendedBitRate(child, payload);
             if (b.encoding == .aper) b.alignToByte();
             try b.encodeOctetString(child.bytes(), 0, -1);
         },
@@ -56,10 +74,10 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!GBR_QosInformation_ExtIEs {
     defer b.leave();
     b.setPath("GBR_QosInformation_ExtIEs");
     var v: GBR_QosInformation_ExtIEs = .{};
-    v.id = try root.decode_ProtocolExtensionID(b);
-    v.criticality = try root.decode_Criticality(b);
-    b.setIeContext(@as(i64, v.id), @as(i64, v.criticality));
-    switch (@as(i64, v.id)) {
+    v.id = try internal.decode_ProtocolExtensionID(b);
+    v.criticality = try internal.decode_Criticality(b);
+    b.setIeContext(@as(i64, v.id), @as(i64, @intFromEnum(v.criticality)));
+    switch (v.id) {
         root.ProtocolIEID_id_extended_e_RAB_MaximumBitrateDL => {
             b.setPath("GBR_QosInformation_ExtIEs.extension.ExtendedBitRate");
             if (b.encoding == .aper) b.alignToByte();
@@ -67,7 +85,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!GBR_QosInformation_ExtIEs {
             var child_storage = b.child(data);
             const child = &child_storage;
             var val_tmp: root.ExtendedBitRate = undefined;
-            val_tmp = try root.decode_ExtendedBitRate(child);
+            val_tmp = try internal.decode_ExtendedBitRate(child);
             const ptr = try b.create(root.ExtendedBitRate);
             ptr.* = val_tmp;
             v.extension = .{ .extended_bit_rate = ptr };
@@ -79,7 +97,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!GBR_QosInformation_ExtIEs {
             var child_storage = b.child(data);
             const child = &child_storage;
             var val_tmp: root.ExtendedBitRate = undefined;
-            val_tmp = try root.decode_ExtendedBitRate(child);
+            val_tmp = try internal.decode_ExtendedBitRate(child);
             const ptr = try b.create(root.ExtendedBitRate);
             ptr.* = val_tmp;
             v.extension = .{ .extended_bit_rate = ptr };
@@ -91,7 +109,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!GBR_QosInformation_ExtIEs {
             var child_storage = b.child(data);
             const child = &child_storage;
             var val_tmp: root.ExtendedBitRate = undefined;
-            val_tmp = try root.decode_ExtendedBitRate(child);
+            val_tmp = try internal.decode_ExtendedBitRate(child);
             const ptr = try b.create(root.ExtendedBitRate);
             ptr.* = val_tmp;
             v.extension = .{ .extended_bit_rate = ptr };
@@ -103,7 +121,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!GBR_QosInformation_ExtIEs {
             var child_storage = b.child(data);
             const child = &child_storage;
             var val_tmp: root.ExtendedBitRate = undefined;
-            val_tmp = try root.decode_ExtendedBitRate(child);
+            val_tmp = try internal.decode_ExtendedBitRate(child);
             const ptr = try b.create(root.ExtendedBitRate);
             ptr.* = val_tmp;
             v.extension = .{ .extended_bit_rate = ptr };
@@ -116,45 +134,45 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!GBR_QosInformation_ExtIEs {
 }
 
 pub fn validateImpl(v: *const GBR_QosInformation_ExtIEs) runtime.Error!void {
-    switch (@as(i64, v.id)) {
+    switch (v.id) {
         root.ProtocolIEID_id_extended_e_RAB_MaximumBitrateDL => {
             switch (v.extension) {
                 .extended_bit_rate => |payload| {
-                    root.validate_ExtendedBitRate(payload) catch return error.ConstraintViolation;
+                    internal.validate_ExtendedBitRate(payload) catch return error.ConstraintViolation;
                 },
                 else => return error.ConstraintViolation,
             }
-            if (@as(i64, v.criticality) != root.CriticalityIgnore) return error.ConstraintViolation;
+            if (v.criticality != root.CriticalityIgnore) return error.ConstraintViolation;
             return;
         },
         root.ProtocolIEID_id_extended_e_RAB_MaximumBitrateUL => {
             switch (v.extension) {
                 .extended_bit_rate => |payload| {
-                    root.validate_ExtendedBitRate(payload) catch return error.ConstraintViolation;
+                    internal.validate_ExtendedBitRate(payload) catch return error.ConstraintViolation;
                 },
                 else => return error.ConstraintViolation,
             }
-            if (@as(i64, v.criticality) != root.CriticalityIgnore) return error.ConstraintViolation;
+            if (v.criticality != root.CriticalityIgnore) return error.ConstraintViolation;
             return;
         },
         root.ProtocolIEID_id_extended_e_RAB_GuaranteedBitrateDL => {
             switch (v.extension) {
                 .extended_bit_rate => |payload| {
-                    root.validate_ExtendedBitRate(payload) catch return error.ConstraintViolation;
+                    internal.validate_ExtendedBitRate(payload) catch return error.ConstraintViolation;
                 },
                 else => return error.ConstraintViolation,
             }
-            if (@as(i64, v.criticality) != root.CriticalityIgnore) return error.ConstraintViolation;
+            if (v.criticality != root.CriticalityIgnore) return error.ConstraintViolation;
             return;
         },
         root.ProtocolIEID_id_extended_e_RAB_GuaranteedBitrateUL => {
             switch (v.extension) {
                 .extended_bit_rate => |payload| {
-                    root.validate_ExtendedBitRate(payload) catch return error.ConstraintViolation;
+                    internal.validate_ExtendedBitRate(payload) catch return error.ConstraintViolation;
                 },
                 else => return error.ConstraintViolation,
             }
-            if (@as(i64, v.criticality) != root.CriticalityIgnore) return error.ConstraintViolation;
+            if (v.criticality != root.CriticalityIgnore) return error.ConstraintViolation;
             return;
         },
         else => {

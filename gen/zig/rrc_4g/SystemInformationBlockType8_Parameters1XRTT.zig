@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // SystemInformationBlockType8_Parameters1XRTT is a SEQUENCE type
 pub const SystemInformationBlockType8_Parameters1XRTT = struct {
@@ -10,20 +11,37 @@ pub const SystemInformationBlockType8_Parameters1XRTT = struct {
     long_code_state1_xrtt: ?runtime.BitString = null,
     cell_reselection_parameters1_xrtt: ?root.CellReselectionParametersCDMA2000 = null,
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
@@ -36,7 +54,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const SystemInformationBlockType8_Par
         b.setPath("SystemInformationBlockType8_Parameters1XRTT.csfb-RegistrationParam1XRTT");
         if (v.csfb_registration_param1_xrtt) |*val| {
             runtime.ignore(val);
-            try root.encode_CSFB_RegistrationParam1XRTT(b, &val.*);
+            try internal.encode_CSFB_RegistrationParam1XRTT(b, &val.*);
         }
     }
     if (v.long_code_state1_xrtt != null) {
@@ -50,7 +68,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const SystemInformationBlockType8_Par
         b.setPath("SystemInformationBlockType8_Parameters1XRTT.cellReselectionParameters1XRTT");
         if (v.cell_reselection_parameters1_xrtt) |*val| {
             runtime.ignore(val);
-            try root.encode_CellReselectionParametersCDMA2000(b, &val.*);
+            try internal.encode_CellReselectionParametersCDMA2000(b, &val.*);
         }
     }
 }
@@ -65,7 +83,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SystemInformationBlockType8
     const _p_2 = try b.decodeBoolean();
     if (_p_0) {
         b.setPath("SystemInformationBlockType8_Parameters1XRTT.csfb-RegistrationParam1XRTT");
-        v.csfb_registration_param1_xrtt = try root.decode_CSFB_RegistrationParam1XRTT(b);
+        v.csfb_registration_param1_xrtt = try internal.decode_CSFB_RegistrationParam1XRTT(b);
     } else {
         v.csfb_registration_param1_xrtt = null;
     }
@@ -77,7 +95,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SystemInformationBlockType8
     }
     if (_p_2) {
         b.setPath("SystemInformationBlockType8_Parameters1XRTT.cellReselectionParameters1XRTT");
-        v.cell_reselection_parameters1_xrtt = try root.decode_CellReselectionParametersCDMA2000(b);
+        v.cell_reselection_parameters1_xrtt = try internal.decode_CellReselectionParametersCDMA2000(b);
     } else {
         v.cell_reselection_parameters1_xrtt = null;
     }

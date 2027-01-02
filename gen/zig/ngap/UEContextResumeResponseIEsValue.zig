@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // UEContextResumeResponseIEsValue is a CHOICE type for UEContextResumeResponseIEs values
 pub const UEContextResumeResponseIEsValue = union(enum) {
@@ -16,20 +17,37 @@ pub const UEContextResumeResponseIEsValue = union(enum) {
     extended_connected_time: *root.Extended_ConnectedTime,
     criticality_diagnostics: *root.CriticalityDiagnostics,
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
@@ -50,28 +68,28 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const UEContextResumeResponseIEsValue
     switch (v.*) {
         .none => {},
         .amf_ue_ngap_id => |payload| {
-            try root.encode_AMF_UE_NGAP_ID(b, payload);
+            try internal.encode_AMF_UE_NGAP_ID(b, payload);
         },
         .ran_ue_ngap_id => |payload| {
-            try root.encode_RAN_UE_NGAP_ID(b, payload);
+            try internal.encode_RAN_UE_NGAP_ID(b, payload);
         },
         .pdu_session_resource_resume_list_res_res => |payload| {
-            try root.encode_PDUSessionResourceResumeListRESRes(b, payload);
+            try internal.encode_PDUSessionResourceResumeListRESRes(b, payload);
         },
         .pdu_session_resource_failed_to_resume_list_res_res => |payload| {
-            try root.encode_PDUSessionResourceFailedToResumeListRESRes(b, payload);
+            try internal.encode_PDUSessionResourceFailedToResumeListRESRes(b, payload);
         },
         .security_context => |payload| {
-            try root.encode_SecurityContext(b, payload);
+            try internal.encode_SecurityContext(b, payload);
         },
         .suspend_response_indication => |payload| {
-            try root.encode_Suspend_Response_Indication(b, payload);
+            try internal.encode_Suspend_Response_Indication(b, payload);
         },
         .extended_connected_time => |payload| {
-            try root.encode_Extended_ConnectedTime(b, payload);
+            try internal.encode_Extended_ConnectedTime(b, payload);
         },
         .criticality_diagnostics => |payload| {
-            try root.encode_CriticalityDiagnostics(b, payload);
+            try internal.encode_CriticalityDiagnostics(b, payload);
         },
     }
 }
@@ -85,7 +103,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!UEContextResumeResponseIEsV
         0 => {
             if (b.encoding == .aper) b.alignToByte();
             var val_tmp: root.AMF_UE_NGAP_ID = undefined;
-            val_tmp = try root.decode_AMF_UE_NGAP_ID(b);
+            val_tmp = try internal.decode_AMF_UE_NGAP_ID(b);
             const ptr = try b.create(root.AMF_UE_NGAP_ID);
             ptr.* = val_tmp;
             return .{ .amf_ue_ngap_id = ptr };
@@ -93,7 +111,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!UEContextResumeResponseIEsV
         1 => {
             if (b.encoding == .aper) b.alignToByte();
             var val_tmp: root.RAN_UE_NGAP_ID = undefined;
-            val_tmp = try root.decode_RAN_UE_NGAP_ID(b);
+            val_tmp = try internal.decode_RAN_UE_NGAP_ID(b);
             const ptr = try b.create(root.RAN_UE_NGAP_ID);
             ptr.* = val_tmp;
             return .{ .ran_ue_ngap_id = ptr };
@@ -101,7 +119,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!UEContextResumeResponseIEsV
         2 => {
             if (b.encoding == .aper) b.alignToByte();
             var val_tmp: root.PDUSessionResourceResumeListRESRes = undefined;
-            val_tmp = try root.decode_PDUSessionResourceResumeListRESRes(b);
+            val_tmp = try internal.decode_PDUSessionResourceResumeListRESRes(b);
             const ptr = try b.create(root.PDUSessionResourceResumeListRESRes);
             ptr.* = val_tmp;
             return .{ .pdu_session_resource_resume_list_res_res = ptr };
@@ -109,7 +127,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!UEContextResumeResponseIEsV
         3 => {
             if (b.encoding == .aper) b.alignToByte();
             var val_tmp: root.PDUSessionResourceFailedToResumeListRESRes = undefined;
-            val_tmp = try root.decode_PDUSessionResourceFailedToResumeListRESRes(b);
+            val_tmp = try internal.decode_PDUSessionResourceFailedToResumeListRESRes(b);
             const ptr = try b.create(root.PDUSessionResourceFailedToResumeListRESRes);
             ptr.* = val_tmp;
             return .{ .pdu_session_resource_failed_to_resume_list_res_res = ptr };
@@ -117,7 +135,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!UEContextResumeResponseIEsV
         4 => {
             if (b.encoding == .aper) b.alignToByte();
             var val_tmp: root.SecurityContext = undefined;
-            val_tmp = try root.decode_SecurityContext(b);
+            val_tmp = try internal.decode_SecurityContext(b);
             const ptr = try b.create(root.SecurityContext);
             ptr.* = val_tmp;
             return .{ .security_context = ptr };
@@ -125,7 +143,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!UEContextResumeResponseIEsV
         5 => {
             if (b.encoding == .aper) b.alignToByte();
             var val_tmp: root.Suspend_Response_Indication = undefined;
-            val_tmp = try root.decode_Suspend_Response_Indication(b);
+            val_tmp = try internal.decode_Suspend_Response_Indication(b);
             const ptr = try b.create(root.Suspend_Response_Indication);
             ptr.* = val_tmp;
             return .{ .suspend_response_indication = ptr };
@@ -133,7 +151,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!UEContextResumeResponseIEsV
         6 => {
             if (b.encoding == .aper) b.alignToByte();
             var val_tmp: root.Extended_ConnectedTime = undefined;
-            val_tmp = try root.decode_Extended_ConnectedTime(b);
+            val_tmp = try internal.decode_Extended_ConnectedTime(b);
             const ptr = try b.create(root.Extended_ConnectedTime);
             ptr.* = val_tmp;
             return .{ .extended_connected_time = ptr };
@@ -141,7 +159,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!UEContextResumeResponseIEsV
         7 => {
             if (b.encoding == .aper) b.alignToByte();
             var val_tmp: root.CriticalityDiagnostics = undefined;
-            val_tmp = try root.decode_CriticalityDiagnostics(b);
+            val_tmp = try internal.decode_CriticalityDiagnostics(b);
             const ptr = try b.create(root.CriticalityDiagnostics);
             ptr.* = val_tmp;
             return .{ .criticality_diagnostics = ptr };

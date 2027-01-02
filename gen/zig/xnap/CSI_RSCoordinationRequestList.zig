@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // CSI_RSCoordinationRequestList is a SEQUENCE OF type
 pub const CSI_RSCoordinationRequestList = []root.CSI_RSCoordinationRequest_Item;
@@ -11,7 +12,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const CSI_RSCoordinationRequestList) 
     b.setPath("CSI_RSCoordinationRequestList");
     try runtime.encodeList(b, root.CSI_RSCoordinationRequest_Item, v.*, 1, root.maxnoofCSIResourceConfigurations, false, struct {
         fn item(enc: *runtime.Encoder, item_val: *const root.CSI_RSCoordinationRequest_Item) runtime.Error!void {
-            try root.encode_CSI_RSCoordinationRequest_Item(enc, &item_val.*);
+            try internal.encode_CSI_RSCoordinationRequest_Item(enc, &item_val.*);
         }
     }.item);
 }
@@ -22,7 +23,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!CSI_RSCoordinationRequestLi
     b.setPath("CSI_RSCoordinationRequestList");
     return try runtime.decodeList(b, root.CSI_RSCoordinationRequest_Item, 1, root.maxnoofCSIResourceConfigurations, false, struct {
         fn item(dec: *runtime.Decoder) runtime.Error!root.CSI_RSCoordinationRequest_Item {
-            return try root.decode_CSI_RSCoordinationRequest_Item(dec);
+            return try internal.decode_CSI_RSCoordinationRequest_Item(dec);
         }
     }.item);
 }

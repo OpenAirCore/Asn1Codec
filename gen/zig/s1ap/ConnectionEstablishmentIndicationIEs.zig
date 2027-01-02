@@ -3,36 +3,54 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // ConnectionEstablishmentIndicationIEs is an IE type of CLASS S1AP_PROTOCOL_IES
 pub const ConnectionEstablishmentIndicationIEs = struct {
     id: root.ProtocolIE_ID = 0,
-    criticality: root.Criticality = 0,
+    criticality: root.Criticality = @as(root.Criticality, .reject),
     value: root.ConnectionEstablishmentIndicationIEsValue = .{ .none = {} },
     unknown_value: ?[]u8 = null,
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const ConnectionEstablishmentIndicationIEs) runtime.Error!void {
     b.setPath("ConnectionEstablishmentIndicationIEs");
-    b.setIeContext(@as(i64, v.id), @as(i64, v.criticality));
-    try root.encode_ProtocolIE_ID(b, &v.id);
-    try root.encode_Criticality(b, &v.criticality);
+    b.setIeContext(@as(i64, v.id), @as(i64, @intFromEnum(v.criticality)));
+    try internal.encode_ProtocolIE_ID(b, &v.id);
+    try internal.encode_Criticality(b, &v.criticality);
     if (v.unknown_value) |data| {
         try b.encodeOctetString(data, 0, -1);
         return;
@@ -44,7 +62,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const ConnectionEstablishmentIndicati
             var child_storage = b.newChild();
             defer child_storage.deinit();
             const child = &child_storage;
-            try root.encode_MME_UE_S1AP_ID(child, payload);
+            try internal.encode_MME_UE_S1AP_ID(child, payload);
             if (b.encoding == .aper) b.alignToByte();
             try b.encodeOctetString(child.bytes(), 0, -1);
         },
@@ -53,7 +71,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const ConnectionEstablishmentIndicati
             var child_storage = b.newChild();
             defer child_storage.deinit();
             const child = &child_storage;
-            try root.encode_ENB_UE_S1AP_ID(child, payload);
+            try internal.encode_ENB_UE_S1AP_ID(child, payload);
             if (b.encoding == .aper) b.alignToByte();
             try b.encodeOctetString(child.bytes(), 0, -1);
         },
@@ -62,7 +80,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const ConnectionEstablishmentIndicati
             var child_storage = b.newChild();
             defer child_storage.deinit();
             const child = &child_storage;
-            try root.encode_UERadioCapability(child, payload);
+            try internal.encode_UERadioCapability(child, payload);
             if (b.encoding == .aper) b.alignToByte();
             try b.encodeOctetString(child.bytes(), 0, -1);
         },
@@ -71,7 +89,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const ConnectionEstablishmentIndicati
             var child_storage = b.newChild();
             defer child_storage.deinit();
             const child = &child_storage;
-            try root.encode_EnhancedCoverageRestricted(child, payload);
+            try internal.encode_EnhancedCoverageRestricted(child, payload);
             if (b.encoding == .aper) b.alignToByte();
             try b.encodeOctetString(child.bytes(), 0, -1);
         },
@@ -80,7 +98,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const ConnectionEstablishmentIndicati
             var child_storage = b.newChild();
             defer child_storage.deinit();
             const child = &child_storage;
-            try root.encode_DL_CP_SecurityInformation(child, payload);
+            try internal.encode_DL_CP_SecurityInformation(child, payload);
             if (b.encoding == .aper) b.alignToByte();
             try b.encodeOctetString(child.bytes(), 0, -1);
         },
@@ -89,7 +107,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const ConnectionEstablishmentIndicati
             var child_storage = b.newChild();
             defer child_storage.deinit();
             const child = &child_storage;
-            try root.encode_CE_ModeBRestricted(child, payload);
+            try internal.encode_CE_ModeBRestricted(child, payload);
             if (b.encoding == .aper) b.alignToByte();
             try b.encodeOctetString(child.bytes(), 0, -1);
         },
@@ -98,7 +116,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const ConnectionEstablishmentIndicati
             var child_storage = b.newChild();
             defer child_storage.deinit();
             const child = &child_storage;
-            try root.encode_EndIndication(child, payload);
+            try internal.encode_EndIndication(child, payload);
             if (b.encoding == .aper) b.alignToByte();
             try b.encodeOctetString(child.bytes(), 0, -1);
         },
@@ -107,7 +125,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const ConnectionEstablishmentIndicati
             var child_storage = b.newChild();
             defer child_storage.deinit();
             const child = &child_storage;
-            try root.encode_Subscription_Based_UE_DifferentiationInfo(child, payload);
+            try internal.encode_Subscription_Based_UE_DifferentiationInfo(child, payload);
             if (b.encoding == .aper) b.alignToByte();
             try b.encodeOctetString(child.bytes(), 0, -1);
         },
@@ -116,7 +134,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const ConnectionEstablishmentIndicati
             var child_storage = b.newChild();
             defer child_storage.deinit();
             const child = &child_storage;
-            try root.encode_E_RABLevelQoSParameters(child, payload);
+            try internal.encode_E_RABLevelQoSParameters(child, payload);
             if (b.encoding == .aper) b.alignToByte();
             try b.encodeOctetString(child.bytes(), 0, -1);
         },
@@ -125,7 +143,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const ConnectionEstablishmentIndicati
             var child_storage = b.newChild();
             defer child_storage.deinit();
             const child = &child_storage;
-            try root.encode_UERadioCapabilityID(child, payload);
+            try internal.encode_UERadioCapabilityID(child, payload);
             if (b.encoding == .aper) b.alignToByte();
             try b.encodeOctetString(child.bytes(), 0, -1);
         },
@@ -134,7 +152,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const ConnectionEstablishmentIndicati
             var child_storage = b.newChild();
             defer child_storage.deinit();
             const child = &child_storage;
-            try root.encode_Masked_IMEISV(child, payload);
+            try internal.encode_Masked_IMEISV(child, payload);
             if (b.encoding == .aper) b.alignToByte();
             try b.encodeOctetString(child.bytes(), 0, -1);
         },
@@ -143,7 +161,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const ConnectionEstablishmentIndicati
             var child_storage = b.newChild();
             defer child_storage.deinit();
             const child = &child_storage;
-            try root.encode_CoarseUELocation(child, payload);
+            try internal.encode_CoarseUELocation(child, payload);
             if (b.encoding == .aper) b.alignToByte();
             try b.encodeOctetString(child.bytes(), 0, -1);
         },
@@ -155,10 +173,10 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!ConnectionEstablishmentIndi
     defer b.leave();
     b.setPath("ConnectionEstablishmentIndicationIEs");
     var v: ConnectionEstablishmentIndicationIEs = .{};
-    v.id = try root.decode_ProtocolIE_ID(b);
-    v.criticality = try root.decode_Criticality(b);
-    b.setIeContext(@as(i64, v.id), @as(i64, v.criticality));
-    switch (@as(i64, v.id)) {
+    v.id = try internal.decode_ProtocolIE_ID(b);
+    v.criticality = try internal.decode_Criticality(b);
+    b.setIeContext(@as(i64, v.id), @as(i64, @intFromEnum(v.criticality)));
+    switch (v.id) {
         root.ProtocolIEID_id_MME_UE_S1AP_ID => {
             b.setPath("ConnectionEstablishmentIndicationIEs.value.MME_UE_S1AP_ID");
             if (b.encoding == .aper) b.alignToByte();
@@ -166,7 +184,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!ConnectionEstablishmentIndi
             var child_storage = b.child(data);
             const child = &child_storage;
             var val_tmp: root.MME_UE_S1AP_ID = undefined;
-            val_tmp = try root.decode_MME_UE_S1AP_ID(child);
+            val_tmp = try internal.decode_MME_UE_S1AP_ID(child);
             const ptr = try b.create(root.MME_UE_S1AP_ID);
             ptr.* = val_tmp;
             v.value = .{ .mme_ue_s1_ap_id = ptr };
@@ -178,7 +196,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!ConnectionEstablishmentIndi
             var child_storage = b.child(data);
             const child = &child_storage;
             var val_tmp: root.ENB_UE_S1AP_ID = undefined;
-            val_tmp = try root.decode_ENB_UE_S1AP_ID(child);
+            val_tmp = try internal.decode_ENB_UE_S1AP_ID(child);
             const ptr = try b.create(root.ENB_UE_S1AP_ID);
             ptr.* = val_tmp;
             v.value = .{ .enb_ue_s1_ap_id = ptr };
@@ -190,7 +208,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!ConnectionEstablishmentIndi
             var child_storage = b.child(data);
             const child = &child_storage;
             var val_tmp: root.UERadioCapability = undefined;
-            val_tmp = try root.decode_UERadioCapability(child);
+            val_tmp = try internal.decode_UERadioCapability(child);
             const ptr = try b.create(root.UERadioCapability);
             ptr.* = val_tmp;
             v.value = .{ .ue_radio_capability = ptr };
@@ -202,7 +220,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!ConnectionEstablishmentIndi
             var child_storage = b.child(data);
             const child = &child_storage;
             var val_tmp: root.EnhancedCoverageRestricted = undefined;
-            val_tmp = try root.decode_EnhancedCoverageRestricted(child);
+            val_tmp = try internal.decode_EnhancedCoverageRestricted(child);
             const ptr = try b.create(root.EnhancedCoverageRestricted);
             ptr.* = val_tmp;
             v.value = .{ .enhanced_coverage_restricted = ptr };
@@ -214,7 +232,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!ConnectionEstablishmentIndi
             var child_storage = b.child(data);
             const child = &child_storage;
             var val_tmp: root.DL_CP_SecurityInformation = undefined;
-            val_tmp = try root.decode_DL_CP_SecurityInformation(child);
+            val_tmp = try internal.decode_DL_CP_SecurityInformation(child);
             const ptr = try b.create(root.DL_CP_SecurityInformation);
             ptr.* = val_tmp;
             v.value = .{ .dl_cp_security_information = ptr };
@@ -226,7 +244,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!ConnectionEstablishmentIndi
             var child_storage = b.child(data);
             const child = &child_storage;
             var val_tmp: root.CE_ModeBRestricted = undefined;
-            val_tmp = try root.decode_CE_ModeBRestricted(child);
+            val_tmp = try internal.decode_CE_ModeBRestricted(child);
             const ptr = try b.create(root.CE_ModeBRestricted);
             ptr.* = val_tmp;
             v.value = .{ .ce_mode_b_restricted = ptr };
@@ -238,7 +256,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!ConnectionEstablishmentIndi
             var child_storage = b.child(data);
             const child = &child_storage;
             var val_tmp: root.EndIndication = undefined;
-            val_tmp = try root.decode_EndIndication(child);
+            val_tmp = try internal.decode_EndIndication(child);
             const ptr = try b.create(root.EndIndication);
             ptr.* = val_tmp;
             v.value = .{ .end_indication = ptr };
@@ -250,7 +268,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!ConnectionEstablishmentIndi
             var child_storage = b.child(data);
             const child = &child_storage;
             var val_tmp: root.Subscription_Based_UE_DifferentiationInfo = undefined;
-            val_tmp = try root.decode_Subscription_Based_UE_DifferentiationInfo(child);
+            val_tmp = try internal.decode_Subscription_Based_UE_DifferentiationInfo(child);
             const ptr = try b.create(root.Subscription_Based_UE_DifferentiationInfo);
             ptr.* = val_tmp;
             v.value = .{ .subscription_based_ue_differentiation_info = ptr };
@@ -262,7 +280,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!ConnectionEstablishmentIndi
             var child_storage = b.child(data);
             const child = &child_storage;
             var val_tmp: root.E_RABLevelQoSParameters = undefined;
-            val_tmp = try root.decode_E_RABLevelQoSParameters(child);
+            val_tmp = try internal.decode_E_RABLevelQoSParameters(child);
             const ptr = try b.create(root.E_RABLevelQoSParameters);
             ptr.* = val_tmp;
             v.value = .{ .e_rab_level_qo_s_parameters = ptr };
@@ -274,7 +292,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!ConnectionEstablishmentIndi
             var child_storage = b.child(data);
             const child = &child_storage;
             var val_tmp: root.UERadioCapabilityID = undefined;
-            val_tmp = try root.decode_UERadioCapabilityID(child);
+            val_tmp = try internal.decode_UERadioCapabilityID(child);
             const ptr = try b.create(root.UERadioCapabilityID);
             ptr.* = val_tmp;
             v.value = .{ .ue_radio_capability_id = ptr };
@@ -286,7 +304,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!ConnectionEstablishmentIndi
             var child_storage = b.child(data);
             const child = &child_storage;
             var val_tmp: root.Masked_IMEISV = undefined;
-            val_tmp = try root.decode_Masked_IMEISV(child);
+            val_tmp = try internal.decode_Masked_IMEISV(child);
             const ptr = try b.create(root.Masked_IMEISV);
             ptr.* = val_tmp;
             v.value = .{ .masked_imeisv = ptr };
@@ -298,7 +316,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!ConnectionEstablishmentIndi
             var child_storage = b.child(data);
             const child = &child_storage;
             var val_tmp: root.CoarseUELocation = undefined;
-            val_tmp = try root.decode_CoarseUELocation(child);
+            val_tmp = try internal.decode_CoarseUELocation(child);
             const ptr = try b.create(root.CoarseUELocation);
             ptr.* = val_tmp;
             v.value = .{ .coarse_ue_location = ptr };
@@ -311,125 +329,125 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!ConnectionEstablishmentIndi
 }
 
 pub fn validateImpl(v: *const ConnectionEstablishmentIndicationIEs) runtime.Error!void {
-    switch (@as(i64, v.id)) {
+    switch (v.id) {
         root.ProtocolIEID_id_MME_UE_S1AP_ID => {
             switch (v.value) {
                 .mme_ue_s1_ap_id => |payload| {
-                    root.validate_MME_UE_S1AP_ID(payload) catch return error.ConstraintViolation;
+                    internal.validate_MME_UE_S1AP_ID(payload) catch return error.ConstraintViolation;
                 },
                 else => return error.ConstraintViolation,
             }
-            if (@as(i64, v.criticality) != root.CriticalityIgnore) return error.ConstraintViolation;
+            if (v.criticality != root.CriticalityIgnore) return error.ConstraintViolation;
             return;
         },
         root.ProtocolIEID_id_eNB_UE_S1AP_ID => {
             switch (v.value) {
                 .enb_ue_s1_ap_id => |payload| {
-                    root.validate_ENB_UE_S1AP_ID(payload) catch return error.ConstraintViolation;
+                    internal.validate_ENB_UE_S1AP_ID(payload) catch return error.ConstraintViolation;
                 },
                 else => return error.ConstraintViolation,
             }
-            if (@as(i64, v.criticality) != root.CriticalityIgnore) return error.ConstraintViolation;
+            if (v.criticality != root.CriticalityIgnore) return error.ConstraintViolation;
             return;
         },
         root.ProtocolIEID_id_UERadioCapability => {
             switch (v.value) {
                 .ue_radio_capability => |payload| {
-                    root.validate_UERadioCapability(payload) catch return error.ConstraintViolation;
+                    internal.validate_UERadioCapability(payload) catch return error.ConstraintViolation;
                 },
                 else => return error.ConstraintViolation,
             }
-            if (@as(i64, v.criticality) != root.CriticalityIgnore) return error.ConstraintViolation;
+            if (v.criticality != root.CriticalityIgnore) return error.ConstraintViolation;
             return;
         },
         root.ProtocolIEID_id_EnhancedCoverageRestricted => {
             switch (v.value) {
                 .enhanced_coverage_restricted => |payload| {
-                    root.validate_EnhancedCoverageRestricted(payload) catch return error.ConstraintViolation;
+                    internal.validate_EnhancedCoverageRestricted(payload) catch return error.ConstraintViolation;
                 },
                 else => return error.ConstraintViolation,
             }
-            if (@as(i64, v.criticality) != root.CriticalityIgnore) return error.ConstraintViolation;
+            if (v.criticality != root.CriticalityIgnore) return error.ConstraintViolation;
             return;
         },
         root.ProtocolIEID_id_DL_CP_SecurityInformation => {
             switch (v.value) {
                 .dl_cp_security_information => |payload| {
-                    root.validate_DL_CP_SecurityInformation(payload) catch return error.ConstraintViolation;
+                    internal.validate_DL_CP_SecurityInformation(payload) catch return error.ConstraintViolation;
                 },
                 else => return error.ConstraintViolation,
             }
-            if (@as(i64, v.criticality) != root.CriticalityIgnore) return error.ConstraintViolation;
+            if (v.criticality != root.CriticalityIgnore) return error.ConstraintViolation;
             return;
         },
         root.ProtocolIEID_id_CE_ModeBRestricted => {
             switch (v.value) {
                 .ce_mode_b_restricted => |payload| {
-                    root.validate_CE_ModeBRestricted(payload) catch return error.ConstraintViolation;
+                    internal.validate_CE_ModeBRestricted(payload) catch return error.ConstraintViolation;
                 },
                 else => return error.ConstraintViolation,
             }
-            if (@as(i64, v.criticality) != root.CriticalityIgnore) return error.ConstraintViolation;
+            if (v.criticality != root.CriticalityIgnore) return error.ConstraintViolation;
             return;
         },
         root.ProtocolIEID_id_EndIndication => {
             switch (v.value) {
                 .end_indication => |payload| {
-                    root.validate_EndIndication(payload) catch return error.ConstraintViolation;
+                    internal.validate_EndIndication(payload) catch return error.ConstraintViolation;
                 },
                 else => return error.ConstraintViolation,
             }
-            if (@as(i64, v.criticality) != root.CriticalityIgnore) return error.ConstraintViolation;
+            if (v.criticality != root.CriticalityIgnore) return error.ConstraintViolation;
             return;
         },
         root.ProtocolIEID_id_Subscription_Based_UE_DifferentiationInfo => {
             switch (v.value) {
                 .subscription_based_ue_differentiation_info => |payload| {
-                    root.validate_Subscription_Based_UE_DifferentiationInfo(payload) catch return error.ConstraintViolation;
+                    internal.validate_Subscription_Based_UE_DifferentiationInfo(payload) catch return error.ConstraintViolation;
                 },
                 else => return error.ConstraintViolation,
             }
-            if (@as(i64, v.criticality) != root.CriticalityIgnore) return error.ConstraintViolation;
+            if (v.criticality != root.CriticalityIgnore) return error.ConstraintViolation;
             return;
         },
         root.ProtocolIEID_id_UE_Level_QoS_Parameters => {
             switch (v.value) {
                 .e_rab_level_qo_s_parameters => |payload| {
-                    root.validate_E_RABLevelQoSParameters(payload) catch return error.ConstraintViolation;
+                    internal.validate_E_RABLevelQoSParameters(payload) catch return error.ConstraintViolation;
                 },
                 else => return error.ConstraintViolation,
             }
-            if (@as(i64, v.criticality) != root.CriticalityIgnore) return error.ConstraintViolation;
+            if (v.criticality != root.CriticalityIgnore) return error.ConstraintViolation;
             return;
         },
         root.ProtocolIEID_id_UERadioCapabilityID => {
             switch (v.value) {
                 .ue_radio_capability_id => |payload| {
-                    root.validate_UERadioCapabilityID(payload) catch return error.ConstraintViolation;
+                    internal.validate_UERadioCapabilityID(payload) catch return error.ConstraintViolation;
                 },
                 else => return error.ConstraintViolation,
             }
-            if (@as(i64, v.criticality) != root.CriticalityReject) return error.ConstraintViolation;
+            if (v.criticality != root.CriticalityReject) return error.ConstraintViolation;
             return;
         },
         root.ProtocolIEID_id_Masked_IMEISV => {
             switch (v.value) {
                 .masked_imeisv => |payload| {
-                    root.validate_Masked_IMEISV(payload) catch return error.ConstraintViolation;
+                    internal.validate_Masked_IMEISV(payload) catch return error.ConstraintViolation;
                 },
                 else => return error.ConstraintViolation,
             }
-            if (@as(i64, v.criticality) != root.CriticalityIgnore) return error.ConstraintViolation;
+            if (v.criticality != root.CriticalityIgnore) return error.ConstraintViolation;
             return;
         },
         root.ProtocolIEID_id_CoarseUELocation => {
             switch (v.value) {
                 .coarse_ue_location => |payload| {
-                    root.validate_CoarseUELocation(payload) catch return error.ConstraintViolation;
+                    internal.validate_CoarseUELocation(payload) catch return error.ConstraintViolation;
                 },
                 else => return error.ConstraintViolation,
             }
-            if (@as(i64, v.criticality) != root.CriticalityIgnore) return error.ConstraintViolation;
+            if (v.criticality != root.CriticalityIgnore) return error.ConstraintViolation;
             return;
         },
         else => {

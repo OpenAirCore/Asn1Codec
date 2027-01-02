@@ -3,6 +3,12 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
+
+pub const PUCCH_Config_Dmrs_UplinkTransformPrecodingPUCCH_r16 = enum(i64) { enabled = 0, };
+pub const PUCCH_Config_MappingPattern_r17 = enum(i64) { cyclic_mapping = 0, sequential_mapping = 1, };
+pub const PUCCH_Config_SecondTPCFieldDCI_1_1_r17 = enum(i64) { enabled = 0, };
+pub const PUCCH_Config_SecondTPCFieldDCI_1_2_r17 = enum(i64) { enabled = 0, };
 
 // PUCCH_Config is a SEQUENCE type
 pub const PUCCH_Config = struct {
@@ -27,7 +33,7 @@ pub const PUCCH_Config = struct {
     subslot_length_for_pucch_r16: ?root.PUCCH_Config_SubslotLengthForPUCCH_r16 = null,
     dl_data_to_ul_ack_dci_1_2_r16: ?root.SetupRelease = null,
     number_of_bits_for_pucch_resource_indicator_dci_1_2_r16: ?i64 = null,
-    dmrs_uplink_transform_precoding_pucch_r16: ?i64 = null,
+    dmrs_uplink_transform_precoding_pucch_r16: ?PUCCH_Config_Dmrs_UplinkTransformPrecodingPUCCH_r16 = null,
     spatial_relation_info_to_add_mod_list_size_ext_v1610: ?[]root.PUCCH_SpatialRelationInfo = null,
     spatial_relation_info_to_release_list_size_ext_v1610: ?[]root.PUCCH_SpatialRelationInfoId = null,
     spatial_relation_info_to_add_mod_list_ext_v1610: ?[]root.PUCCH_SpatialRelationInfoExt_r16 = null,
@@ -41,11 +47,11 @@ pub const PUCCH_Config = struct {
     format3_ext_r17: ?root.SetupRelease = null,
     format4_ext_r17: ?root.SetupRelease = null,
     ul_access_config_list_dci_1_2_r17: ?root.SetupRelease = null,
-    mapping_pattern_r17: ?i64 = null,
+    mapping_pattern_r17: ?PUCCH_Config_MappingPattern_r17 = null,
     power_control_set_info_to_add_mod_list_r17: ?[]root.PUCCH_PowerControlSetInfo_r17 = null,
     power_control_set_info_to_release_list_r17: ?[]root.PUCCH_PowerControlSetInfoId_r17 = null,
-    second_tpc_field_dci_1_1_r17: ?i64 = null,
-    second_tpc_field_dci_1_2_r17: ?i64 = null,
+    second_tpc_field_dci_1_1_r17: ?PUCCH_Config_SecondTPCFieldDCI_1_1_r17 = null,
+    second_tpc_field_dci_1_2_r17: ?PUCCH_Config_SecondTPCFieldDCI_1_2_r17 = null,
     dl_data_to_ul_ack_r17: ?root.SetupRelease = null,
     dl_data_to_ul_ack_dci_1_2_r17: ?root.SetupRelease = null,
     ul_access_config_list_dci_1_1_r17: ?root.SetupRelease = null,
@@ -58,20 +64,37 @@ pub const PUCCH_Config = struct {
     unknown_extension_raw: runtime.BitString = .{},
     pub fn useTypedExtensions(self: *@This()) void { self.unknown_extension_raw = .{}; }
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
@@ -131,77 +154,77 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const PUCCH_Config) runtime.Error!voi
         b.setPath("PUCCH_Config.resourceSetToAddModList");
         if (v.resource_set_to_add_mod_list) |*val| {
             runtime.ignore(val);
-            try runtime.encodeList(b, root.PUCCH_ResourceSet, val.*, 1, 4, false, root.encode_PUCCH_ResourceSet);
+            try runtime.encodeList(b, root.PUCCH_ResourceSet, val.*, 1, 4, false, internal.encode_PUCCH_ResourceSet);
         }
     }
     if (v.resource_set_to_release_list != null) {
         b.setPath("PUCCH_Config.resourceSetToReleaseList");
         if (v.resource_set_to_release_list) |*val| {
             runtime.ignore(val);
-            try runtime.encodeList(b, root.PUCCH_ResourceSetId, val.*, 1, 4, false, root.encode_PUCCH_ResourceSetId);
+            try runtime.encodeList(b, root.PUCCH_ResourceSetId, val.*, 1, 4, false, internal.encode_PUCCH_ResourceSetId);
         }
     }
     if (v.resource_to_add_mod_list != null) {
         b.setPath("PUCCH_Config.resourceToAddModList");
         if (v.resource_to_add_mod_list) |*val| {
             runtime.ignore(val);
-            try runtime.encodeList(b, root.PUCCH_Resource, val.*, 1, 128, false, root.encode_PUCCH_Resource);
+            try runtime.encodeList(b, root.PUCCH_Resource, val.*, 1, 128, false, internal.encode_PUCCH_Resource);
         }
     }
     if (v.resource_to_release_list != null) {
         b.setPath("PUCCH_Config.resourceToReleaseList");
         if (v.resource_to_release_list) |*val| {
             runtime.ignore(val);
-            try runtime.encodeList(b, root.PUCCH_ResourceId, val.*, 1, 128, false, root.encode_PUCCH_ResourceId);
+            try runtime.encodeList(b, root.PUCCH_ResourceId, val.*, 1, 128, false, internal.encode_PUCCH_ResourceId);
         }
     }
     if (v.format1 != null) {
         b.setPath("PUCCH_Config.format1");
         if (v.format1) |*val| {
             runtime.ignore(val);
-            try root.encode_SetupRelease(b, &val.*);
+            try internal.encode_SetupRelease(b, &val.*);
         }
     }
     if (v.format2 != null) {
         b.setPath("PUCCH_Config.format2");
         if (v.format2) |*val| {
             runtime.ignore(val);
-            try root.encode_SetupRelease(b, &val.*);
+            try internal.encode_SetupRelease(b, &val.*);
         }
     }
     if (v.format3 != null) {
         b.setPath("PUCCH_Config.format3");
         if (v.format3) |*val| {
             runtime.ignore(val);
-            try root.encode_SetupRelease(b, &val.*);
+            try internal.encode_SetupRelease(b, &val.*);
         }
     }
     if (v.format4 != null) {
         b.setPath("PUCCH_Config.format4");
         if (v.format4) |*val| {
             runtime.ignore(val);
-            try root.encode_SetupRelease(b, &val.*);
+            try internal.encode_SetupRelease(b, &val.*);
         }
     }
     if (v.scheduling_request_resource_to_add_mod_list != null) {
         b.setPath("PUCCH_Config.schedulingRequestResourceToAddModList");
         if (v.scheduling_request_resource_to_add_mod_list) |*val| {
             runtime.ignore(val);
-            try runtime.encodeList(b, root.SchedulingRequestResourceConfig, val.*, 1, 8, false, root.encode_SchedulingRequestResourceConfig);
+            try runtime.encodeList(b, root.SchedulingRequestResourceConfig, val.*, 1, 8, false, internal.encode_SchedulingRequestResourceConfig);
         }
     }
     if (v.scheduling_request_resource_to_release_list != null) {
         b.setPath("PUCCH_Config.schedulingRequestResourceToReleaseList");
         if (v.scheduling_request_resource_to_release_list) |*val| {
             runtime.ignore(val);
-            try runtime.encodeList(b, root.SchedulingRequestResourceId, val.*, 1, 8, false, root.encode_SchedulingRequestResourceId);
+            try runtime.encodeList(b, root.SchedulingRequestResourceId, val.*, 1, 8, false, internal.encode_SchedulingRequestResourceId);
         }
     }
     if (v.multi_csi_pucch_resource_list != null) {
         b.setPath("PUCCH_Config.multi-CSI-PUCCH-ResourceList");
         if (v.multi_csi_pucch_resource_list) |*val| {
             runtime.ignore(val);
-            try runtime.encodeList(b, root.PUCCH_ResourceId, val.*, 1, 2, false, root.encode_PUCCH_ResourceId);
+            try runtime.encodeList(b, root.PUCCH_ResourceId, val.*, 1, 2, false, internal.encode_PUCCH_ResourceId);
         }
     }
     if (v.dl_data_to_ul_ack != null) {
@@ -219,21 +242,21 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const PUCCH_Config) runtime.Error!voi
         b.setPath("PUCCH_Config.spatialRelationInfoToAddModList");
         if (v.spatial_relation_info_to_add_mod_list) |*val| {
             runtime.ignore(val);
-            try runtime.encodeList(b, root.PUCCH_SpatialRelationInfo, val.*, 1, root.maxNrofSpatialRelationInfos, false, root.encode_PUCCH_SpatialRelationInfo);
+            try runtime.encodeList(b, root.PUCCH_SpatialRelationInfo, val.*, 1, root.maxNrofSpatialRelationInfos, false, internal.encode_PUCCH_SpatialRelationInfo);
         }
     }
     if (v.spatial_relation_info_to_release_list != null) {
         b.setPath("PUCCH_Config.spatialRelationInfoToReleaseList");
         if (v.spatial_relation_info_to_release_list) |*val| {
             runtime.ignore(val);
-            try runtime.encodeList(b, root.PUCCH_SpatialRelationInfoId, val.*, 1, root.maxNrofSpatialRelationInfos, false, root.encode_PUCCH_SpatialRelationInfoId);
+            try runtime.encodeList(b, root.PUCCH_SpatialRelationInfoId, val.*, 1, root.maxNrofSpatialRelationInfos, false, internal.encode_PUCCH_SpatialRelationInfoId);
         }
     }
     if (v.pucch_power_control != null) {
         b.setPath("PUCCH_Config.pucch-PowerControl");
         if (v.pucch_power_control) |*val| {
             runtime.ignore(val);
-            try root.encode_PUCCH_PowerControl(b, &val.*);
+            try internal.encode_PUCCH_PowerControl(b, &val.*);
         }
     }
     if (has_extensions) {
@@ -277,35 +300,35 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const PUCCH_Config) runtime.Error!voi
                 group_payload_0.setPath("PUCCH_Config.resourceToAddModListExt-v1610");
                 if (v.resource_to_add_mod_list_ext_v1610) |*val| {
                     runtime.ignore(val);
-                    try runtime.encodeList(group_payload_0, root.PUCCH_ResourceExt_v1610, val.*, 1, 128, false, root.encode_PUCCH_ResourceExt_v1610);
+                    try runtime.encodeList(group_payload_0, root.PUCCH_ResourceExt_v1610, val.*, 1, 128, false, internal.encode_PUCCH_ResourceExt_v1610);
                 }
             }
             if (v.dl_data_to_ul_ack_r16 != null) {
                 group_payload_0.setPath("PUCCH_Config.dl-DataToUL-ACK-r16");
                 if (v.dl_data_to_ul_ack_r16) |*val| {
                     runtime.ignore(val);
-                    try root.encode_SetupRelease(group_payload_0, &val.*);
+                    try internal.encode_SetupRelease(group_payload_0, &val.*);
                 }
             }
             if (v.ul_access_config_list_dci_1_1_r16 != null) {
                 group_payload_0.setPath("PUCCH_Config.ul-AccessConfigListDCI-1-1-r16");
                 if (v.ul_access_config_list_dci_1_1_r16) |*val| {
                     runtime.ignore(val);
-                    try root.encode_SetupRelease(group_payload_0, &val.*);
+                    try internal.encode_SetupRelease(group_payload_0, &val.*);
                 }
             }
             if (v.subslot_length_for_pucch_r16 != null) {
                 group_payload_0.setPath("PUCCH_Config.subslotLengthForPUCCH-r16");
                 if (v.subslot_length_for_pucch_r16) |*val| {
                     runtime.ignore(val);
-                    try root.encode_PUCCH_Config_SubslotLengthForPUCCH_r16(group_payload_0, &val.*);
+                    try internal.encode_PUCCH_Config_SubslotLengthForPUCCH_r16(group_payload_0, &val.*);
                 }
             }
             if (v.dl_data_to_ul_ack_dci_1_2_r16 != null) {
                 group_payload_0.setPath("PUCCH_Config.dl-DataToUL-ACK-DCI-1-2-r16");
                 if (v.dl_data_to_ul_ack_dci_1_2_r16) |*val| {
                     runtime.ignore(val);
-                    try root.encode_SetupRelease(group_payload_0, &val.*);
+                    try internal.encode_SetupRelease(group_payload_0, &val.*);
                 }
             }
             if (v.number_of_bits_for_pucch_resource_indicator_dci_1_2_r16 != null) {
@@ -319,63 +342,64 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const PUCCH_Config) runtime.Error!voi
                 group_payload_0.setPath("PUCCH_Config.dmrs-UplinkTransformPrecodingPUCCH-r16");
                 if (v.dmrs_uplink_transform_precoding_pucch_r16) |*val| {
                     runtime.ignore(val);
-                    try group_payload_0.encodeEnumerated(@as(i64, val.*), 1);
+                    const _enum_int_465: i64 = @intFromEnum(val.*);
+                    try group_payload_0.encodeEnumerated(_enum_int_465, 1);
                 }
             }
             if (v.spatial_relation_info_to_add_mod_list_size_ext_v1610 != null) {
                 group_payload_0.setPath("PUCCH_Config.spatialRelationInfoToAddModListSizeExt-v1610");
                 if (v.spatial_relation_info_to_add_mod_list_size_ext_v1610) |*val| {
                     runtime.ignore(val);
-                    try runtime.encodeList(group_payload_0, root.PUCCH_SpatialRelationInfo, val.*, 1, 56, false, root.encode_PUCCH_SpatialRelationInfo);
+                    try runtime.encodeList(group_payload_0, root.PUCCH_SpatialRelationInfo, val.*, 1, 56, false, internal.encode_PUCCH_SpatialRelationInfo);
                 }
             }
             if (v.spatial_relation_info_to_release_list_size_ext_v1610 != null) {
                 group_payload_0.setPath("PUCCH_Config.spatialRelationInfoToReleaseListSizeExt-v1610");
                 if (v.spatial_relation_info_to_release_list_size_ext_v1610) |*val| {
                     runtime.ignore(val);
-                    try runtime.encodeList(group_payload_0, root.PUCCH_SpatialRelationInfoId, val.*, 1, 56, false, root.encode_PUCCH_SpatialRelationInfoId);
+                    try runtime.encodeList(group_payload_0, root.PUCCH_SpatialRelationInfoId, val.*, 1, 56, false, internal.encode_PUCCH_SpatialRelationInfoId);
                 }
             }
             if (v.spatial_relation_info_to_add_mod_list_ext_v1610 != null) {
                 group_payload_0.setPath("PUCCH_Config.spatialRelationInfoToAddModListExt-v1610");
                 if (v.spatial_relation_info_to_add_mod_list_ext_v1610) |*val| {
                     runtime.ignore(val);
-                    try runtime.encodeList(group_payload_0, root.PUCCH_SpatialRelationInfoExt_r16, val.*, 1, 64, false, root.encode_PUCCH_SpatialRelationInfoExt_r16);
+                    try runtime.encodeList(group_payload_0, root.PUCCH_SpatialRelationInfoExt_r16, val.*, 1, 64, false, internal.encode_PUCCH_SpatialRelationInfoExt_r16);
                 }
             }
             if (v.spatial_relation_info_to_release_list_ext_v1610 != null) {
                 group_payload_0.setPath("PUCCH_Config.spatialRelationInfoToReleaseListExt-v1610");
                 if (v.spatial_relation_info_to_release_list_ext_v1610) |*val| {
                     runtime.ignore(val);
-                    try runtime.encodeList(group_payload_0, root.PUCCH_SpatialRelationInfoId_r16, val.*, 1, 64, false, root.encode_PUCCH_SpatialRelationInfoId_r16);
+                    try runtime.encodeList(group_payload_0, root.PUCCH_SpatialRelationInfoId_r16, val.*, 1, 64, false, internal.encode_PUCCH_SpatialRelationInfoId_r16);
                 }
             }
             if (v.resource_group_to_add_mod_list_r16 != null) {
                 group_payload_0.setPath("PUCCH_Config.resourceGroupToAddModList-r16");
                 if (v.resource_group_to_add_mod_list_r16) |*val| {
                     runtime.ignore(val);
-                    try runtime.encodeList(group_payload_0, root.PUCCH_ResourceGroup_r16, val.*, 1, 4, false, root.encode_PUCCH_ResourceGroup_r16);
+                    try runtime.encodeList(group_payload_0, root.PUCCH_ResourceGroup_r16, val.*, 1, 4, false, internal.encode_PUCCH_ResourceGroup_r16);
                 }
             }
             if (v.resource_group_to_release_list_r16 != null) {
                 group_payload_0.setPath("PUCCH_Config.resourceGroupToReleaseList-r16");
                 if (v.resource_group_to_release_list_r16) |*val| {
                     runtime.ignore(val);
-                    try runtime.encodeList(group_payload_0, root.PUCCH_ResourceGroupId_r16, val.*, 1, 4, false, root.encode_PUCCH_ResourceGroupId_r16);
+                    try runtime.encodeList(group_payload_0, root.PUCCH_ResourceGroupId_r16, val.*, 1, 4, false, internal.encode_PUCCH_ResourceGroupId_r16);
                 }
             }
             if (v.sps_pucch_an_list_r16 != null) {
                 group_payload_0.setPath("PUCCH_Config.sps-PUCCH-AN-List-r16");
                 if (v.sps_pucch_an_list_r16) |*val| {
                     runtime.ignore(val);
-                    try root.encode_SetupRelease(group_payload_0, &val.*);
+                    try internal.encode_SetupRelease(group_payload_0, &val.*);
                 }
             }
             if (v.scheduling_request_resource_to_add_mod_list_ext_v1610 != null) {
                 group_payload_0.setPath("PUCCH_Config.schedulingRequestResourceToAddModListExt-v1610");
                 if (v.scheduling_request_resource_to_add_mod_list_ext_v1610) |*val| {
                     runtime.ignore(val);
-                    try runtime.encodeList(group_payload_0, root.SchedulingRequestResourceConfigExt_v1610, val.*, 1, 8, false, root.encode_SchedulingRequestResourceConfigExt_v1610);
+                    try runtime.encodeList(group_payload_0, root.SchedulingRequestResourceConfigExt_v1610, val.*, 1, 8, false, internal.encode_SchedulingRequestResourceConfigExt_v1610);
                 }
             }
             const _group_bytes = group_payload_0.bytes();
@@ -413,126 +437,129 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const PUCCH_Config) runtime.Error!voi
                 group_payload_1.setPath("PUCCH_Config.format0-r17");
                 if (v.format0_r17) |*val| {
                     runtime.ignore(val);
-                    try root.encode_SetupRelease(group_payload_1, &val.*);
+                    try internal.encode_SetupRelease(group_payload_1, &val.*);
                 }
             }
             if (v.format2_ext_r17 != null) {
                 group_payload_1.setPath("PUCCH_Config.format2Ext-r17");
                 if (v.format2_ext_r17) |*val| {
                     runtime.ignore(val);
-                    try root.encode_SetupRelease(group_payload_1, &val.*);
+                    try internal.encode_SetupRelease(group_payload_1, &val.*);
                 }
             }
             if (v.format3_ext_r17 != null) {
                 group_payload_1.setPath("PUCCH_Config.format3Ext-r17");
                 if (v.format3_ext_r17) |*val| {
                     runtime.ignore(val);
-                    try root.encode_SetupRelease(group_payload_1, &val.*);
+                    try internal.encode_SetupRelease(group_payload_1, &val.*);
                 }
             }
             if (v.format4_ext_r17 != null) {
                 group_payload_1.setPath("PUCCH_Config.format4Ext-r17");
                 if (v.format4_ext_r17) |*val| {
                     runtime.ignore(val);
-                    try root.encode_SetupRelease(group_payload_1, &val.*);
+                    try internal.encode_SetupRelease(group_payload_1, &val.*);
                 }
             }
             if (v.ul_access_config_list_dci_1_2_r17 != null) {
                 group_payload_1.setPath("PUCCH_Config.ul-AccessConfigListDCI-1-2-r17");
                 if (v.ul_access_config_list_dci_1_2_r17) |*val| {
                     runtime.ignore(val);
-                    try root.encode_SetupRelease(group_payload_1, &val.*);
+                    try internal.encode_SetupRelease(group_payload_1, &val.*);
                 }
             }
             if (v.mapping_pattern_r17 != null) {
                 group_payload_1.setPath("PUCCH_Config.mappingPattern-r17");
                 if (v.mapping_pattern_r17) |*val| {
                     runtime.ignore(val);
-                    try group_payload_1.encodeEnumerated(@as(i64, val.*), 2);
+                    const _enum_int_466: i64 = @intFromEnum(val.*);
+                    try group_payload_1.encodeEnumerated(_enum_int_466, 2);
                 }
             }
             if (v.power_control_set_info_to_add_mod_list_r17 != null) {
                 group_payload_1.setPath("PUCCH_Config.powerControlSetInfoToAddModList-r17");
                 if (v.power_control_set_info_to_add_mod_list_r17) |*val| {
                     runtime.ignore(val);
-                    try runtime.encodeList(group_payload_1, root.PUCCH_PowerControlSetInfo_r17, val.*, 1, 8, false, root.encode_PUCCH_PowerControlSetInfo_r17);
+                    try runtime.encodeList(group_payload_1, root.PUCCH_PowerControlSetInfo_r17, val.*, 1, 8, false, internal.encode_PUCCH_PowerControlSetInfo_r17);
                 }
             }
             if (v.power_control_set_info_to_release_list_r17 != null) {
                 group_payload_1.setPath("PUCCH_Config.powerControlSetInfoToReleaseList-r17");
                 if (v.power_control_set_info_to_release_list_r17) |*val| {
                     runtime.ignore(val);
-                    try runtime.encodeList(group_payload_1, root.PUCCH_PowerControlSetInfoId_r17, val.*, 1, 8, false, root.encode_PUCCH_PowerControlSetInfoId_r17);
+                    try runtime.encodeList(group_payload_1, root.PUCCH_PowerControlSetInfoId_r17, val.*, 1, 8, false, internal.encode_PUCCH_PowerControlSetInfoId_r17);
                 }
             }
             if (v.second_tpc_field_dci_1_1_r17 != null) {
                 group_payload_1.setPath("PUCCH_Config.secondTPCFieldDCI-1-1-r17");
                 if (v.second_tpc_field_dci_1_1_r17) |*val| {
                     runtime.ignore(val);
-                    try group_payload_1.encodeEnumerated(@as(i64, val.*), 1);
+                    const _enum_int_467: i64 = @intFromEnum(val.*);
+                    try group_payload_1.encodeEnumerated(_enum_int_467, 1);
                 }
             }
             if (v.second_tpc_field_dci_1_2_r17 != null) {
                 group_payload_1.setPath("PUCCH_Config.secondTPCFieldDCI-1-2-r17");
                 if (v.second_tpc_field_dci_1_2_r17) |*val| {
                     runtime.ignore(val);
-                    try group_payload_1.encodeEnumerated(@as(i64, val.*), 1);
+                    const _enum_int_468: i64 = @intFromEnum(val.*);
+                    try group_payload_1.encodeEnumerated(_enum_int_468, 1);
                 }
             }
             if (v.dl_data_to_ul_ack_r17 != null) {
                 group_payload_1.setPath("PUCCH_Config.dl-DataToUL-ACK-r17");
                 if (v.dl_data_to_ul_ack_r17) |*val| {
                     runtime.ignore(val);
-                    try root.encode_SetupRelease(group_payload_1, &val.*);
+                    try internal.encode_SetupRelease(group_payload_1, &val.*);
                 }
             }
             if (v.dl_data_to_ul_ack_dci_1_2_r17 != null) {
                 group_payload_1.setPath("PUCCH_Config.dl-DataToUL-ACK-DCI-1-2-r17");
                 if (v.dl_data_to_ul_ack_dci_1_2_r17) |*val| {
                     runtime.ignore(val);
-                    try root.encode_SetupRelease(group_payload_1, &val.*);
+                    try internal.encode_SetupRelease(group_payload_1, &val.*);
                 }
             }
             if (v.ul_access_config_list_dci_1_1_r17 != null) {
                 group_payload_1.setPath("PUCCH_Config.ul-AccessConfigListDCI-1-1-r17");
                 if (v.ul_access_config_list_dci_1_1_r17) |*val| {
                     runtime.ignore(val);
-                    try root.encode_SetupRelease(group_payload_1, &val.*);
+                    try internal.encode_SetupRelease(group_payload_1, &val.*);
                 }
             }
             if (v.scheduling_request_resource_to_add_mod_list_ext_v1700 != null) {
                 group_payload_1.setPath("PUCCH_Config.schedulingRequestResourceToAddModListExt-v1700");
                 if (v.scheduling_request_resource_to_add_mod_list_ext_v1700) |*val| {
                     runtime.ignore(val);
-                    try runtime.encodeList(group_payload_1, root.SchedulingRequestResourceConfigExt_v1700, val.*, 1, 8, false, root.encode_SchedulingRequestResourceConfigExt_v1700);
+                    try runtime.encodeList(group_payload_1, root.SchedulingRequestResourceConfigExt_v1700, val.*, 1, 8, false, internal.encode_SchedulingRequestResourceConfigExt_v1700);
                 }
             }
             if (v.dmrs_bundling_pucch_config_r17 != null) {
                 group_payload_1.setPath("PUCCH_Config.dmrs-BundlingPUCCH-Config-r17");
                 if (v.dmrs_bundling_pucch_config_r17) |*val| {
                     runtime.ignore(val);
-                    try root.encode_SetupRelease(group_payload_1, &val.*);
+                    try internal.encode_SetupRelease(group_payload_1, &val.*);
                 }
             }
             if (v.dl_data_to_ul_ack_v1700 != null) {
                 group_payload_1.setPath("PUCCH_Config.dl-DataToUL-ACK-v1700");
                 if (v.dl_data_to_ul_ack_v1700) |*val| {
                     runtime.ignore(val);
-                    try root.encode_SetupRelease(group_payload_1, &val.*);
+                    try internal.encode_SetupRelease(group_payload_1, &val.*);
                 }
             }
             if (v.dl_data_to_ul_ack_multicast_dci_format4_1_r17 != null) {
                 group_payload_1.setPath("PUCCH_Config.dl-DataToUL-ACK-MulticastDCI-Format4-1-r17");
                 if (v.dl_data_to_ul_ack_multicast_dci_format4_1_r17) |*val| {
                     runtime.ignore(val);
-                    try root.encode_SetupRelease(group_payload_1, &val.*);
+                    try internal.encode_SetupRelease(group_payload_1, &val.*);
                 }
             }
             if (v.sps_pucch_an_list_multicast_r17 != null) {
                 group_payload_1.setPath("PUCCH_Config.sps-PUCCH-AN-ListMulticast-r17");
                 if (v.sps_pucch_an_list_multicast_r17) |*val| {
                     runtime.ignore(val);
-                    try root.encode_SetupRelease(group_payload_1, &val.*);
+                    try internal.encode_SetupRelease(group_payload_1, &val.*);
                 }
             }
             const _group_bytes = group_payload_1.bytes();
@@ -577,67 +604,67 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!PUCCH_Config {
     const _p_14 = try b.decodeBoolean();
     if (_p_0) {
         b.setPath("PUCCH_Config.resourceSetToAddModList");
-        v.resource_set_to_add_mod_list = try runtime.decodeList(b, root.PUCCH_ResourceSet, 1, 4, false, root.decode_PUCCH_ResourceSet);
+        v.resource_set_to_add_mod_list = try runtime.decodeList(b, root.PUCCH_ResourceSet, 1, 4, false, internal.decode_PUCCH_ResourceSet);
     } else {
         v.resource_set_to_add_mod_list = null;
     }
     if (_p_1) {
         b.setPath("PUCCH_Config.resourceSetToReleaseList");
-        v.resource_set_to_release_list = try runtime.decodeList(b, root.PUCCH_ResourceSetId, 1, 4, false, root.decode_PUCCH_ResourceSetId);
+        v.resource_set_to_release_list = try runtime.decodeList(b, root.PUCCH_ResourceSetId, 1, 4, false, internal.decode_PUCCH_ResourceSetId);
     } else {
         v.resource_set_to_release_list = null;
     }
     if (_p_2) {
         b.setPath("PUCCH_Config.resourceToAddModList");
-        v.resource_to_add_mod_list = try runtime.decodeList(b, root.PUCCH_Resource, 1, 128, false, root.decode_PUCCH_Resource);
+        v.resource_to_add_mod_list = try runtime.decodeList(b, root.PUCCH_Resource, 1, 128, false, internal.decode_PUCCH_Resource);
     } else {
         v.resource_to_add_mod_list = null;
     }
     if (_p_3) {
         b.setPath("PUCCH_Config.resourceToReleaseList");
-        v.resource_to_release_list = try runtime.decodeList(b, root.PUCCH_ResourceId, 1, 128, false, root.decode_PUCCH_ResourceId);
+        v.resource_to_release_list = try runtime.decodeList(b, root.PUCCH_ResourceId, 1, 128, false, internal.decode_PUCCH_ResourceId);
     } else {
         v.resource_to_release_list = null;
     }
     if (_p_4) {
         b.setPath("PUCCH_Config.format1");
-        v.format1 = try root.decode_SetupRelease(b);
+        v.format1 = try internal.decode_SetupRelease(b);
     } else {
         v.format1 = null;
     }
     if (_p_5) {
         b.setPath("PUCCH_Config.format2");
-        v.format2 = try root.decode_SetupRelease(b);
+        v.format2 = try internal.decode_SetupRelease(b);
     } else {
         v.format2 = null;
     }
     if (_p_6) {
         b.setPath("PUCCH_Config.format3");
-        v.format3 = try root.decode_SetupRelease(b);
+        v.format3 = try internal.decode_SetupRelease(b);
     } else {
         v.format3 = null;
     }
     if (_p_7) {
         b.setPath("PUCCH_Config.format4");
-        v.format4 = try root.decode_SetupRelease(b);
+        v.format4 = try internal.decode_SetupRelease(b);
     } else {
         v.format4 = null;
     }
     if (_p_8) {
         b.setPath("PUCCH_Config.schedulingRequestResourceToAddModList");
-        v.scheduling_request_resource_to_add_mod_list = try runtime.decodeList(b, root.SchedulingRequestResourceConfig, 1, 8, false, root.decode_SchedulingRequestResourceConfig);
+        v.scheduling_request_resource_to_add_mod_list = try runtime.decodeList(b, root.SchedulingRequestResourceConfig, 1, 8, false, internal.decode_SchedulingRequestResourceConfig);
     } else {
         v.scheduling_request_resource_to_add_mod_list = null;
     }
     if (_p_9) {
         b.setPath("PUCCH_Config.schedulingRequestResourceToReleaseList");
-        v.scheduling_request_resource_to_release_list = try runtime.decodeList(b, root.SchedulingRequestResourceId, 1, 8, false, root.decode_SchedulingRequestResourceId);
+        v.scheduling_request_resource_to_release_list = try runtime.decodeList(b, root.SchedulingRequestResourceId, 1, 8, false, internal.decode_SchedulingRequestResourceId);
     } else {
         v.scheduling_request_resource_to_release_list = null;
     }
     if (_p_10) {
         b.setPath("PUCCH_Config.multi-CSI-PUCCH-ResourceList");
-        v.multi_csi_pucch_resource_list = try runtime.decodeList(b, root.PUCCH_ResourceId, 1, 2, false, root.decode_PUCCH_ResourceId);
+        v.multi_csi_pucch_resource_list = try runtime.decodeList(b, root.PUCCH_ResourceId, 1, 2, false, internal.decode_PUCCH_ResourceId);
     } else {
         v.multi_csi_pucch_resource_list = null;
     }
@@ -653,19 +680,19 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!PUCCH_Config {
     }
     if (_p_12) {
         b.setPath("PUCCH_Config.spatialRelationInfoToAddModList");
-        v.spatial_relation_info_to_add_mod_list = try runtime.decodeList(b, root.PUCCH_SpatialRelationInfo, 1, root.maxNrofSpatialRelationInfos, false, root.decode_PUCCH_SpatialRelationInfo);
+        v.spatial_relation_info_to_add_mod_list = try runtime.decodeList(b, root.PUCCH_SpatialRelationInfo, 1, root.maxNrofSpatialRelationInfos, false, internal.decode_PUCCH_SpatialRelationInfo);
     } else {
         v.spatial_relation_info_to_add_mod_list = null;
     }
     if (_p_13) {
         b.setPath("PUCCH_Config.spatialRelationInfoToReleaseList");
-        v.spatial_relation_info_to_release_list = try runtime.decodeList(b, root.PUCCH_SpatialRelationInfoId, 1, root.maxNrofSpatialRelationInfos, false, root.decode_PUCCH_SpatialRelationInfoId);
+        v.spatial_relation_info_to_release_list = try runtime.decodeList(b, root.PUCCH_SpatialRelationInfoId, 1, root.maxNrofSpatialRelationInfos, false, internal.decode_PUCCH_SpatialRelationInfoId);
     } else {
         v.spatial_relation_info_to_release_list = null;
     }
     if (_p_14) {
         b.setPath("PUCCH_Config.pucch-PowerControl");
-        v.pucch_power_control = try root.decode_PUCCH_PowerControl(b);
+        v.pucch_power_control = try internal.decode_PUCCH_PowerControl(b);
     } else {
         v.pucch_power_control = null;
     }
@@ -742,31 +769,31 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!PUCCH_Config {
                     const p_14 = try payload.decodeBoolean();
                     if (p_0) {
                         payload.setPath("PUCCH_Config.resourceToAddModListExt-v1610");
-                        v.resource_to_add_mod_list_ext_v1610 = try runtime.decodeList(payload, root.PUCCH_ResourceExt_v1610, 1, 128, false, root.decode_PUCCH_ResourceExt_v1610);
+                        v.resource_to_add_mod_list_ext_v1610 = try runtime.decodeList(payload, root.PUCCH_ResourceExt_v1610, 1, 128, false, internal.decode_PUCCH_ResourceExt_v1610);
                     } else {
                         v.resource_to_add_mod_list_ext_v1610 = null;
                     }
                     if (p_1) {
                         payload.setPath("PUCCH_Config.dl-DataToUL-ACK-r16");
-                        v.dl_data_to_ul_ack_r16 = try root.decode_SetupRelease(payload);
+                        v.dl_data_to_ul_ack_r16 = try internal.decode_SetupRelease(payload);
                     } else {
                         v.dl_data_to_ul_ack_r16 = null;
                     }
                     if (p_2) {
                         payload.setPath("PUCCH_Config.ul-AccessConfigListDCI-1-1-r16");
-                        v.ul_access_config_list_dci_1_1_r16 = try root.decode_SetupRelease(payload);
+                        v.ul_access_config_list_dci_1_1_r16 = try internal.decode_SetupRelease(payload);
                     } else {
                         v.ul_access_config_list_dci_1_1_r16 = null;
                     }
                     if (p_3) {
                         payload.setPath("PUCCH_Config.subslotLengthForPUCCH-r16");
-                        v.subslot_length_for_pucch_r16 = try root.decode_PUCCH_Config_SubslotLengthForPUCCH_r16(payload);
+                        v.subslot_length_for_pucch_r16 = try internal.decode_PUCCH_Config_SubslotLengthForPUCCH_r16(payload);
                     } else {
                         v.subslot_length_for_pucch_r16 = null;
                     }
                     if (p_4) {
                         payload.setPath("PUCCH_Config.dl-DataToUL-ACK-DCI-1-2-r16");
-                        v.dl_data_to_ul_ack_dci_1_2_r16 = try root.decode_SetupRelease(payload);
+                        v.dl_data_to_ul_ack_dci_1_2_r16 = try internal.decode_SetupRelease(payload);
                     } else {
                         v.dl_data_to_ul_ack_dci_1_2_r16 = null;
                     }
@@ -778,55 +805,55 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!PUCCH_Config {
                     }
                     if (p_6) {
                         payload.setPath("PUCCH_Config.dmrs-UplinkTransformPrecodingPUCCH-r16");
-                        v.dmrs_uplink_transform_precoding_pucch_r16 = try payload.decodeEnumerated(1);
+                        v.dmrs_uplink_transform_precoding_pucch_r16 = @enumFromInt(try payload.decodeEnumerated(1));
                     } else {
                         v.dmrs_uplink_transform_precoding_pucch_r16 = null;
                     }
                     if (p_7) {
                         payload.setPath("PUCCH_Config.spatialRelationInfoToAddModListSizeExt-v1610");
-                        v.spatial_relation_info_to_add_mod_list_size_ext_v1610 = try runtime.decodeList(payload, root.PUCCH_SpatialRelationInfo, 1, 56, false, root.decode_PUCCH_SpatialRelationInfo);
+                        v.spatial_relation_info_to_add_mod_list_size_ext_v1610 = try runtime.decodeList(payload, root.PUCCH_SpatialRelationInfo, 1, 56, false, internal.decode_PUCCH_SpatialRelationInfo);
                     } else {
                         v.spatial_relation_info_to_add_mod_list_size_ext_v1610 = null;
                     }
                     if (p_8) {
                         payload.setPath("PUCCH_Config.spatialRelationInfoToReleaseListSizeExt-v1610");
-                        v.spatial_relation_info_to_release_list_size_ext_v1610 = try runtime.decodeList(payload, root.PUCCH_SpatialRelationInfoId, 1, 56, false, root.decode_PUCCH_SpatialRelationInfoId);
+                        v.spatial_relation_info_to_release_list_size_ext_v1610 = try runtime.decodeList(payload, root.PUCCH_SpatialRelationInfoId, 1, 56, false, internal.decode_PUCCH_SpatialRelationInfoId);
                     } else {
                         v.spatial_relation_info_to_release_list_size_ext_v1610 = null;
                     }
                     if (p_9) {
                         payload.setPath("PUCCH_Config.spatialRelationInfoToAddModListExt-v1610");
-                        v.spatial_relation_info_to_add_mod_list_ext_v1610 = try runtime.decodeList(payload, root.PUCCH_SpatialRelationInfoExt_r16, 1, 64, false, root.decode_PUCCH_SpatialRelationInfoExt_r16);
+                        v.spatial_relation_info_to_add_mod_list_ext_v1610 = try runtime.decodeList(payload, root.PUCCH_SpatialRelationInfoExt_r16, 1, 64, false, internal.decode_PUCCH_SpatialRelationInfoExt_r16);
                     } else {
                         v.spatial_relation_info_to_add_mod_list_ext_v1610 = null;
                     }
                     if (p_10) {
                         payload.setPath("PUCCH_Config.spatialRelationInfoToReleaseListExt-v1610");
-                        v.spatial_relation_info_to_release_list_ext_v1610 = try runtime.decodeList(payload, root.PUCCH_SpatialRelationInfoId_r16, 1, 64, false, root.decode_PUCCH_SpatialRelationInfoId_r16);
+                        v.spatial_relation_info_to_release_list_ext_v1610 = try runtime.decodeList(payload, root.PUCCH_SpatialRelationInfoId_r16, 1, 64, false, internal.decode_PUCCH_SpatialRelationInfoId_r16);
                     } else {
                         v.spatial_relation_info_to_release_list_ext_v1610 = null;
                     }
                     if (p_11) {
                         payload.setPath("PUCCH_Config.resourceGroupToAddModList-r16");
-                        v.resource_group_to_add_mod_list_r16 = try runtime.decodeList(payload, root.PUCCH_ResourceGroup_r16, 1, 4, false, root.decode_PUCCH_ResourceGroup_r16);
+                        v.resource_group_to_add_mod_list_r16 = try runtime.decodeList(payload, root.PUCCH_ResourceGroup_r16, 1, 4, false, internal.decode_PUCCH_ResourceGroup_r16);
                     } else {
                         v.resource_group_to_add_mod_list_r16 = null;
                     }
                     if (p_12) {
                         payload.setPath("PUCCH_Config.resourceGroupToReleaseList-r16");
-                        v.resource_group_to_release_list_r16 = try runtime.decodeList(payload, root.PUCCH_ResourceGroupId_r16, 1, 4, false, root.decode_PUCCH_ResourceGroupId_r16);
+                        v.resource_group_to_release_list_r16 = try runtime.decodeList(payload, root.PUCCH_ResourceGroupId_r16, 1, 4, false, internal.decode_PUCCH_ResourceGroupId_r16);
                     } else {
                         v.resource_group_to_release_list_r16 = null;
                     }
                     if (p_13) {
                         payload.setPath("PUCCH_Config.sps-PUCCH-AN-List-r16");
-                        v.sps_pucch_an_list_r16 = try root.decode_SetupRelease(payload);
+                        v.sps_pucch_an_list_r16 = try internal.decode_SetupRelease(payload);
                     } else {
                         v.sps_pucch_an_list_r16 = null;
                     }
                     if (p_14) {
                         payload.setPath("PUCCH_Config.schedulingRequestResourceToAddModListExt-v1610");
-                        v.scheduling_request_resource_to_add_mod_list_ext_v1610 = try runtime.decodeList(payload, root.SchedulingRequestResourceConfigExt_v1610, 1, 8, false, root.decode_SchedulingRequestResourceConfigExt_v1610);
+                        v.scheduling_request_resource_to_add_mod_list_ext_v1610 = try runtime.decodeList(payload, root.SchedulingRequestResourceConfigExt_v1610, 1, 8, false, internal.decode_SchedulingRequestResourceConfigExt_v1610);
                     } else {
                         v.scheduling_request_resource_to_add_mod_list_ext_v1610 = null;
                     }
@@ -852,109 +879,109 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!PUCCH_Config {
                     const p_17 = try payload.decodeBoolean();
                     if (p_0) {
                         payload.setPath("PUCCH_Config.format0-r17");
-                        v.format0_r17 = try root.decode_SetupRelease(payload);
+                        v.format0_r17 = try internal.decode_SetupRelease(payload);
                     } else {
                         v.format0_r17 = null;
                     }
                     if (p_1) {
                         payload.setPath("PUCCH_Config.format2Ext-r17");
-                        v.format2_ext_r17 = try root.decode_SetupRelease(payload);
+                        v.format2_ext_r17 = try internal.decode_SetupRelease(payload);
                     } else {
                         v.format2_ext_r17 = null;
                     }
                     if (p_2) {
                         payload.setPath("PUCCH_Config.format3Ext-r17");
-                        v.format3_ext_r17 = try root.decode_SetupRelease(payload);
+                        v.format3_ext_r17 = try internal.decode_SetupRelease(payload);
                     } else {
                         v.format3_ext_r17 = null;
                     }
                     if (p_3) {
                         payload.setPath("PUCCH_Config.format4Ext-r17");
-                        v.format4_ext_r17 = try root.decode_SetupRelease(payload);
+                        v.format4_ext_r17 = try internal.decode_SetupRelease(payload);
                     } else {
                         v.format4_ext_r17 = null;
                     }
                     if (p_4) {
                         payload.setPath("PUCCH_Config.ul-AccessConfigListDCI-1-2-r17");
-                        v.ul_access_config_list_dci_1_2_r17 = try root.decode_SetupRelease(payload);
+                        v.ul_access_config_list_dci_1_2_r17 = try internal.decode_SetupRelease(payload);
                     } else {
                         v.ul_access_config_list_dci_1_2_r17 = null;
                     }
                     if (p_5) {
                         payload.setPath("PUCCH_Config.mappingPattern-r17");
-                        v.mapping_pattern_r17 = try payload.decodeEnumerated(2);
+                        v.mapping_pattern_r17 = @enumFromInt(try payload.decodeEnumerated(2));
                     } else {
                         v.mapping_pattern_r17 = null;
                     }
                     if (p_6) {
                         payload.setPath("PUCCH_Config.powerControlSetInfoToAddModList-r17");
-                        v.power_control_set_info_to_add_mod_list_r17 = try runtime.decodeList(payload, root.PUCCH_PowerControlSetInfo_r17, 1, 8, false, root.decode_PUCCH_PowerControlSetInfo_r17);
+                        v.power_control_set_info_to_add_mod_list_r17 = try runtime.decodeList(payload, root.PUCCH_PowerControlSetInfo_r17, 1, 8, false, internal.decode_PUCCH_PowerControlSetInfo_r17);
                     } else {
                         v.power_control_set_info_to_add_mod_list_r17 = null;
                     }
                     if (p_7) {
                         payload.setPath("PUCCH_Config.powerControlSetInfoToReleaseList-r17");
-                        v.power_control_set_info_to_release_list_r17 = try runtime.decodeList(payload, root.PUCCH_PowerControlSetInfoId_r17, 1, 8, false, root.decode_PUCCH_PowerControlSetInfoId_r17);
+                        v.power_control_set_info_to_release_list_r17 = try runtime.decodeList(payload, root.PUCCH_PowerControlSetInfoId_r17, 1, 8, false, internal.decode_PUCCH_PowerControlSetInfoId_r17);
                     } else {
                         v.power_control_set_info_to_release_list_r17 = null;
                     }
                     if (p_8) {
                         payload.setPath("PUCCH_Config.secondTPCFieldDCI-1-1-r17");
-                        v.second_tpc_field_dci_1_1_r17 = try payload.decodeEnumerated(1);
+                        v.second_tpc_field_dci_1_1_r17 = @enumFromInt(try payload.decodeEnumerated(1));
                     } else {
                         v.second_tpc_field_dci_1_1_r17 = null;
                     }
                     if (p_9) {
                         payload.setPath("PUCCH_Config.secondTPCFieldDCI-1-2-r17");
-                        v.second_tpc_field_dci_1_2_r17 = try payload.decodeEnumerated(1);
+                        v.second_tpc_field_dci_1_2_r17 = @enumFromInt(try payload.decodeEnumerated(1));
                     } else {
                         v.second_tpc_field_dci_1_2_r17 = null;
                     }
                     if (p_10) {
                         payload.setPath("PUCCH_Config.dl-DataToUL-ACK-r17");
-                        v.dl_data_to_ul_ack_r17 = try root.decode_SetupRelease(payload);
+                        v.dl_data_to_ul_ack_r17 = try internal.decode_SetupRelease(payload);
                     } else {
                         v.dl_data_to_ul_ack_r17 = null;
                     }
                     if (p_11) {
                         payload.setPath("PUCCH_Config.dl-DataToUL-ACK-DCI-1-2-r17");
-                        v.dl_data_to_ul_ack_dci_1_2_r17 = try root.decode_SetupRelease(payload);
+                        v.dl_data_to_ul_ack_dci_1_2_r17 = try internal.decode_SetupRelease(payload);
                     } else {
                         v.dl_data_to_ul_ack_dci_1_2_r17 = null;
                     }
                     if (p_12) {
                         payload.setPath("PUCCH_Config.ul-AccessConfigListDCI-1-1-r17");
-                        v.ul_access_config_list_dci_1_1_r17 = try root.decode_SetupRelease(payload);
+                        v.ul_access_config_list_dci_1_1_r17 = try internal.decode_SetupRelease(payload);
                     } else {
                         v.ul_access_config_list_dci_1_1_r17 = null;
                     }
                     if (p_13) {
                         payload.setPath("PUCCH_Config.schedulingRequestResourceToAddModListExt-v1700");
-                        v.scheduling_request_resource_to_add_mod_list_ext_v1700 = try runtime.decodeList(payload, root.SchedulingRequestResourceConfigExt_v1700, 1, 8, false, root.decode_SchedulingRequestResourceConfigExt_v1700);
+                        v.scheduling_request_resource_to_add_mod_list_ext_v1700 = try runtime.decodeList(payload, root.SchedulingRequestResourceConfigExt_v1700, 1, 8, false, internal.decode_SchedulingRequestResourceConfigExt_v1700);
                     } else {
                         v.scheduling_request_resource_to_add_mod_list_ext_v1700 = null;
                     }
                     if (p_14) {
                         payload.setPath("PUCCH_Config.dmrs-BundlingPUCCH-Config-r17");
-                        v.dmrs_bundling_pucch_config_r17 = try root.decode_SetupRelease(payload);
+                        v.dmrs_bundling_pucch_config_r17 = try internal.decode_SetupRelease(payload);
                     } else {
                         v.dmrs_bundling_pucch_config_r17 = null;
                     }
                     if (p_15) {
                         payload.setPath("PUCCH_Config.dl-DataToUL-ACK-v1700");
-                        v.dl_data_to_ul_ack_v1700 = try root.decode_SetupRelease(payload);
+                        v.dl_data_to_ul_ack_v1700 = try internal.decode_SetupRelease(payload);
                     } else {
                         v.dl_data_to_ul_ack_v1700 = null;
                     }
                     if (p_16) {
                         payload.setPath("PUCCH_Config.dl-DataToUL-ACK-MulticastDCI-Format4-1-r17");
-                        v.dl_data_to_ul_ack_multicast_dci_format4_1_r17 = try root.decode_SetupRelease(payload);
+                        v.dl_data_to_ul_ack_multicast_dci_format4_1_r17 = try internal.decode_SetupRelease(payload);
                     } else {
                         v.dl_data_to_ul_ack_multicast_dci_format4_1_r17 = null;
                     }
                     if (p_17) {
                         payload.setPath("PUCCH_Config.sps-PUCCH-AN-ListMulticast-r17");
-                        v.sps_pucch_an_list_multicast_r17 = try root.decode_SetupRelease(payload);
+                        v.sps_pucch_an_list_multicast_r17 = try internal.decode_SetupRelease(payload);
                     } else {
                         v.sps_pucch_an_list_multicast_r17 = null;
                     }

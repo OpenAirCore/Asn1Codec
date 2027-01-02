@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // MeasurementBeamInfo is a SEQUENCE type
 pub const MeasurementBeamInfo = struct {
@@ -11,20 +12,37 @@ pub const MeasurementBeamInfo = struct {
     ssb_index: ?root.SSB_Index = null,
     ie_extensions: ?[]root.MeasurementBeamInfo_ExtIEs = null,
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
@@ -38,28 +56,28 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const MeasurementBeamInfo) runtime.Er
         b.setPath("MeasurementBeamInfo.pRS-Resource-ID");
         if (v.prs_resource_id) |*val| {
             runtime.ignore(val);
-            try root.encode_PRS_Resource_ID(b, &val.*);
+            try internal.encode_PRS_Resource_ID(b, &val.*);
         }
     }
     if (v.prs_resource_set_id != null) {
         b.setPath("MeasurementBeamInfo.pRS-Resource-Set-ID");
         if (v.prs_resource_set_id) |*val| {
             runtime.ignore(val);
-            try root.encode_PRS_Resource_Set_ID(b, &val.*);
+            try internal.encode_PRS_Resource_Set_ID(b, &val.*);
         }
     }
     if (v.ssb_index != null) {
         b.setPath("MeasurementBeamInfo.sSB-Index");
         if (v.ssb_index) |*val| {
             runtime.ignore(val);
-            try root.encode_SSB_Index(b, &val.*);
+            try internal.encode_SSB_Index(b, &val.*);
         }
     }
     if (v.ie_extensions != null) {
         b.setPath("MeasurementBeamInfo.iE-Extensions");
         if (v.ie_extensions) |*val| {
             runtime.ignore(val);
-            try runtime.encodeList(b, root.MeasurementBeamInfo_ExtIEs, val.*, 1, root.maxProtocolExtensions, false, root.encode_MeasurementBeamInfo_ExtIEs);
+            try runtime.encodeList(b, root.MeasurementBeamInfo_ExtIEs, val.*, 1, root.maxProtocolExtensions, false, internal.encode_MeasurementBeamInfo_ExtIEs);
         }
     }
 }
@@ -75,25 +93,25 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!MeasurementBeamInfo {
     const _p_3 = try b.decodeBoolean();
     if (_p_0) {
         b.setPath("MeasurementBeamInfo.pRS-Resource-ID");
-        v.prs_resource_id = try root.decode_PRS_Resource_ID(b);
+        v.prs_resource_id = try internal.decode_PRS_Resource_ID(b);
     } else {
         v.prs_resource_id = null;
     }
     if (_p_1) {
         b.setPath("MeasurementBeamInfo.pRS-Resource-Set-ID");
-        v.prs_resource_set_id = try root.decode_PRS_Resource_Set_ID(b);
+        v.prs_resource_set_id = try internal.decode_PRS_Resource_Set_ID(b);
     } else {
         v.prs_resource_set_id = null;
     }
     if (_p_2) {
         b.setPath("MeasurementBeamInfo.sSB-Index");
-        v.ssb_index = try root.decode_SSB_Index(b);
+        v.ssb_index = try internal.decode_SSB_Index(b);
     } else {
         v.ssb_index = null;
     }
     if (_p_3) {
         b.setPath("MeasurementBeamInfo.iE-Extensions");
-        v.ie_extensions = try runtime.decodeList(b, root.MeasurementBeamInfo_ExtIEs, 1, root.maxProtocolExtensions, false, root.decode_MeasurementBeamInfo_ExtIEs);
+        v.ie_extensions = try runtime.decodeList(b, root.MeasurementBeamInfo_ExtIEs, 1, root.maxProtocolExtensions, false, internal.decode_MeasurementBeamInfo_ExtIEs);
     } else {
         v.ie_extensions = null;
     }

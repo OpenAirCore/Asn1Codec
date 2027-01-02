@@ -3,36 +3,58 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
+
+pub const SL_SyncConfig_r16_Sl_SyncRefMinHyst_r16 = enum(i64) { db0 = 0, db3 = 1, db6 = 2, db9 = 3, db12 = 4, };
+pub const SL_SyncConfig_r16_Sl_SyncRefDiffHyst_r16 = enum(i64) { db0 = 0, db3 = 1, db6 = 2, db9 = 3, db12 = 4, d_binf = 5, };
+pub const SL_SyncConfig_r16_Gnss_Sync_r16 = enum(i64) { true = 0, };
 
 // SL_SyncConfig_r16 is a SEQUENCE type
 pub const SL_SyncConfig_r16 = struct {
-    sl_sync_ref_min_hyst_r16: ?i64 = null,
-    sl_sync_ref_diff_hyst_r16: ?i64 = null,
+    sl_sync_ref_min_hyst_r16: ?SL_SyncConfig_r16_Sl_SyncRefMinHyst_r16 = null,
+    sl_sync_ref_diff_hyst_r16: ?SL_SyncConfig_r16_Sl_SyncRefDiffHyst_r16 = null,
     sl_filter_coefficient_r16: ?root.FilterCoefficient = null,
     sl_ssb_time_allocation1_r16: ?root.SL_SSB_TimeAllocation_r16 = null,
     sl_ssb_time_allocation2_r16: ?root.SL_SSB_TimeAllocation_r16 = null,
     sl_ssb_time_allocation3_r16: ?root.SL_SSB_TimeAllocation_r16 = null,
     sl_ssid_r16: ?i64 = null,
     tx_parameters_r16: root.SL_SyncConfig_r16_TxParameters_r16 = .{},
-    gnss_sync_r16: ?i64 = null,
+    gnss_sync_r16: ?SL_SyncConfig_r16_Gnss_Sync_r16 = null,
     unknown_extension_payloads: []?[]u8 = &.{},
     unknown_extension_raw: runtime.BitString = .{},
     pub fn useTypedExtensions(self: *@This()) void { self.unknown_extension_raw = .{}; }
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
@@ -52,42 +74,44 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const SL_SyncConfig_r16) runtime.Erro
         b.setPath("SL_SyncConfig_r16.sl-SyncRefMinHyst-r16");
         if (v.sl_sync_ref_min_hyst_r16) |*val| {
             runtime.ignore(val);
-            try b.encodeEnumerated(@as(i64, val.*), 5);
+            const _enum_int_1875: i64 = @intFromEnum(val.*);
+            try b.encodeEnumerated(_enum_int_1875, 5);
         }
     }
     if (v.sl_sync_ref_diff_hyst_r16 != null) {
         b.setPath("SL_SyncConfig_r16.sl-SyncRefDiffHyst-r16");
         if (v.sl_sync_ref_diff_hyst_r16) |*val| {
             runtime.ignore(val);
-            try b.encodeEnumerated(@as(i64, val.*), 6);
+            const _enum_int_1876: i64 = @intFromEnum(val.*);
+            try b.encodeEnumerated(_enum_int_1876, 6);
         }
     }
     if (v.sl_filter_coefficient_r16 != null) {
         b.setPath("SL_SyncConfig_r16.sl-filterCoefficient-r16");
         if (v.sl_filter_coefficient_r16) |*val| {
             runtime.ignore(val);
-            try root.encode_FilterCoefficient(b, &val.*);
+            try internal.encode_FilterCoefficient(b, &val.*);
         }
     }
     if (v.sl_ssb_time_allocation1_r16 != null) {
         b.setPath("SL_SyncConfig_r16.sl-SSB-TimeAllocation1-r16");
         if (v.sl_ssb_time_allocation1_r16) |*val| {
             runtime.ignore(val);
-            try root.encode_SL_SSB_TimeAllocation_r16(b, &val.*);
+            try internal.encode_SL_SSB_TimeAllocation_r16(b, &val.*);
         }
     }
     if (v.sl_ssb_time_allocation2_r16 != null) {
         b.setPath("SL_SyncConfig_r16.sl-SSB-TimeAllocation2-r16");
         if (v.sl_ssb_time_allocation2_r16) |*val| {
             runtime.ignore(val);
-            try root.encode_SL_SSB_TimeAllocation_r16(b, &val.*);
+            try internal.encode_SL_SSB_TimeAllocation_r16(b, &val.*);
         }
     }
     if (v.sl_ssb_time_allocation3_r16 != null) {
         b.setPath("SL_SyncConfig_r16.sl-SSB-TimeAllocation3-r16");
         if (v.sl_ssb_time_allocation3_r16) |*val| {
             runtime.ignore(val);
-            try root.encode_SL_SSB_TimeAllocation_r16(b, &val.*);
+            try internal.encode_SL_SSB_TimeAllocation_r16(b, &val.*);
         }
     }
     if (v.sl_ssid_r16 != null) {
@@ -98,12 +122,13 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const SL_SyncConfig_r16) runtime.Erro
         }
     }
     b.setPath("SL_SyncConfig_r16.txParameters-r16");
-    try root.encode_SL_SyncConfig_r16_TxParameters_r16(b, &v.tx_parameters_r16);
+    try internal.encode_SL_SyncConfig_r16_TxParameters_r16(b, &v.tx_parameters_r16);
     if (v.gnss_sync_r16 != null) {
         b.setPath("SL_SyncConfig_r16.gnss-Sync-r16");
         if (v.gnss_sync_r16) |*val| {
             runtime.ignore(val);
-            try b.encodeEnumerated(@as(i64, val.*), 1);
+            const _enum_int_1877: i64 = @intFromEnum(val.*);
+            try b.encodeEnumerated(_enum_int_1877, 1);
         }
     }
     if (has_extensions) {
@@ -147,37 +172,37 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SL_SyncConfig_r16 {
     const _p_8 = try b.decodeBoolean();
     if (_p_0) {
         b.setPath("SL_SyncConfig_r16.sl-SyncRefMinHyst-r16");
-        v.sl_sync_ref_min_hyst_r16 = try b.decodeEnumerated(5);
+        v.sl_sync_ref_min_hyst_r16 = @enumFromInt(try b.decodeEnumerated(5));
     } else {
         v.sl_sync_ref_min_hyst_r16 = null;
     }
     if (_p_1) {
         b.setPath("SL_SyncConfig_r16.sl-SyncRefDiffHyst-r16");
-        v.sl_sync_ref_diff_hyst_r16 = try b.decodeEnumerated(6);
+        v.sl_sync_ref_diff_hyst_r16 = @enumFromInt(try b.decodeEnumerated(6));
     } else {
         v.sl_sync_ref_diff_hyst_r16 = null;
     }
     if (_p_2) {
         b.setPath("SL_SyncConfig_r16.sl-filterCoefficient-r16");
-        v.sl_filter_coefficient_r16 = try root.decode_FilterCoefficient(b);
+        v.sl_filter_coefficient_r16 = try internal.decode_FilterCoefficient(b);
     } else {
         v.sl_filter_coefficient_r16 = null;
     }
     if (_p_3) {
         b.setPath("SL_SyncConfig_r16.sl-SSB-TimeAllocation1-r16");
-        v.sl_ssb_time_allocation1_r16 = try root.decode_SL_SSB_TimeAllocation_r16(b);
+        v.sl_ssb_time_allocation1_r16 = try internal.decode_SL_SSB_TimeAllocation_r16(b);
     } else {
         v.sl_ssb_time_allocation1_r16 = null;
     }
     if (_p_4) {
         b.setPath("SL_SyncConfig_r16.sl-SSB-TimeAllocation2-r16");
-        v.sl_ssb_time_allocation2_r16 = try root.decode_SL_SSB_TimeAllocation_r16(b);
+        v.sl_ssb_time_allocation2_r16 = try internal.decode_SL_SSB_TimeAllocation_r16(b);
     } else {
         v.sl_ssb_time_allocation2_r16 = null;
     }
     if (_p_5) {
         b.setPath("SL_SyncConfig_r16.sl-SSB-TimeAllocation3-r16");
-        v.sl_ssb_time_allocation3_r16 = try root.decode_SL_SSB_TimeAllocation_r16(b);
+        v.sl_ssb_time_allocation3_r16 = try internal.decode_SL_SSB_TimeAllocation_r16(b);
     } else {
         v.sl_ssb_time_allocation3_r16 = null;
     }
@@ -188,10 +213,10 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SL_SyncConfig_r16 {
         v.sl_ssid_r16 = null;
     }
     b.setPath("SL_SyncConfig_r16.txParameters-r16");
-    v.tx_parameters_r16 = try root.decode_SL_SyncConfig_r16_TxParameters_r16(b);
+    v.tx_parameters_r16 = try internal.decode_SL_SyncConfig_r16_TxParameters_r16(b);
     if (_p_8) {
         b.setPath("SL_SyncConfig_r16.gnss-Sync-r16");
-        v.gnss_sync_r16 = try b.decodeEnumerated(1);
+        v.gnss_sync_r16 = @enumFromInt(try b.decodeEnumerated(1));
     } else {
         v.gnss_sync_r16 = null;
     }

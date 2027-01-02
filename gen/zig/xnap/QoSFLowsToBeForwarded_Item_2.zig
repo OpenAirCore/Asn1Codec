@@ -3,31 +3,49 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // QoSFLowsToBeForwarded_Item is a SEQUENCE type
 pub const QoSFLowsToBeForwarded_Item = struct {
     qos_flow_identifier: root.QoSFlowIdentifier = 0,
-    dl_dataforwarding: root.DLForwarding = 0,
-    ul_dataforwarding: root.ULForwarding = 0,
+    dl_dataforwarding: root.DLForwarding = @as(root.DLForwarding, .dl_forwarding_proposed),
+    ul_dataforwarding: root.ULForwarding = @as(root.ULForwarding, .ul_forwarding_proposed),
     ie_extension: ?[]root.QoSFLowsToBeForwarded_Item_ExtIEs = null,
     unknown_extension_payloads: []?[]u8 = &.{},
     unknown_extension_raw: runtime.BitString = .{},
     pub fn useTypedExtensions(self: *@This()) void { self.unknown_extension_raw = .{}; }
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
@@ -37,16 +55,16 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const QoSFLowsToBeForwarded_Item) run
     try b.encodeBoolean(has_extensions);
     try b.encodeBoolean(v.ie_extension != null);
     b.setPath("QoSFLowsToBeForwarded_Item.qosFlowIdentifier");
-    try root.encode_QoSFlowIdentifier(b, &v.qos_flow_identifier);
+    try internal.encode_QoSFlowIdentifier(b, &v.qos_flow_identifier);
     b.setPath("QoSFLowsToBeForwarded_Item.dl-dataforwarding");
-    try root.encode_DLForwarding(b, &v.dl_dataforwarding);
+    try internal.encode_DLForwarding(b, &v.dl_dataforwarding);
     b.setPath("QoSFLowsToBeForwarded_Item.ul-dataforwarding");
-    try root.encode_ULForwarding(b, &v.ul_dataforwarding);
+    try internal.encode_ULForwarding(b, &v.ul_dataforwarding);
     if (v.ie_extension != null) {
         b.setPath("QoSFLowsToBeForwarded_Item.iE-Extension");
         if (v.ie_extension) |*val| {
             runtime.ignore(val);
-            try runtime.encodeList(b, root.QoSFLowsToBeForwarded_Item_ExtIEs, val.*, 1, root.maxProtocolExtensions, false, root.encode_QoSFLowsToBeForwarded_Item_ExtIEs);
+            try runtime.encodeList(b, root.QoSFLowsToBeForwarded_Item_ExtIEs, val.*, 1, root.maxProtocolExtensions, false, internal.encode_QoSFLowsToBeForwarded_Item_ExtIEs);
         }
     }
     if (has_extensions) {
@@ -82,14 +100,14 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!QoSFLowsToBeForwarded_Item 
     const has_extensions = try b.decodeBoolean();
     const _p_3 = try b.decodeBoolean();
     b.setPath("QoSFLowsToBeForwarded_Item.qosFlowIdentifier");
-    v.qos_flow_identifier = try root.decode_QoSFlowIdentifier(b);
+    v.qos_flow_identifier = try internal.decode_QoSFlowIdentifier(b);
     b.setPath("QoSFLowsToBeForwarded_Item.dl-dataforwarding");
-    v.dl_dataforwarding = try root.decode_DLForwarding(b);
+    v.dl_dataforwarding = try internal.decode_DLForwarding(b);
     b.setPath("QoSFLowsToBeForwarded_Item.ul-dataforwarding");
-    v.ul_dataforwarding = try root.decode_ULForwarding(b);
+    v.ul_dataforwarding = try internal.decode_ULForwarding(b);
     if (_p_3) {
         b.setPath("QoSFLowsToBeForwarded_Item.iE-Extension");
-        v.ie_extension = try runtime.decodeList(b, root.QoSFLowsToBeForwarded_Item_ExtIEs, 1, root.maxProtocolExtensions, false, root.decode_QoSFLowsToBeForwarded_Item_ExtIEs);
+        v.ie_extension = try runtime.decodeList(b, root.QoSFLowsToBeForwarded_Item_ExtIEs, 1, root.maxProtocolExtensions, false, internal.decode_QoSFLowsToBeForwarded_Item_ExtIEs);
     } else {
         v.ie_extension = null;
     }
@@ -130,7 +148,7 @@ pub fn validateImpl(v: *const QoSFLowsToBeForwarded_Item) runtime.Error!void {
             for (items[0..item_i]) |prev| {
                 if (prev.id == item.id) return error.ConstraintViolation;
             }
-            root.validate_QoSFLowsToBeForwarded_Item_ExtIEs(&item) catch return error.ConstraintViolation;
+            internal.validate_QoSFLowsToBeForwarded_Item_ExtIEs(&item) catch return error.ConstraintViolation;
         }
     }
     return;

@@ -3,18 +3,62 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // CauseRadioNetwork is an ENUMERATED type
-pub const CauseRadioNetwork = i64;
+pub const CauseRadioNetwork = enum(i64) {
+    unspecified = 0,
+    unknown_or_already_allocated_gnb_cu_cp_ue_e1ap_id = 1,
+    unknown_or_already_allocated_gnb_cu_up_ue_e1ap_id = 2,
+    unknown_or_inconsistent_pair_of_ue_e1ap_id = 3,
+    interaction_with_other_procedure = 4,
+    ppdcp_count_wrap_around = 5,
+    not_supported_qci_value = 6,
+    not_supported_5_qi_value = 7,
+    encryption_algorithms_not_supported = 8,
+    integrity_protection_algorithms_not_supported = 9,
+    up_integrity_protection_not_possible = 10,
+    up_confidentiality_protection_not_possible = 11,
+    multiple_pdu_session_id_instances = 12,
+    unknown_pdu_session_id = 13,
+    multiple_qo_s_flow_id_instances = 14,
+    unknown_qo_s_flow_id = 15,
+    multiple_drb_id_instances = 16,
+    unknown_drb_id = 17,
+    invalid_qo_s_combination = 18,
+    procedure_cancelled = 19,
+    normal_release = 20,
+    no_radio_resources_available = 21,
+    action_desirable_for_radio_reasons = 22,
+    resources_not_available_for_the_slice = 23,
+    pdcp_configuration_not_supported = 24,
+    ue_dl_max_ip_data_rate_reason = 25,
+    up_integrity_protection_failure = 26,
+    release_due_to_pre_emption = 27,
+    rsn_not_available_for_the_up = 28,
+    npn_not_supported = 29,
+    report_characteristic_empty = 30,
+    existing_measurement_id = 31,
+    measurement_temporarily_not_available = 32,
+    measurement_not_supported_for_the_object = 33,
+    scg_activation_deactivation_failure = 34,
+    scg_deactivation_failure_due_to_data_transmission = 35,
+    unknown_or_already_allocated_g_nb_cu_cp_mbs_e1_ap_id = 36,
+    unknown_or_already_allocated_g_nb_cu_up_mbs_e1_ap_id = 37,
+    unknown_or_inconsistent_pair_of_mbs_e1_ap_id = 38,
+    unknown_or_inconsistent_mrb_id = 39,
+    _,
+};
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const CauseRadioNetwork) runtime.Error!void {
     b.setPath("CauseRadioNetwork");
-    if (v.* < 25) {
+    const _int: i64 = @intFromEnum(v.*);
+    if (_int < 25) {
         try b.encodeBoolean(false);
-        try b.encodeConstrainedInt(v.*, 0, 24);
+        try b.encodeConstrainedInt(_int, 0, 24);
     } else {
         try b.encodeBoolean(true);
-        try b.encodeNormallySmallLength(v.* - 25);
+        try b.encodeNormallySmallLength(_int - 25);
     }
 }
 
@@ -25,9 +69,38 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!CauseRadioNetwork {
     const ext = try b.decodeBoolean();
     if (ext) {
         const ns = try b.decodeNormallySmallLength();
-        return 25 + ns;
+        const _raw = std.math.add(i64, 25, ns) catch return b.fail(error.ConstraintViolation);
+        return @enumFromInt(_raw);
     }
-    return try b.decodeConstrainedInt(0, 24);
+    const _raw = try b.decodeConstrainedInt(0, 24);
+    return switch (_raw) {
+        0 => .unspecified,
+        1 => .unknown_or_already_allocated_gnb_cu_cp_ue_e1ap_id,
+        2 => .unknown_or_already_allocated_gnb_cu_up_ue_e1ap_id,
+        3 => .unknown_or_inconsistent_pair_of_ue_e1ap_id,
+        4 => .interaction_with_other_procedure,
+        5 => .ppdcp_count_wrap_around,
+        6 => .not_supported_qci_value,
+        7 => .not_supported_5_qi_value,
+        8 => .encryption_algorithms_not_supported,
+        9 => .integrity_protection_algorithms_not_supported,
+        10 => .up_integrity_protection_not_possible,
+        11 => .up_confidentiality_protection_not_possible,
+        12 => .multiple_pdu_session_id_instances,
+        13 => .unknown_pdu_session_id,
+        14 => .multiple_qo_s_flow_id_instances,
+        15 => .unknown_qo_s_flow_id,
+        16 => .multiple_drb_id_instances,
+        17 => .unknown_drb_id,
+        18 => .invalid_qo_s_combination,
+        19 => .procedure_cancelled,
+        20 => .normal_release,
+        21 => .no_radio_resources_available,
+        22 => .action_desirable_for_radio_reasons,
+        23 => .resources_not_available_for_the_slice,
+        24 => .pdcp_configuration_not_supported,
+        else => return b.fail(error.InvalidEnum),
+    };
 }
 
 pub fn validateImpl(v: *const CauseRadioNetwork) runtime.Error!void { _ = v; }

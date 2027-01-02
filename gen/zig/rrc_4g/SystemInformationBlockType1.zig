@@ -3,6 +3,9 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
+
+pub const SystemInformationBlockType1_Si_WindowLength = enum(i64) { ms1 = 0, ms2 = 1, ms5 = 2, ms10 = 3, ms15 = 4, ms20 = 5, ms40 = 6, };
 
 // SystemInformationBlockType1 is a SEQUENCE type
 pub const SystemInformationBlockType1 = struct {
@@ -12,25 +15,42 @@ pub const SystemInformationBlockType1 = struct {
     freq_band_indicator: root.FreqBandIndicator = 0,
     scheduling_info_list: root.SchedulingInfoList = &.{},
     tdd_config: ?root.TDD_Config = null,
-    si_window_length: i64 = 0,
+    si_window_length: SystemInformationBlockType1_Si_WindowLength = @as(SystemInformationBlockType1_Si_WindowLength, .ms1),
     system_info_value_tag: i64 = 0,
     non_critical_extension: ?root.SystemInformationBlockType1_v890_IEs = null,
     non_critical_extension_trailing_raw: ?runtime.BitString = null,
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
@@ -40,29 +60,30 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const SystemInformationBlockType1) ru
     try b.encodeBoolean(v.tdd_config != null);
     try b.encodeBoolean(v.non_critical_extension_trailing_raw != null);
     b.setPath("SystemInformationBlockType1.cellAccessRelatedInfo");
-    try root.encode_SystemInformationBlockType1_CellAccessRelatedInfo(b, &v.cell_access_related_info);
+    try internal.encode_SystemInformationBlockType1_CellAccessRelatedInfo(b, &v.cell_access_related_info);
     b.setPath("SystemInformationBlockType1.cellSelectionInfo");
-    try root.encode_SystemInformationBlockType1_CellSelectionInfo(b, &v.cell_selection_info);
+    try internal.encode_SystemInformationBlockType1_CellSelectionInfo(b, &v.cell_selection_info);
     if (v.p_max != null) {
         b.setPath("SystemInformationBlockType1.p-Max");
         if (v.p_max) |*val| {
             runtime.ignore(val);
-            try root.encode_P_Max(b, &val.*);
+            try internal.encode_P_Max(b, &val.*);
         }
     }
     b.setPath("SystemInformationBlockType1.freqBandIndicator");
-    try root.encode_FreqBandIndicator(b, &v.freq_band_indicator);
+    try internal.encode_FreqBandIndicator(b, &v.freq_band_indicator);
     b.setPath("SystemInformationBlockType1.schedulingInfoList");
-    try root.encode_SchedulingInfoList(b, &v.scheduling_info_list);
+    try internal.encode_SchedulingInfoList(b, &v.scheduling_info_list);
     if (v.tdd_config != null) {
         b.setPath("SystemInformationBlockType1.tdd-Config");
         if (v.tdd_config) |*val| {
             runtime.ignore(val);
-            try root.encode_TDD_Config(b, &val.*);
+            try internal.encode_TDD_Config(b, &val.*);
         }
     }
     b.setPath("SystemInformationBlockType1.si-WindowLength");
-    try b.encodeEnumerated(@as(i64, v.si_window_length), 7);
+    const _enum_int_140: i64 = @intFromEnum(v.si_window_length);
+    try b.encodeEnumerated(_enum_int_140, 7);
     b.setPath("SystemInformationBlockType1.systemInfoValueTag");
     try b.encodeConstrainedInt(@as(i64, v.system_info_value_tag), 0, 31);
     if (v.non_critical_extension_trailing_raw != null) {
@@ -82,27 +103,27 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SystemInformationBlockType1
     const _p_5 = try b.decodeBoolean();
     const _p_8 = try b.decodeBoolean();
     b.setPath("SystemInformationBlockType1.cellAccessRelatedInfo");
-    v.cell_access_related_info = try root.decode_SystemInformationBlockType1_CellAccessRelatedInfo(b);
+    v.cell_access_related_info = try internal.decode_SystemInformationBlockType1_CellAccessRelatedInfo(b);
     b.setPath("SystemInformationBlockType1.cellSelectionInfo");
-    v.cell_selection_info = try root.decode_SystemInformationBlockType1_CellSelectionInfo(b);
+    v.cell_selection_info = try internal.decode_SystemInformationBlockType1_CellSelectionInfo(b);
     if (_p_2) {
         b.setPath("SystemInformationBlockType1.p-Max");
-        v.p_max = try root.decode_P_Max(b);
+        v.p_max = try internal.decode_P_Max(b);
     } else {
         v.p_max = null;
     }
     b.setPath("SystemInformationBlockType1.freqBandIndicator");
-    v.freq_band_indicator = try root.decode_FreqBandIndicator(b);
+    v.freq_band_indicator = try internal.decode_FreqBandIndicator(b);
     b.setPath("SystemInformationBlockType1.schedulingInfoList");
-    v.scheduling_info_list = try root.decode_SchedulingInfoList(b);
+    v.scheduling_info_list = try internal.decode_SchedulingInfoList(b);
     if (_p_5) {
         b.setPath("SystemInformationBlockType1.tdd-Config");
-        v.tdd_config = try root.decode_TDD_Config(b);
+        v.tdd_config = try internal.decode_TDD_Config(b);
     } else {
         v.tdd_config = null;
     }
     b.setPath("SystemInformationBlockType1.si-WindowLength");
-    v.si_window_length = try b.decodeEnumerated(7);
+    v.si_window_length = @enumFromInt(try b.decodeEnumerated(7));
     b.setPath("SystemInformationBlockType1.systemInfoValueTag");
     v.system_info_value_tag = try b.decodeConstrainedInt(0, 31);
     if (_p_8) {

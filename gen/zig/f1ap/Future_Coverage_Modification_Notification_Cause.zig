@@ -3,18 +3,25 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // Future_Coverage_Modification_Notification_Cause is an ENUMERATED type
-pub const Future_Coverage_Modification_Notification_Cause = i64;
+pub const Future_Coverage_Modification_Notification_Cause = enum(i64) {
+    coverage = 0,
+    cell_edge_capacity = 1,
+    cancel = 2,
+    _,
+};
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const Future_Coverage_Modification_Notification_Cause) runtime.Error!void {
     b.setPath("Future_Coverage_Modification_Notification_Cause");
-    if (v.* < 3) {
+    const _int: i64 = @intFromEnum(v.*);
+    if (_int < 3) {
         try b.encodeBoolean(false);
-        try b.encodeConstrainedInt(v.*, 0, 2);
+        try b.encodeConstrainedInt(_int, 0, 2);
     } else {
         try b.encodeBoolean(true);
-        try b.encodeNormallySmallLength(v.* - 3);
+        try b.encodeNormallySmallLength(_int - 3);
     }
 }
 
@@ -25,9 +32,16 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!Future_Coverage_Modificatio
     const ext = try b.decodeBoolean();
     if (ext) {
         const ns = try b.decodeNormallySmallLength();
-        return 3 + ns;
+        const _raw = std.math.add(i64, 3, ns) catch return b.fail(error.ConstraintViolation);
+        return @enumFromInt(_raw);
     }
-    return try b.decodeConstrainedInt(0, 2);
+    const _raw = try b.decodeConstrainedInt(0, 2);
+    return switch (_raw) {
+        0 => .coverage,
+        1 => .cell_edge_capacity,
+        2 => .cancel,
+        else => return b.fail(error.InvalidEnum),
+    };
 }
 
 pub fn validateImpl(v: *const Future_Coverage_Modification_Notification_Cause) runtime.Error!void { _ = v; }

@@ -3,18 +3,26 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // HandoverReportType is an ENUMERATED type
-pub const HandoverReportType = i64;
+pub const HandoverReportType = enum(i64) {
+    ho_too_early = 0,
+    ho_to_wrong_cell = 1,
+    intersystempingpong = 2,
+    too_late_ch_owithcandidate_scg = 3,
+    _,
+};
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const HandoverReportType) runtime.Error!void {
     b.setPath("HandoverReportType");
-    if (v.* < 3) {
+    const _int: i64 = @intFromEnum(v.*);
+    if (_int < 3) {
         try b.encodeBoolean(false);
-        try b.encodeConstrainedInt(v.*, 0, 2);
+        try b.encodeConstrainedInt(_int, 0, 2);
     } else {
         try b.encodeBoolean(true);
-        try b.encodeNormallySmallLength(v.* - 3);
+        try b.encodeNormallySmallLength(_int - 3);
     }
 }
 
@@ -25,9 +33,16 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!HandoverReportType {
     const ext = try b.decodeBoolean();
     if (ext) {
         const ns = try b.decodeNormallySmallLength();
-        return 3 + ns;
+        const _raw = std.math.add(i64, 3, ns) catch return b.fail(error.ConstraintViolation);
+        return @enumFromInt(_raw);
     }
-    return try b.decodeConstrainedInt(0, 2);
+    const _raw = try b.decodeConstrainedInt(0, 2);
+    return switch (_raw) {
+        0 => .ho_too_early,
+        1 => .ho_to_wrong_cell,
+        2 => .intersystempingpong,
+        else => return b.fail(error.InvalidEnum),
+    };
 }
 
 pub fn validateImpl(v: *const HandoverReportType) runtime.Error!void { _ = v; }

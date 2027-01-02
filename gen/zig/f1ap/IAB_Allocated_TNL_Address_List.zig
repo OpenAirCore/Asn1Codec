@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // IAB_Allocated_TNL_Address_List is a SEQUENCE OF type
 pub const IAB_Allocated_TNL_Address_List = []root.IAB_Allocated_TNL_Address_List_ItemIEs;
@@ -11,7 +12,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const IAB_Allocated_TNL_Address_List)
     b.setPath("IAB_Allocated_TNL_Address_List");
     try runtime.encodeList(b, root.IAB_Allocated_TNL_Address_List_ItemIEs, v.*, 1, root.maxnoofTLAsIAB, false, struct {
         fn item(enc: *runtime.Encoder, item_val: *const root.IAB_Allocated_TNL_Address_List_ItemIEs) runtime.Error!void {
-            try root.encode_IAB_Allocated_TNL_Address_List_ItemIEs(enc, &item_val.*);
+            try internal.encode_IAB_Allocated_TNL_Address_List_ItemIEs(enc, &item_val.*);
         }
     }.item);
 }
@@ -22,7 +23,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!IAB_Allocated_TNL_Address_L
     b.setPath("IAB_Allocated_TNL_Address_List");
     return try runtime.decodeList(b, root.IAB_Allocated_TNL_Address_List_ItemIEs, 1, root.maxnoofTLAsIAB, false, struct {
         fn item(dec: *runtime.Decoder) runtime.Error!root.IAB_Allocated_TNL_Address_List_ItemIEs {
-            return try root.decode_IAB_Allocated_TNL_Address_List_ItemIEs(dec);
+            return try internal.decode_IAB_Allocated_TNL_Address_List_ItemIEs(dec);
         }
     }.item);
 }

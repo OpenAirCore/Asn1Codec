@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // DRB_Failed_To_Modify_List_NG_RAN is a SEQUENCE OF type
 pub const DRB_Failed_To_Modify_List_NG_RAN = []root.DRB_Failed_To_Modify_Item_NG_RAN;
@@ -11,7 +12,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const DRB_Failed_To_Modify_List_NG_RA
     b.setPath("DRB_Failed_To_Modify_List_NG_RAN");
     try runtime.encodeList(b, root.DRB_Failed_To_Modify_Item_NG_RAN, v.*, 1, root.maxnoofDRBs, false, struct {
         fn item(enc: *runtime.Encoder, item_val: *const root.DRB_Failed_To_Modify_Item_NG_RAN) runtime.Error!void {
-            try root.encode_DRB_Failed_To_Modify_Item_NG_RAN(enc, &item_val.*);
+            try internal.encode_DRB_Failed_To_Modify_Item_NG_RAN(enc, &item_val.*);
         }
     }.item);
 }
@@ -22,7 +23,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!DRB_Failed_To_Modify_List_N
     b.setPath("DRB_Failed_To_Modify_List_NG_RAN");
     return try runtime.decodeList(b, root.DRB_Failed_To_Modify_Item_NG_RAN, 1, root.maxnoofDRBs, false, struct {
         fn item(dec: *runtime.Decoder) runtime.Error!root.DRB_Failed_To_Modify_Item_NG_RAN {
-            return try root.decode_DRB_Failed_To_Modify_Item_NG_RAN(dec);
+            return try internal.decode_DRB_Failed_To_Modify_Item_NG_RAN(dec);
         }
     }.item);
 }

@@ -3,33 +3,57 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
+
+pub const NR_UE_TEG_ID_CapabilityPerBand_r17_Nr_UE_RxTEG_ID_MaxSupport_r17 = enum(i64) { n1 = 0, n2 = 1, n3 = 2, n4 = 3, n6 = 4, n8 = 5, };
+pub const NR_UE_TEG_ID_CapabilityPerBand_r17_Nr_UE_TxTEG_ID_MaxSupport_r17 = enum(i64) { n1 = 0, n2 = 1, n3 = 2, n4 = 3, n6 = 4, n8 = 5, };
+pub const NR_UE_TEG_ID_CapabilityPerBand_r17_Nr_UE_RxTxTEG_ID_MaxSupport_r17 = enum(i64) { n1 = 0, n2 = 1, n4 = 2, n6 = 3, n8 = 4, n12 = 5, n16 = 6, n24 = 7, n32 = 8, n36 = 9, n48 = 10, n64 = 11, };
+pub const NR_UE_TEG_ID_CapabilityPerBand_r17_MeasureSameDL_PRS_ResourceWithDifferentRxTEGs_r17 = enum(i64) { n2 = 0, n3 = 1, n4 = 2, n6 = 3, n8 = 4, };
+pub const NR_UE_TEG_ID_CapabilityPerBand_r17_MeasureSameDL_PRS_ResourceWithDifferentRxTEGsSimul_r17 = enum(i64) { n1 = 0, n2 = 1, n3 = 2, n4 = 3, n6 = 4, n8 = 5, };
 
 // NR_UE_TEG_ID_CapabilityPerBand_r17 is a SEQUENCE type
 pub const NR_UE_TEG_ID_CapabilityPerBand_r17 = struct {
     freq_band_indicator_nr_r17: root.FreqBandIndicatorNR_r16 = 0,
-    nr_ue_rx_teg_id_max_support_r17: ?i64 = null,
-    nr_ue_tx_teg_id_max_support_r17: ?i64 = null,
-    nr_ue_rx_tx_teg_id_max_support_r17: ?i64 = null,
-    measure_same_dl_prs_resource_with_different_rx_te_gs_r17: ?i64 = null,
-    measure_same_dl_prs_resource_with_different_rx_te_gs_simul_r17: ?i64 = null,
+    nr_ue_rx_teg_id_max_support_r17: ?NR_UE_TEG_ID_CapabilityPerBand_r17_Nr_UE_RxTEG_ID_MaxSupport_r17 = null,
+    nr_ue_tx_teg_id_max_support_r17: ?NR_UE_TEG_ID_CapabilityPerBand_r17_Nr_UE_TxTEG_ID_MaxSupport_r17 = null,
+    nr_ue_rx_tx_teg_id_max_support_r17: ?NR_UE_TEG_ID_CapabilityPerBand_r17_Nr_UE_RxTxTEG_ID_MaxSupport_r17 = null,
+    measure_same_dl_prs_resource_with_different_rx_te_gs_r17: ?NR_UE_TEG_ID_CapabilityPerBand_r17_MeasureSameDL_PRS_ResourceWithDifferentRxTEGs_r17 = null,
+    measure_same_dl_prs_resource_with_different_rx_te_gs_simul_r17: ?NR_UE_TEG_ID_CapabilityPerBand_r17_MeasureSameDL_PRS_ResourceWithDifferentRxTEGsSimul_r17 = null,
     unknown_extension_payloads: []?[]u8 = &.{},
     unknown_extension_raw: runtime.BitString = .{},
     pub fn useTypedExtensions(self: *@This()) void { self.unknown_extension_raw = .{}; }
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
@@ -43,40 +67,45 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const NR_UE_TEG_ID_CapabilityPerBand_
     try b.encodeBoolean(v.measure_same_dl_prs_resource_with_different_rx_te_gs_r17 != null);
     try b.encodeBoolean(v.measure_same_dl_prs_resource_with_different_rx_te_gs_simul_r17 != null);
     b.setPath("NR_UE_TEG_ID_CapabilityPerBand_r17.freqBandIndicatorNR-r17");
-    try root.encode_FreqBandIndicatorNR_r16(b, &v.freq_band_indicator_nr_r17);
+    try internal.encode_FreqBandIndicatorNR_r16(b, &v.freq_band_indicator_nr_r17);
     if (v.nr_ue_rx_teg_id_max_support_r17 != null) {
         b.setPath("NR_UE_TEG_ID_CapabilityPerBand_r17.nr-UE-RxTEG-ID-MaxSupport-r17");
         if (v.nr_ue_rx_teg_id_max_support_r17) |*val| {
             runtime.ignore(val);
-            try b.encodeEnumerated(@as(i64, val.*), 6);
+            const _enum_int_190: i64 = @intFromEnum(val.*);
+            try b.encodeEnumerated(_enum_int_190, 6);
         }
     }
     if (v.nr_ue_tx_teg_id_max_support_r17 != null) {
         b.setPath("NR_UE_TEG_ID_CapabilityPerBand_r17.nr-UE-TxTEG-ID-MaxSupport-r17");
         if (v.nr_ue_tx_teg_id_max_support_r17) |*val| {
             runtime.ignore(val);
-            try b.encodeEnumerated(@as(i64, val.*), 6);
+            const _enum_int_191: i64 = @intFromEnum(val.*);
+            try b.encodeEnumerated(_enum_int_191, 6);
         }
     }
     if (v.nr_ue_rx_tx_teg_id_max_support_r17 != null) {
         b.setPath("NR_UE_TEG_ID_CapabilityPerBand_r17.nr-UE-RxTxTEG-ID-MaxSupport-r17");
         if (v.nr_ue_rx_tx_teg_id_max_support_r17) |*val| {
             runtime.ignore(val);
-            try b.encodeEnumerated(@as(i64, val.*), 12);
+            const _enum_int_192: i64 = @intFromEnum(val.*);
+            try b.encodeEnumerated(_enum_int_192, 12);
         }
     }
     if (v.measure_same_dl_prs_resource_with_different_rx_te_gs_r17 != null) {
         b.setPath("NR_UE_TEG_ID_CapabilityPerBand_r17.measureSameDL-PRS-ResourceWithDifferentRxTEGs-r17");
         if (v.measure_same_dl_prs_resource_with_different_rx_te_gs_r17) |*val| {
             runtime.ignore(val);
-            try b.encodeEnumerated(@as(i64, val.*), 5);
+            const _enum_int_193: i64 = @intFromEnum(val.*);
+            try b.encodeEnumerated(_enum_int_193, 5);
         }
     }
     if (v.measure_same_dl_prs_resource_with_different_rx_te_gs_simul_r17 != null) {
         b.setPath("NR_UE_TEG_ID_CapabilityPerBand_r17.measureSameDL-PRS-ResourceWithDifferentRxTEGsSimul-r17");
         if (v.measure_same_dl_prs_resource_with_different_rx_te_gs_simul_r17) |*val| {
             runtime.ignore(val);
-            try b.encodeEnumerated(@as(i64, val.*), 6);
+            const _enum_int_194: i64 = @intFromEnum(val.*);
+            try b.encodeEnumerated(_enum_int_194, 6);
         }
     }
     if (has_extensions) {
@@ -116,34 +145,34 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!NR_UE_TEG_ID_CapabilityPerB
     const _p_4 = try b.decodeBoolean();
     const _p_5 = try b.decodeBoolean();
     b.setPath("NR_UE_TEG_ID_CapabilityPerBand_r17.freqBandIndicatorNR-r17");
-    v.freq_band_indicator_nr_r17 = try root.decode_FreqBandIndicatorNR_r16(b);
+    v.freq_band_indicator_nr_r17 = try internal.decode_FreqBandIndicatorNR_r16(b);
     if (_p_1) {
         b.setPath("NR_UE_TEG_ID_CapabilityPerBand_r17.nr-UE-RxTEG-ID-MaxSupport-r17");
-        v.nr_ue_rx_teg_id_max_support_r17 = try b.decodeEnumerated(6);
+        v.nr_ue_rx_teg_id_max_support_r17 = @enumFromInt(try b.decodeEnumerated(6));
     } else {
         v.nr_ue_rx_teg_id_max_support_r17 = null;
     }
     if (_p_2) {
         b.setPath("NR_UE_TEG_ID_CapabilityPerBand_r17.nr-UE-TxTEG-ID-MaxSupport-r17");
-        v.nr_ue_tx_teg_id_max_support_r17 = try b.decodeEnumerated(6);
+        v.nr_ue_tx_teg_id_max_support_r17 = @enumFromInt(try b.decodeEnumerated(6));
     } else {
         v.nr_ue_tx_teg_id_max_support_r17 = null;
     }
     if (_p_3) {
         b.setPath("NR_UE_TEG_ID_CapabilityPerBand_r17.nr-UE-RxTxTEG-ID-MaxSupport-r17");
-        v.nr_ue_rx_tx_teg_id_max_support_r17 = try b.decodeEnumerated(12);
+        v.nr_ue_rx_tx_teg_id_max_support_r17 = @enumFromInt(try b.decodeEnumerated(12));
     } else {
         v.nr_ue_rx_tx_teg_id_max_support_r17 = null;
     }
     if (_p_4) {
         b.setPath("NR_UE_TEG_ID_CapabilityPerBand_r17.measureSameDL-PRS-ResourceWithDifferentRxTEGs-r17");
-        v.measure_same_dl_prs_resource_with_different_rx_te_gs_r17 = try b.decodeEnumerated(5);
+        v.measure_same_dl_prs_resource_with_different_rx_te_gs_r17 = @enumFromInt(try b.decodeEnumerated(5));
     } else {
         v.measure_same_dl_prs_resource_with_different_rx_te_gs_r17 = null;
     }
     if (_p_5) {
         b.setPath("NR_UE_TEG_ID_CapabilityPerBand_r17.measureSameDL-PRS-ResourceWithDifferentRxTEGsSimul-r17");
-        v.measure_same_dl_prs_resource_with_different_rx_te_gs_simul_r17 = try b.decodeEnumerated(6);
+        v.measure_same_dl_prs_resource_with_different_rx_te_gs_simul_r17 = @enumFromInt(try b.decodeEnumerated(6));
     } else {
         v.measure_same_dl_prs_resource_with_different_rx_te_gs_simul_r17 = null;
     }

@@ -3,35 +3,58 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
+
+pub const PCCH_Config_DefaultPagingCycle = enum(i64) { rf32 = 0, rf64 = 1, rf128 = 2, rf256 = 3, };
+pub const PCCH_Config_NB = enum(i64) { four_t = 0, two_t = 1, one_t = 2, half_t = 3, quarter_t = 4, one_eighth_t = 5, one_sixteenth_t = 6, one_thirty_second_t = 7, };
 
 // PCCH_Config is a SEQUENCE type
 pub const PCCH_Config = struct {
-    default_paging_cycle: i64 = 0,
-    nb: i64 = 0,
+    default_paging_cycle: PCCH_Config_DefaultPagingCycle = @as(PCCH_Config_DefaultPagingCycle, .rf32),
+    nb: PCCH_Config_NB = @as(PCCH_Config_NB, .four_t),
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const PCCH_Config) runtime.Error!void {
     b.setPath("PCCH_Config");
     b.setPath("PCCH_Config.defaultPagingCycle");
-    try b.encodeEnumerated(@as(i64, v.default_paging_cycle), 4);
+    const _enum_int_455: i64 = @intFromEnum(v.default_paging_cycle);
+    try b.encodeEnumerated(_enum_int_455, 4);
     b.setPath("PCCH_Config.nB");
-    try b.encodeEnumerated(@as(i64, v.nb), 8);
+    const _enum_int_456: i64 = @intFromEnum(v.nb);
+    try b.encodeEnumerated(_enum_int_456, 8);
 }
 
 pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!PCCH_Config {
@@ -40,9 +63,9 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!PCCH_Config {
     b.setPath("PCCH_Config");
     var v: PCCH_Config = .{};
     b.setPath("PCCH_Config.defaultPagingCycle");
-    v.default_paging_cycle = try b.decodeEnumerated(4);
+    v.default_paging_cycle = @enumFromInt(try b.decodeEnumerated(4));
     b.setPath("PCCH_Config.nB");
-    v.nb = try b.decodeEnumerated(8);
+    v.nb = @enumFromInt(try b.decodeEnumerated(8));
     return v;
 }
 

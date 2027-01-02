@@ -3,20 +3,40 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // PUCCH_MaxCodeRate is an ENUMERATED type
-pub const PUCCH_MaxCodeRate = i64;
+pub const PUCCH_MaxCodeRate = enum(i64) {
+    zero_dot08 = 0,
+    zero_dot15 = 1,
+    zero_dot25 = 2,
+    zero_dot35 = 3,
+    zero_dot45 = 4,
+    zero_dot60 = 5,
+    zero_dot80 = 6,
+};
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const PUCCH_MaxCodeRate) runtime.Error!void {
     b.setPath("PUCCH_MaxCodeRate");
-    try b.encodeEnumerated(v.*, 7);
+    const _int: i64 = @intFromEnum(v.*);
+    try b.encodeEnumerated(_int, 7);
 }
 
 pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!PUCCH_MaxCodeRate {
     try b.enter();
     defer b.leave();
     b.setPath("PUCCH_MaxCodeRate");
-    return try b.decodeEnumerated(7);
+    const _raw = try b.decodeEnumerated(7);
+    return switch (_raw) {
+        0 => .zero_dot08,
+        1 => .zero_dot15,
+        2 => .zero_dot25,
+        3 => .zero_dot35,
+        4 => .zero_dot45,
+        5 => .zero_dot60,
+        6 => .zero_dot80,
+        else => return b.fail(error.InvalidEnum),
+    };
 }
 
 pub fn validateImpl(v: *const PUCCH_MaxCodeRate) runtime.Error!void { _ = v; }

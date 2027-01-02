@@ -3,32 +3,53 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
+
+pub const ReportSFTD_NR_ReportSFTD_NeighMeas = enum(i64) { true = 0, };
+pub const ReportSFTD_NR_Drx_SFTD_NeighMeas = enum(i64) { true = 0, };
 
 // ReportSFTD_NR is a SEQUENCE type
 pub const ReportSFTD_NR = struct {
     report_sftd_meas: bool = false,
     report_rsrp: bool = false,
-    report_sftd_neigh_meas: ?i64 = null,
-    drx_sftd_neigh_meas: ?i64 = null,
+    report_sftd_neigh_meas: ?ReportSFTD_NR_ReportSFTD_NeighMeas = null,
+    drx_sftd_neigh_meas: ?ReportSFTD_NR_Drx_SFTD_NeighMeas = null,
     cells_for_which_to_report_sftd: ?[]root.PhysCellId = null,
     unknown_extension_payloads: []?[]u8 = &.{},
     unknown_extension_raw: runtime.BitString = .{},
     pub fn useTypedExtensions(self: *@This()) void { self.unknown_extension_raw = .{}; }
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
@@ -72,21 +93,23 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const ReportSFTD_NR) runtime.Error!vo
                 group_payload_0.setPath("ReportSFTD_NR.reportSFTD-NeighMeas");
                 if (v.report_sftd_neigh_meas) |*val| {
                     runtime.ignore(val);
-                    try group_payload_0.encodeEnumerated(@as(i64, val.*), 1);
+                    const _enum_int_581: i64 = @intFromEnum(val.*);
+                    try group_payload_0.encodeEnumerated(_enum_int_581, 1);
                 }
             }
             if (v.drx_sftd_neigh_meas != null) {
                 group_payload_0.setPath("ReportSFTD_NR.drx-SFTD-NeighMeas");
                 if (v.drx_sftd_neigh_meas) |*val| {
                     runtime.ignore(val);
-                    try group_payload_0.encodeEnumerated(@as(i64, val.*), 1);
+                    const _enum_int_582: i64 = @intFromEnum(val.*);
+                    try group_payload_0.encodeEnumerated(_enum_int_582, 1);
                 }
             }
             if (v.cells_for_which_to_report_sftd != null) {
                 group_payload_0.setPath("ReportSFTD_NR.cellsForWhichToReportSFTD");
                 if (v.cells_for_which_to_report_sftd) |*val| {
                     runtime.ignore(val);
-                    try runtime.encodeList(group_payload_0, root.PhysCellId, val.*, 1, root.maxCellSFTD, false, root.encode_PhysCellId);
+                    try runtime.encodeList(group_payload_0, root.PhysCellId, val.*, 1, root.maxCellSFTD, false, internal.encode_PhysCellId);
                 }
             }
             const _group_bytes = group_payload_0.bytes();
@@ -149,19 +172,19 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!ReportSFTD_NR {
                     const p_2 = try payload.decodeBoolean();
                     if (p_0) {
                         payload.setPath("ReportSFTD_NR.reportSFTD-NeighMeas");
-                        v.report_sftd_neigh_meas = try payload.decodeEnumerated(1);
+                        v.report_sftd_neigh_meas = @enumFromInt(try payload.decodeEnumerated(1));
                     } else {
                         v.report_sftd_neigh_meas = null;
                     }
                     if (p_1) {
                         payload.setPath("ReportSFTD_NR.drx-SFTD-NeighMeas");
-                        v.drx_sftd_neigh_meas = try payload.decodeEnumerated(1);
+                        v.drx_sftd_neigh_meas = @enumFromInt(try payload.decodeEnumerated(1));
                     } else {
                         v.drx_sftd_neigh_meas = null;
                     }
                     if (p_2) {
                         payload.setPath("ReportSFTD_NR.cellsForWhichToReportSFTD");
-                        v.cells_for_which_to_report_sftd = try runtime.decodeList(payload, root.PhysCellId, 1, root.maxCellSFTD, false, root.decode_PhysCellId);
+                        v.cells_for_which_to_report_sftd = try runtime.decodeList(payload, root.PhysCellId, 1, root.maxCellSFTD, false, internal.decode_PhysCellId);
                     } else {
                         v.cells_for_which_to_report_sftd = null;
                     }

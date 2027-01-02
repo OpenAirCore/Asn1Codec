@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // ScgFailureInformationReport_IEsValue is a CHOICE type for ScgFailureInformationReport_IEs values
 pub const ScgFailureInformationReport_IEsValue = union(enum) {
@@ -14,20 +15,37 @@ pub const ScgFailureInformationReport_IEsValue = union(enum) {
     cpac_configuration: *root.CPACConfiguration,
     time_scg_failure: *root.TimeSCG_Failure,
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
@@ -46,22 +64,22 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const ScgFailureInformationReport_IEs
     switch (v.*) {
         .none => {},
         .ng_ra_nnode_ue_xn_apid => |payload| {
-            try root.encode_NG_RANnodeUEXnAPID(b, payload);
+            try internal.encode_NG_RANnodeUEXnAPID(b, payload);
         },
         .global_ng_ran_cell_id => |payload| {
-            try root.encode_GlobalNG_RANCell_ID(b, payload);
+            try internal.encode_GlobalNG_RANCell_ID(b, payload);
         },
         .scg_failure_report_container => |payload| {
-            try root.encode_SCGFailureReportContainer(b, payload);
+            try internal.encode_SCGFailureReportContainer(b, payload);
         },
         .sn_mobility_information => |payload| {
-            try root.encode_SNMobilityInformation(b, payload);
+            try internal.encode_SNMobilityInformation(b, payload);
         },
         .cpac_configuration => |payload| {
-            try root.encode_CPACConfiguration(b, payload);
+            try internal.encode_CPACConfiguration(b, payload);
         },
         .time_scg_failure => |payload| {
-            try root.encode_TimeSCG_Failure(b, payload);
+            try internal.encode_TimeSCG_Failure(b, payload);
         },
     }
 }
@@ -75,7 +93,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!ScgFailureInformationReport
         0 => {
             if (b.encoding == .aper) b.alignToByte();
             var val_tmp: root.NG_RANnodeUEXnAPID = undefined;
-            val_tmp = try root.decode_NG_RANnodeUEXnAPID(b);
+            val_tmp = try internal.decode_NG_RANnodeUEXnAPID(b);
             const ptr = try b.create(root.NG_RANnodeUEXnAPID);
             ptr.* = val_tmp;
             return .{ .ng_ra_nnode_ue_xn_apid = ptr };
@@ -83,7 +101,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!ScgFailureInformationReport
         1 => {
             if (b.encoding == .aper) b.alignToByte();
             var val_tmp: root.GlobalNG_RANCell_ID = undefined;
-            val_tmp = try root.decode_GlobalNG_RANCell_ID(b);
+            val_tmp = try internal.decode_GlobalNG_RANCell_ID(b);
             const ptr = try b.create(root.GlobalNG_RANCell_ID);
             ptr.* = val_tmp;
             return .{ .global_ng_ran_cell_id = ptr };
@@ -91,7 +109,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!ScgFailureInformationReport
         2 => {
             if (b.encoding == .aper) b.alignToByte();
             var val_tmp: root.SCGFailureReportContainer = undefined;
-            val_tmp = try root.decode_SCGFailureReportContainer(b);
+            val_tmp = try internal.decode_SCGFailureReportContainer(b);
             const ptr = try b.create(root.SCGFailureReportContainer);
             ptr.* = val_tmp;
             return .{ .scg_failure_report_container = ptr };
@@ -99,7 +117,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!ScgFailureInformationReport
         3 => {
             if (b.encoding == .aper) b.alignToByte();
             var val_tmp: root.SNMobilityInformation = undefined;
-            val_tmp = try root.decode_SNMobilityInformation(b);
+            val_tmp = try internal.decode_SNMobilityInformation(b);
             const ptr = try b.create(root.SNMobilityInformation);
             ptr.* = val_tmp;
             return .{ .sn_mobility_information = ptr };
@@ -107,7 +125,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!ScgFailureInformationReport
         4 => {
             if (b.encoding == .aper) b.alignToByte();
             var val_tmp: root.CPACConfiguration = undefined;
-            val_tmp = try root.decode_CPACConfiguration(b);
+            val_tmp = try internal.decode_CPACConfiguration(b);
             const ptr = try b.create(root.CPACConfiguration);
             ptr.* = val_tmp;
             return .{ .cpac_configuration = ptr };
@@ -115,7 +133,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!ScgFailureInformationReport
         5 => {
             if (b.encoding == .aper) b.alignToByte();
             var val_tmp: root.TimeSCG_Failure = undefined;
-            val_tmp = try root.decode_TimeSCG_Failure(b);
+            val_tmp = try internal.decode_TimeSCG_Failure(b);
             const ptr = try b.create(root.TimeSCG_Failure);
             ptr.* = val_tmp;
             return .{ .time_scg_failure = ptr };

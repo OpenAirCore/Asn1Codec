@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // E_CID_MeasuredResults_List is a SEQUENCE OF type
 pub const E_CID_MeasuredResults_List = []root.E_CID_MeasuredResults_Item;
@@ -11,7 +12,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const E_CID_MeasuredResults_List) run
     b.setPath("E_CID_MeasuredResults_List");
     try runtime.encodeList(b, root.E_CID_MeasuredResults_Item, v.*, 1, 64, false, struct {
         fn item(enc: *runtime.Encoder, item_val: *const root.E_CID_MeasuredResults_Item) runtime.Error!void {
-            try root.encode_E_CID_MeasuredResults_Item(enc, &item_val.*);
+            try internal.encode_E_CID_MeasuredResults_Item(enc, &item_val.*);
         }
     }.item);
 }
@@ -22,7 +23,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!E_CID_MeasuredResults_List 
     b.setPath("E_CID_MeasuredResults_List");
     return try runtime.decodeList(b, root.E_CID_MeasuredResults_Item, 1, 64, false, struct {
         fn item(dec: *runtime.Decoder) runtime.Error!root.E_CID_MeasuredResults_Item {
-            return try root.decode_E_CID_MeasuredResults_Item(dec);
+            return try internal.decode_E_CID_MeasuredResults_Item(dec);
         }
     }.item);
 }

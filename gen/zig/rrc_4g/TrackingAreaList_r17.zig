@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // TrackingAreaList_r17 is a SEQUENCE OF type
 pub const TrackingAreaList_r17 = []root.TrackingAreaCode;
@@ -11,7 +12,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const TrackingAreaList_r17) runtime.E
     b.setPath("TrackingAreaList_r17");
     try runtime.encodeList(b, root.TrackingAreaCode, v.*, 1, 12, false, struct {
         fn item(enc: *runtime.Encoder, item_val: *const root.TrackingAreaCode) runtime.Error!void {
-            try root.encode_TrackingAreaCode(enc, &item_val.*);
+            try internal.encode_TrackingAreaCode(enc, &item_val.*);
         }
     }.item);
 }
@@ -22,7 +23,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!TrackingAreaList_r17 {
     b.setPath("TrackingAreaList_r17");
     return try runtime.decodeList(b, root.TrackingAreaCode, 1, 12, false, struct {
         fn item(dec: *runtime.Decoder) runtime.Error!root.TrackingAreaCode {
-            return try root.decode_TrackingAreaCode(dec);
+            return try internal.decode_TrackingAreaCode(dec);
         }
     }.item);
 }

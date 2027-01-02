@@ -3,6 +3,10 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
+
+pub const SL_SyncConfigNFreq_r13_Gnss_Sync_r14 = enum(i64) { true = 0, };
+pub const SL_SyncConfigNFreq_r13_Slss_TxDisabled_r15 = enum(i64) { true = 0, };
 
 // SL_SyncConfigNFreq_r13 is a SEQUENCE type
 pub const SL_SyncConfigNFreq_r13 = struct {
@@ -10,28 +14,45 @@ pub const SL_SyncConfigNFreq_r13 = struct {
     tx_parameters_r13: ?root.SL_SyncConfigNFreq_r13_TxParameters_r13 = null,
     rx_parameters_r13: ?root.SL_SyncConfigNFreq_r13_RxParameters_r13 = null,
     sync_offset_indicator_v1430: ?root.SL_OffsetIndicatorSync_v1430 = null,
-    gnss_sync_r14: ?i64 = null,
+    gnss_sync_r14: ?SL_SyncConfigNFreq_r13_Gnss_Sync_r14 = null,
     sync_offset_indicator2_r14: ?root.SL_OffsetIndicatorSync_r14 = null,
     sync_offset_indicator3_r14: ?root.SL_OffsetIndicatorSync_r14 = null,
-    slss_tx_disabled_r15: ?i64 = null,
+    slss_tx_disabled_r15: ?SL_SyncConfigNFreq_r13_Slss_TxDisabled_r15 = null,
     unknown_extension_payloads: []?[]u8 = &.{},
     unknown_extension_raw: runtime.BitString = .{},
     pub fn useTypedExtensions(self: *@This()) void { self.unknown_extension_raw = .{}; }
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
@@ -51,21 +72,21 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const SL_SyncConfigNFreq_r13) runtime
         b.setPath("SL_SyncConfigNFreq_r13.asyncParameters-r13");
         if (v.async_parameters_r13) |*val| {
             runtime.ignore(val);
-            try root.encode_SL_SyncConfigNFreq_r13_AsyncParameters_r13(b, &val.*);
+            try internal.encode_SL_SyncConfigNFreq_r13_AsyncParameters_r13(b, &val.*);
         }
     }
     if (v.tx_parameters_r13 != null) {
         b.setPath("SL_SyncConfigNFreq_r13.txParameters-r13");
         if (v.tx_parameters_r13) |*val| {
             runtime.ignore(val);
-            try root.encode_SL_SyncConfigNFreq_r13_TxParameters_r13(b, &val.*);
+            try internal.encode_SL_SyncConfigNFreq_r13_TxParameters_r13(b, &val.*);
         }
     }
     if (v.rx_parameters_r13 != null) {
         b.setPath("SL_SyncConfigNFreq_r13.rxParameters-r13");
         if (v.rx_parameters_r13) |*val| {
             runtime.ignore(val);
-            try root.encode_SL_SyncConfigNFreq_r13_RxParameters_r13(b, &val.*);
+            try internal.encode_SL_SyncConfigNFreq_r13_RxParameters_r13(b, &val.*);
         }
     }
     if (has_extensions) {
@@ -96,14 +117,15 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const SL_SyncConfigNFreq_r13) runtime
                 group_payload_0.setPath("SL_SyncConfigNFreq_r13.syncOffsetIndicator-v1430");
                 if (v.sync_offset_indicator_v1430) |*val| {
                     runtime.ignore(val);
-                    try root.encode_SL_OffsetIndicatorSync_v1430(group_payload_0, &val.*);
+                    try internal.encode_SL_OffsetIndicatorSync_v1430(group_payload_0, &val.*);
                 }
             }
             if (v.gnss_sync_r14 != null) {
                 group_payload_0.setPath("SL_SyncConfigNFreq_r13.gnss-Sync-r14");
                 if (v.gnss_sync_r14) |*val| {
                     runtime.ignore(val);
-                    try group_payload_0.encodeEnumerated(@as(i64, val.*), 1);
+                    const _enum_int_1301: i64 = @intFromEnum(val.*);
+                    try group_payload_0.encodeEnumerated(_enum_int_1301, 1);
                 }
             }
             const _group_bytes = group_payload_0.bytes();
@@ -125,14 +147,14 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const SL_SyncConfigNFreq_r13) runtime
                 group_payload_1.setPath("SL_SyncConfigNFreq_r13.syncOffsetIndicator2-r14");
                 if (v.sync_offset_indicator2_r14) |*val| {
                     runtime.ignore(val);
-                    try root.encode_SL_OffsetIndicatorSync_r14(group_payload_1, &val.*);
+                    try internal.encode_SL_OffsetIndicatorSync_r14(group_payload_1, &val.*);
                 }
             }
             if (v.sync_offset_indicator3_r14 != null) {
                 group_payload_1.setPath("SL_SyncConfigNFreq_r13.syncOffsetIndicator3-r14");
                 if (v.sync_offset_indicator3_r14) |*val| {
                     runtime.ignore(val);
-                    try root.encode_SL_OffsetIndicatorSync_r14(group_payload_1, &val.*);
+                    try internal.encode_SL_OffsetIndicatorSync_r14(group_payload_1, &val.*);
                 }
             }
             const _group_bytes = group_payload_1.bytes();
@@ -153,7 +175,8 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const SL_SyncConfigNFreq_r13) runtime
                 group_payload_2.setPath("SL_SyncConfigNFreq_r13.slss-TxDisabled-r15");
                 if (v.slss_tx_disabled_r15) |*val| {
                     runtime.ignore(val);
-                    try group_payload_2.encodeEnumerated(@as(i64, val.*), 1);
+                    const _enum_int_1302: i64 = @intFromEnum(val.*);
+                    try group_payload_2.encodeEnumerated(_enum_int_1302, 1);
                 }
             }
             const _group_bytes = group_payload_2.bytes();
@@ -186,19 +209,19 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SL_SyncConfigNFreq_r13 {
     const _p_2 = try b.decodeBoolean();
     if (_p_0) {
         b.setPath("SL_SyncConfigNFreq_r13.asyncParameters-r13");
-        v.async_parameters_r13 = try root.decode_SL_SyncConfigNFreq_r13_AsyncParameters_r13(b);
+        v.async_parameters_r13 = try internal.decode_SL_SyncConfigNFreq_r13_AsyncParameters_r13(b);
     } else {
         v.async_parameters_r13 = null;
     }
     if (_p_1) {
         b.setPath("SL_SyncConfigNFreq_r13.txParameters-r13");
-        v.tx_parameters_r13 = try root.decode_SL_SyncConfigNFreq_r13_TxParameters_r13(b);
+        v.tx_parameters_r13 = try internal.decode_SL_SyncConfigNFreq_r13_TxParameters_r13(b);
     } else {
         v.tx_parameters_r13 = null;
     }
     if (_p_2) {
         b.setPath("SL_SyncConfigNFreq_r13.rxParameters-r13");
-        v.rx_parameters_r13 = try root.decode_SL_SyncConfigNFreq_r13_RxParameters_r13(b);
+        v.rx_parameters_r13 = try internal.decode_SL_SyncConfigNFreq_r13_RxParameters_r13(b);
     } else {
         v.rx_parameters_r13 = null;
     }
@@ -234,13 +257,13 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SL_SyncConfigNFreq_r13 {
                     const p_1 = try payload.decodeBoolean();
                     if (p_0) {
                         payload.setPath("SL_SyncConfigNFreq_r13.syncOffsetIndicator-v1430");
-                        v.sync_offset_indicator_v1430 = try root.decode_SL_OffsetIndicatorSync_v1430(payload);
+                        v.sync_offset_indicator_v1430 = try internal.decode_SL_OffsetIndicatorSync_v1430(payload);
                     } else {
                         v.sync_offset_indicator_v1430 = null;
                     }
                     if (p_1) {
                         payload.setPath("SL_SyncConfigNFreq_r13.gnss-Sync-r14");
-                        v.gnss_sync_r14 = try payload.decodeEnumerated(1);
+                        v.gnss_sync_r14 = @enumFromInt(try payload.decodeEnumerated(1));
                     } else {
                         v.gnss_sync_r14 = null;
                     }
@@ -250,13 +273,13 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SL_SyncConfigNFreq_r13 {
                     const p_1 = try payload.decodeBoolean();
                     if (p_0) {
                         payload.setPath("SL_SyncConfigNFreq_r13.syncOffsetIndicator2-r14");
-                        v.sync_offset_indicator2_r14 = try root.decode_SL_OffsetIndicatorSync_r14(payload);
+                        v.sync_offset_indicator2_r14 = try internal.decode_SL_OffsetIndicatorSync_r14(payload);
                     } else {
                         v.sync_offset_indicator2_r14 = null;
                     }
                     if (p_1) {
                         payload.setPath("SL_SyncConfigNFreq_r13.syncOffsetIndicator3-r14");
-                        v.sync_offset_indicator3_r14 = try root.decode_SL_OffsetIndicatorSync_r14(payload);
+                        v.sync_offset_indicator3_r14 = try internal.decode_SL_OffsetIndicatorSync_r14(payload);
                     } else {
                         v.sync_offset_indicator3_r14 = null;
                     }
@@ -265,7 +288,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SL_SyncConfigNFreq_r13 {
                     const p_0 = try payload.decodeBoolean();
                     if (p_0) {
                         payload.setPath("SL_SyncConfigNFreq_r13.slss-TxDisabled-r15");
-                        v.slss_tx_disabled_r15 = try payload.decodeEnumerated(1);
+                        v.slss_tx_disabled_r15 = @enumFromInt(try payload.decodeEnumerated(1));
                     } else {
                         v.slss_tx_disabled_r15 = null;
                     }

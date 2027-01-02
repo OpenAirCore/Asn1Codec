@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // MBS_SessionTNLInfo5GCList is a SEQUENCE OF type
 pub const MBS_SessionTNLInfo5GCList = []root.MBS_SessionTNLInfo5GCItem;
@@ -11,7 +12,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const MBS_SessionTNLInfo5GCList) runt
     b.setPath("MBS_SessionTNLInfo5GCList");
     try runtime.encodeList(b, root.MBS_SessionTNLInfo5GCItem, v.*, 1, root.maxnoofMBSServiceAreaInformation, false, struct {
         fn item(enc: *runtime.Encoder, item_val: *const root.MBS_SessionTNLInfo5GCItem) runtime.Error!void {
-            try root.encode_MBS_SessionTNLInfo5GCItem(enc, &item_val.*);
+            try internal.encode_MBS_SessionTNLInfo5GCItem(enc, &item_val.*);
         }
     }.item);
 }
@@ -22,7 +23,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!MBS_SessionTNLInfo5GCList {
     b.setPath("MBS_SessionTNLInfo5GCList");
     return try runtime.decodeList(b, root.MBS_SessionTNLInfo5GCItem, 1, root.maxnoofMBSServiceAreaInformation, false, struct {
         fn item(dec: *runtime.Decoder) runtime.Error!root.MBS_SessionTNLInfo5GCItem {
-            return try root.decode_MBS_SessionTNLInfo5GCItem(dec);
+            return try internal.decode_MBS_SessionTNLInfo5GCItem(dec);
         }
     }.item);
 }

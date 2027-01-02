@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // CNTypeRestrictionsForEquivalent is a SEQUENCE OF type
 pub const CNTypeRestrictionsForEquivalent = []root.CNTypeRestrictionsForEquivalentItem;
@@ -11,7 +12,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const CNTypeRestrictionsForEquivalent
     b.setPath("CNTypeRestrictionsForEquivalent");
     try runtime.encodeList(b, root.CNTypeRestrictionsForEquivalentItem, v.*, 1, root.maxnoofEPLMNs, false, struct {
         fn item(enc: *runtime.Encoder, item_val: *const root.CNTypeRestrictionsForEquivalentItem) runtime.Error!void {
-            try root.encode_CNTypeRestrictionsForEquivalentItem(enc, &item_val.*);
+            try internal.encode_CNTypeRestrictionsForEquivalentItem(enc, &item_val.*);
         }
     }.item);
 }
@@ -22,7 +23,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!CNTypeRestrictionsForEquiva
     b.setPath("CNTypeRestrictionsForEquivalent");
     return try runtime.decodeList(b, root.CNTypeRestrictionsForEquivalentItem, 1, root.maxnoofEPLMNs, false, struct {
         fn item(dec: *runtime.Decoder) runtime.Error!root.CNTypeRestrictionsForEquivalentItem {
-            return try root.decode_CNTypeRestrictionsForEquivalentItem(dec);
+            return try internal.decode_CNTypeRestrictionsForEquivalentItem(dec);
         }
     }.item);
 }

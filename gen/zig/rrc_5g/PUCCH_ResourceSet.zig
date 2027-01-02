@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // PUCCH_ResourceSet is a SEQUENCE type
 pub const PUCCH_ResourceSet = struct {
@@ -10,20 +11,37 @@ pub const PUCCH_ResourceSet = struct {
     resource_list: []root.PUCCH_ResourceId = &.{},
     max_payload_size: ?i64 = null,
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
@@ -31,9 +49,9 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const PUCCH_ResourceSet) runtime.Erro
     b.setPath("PUCCH_ResourceSet");
     try b.encodeBoolean(v.max_payload_size != null);
     b.setPath("PUCCH_ResourceSet.pucch-ResourceSetId");
-    try root.encode_PUCCH_ResourceSetId(b, &v.pucch_resource_set_id);
+    try internal.encode_PUCCH_ResourceSetId(b, &v.pucch_resource_set_id);
     b.setPath("PUCCH_ResourceSet.resourceList");
-    try runtime.encodeList(b, root.PUCCH_ResourceId, v.resource_list, 1, 32, false, root.encode_PUCCH_ResourceId);
+    try runtime.encodeList(b, root.PUCCH_ResourceId, v.resource_list, 1, 32, false, internal.encode_PUCCH_ResourceId);
     if (v.max_payload_size != null) {
         b.setPath("PUCCH_ResourceSet.maxPayloadSize");
         if (v.max_payload_size) |*val| {
@@ -50,9 +68,9 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!PUCCH_ResourceSet {
     var v: PUCCH_ResourceSet = .{};
     const _p_2 = try b.decodeBoolean();
     b.setPath("PUCCH_ResourceSet.pucch-ResourceSetId");
-    v.pucch_resource_set_id = try root.decode_PUCCH_ResourceSetId(b);
+    v.pucch_resource_set_id = try internal.decode_PUCCH_ResourceSetId(b);
     b.setPath("PUCCH_ResourceSet.resourceList");
-    v.resource_list = try runtime.decodeList(b, root.PUCCH_ResourceId, 1, 32, false, root.decode_PUCCH_ResourceId);
+    v.resource_list = try runtime.decodeList(b, root.PUCCH_ResourceId, 1, 32, false, internal.decode_PUCCH_ResourceId);
     if (_p_2) {
         b.setPath("PUCCH_ResourceSet.maxPayloadSize");
         v.max_payload_size = try b.decodeConstrainedInt(4, 256);

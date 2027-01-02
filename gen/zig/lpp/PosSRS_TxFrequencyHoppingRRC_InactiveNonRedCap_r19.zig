@@ -3,36 +3,64 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
+
+pub const PosSRS_TxFrequencyHoppingRRC_InactiveNonRedCap_r19_MaximumSRS_BandwidthAcrossAllHopsFR1_r19 = enum(i64) { mhz40 = 0, mhz50 = 1, mhz80 = 2, mhz100 = 3, };
+pub const PosSRS_TxFrequencyHoppingRRC_InactiveNonRedCap_r19_MaximumSRS_BandwidthAcrossAllHopsFR2_r19 = enum(i64) { mhz100 = 0, mhz200 = 1, mhz400 = 2, };
+pub const PosSRS_TxFrequencyHoppingRRC_InactiveNonRedCap_r19_MaximumTxFH_Hops_r19 = enum(i64) { n2 = 0, n3 = 1, n4 = 2, n5 = 3, n6 = 4, };
+pub const PosSRS_TxFrequencyHoppingRRC_InactiveNonRedCap_r19_Rf_TxRetuneTimeFR1_r19 = enum(i64) { n0 = 0, n70 = 1, n140 = 2, n210 = 3, };
+pub const PosSRS_TxFrequencyHoppingRRC_InactiveNonRedCap_r19_Rf_TxRetuneTimeFR2_r19 = enum(i64) { n0 = 0, n35 = 1, n70 = 2, n140 = 3, };
+pub const PosSRS_TxFrequencyHoppingRRC_InactiveNonRedCap_r19_SwitchTimeBetweenActiveBWP_FrequencyHop_r19 = enum(i64) { n0 = 0, n100 = 1, n140 = 2, n200 = 3, n300 = 4, n500 = 5, };
+pub const PosSRS_TxFrequencyHoppingRRC_InactiveNonRedCap_r19_NumOfOverlappingPRB_r19 = enum(i64) { n0 = 0, n1 = 1, n2 = 2, n4 = 3, };
+pub const PosSRS_TxFrequencyHoppingRRC_InactiveNonRedCap_r19_MaximumSRS_ResourcePeriodic_r19 = enum(i64) { n1 = 0, n2 = 1, n4 = 2, n8 = 3, n16 = 4, n32 = 5, n64 = 6, };
+pub const PosSRS_TxFrequencyHoppingRRC_InactiveNonRedCap_r19_MaximumSRS_ResourceSemipersistent_r19 = enum(i64) { n0 = 0, n1 = 1, n2 = 2, n4 = 3, n8 = 4, n16 = 5, n32 = 6, n64 = 7, };
 
 // PosSRS_TxFrequencyHoppingRRC_InactiveNonRedCap_r19 is a SEQUENCE type
 pub const PosSRS_TxFrequencyHoppingRRC_InactiveNonRedCap_r19 = struct {
-    maximum_srs_bandwidth_across_all_hops_fr1_r19: ?i64 = null,
-    maximum_srs_bandwidth_across_all_hops_fr2_r19: ?i64 = null,
-    maximum_tx_fh_hops_r19: ?i64 = null,
-    rf_tx_retune_time_fr1_r19: ?i64 = null,
-    rf_tx_retune_time_fr2_r19: ?i64 = null,
-    switch_time_between_active_bwp_frequency_hop_r19: ?i64 = null,
-    num_of_overlapping_prb_r19: ?i64 = null,
-    maximum_srs_resource_periodic_r19: ?i64 = null,
-    maximum_srs_resource_semipersistent_r19: ?i64 = null,
+    maximum_srs_bandwidth_across_all_hops_fr1_r19: ?PosSRS_TxFrequencyHoppingRRC_InactiveNonRedCap_r19_MaximumSRS_BandwidthAcrossAllHopsFR1_r19 = null,
+    maximum_srs_bandwidth_across_all_hops_fr2_r19: ?PosSRS_TxFrequencyHoppingRRC_InactiveNonRedCap_r19_MaximumSRS_BandwidthAcrossAllHopsFR2_r19 = null,
+    maximum_tx_fh_hops_r19: ?PosSRS_TxFrequencyHoppingRRC_InactiveNonRedCap_r19_MaximumTxFH_Hops_r19 = null,
+    rf_tx_retune_time_fr1_r19: ?PosSRS_TxFrequencyHoppingRRC_InactiveNonRedCap_r19_Rf_TxRetuneTimeFR1_r19 = null,
+    rf_tx_retune_time_fr2_r19: ?PosSRS_TxFrequencyHoppingRRC_InactiveNonRedCap_r19_Rf_TxRetuneTimeFR2_r19 = null,
+    switch_time_between_active_bwp_frequency_hop_r19: ?PosSRS_TxFrequencyHoppingRRC_InactiveNonRedCap_r19_SwitchTimeBetweenActiveBWP_FrequencyHop_r19 = null,
+    num_of_overlapping_prb_r19: ?PosSRS_TxFrequencyHoppingRRC_InactiveNonRedCap_r19_NumOfOverlappingPRB_r19 = null,
+    maximum_srs_resource_periodic_r19: ?PosSRS_TxFrequencyHoppingRRC_InactiveNonRedCap_r19_MaximumSRS_ResourcePeriodic_r19 = null,
+    maximum_srs_resource_semipersistent_r19: ?PosSRS_TxFrequencyHoppingRRC_InactiveNonRedCap_r19_MaximumSRS_ResourceSemipersistent_r19 = null,
     unknown_extension_payloads: []?[]u8 = &.{},
     unknown_extension_raw: runtime.BitString = .{},
     pub fn useTypedExtensions(self: *@This()) void { self.unknown_extension_raw = .{}; }
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
@@ -53,63 +81,72 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const PosSRS_TxFrequencyHoppingRRC_In
         b.setPath("PosSRS_TxFrequencyHoppingRRC_InactiveNonRedCap_r19.maximumSRS-BandwidthAcrossAllHopsFR1-r19");
         if (v.maximum_srs_bandwidth_across_all_hops_fr1_r19) |*val| {
             runtime.ignore(val);
-            try b.encodeEnumerated(@as(i64, val.*), 4);
+            const _enum_int_308: i64 = @intFromEnum(val.*);
+            try b.encodeEnumerated(_enum_int_308, 4);
         }
     }
     if (v.maximum_srs_bandwidth_across_all_hops_fr2_r19 != null) {
         b.setPath("PosSRS_TxFrequencyHoppingRRC_InactiveNonRedCap_r19.maximumSRS-BandwidthAcrossAllHopsFR2-r19");
         if (v.maximum_srs_bandwidth_across_all_hops_fr2_r19) |*val| {
             runtime.ignore(val);
-            try b.encodeEnumerated(@as(i64, val.*), 3);
+            const _enum_int_309: i64 = @intFromEnum(val.*);
+            try b.encodeEnumerated(_enum_int_309, 3);
         }
     }
     if (v.maximum_tx_fh_hops_r19 != null) {
         b.setPath("PosSRS_TxFrequencyHoppingRRC_InactiveNonRedCap_r19.maximumTxFH-Hops-r19");
         if (v.maximum_tx_fh_hops_r19) |*val| {
             runtime.ignore(val);
-            try b.encodeEnumerated(@as(i64, val.*), 5);
+            const _enum_int_310: i64 = @intFromEnum(val.*);
+            try b.encodeEnumerated(_enum_int_310, 5);
         }
     }
     if (v.rf_tx_retune_time_fr1_r19 != null) {
         b.setPath("PosSRS_TxFrequencyHoppingRRC_InactiveNonRedCap_r19.rf-TxRetuneTimeFR1-r19");
         if (v.rf_tx_retune_time_fr1_r19) |*val| {
             runtime.ignore(val);
-            try b.encodeEnumerated(@as(i64, val.*), 4);
+            const _enum_int_311: i64 = @intFromEnum(val.*);
+            try b.encodeEnumerated(_enum_int_311, 4);
         }
     }
     if (v.rf_tx_retune_time_fr2_r19 != null) {
         b.setPath("PosSRS_TxFrequencyHoppingRRC_InactiveNonRedCap_r19.rf-TxRetuneTimeFR2-r19");
         if (v.rf_tx_retune_time_fr2_r19) |*val| {
             runtime.ignore(val);
-            try b.encodeEnumerated(@as(i64, val.*), 4);
+            const _enum_int_312: i64 = @intFromEnum(val.*);
+            try b.encodeEnumerated(_enum_int_312, 4);
         }
     }
     if (v.switch_time_between_active_bwp_frequency_hop_r19 != null) {
         b.setPath("PosSRS_TxFrequencyHoppingRRC_InactiveNonRedCap_r19.switchTimeBetweenActiveBWP-FrequencyHop-r19");
         if (v.switch_time_between_active_bwp_frequency_hop_r19) |*val| {
             runtime.ignore(val);
-            try b.encodeEnumerated(@as(i64, val.*), 6);
+            const _enum_int_313: i64 = @intFromEnum(val.*);
+            try b.encodeEnumerated(_enum_int_313, 6);
         }
     }
     if (v.num_of_overlapping_prb_r19 != null) {
         b.setPath("PosSRS_TxFrequencyHoppingRRC_InactiveNonRedCap_r19.numOfOverlappingPRB-r19");
         if (v.num_of_overlapping_prb_r19) |*val| {
             runtime.ignore(val);
-            try b.encodeEnumerated(@as(i64, val.*), 4);
+            const _enum_int_314: i64 = @intFromEnum(val.*);
+            try b.encodeEnumerated(_enum_int_314, 4);
         }
     }
     if (v.maximum_srs_resource_periodic_r19 != null) {
         b.setPath("PosSRS_TxFrequencyHoppingRRC_InactiveNonRedCap_r19.maximumSRS-ResourcePeriodic-r19");
         if (v.maximum_srs_resource_periodic_r19) |*val| {
             runtime.ignore(val);
-            try b.encodeEnumerated(@as(i64, val.*), 7);
+            const _enum_int_315: i64 = @intFromEnum(val.*);
+            try b.encodeEnumerated(_enum_int_315, 7);
         }
     }
     if (v.maximum_srs_resource_semipersistent_r19 != null) {
         b.setPath("PosSRS_TxFrequencyHoppingRRC_InactiveNonRedCap_r19.maximumSRS-ResourceSemipersistent-r19");
         if (v.maximum_srs_resource_semipersistent_r19) |*val| {
             runtime.ignore(val);
-            try b.encodeEnumerated(@as(i64, val.*), 8);
+            const _enum_int_316: i64 = @intFromEnum(val.*);
+            try b.encodeEnumerated(_enum_int_316, 8);
         }
     }
     if (has_extensions) {
@@ -154,55 +191,55 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!PosSRS_TxFrequencyHoppingRR
     const _p_8 = try b.decodeBoolean();
     if (_p_0) {
         b.setPath("PosSRS_TxFrequencyHoppingRRC_InactiveNonRedCap_r19.maximumSRS-BandwidthAcrossAllHopsFR1-r19");
-        v.maximum_srs_bandwidth_across_all_hops_fr1_r19 = try b.decodeEnumerated(4);
+        v.maximum_srs_bandwidth_across_all_hops_fr1_r19 = @enumFromInt(try b.decodeEnumerated(4));
     } else {
         v.maximum_srs_bandwidth_across_all_hops_fr1_r19 = null;
     }
     if (_p_1) {
         b.setPath("PosSRS_TxFrequencyHoppingRRC_InactiveNonRedCap_r19.maximumSRS-BandwidthAcrossAllHopsFR2-r19");
-        v.maximum_srs_bandwidth_across_all_hops_fr2_r19 = try b.decodeEnumerated(3);
+        v.maximum_srs_bandwidth_across_all_hops_fr2_r19 = @enumFromInt(try b.decodeEnumerated(3));
     } else {
         v.maximum_srs_bandwidth_across_all_hops_fr2_r19 = null;
     }
     if (_p_2) {
         b.setPath("PosSRS_TxFrequencyHoppingRRC_InactiveNonRedCap_r19.maximumTxFH-Hops-r19");
-        v.maximum_tx_fh_hops_r19 = try b.decodeEnumerated(5);
+        v.maximum_tx_fh_hops_r19 = @enumFromInt(try b.decodeEnumerated(5));
     } else {
         v.maximum_tx_fh_hops_r19 = null;
     }
     if (_p_3) {
         b.setPath("PosSRS_TxFrequencyHoppingRRC_InactiveNonRedCap_r19.rf-TxRetuneTimeFR1-r19");
-        v.rf_tx_retune_time_fr1_r19 = try b.decodeEnumerated(4);
+        v.rf_tx_retune_time_fr1_r19 = @enumFromInt(try b.decodeEnumerated(4));
     } else {
         v.rf_tx_retune_time_fr1_r19 = null;
     }
     if (_p_4) {
         b.setPath("PosSRS_TxFrequencyHoppingRRC_InactiveNonRedCap_r19.rf-TxRetuneTimeFR2-r19");
-        v.rf_tx_retune_time_fr2_r19 = try b.decodeEnumerated(4);
+        v.rf_tx_retune_time_fr2_r19 = @enumFromInt(try b.decodeEnumerated(4));
     } else {
         v.rf_tx_retune_time_fr2_r19 = null;
     }
     if (_p_5) {
         b.setPath("PosSRS_TxFrequencyHoppingRRC_InactiveNonRedCap_r19.switchTimeBetweenActiveBWP-FrequencyHop-r19");
-        v.switch_time_between_active_bwp_frequency_hop_r19 = try b.decodeEnumerated(6);
+        v.switch_time_between_active_bwp_frequency_hop_r19 = @enumFromInt(try b.decodeEnumerated(6));
     } else {
         v.switch_time_between_active_bwp_frequency_hop_r19 = null;
     }
     if (_p_6) {
         b.setPath("PosSRS_TxFrequencyHoppingRRC_InactiveNonRedCap_r19.numOfOverlappingPRB-r19");
-        v.num_of_overlapping_prb_r19 = try b.decodeEnumerated(4);
+        v.num_of_overlapping_prb_r19 = @enumFromInt(try b.decodeEnumerated(4));
     } else {
         v.num_of_overlapping_prb_r19 = null;
     }
     if (_p_7) {
         b.setPath("PosSRS_TxFrequencyHoppingRRC_InactiveNonRedCap_r19.maximumSRS-ResourcePeriodic-r19");
-        v.maximum_srs_resource_periodic_r19 = try b.decodeEnumerated(7);
+        v.maximum_srs_resource_periodic_r19 = @enumFromInt(try b.decodeEnumerated(7));
     } else {
         v.maximum_srs_resource_periodic_r19 = null;
     }
     if (_p_8) {
         b.setPath("PosSRS_TxFrequencyHoppingRRC_InactiveNonRedCap_r19.maximumSRS-ResourceSemipersistent-r19");
-        v.maximum_srs_resource_semipersistent_r19 = try b.decodeEnumerated(8);
+        v.maximum_srs_resource_semipersistent_r19 = @enumFromInt(try b.decodeEnumerated(8));
     } else {
         v.maximum_srs_resource_semipersistent_r19 = null;
     }

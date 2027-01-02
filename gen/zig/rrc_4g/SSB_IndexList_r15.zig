@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // SSB_IndexList_r15 is a SEQUENCE OF type
 pub const SSB_IndexList_r15 = []root.RS_IndexNR_r15;
@@ -11,7 +12,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const SSB_IndexList_r15) runtime.Erro
     b.setPath("SSB_IndexList_r15");
     try runtime.encodeList(b, root.RS_IndexNR_r15, v.*, 1, 64, false, struct {
         fn item(enc: *runtime.Encoder, item_val: *const root.RS_IndexNR_r15) runtime.Error!void {
-            try root.encode_RS_IndexNR_r15(enc, &item_val.*);
+            try internal.encode_RS_IndexNR_r15(enc, &item_val.*);
         }
     }.item);
 }
@@ -22,7 +23,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SSB_IndexList_r15 {
     b.setPath("SSB_IndexList_r15");
     return try runtime.decodeList(b, root.RS_IndexNR_r15, 1, 64, false, struct {
         fn item(dec: *runtime.Decoder) runtime.Error!root.RS_IndexNR_r15 {
-            return try root.decode_RS_IndexNR_r15(dec);
+            return try internal.decode_RS_IndexNR_r15(dec);
         }
     }.item);
 }

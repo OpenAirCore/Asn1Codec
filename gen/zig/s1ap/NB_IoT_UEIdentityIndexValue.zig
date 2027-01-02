@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // NB_IoT_UEIdentityIndexValue is a BIT STRING type
 pub const NB_IoT_UEIdentityIndexValue = runtime.BitString;

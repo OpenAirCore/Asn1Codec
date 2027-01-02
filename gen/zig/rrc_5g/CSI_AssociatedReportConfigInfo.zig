@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // CSI_AssociatedReportConfigInfo is a SEQUENCE type
 pub const CSI_AssociatedReportConfigInfo = struct {
@@ -16,20 +17,37 @@ pub const CSI_AssociatedReportConfigInfo = struct {
     unknown_extension_raw: runtime.BitString = .{},
     pub fn useTypedExtensions(self: *@This()) void { self.unknown_extension_raw = .{}; }
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
@@ -42,9 +60,9 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const CSI_AssociatedReportConfigInfo)
     try b.encodeBoolean(v.csi_im_resources_for_interference != null);
     try b.encodeBoolean(v.nzp_csi_rs_resources_for_interference != null);
     b.setPath("CSI_AssociatedReportConfigInfo.reportConfigId");
-    try root.encode_CSI_ReportConfigId(b, &v.report_config_id);
+    try internal.encode_CSI_ReportConfigId(b, &v.report_config_id);
     b.setPath("CSI_AssociatedReportConfigInfo.resourcesForChannel");
-    try root.encode_CSI_AssociatedReportConfigInfo_ResourcesForChannel(b, &v.resources_for_channel);
+    try internal.encode_CSI_AssociatedReportConfigInfo_ResourcesForChannel(b, &v.resources_for_channel);
     if (v.csi_im_resources_for_interference != null) {
         b.setPath("CSI_AssociatedReportConfigInfo.csi-IM-ResourcesForInterference");
         if (v.csi_im_resources_for_interference) |*val| {
@@ -87,7 +105,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const CSI_AssociatedReportConfigInfo)
                 group_payload_0.setPath("CSI_AssociatedReportConfigInfo.resourcesForChannel2-r17");
                 if (v.resources_for_channel2_r17) |*val| {
                     runtime.ignore(val);
-                    try root.encode_CSI_AssociatedReportConfigInfo_ResourcesForChannel2_r17(group_payload_0, &val.*);
+                    try internal.encode_CSI_AssociatedReportConfigInfo_ResourcesForChannel2_r17(group_payload_0, &val.*);
                 }
             }
             if (v.csi_ssb_resource_set_ext != null) {
@@ -125,9 +143,9 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!CSI_AssociatedReportConfigI
     const _p_2 = try b.decodeBoolean();
     const _p_3 = try b.decodeBoolean();
     b.setPath("CSI_AssociatedReportConfigInfo.reportConfigId");
-    v.report_config_id = try root.decode_CSI_ReportConfigId(b);
+    v.report_config_id = try internal.decode_CSI_ReportConfigId(b);
     b.setPath("CSI_AssociatedReportConfigInfo.resourcesForChannel");
-    v.resources_for_channel = try root.decode_CSI_AssociatedReportConfigInfo_ResourcesForChannel(b);
+    v.resources_for_channel = try internal.decode_CSI_AssociatedReportConfigInfo_ResourcesForChannel(b);
     if (_p_2) {
         b.setPath("CSI_AssociatedReportConfigInfo.csi-IM-ResourcesForInterference");
         v.csi_im_resources_for_interference = try b.decodeConstrainedInt(1, 16);
@@ -169,7 +187,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!CSI_AssociatedReportConfigI
                     const p_1 = try payload.decodeBoolean();
                     if (p_0) {
                         payload.setPath("CSI_AssociatedReportConfigInfo.resourcesForChannel2-r17");
-                        v.resources_for_channel2_r17 = try root.decode_CSI_AssociatedReportConfigInfo_ResourcesForChannel2_r17(payload);
+                        v.resources_for_channel2_r17 = try internal.decode_CSI_AssociatedReportConfigInfo_ResourcesForChannel2_r17(payload);
                     } else {
                         v.resources_for_channel2_r17 = null;
                     }

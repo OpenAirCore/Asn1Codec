@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // VarANR_MeasReport_NB_r16 is a SEQUENCE type
 pub const VarANR_MeasReport_NB_r16 = struct {
@@ -12,35 +13,52 @@ pub const VarANR_MeasReport_NB_r16 = struct {
     relative_time_stamp_r16: i64 = 0,
     meas_result_list_r16: []root.ANR_MeasResult_NB_r16 = &.{},
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const VarANR_MeasReport_NB_r16) runtime.Error!void {
     b.setPath("VarANR_MeasReport_NB_r16");
     b.setPath("VarANR_MeasReport_NB_r16.plmn-IdentityList-r16");
-    try root.encode_PLMN_IdentityList3_r11(b, &v.plmn_identity_list_r16);
+    try internal.encode_PLMN_IdentityList3_r11(b, &v.plmn_identity_list_r16);
     b.setPath("VarANR_MeasReport_NB_r16.servCellIdentity-r16");
-    try root.encode_CellGlobalIdEUTRA(b, &v.serv_cell_identity_r16);
+    try internal.encode_CellGlobalIdEUTRA(b, &v.serv_cell_identity_r16);
     b.setPath("VarANR_MeasReport_NB_r16.measResultServCell-r16");
-    try root.encode_MeasResultServCell_NB_r14(b, &v.meas_result_serv_cell_r16);
+    try internal.encode_MeasResultServCell_NB_r14(b, &v.meas_result_serv_cell_r16);
     b.setPath("VarANR_MeasReport_NB_r16.relativeTimeStamp-r16");
     try b.encodeConstrainedInt(@as(i64, v.relative_time_stamp_r16), 0, 95);
     b.setPath("VarANR_MeasReport_NB_r16.measResultList-r16");
-    try runtime.encodeList(b, root.ANR_MeasResult_NB_r16, v.meas_result_list_r16, 1, 2, false, root.encode_ANR_MeasResult_NB_r16);
+    try runtime.encodeList(b, root.ANR_MeasResult_NB_r16, v.meas_result_list_r16, 1, 2, false, internal.encode_ANR_MeasResult_NB_r16);
 }
 
 pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!VarANR_MeasReport_NB_r16 {
@@ -49,15 +67,15 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!VarANR_MeasReport_NB_r16 {
     b.setPath("VarANR_MeasReport_NB_r16");
     var v: VarANR_MeasReport_NB_r16 = .{};
     b.setPath("VarANR_MeasReport_NB_r16.plmn-IdentityList-r16");
-    v.plmn_identity_list_r16 = try root.decode_PLMN_IdentityList3_r11(b);
+    v.plmn_identity_list_r16 = try internal.decode_PLMN_IdentityList3_r11(b);
     b.setPath("VarANR_MeasReport_NB_r16.servCellIdentity-r16");
-    v.serv_cell_identity_r16 = try root.decode_CellGlobalIdEUTRA(b);
+    v.serv_cell_identity_r16 = try internal.decode_CellGlobalIdEUTRA(b);
     b.setPath("VarANR_MeasReport_NB_r16.measResultServCell-r16");
-    v.meas_result_serv_cell_r16 = try root.decode_MeasResultServCell_NB_r14(b);
+    v.meas_result_serv_cell_r16 = try internal.decode_MeasResultServCell_NB_r14(b);
     b.setPath("VarANR_MeasReport_NB_r16.relativeTimeStamp-r16");
     v.relative_time_stamp_r16 = try b.decodeConstrainedInt(0, 95);
     b.setPath("VarANR_MeasReport_NB_r16.measResultList-r16");
-    v.meas_result_list_r16 = try runtime.decodeList(b, root.ANR_MeasResult_NB_r16, 1, 2, false, root.decode_ANR_MeasResult_NB_r16);
+    v.meas_result_list_r16 = try runtime.decodeList(b, root.ANR_MeasResult_NB_r16, 1, 2, false, internal.decode_ANR_MeasResult_NB_r16);
     return v;
 }
 

@@ -3,6 +3,11 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
+
+pub const LogMeasReport_r10_LogMeasAvailable_r10 = enum(i64) { true = 0, };
+pub const LogMeasReport_r10_LogMeasAvailableBT_r15 = enum(i64) { true = 0, };
+pub const LogMeasReport_r10_LogMeasAvailableWLAN_r15 = enum(i64) { true = 0, };
 
 // LogMeasReport_r10 is a SEQUENCE type
 pub const LogMeasReport_r10 = struct {
@@ -11,27 +16,44 @@ pub const LogMeasReport_r10 = struct {
     trace_recording_session_ref_r10: []u8 = &.{},
     tce_id_r10: []u8 = &.{},
     log_meas_info_list_r10: root.LogMeasInfoList_r10 = &.{},
-    log_meas_available_r10: ?i64 = null,
-    log_meas_available_bt_r15: ?i64 = null,
-    log_meas_available_wlan_r15: ?i64 = null,
+    log_meas_available_r10: ?LogMeasReport_r10_LogMeasAvailable_r10 = null,
+    log_meas_available_bt_r15: ?LogMeasReport_r10_LogMeasAvailableBT_r15 = null,
+    log_meas_available_wlan_r15: ?LogMeasReport_r10_LogMeasAvailableWLAN_r15 = null,
     unknown_extension_payloads: []?[]u8 = &.{},
     unknown_extension_raw: runtime.BitString = .{},
     pub fn useTypedExtensions(self: *@This()) void { self.unknown_extension_raw = .{}; }
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
@@ -43,20 +65,21 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const LogMeasReport_r10) runtime.Erro
     try b.encodeBoolean(has_extensions);
     try b.encodeBoolean(v.log_meas_available_r10 != null);
     b.setPath("LogMeasReport_r10.absoluteTimeStamp-r10");
-    try root.encode_AbsoluteTimeInfo_r10(b, &v.absolute_time_stamp_r10);
+    try internal.encode_AbsoluteTimeInfo_r10(b, &v.absolute_time_stamp_r10);
     b.setPath("LogMeasReport_r10.traceReference-r10");
-    try root.encode_TraceReference_r10(b, &v.trace_reference_r10);
+    try internal.encode_TraceReference_r10(b, &v.trace_reference_r10);
     b.setPath("LogMeasReport_r10.traceRecordingSessionRef-r10");
     try b.encodeOctetString(v.trace_recording_session_ref_r10, 2, 2);
     b.setPath("LogMeasReport_r10.tce-Id-r10");
     try b.encodeOctetString(v.tce_id_r10, 1, 1);
     b.setPath("LogMeasReport_r10.logMeasInfoList-r10");
-    try root.encode_LogMeasInfoList_r10(b, &v.log_meas_info_list_r10);
+    try internal.encode_LogMeasInfoList_r10(b, &v.log_meas_info_list_r10);
     if (v.log_meas_available_r10 != null) {
         b.setPath("LogMeasReport_r10.logMeasAvailable-r10");
         if (v.log_meas_available_r10) |*val| {
             runtime.ignore(val);
-            try b.encodeEnumerated(@as(i64, val.*), 1);
+            const _enum_int_196: i64 = @intFromEnum(val.*);
+            try b.encodeEnumerated(_enum_int_196, 1);
         }
     }
     if (has_extensions) {
@@ -87,14 +110,16 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const LogMeasReport_r10) runtime.Erro
                 group_payload_0.setPath("LogMeasReport_r10.logMeasAvailableBT-r15");
                 if (v.log_meas_available_bt_r15) |*val| {
                     runtime.ignore(val);
-                    try group_payload_0.encodeEnumerated(@as(i64, val.*), 1);
+                    const _enum_int_197: i64 = @intFromEnum(val.*);
+                    try group_payload_0.encodeEnumerated(_enum_int_197, 1);
                 }
             }
             if (v.log_meas_available_wlan_r15 != null) {
                 group_payload_0.setPath("LogMeasReport_r10.logMeasAvailableWLAN-r15");
                 if (v.log_meas_available_wlan_r15) |*val| {
                     runtime.ignore(val);
-                    try group_payload_0.encodeEnumerated(@as(i64, val.*), 1);
+                    const _enum_int_198: i64 = @intFromEnum(val.*);
+                    try group_payload_0.encodeEnumerated(_enum_int_198, 1);
                 }
             }
             const _group_bytes = group_payload_0.bytes();
@@ -124,18 +149,18 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!LogMeasReport_r10 {
     const has_extensions = try b.decodeBoolean();
     const _p_5 = try b.decodeBoolean();
     b.setPath("LogMeasReport_r10.absoluteTimeStamp-r10");
-    v.absolute_time_stamp_r10 = try root.decode_AbsoluteTimeInfo_r10(b);
+    v.absolute_time_stamp_r10 = try internal.decode_AbsoluteTimeInfo_r10(b);
     b.setPath("LogMeasReport_r10.traceReference-r10");
-    v.trace_reference_r10 = try root.decode_TraceReference_r10(b);
+    v.trace_reference_r10 = try internal.decode_TraceReference_r10(b);
     b.setPath("LogMeasReport_r10.traceRecordingSessionRef-r10");
     v.trace_recording_session_ref_r10 = try b.decodeOctetString(2, 2);
     b.setPath("LogMeasReport_r10.tce-Id-r10");
     v.tce_id_r10 = try b.decodeOctetString(1, 1);
     b.setPath("LogMeasReport_r10.logMeasInfoList-r10");
-    v.log_meas_info_list_r10 = try root.decode_LogMeasInfoList_r10(b);
+    v.log_meas_info_list_r10 = try internal.decode_LogMeasInfoList_r10(b);
     if (_p_5) {
         b.setPath("LogMeasReport_r10.logMeasAvailable-r10");
-        v.log_meas_available_r10 = try b.decodeEnumerated(1);
+        v.log_meas_available_r10 = @enumFromInt(try b.decodeEnumerated(1));
     } else {
         v.log_meas_available_r10 = null;
     }
@@ -168,13 +193,13 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!LogMeasReport_r10 {
                     const p_1 = try payload.decodeBoolean();
                     if (p_0) {
                         payload.setPath("LogMeasReport_r10.logMeasAvailableBT-r15");
-                        v.log_meas_available_bt_r15 = try payload.decodeEnumerated(1);
+                        v.log_meas_available_bt_r15 = @enumFromInt(try payload.decodeEnumerated(1));
                     } else {
                         v.log_meas_available_bt_r15 = null;
                     }
                     if (p_1) {
                         payload.setPath("LogMeasReport_r10.logMeasAvailableWLAN-r15");
-                        v.log_meas_available_wlan_r15 = try payload.decodeEnumerated(1);
+                        v.log_meas_available_wlan_r15 = @enumFromInt(try payload.decodeEnumerated(1));
                     } else {
                         v.log_meas_available_wlan_r15 = null;
                     }

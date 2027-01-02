@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // PositioningBroadcastCells is a SEQUENCE OF type
 pub const PositioningBroadcastCells = []root.NG_RAN_CGI;
@@ -11,7 +12,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const PositioningBroadcastCells) runt
     b.setPath("PositioningBroadcastCells");
     try runtime.encodeList(b, root.NG_RAN_CGI, v.*, 1, root.maxnoBcastCell, false, struct {
         fn item(enc: *runtime.Encoder, item_val: *const root.NG_RAN_CGI) runtime.Error!void {
-            try root.encode_NG_RAN_CGI(enc, &item_val.*);
+            try internal.encode_NG_RAN_CGI(enc, &item_val.*);
         }
     }.item);
 }
@@ -22,7 +23,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!PositioningBroadcastCells {
     b.setPath("PositioningBroadcastCells");
     return try runtime.decodeList(b, root.NG_RAN_CGI, 1, root.maxnoBcastCell, false, struct {
         fn item(dec: *runtime.Decoder) runtime.Error!root.NG_RAN_CGI {
-            return try root.decode_NG_RAN_CGI(dec);
+            return try internal.decode_NG_RAN_CGI(dec);
         }
     }.item);
 }

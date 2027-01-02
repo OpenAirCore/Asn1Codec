@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // CB_Msg3_ConfigList_r19 is a SEQUENCE OF type
 pub const CB_Msg3_ConfigList_r19 = []root.CB_Msg3_Config_r19;
@@ -11,7 +12,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const CB_Msg3_ConfigList_r19) runtime
     b.setPath("CB_Msg3_ConfigList_r19");
     try runtime.encodeList(b, root.CB_Msg3_Config_r19, v.*, 1, 2, false, struct {
         fn item(enc: *runtime.Encoder, item_val: *const root.CB_Msg3_Config_r19) runtime.Error!void {
-            try root.encode_CB_Msg3_Config_r19(enc, &item_val.*);
+            try internal.encode_CB_Msg3_Config_r19(enc, &item_val.*);
         }
     }.item);
 }
@@ -22,7 +23,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!CB_Msg3_ConfigList_r19 {
     b.setPath("CB_Msg3_ConfigList_r19");
     return try runtime.decodeList(b, root.CB_Msg3_Config_r19, 1, 2, false, struct {
         fn item(dec: *runtime.Decoder) runtime.Error!root.CB_Msg3_Config_r19 {
-            return try root.decode_CB_Msg3_Config_r19(dec);
+            return try internal.decode_CB_Msg3_Config_r19(dec);
         }
     }.item);
 }

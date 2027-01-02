@@ -3,27 +3,48 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
+
+pub const CSI_ReportConfig_ReportFreqConfiguration_Cqi_FormatIndicator = enum(i64) { wideband_cqi = 0, subband_cqi = 1, };
+pub const CSI_ReportConfig_ReportFreqConfiguration_Pmi_FormatIndicator = enum(i64) { wideband_pmi = 0, subband_pmi = 1, };
 
 // CSI_ReportConfig_ReportFreqConfiguration is a SEQUENCE type
 pub const CSI_ReportConfig_ReportFreqConfiguration = struct {
-    cqi_format_indicator: ?i64 = null,
-    pmi_format_indicator: ?i64 = null,
+    cqi_format_indicator: ?CSI_ReportConfig_ReportFreqConfiguration_Cqi_FormatIndicator = null,
+    pmi_format_indicator: ?CSI_ReportConfig_ReportFreqConfiguration_Pmi_FormatIndicator = null,
     csi_reporting_band: ?root.CSI_ReportConfig_ReportFreqConfiguration_Csi_ReportingBand = null,
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
@@ -36,21 +57,23 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const CSI_ReportConfig_ReportFreqConf
         b.setPath("CSI_ReportConfig_ReportFreqConfiguration.cqi-FormatIndicator");
         if (v.cqi_format_indicator) |*val| {
             runtime.ignore(val);
-            try b.encodeEnumerated(@as(i64, val.*), 2);
+            const _enum_int_1978: i64 = @intFromEnum(val.*);
+            try b.encodeEnumerated(_enum_int_1978, 2);
         }
     }
     if (v.pmi_format_indicator != null) {
         b.setPath("CSI_ReportConfig_ReportFreqConfiguration.pmi-FormatIndicator");
         if (v.pmi_format_indicator) |*val| {
             runtime.ignore(val);
-            try b.encodeEnumerated(@as(i64, val.*), 2);
+            const _enum_int_1979: i64 = @intFromEnum(val.*);
+            try b.encodeEnumerated(_enum_int_1979, 2);
         }
     }
     if (v.csi_reporting_band != null) {
         b.setPath("CSI_ReportConfig_ReportFreqConfiguration.csi-ReportingBand");
         if (v.csi_reporting_band) |*val| {
             runtime.ignore(val);
-            try root.encode_CSI_ReportConfig_ReportFreqConfiguration_Csi_ReportingBand(b, &val.*);
+            try internal.encode_CSI_ReportConfig_ReportFreqConfiguration_Csi_ReportingBand(b, &val.*);
         }
     }
 }
@@ -65,19 +88,19 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!CSI_ReportConfig_ReportFreq
     const _p_2 = try b.decodeBoolean();
     if (_p_0) {
         b.setPath("CSI_ReportConfig_ReportFreqConfiguration.cqi-FormatIndicator");
-        v.cqi_format_indicator = try b.decodeEnumerated(2);
+        v.cqi_format_indicator = @enumFromInt(try b.decodeEnumerated(2));
     } else {
         v.cqi_format_indicator = null;
     }
     if (_p_1) {
         b.setPath("CSI_ReportConfig_ReportFreqConfiguration.pmi-FormatIndicator");
-        v.pmi_format_indicator = try b.decodeEnumerated(2);
+        v.pmi_format_indicator = @enumFromInt(try b.decodeEnumerated(2));
     } else {
         v.pmi_format_indicator = null;
     }
     if (_p_2) {
         b.setPath("CSI_ReportConfig_ReportFreqConfiguration.csi-ReportingBand");
-        v.csi_reporting_band = try root.decode_CSI_ReportConfig_ReportFreqConfiguration_Csi_ReportingBand(b);
+        v.csi_reporting_band = try internal.decode_CSI_ReportConfig_ReportFreqConfiguration_Csi_ReportingBand(b);
     } else {
         v.csi_reporting_band = null;
     }

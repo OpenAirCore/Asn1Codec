@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // MeasResultCellSFTD_NR is a SEQUENCE type
 pub const MeasResultCellSFTD_NR = struct {
@@ -11,20 +12,37 @@ pub const MeasResultCellSFTD_NR = struct {
     frame_boundary_offset_result: i64 = 0,
     rsrp_result: ?root.RSRP_Range = null,
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
@@ -32,7 +50,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const MeasResultCellSFTD_NR) runtime.
     b.setPath("MeasResultCellSFTD_NR");
     try b.encodeBoolean(v.rsrp_result != null);
     b.setPath("MeasResultCellSFTD_NR.physCellId");
-    try root.encode_PhysCellId(b, &v.phys_cell_id);
+    try internal.encode_PhysCellId(b, &v.phys_cell_id);
     b.setPath("MeasResultCellSFTD_NR.sfn-OffsetResult");
     try b.encodeConstrainedInt(@as(i64, v.sfn_offset_result), 0, 1023);
     b.setPath("MeasResultCellSFTD_NR.frameBoundaryOffsetResult");
@@ -41,7 +59,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const MeasResultCellSFTD_NR) runtime.
         b.setPath("MeasResultCellSFTD_NR.rsrp-Result");
         if (v.rsrp_result) |*val| {
             runtime.ignore(val);
-            try root.encode_RSRP_Range(b, &val.*);
+            try internal.encode_RSRP_Range(b, &val.*);
         }
     }
 }
@@ -53,14 +71,14 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!MeasResultCellSFTD_NR {
     var v: MeasResultCellSFTD_NR = .{};
     const _p_3 = try b.decodeBoolean();
     b.setPath("MeasResultCellSFTD_NR.physCellId");
-    v.phys_cell_id = try root.decode_PhysCellId(b);
+    v.phys_cell_id = try internal.decode_PhysCellId(b);
     b.setPath("MeasResultCellSFTD_NR.sfn-OffsetResult");
     v.sfn_offset_result = try b.decodeConstrainedInt(0, 1023);
     b.setPath("MeasResultCellSFTD_NR.frameBoundaryOffsetResult");
     v.frame_boundary_offset_result = try b.decodeConstrainedInt(-30720, 30719);
     if (_p_3) {
         b.setPath("MeasResultCellSFTD_NR.rsrp-Result");
-        v.rsrp_result = try root.decode_RSRP_Range(b);
+        v.rsrp_result = try internal.decode_RSRP_Range(b);
     } else {
         v.rsrp_result = null;
     }

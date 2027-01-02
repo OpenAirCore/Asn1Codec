@@ -3,31 +3,51 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
+
+pub const NR_DL_AoD_RequestLocationInformation_r16_MultiMeasInSameReport_r17 = enum(i64) { requested = 0, };
 
 // NR_DL_AoD_RequestLocationInformation_r16 is a SEQUENCE type
 pub const NR_DL_AoD_RequestLocationInformation_r16 = struct {
     nr_assistance_availability_r16: bool = false,
     nr_dl_ao_d_report_config_r16: root.NR_DL_AoD_ReportConfig_r16 = .{},
-    multi_meas_in_same_report_r17: ?i64 = null,
+    multi_meas_in_same_report_r17: ?NR_DL_AoD_RequestLocationInformation_r16_MultiMeasInSameReport_r17 = null,
     nr_dl_prs_rx_hopping_request_r18: ?root.NR_DL_AoD_RequestLocationInformation_r16_Nr_DL_PRS_RxHoppingRequest_r18 = null,
     unknown_extension_payloads: []?[]u8 = &.{},
     unknown_extension_raw: runtime.BitString = .{},
     pub fn useTypedExtensions(self: *@This()) void { self.unknown_extension_raw = .{}; }
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
@@ -40,7 +60,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const NR_DL_AoD_RequestLocationInform
     b.setPath("NR_DL_AoD_RequestLocationInformation_r16.nr-AssistanceAvailability-r16");
     try b.encodeBoolean(v.nr_assistance_availability_r16);
     b.setPath("NR_DL_AoD_RequestLocationInformation_r16.nr-DL-AoD-ReportConfig-r16");
-    try root.encode_NR_DL_AoD_ReportConfig_r16(b, &v.nr_dl_ao_d_report_config_r16);
+    try internal.encode_NR_DL_AoD_ReportConfig_r16(b, &v.nr_dl_ao_d_report_config_r16);
     if (has_extensions) {
         var ext_count: usize = 2;
         if (v.unknown_extension_payloads.len > ext_count) ext_count = v.unknown_extension_payloads.len;
@@ -68,7 +88,8 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const NR_DL_AoD_RequestLocationInform
                 group_payload_0.setPath("NR_DL_AoD_RequestLocationInformation_r16.multiMeasInSameReport-r17");
                 if (v.multi_meas_in_same_report_r17) |*val| {
                     runtime.ignore(val);
-                    try group_payload_0.encodeEnumerated(@as(i64, val.*), 1);
+                    const _enum_int_641: i64 = @intFromEnum(val.*);
+                    try group_payload_0.encodeEnumerated(_enum_int_641, 1);
                 }
             }
             const _group_bytes = group_payload_0.bytes();
@@ -89,7 +110,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const NR_DL_AoD_RequestLocationInform
                 group_payload_1.setPath("NR_DL_AoD_RequestLocationInformation_r16.nr-DL-PRS-RxHoppingRequest-r18");
                 if (v.nr_dl_prs_rx_hopping_request_r18) |*val| {
                     runtime.ignore(val);
-                    try root.encode_NR_DL_AoD_RequestLocationInformation_r16_Nr_DL_PRS_RxHoppingRequest_r18(group_payload_1, &val.*);
+                    try internal.encode_NR_DL_AoD_RequestLocationInformation_r16_Nr_DL_PRS_RxHoppingRequest_r18(group_payload_1, &val.*);
                 }
             }
             const _group_bytes = group_payload_1.bytes();
@@ -120,7 +141,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!NR_DL_AoD_RequestLocationIn
     b.setPath("NR_DL_AoD_RequestLocationInformation_r16.nr-AssistanceAvailability-r16");
     v.nr_assistance_availability_r16 = try b.decodeBoolean();
     b.setPath("NR_DL_AoD_RequestLocationInformation_r16.nr-DL-AoD-ReportConfig-r16");
-    v.nr_dl_ao_d_report_config_r16 = try root.decode_NR_DL_AoD_ReportConfig_r16(b);
+    v.nr_dl_ao_d_report_config_r16 = try internal.decode_NR_DL_AoD_ReportConfig_r16(b);
     v.unknown_extension_payloads = &.{};
     v.unknown_extension_raw = .{};
     v.multi_meas_in_same_report_r17 = null;
@@ -149,7 +170,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!NR_DL_AoD_RequestLocationIn
                     const p_0 = try payload.decodeBoolean();
                     if (p_0) {
                         payload.setPath("NR_DL_AoD_RequestLocationInformation_r16.multiMeasInSameReport-r17");
-                        v.multi_meas_in_same_report_r17 = try payload.decodeEnumerated(1);
+                        v.multi_meas_in_same_report_r17 = @enumFromInt(try payload.decodeEnumerated(1));
                     } else {
                         v.multi_meas_in_same_report_r17 = null;
                     }
@@ -158,7 +179,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!NR_DL_AoD_RequestLocationIn
                     const p_0 = try payload.decodeBoolean();
                     if (p_0) {
                         payload.setPath("NR_DL_AoD_RequestLocationInformation_r16.nr-DL-PRS-RxHoppingRequest-r18");
-                        v.nr_dl_prs_rx_hopping_request_r18 = try root.decode_NR_DL_AoD_RequestLocationInformation_r16_Nr_DL_PRS_RxHoppingRequest_r18(payload);
+                        v.nr_dl_prs_rx_hopping_request_r18 = try internal.decode_NR_DL_AoD_RequestLocationInformation_r16_Nr_DL_PRS_RxHoppingRequest_r18(payload);
                     } else {
                         v.nr_dl_prs_rx_hopping_request_r18 = null;
                     }

@@ -3,36 +3,54 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // GNB_DU_System_Information_ExtIEs is an IE type of CLASS F1AP_PROTOCOL_EXTENSION
 pub const GNB_DU_System_Information_ExtIEs = struct {
     id: root.ProtocolExtensionID = 0,
-    criticality: root.Criticality = 0,
+    criticality: root.Criticality = @as(root.Criticality, .reject),
     extension: root.GNB_DU_System_Information_ExtIEsValue = .{ .none = {} },
     unknown_value: ?[]u8 = null,
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const GNB_DU_System_Information_ExtIEs) runtime.Error!void {
     b.setPath("GNB_DU_System_Information_ExtIEs");
-    b.setIeContext(@as(i64, v.id), @as(i64, v.criticality));
-    try root.encode_ProtocolExtensionID(b, &v.id);
-    try root.encode_Criticality(b, &v.criticality);
+    b.setIeContext(@as(i64, v.id), @as(i64, @intFromEnum(v.criticality)));
+    try internal.encode_ProtocolExtensionID(b, &v.id);
+    try internal.encode_Criticality(b, &v.criticality);
     if (v.unknown_value) |data| {
         try b.encodeOctetString(data, 0, -1);
         return;
@@ -44,7 +62,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const GNB_DU_System_Information_ExtIE
             var child_storage = b.newChild();
             defer child_storage.deinit();
             const child = &child_storage;
-            try root.encode_SIB12_message(child, payload);
+            try internal.encode_SIB12_message(child, payload);
             if (b.encoding == .aper) b.alignToByte();
             try b.encodeOctetString(child.bytes(), 0, -1);
         },
@@ -53,7 +71,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const GNB_DU_System_Information_ExtIE
             var child_storage = b.newChild();
             defer child_storage.deinit();
             const child = &child_storage;
-            try root.encode_SIB13_message(child, payload);
+            try internal.encode_SIB13_message(child, payload);
             if (b.encoding == .aper) b.alignToByte();
             try b.encodeOctetString(child.bytes(), 0, -1);
         },
@@ -62,7 +80,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const GNB_DU_System_Information_ExtIE
             var child_storage = b.newChild();
             defer child_storage.deinit();
             const child = &child_storage;
-            try root.encode_SIB14_message(child, payload);
+            try internal.encode_SIB14_message(child, payload);
             if (b.encoding == .aper) b.alignToByte();
             try b.encodeOctetString(child.bytes(), 0, -1);
         },
@@ -71,7 +89,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const GNB_DU_System_Information_ExtIE
             var child_storage = b.newChild();
             defer child_storage.deinit();
             const child = &child_storage;
-            try root.encode_SIB10_message(child, payload);
+            try internal.encode_SIB10_message(child, payload);
             if (b.encoding == .aper) b.alignToByte();
             try b.encodeOctetString(child.bytes(), 0, -1);
         },
@@ -80,7 +98,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const GNB_DU_System_Information_ExtIE
             var child_storage = b.newChild();
             defer child_storage.deinit();
             const child = &child_storage;
-            try root.encode_SIB17_message(child, payload);
+            try internal.encode_SIB17_message(child, payload);
             if (b.encoding == .aper) b.alignToByte();
             try b.encodeOctetString(child.bytes(), 0, -1);
         },
@@ -89,7 +107,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const GNB_DU_System_Information_ExtIE
             var child_storage = b.newChild();
             defer child_storage.deinit();
             const child = &child_storage;
-            try root.encode_SIB20_message(child, payload);
+            try internal.encode_SIB20_message(child, payload);
             if (b.encoding == .aper) b.alignToByte();
             try b.encodeOctetString(child.bytes(), 0, -1);
         },
@@ -98,7 +116,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const GNB_DU_System_Information_ExtIE
             var child_storage = b.newChild();
             defer child_storage.deinit();
             const child = &child_storage;
-            try root.encode_SIB15_message(child, payload);
+            try internal.encode_SIB15_message(child, payload);
             if (b.encoding == .aper) b.alignToByte();
             try b.encodeOctetString(child.bytes(), 0, -1);
         },
@@ -107,7 +125,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const GNB_DU_System_Information_ExtIE
             var child_storage = b.newChild();
             defer child_storage.deinit();
             const child = &child_storage;
-            try root.encode_SIB24_message(child, payload);
+            try internal.encode_SIB24_message(child, payload);
             if (b.encoding == .aper) b.alignToByte();
             try b.encodeOctetString(child.bytes(), 0, -1);
         },
@@ -116,7 +134,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const GNB_DU_System_Information_ExtIE
             var child_storage = b.newChild();
             defer child_storage.deinit();
             const child = &child_storage;
-            try root.encode_SIB22_message(child, payload);
+            try internal.encode_SIB22_message(child, payload);
             if (b.encoding == .aper) b.alignToByte();
             try b.encodeOctetString(child.bytes(), 0, -1);
         },
@@ -125,7 +143,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const GNB_DU_System_Information_ExtIE
             var child_storage = b.newChild();
             defer child_storage.deinit();
             const child = &child_storage;
-            try root.encode_SIB23_message(child, payload);
+            try internal.encode_SIB23_message(child, payload);
             if (b.encoding == .aper) b.alignToByte();
             try b.encodeOctetString(child.bytes(), 0, -1);
         },
@@ -134,7 +152,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const GNB_DU_System_Information_ExtIE
             var child_storage = b.newChild();
             defer child_storage.deinit();
             const child = &child_storage;
-            try root.encode_SIB17bis_message(child, payload);
+            try internal.encode_SIB17bis_message(child, payload);
             if (b.encoding == .aper) b.alignToByte();
             try b.encodeOctetString(child.bytes(), 0, -1);
         },
@@ -146,10 +164,10 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!GNB_DU_System_Information_E
     defer b.leave();
     b.setPath("GNB_DU_System_Information_ExtIEs");
     var v: GNB_DU_System_Information_ExtIEs = .{};
-    v.id = try root.decode_ProtocolExtensionID(b);
-    v.criticality = try root.decode_Criticality(b);
-    b.setIeContext(@as(i64, v.id), @as(i64, v.criticality));
-    switch (@as(i64, v.id)) {
+    v.id = try internal.decode_ProtocolExtensionID(b);
+    v.criticality = try internal.decode_Criticality(b);
+    b.setIeContext(@as(i64, v.id), @as(i64, @intFromEnum(v.criticality)));
+    switch (v.id) {
         root.ProtocolIEID_id_SIB12_message => {
             b.setPath("GNB_DU_System_Information_ExtIEs.extension.SIB12_message");
             if (b.encoding == .aper) b.alignToByte();
@@ -157,7 +175,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!GNB_DU_System_Information_E
             var child_storage = b.child(data);
             const child = &child_storage;
             var val_tmp: root.SIB12_message = undefined;
-            val_tmp = try root.decode_SIB12_message(child);
+            val_tmp = try internal.decode_SIB12_message(child);
             const ptr = try b.create(root.SIB12_message);
             ptr.* = val_tmp;
             v.extension = .{ .sib12_message = ptr };
@@ -169,7 +187,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!GNB_DU_System_Information_E
             var child_storage = b.child(data);
             const child = &child_storage;
             var val_tmp: root.SIB13_message = undefined;
-            val_tmp = try root.decode_SIB13_message(child);
+            val_tmp = try internal.decode_SIB13_message(child);
             const ptr = try b.create(root.SIB13_message);
             ptr.* = val_tmp;
             v.extension = .{ .sib13_message = ptr };
@@ -181,7 +199,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!GNB_DU_System_Information_E
             var child_storage = b.child(data);
             const child = &child_storage;
             var val_tmp: root.SIB14_message = undefined;
-            val_tmp = try root.decode_SIB14_message(child);
+            val_tmp = try internal.decode_SIB14_message(child);
             const ptr = try b.create(root.SIB14_message);
             ptr.* = val_tmp;
             v.extension = .{ .sib14_message = ptr };
@@ -193,7 +211,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!GNB_DU_System_Information_E
             var child_storage = b.child(data);
             const child = &child_storage;
             var val_tmp: root.SIB10_message = undefined;
-            val_tmp = try root.decode_SIB10_message(child);
+            val_tmp = try internal.decode_SIB10_message(child);
             const ptr = try b.create(root.SIB10_message);
             ptr.* = val_tmp;
             v.extension = .{ .sib10_message = ptr };
@@ -205,7 +223,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!GNB_DU_System_Information_E
             var child_storage = b.child(data);
             const child = &child_storage;
             var val_tmp: root.SIB17_message = undefined;
-            val_tmp = try root.decode_SIB17_message(child);
+            val_tmp = try internal.decode_SIB17_message(child);
             const ptr = try b.create(root.SIB17_message);
             ptr.* = val_tmp;
             v.extension = .{ .sib17_message = ptr };
@@ -217,7 +235,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!GNB_DU_System_Information_E
             var child_storage = b.child(data);
             const child = &child_storage;
             var val_tmp: root.SIB20_message = undefined;
-            val_tmp = try root.decode_SIB20_message(child);
+            val_tmp = try internal.decode_SIB20_message(child);
             const ptr = try b.create(root.SIB20_message);
             ptr.* = val_tmp;
             v.extension = .{ .sib20_message = ptr };
@@ -229,7 +247,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!GNB_DU_System_Information_E
             var child_storage = b.child(data);
             const child = &child_storage;
             var val_tmp: root.SIB15_message = undefined;
-            val_tmp = try root.decode_SIB15_message(child);
+            val_tmp = try internal.decode_SIB15_message(child);
             const ptr = try b.create(root.SIB15_message);
             ptr.* = val_tmp;
             v.extension = .{ .sib15_message = ptr };
@@ -241,7 +259,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!GNB_DU_System_Information_E
             var child_storage = b.child(data);
             const child = &child_storage;
             var val_tmp: root.SIB24_message = undefined;
-            val_tmp = try root.decode_SIB24_message(child);
+            val_tmp = try internal.decode_SIB24_message(child);
             const ptr = try b.create(root.SIB24_message);
             ptr.* = val_tmp;
             v.extension = .{ .sib24_message = ptr };
@@ -253,7 +271,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!GNB_DU_System_Information_E
             var child_storage = b.child(data);
             const child = &child_storage;
             var val_tmp: root.SIB22_message = undefined;
-            val_tmp = try root.decode_SIB22_message(child);
+            val_tmp = try internal.decode_SIB22_message(child);
             const ptr = try b.create(root.SIB22_message);
             ptr.* = val_tmp;
             v.extension = .{ .sib22_message = ptr };
@@ -265,7 +283,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!GNB_DU_System_Information_E
             var child_storage = b.child(data);
             const child = &child_storage;
             var val_tmp: root.SIB23_message = undefined;
-            val_tmp = try root.decode_SIB23_message(child);
+            val_tmp = try internal.decode_SIB23_message(child);
             const ptr = try b.create(root.SIB23_message);
             ptr.* = val_tmp;
             v.extension = .{ .sib23_message = ptr };
@@ -277,7 +295,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!GNB_DU_System_Information_E
             var child_storage = b.child(data);
             const child = &child_storage;
             var val_tmp: root.SIB17bis_message = undefined;
-            val_tmp = try root.decode_SIB17bis_message(child);
+            val_tmp = try internal.decode_SIB17bis_message(child);
             const ptr = try b.create(root.SIB17bis_message);
             ptr.* = val_tmp;
             v.extension = .{ .sib17bis_message = ptr };
@@ -290,115 +308,115 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!GNB_DU_System_Information_E
 }
 
 pub fn validateImpl(v: *const GNB_DU_System_Information_ExtIEs) runtime.Error!void {
-    switch (@as(i64, v.id)) {
+    switch (v.id) {
         root.ProtocolIEID_id_SIB12_message => {
             switch (v.extension) {
                 .sib12_message => |payload| {
-                    root.validate_SIB12_message(payload) catch return error.ConstraintViolation;
+                    internal.validate_SIB12_message(payload) catch return error.ConstraintViolation;
                 },
                 else => return error.ConstraintViolation,
             }
-            if (@as(i64, v.criticality) != root.CriticalityIgnore) return error.ConstraintViolation;
+            if (v.criticality != root.CriticalityIgnore) return error.ConstraintViolation;
             return;
         },
         root.ProtocolIEID_id_SIB13_message => {
             switch (v.extension) {
                 .sib13_message => |payload| {
-                    root.validate_SIB13_message(payload) catch return error.ConstraintViolation;
+                    internal.validate_SIB13_message(payload) catch return error.ConstraintViolation;
                 },
                 else => return error.ConstraintViolation,
             }
-            if (@as(i64, v.criticality) != root.CriticalityIgnore) return error.ConstraintViolation;
+            if (v.criticality != root.CriticalityIgnore) return error.ConstraintViolation;
             return;
         },
         root.ProtocolIEID_id_SIB14_message => {
             switch (v.extension) {
                 .sib14_message => |payload| {
-                    root.validate_SIB14_message(payload) catch return error.ConstraintViolation;
+                    internal.validate_SIB14_message(payload) catch return error.ConstraintViolation;
                 },
                 else => return error.ConstraintViolation,
             }
-            if (@as(i64, v.criticality) != root.CriticalityIgnore) return error.ConstraintViolation;
+            if (v.criticality != root.CriticalityIgnore) return error.ConstraintViolation;
             return;
         },
         root.ProtocolIEID_id_SIB10_message => {
             switch (v.extension) {
                 .sib10_message => |payload| {
-                    root.validate_SIB10_message(payload) catch return error.ConstraintViolation;
+                    internal.validate_SIB10_message(payload) catch return error.ConstraintViolation;
                 },
                 else => return error.ConstraintViolation,
             }
-            if (@as(i64, v.criticality) != root.CriticalityIgnore) return error.ConstraintViolation;
+            if (v.criticality != root.CriticalityIgnore) return error.ConstraintViolation;
             return;
         },
         root.ProtocolIEID_id_SIB17_message => {
             switch (v.extension) {
                 .sib17_message => |payload| {
-                    root.validate_SIB17_message(payload) catch return error.ConstraintViolation;
+                    internal.validate_SIB17_message(payload) catch return error.ConstraintViolation;
                 },
                 else => return error.ConstraintViolation,
             }
-            if (@as(i64, v.criticality) != root.CriticalityIgnore) return error.ConstraintViolation;
+            if (v.criticality != root.CriticalityIgnore) return error.ConstraintViolation;
             return;
         },
         root.ProtocolIEID_id_SIB20_message => {
             switch (v.extension) {
                 .sib20_message => |payload| {
-                    root.validate_SIB20_message(payload) catch return error.ConstraintViolation;
+                    internal.validate_SIB20_message(payload) catch return error.ConstraintViolation;
                 },
                 else => return error.ConstraintViolation,
             }
-            if (@as(i64, v.criticality) != root.CriticalityIgnore) return error.ConstraintViolation;
+            if (v.criticality != root.CriticalityIgnore) return error.ConstraintViolation;
             return;
         },
         root.ProtocolIEID_id_SIB15_message => {
             switch (v.extension) {
                 .sib15_message => |payload| {
-                    root.validate_SIB15_message(payload) catch return error.ConstraintViolation;
+                    internal.validate_SIB15_message(payload) catch return error.ConstraintViolation;
                 },
                 else => return error.ConstraintViolation,
             }
-            if (@as(i64, v.criticality) != root.CriticalityIgnore) return error.ConstraintViolation;
+            if (v.criticality != root.CriticalityIgnore) return error.ConstraintViolation;
             return;
         },
         root.ProtocolIEID_id_SIB24_message => {
             switch (v.extension) {
                 .sib24_message => |payload| {
-                    root.validate_SIB24_message(payload) catch return error.ConstraintViolation;
+                    internal.validate_SIB24_message(payload) catch return error.ConstraintViolation;
                 },
                 else => return error.ConstraintViolation,
             }
-            if (@as(i64, v.criticality) != root.CriticalityIgnore) return error.ConstraintViolation;
+            if (v.criticality != root.CriticalityIgnore) return error.ConstraintViolation;
             return;
         },
         root.ProtocolIEID_id_SIB22_message => {
             switch (v.extension) {
                 .sib22_message => |payload| {
-                    root.validate_SIB22_message(payload) catch return error.ConstraintViolation;
+                    internal.validate_SIB22_message(payload) catch return error.ConstraintViolation;
                 },
                 else => return error.ConstraintViolation,
             }
-            if (@as(i64, v.criticality) != root.CriticalityIgnore) return error.ConstraintViolation;
+            if (v.criticality != root.CriticalityIgnore) return error.ConstraintViolation;
             return;
         },
         root.ProtocolIEID_id_SIB23_message => {
             switch (v.extension) {
                 .sib23_message => |payload| {
-                    root.validate_SIB23_message(payload) catch return error.ConstraintViolation;
+                    internal.validate_SIB23_message(payload) catch return error.ConstraintViolation;
                 },
                 else => return error.ConstraintViolation,
             }
-            if (@as(i64, v.criticality) != root.CriticalityIgnore) return error.ConstraintViolation;
+            if (v.criticality != root.CriticalityIgnore) return error.ConstraintViolation;
             return;
         },
         root.ProtocolIEID_id_SIB17bis_message => {
             switch (v.extension) {
                 .sib17bis_message => |payload| {
-                    root.validate_SIB17bis_message(payload) catch return error.ConstraintViolation;
+                    internal.validate_SIB17bis_message(payload) catch return error.ConstraintViolation;
                 },
                 else => return error.ConstraintViolation,
             }
-            if (@as(i64, v.criticality) != root.CriticalityIgnore) return error.ConstraintViolation;
+            if (v.criticality != root.CriticalityIgnore) return error.ConstraintViolation;
             return;
         },
         else => {

@@ -3,29 +3,49 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
+
+pub const LAA_SCellConfiguration_v1430_AbsenceOfAnyOtherTechnology_r14 = enum(i64) { true = 0, };
 
 // LAA_SCellConfiguration_v1430 is a SEQUENCE type
 pub const LAA_SCellConfiguration_v1430 = struct {
     cross_carrier_scheduling_config_ul_r14: ?root.LAA_SCellConfiguration_v1430_CrossCarrierSchedulingConfig_UL_r14 = null,
     lbt_config_r14: ?root.LBT_Config_r14 = null,
     pdcch_config_laa_r14: ?root.PDCCH_ConfigLAA_r14 = null,
-    absence_of_any_other_technology_r14: ?i64 = null,
+    absence_of_any_other_technology_r14: ?LAA_SCellConfiguration_v1430_AbsenceOfAnyOtherTechnology_r14 = null,
     sounding_rs_ul_config_dedicated_aperiodic_v1430: ?root.SoundingRS_UL_ConfigDedicatedAperiodic_v1430 = null,
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
@@ -40,35 +60,36 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const LAA_SCellConfiguration_v1430) r
         b.setPath("LAA_SCellConfiguration_v1430.crossCarrierSchedulingConfig-UL-r14");
         if (v.cross_carrier_scheduling_config_ul_r14) |*val| {
             runtime.ignore(val);
-            try root.encode_LAA_SCellConfiguration_v1430_CrossCarrierSchedulingConfig_UL_r14(b, &val.*);
+            try internal.encode_LAA_SCellConfiguration_v1430_CrossCarrierSchedulingConfig_UL_r14(b, &val.*);
         }
     }
     if (v.lbt_config_r14 != null) {
         b.setPath("LAA_SCellConfiguration_v1430.lbt-Config-r14");
         if (v.lbt_config_r14) |*val| {
             runtime.ignore(val);
-            try root.encode_LBT_Config_r14(b, &val.*);
+            try internal.encode_LBT_Config_r14(b, &val.*);
         }
     }
     if (v.pdcch_config_laa_r14 != null) {
         b.setPath("LAA_SCellConfiguration_v1430.pdcch-ConfigLAA-r14");
         if (v.pdcch_config_laa_r14) |*val| {
             runtime.ignore(val);
-            try root.encode_PDCCH_ConfigLAA_r14(b, &val.*);
+            try internal.encode_PDCCH_ConfigLAA_r14(b, &val.*);
         }
     }
     if (v.absence_of_any_other_technology_r14 != null) {
         b.setPath("LAA_SCellConfiguration_v1430.absenceOfAnyOtherTechnology-r14");
         if (v.absence_of_any_other_technology_r14) |*val| {
             runtime.ignore(val);
-            try b.encodeEnumerated(@as(i64, val.*), 1);
+            const _enum_int_398: i64 = @intFromEnum(val.*);
+            try b.encodeEnumerated(_enum_int_398, 1);
         }
     }
     if (v.sounding_rs_ul_config_dedicated_aperiodic_v1430 != null) {
         b.setPath("LAA_SCellConfiguration_v1430.soundingRS-UL-ConfigDedicatedAperiodic-v1430");
         if (v.sounding_rs_ul_config_dedicated_aperiodic_v1430) |*val| {
             runtime.ignore(val);
-            try root.encode_SoundingRS_UL_ConfigDedicatedAperiodic_v1430(b, &val.*);
+            try internal.encode_SoundingRS_UL_ConfigDedicatedAperiodic_v1430(b, &val.*);
         }
     }
 }
@@ -85,31 +106,31 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!LAA_SCellConfiguration_v143
     const _p_4 = try b.decodeBoolean();
     if (_p_0) {
         b.setPath("LAA_SCellConfiguration_v1430.crossCarrierSchedulingConfig-UL-r14");
-        v.cross_carrier_scheduling_config_ul_r14 = try root.decode_LAA_SCellConfiguration_v1430_CrossCarrierSchedulingConfig_UL_r14(b);
+        v.cross_carrier_scheduling_config_ul_r14 = try internal.decode_LAA_SCellConfiguration_v1430_CrossCarrierSchedulingConfig_UL_r14(b);
     } else {
         v.cross_carrier_scheduling_config_ul_r14 = null;
     }
     if (_p_1) {
         b.setPath("LAA_SCellConfiguration_v1430.lbt-Config-r14");
-        v.lbt_config_r14 = try root.decode_LBT_Config_r14(b);
+        v.lbt_config_r14 = try internal.decode_LBT_Config_r14(b);
     } else {
         v.lbt_config_r14 = null;
     }
     if (_p_2) {
         b.setPath("LAA_SCellConfiguration_v1430.pdcch-ConfigLAA-r14");
-        v.pdcch_config_laa_r14 = try root.decode_PDCCH_ConfigLAA_r14(b);
+        v.pdcch_config_laa_r14 = try internal.decode_PDCCH_ConfigLAA_r14(b);
     } else {
         v.pdcch_config_laa_r14 = null;
     }
     if (_p_3) {
         b.setPath("LAA_SCellConfiguration_v1430.absenceOfAnyOtherTechnology-r14");
-        v.absence_of_any_other_technology_r14 = try b.decodeEnumerated(1);
+        v.absence_of_any_other_technology_r14 = @enumFromInt(try b.decodeEnumerated(1));
     } else {
         v.absence_of_any_other_technology_r14 = null;
     }
     if (_p_4) {
         b.setPath("LAA_SCellConfiguration_v1430.soundingRS-UL-ConfigDedicatedAperiodic-v1430");
-        v.sounding_rs_ul_config_dedicated_aperiodic_v1430 = try root.decode_SoundingRS_UL_ConfigDedicatedAperiodic_v1430(b);
+        v.sounding_rs_ul_config_dedicated_aperiodic_v1430 = try internal.decode_SoundingRS_UL_ConfigDedicatedAperiodic_v1430(b);
     } else {
         v.sounding_rs_ul_config_dedicated_aperiodic_v1430 = null;
     }

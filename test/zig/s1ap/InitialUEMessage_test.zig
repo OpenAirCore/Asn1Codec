@@ -57,7 +57,7 @@ test "s1ap InitialUEMessage field assertions" {
     switch (decoded.value) {
         .initiating_message => |im| {
             try std.testing.expectEqual(@as(i64, 12), im.procedure_code);
-            try std.testing.expectEqual(@as(i64, 1), im.criticality);
+            try std.testing.expectEqual(m.CriticalityIgnore, im.criticality);
             switch (im.value) {
                 .initial_ue_message => |msg| {
                     try std.testing.expectEqual(@as(usize, 6), msg.protocol_i_es.len);

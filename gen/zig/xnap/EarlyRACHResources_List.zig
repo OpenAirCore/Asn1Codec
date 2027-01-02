@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // EarlyRACHResources_List is a SEQUENCE OF type
 pub const EarlyRACHResources_List = []root.EarlyRACHResources_Item;
@@ -11,7 +12,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const EarlyRACHResources_List) runtim
     b.setPath("EarlyRACHResources_List");
     try runtime.encodeList(b, root.EarlyRACHResources_Item, v.*, 1, root.maxnoofEarlyRACHResourcesID, false, struct {
         fn item(enc: *runtime.Encoder, item_val: *const root.EarlyRACHResources_Item) runtime.Error!void {
-            try root.encode_EarlyRACHResources_Item(enc, &item_val.*);
+            try internal.encode_EarlyRACHResources_Item(enc, &item_val.*);
         }
     }.item);
 }
@@ -22,7 +23,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!EarlyRACHResources_List {
     b.setPath("EarlyRACHResources_List");
     return try runtime.decodeList(b, root.EarlyRACHResources_Item, 1, root.maxnoofEarlyRACHResourcesID, false, struct {
         fn item(dec: *runtime.Decoder) runtime.Error!root.EarlyRACHResources_Item {
-            return try root.decode_EarlyRACHResources_Item(dec);
+            return try internal.decode_EarlyRACHResources_Item(dec);
         }
     }.item);
 }

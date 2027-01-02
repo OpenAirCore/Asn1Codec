@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // SchedulingRequestResourceConfig is a SEQUENCE type
 pub const SchedulingRequestResourceConfig = struct {
@@ -11,20 +12,37 @@ pub const SchedulingRequestResourceConfig = struct {
     periodicity_and_offset: ?root.SchedulingRequestResourceConfig_PeriodicityAndOffset = null,
     resource: ?root.PUCCH_ResourceId = null,
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
@@ -33,21 +51,21 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const SchedulingRequestResourceConfig
     try b.encodeBoolean(v.periodicity_and_offset != null);
     try b.encodeBoolean(v.resource != null);
     b.setPath("SchedulingRequestResourceConfig.schedulingRequestResourceId");
-    try root.encode_SchedulingRequestResourceId(b, &v.scheduling_request_resource_id);
+    try internal.encode_SchedulingRequestResourceId(b, &v.scheduling_request_resource_id);
     b.setPath("SchedulingRequestResourceConfig.schedulingRequestID");
-    try root.encode_SchedulingRequestId(b, &v.scheduling_request_id);
+    try internal.encode_SchedulingRequestId(b, &v.scheduling_request_id);
     if (v.periodicity_and_offset != null) {
         b.setPath("SchedulingRequestResourceConfig.periodicityAndOffset");
         if (v.periodicity_and_offset) |*val| {
             runtime.ignore(val);
-            try root.encode_SchedulingRequestResourceConfig_PeriodicityAndOffset(b, &val.*);
+            try internal.encode_SchedulingRequestResourceConfig_PeriodicityAndOffset(b, &val.*);
         }
     }
     if (v.resource != null) {
         b.setPath("SchedulingRequestResourceConfig.resource");
         if (v.resource) |*val| {
             runtime.ignore(val);
-            try root.encode_PUCCH_ResourceId(b, &val.*);
+            try internal.encode_PUCCH_ResourceId(b, &val.*);
         }
     }
 }
@@ -60,18 +78,18 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SchedulingRequestResourceCo
     const _p_2 = try b.decodeBoolean();
     const _p_3 = try b.decodeBoolean();
     b.setPath("SchedulingRequestResourceConfig.schedulingRequestResourceId");
-    v.scheduling_request_resource_id = try root.decode_SchedulingRequestResourceId(b);
+    v.scheduling_request_resource_id = try internal.decode_SchedulingRequestResourceId(b);
     b.setPath("SchedulingRequestResourceConfig.schedulingRequestID");
-    v.scheduling_request_id = try root.decode_SchedulingRequestId(b);
+    v.scheduling_request_id = try internal.decode_SchedulingRequestId(b);
     if (_p_2) {
         b.setPath("SchedulingRequestResourceConfig.periodicityAndOffset");
-        v.periodicity_and_offset = try root.decode_SchedulingRequestResourceConfig_PeriodicityAndOffset(b);
+        v.periodicity_and_offset = try internal.decode_SchedulingRequestResourceConfig_PeriodicityAndOffset(b);
     } else {
         v.periodicity_and_offset = null;
     }
     if (_p_3) {
         b.setPath("SchedulingRequestResourceConfig.resource");
-        v.resource = try root.decode_PUCCH_ResourceId(b);
+        v.resource = try internal.decode_PUCCH_ResourceId(b);
     } else {
         v.resource = null;
     }

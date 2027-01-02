@@ -3,18 +3,38 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // TimingErrorMargin is an ENUMERATED type
-pub const TimingErrorMargin = i64;
+pub const TimingErrorMargin = enum(i64) {
+    tc0 = 0,
+    tc2 = 1,
+    tc4 = 2,
+    tc6 = 3,
+    tc8 = 4,
+    tc12 = 5,
+    tc16 = 6,
+    tc20 = 7,
+    tc24 = 8,
+    tc32 = 9,
+    tc40 = 10,
+    tc48 = 11,
+    tc56 = 12,
+    tc64 = 13,
+    tc72 = 14,
+    tc80 = 15,
+    _,
+};
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const TimingErrorMargin) runtime.Error!void {
     b.setPath("TimingErrorMargin");
-    if (v.* < 16) {
+    const _int: i64 = @intFromEnum(v.*);
+    if (_int < 16) {
         try b.encodeBoolean(false);
-        try b.encodeConstrainedInt(v.*, 0, 15);
+        try b.encodeConstrainedInt(_int, 0, 15);
     } else {
         try b.encodeBoolean(true);
-        try b.encodeNormallySmallLength(v.* - 16);
+        try b.encodeNormallySmallLength(_int - 16);
     }
 }
 
@@ -25,9 +45,29 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!TimingErrorMargin {
     const ext = try b.decodeBoolean();
     if (ext) {
         const ns = try b.decodeNormallySmallLength();
-        return 16 + ns;
+        const _raw = std.math.add(i64, 16, ns) catch return b.fail(error.ConstraintViolation);
+        return @enumFromInt(_raw);
     }
-    return try b.decodeConstrainedInt(0, 15);
+    const _raw = try b.decodeConstrainedInt(0, 15);
+    return switch (_raw) {
+        0 => .tc0,
+        1 => .tc2,
+        2 => .tc4,
+        3 => .tc6,
+        4 => .tc8,
+        5 => .tc12,
+        6 => .tc16,
+        7 => .tc20,
+        8 => .tc24,
+        9 => .tc32,
+        10 => .tc40,
+        11 => .tc48,
+        12 => .tc56,
+        13 => .tc64,
+        14 => .tc72,
+        15 => .tc80,
+        else => return b.fail(error.InvalidEnum),
+    };
 }
 
 pub fn validateImpl(v: *const TimingErrorMargin) runtime.Error!void { _ = v; }

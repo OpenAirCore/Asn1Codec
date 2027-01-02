@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // WLANMeasurementResult_Item is a SEQUENCE type
 pub const WLANMeasurementResult_Item = struct {
@@ -19,20 +20,37 @@ pub const WLANMeasurementResult_Item = struct {
     unknown_extension_raw: runtime.BitString = .{},
     pub fn useTypedExtensions(self: *@This()) void { self.unknown_extension_raw = .{}; }
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
@@ -49,61 +67,61 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const WLANMeasurementResult_Item) run
     try b.encodeBoolean(v.wlan_band != null);
     try b.encodeBoolean(v.ie_extensions != null);
     b.setPath("WLANMeasurementResult_Item.wLAN-RSSI");
-    try root.encode_WLAN_RSSI(b, &v.wlan_rssi);
+    try internal.encode_WLAN_RSSI(b, &v.wlan_rssi);
     if (v.ssid != null) {
         b.setPath("WLANMeasurementResult_Item.sSID");
         if (v.ssid) |*val| {
             runtime.ignore(val);
-            try root.encode_SSID(b, &val.*);
+            try internal.encode_SSID(b, &val.*);
         }
     }
     if (v.bssid != null) {
         b.setPath("WLANMeasurementResult_Item.bSSID");
         if (v.bssid) |*val| {
             runtime.ignore(val);
-            try root.encode_BSSID(b, &val.*);
+            try internal.encode_BSSID(b, &val.*);
         }
     }
     if (v.hessid != null) {
         b.setPath("WLANMeasurementResult_Item.hESSID");
         if (v.hessid) |*val| {
             runtime.ignore(val);
-            try root.encode_HESSID(b, &val.*);
+            try internal.encode_HESSID(b, &val.*);
         }
     }
     if (v.operating_class != null) {
         b.setPath("WLANMeasurementResult_Item.operatingClass");
         if (v.operating_class) |*val| {
             runtime.ignore(val);
-            try root.encode_WLANOperatingClass(b, &val.*);
+            try internal.encode_WLANOperatingClass(b, &val.*);
         }
     }
     if (v.country_code != null) {
         b.setPath("WLANMeasurementResult_Item.countryCode");
         if (v.country_code) |*val| {
             runtime.ignore(val);
-            try root.encode_WLANCountryCode(b, &val.*);
+            try internal.encode_WLANCountryCode(b, &val.*);
         }
     }
     if (v.wlan_channel_list != null) {
         b.setPath("WLANMeasurementResult_Item.wLANChannelList");
         if (v.wlan_channel_list) |*val| {
             runtime.ignore(val);
-            try root.encode_WLANChannelList(b, &val.*);
+            try internal.encode_WLANChannelList(b, &val.*);
         }
     }
     if (v.wlan_band != null) {
         b.setPath("WLANMeasurementResult_Item.wLANBand");
         if (v.wlan_band) |*val| {
             runtime.ignore(val);
-            try root.encode_WLANBand(b, &val.*);
+            try internal.encode_WLANBand(b, &val.*);
         }
     }
     if (v.ie_extensions != null) {
         b.setPath("WLANMeasurementResult_Item.iE-Extensions");
         if (v.ie_extensions) |*val| {
             runtime.ignore(val);
-            try runtime.encodeList(b, root.WLANMeasurementResult_Item_ExtIEs, val.*, 1, root.maxProtocolExtensions, false, root.encode_WLANMeasurementResult_Item_ExtIEs);
+            try runtime.encodeList(b, root.WLANMeasurementResult_Item_ExtIEs, val.*, 1, root.maxProtocolExtensions, false, internal.encode_WLANMeasurementResult_Item_ExtIEs);
         }
     }
     if (has_extensions) {
@@ -146,52 +164,52 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!WLANMeasurementResult_Item 
     const _p_7 = try b.decodeBoolean();
     const _p_8 = try b.decodeBoolean();
     b.setPath("WLANMeasurementResult_Item.wLAN-RSSI");
-    v.wlan_rssi = try root.decode_WLAN_RSSI(b);
+    v.wlan_rssi = try internal.decode_WLAN_RSSI(b);
     if (_p_1) {
         b.setPath("WLANMeasurementResult_Item.sSID");
-        v.ssid = try root.decode_SSID(b);
+        v.ssid = try internal.decode_SSID(b);
     } else {
         v.ssid = null;
     }
     if (_p_2) {
         b.setPath("WLANMeasurementResult_Item.bSSID");
-        v.bssid = try root.decode_BSSID(b);
+        v.bssid = try internal.decode_BSSID(b);
     } else {
         v.bssid = null;
     }
     if (_p_3) {
         b.setPath("WLANMeasurementResult_Item.hESSID");
-        v.hessid = try root.decode_HESSID(b);
+        v.hessid = try internal.decode_HESSID(b);
     } else {
         v.hessid = null;
     }
     if (_p_4) {
         b.setPath("WLANMeasurementResult_Item.operatingClass");
-        v.operating_class = try root.decode_WLANOperatingClass(b);
+        v.operating_class = try internal.decode_WLANOperatingClass(b);
     } else {
         v.operating_class = null;
     }
     if (_p_5) {
         b.setPath("WLANMeasurementResult_Item.countryCode");
-        v.country_code = try root.decode_WLANCountryCode(b);
+        v.country_code = try internal.decode_WLANCountryCode(b);
     } else {
         v.country_code = null;
     }
     if (_p_6) {
         b.setPath("WLANMeasurementResult_Item.wLANChannelList");
-        v.wlan_channel_list = try root.decode_WLANChannelList(b);
+        v.wlan_channel_list = try internal.decode_WLANChannelList(b);
     } else {
         v.wlan_channel_list = null;
     }
     if (_p_7) {
         b.setPath("WLANMeasurementResult_Item.wLANBand");
-        v.wlan_band = try root.decode_WLANBand(b);
+        v.wlan_band = try internal.decode_WLANBand(b);
     } else {
         v.wlan_band = null;
     }
     if (_p_8) {
         b.setPath("WLANMeasurementResult_Item.iE-Extensions");
-        v.ie_extensions = try runtime.decodeList(b, root.WLANMeasurementResult_Item_ExtIEs, 1, root.maxProtocolExtensions, false, root.decode_WLANMeasurementResult_Item_ExtIEs);
+        v.ie_extensions = try runtime.decodeList(b, root.WLANMeasurementResult_Item_ExtIEs, 1, root.maxProtocolExtensions, false, internal.decode_WLANMeasurementResult_Item_ExtIEs);
     } else {
         v.ie_extensions = null;
     }

@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // InitialContextSetupResponseIEsValue is a CHOICE type for InitialContextSetupResponseIEs values
 pub const InitialContextSetupResponseIEsValue = union(enum) {
@@ -13,20 +14,37 @@ pub const InitialContextSetupResponseIEsValue = union(enum) {
     pdu_session_resource_failed_to_setup_list_cxt_res: *root.PDUSessionResourceFailedToSetupListCxtRes,
     criticality_diagnostics: *root.CriticalityDiagnostics,
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
@@ -44,19 +62,19 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const InitialContextSetupResponseIEsV
     switch (v.*) {
         .none => {},
         .amf_ue_ngap_id => |payload| {
-            try root.encode_AMF_UE_NGAP_ID(b, payload);
+            try internal.encode_AMF_UE_NGAP_ID(b, payload);
         },
         .ran_ue_ngap_id => |payload| {
-            try root.encode_RAN_UE_NGAP_ID(b, payload);
+            try internal.encode_RAN_UE_NGAP_ID(b, payload);
         },
         .pdu_session_resource_setup_list_cxt_res => |payload| {
-            try root.encode_PDUSessionResourceSetupListCxtRes(b, payload);
+            try internal.encode_PDUSessionResourceSetupListCxtRes(b, payload);
         },
         .pdu_session_resource_failed_to_setup_list_cxt_res => |payload| {
-            try root.encode_PDUSessionResourceFailedToSetupListCxtRes(b, payload);
+            try internal.encode_PDUSessionResourceFailedToSetupListCxtRes(b, payload);
         },
         .criticality_diagnostics => |payload| {
-            try root.encode_CriticalityDiagnostics(b, payload);
+            try internal.encode_CriticalityDiagnostics(b, payload);
         },
     }
 }
@@ -70,7 +88,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!InitialContextSetupResponse
         0 => {
             if (b.encoding == .aper) b.alignToByte();
             var val_tmp: root.AMF_UE_NGAP_ID = undefined;
-            val_tmp = try root.decode_AMF_UE_NGAP_ID(b);
+            val_tmp = try internal.decode_AMF_UE_NGAP_ID(b);
             const ptr = try b.create(root.AMF_UE_NGAP_ID);
             ptr.* = val_tmp;
             return .{ .amf_ue_ngap_id = ptr };
@@ -78,7 +96,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!InitialContextSetupResponse
         1 => {
             if (b.encoding == .aper) b.alignToByte();
             var val_tmp: root.RAN_UE_NGAP_ID = undefined;
-            val_tmp = try root.decode_RAN_UE_NGAP_ID(b);
+            val_tmp = try internal.decode_RAN_UE_NGAP_ID(b);
             const ptr = try b.create(root.RAN_UE_NGAP_ID);
             ptr.* = val_tmp;
             return .{ .ran_ue_ngap_id = ptr };
@@ -86,7 +104,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!InitialContextSetupResponse
         2 => {
             if (b.encoding == .aper) b.alignToByte();
             var val_tmp: root.PDUSessionResourceSetupListCxtRes = undefined;
-            val_tmp = try root.decode_PDUSessionResourceSetupListCxtRes(b);
+            val_tmp = try internal.decode_PDUSessionResourceSetupListCxtRes(b);
             const ptr = try b.create(root.PDUSessionResourceSetupListCxtRes);
             ptr.* = val_tmp;
             return .{ .pdu_session_resource_setup_list_cxt_res = ptr };
@@ -94,7 +112,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!InitialContextSetupResponse
         3 => {
             if (b.encoding == .aper) b.alignToByte();
             var val_tmp: root.PDUSessionResourceFailedToSetupListCxtRes = undefined;
-            val_tmp = try root.decode_PDUSessionResourceFailedToSetupListCxtRes(b);
+            val_tmp = try internal.decode_PDUSessionResourceFailedToSetupListCxtRes(b);
             const ptr = try b.create(root.PDUSessionResourceFailedToSetupListCxtRes);
             ptr.* = val_tmp;
             return .{ .pdu_session_resource_failed_to_setup_list_cxt_res = ptr };
@@ -102,7 +120,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!InitialContextSetupResponse
         4 => {
             if (b.encoding == .aper) b.alignToByte();
             var val_tmp: root.CriticalityDiagnostics = undefined;
-            val_tmp = try root.decode_CriticalityDiagnostics(b);
+            val_tmp = try internal.decode_CriticalityDiagnostics(b);
             const ptr = try b.create(root.CriticalityDiagnostics);
             ptr.* = val_tmp;
             return .{ .criticality_diagnostics = ptr };

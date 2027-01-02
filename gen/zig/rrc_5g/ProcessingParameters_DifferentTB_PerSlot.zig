@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // ProcessingParameters_DifferentTB_PerSlot is a SEQUENCE type
 pub const ProcessingParameters_DifferentTB_PerSlot = struct {
@@ -11,20 +12,37 @@ pub const ProcessingParameters_DifferentTB_PerSlot = struct {
     upto4: ?root.NumberOfCarriers = null,
     upto7: ?root.NumberOfCarriers = null,
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
@@ -38,28 +56,28 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const ProcessingParameters_DifferentT
         b.setPath("ProcessingParameters_DifferentTB_PerSlot.upto1");
         if (v.upto1) |*val| {
             runtime.ignore(val);
-            try root.encode_NumberOfCarriers(b, &val.*);
+            try internal.encode_NumberOfCarriers(b, &val.*);
         }
     }
     if (v.upto2 != null) {
         b.setPath("ProcessingParameters_DifferentTB_PerSlot.upto2");
         if (v.upto2) |*val| {
             runtime.ignore(val);
-            try root.encode_NumberOfCarriers(b, &val.*);
+            try internal.encode_NumberOfCarriers(b, &val.*);
         }
     }
     if (v.upto4 != null) {
         b.setPath("ProcessingParameters_DifferentTB_PerSlot.upto4");
         if (v.upto4) |*val| {
             runtime.ignore(val);
-            try root.encode_NumberOfCarriers(b, &val.*);
+            try internal.encode_NumberOfCarriers(b, &val.*);
         }
     }
     if (v.upto7 != null) {
         b.setPath("ProcessingParameters_DifferentTB_PerSlot.upto7");
         if (v.upto7) |*val| {
             runtime.ignore(val);
-            try root.encode_NumberOfCarriers(b, &val.*);
+            try internal.encode_NumberOfCarriers(b, &val.*);
         }
     }
 }
@@ -75,25 +93,25 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!ProcessingParameters_Differ
     const _p_3 = try b.decodeBoolean();
     if (_p_0) {
         b.setPath("ProcessingParameters_DifferentTB_PerSlot.upto1");
-        v.upto1 = try root.decode_NumberOfCarriers(b);
+        v.upto1 = try internal.decode_NumberOfCarriers(b);
     } else {
         v.upto1 = null;
     }
     if (_p_1) {
         b.setPath("ProcessingParameters_DifferentTB_PerSlot.upto2");
-        v.upto2 = try root.decode_NumberOfCarriers(b);
+        v.upto2 = try internal.decode_NumberOfCarriers(b);
     } else {
         v.upto2 = null;
     }
     if (_p_2) {
         b.setPath("ProcessingParameters_DifferentTB_PerSlot.upto4");
-        v.upto4 = try root.decode_NumberOfCarriers(b);
+        v.upto4 = try internal.decode_NumberOfCarriers(b);
     } else {
         v.upto4 = null;
     }
     if (_p_3) {
         b.setPath("ProcessingParameters_DifferentTB_PerSlot.upto7");
-        v.upto7 = try root.decode_NumberOfCarriers(b);
+        v.upto7 = try internal.decode_NumberOfCarriers(b);
     } else {
         v.upto7 = null;
     }

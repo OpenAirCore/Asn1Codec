@@ -3,18 +3,24 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // DefaultDRB is an ENUMERATED type
-pub const DefaultDRB = i64;
+pub const DefaultDRB = enum(i64) {
+    true = 0,
+    false = 1,
+    _,
+};
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const DefaultDRB) runtime.Error!void {
     b.setPath("DefaultDRB");
-    if (v.* < 2) {
+    const _int: i64 = @intFromEnum(v.*);
+    if (_int < 2) {
         try b.encodeBoolean(false);
-        try b.encodeConstrainedInt(v.*, 0, 1);
+        try b.encodeConstrainedInt(_int, 0, 1);
     } else {
         try b.encodeBoolean(true);
-        try b.encodeNormallySmallLength(v.* - 2);
+        try b.encodeNormallySmallLength(_int - 2);
     }
 }
 
@@ -25,9 +31,15 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!DefaultDRB {
     const ext = try b.decodeBoolean();
     if (ext) {
         const ns = try b.decodeNormallySmallLength();
-        return 2 + ns;
+        const _raw = std.math.add(i64, 2, ns) catch return b.fail(error.ConstraintViolation);
+        return @enumFromInt(_raw);
     }
-    return try b.decodeConstrainedInt(0, 1);
+    const _raw = try b.decodeConstrainedInt(0, 1);
+    return switch (_raw) {
+        0 => .true,
+        1 => .false,
+        else => return b.fail(error.InvalidEnum),
+    };
 }
 
 pub fn validateImpl(v: *const DefaultDRB) runtime.Error!void { _ = v; }

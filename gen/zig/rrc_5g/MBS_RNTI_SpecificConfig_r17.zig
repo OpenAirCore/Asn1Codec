@@ -3,30 +3,52 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
+
+pub const MBS_RNTI_SpecificConfig_r17_Harq_FeedbackEnablerMulticast_r17 = enum(i64) { dci_enabler = 0, enabled = 1, };
+pub const MBS_RNTI_SpecificConfig_r17_Harq_FeedbackOptionMulticast_r17 = enum(i64) { ack_nack = 0, nack_only = 1, };
+pub const MBS_RNTI_SpecificConfig_r17_Pdsch_AggregationFactor_r17 = enum(i64) { n2 = 0, n4 = 1, n8 = 2, };
 
 // MBS_RNTI_SpecificConfig_r17 is a SEQUENCE type
 pub const MBS_RNTI_SpecificConfig_r17 = struct {
     mbs_rnti_specific_config_id_r17: root.MBS_RNTI_SpecificConfigId_r17 = 0,
     group_common_rnti_r17: root.MBS_RNTI_SpecificConfig_r17_GroupCommon_RNTI_r17 = .{ .none = {} },
     drx_config_ptm_r17: ?root.SetupRelease = null,
-    harq_feedback_enabler_multicast_r17: ?i64 = null,
-    harq_feedback_option_multicast_r17: ?i64 = null,
-    pdsch_aggregation_factor_r17: ?i64 = null,
+    harq_feedback_enabler_multicast_r17: ?MBS_RNTI_SpecificConfig_r17_Harq_FeedbackEnablerMulticast_r17 = null,
+    harq_feedback_option_multicast_r17: ?MBS_RNTI_SpecificConfig_r17_Harq_FeedbackOptionMulticast_r17 = null,
+    pdsch_aggregation_factor_r17: ?MBS_RNTI_SpecificConfig_r17_Pdsch_AggregationFactor_r17 = null,
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
@@ -37,35 +59,38 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const MBS_RNTI_SpecificConfig_r17) ru
     try b.encodeBoolean(v.harq_feedback_option_multicast_r17 != null);
     try b.encodeBoolean(v.pdsch_aggregation_factor_r17 != null);
     b.setPath("MBS_RNTI_SpecificConfig_r17.mbs-RNTI-SpecificConfigId-r17");
-    try root.encode_MBS_RNTI_SpecificConfigId_r17(b, &v.mbs_rnti_specific_config_id_r17);
+    try internal.encode_MBS_RNTI_SpecificConfigId_r17(b, &v.mbs_rnti_specific_config_id_r17);
     b.setPath("MBS_RNTI_SpecificConfig_r17.groupCommon-RNTI-r17");
-    try root.encode_MBS_RNTI_SpecificConfig_r17_GroupCommon_RNTI_r17(b, &v.group_common_rnti_r17);
+    try internal.encode_MBS_RNTI_SpecificConfig_r17_GroupCommon_RNTI_r17(b, &v.group_common_rnti_r17);
     if (v.drx_config_ptm_r17 != null) {
         b.setPath("MBS_RNTI_SpecificConfig_r17.drx-ConfigPTM-r17");
         if (v.drx_config_ptm_r17) |*val| {
             runtime.ignore(val);
-            try root.encode_SetupRelease(b, &val.*);
+            try internal.encode_SetupRelease(b, &val.*);
         }
     }
     if (v.harq_feedback_enabler_multicast_r17 != null) {
         b.setPath("MBS_RNTI_SpecificConfig_r17.harq-FeedbackEnablerMulticast-r17");
         if (v.harq_feedback_enabler_multicast_r17) |*val| {
             runtime.ignore(val);
-            try b.encodeEnumerated(@as(i64, val.*), 2);
+            const _enum_int_304: i64 = @intFromEnum(val.*);
+            try b.encodeEnumerated(_enum_int_304, 2);
         }
     }
     if (v.harq_feedback_option_multicast_r17 != null) {
         b.setPath("MBS_RNTI_SpecificConfig_r17.harq-FeedbackOptionMulticast-r17");
         if (v.harq_feedback_option_multicast_r17) |*val| {
             runtime.ignore(val);
-            try b.encodeEnumerated(@as(i64, val.*), 2);
+            const _enum_int_305: i64 = @intFromEnum(val.*);
+            try b.encodeEnumerated(_enum_int_305, 2);
         }
     }
     if (v.pdsch_aggregation_factor_r17 != null) {
         b.setPath("MBS_RNTI_SpecificConfig_r17.pdsch-AggregationFactor-r17");
         if (v.pdsch_aggregation_factor_r17) |*val| {
             runtime.ignore(val);
-            try b.encodeEnumerated(@as(i64, val.*), 3);
+            const _enum_int_306: i64 = @intFromEnum(val.*);
+            try b.encodeEnumerated(_enum_int_306, 3);
         }
     }
 }
@@ -80,30 +105,30 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!MBS_RNTI_SpecificConfig_r17
     const _p_4 = try b.decodeBoolean();
     const _p_5 = try b.decodeBoolean();
     b.setPath("MBS_RNTI_SpecificConfig_r17.mbs-RNTI-SpecificConfigId-r17");
-    v.mbs_rnti_specific_config_id_r17 = try root.decode_MBS_RNTI_SpecificConfigId_r17(b);
+    v.mbs_rnti_specific_config_id_r17 = try internal.decode_MBS_RNTI_SpecificConfigId_r17(b);
     b.setPath("MBS_RNTI_SpecificConfig_r17.groupCommon-RNTI-r17");
-    v.group_common_rnti_r17 = try root.decode_MBS_RNTI_SpecificConfig_r17_GroupCommon_RNTI_r17(b);
+    v.group_common_rnti_r17 = try internal.decode_MBS_RNTI_SpecificConfig_r17_GroupCommon_RNTI_r17(b);
     if (_p_2) {
         b.setPath("MBS_RNTI_SpecificConfig_r17.drx-ConfigPTM-r17");
-        v.drx_config_ptm_r17 = try root.decode_SetupRelease(b);
+        v.drx_config_ptm_r17 = try internal.decode_SetupRelease(b);
     } else {
         v.drx_config_ptm_r17 = null;
     }
     if (_p_3) {
         b.setPath("MBS_RNTI_SpecificConfig_r17.harq-FeedbackEnablerMulticast-r17");
-        v.harq_feedback_enabler_multicast_r17 = try b.decodeEnumerated(2);
+        v.harq_feedback_enabler_multicast_r17 = @enumFromInt(try b.decodeEnumerated(2));
     } else {
         v.harq_feedback_enabler_multicast_r17 = null;
     }
     if (_p_4) {
         b.setPath("MBS_RNTI_SpecificConfig_r17.harq-FeedbackOptionMulticast-r17");
-        v.harq_feedback_option_multicast_r17 = try b.decodeEnumerated(2);
+        v.harq_feedback_option_multicast_r17 = @enumFromInt(try b.decodeEnumerated(2));
     } else {
         v.harq_feedback_option_multicast_r17 = null;
     }
     if (_p_5) {
         b.setPath("MBS_RNTI_SpecificConfig_r17.pdsch-AggregationFactor-r17");
-        v.pdsch_aggregation_factor_r17 = try b.decodeEnumerated(3);
+        v.pdsch_aggregation_factor_r17 = @enumFromInt(try b.decodeEnumerated(3));
     } else {
         v.pdsch_aggregation_factor_r17 = null;
     }

@@ -3,18 +3,31 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // Trace_Depth is an ENUMERATED type
-pub const Trace_Depth = i64;
+pub const Trace_Depth = enum(i64) {
+    minimum = 0,
+    medium = 1,
+    maximum = 2,
+    minimum_without_vendor_specific_extension = 3,
+    medium_without_vendor_specific_extension = 4,
+    maximum_without_vendor_specific_extension = 5,
+    minimum_only_vendor_specific_trace_record = 6,
+    medium_only_vendor_specific_trace_record = 7,
+    maximum_only_vendor_specific_trace_record = 8,
+    _,
+};
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const Trace_Depth) runtime.Error!void {
     b.setPath("Trace_Depth");
-    if (v.* < 6) {
+    const _int: i64 = @intFromEnum(v.*);
+    if (_int < 6) {
         try b.encodeBoolean(false);
-        try b.encodeConstrainedInt(v.*, 0, 5);
+        try b.encodeConstrainedInt(_int, 0, 5);
     } else {
         try b.encodeBoolean(true);
-        try b.encodeNormallySmallLength(v.* - 6);
+        try b.encodeNormallySmallLength(_int - 6);
     }
 }
 
@@ -25,9 +38,19 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!Trace_Depth {
     const ext = try b.decodeBoolean();
     if (ext) {
         const ns = try b.decodeNormallySmallLength();
-        return 6 + ns;
+        const _raw = std.math.add(i64, 6, ns) catch return b.fail(error.ConstraintViolation);
+        return @enumFromInt(_raw);
     }
-    return try b.decodeConstrainedInt(0, 5);
+    const _raw = try b.decodeConstrainedInt(0, 5);
+    return switch (_raw) {
+        0 => .minimum,
+        1 => .medium,
+        2 => .maximum,
+        3 => .minimum_without_vendor_specific_extension,
+        4 => .medium_without_vendor_specific_extension,
+        5 => .maximum_without_vendor_specific_extension,
+        else => return b.fail(error.InvalidEnum),
+    };
 }
 
 pub fn validateImpl(v: *const Trace_Depth) runtime.Error!void { _ = v; }

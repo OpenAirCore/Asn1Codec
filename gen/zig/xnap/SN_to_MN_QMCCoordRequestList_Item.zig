@@ -3,37 +3,61 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
+
+pub const SN_to_MN_QMCCoordRequestList_Item_QoEReportingPathRequest = enum(i64) { srb4 = 0, srb5 = 1, _, };
+pub const SN_to_MN_QMCCoordRequestList_Item_RVQoEReportingPathRequest = enum(i64) { srb4 = 0, srb5 = 1, _, };
+pub const SN_to_MN_QMCCoordRequestList_Item_FurtherRVQoEInterestInquiry = enum(i64) { true = 0, _, };
+pub const SN_to_MN_QMCCoordRequestList_Item_FurtherRVQoEReportingPathInquiry = enum(i64) { true = 0, _, };
+pub const SN_to_MN_QMCCoordRequestList_Item_ConfigReleaseIndication = enum(i64) { rvqoe = 0, qoe_and_rvqoe = 1, _, };
 
 // SN_to_MN_QMCCoordRequestList_Item is a SEQUENCE type
 pub const SN_to_MN_QMCCoordRequestList_Item = struct {
     qoe_reference: root.QOEReference = &.{},
     meas_collection_entity_ip_address: ?root.MeasCollectionEntityIPAddress = null,
-    qo_e_reporting_path_request: ?i64 = null,
-    rv_qo_e_reporting_path_request: ?i64 = null,
-    further_rv_qo_e_interest_inquiry: ?i64 = null,
-    further_rv_qo_e_reporting_path_inquiry: ?i64 = null,
+    qo_e_reporting_path_request: ?SN_to_MN_QMCCoordRequestList_Item_QoEReportingPathRequest = null,
+    rv_qo_e_reporting_path_request: ?SN_to_MN_QMCCoordRequestList_Item_RVQoEReportingPathRequest = null,
+    further_rv_qo_e_interest_inquiry: ?SN_to_MN_QMCCoordRequestList_Item_FurtherRVQoEInterestInquiry = null,
+    further_rv_qo_e_reporting_path_inquiry: ?SN_to_MN_QMCCoordRequestList_Item_FurtherRVQoEReportingPathInquiry = null,
     current_rv_qo_e_config: ?root.RVQoEConfig = null,
     available_rv_qo_e_metrics: ?root.AvailableRVQoEMetrics = null,
-    config_release_indication: ?i64 = null,
+    config_release_indication: ?SN_to_MN_QMCCoordRequestList_Item_ConfigReleaseIndication = null,
     ie_extensions: ?[]root.SN_to_MN_QMCCoordRequestList_Item_ExtIEs = null,
     unknown_extension_payloads: []?[]u8 = &.{},
     unknown_extension_raw: runtime.BitString = .{},
     pub fn useTypedExtensions(self: *@This()) void { self.unknown_extension_raw = .{}; }
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
@@ -51,24 +75,25 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const SN_to_MN_QMCCoordRequestList_It
     try b.encodeBoolean(v.config_release_indication != null);
     try b.encodeBoolean(v.ie_extensions != null);
     b.setPath("SN_to_MN_QMCCoordRequestList_Item.qOEReference");
-    try root.encode_QOEReference(b, &v.qoe_reference);
+    try internal.encode_QOEReference(b, &v.qoe_reference);
     if (v.meas_collection_entity_ip_address != null) {
         b.setPath("SN_to_MN_QMCCoordRequestList_Item.measCollectionEntityIPAddress");
         if (v.meas_collection_entity_ip_address) |*val| {
             runtime.ignore(val);
-            try root.encode_MeasCollectionEntityIPAddress(b, &val.*);
+            try internal.encode_MeasCollectionEntityIPAddress(b, &val.*);
         }
     }
     if (v.qo_e_reporting_path_request != null) {
         b.setPath("SN_to_MN_QMCCoordRequestList_Item.qoEReportingPathRequest");
         if (v.qo_e_reporting_path_request) |*val| {
             runtime.ignore(val);
-            if (val.* < 2) {
+            const _enum_int_188: i64 = @intFromEnum(val.*);
+            if (_enum_int_188 < 2) {
                 try b.encodeBoolean(false);
-                try b.encodeConstrainedInt(@as(i64, val.*), 0, 1);
+                try b.encodeConstrainedInt(_enum_int_188, 0, 1);
             } else {
                 try b.encodeBoolean(true);
-                try b.encodeNormallySmallLength(@as(i64, val.*) - 2);
+                try b.encodeNormallySmallLength(_enum_int_188 - 2);
             }
         }
     }
@@ -76,12 +101,13 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const SN_to_MN_QMCCoordRequestList_It
         b.setPath("SN_to_MN_QMCCoordRequestList_Item.rVQoEReportingPathRequest");
         if (v.rv_qo_e_reporting_path_request) |*val| {
             runtime.ignore(val);
-            if (val.* < 2) {
+            const _enum_int_189: i64 = @intFromEnum(val.*);
+            if (_enum_int_189 < 2) {
                 try b.encodeBoolean(false);
-                try b.encodeConstrainedInt(@as(i64, val.*), 0, 1);
+                try b.encodeConstrainedInt(_enum_int_189, 0, 1);
             } else {
                 try b.encodeBoolean(true);
-                try b.encodeNormallySmallLength(@as(i64, val.*) - 2);
+                try b.encodeNormallySmallLength(_enum_int_189 - 2);
             }
         }
     }
@@ -89,12 +115,13 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const SN_to_MN_QMCCoordRequestList_It
         b.setPath("SN_to_MN_QMCCoordRequestList_Item.furtherRVQoEInterestInquiry");
         if (v.further_rv_qo_e_interest_inquiry) |*val| {
             runtime.ignore(val);
-            if (val.* < 1) {
+            const _enum_int_190: i64 = @intFromEnum(val.*);
+            if (_enum_int_190 < 1) {
                 try b.encodeBoolean(false);
-                try b.encodeConstrainedInt(@as(i64, val.*), 0, 0);
+                try b.encodeConstrainedInt(_enum_int_190, 0, 0);
             } else {
                 try b.encodeBoolean(true);
-                try b.encodeNormallySmallLength(@as(i64, val.*) - 1);
+                try b.encodeNormallySmallLength(_enum_int_190 - 1);
             }
         }
     }
@@ -102,12 +129,13 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const SN_to_MN_QMCCoordRequestList_It
         b.setPath("SN_to_MN_QMCCoordRequestList_Item.furtherRVQoEReportingPathInquiry");
         if (v.further_rv_qo_e_reporting_path_inquiry) |*val| {
             runtime.ignore(val);
-            if (val.* < 1) {
+            const _enum_int_191: i64 = @intFromEnum(val.*);
+            if (_enum_int_191 < 1) {
                 try b.encodeBoolean(false);
-                try b.encodeConstrainedInt(@as(i64, val.*), 0, 0);
+                try b.encodeConstrainedInt(_enum_int_191, 0, 0);
             } else {
                 try b.encodeBoolean(true);
-                try b.encodeNormallySmallLength(@as(i64, val.*) - 1);
+                try b.encodeNormallySmallLength(_enum_int_191 - 1);
             }
         }
     }
@@ -115,26 +143,27 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const SN_to_MN_QMCCoordRequestList_It
         b.setPath("SN_to_MN_QMCCoordRequestList_Item.currentRVQoEConfig");
         if (v.current_rv_qo_e_config) |*val| {
             runtime.ignore(val);
-            try root.encode_RVQoEConfig(b, &val.*);
+            try internal.encode_RVQoEConfig(b, &val.*);
         }
     }
     if (v.available_rv_qo_e_metrics != null) {
         b.setPath("SN_to_MN_QMCCoordRequestList_Item.availableRVQoEMetrics");
         if (v.available_rv_qo_e_metrics) |*val| {
             runtime.ignore(val);
-            try root.encode_AvailableRVQoEMetrics(b, &val.*);
+            try internal.encode_AvailableRVQoEMetrics(b, &val.*);
         }
     }
     if (v.config_release_indication != null) {
         b.setPath("SN_to_MN_QMCCoordRequestList_Item.configReleaseIndication");
         if (v.config_release_indication) |*val| {
             runtime.ignore(val);
-            if (val.* < 2) {
+            const _enum_int_192: i64 = @intFromEnum(val.*);
+            if (_enum_int_192 < 2) {
                 try b.encodeBoolean(false);
-                try b.encodeConstrainedInt(@as(i64, val.*), 0, 1);
+                try b.encodeConstrainedInt(_enum_int_192, 0, 1);
             } else {
                 try b.encodeBoolean(true);
-                try b.encodeNormallySmallLength(@as(i64, val.*) - 2);
+                try b.encodeNormallySmallLength(_enum_int_192 - 2);
             }
         }
     }
@@ -142,7 +171,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const SN_to_MN_QMCCoordRequestList_It
         b.setPath("SN_to_MN_QMCCoordRequestList_Item.iE-Extensions");
         if (v.ie_extensions) |*val| {
             runtime.ignore(val);
-            try runtime.encodeList(b, root.SN_to_MN_QMCCoordRequestList_Item_ExtIEs, val.*, 1, root.maxProtocolExtensions, false, root.encode_SN_to_MN_QMCCoordRequestList_Item_ExtIEs);
+            try runtime.encodeList(b, root.SN_to_MN_QMCCoordRequestList_Item_ExtIEs, val.*, 1, root.maxProtocolExtensions, false, internal.encode_SN_to_MN_QMCCoordRequestList_Item_ExtIEs);
         }
     }
     if (has_extensions) {
@@ -186,88 +215,93 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SN_to_MN_QMCCoordRequestLis
     const _p_8 = try b.decodeBoolean();
     const _p_9 = try b.decodeBoolean();
     b.setPath("SN_to_MN_QMCCoordRequestList_Item.qOEReference");
-    v.qoe_reference = try root.decode_QOEReference(b);
+    v.qoe_reference = try internal.decode_QOEReference(b);
     if (_p_1) {
         b.setPath("SN_to_MN_QMCCoordRequestList_Item.measCollectionEntityIPAddress");
-        v.meas_collection_entity_ip_address = try root.decode_MeasCollectionEntityIPAddress(b);
+        v.meas_collection_entity_ip_address = try internal.decode_MeasCollectionEntityIPAddress(b);
     } else {
         v.meas_collection_entity_ip_address = null;
     }
     if (_p_2) {
         b.setPath("SN_to_MN_QMCCoordRequestList_Item.qoEReportingPathRequest");
-        const _ext_val_93 = try b.decodeBoolean();
-        if (_ext_val_93) {
-            const _ns_val_94 = try b.decodeNormallySmallLength();
-            v.qo_e_reporting_path_request = 2 + _ns_val_94;
+        const _ext_val_193 = try b.decodeBoolean();
+        if (_ext_val_193) {
+            const _ns_val_194 = try b.decodeNormallySmallLength();
+            const _enum_raw_195 = std.math.add(i64, 2, _ns_val_194) catch return b.fail(error.ConstraintViolation);
+            v.qo_e_reporting_path_request = @enumFromInt(_enum_raw_195);
         } else {
-            v.qo_e_reporting_path_request = try b.decodeConstrainedInt(0, 1);
+            v.qo_e_reporting_path_request = @enumFromInt(try b.decodeConstrainedInt(0, 1));
         }
     } else {
         v.qo_e_reporting_path_request = null;
     }
     if (_p_3) {
         b.setPath("SN_to_MN_QMCCoordRequestList_Item.rVQoEReportingPathRequest");
-        const _ext_val_95 = try b.decodeBoolean();
-        if (_ext_val_95) {
-            const _ns_val_96 = try b.decodeNormallySmallLength();
-            v.rv_qo_e_reporting_path_request = 2 + _ns_val_96;
+        const _ext_val_196 = try b.decodeBoolean();
+        if (_ext_val_196) {
+            const _ns_val_197 = try b.decodeNormallySmallLength();
+            const _enum_raw_198 = std.math.add(i64, 2, _ns_val_197) catch return b.fail(error.ConstraintViolation);
+            v.rv_qo_e_reporting_path_request = @enumFromInt(_enum_raw_198);
         } else {
-            v.rv_qo_e_reporting_path_request = try b.decodeConstrainedInt(0, 1);
+            v.rv_qo_e_reporting_path_request = @enumFromInt(try b.decodeConstrainedInt(0, 1));
         }
     } else {
         v.rv_qo_e_reporting_path_request = null;
     }
     if (_p_4) {
         b.setPath("SN_to_MN_QMCCoordRequestList_Item.furtherRVQoEInterestInquiry");
-        const _ext_val_97 = try b.decodeBoolean();
-        if (_ext_val_97) {
-            const _ns_val_98 = try b.decodeNormallySmallLength();
-            v.further_rv_qo_e_interest_inquiry = 1 + _ns_val_98;
+        const _ext_val_199 = try b.decodeBoolean();
+        if (_ext_val_199) {
+            const _ns_val_200 = try b.decodeNormallySmallLength();
+            const _enum_raw_201 = std.math.add(i64, 1, _ns_val_200) catch return b.fail(error.ConstraintViolation);
+            v.further_rv_qo_e_interest_inquiry = @enumFromInt(_enum_raw_201);
         } else {
-            v.further_rv_qo_e_interest_inquiry = try b.decodeConstrainedInt(0, 0);
+            v.further_rv_qo_e_interest_inquiry = @enumFromInt(try b.decodeConstrainedInt(0, 0));
         }
     } else {
         v.further_rv_qo_e_interest_inquiry = null;
     }
     if (_p_5) {
         b.setPath("SN_to_MN_QMCCoordRequestList_Item.furtherRVQoEReportingPathInquiry");
-        const _ext_val_99 = try b.decodeBoolean();
-        if (_ext_val_99) {
-            const _ns_val_100 = try b.decodeNormallySmallLength();
-            v.further_rv_qo_e_reporting_path_inquiry = 1 + _ns_val_100;
+        const _ext_val_202 = try b.decodeBoolean();
+        if (_ext_val_202) {
+            const _ns_val_203 = try b.decodeNormallySmallLength();
+            const _enum_raw_204 = std.math.add(i64, 1, _ns_val_203) catch return b.fail(error.ConstraintViolation);
+            v.further_rv_qo_e_reporting_path_inquiry = @enumFromInt(_enum_raw_204);
         } else {
-            v.further_rv_qo_e_reporting_path_inquiry = try b.decodeConstrainedInt(0, 0);
+            v.further_rv_qo_e_reporting_path_inquiry = @enumFromInt(try b.decodeConstrainedInt(0, 0));
         }
     } else {
         v.further_rv_qo_e_reporting_path_inquiry = null;
     }
     if (_p_6) {
         b.setPath("SN_to_MN_QMCCoordRequestList_Item.currentRVQoEConfig");
-        v.current_rv_qo_e_config = try root.decode_RVQoEConfig(b);
+        v.current_rv_qo_e_config = try internal.decode_RVQoEConfig(b);
     } else {
         v.current_rv_qo_e_config = null;
     }
     if (_p_7) {
         b.setPath("SN_to_MN_QMCCoordRequestList_Item.availableRVQoEMetrics");
-        v.available_rv_qo_e_metrics = try root.decode_AvailableRVQoEMetrics(b);
+        v.available_rv_qo_e_metrics = try internal.decode_AvailableRVQoEMetrics(b);
     } else {
         v.available_rv_qo_e_metrics = null;
     }
     if (_p_8) {
         b.setPath("SN_to_MN_QMCCoordRequestList_Item.configReleaseIndication");
-        const _ext_val_101 = try b.decodeBoolean();
-        if (_ext_val_101) {
-            const _ns_val_102 = try b.decodeNormallySmallLength();
-            v.config_release_indication = 2 + _ns_val_102;
+        const _ext_val_205 = try b.decodeBoolean();
+        if (_ext_val_205) {
+            const _ns_val_206 = try b.decodeNormallySmallLength();
+            const _enum_raw_207 = std.math.add(i64, 2, _ns_val_206) catch return b.fail(error.ConstraintViolation);
+            v.config_release_indication = @enumFromInt(_enum_raw_207);
         } else {
-            v.config_release_indication = try b.decodeConstrainedInt(0, 1);
+            v.config_release_indication = @enumFromInt(try b.decodeConstrainedInt(0, 1));
         }
     } else {
         v.config_release_indication = null;
     }
     if (_p_9) {
         b.setPath("SN_to_MN_QMCCoordRequestList_Item.iE-Extensions");
-        v.ie_extensions = try runtime.decodeList(b, root.SN_to_MN_QMCCoordRequestList_Item_ExtIEs, 1, root.maxProtocolExtensions, false, root.decode_SN_to_MN_QMCCoordRequestList_Item_ExtIEs);
+        v.ie_extensions = try runtime.decodeList(b, root.SN_to_MN_QMCCoordRequestList_Item_ExtIEs, 1, root.maxProtocolExtensions, false, internal.decode_SN_to_MN_QMCCoordRequestList_Item_ExtIEs);
     } else {
         v.ie_extensions = null;
     }

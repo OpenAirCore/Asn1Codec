@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // UPTransportParameters is a SEQUENCE OF type
 pub const UPTransportParameters = []root.UPTransportParametersItem;
@@ -11,7 +12,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const UPTransportParameters) runtime.
     b.setPath("UPTransportParameters");
     try runtime.encodeList(b, root.UPTransportParametersItem, v.*, 1, root.maxnoofSCellGroupsplus1, false, struct {
         fn item(enc: *runtime.Encoder, item_val: *const root.UPTransportParametersItem) runtime.Error!void {
-            try root.encode_UPTransportParametersItem(enc, &item_val.*);
+            try internal.encode_UPTransportParametersItem(enc, &item_val.*);
         }
     }.item);
 }
@@ -22,7 +23,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!UPTransportParameters {
     b.setPath("UPTransportParameters");
     return try runtime.decodeList(b, root.UPTransportParametersItem, 1, root.maxnoofSCellGroupsplus1, false, struct {
         fn item(dec: *runtime.Decoder) runtime.Error!root.UPTransportParametersItem {
-            return try root.decode_UPTransportParametersItem(dec);
+            return try internal.decode_UPTransportParametersItem(dec);
         }
     }.item);
 }

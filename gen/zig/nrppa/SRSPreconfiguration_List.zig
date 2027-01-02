@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // SRSPreconfiguration_List is a SEQUENCE OF type
 pub const SRSPreconfiguration_List = []root.SRSPreconfiguration_Item;
@@ -11,7 +12,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const SRSPreconfiguration_List) runti
     b.setPath("SRSPreconfiguration_List");
     try runtime.encodeList(b, root.SRSPreconfiguration_Item, v.*, 1, root.maxnoPreconfiguredSRS, false, struct {
         fn item(enc: *runtime.Encoder, item_val: *const root.SRSPreconfiguration_Item) runtime.Error!void {
-            try root.encode_SRSPreconfiguration_Item(enc, &item_val.*);
+            try internal.encode_SRSPreconfiguration_Item(enc, &item_val.*);
         }
     }.item);
 }
@@ -22,7 +23,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SRSPreconfiguration_List {
     b.setPath("SRSPreconfiguration_List");
     return try runtime.decodeList(b, root.SRSPreconfiguration_Item, 1, root.maxnoPreconfiguredSRS, false, struct {
         fn item(dec: *runtime.Decoder) runtime.Error!root.SRSPreconfiguration_Item {
-            return try root.decode_SRSPreconfiguration_Item(dec);
+            return try internal.decode_SRSPreconfiguration_Item(dec);
         }
     }.item);
 }

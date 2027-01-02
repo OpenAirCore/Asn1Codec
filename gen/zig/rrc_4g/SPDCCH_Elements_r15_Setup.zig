@@ -3,12 +3,18 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
+
+pub const SPDCCH_Elements_r15_Setup_Spdcch_SetReferenceSig_r15 = enum(i64) { crs = 0, dmrs = 1, };
+pub const SPDCCH_Elements_r15_Setup_TransmissionType_r15 = enum(i64) { localised = 0, distributed = 1, };
+pub const SPDCCH_Elements_r15_Setup_SubframeType_r15 = enum(i64) { mbsfn = 0, nonmbsfn = 1, all = 2, };
+pub const SPDCCH_Elements_r15_Setup_RateMatchingMode_r15 = enum(i64) { m1 = 0, m2 = 1, m3 = 2, m4 = 3, };
 
 // SPDCCH_Elements_r15_Setup is a SEQUENCE type
 pub const SPDCCH_Elements_r15_Setup = struct {
     spdcch_set_config_id_r15: ?i64 = null,
-    spdcch_set_reference_sig_r15: ?i64 = null,
-    transmission_type_r15: ?i64 = null,
+    spdcch_set_reference_sig_r15: ?SPDCCH_Elements_r15_Setup_Spdcch_SetReferenceSig_r15 = null,
+    transmission_type_r15: ?SPDCCH_Elements_r15_Setup_TransmissionType_r15 = null,
     spdcch_no_of_symbols_r15: ?i64 = null,
     dmrs_scrambling_sequence_int_r15: ?i64 = null,
     dci7_candidates_per_al_pdcch_r15: ?[]root.DCI7_Candidates_r15 = null,
@@ -16,26 +22,43 @@ pub const SPDCCH_Elements_r15_Setup = struct {
     resource_block_assignment_r15: ?root.SPDCCH_Elements_r15_Setup_ResourceBlockAssignment_r15 = null,
     subslot_applicability_r15: ?runtime.BitString = null,
     al_starting_point_spdcch_r15: ?[]i64 = null,
-    subframe_type_r15: ?i64 = null,
-    rate_matching_mode_r15: ?i64 = null,
+    subframe_type_r15: ?SPDCCH_Elements_r15_Setup_SubframeType_r15 = null,
+    rate_matching_mode_r15: ?SPDCCH_Elements_r15_Setup_RateMatchingMode_r15 = null,
     unknown_extension_payloads: []?[]u8 = &.{},
     unknown_extension_raw: runtime.BitString = .{},
     pub fn useTypedExtensions(self: *@This()) void { self.unknown_extension_raw = .{}; }
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
@@ -66,14 +89,16 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const SPDCCH_Elements_r15_Setup) runt
         b.setPath("SPDCCH_Elements_r15_Setup.spdcch-SetReferenceSig-r15");
         if (v.spdcch_set_reference_sig_r15) |*val| {
             runtime.ignore(val);
-            try b.encodeEnumerated(@as(i64, val.*), 2);
+            const _enum_int_1786: i64 = @intFromEnum(val.*);
+            try b.encodeEnumerated(_enum_int_1786, 2);
         }
     }
     if (v.transmission_type_r15 != null) {
         b.setPath("SPDCCH_Elements_r15_Setup.transmissionType-r15");
         if (v.transmission_type_r15) |*val| {
             runtime.ignore(val);
-            try b.encodeEnumerated(@as(i64, val.*), 2);
+            const _enum_int_1787: i64 = @intFromEnum(val.*);
+            try b.encodeEnumerated(_enum_int_1787, 2);
         }
     }
     if (v.spdcch_no_of_symbols_r15 != null) {
@@ -94,21 +119,21 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const SPDCCH_Elements_r15_Setup) runt
         b.setPath("SPDCCH_Elements_r15_Setup.dci7-CandidatesPerAL-PDCCH-r15");
         if (v.dci7_candidates_per_al_pdcch_r15) |*val| {
             runtime.ignore(val);
-            try runtime.encodeList(b, root.DCI7_Candidates_r15, val.*, 1, 4, false, root.encode_DCI7_Candidates_r15);
+            try runtime.encodeList(b, root.DCI7_Candidates_r15, val.*, 1, 4, false, internal.encode_DCI7_Candidates_r15);
         }
     }
     if (v.dci7_candidate_sets_per_al_spdcch_r15 != null) {
         b.setPath("SPDCCH_Elements_r15_Setup.dci7-CandidateSetsPerAL-SPDCCH-r15");
         if (v.dci7_candidate_sets_per_al_spdcch_r15) |*val| {
             runtime.ignore(val);
-            try runtime.encodeList(b, root.DCI7_CandidatesPerAL_SPDCCH_r15, val.*, 1, 2, false, root.encode_DCI7_CandidatesPerAL_SPDCCH_r15);
+            try runtime.encodeList(b, root.DCI7_CandidatesPerAL_SPDCCH_r15, val.*, 1, 2, false, internal.encode_DCI7_CandidatesPerAL_SPDCCH_r15);
         }
     }
     if (v.resource_block_assignment_r15 != null) {
         b.setPath("SPDCCH_Elements_r15_Setup.resourceBlockAssignment-r15");
         if (v.resource_block_assignment_r15) |*val| {
             runtime.ignore(val);
-            try root.encode_SPDCCH_Elements_r15_Setup_ResourceBlockAssignment_r15(b, &val.*);
+            try internal.encode_SPDCCH_Elements_r15_Setup_ResourceBlockAssignment_r15(b, &val.*);
         }
     }
     if (v.subslot_applicability_r15 != null) {
@@ -133,14 +158,16 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const SPDCCH_Elements_r15_Setup) runt
         b.setPath("SPDCCH_Elements_r15_Setup.subframeType-r15");
         if (v.subframe_type_r15) |*val| {
             runtime.ignore(val);
-            try b.encodeEnumerated(@as(i64, val.*), 3);
+            const _enum_int_1788: i64 = @intFromEnum(val.*);
+            try b.encodeEnumerated(_enum_int_1788, 3);
         }
     }
     if (v.rate_matching_mode_r15 != null) {
         b.setPath("SPDCCH_Elements_r15_Setup.rateMatchingMode-r15");
         if (v.rate_matching_mode_r15) |*val| {
             runtime.ignore(val);
-            try b.encodeEnumerated(@as(i64, val.*), 4);
+            const _enum_int_1789: i64 = @intFromEnum(val.*);
+            try b.encodeEnumerated(_enum_int_1789, 4);
         }
     }
     if (has_extensions) {
@@ -194,13 +221,13 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SPDCCH_Elements_r15_Setup {
     }
     if (_p_1) {
         b.setPath("SPDCCH_Elements_r15_Setup.spdcch-SetReferenceSig-r15");
-        v.spdcch_set_reference_sig_r15 = try b.decodeEnumerated(2);
+        v.spdcch_set_reference_sig_r15 = @enumFromInt(try b.decodeEnumerated(2));
     } else {
         v.spdcch_set_reference_sig_r15 = null;
     }
     if (_p_2) {
         b.setPath("SPDCCH_Elements_r15_Setup.transmissionType-r15");
-        v.transmission_type_r15 = try b.decodeEnumerated(2);
+        v.transmission_type_r15 = @enumFromInt(try b.decodeEnumerated(2));
     } else {
         v.transmission_type_r15 = null;
     }
@@ -218,19 +245,19 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SPDCCH_Elements_r15_Setup {
     }
     if (_p_5) {
         b.setPath("SPDCCH_Elements_r15_Setup.dci7-CandidatesPerAL-PDCCH-r15");
-        v.dci7_candidates_per_al_pdcch_r15 = try runtime.decodeList(b, root.DCI7_Candidates_r15, 1, 4, false, root.decode_DCI7_Candidates_r15);
+        v.dci7_candidates_per_al_pdcch_r15 = try runtime.decodeList(b, root.DCI7_Candidates_r15, 1, 4, false, internal.decode_DCI7_Candidates_r15);
     } else {
         v.dci7_candidates_per_al_pdcch_r15 = null;
     }
     if (_p_6) {
         b.setPath("SPDCCH_Elements_r15_Setup.dci7-CandidateSetsPerAL-SPDCCH-r15");
-        v.dci7_candidate_sets_per_al_spdcch_r15 = try runtime.decodeList(b, root.DCI7_CandidatesPerAL_SPDCCH_r15, 1, 2, false, root.decode_DCI7_CandidatesPerAL_SPDCCH_r15);
+        v.dci7_candidate_sets_per_al_spdcch_r15 = try runtime.decodeList(b, root.DCI7_CandidatesPerAL_SPDCCH_r15, 1, 2, false, internal.decode_DCI7_CandidatesPerAL_SPDCCH_r15);
     } else {
         v.dci7_candidate_sets_per_al_spdcch_r15 = null;
     }
     if (_p_7) {
         b.setPath("SPDCCH_Elements_r15_Setup.resourceBlockAssignment-r15");
-        v.resource_block_assignment_r15 = try root.decode_SPDCCH_Elements_r15_Setup_ResourceBlockAssignment_r15(b);
+        v.resource_block_assignment_r15 = try internal.decode_SPDCCH_Elements_r15_Setup_ResourceBlockAssignment_r15(b);
     } else {
         v.resource_block_assignment_r15 = null;
     }
@@ -252,13 +279,13 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SPDCCH_Elements_r15_Setup {
     }
     if (_p_10) {
         b.setPath("SPDCCH_Elements_r15_Setup.subframeType-r15");
-        v.subframe_type_r15 = try b.decodeEnumerated(3);
+        v.subframe_type_r15 = @enumFromInt(try b.decodeEnumerated(3));
     } else {
         v.subframe_type_r15 = null;
     }
     if (_p_11) {
         b.setPath("SPDCCH_Elements_r15_Setup.rateMatchingMode-r15");
-        v.rate_matching_mode_r15 = try b.decodeEnumerated(4);
+        v.rate_matching_mode_r15 = @enumFromInt(try b.decodeEnumerated(4));
     } else {
         v.rate_matching_mode_r15 = null;
     }

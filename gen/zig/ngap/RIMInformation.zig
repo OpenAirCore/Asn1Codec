@@ -3,30 +3,50 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
+
+pub const RIMInformation_RIM_RSDetection = enum(i64) { rs_detected = 0, rs_disappeared = 1, _, };
 
 // RIMInformation is a SEQUENCE type
 pub const RIMInformation = struct {
     targetg_nb_set_id: root.GNBSetID = .{},
-    rim_rs_detection: i64 = 0,
+    rim_rs_detection: RIMInformation_RIM_RSDetection = @as(RIMInformation_RIM_RSDetection, .rs_detected),
     ie_extensions: ?[]root.RIMInformation_ExtIEs = null,
     unknown_extension_payloads: []?[]u8 = &.{},
     unknown_extension_raw: runtime.BitString = .{},
     pub fn useTypedExtensions(self: *@This()) void { self.unknown_extension_raw = .{}; }
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
@@ -36,20 +56,21 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const RIMInformation) runtime.Error!v
     try b.encodeBoolean(has_extensions);
     try b.encodeBoolean(v.ie_extensions != null);
     b.setPath("RIMInformation.targetgNBSetID");
-    try root.encode_GNBSetID(b, &v.targetg_nb_set_id);
+    try internal.encode_GNBSetID(b, &v.targetg_nb_set_id);
     b.setPath("RIMInformation.rIM-RSDetection");
-    if (v.rim_rs_detection < 2) {
+    const _enum_int_77: i64 = @intFromEnum(v.rim_rs_detection);
+    if (_enum_int_77 < 2) {
         try b.encodeBoolean(false);
-        try b.encodeConstrainedInt(@as(i64, v.rim_rs_detection), 0, 1);
+        try b.encodeConstrainedInt(_enum_int_77, 0, 1);
     } else {
         try b.encodeBoolean(true);
-        try b.encodeNormallySmallLength(@as(i64, v.rim_rs_detection) - 2);
+        try b.encodeNormallySmallLength(_enum_int_77 - 2);
     }
     if (v.ie_extensions != null) {
         b.setPath("RIMInformation.iE-Extensions");
         if (v.ie_extensions) |*val| {
             runtime.ignore(val);
-            try runtime.encodeList(b, root.RIMInformation_ExtIEs, val.*, 1, root.maxProtocolExtensions, false, root.encode_RIMInformation_ExtIEs);
+            try runtime.encodeList(b, root.RIMInformation_ExtIEs, val.*, 1, root.maxProtocolExtensions, false, internal.encode_RIMInformation_ExtIEs);
         }
     }
     if (has_extensions) {
@@ -85,18 +106,19 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!RIMInformation {
     const has_extensions = try b.decodeBoolean();
     const _p_2 = try b.decodeBoolean();
     b.setPath("RIMInformation.targetgNBSetID");
-    v.targetg_nb_set_id = try root.decode_GNBSetID(b);
+    v.targetg_nb_set_id = try internal.decode_GNBSetID(b);
     b.setPath("RIMInformation.rIM-RSDetection");
-    const _ext_val_39 = try b.decodeBoolean();
-    if (_ext_val_39) {
-        const _ns_val_40 = try b.decodeNormallySmallLength();
-        v.rim_rs_detection = 2 + _ns_val_40;
+    const _ext_val_78 = try b.decodeBoolean();
+    if (_ext_val_78) {
+        const _ns_val_79 = try b.decodeNormallySmallLength();
+        const _enum_raw_80 = std.math.add(i64, 2, _ns_val_79) catch return b.fail(error.ConstraintViolation);
+        v.rim_rs_detection = @enumFromInt(_enum_raw_80);
     } else {
-        v.rim_rs_detection = try b.decodeConstrainedInt(0, 1);
+        v.rim_rs_detection = @enumFromInt(try b.decodeConstrainedInt(0, 1));
     }
     if (_p_2) {
         b.setPath("RIMInformation.iE-Extensions");
-        v.ie_extensions = try runtime.decodeList(b, root.RIMInformation_ExtIEs, 1, root.maxProtocolExtensions, false, root.decode_RIMInformation_ExtIEs);
+        v.ie_extensions = try runtime.decodeList(b, root.RIMInformation_ExtIEs, 1, root.maxProtocolExtensions, false, internal.decode_RIMInformation_ExtIEs);
     } else {
         v.ie_extensions = null;
     }

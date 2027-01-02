@@ -3,6 +3,9 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
+
+pub const VarLogMeasReport_r11_SigLoggedMeasType_r18 = enum(i64) { true = 0, };
 
 // VarLogMeasReport_r11 is a SEQUENCE type
 pub const VarLogMeasReport_r11 = struct {
@@ -12,41 +15,59 @@ pub const VarLogMeasReport_r11 = struct {
     plmn_identity_list_r11: root.PLMN_IdentityList3_r11 = &.{},
     absolute_time_info_r10: root.AbsoluteTimeInfo_r10 = .{},
     log_meas_info_list_r10: root.LogMeasInfoList2_r10 = &.{},
-    sig_logged_meas_type_r18: i64 = 0,
+    sig_logged_meas_type_r18: VarLogMeasReport_r11_SigLoggedMeasType_r18 = @as(VarLogMeasReport_r11_SigLoggedMeasType_r18, .true),
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const VarLogMeasReport_r11) runtime.Error!void {
     b.setPath("VarLogMeasReport_r11");
     b.setPath("VarLogMeasReport_r11.traceReference-r10");
-    try root.encode_TraceReference_r10(b, &v.trace_reference_r10);
+    try internal.encode_TraceReference_r10(b, &v.trace_reference_r10);
     b.setPath("VarLogMeasReport_r11.traceRecordingSessionRef-r10");
     try b.encodeOctetString(v.trace_recording_session_ref_r10, 2, 2);
     b.setPath("VarLogMeasReport_r11.tce-Id-r10");
     try b.encodeOctetString(v.tce_id_r10, 1, 1);
     b.setPath("VarLogMeasReport_r11.plmn-IdentityList-r11");
-    try root.encode_PLMN_IdentityList3_r11(b, &v.plmn_identity_list_r11);
+    try internal.encode_PLMN_IdentityList3_r11(b, &v.plmn_identity_list_r11);
     b.setPath("VarLogMeasReport_r11.absoluteTimeInfo-r10");
-    try root.encode_AbsoluteTimeInfo_r10(b, &v.absolute_time_info_r10);
+    try internal.encode_AbsoluteTimeInfo_r10(b, &v.absolute_time_info_r10);
     b.setPath("VarLogMeasReport_r11.logMeasInfoList-r10");
-    try root.encode_LogMeasInfoList2_r10(b, &v.log_meas_info_list_r10);
+    try internal.encode_LogMeasInfoList2_r10(b, &v.log_meas_info_list_r10);
     b.setPath("VarLogMeasReport_r11.sigLoggedMeasType-r18");
-    try b.encodeEnumerated(@as(i64, v.sig_logged_meas_type_r18), 1);
+    const _enum_int_1620: i64 = @intFromEnum(v.sig_logged_meas_type_r18);
+    try b.encodeEnumerated(_enum_int_1620, 1);
 }
 
 pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!VarLogMeasReport_r11 {
@@ -55,19 +76,19 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!VarLogMeasReport_r11 {
     b.setPath("VarLogMeasReport_r11");
     var v: VarLogMeasReport_r11 = .{};
     b.setPath("VarLogMeasReport_r11.traceReference-r10");
-    v.trace_reference_r10 = try root.decode_TraceReference_r10(b);
+    v.trace_reference_r10 = try internal.decode_TraceReference_r10(b);
     b.setPath("VarLogMeasReport_r11.traceRecordingSessionRef-r10");
     v.trace_recording_session_ref_r10 = try b.decodeOctetString(2, 2);
     b.setPath("VarLogMeasReport_r11.tce-Id-r10");
     v.tce_id_r10 = try b.decodeOctetString(1, 1);
     b.setPath("VarLogMeasReport_r11.plmn-IdentityList-r11");
-    v.plmn_identity_list_r11 = try root.decode_PLMN_IdentityList3_r11(b);
+    v.plmn_identity_list_r11 = try internal.decode_PLMN_IdentityList3_r11(b);
     b.setPath("VarLogMeasReport_r11.absoluteTimeInfo-r10");
-    v.absolute_time_info_r10 = try root.decode_AbsoluteTimeInfo_r10(b);
+    v.absolute_time_info_r10 = try internal.decode_AbsoluteTimeInfo_r10(b);
     b.setPath("VarLogMeasReport_r11.logMeasInfoList-r10");
-    v.log_meas_info_list_r10 = try root.decode_LogMeasInfoList2_r10(b);
+    v.log_meas_info_list_r10 = try internal.decode_LogMeasInfoList2_r10(b);
     b.setPath("VarLogMeasReport_r11.sigLoggedMeasType-r18");
-    v.sig_logged_meas_type_r18 = try b.decodeEnumerated(1);
+    v.sig_logged_meas_type_r18 = @enumFromInt(try b.decodeEnumerated(1));
     return v;
 }
 

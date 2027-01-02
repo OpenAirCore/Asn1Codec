@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // SecurityConfigHO_v1530_HandoverType_v1530 is a CHOICE type
 pub const SecurityConfigHO_v1530_HandoverType_v1530 = union(enum) {
@@ -11,20 +12,37 @@ pub const SecurityConfigHO_v1530_HandoverType_v1530 = union(enum) {
     fivegc_to_epc: *root.SecurityConfigHO_v1530_HandoverType_v1530_Fivegc_ToEPC,
     epc_to5_gc: *root.SecurityConfigHO_v1530_HandoverType_v1530_Epc_To5GC,
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
@@ -45,21 +63,21 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const SecurityConfigHO_v1530_Handover
             runtime.ignore(payload);
             try b.encodeEnumerated(0, 3);
             b.setPath("SecurityConfigHO_v1530_HandoverType_v1530.intra5GC");
-            try root.encode_SecurityConfigHO_v1530_HandoverType_v1530_Intra5GC(b, payload);
+            try internal.encode_SecurityConfigHO_v1530_HandoverType_v1530_Intra5GC(b, payload);
             return;
         },
         .fivegc_to_epc => |payload| {
             runtime.ignore(payload);
             try b.encodeEnumerated(1, 3);
             b.setPath("SecurityConfigHO_v1530_HandoverType_v1530.fivegc-ToEPC");
-            try root.encode_SecurityConfigHO_v1530_HandoverType_v1530_Fivegc_ToEPC(b, payload);
+            try internal.encode_SecurityConfigHO_v1530_HandoverType_v1530_Fivegc_ToEPC(b, payload);
             return;
         },
         .epc_to5_gc => |payload| {
             runtime.ignore(payload);
             try b.encodeEnumerated(2, 3);
             b.setPath("SecurityConfigHO_v1530_HandoverType_v1530.epc-To5GC");
-            try root.encode_SecurityConfigHO_v1530_HandoverType_v1530_Epc_To5GC(b, payload);
+            try internal.encode_SecurityConfigHO_v1530_HandoverType_v1530_Epc_To5GC(b, payload);
             return;
         },
     }
@@ -74,7 +92,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SecurityConfigHO_v1530_Hand
         0 => {
             b.setPath("SecurityConfigHO_v1530_HandoverType_v1530.intra5GC");
             var _val: root.SecurityConfigHO_v1530_HandoverType_v1530_Intra5GC = undefined;
-            _val = try root.decode_SecurityConfigHO_v1530_HandoverType_v1530_Intra5GC(b);
+            _val = try internal.decode_SecurityConfigHO_v1530_HandoverType_v1530_Intra5GC(b);
             const _ptr = try b.create(root.SecurityConfigHO_v1530_HandoverType_v1530_Intra5GC);
             _ptr.* = _val;
             return .{ .intra5_gc = _ptr };
@@ -82,7 +100,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SecurityConfigHO_v1530_Hand
         1 => {
             b.setPath("SecurityConfigHO_v1530_HandoverType_v1530.fivegc-ToEPC");
             var _val: root.SecurityConfigHO_v1530_HandoverType_v1530_Fivegc_ToEPC = undefined;
-            _val = try root.decode_SecurityConfigHO_v1530_HandoverType_v1530_Fivegc_ToEPC(b);
+            _val = try internal.decode_SecurityConfigHO_v1530_HandoverType_v1530_Fivegc_ToEPC(b);
             const _ptr = try b.create(root.SecurityConfigHO_v1530_HandoverType_v1530_Fivegc_ToEPC);
             _ptr.* = _val;
             return .{ .fivegc_to_epc = _ptr };
@@ -90,7 +108,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SecurityConfigHO_v1530_Hand
         2 => {
             b.setPath("SecurityConfigHO_v1530_HandoverType_v1530.epc-To5GC");
             var _val: root.SecurityConfigHO_v1530_HandoverType_v1530_Epc_To5GC = undefined;
-            _val = try root.decode_SecurityConfigHO_v1530_HandoverType_v1530_Epc_To5GC(b);
+            _val = try internal.decode_SecurityConfigHO_v1530_HandoverType_v1530_Epc_To5GC(b);
             const _ptr = try b.create(root.SecurityConfigHO_v1530_HandoverType_v1530_Epc_To5GC);
             _ptr.* = _val;
             return .{ .epc_to5_gc = _ptr };

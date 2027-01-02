@@ -3,37 +3,59 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
+
+pub const DummyE_MaxNumberTxPortsPerResource = enum(i64) { p4 = 0, p8 = 1, p12 = 2, p16 = 3, p24 = 4, p32 = 5, };
+pub const DummyE_AmplitudeScalingType = enum(i64) { wideband = 0, wideband_and_subband = 1, };
 
 // DummyE is a SEQUENCE type
 pub const DummyE = struct {
-    max_number_tx_ports_per_resource: i64 = 0,
+    max_number_tx_ports_per_resource: DummyE_MaxNumberTxPortsPerResource = @as(DummyE_MaxNumberTxPortsPerResource, .p4),
     max_number_resources: i64 = 0,
     total_number_tx_ports: i64 = 0,
     parameter_lx: i64 = 0,
-    amplitude_scaling_type: i64 = 0,
+    amplitude_scaling_type: DummyE_AmplitudeScalingType = @as(DummyE_AmplitudeScalingType, .wideband),
     max_number_csi_rs_per_resource_set: i64 = 0,
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const DummyE) runtime.Error!void {
     b.setPath("DummyE");
     b.setPath("DummyE.maxNumberTxPortsPerResource");
-    try b.encodeEnumerated(@as(i64, v.max_number_tx_ports_per_resource), 6);
+    const _enum_int_865: i64 = @intFromEnum(v.max_number_tx_ports_per_resource);
+    try b.encodeEnumerated(_enum_int_865, 6);
     b.setPath("DummyE.maxNumberResources");
     try b.encodeConstrainedInt(@as(i64, v.max_number_resources), 1, 64);
     b.setPath("DummyE.totalNumberTxPorts");
@@ -41,7 +63,8 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const DummyE) runtime.Error!void {
     b.setPath("DummyE.parameterLx");
     try b.encodeConstrainedInt(@as(i64, v.parameter_lx), 2, 4);
     b.setPath("DummyE.amplitudeScalingType");
-    try b.encodeEnumerated(@as(i64, v.amplitude_scaling_type), 2);
+    const _enum_int_866: i64 = @intFromEnum(v.amplitude_scaling_type);
+    try b.encodeEnumerated(_enum_int_866, 2);
     b.setPath("DummyE.maxNumberCSI-RS-PerResourceSet");
     try b.encodeConstrainedInt(@as(i64, v.max_number_csi_rs_per_resource_set), 1, 8);
 }
@@ -52,7 +75,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!DummyE {
     b.setPath("DummyE");
     var v: DummyE = .{};
     b.setPath("DummyE.maxNumberTxPortsPerResource");
-    v.max_number_tx_ports_per_resource = try b.decodeEnumerated(6);
+    v.max_number_tx_ports_per_resource = @enumFromInt(try b.decodeEnumerated(6));
     b.setPath("DummyE.maxNumberResources");
     v.max_number_resources = try b.decodeConstrainedInt(1, 64);
     b.setPath("DummyE.totalNumberTxPorts");
@@ -60,7 +83,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!DummyE {
     b.setPath("DummyE.parameterLx");
     v.parameter_lx = try b.decodeConstrainedInt(2, 4);
     b.setPath("DummyE.amplitudeScalingType");
-    v.amplitude_scaling_type = try b.decodeEnumerated(2);
+    v.amplitude_scaling_type = @enumFromInt(try b.decodeEnumerated(2));
     b.setPath("DummyE.maxNumberCSI-RS-PerResourceSet");
     v.max_number_csi_rs_per_resource_set = try b.decodeConstrainedInt(1, 8);
     return v;

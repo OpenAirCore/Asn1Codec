@@ -3,29 +3,49 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
+
+pub const MsgA_PUSCH_Config_r16_MsgA_TransformPrecoder_r16 = enum(i64) { enabled = 0, disabled = 1, };
 
 // MsgA_PUSCH_Config_r16 is a SEQUENCE type
 pub const MsgA_PUSCH_Config_r16 = struct {
     msg_a_pusch_resource_group_a_r16: ?root.MsgA_PUSCH_Resource_r16 = null,
     msg_a_pusch_resource_group_b_r16: ?root.MsgA_PUSCH_Resource_r16 = null,
-    msg_a_transform_precoder_r16: ?i64 = null,
+    msg_a_transform_precoder_r16: ?MsgA_PUSCH_Config_r16_MsgA_TransformPrecoder_r16 = null,
     msg_a_data_scrambling_index_r16: ?i64 = null,
     msg_a_delta_preamble_r16: ?i64 = null,
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
@@ -40,21 +60,22 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const MsgA_PUSCH_Config_r16) runtime.
         b.setPath("MsgA_PUSCH_Config_r16.msgA-PUSCH-ResourceGroupA-r16");
         if (v.msg_a_pusch_resource_group_a_r16) |*val| {
             runtime.ignore(val);
-            try root.encode_MsgA_PUSCH_Resource_r16(b, &val.*);
+            try internal.encode_MsgA_PUSCH_Resource_r16(b, &val.*);
         }
     }
     if (v.msg_a_pusch_resource_group_b_r16 != null) {
         b.setPath("MsgA_PUSCH_Config_r16.msgA-PUSCH-ResourceGroupB-r16");
         if (v.msg_a_pusch_resource_group_b_r16) |*val| {
             runtime.ignore(val);
-            try root.encode_MsgA_PUSCH_Resource_r16(b, &val.*);
+            try internal.encode_MsgA_PUSCH_Resource_r16(b, &val.*);
         }
     }
     if (v.msg_a_transform_precoder_r16 != null) {
         b.setPath("MsgA_PUSCH_Config_r16.msgA-TransformPrecoder-r16");
         if (v.msg_a_transform_precoder_r16) |*val| {
             runtime.ignore(val);
-            try b.encodeEnumerated(@as(i64, val.*), 2);
+            const _enum_int_342: i64 = @intFromEnum(val.*);
+            try b.encodeEnumerated(_enum_int_342, 2);
         }
     }
     if (v.msg_a_data_scrambling_index_r16 != null) {
@@ -85,19 +106,19 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!MsgA_PUSCH_Config_r16 {
     const _p_4 = try b.decodeBoolean();
     if (_p_0) {
         b.setPath("MsgA_PUSCH_Config_r16.msgA-PUSCH-ResourceGroupA-r16");
-        v.msg_a_pusch_resource_group_a_r16 = try root.decode_MsgA_PUSCH_Resource_r16(b);
+        v.msg_a_pusch_resource_group_a_r16 = try internal.decode_MsgA_PUSCH_Resource_r16(b);
     } else {
         v.msg_a_pusch_resource_group_a_r16 = null;
     }
     if (_p_1) {
         b.setPath("MsgA_PUSCH_Config_r16.msgA-PUSCH-ResourceGroupB-r16");
-        v.msg_a_pusch_resource_group_b_r16 = try root.decode_MsgA_PUSCH_Resource_r16(b);
+        v.msg_a_pusch_resource_group_b_r16 = try internal.decode_MsgA_PUSCH_Resource_r16(b);
     } else {
         v.msg_a_pusch_resource_group_b_r16 = null;
     }
     if (_p_2) {
         b.setPath("MsgA_PUSCH_Config_r16.msgA-TransformPrecoder-r16");
-        v.msg_a_transform_precoder_r16 = try b.decodeEnumerated(2);
+        v.msg_a_transform_precoder_r16 = @enumFromInt(try b.decodeEnumerated(2));
     } else {
         v.msg_a_transform_precoder_r16 = null;
     }

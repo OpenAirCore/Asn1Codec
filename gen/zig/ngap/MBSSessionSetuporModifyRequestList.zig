@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // MBSSessionSetuporModifyRequestList is a SEQUENCE OF type
 pub const MBSSessionSetuporModifyRequestList = []root.MBSSessionSetuporModifyRequestItem;
@@ -11,7 +12,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const MBSSessionSetuporModifyRequestL
     b.setPath("MBSSessionSetuporModifyRequestList");
     try runtime.encodeList(b, root.MBSSessionSetuporModifyRequestItem, v.*, 1, root.maxnoofMBSSessions, false, struct {
         fn item(enc: *runtime.Encoder, item_val: *const root.MBSSessionSetuporModifyRequestItem) runtime.Error!void {
-            try root.encode_MBSSessionSetuporModifyRequestItem(enc, &item_val.*);
+            try internal.encode_MBSSessionSetuporModifyRequestItem(enc, &item_val.*);
         }
     }.item);
 }
@@ -22,7 +23,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!MBSSessionSetuporModifyRequ
     b.setPath("MBSSessionSetuporModifyRequestList");
     return try runtime.decodeList(b, root.MBSSessionSetuporModifyRequestItem, 1, root.maxnoofMBSSessions, false, struct {
         fn item(dec: *runtime.Decoder) runtime.Error!root.MBSSessionSetuporModifyRequestItem {
-            return try root.decode_MBSSessionSetuporModifyRequestItem(dec);
+            return try internal.decode_MBSSessionSetuporModifyRequestItem(dec);
         }
     }.item);
 }

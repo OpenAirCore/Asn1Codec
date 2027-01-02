@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // TAIListforQMC is a SEQUENCE OF type
 pub const TAIListforQMC = []root.TAI_Item;
@@ -11,7 +12,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const TAIListforQMC) runtime.Error!vo
     b.setPath("TAIListforQMC");
     try runtime.encodeList(b, root.TAI_Item, v.*, 1, root.maxnoofTAforQMC, false, struct {
         fn item(enc: *runtime.Encoder, item_val: *const root.TAI_Item) runtime.Error!void {
-            try root.encode_TAI_Item(enc, &item_val.*);
+            try internal.encode_TAI_Item(enc, &item_val.*);
         }
     }.item);
 }
@@ -22,7 +23,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!TAIListforQMC {
     b.setPath("TAIListforQMC");
     return try runtime.decodeList(b, root.TAI_Item, 1, root.maxnoofTAforQMC, false, struct {
         fn item(dec: *runtime.Decoder) runtime.Error!root.TAI_Item {
-            return try root.decode_TAI_Item(dec);
+            return try internal.decode_TAI_Item(dec);
         }
     }.item);
 }

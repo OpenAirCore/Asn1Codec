@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // V2X_BandCombinationParameters_v1530 is a SEQUENCE OF type
 pub const V2X_BandCombinationParameters_v1530 = []root.V2X_BandParameters_v1530;
@@ -11,7 +12,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const V2X_BandCombinationParameters_v
     b.setPath("V2X_BandCombinationParameters_v1530");
     try runtime.encodeList(b, root.V2X_BandParameters_v1530, v.*, 1, 64, false, struct {
         fn item(enc: *runtime.Encoder, item_val: *const root.V2X_BandParameters_v1530) runtime.Error!void {
-            try root.encode_V2X_BandParameters_v1530(enc, &item_val.*);
+            try internal.encode_V2X_BandParameters_v1530(enc, &item_val.*);
         }
     }.item);
 }
@@ -22,7 +23,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!V2X_BandCombinationParamete
     b.setPath("V2X_BandCombinationParameters_v1530");
     return try runtime.decodeList(b, root.V2X_BandParameters_v1530, 1, 64, false, struct {
         fn item(dec: *runtime.Decoder) runtime.Error!root.V2X_BandParameters_v1530 {
-            return try root.decode_V2X_BandParameters_v1530(dec);
+            return try internal.decode_V2X_BandParameters_v1530(dec);
         }
     }.item);
 }

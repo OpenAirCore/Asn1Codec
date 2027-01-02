@@ -3,6 +3,9 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
+
+pub const SRS_PosResource_r16_GroupOrSequenceHopping_r16 = enum(i64) { neither = 0, group_hopping = 1, sequence_hopping = 2, };
 
 // SRS_PosResource_r16 is a SEQUENCE type
 pub const SRS_PosResource_r16 = struct {
@@ -11,7 +14,7 @@ pub const SRS_PosResource_r16 = struct {
     resource_mapping_r16: root.SRS_PosResource_r16_ResourceMapping_r16 = .{},
     freq_domain_shift_r16: i64 = 0,
     freq_hopping_r16: root.SRS_PosResource_r16_FreqHopping_r16 = .{},
-    group_or_sequence_hopping_r16: i64 = 0,
+    group_or_sequence_hopping_r16: SRS_PosResource_r16_GroupOrSequenceHopping_r16 = @as(SRS_PosResource_r16_GroupOrSequenceHopping_r16, .neither),
     resource_type_r16: root.SRS_PosResource_r16_ResourceType_r16 = .{ .none = {} },
     sequence_id_r16: i64 = 0,
     spatial_relation_info_pos_r16: ?root.SRS_SpatialRelationInfoPos_r16 = null,
@@ -19,20 +22,37 @@ pub const SRS_PosResource_r16 = struct {
     unknown_extension_raw: runtime.BitString = .{},
     pub fn useTypedExtensions(self: *@This()) void { self.unknown_extension_raw = .{}; }
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
@@ -42,26 +62,27 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const SRS_PosResource_r16) runtime.Er
     try b.encodeBoolean(has_extensions);
     try b.encodeBoolean(v.spatial_relation_info_pos_r16 != null);
     b.setPath("SRS_PosResource_r16.srs-PosResourceId-r16");
-    try root.encode_SRS_PosResourceId_r16(b, &v.srs_pos_resource_id_r16);
+    try internal.encode_SRS_PosResourceId_r16(b, &v.srs_pos_resource_id_r16);
     b.setPath("SRS_PosResource_r16.transmissionComb-r16");
-    try root.encode_SRS_PosResource_r16_TransmissionComb_r16(b, &v.transmission_comb_r16);
+    try internal.encode_SRS_PosResource_r16_TransmissionComb_r16(b, &v.transmission_comb_r16);
     b.setPath("SRS_PosResource_r16.resourceMapping-r16");
-    try root.encode_SRS_PosResource_r16_ResourceMapping_r16(b, &v.resource_mapping_r16);
+    try internal.encode_SRS_PosResource_r16_ResourceMapping_r16(b, &v.resource_mapping_r16);
     b.setPath("SRS_PosResource_r16.freqDomainShift-r16");
     try b.encodeConstrainedInt(@as(i64, v.freq_domain_shift_r16), 0, 268);
     b.setPath("SRS_PosResource_r16.freqHopping-r16");
-    try root.encode_SRS_PosResource_r16_FreqHopping_r16(b, &v.freq_hopping_r16);
+    try internal.encode_SRS_PosResource_r16_FreqHopping_r16(b, &v.freq_hopping_r16);
     b.setPath("SRS_PosResource_r16.groupOrSequenceHopping-r16");
-    try b.encodeEnumerated(@as(i64, v.group_or_sequence_hopping_r16), 3);
+    const _enum_int_680: i64 = @intFromEnum(v.group_or_sequence_hopping_r16);
+    try b.encodeEnumerated(_enum_int_680, 3);
     b.setPath("SRS_PosResource_r16.resourceType-r16");
-    try root.encode_SRS_PosResource_r16_ResourceType_r16(b, &v.resource_type_r16);
+    try internal.encode_SRS_PosResource_r16_ResourceType_r16(b, &v.resource_type_r16);
     b.setPath("SRS_PosResource_r16.sequenceId-r16");
     try b.encodeConstrainedInt(@as(i64, v.sequence_id_r16), 0, 65535);
     if (v.spatial_relation_info_pos_r16 != null) {
         b.setPath("SRS_PosResource_r16.spatialRelationInfoPos-r16");
         if (v.spatial_relation_info_pos_r16) |*val| {
             runtime.ignore(val);
-            try root.encode_SRS_SpatialRelationInfoPos_r16(b, &val.*);
+            try internal.encode_SRS_SpatialRelationInfoPos_r16(b, &val.*);
         }
     }
     if (has_extensions) {
@@ -97,24 +118,24 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SRS_PosResource_r16 {
     const has_extensions = try b.decodeBoolean();
     const _p_8 = try b.decodeBoolean();
     b.setPath("SRS_PosResource_r16.srs-PosResourceId-r16");
-    v.srs_pos_resource_id_r16 = try root.decode_SRS_PosResourceId_r16(b);
+    v.srs_pos_resource_id_r16 = try internal.decode_SRS_PosResourceId_r16(b);
     b.setPath("SRS_PosResource_r16.transmissionComb-r16");
-    v.transmission_comb_r16 = try root.decode_SRS_PosResource_r16_TransmissionComb_r16(b);
+    v.transmission_comb_r16 = try internal.decode_SRS_PosResource_r16_TransmissionComb_r16(b);
     b.setPath("SRS_PosResource_r16.resourceMapping-r16");
-    v.resource_mapping_r16 = try root.decode_SRS_PosResource_r16_ResourceMapping_r16(b);
+    v.resource_mapping_r16 = try internal.decode_SRS_PosResource_r16_ResourceMapping_r16(b);
     b.setPath("SRS_PosResource_r16.freqDomainShift-r16");
     v.freq_domain_shift_r16 = try b.decodeConstrainedInt(0, 268);
     b.setPath("SRS_PosResource_r16.freqHopping-r16");
-    v.freq_hopping_r16 = try root.decode_SRS_PosResource_r16_FreqHopping_r16(b);
+    v.freq_hopping_r16 = try internal.decode_SRS_PosResource_r16_FreqHopping_r16(b);
     b.setPath("SRS_PosResource_r16.groupOrSequenceHopping-r16");
-    v.group_or_sequence_hopping_r16 = try b.decodeEnumerated(3);
+    v.group_or_sequence_hopping_r16 = @enumFromInt(try b.decodeEnumerated(3));
     b.setPath("SRS_PosResource_r16.resourceType-r16");
-    v.resource_type_r16 = try root.decode_SRS_PosResource_r16_ResourceType_r16(b);
+    v.resource_type_r16 = try internal.decode_SRS_PosResource_r16_ResourceType_r16(b);
     b.setPath("SRS_PosResource_r16.sequenceId-r16");
     v.sequence_id_r16 = try b.decodeConstrainedInt(0, 65535);
     if (_p_8) {
         b.setPath("SRS_PosResource_r16.spatialRelationInfoPos-r16");
-        v.spatial_relation_info_pos_r16 = try root.decode_SRS_SpatialRelationInfoPos_r16(b);
+        v.spatial_relation_info_pos_r16 = try internal.decode_SRS_SpatialRelationInfoPos_r16(b);
     } else {
         v.spatial_relation_info_pos_r16 = null;
     }

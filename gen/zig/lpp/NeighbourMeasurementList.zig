@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // NeighbourMeasurementList is a SEQUENCE OF type
 pub const NeighbourMeasurementList = []root.NeighbourMeasurementElement;
@@ -11,7 +12,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const NeighbourMeasurementList) runti
     b.setPath("NeighbourMeasurementList");
     try runtime.encodeList(b, root.NeighbourMeasurementElement, v.*, 1, 24, false, struct {
         fn item(enc: *runtime.Encoder, item_val: *const root.NeighbourMeasurementElement) runtime.Error!void {
-            try root.encode_NeighbourMeasurementElement(enc, &item_val.*);
+            try internal.encode_NeighbourMeasurementElement(enc, &item_val.*);
         }
     }.item);
 }
@@ -22,7 +23,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!NeighbourMeasurementList {
     b.setPath("NeighbourMeasurementList");
     return try runtime.decodeList(b, root.NeighbourMeasurementElement, 1, 24, false, struct {
         fn item(dec: *runtime.Decoder) runtime.Error!root.NeighbourMeasurementElement {
-            return try root.decode_NeighbourMeasurementElement(dec);
+            return try internal.decode_NeighbourMeasurementElement(dec);
         }
     }.item);
 }

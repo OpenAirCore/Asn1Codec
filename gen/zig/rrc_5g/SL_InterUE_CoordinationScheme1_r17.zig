@@ -3,16 +3,24 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
+
+pub const SL_InterUE_CoordinationScheme1_r17_Sl_IUC_Explicit_r17 = enum(i64) { enabled = 0, disabled = 1, };
+pub const SL_InterUE_CoordinationScheme1_r17_Sl_IUC_Condition_r17 = enum(i64) { enabled = 0, disabled = 1, };
+pub const SL_InterUE_CoordinationScheme1_r17_Sl_Condition1_A_2_r17 = enum(i64) { disabled = 0, };
+pub const SL_InterUE_CoordinationScheme1_r17_Sl_ContainerCoordInfo_r17 = enum(i64) { enabled = 0, disabled = 1, };
+pub const SL_InterUE_CoordinationScheme1_r17_Sl_ContainerRequest_r17 = enum(i64) { enabled = 0, disabled = 1, };
+pub const SL_InterUE_CoordinationScheme1_r17_Sl_DetermineResourceType_r17 = enum(i64) { uea = 0, ueb = 1, };
 
 // SL_InterUE_CoordinationScheme1_r17 is a SEQUENCE type
 pub const SL_InterUE_CoordinationScheme1_r17 = struct {
-    sl_iuc_explicit_r17: ?i64 = null,
-    sl_iuc_condition_r17: ?i64 = null,
-    sl_condition1_a_2_r17: ?i64 = null,
+    sl_iuc_explicit_r17: ?SL_InterUE_CoordinationScheme1_r17_Sl_IUC_Explicit_r17 = null,
+    sl_iuc_condition_r17: ?SL_InterUE_CoordinationScheme1_r17_Sl_IUC_Condition_r17 = null,
+    sl_condition1_a_2_r17: ?SL_InterUE_CoordinationScheme1_r17_Sl_Condition1_A_2_r17 = null,
     sl_threshold_rsrp_condition1_b_1_option1_list_r17: ?[]root.SL_ThresholdRSRP_Condition1_B_1_r17 = null,
     sl_threshold_rsrp_condition1_b_1_option2_list_r17: ?[]root.SL_ThresholdRSRP_Condition1_B_1_r17 = null,
-    sl_container_coord_info_r17: ?i64 = null,
-    sl_container_request_r17: ?i64 = null,
+    sl_container_coord_info_r17: ?SL_InterUE_CoordinationScheme1_r17_Sl_ContainerCoordInfo_r17 = null,
+    sl_container_request_r17: ?SL_InterUE_CoordinationScheme1_r17_Sl_ContainerRequest_r17 = null,
     sl_trigger_condition_coord_info_r17: ?i64 = null,
     sl_trigger_condition_request_r17: ?i64 = null,
     sl_priority_coord_info_explicit_r17: ?i64 = null,
@@ -22,25 +30,42 @@ pub const SL_InterUE_CoordinationScheme1_r17 = struct {
     sl_max_slot_offset_triv_r17: ?i64 = null,
     sl_num_sub_ch_preferred_resource_set_r17: ?i64 = null,
     sl_reserved_period_preferred_resource_set_r17: ?i64 = null,
-    sl_determine_resource_type_r17: ?i64 = null,
+    sl_determine_resource_type_r17: ?SL_InterUE_CoordinationScheme1_r17_Sl_DetermineResourceType_r17 = null,
     unknown_extension_payloads: []?[]u8 = &.{},
     unknown_extension_raw: runtime.BitString = .{},
     pub fn useTypedExtensions(self: *@This()) void { self.unknown_extension_raw = .{}; }
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
@@ -69,49 +94,54 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const SL_InterUE_CoordinationScheme1_
         b.setPath("SL_InterUE_CoordinationScheme1_r17.sl-IUC-Explicit-r17");
         if (v.sl_iuc_explicit_r17) |*val| {
             runtime.ignore(val);
-            try b.encodeEnumerated(@as(i64, val.*), 2);
+            const _enum_int_1818: i64 = @intFromEnum(val.*);
+            try b.encodeEnumerated(_enum_int_1818, 2);
         }
     }
     if (v.sl_iuc_condition_r17 != null) {
         b.setPath("SL_InterUE_CoordinationScheme1_r17.sl-IUC-Condition-r17");
         if (v.sl_iuc_condition_r17) |*val| {
             runtime.ignore(val);
-            try b.encodeEnumerated(@as(i64, val.*), 2);
+            const _enum_int_1819: i64 = @intFromEnum(val.*);
+            try b.encodeEnumerated(_enum_int_1819, 2);
         }
     }
     if (v.sl_condition1_a_2_r17 != null) {
         b.setPath("SL_InterUE_CoordinationScheme1_r17.sl-Condition1-A-2-r17");
         if (v.sl_condition1_a_2_r17) |*val| {
             runtime.ignore(val);
-            try b.encodeEnumerated(@as(i64, val.*), 1);
+            const _enum_int_1820: i64 = @intFromEnum(val.*);
+            try b.encodeEnumerated(_enum_int_1820, 1);
         }
     }
     if (v.sl_threshold_rsrp_condition1_b_1_option1_list_r17 != null) {
         b.setPath("SL_InterUE_CoordinationScheme1_r17.sl-ThresholdRSRP-Condition1-B-1-Option1List-r17");
         if (v.sl_threshold_rsrp_condition1_b_1_option1_list_r17) |*val| {
             runtime.ignore(val);
-            try runtime.encodeList(b, root.SL_ThresholdRSRP_Condition1_B_1_r17, val.*, 1, 8, false, root.encode_SL_ThresholdRSRP_Condition1_B_1_r17);
+            try runtime.encodeList(b, root.SL_ThresholdRSRP_Condition1_B_1_r17, val.*, 1, 8, false, internal.encode_SL_ThresholdRSRP_Condition1_B_1_r17);
         }
     }
     if (v.sl_threshold_rsrp_condition1_b_1_option2_list_r17 != null) {
         b.setPath("SL_InterUE_CoordinationScheme1_r17.sl-ThresholdRSRP-Condition1-B-1-Option2List-r17");
         if (v.sl_threshold_rsrp_condition1_b_1_option2_list_r17) |*val| {
             runtime.ignore(val);
-            try runtime.encodeList(b, root.SL_ThresholdRSRP_Condition1_B_1_r17, val.*, 1, 8, false, root.encode_SL_ThresholdRSRP_Condition1_B_1_r17);
+            try runtime.encodeList(b, root.SL_ThresholdRSRP_Condition1_B_1_r17, val.*, 1, 8, false, internal.encode_SL_ThresholdRSRP_Condition1_B_1_r17);
         }
     }
     if (v.sl_container_coord_info_r17 != null) {
         b.setPath("SL_InterUE_CoordinationScheme1_r17.sl-ContainerCoordInfo-r17");
         if (v.sl_container_coord_info_r17) |*val| {
             runtime.ignore(val);
-            try b.encodeEnumerated(@as(i64, val.*), 2);
+            const _enum_int_1821: i64 = @intFromEnum(val.*);
+            try b.encodeEnumerated(_enum_int_1821, 2);
         }
     }
     if (v.sl_container_request_r17 != null) {
         b.setPath("SL_InterUE_CoordinationScheme1_r17.sl-ContainerRequest-r17");
         if (v.sl_container_request_r17) |*val| {
             runtime.ignore(val);
-            try b.encodeEnumerated(@as(i64, val.*), 2);
+            const _enum_int_1822: i64 = @intFromEnum(val.*);
+            try b.encodeEnumerated(_enum_int_1822, 2);
         }
     }
     if (v.sl_trigger_condition_coord_info_r17 != null) {
@@ -181,7 +211,8 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const SL_InterUE_CoordinationScheme1_
         b.setPath("SL_InterUE_CoordinationScheme1_r17.sl-DetermineResourceType-r17");
         if (v.sl_determine_resource_type_r17) |*val| {
             runtime.ignore(val);
-            try b.encodeEnumerated(@as(i64, val.*), 2);
+            const _enum_int_1823: i64 = @intFromEnum(val.*);
+            try b.encodeEnumerated(_enum_int_1823, 2);
         }
     }
     if (has_extensions) {
@@ -234,43 +265,43 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SL_InterUE_CoordinationSche
     const _p_16 = try b.decodeBoolean();
     if (_p_0) {
         b.setPath("SL_InterUE_CoordinationScheme1_r17.sl-IUC-Explicit-r17");
-        v.sl_iuc_explicit_r17 = try b.decodeEnumerated(2);
+        v.sl_iuc_explicit_r17 = @enumFromInt(try b.decodeEnumerated(2));
     } else {
         v.sl_iuc_explicit_r17 = null;
     }
     if (_p_1) {
         b.setPath("SL_InterUE_CoordinationScheme1_r17.sl-IUC-Condition-r17");
-        v.sl_iuc_condition_r17 = try b.decodeEnumerated(2);
+        v.sl_iuc_condition_r17 = @enumFromInt(try b.decodeEnumerated(2));
     } else {
         v.sl_iuc_condition_r17 = null;
     }
     if (_p_2) {
         b.setPath("SL_InterUE_CoordinationScheme1_r17.sl-Condition1-A-2-r17");
-        v.sl_condition1_a_2_r17 = try b.decodeEnumerated(1);
+        v.sl_condition1_a_2_r17 = @enumFromInt(try b.decodeEnumerated(1));
     } else {
         v.sl_condition1_a_2_r17 = null;
     }
     if (_p_3) {
         b.setPath("SL_InterUE_CoordinationScheme1_r17.sl-ThresholdRSRP-Condition1-B-1-Option1List-r17");
-        v.sl_threshold_rsrp_condition1_b_1_option1_list_r17 = try runtime.decodeList(b, root.SL_ThresholdRSRP_Condition1_B_1_r17, 1, 8, false, root.decode_SL_ThresholdRSRP_Condition1_B_1_r17);
+        v.sl_threshold_rsrp_condition1_b_1_option1_list_r17 = try runtime.decodeList(b, root.SL_ThresholdRSRP_Condition1_B_1_r17, 1, 8, false, internal.decode_SL_ThresholdRSRP_Condition1_B_1_r17);
     } else {
         v.sl_threshold_rsrp_condition1_b_1_option1_list_r17 = null;
     }
     if (_p_4) {
         b.setPath("SL_InterUE_CoordinationScheme1_r17.sl-ThresholdRSRP-Condition1-B-1-Option2List-r17");
-        v.sl_threshold_rsrp_condition1_b_1_option2_list_r17 = try runtime.decodeList(b, root.SL_ThresholdRSRP_Condition1_B_1_r17, 1, 8, false, root.decode_SL_ThresholdRSRP_Condition1_B_1_r17);
+        v.sl_threshold_rsrp_condition1_b_1_option2_list_r17 = try runtime.decodeList(b, root.SL_ThresholdRSRP_Condition1_B_1_r17, 1, 8, false, internal.decode_SL_ThresholdRSRP_Condition1_B_1_r17);
     } else {
         v.sl_threshold_rsrp_condition1_b_1_option2_list_r17 = null;
     }
     if (_p_5) {
         b.setPath("SL_InterUE_CoordinationScheme1_r17.sl-ContainerCoordInfo-r17");
-        v.sl_container_coord_info_r17 = try b.decodeEnumerated(2);
+        v.sl_container_coord_info_r17 = @enumFromInt(try b.decodeEnumerated(2));
     } else {
         v.sl_container_coord_info_r17 = null;
     }
     if (_p_6) {
         b.setPath("SL_InterUE_CoordinationScheme1_r17.sl-ContainerRequest-r17");
-        v.sl_container_request_r17 = try b.decodeEnumerated(2);
+        v.sl_container_request_r17 = @enumFromInt(try b.decodeEnumerated(2));
     } else {
         v.sl_container_request_r17 = null;
     }
@@ -330,7 +361,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SL_InterUE_CoordinationSche
     }
     if (_p_16) {
         b.setPath("SL_InterUE_CoordinationScheme1_r17.sl-DetermineResourceType-r17");
-        v.sl_determine_resource_type_r17 = try b.decodeEnumerated(2);
+        v.sl_determine_resource_type_r17 = @enumFromInt(try b.decodeEnumerated(2));
     } else {
         v.sl_determine_resource_type_r17 = null;
     }

@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // LTM_PSCell_Request_List is a SEQUENCE OF type
 pub const LTM_PSCell_Request_List = []root.LTM_PSCell_Request_Item;
@@ -11,7 +12,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const LTM_PSCell_Request_List) runtim
     b.setPath("LTM_PSCell_Request_List");
     try runtime.encodeList(b, root.LTM_PSCell_Request_Item, v.*, 1, root.maxnoofLTMCells, false, struct {
         fn item(enc: *runtime.Encoder, item_val: *const root.LTM_PSCell_Request_Item) runtime.Error!void {
-            try root.encode_LTM_PSCell_Request_Item(enc, &item_val.*);
+            try internal.encode_LTM_PSCell_Request_Item(enc, &item_val.*);
         }
     }.item);
 }
@@ -22,7 +23,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!LTM_PSCell_Request_List {
     b.setPath("LTM_PSCell_Request_List");
     return try runtime.decodeList(b, root.LTM_PSCell_Request_Item, 1, root.maxnoofLTMCells, false, struct {
         fn item(dec: *runtime.Decoder) runtime.Error!root.LTM_PSCell_Request_Item {
-            return try root.decode_LTM_PSCell_Request_Item(dec);
+            return try internal.decode_LTM_PSCell_Request_Item(dec);
         }
     }.item);
 }

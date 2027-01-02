@@ -3,31 +3,56 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
+
+pub const PDCP_Config_Drb_DiscardTimer = enum(i64) { ms10 = 0, ms20 = 1, ms30 = 2, ms40 = 3, ms50 = 4, ms60 = 5, ms75 = 6, ms100 = 7, ms150 = 8, ms200 = 9, ms250 = 10, ms300 = 11, ms500 = 12, ms750 = 13, ms1500 = 14, infinity = 15, };
+pub const PDCP_Config_Drb_Pdcp_SN_SizeUL = enum(i64) { len12bits = 0, len18bits = 1, };
+pub const PDCP_Config_Drb_Pdcp_SN_SizeDL = enum(i64) { len12bits = 0, len18bits = 1, };
+pub const PDCP_Config_Drb_IntegrityProtection = enum(i64) { enabled = 0, };
+pub const PDCP_Config_Drb_StatusReportRequired = enum(i64) { true = 0, };
+pub const PDCP_Config_Drb_OutOfOrderDelivery = enum(i64) { true = 0, };
 
 // PDCP_Config_Drb is a SEQUENCE type
 pub const PDCP_Config_Drb = struct {
-    discard_timer: ?i64 = null,
-    pdcp_sn_size_ul: ?i64 = null,
-    pdcp_sn_size_dl: ?i64 = null,
+    discard_timer: ?PDCP_Config_Drb_DiscardTimer = null,
+    pdcp_sn_size_ul: ?PDCP_Config_Drb_Pdcp_SN_SizeUL = null,
+    pdcp_sn_size_dl: ?PDCP_Config_Drb_Pdcp_SN_SizeDL = null,
     header_compression: root.PDCP_Config_Drb_HeaderCompression = .{ .none = {} },
-    integrity_protection: ?i64 = null,
-    status_report_required: ?i64 = null,
-    out_of_order_delivery: ?i64 = null,
+    integrity_protection: ?PDCP_Config_Drb_IntegrityProtection = null,
+    status_report_required: ?PDCP_Config_Drb_StatusReportRequired = null,
+    out_of_order_delivery: ?PDCP_Config_Drb_OutOfOrderDelivery = null,
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
@@ -43,44 +68,50 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const PDCP_Config_Drb) runtime.Error!
         b.setPath("PDCP_Config_Drb.discardTimer");
         if (v.discard_timer) |*val| {
             runtime.ignore(val);
-            try b.encodeEnumerated(@as(i64, val.*), 16);
+            const _enum_int_2001: i64 = @intFromEnum(val.*);
+            try b.encodeEnumerated(_enum_int_2001, 16);
         }
     }
     if (v.pdcp_sn_size_ul != null) {
         b.setPath("PDCP_Config_Drb.pdcp-SN-SizeUL");
         if (v.pdcp_sn_size_ul) |*val| {
             runtime.ignore(val);
-            try b.encodeEnumerated(@as(i64, val.*), 2);
+            const _enum_int_2002: i64 = @intFromEnum(val.*);
+            try b.encodeEnumerated(_enum_int_2002, 2);
         }
     }
     if (v.pdcp_sn_size_dl != null) {
         b.setPath("PDCP_Config_Drb.pdcp-SN-SizeDL");
         if (v.pdcp_sn_size_dl) |*val| {
             runtime.ignore(val);
-            try b.encodeEnumerated(@as(i64, val.*), 2);
+            const _enum_int_2003: i64 = @intFromEnum(val.*);
+            try b.encodeEnumerated(_enum_int_2003, 2);
         }
     }
     b.setPath("PDCP_Config_Drb.headerCompression");
-    try root.encode_PDCP_Config_Drb_HeaderCompression(b, &v.header_compression);
+    try internal.encode_PDCP_Config_Drb_HeaderCompression(b, &v.header_compression);
     if (v.integrity_protection != null) {
         b.setPath("PDCP_Config_Drb.integrityProtection");
         if (v.integrity_protection) |*val| {
             runtime.ignore(val);
-            try b.encodeEnumerated(@as(i64, val.*), 1);
+            const _enum_int_2004: i64 = @intFromEnum(val.*);
+            try b.encodeEnumerated(_enum_int_2004, 1);
         }
     }
     if (v.status_report_required != null) {
         b.setPath("PDCP_Config_Drb.statusReportRequired");
         if (v.status_report_required) |*val| {
             runtime.ignore(val);
-            try b.encodeEnumerated(@as(i64, val.*), 1);
+            const _enum_int_2005: i64 = @intFromEnum(val.*);
+            try b.encodeEnumerated(_enum_int_2005, 1);
         }
     }
     if (v.out_of_order_delivery != null) {
         b.setPath("PDCP_Config_Drb.outOfOrderDelivery");
         if (v.out_of_order_delivery) |*val| {
             runtime.ignore(val);
-            try b.encodeEnumerated(@as(i64, val.*), 1);
+            const _enum_int_2006: i64 = @intFromEnum(val.*);
+            try b.encodeEnumerated(_enum_int_2006, 1);
         }
     }
 }
@@ -98,39 +129,39 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!PDCP_Config_Drb {
     const _p_6 = try b.decodeBoolean();
     if (_p_0) {
         b.setPath("PDCP_Config_Drb.discardTimer");
-        v.discard_timer = try b.decodeEnumerated(16);
+        v.discard_timer = @enumFromInt(try b.decodeEnumerated(16));
     } else {
         v.discard_timer = null;
     }
     if (_p_1) {
         b.setPath("PDCP_Config_Drb.pdcp-SN-SizeUL");
-        v.pdcp_sn_size_ul = try b.decodeEnumerated(2);
+        v.pdcp_sn_size_ul = @enumFromInt(try b.decodeEnumerated(2));
     } else {
         v.pdcp_sn_size_ul = null;
     }
     if (_p_2) {
         b.setPath("PDCP_Config_Drb.pdcp-SN-SizeDL");
-        v.pdcp_sn_size_dl = try b.decodeEnumerated(2);
+        v.pdcp_sn_size_dl = @enumFromInt(try b.decodeEnumerated(2));
     } else {
         v.pdcp_sn_size_dl = null;
     }
     b.setPath("PDCP_Config_Drb.headerCompression");
-    v.header_compression = try root.decode_PDCP_Config_Drb_HeaderCompression(b);
+    v.header_compression = try internal.decode_PDCP_Config_Drb_HeaderCompression(b);
     if (_p_4) {
         b.setPath("PDCP_Config_Drb.integrityProtection");
-        v.integrity_protection = try b.decodeEnumerated(1);
+        v.integrity_protection = @enumFromInt(try b.decodeEnumerated(1));
     } else {
         v.integrity_protection = null;
     }
     if (_p_5) {
         b.setPath("PDCP_Config_Drb.statusReportRequired");
-        v.status_report_required = try b.decodeEnumerated(1);
+        v.status_report_required = @enumFromInt(try b.decodeEnumerated(1));
     } else {
         v.status_report_required = null;
     }
     if (_p_6) {
         b.setPath("PDCP_Config_Drb.outOfOrderDelivery");
-        v.out_of_order_delivery = try b.decodeEnumerated(1);
+        v.out_of_order_delivery = @enumFromInt(try b.decodeEnumerated(1));
     } else {
         v.out_of_order_delivery = null;
     }

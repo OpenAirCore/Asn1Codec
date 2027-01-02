@@ -3,33 +3,55 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
+
+pub const RRCResumeComplete_v1610_IEs_IdleMeasAvailable_r16 = enum(i64) { true = 0, };
+pub const RRCResumeComplete_v1610_IEs_MobilityHistoryAvail_r16 = enum(i64) { true = 0, };
+pub const RRCResumeComplete_v1610_IEs_MobilityState_r16 = enum(i64) { normal = 0, medium = 1, high = 2, spare = 3, };
 
 // RRCResumeComplete_v1610_IEs is a SEQUENCE type
 pub const RRCResumeComplete_v1610_IEs = struct {
-    idle_meas_available_r16: ?i64 = null,
+    idle_meas_available_r16: ?RRCResumeComplete_v1610_IEs_IdleMeasAvailable_r16 = null,
     meas_result_idle_eutra_r16: ?root.MeasResultIdleEUTRA_r16 = null,
     meas_result_idle_nr_r16: ?root.MeasResultIdleNR_r16 = null,
     scg_response_r16: ?root.RRCResumeComplete_v1610_IEs_Scg_Response_r16 = null,
     ue_measurements_available_r16: ?root.UE_MeasurementsAvailable_r16 = null,
-    mobility_history_avail_r16: ?i64 = null,
-    mobility_state_r16: ?i64 = null,
+    mobility_history_avail_r16: ?RRCResumeComplete_v1610_IEs_MobilityHistoryAvail_r16 = null,
+    mobility_state_r16: ?RRCResumeComplete_v1610_IEs_MobilityState_r16 = null,
     need_for_gaps_info_nr_r16: ?root.NeedForGapsInfoNR_r16 = null,
     non_critical_extension: ?root.RRCResumeComplete_v1640_IEs = null,
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
@@ -48,63 +70,66 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const RRCResumeComplete_v1610_IEs) ru
         b.setPath("RRCResumeComplete_v1610_IEs.idleMeasAvailable-r16");
         if (v.idle_meas_available_r16) |*val| {
             runtime.ignore(val);
-            try b.encodeEnumerated(@as(i64, val.*), 1);
+            const _enum_int_51: i64 = @intFromEnum(val.*);
+            try b.encodeEnumerated(_enum_int_51, 1);
         }
     }
     if (v.meas_result_idle_eutra_r16 != null) {
         b.setPath("RRCResumeComplete_v1610_IEs.measResultIdleEUTRA-r16");
         if (v.meas_result_idle_eutra_r16) |*val| {
             runtime.ignore(val);
-            try root.encode_MeasResultIdleEUTRA_r16(b, &val.*);
+            try internal.encode_MeasResultIdleEUTRA_r16(b, &val.*);
         }
     }
     if (v.meas_result_idle_nr_r16 != null) {
         b.setPath("RRCResumeComplete_v1610_IEs.measResultIdleNR-r16");
         if (v.meas_result_idle_nr_r16) |*val| {
             runtime.ignore(val);
-            try root.encode_MeasResultIdleNR_r16(b, &val.*);
+            try internal.encode_MeasResultIdleNR_r16(b, &val.*);
         }
     }
     if (v.scg_response_r16 != null) {
         b.setPath("RRCResumeComplete_v1610_IEs.scg-Response-r16");
         if (v.scg_response_r16) |*val| {
             runtime.ignore(val);
-            try root.encode_RRCResumeComplete_v1610_IEs_Scg_Response_r16(b, &val.*);
+            try internal.encode_RRCResumeComplete_v1610_IEs_Scg_Response_r16(b, &val.*);
         }
     }
     if (v.ue_measurements_available_r16 != null) {
         b.setPath("RRCResumeComplete_v1610_IEs.ue-MeasurementsAvailable-r16");
         if (v.ue_measurements_available_r16) |*val| {
             runtime.ignore(val);
-            try root.encode_UE_MeasurementsAvailable_r16(b, &val.*);
+            try internal.encode_UE_MeasurementsAvailable_r16(b, &val.*);
         }
     }
     if (v.mobility_history_avail_r16 != null) {
         b.setPath("RRCResumeComplete_v1610_IEs.mobilityHistoryAvail-r16");
         if (v.mobility_history_avail_r16) |*val| {
             runtime.ignore(val);
-            try b.encodeEnumerated(@as(i64, val.*), 1);
+            const _enum_int_52: i64 = @intFromEnum(val.*);
+            try b.encodeEnumerated(_enum_int_52, 1);
         }
     }
     if (v.mobility_state_r16 != null) {
         b.setPath("RRCResumeComplete_v1610_IEs.mobilityState-r16");
         if (v.mobility_state_r16) |*val| {
             runtime.ignore(val);
-            try b.encodeEnumerated(@as(i64, val.*), 4);
+            const _enum_int_53: i64 = @intFromEnum(val.*);
+            try b.encodeEnumerated(_enum_int_53, 4);
         }
     }
     if (v.need_for_gaps_info_nr_r16 != null) {
         b.setPath("RRCResumeComplete_v1610_IEs.needForGapsInfoNR-r16");
         if (v.need_for_gaps_info_nr_r16) |*val| {
             runtime.ignore(val);
-            try root.encode_NeedForGapsInfoNR_r16(b, &val.*);
+            try internal.encode_NeedForGapsInfoNR_r16(b, &val.*);
         }
     }
     if (v.non_critical_extension != null) {
         b.setPath("RRCResumeComplete_v1610_IEs.nonCriticalExtension");
         if (v.non_critical_extension) |*val| {
             runtime.ignore(val);
-            try root.encode_RRCResumeComplete_v1640_IEs(b, &val.*);
+            try internal.encode_RRCResumeComplete_v1640_IEs(b, &val.*);
         }
     }
 }
@@ -125,55 +150,55 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!RRCResumeComplete_v1610_IEs
     const _p_8 = try b.decodeBoolean();
     if (_p_0) {
         b.setPath("RRCResumeComplete_v1610_IEs.idleMeasAvailable-r16");
-        v.idle_meas_available_r16 = try b.decodeEnumerated(1);
+        v.idle_meas_available_r16 = @enumFromInt(try b.decodeEnumerated(1));
     } else {
         v.idle_meas_available_r16 = null;
     }
     if (_p_1) {
         b.setPath("RRCResumeComplete_v1610_IEs.measResultIdleEUTRA-r16");
-        v.meas_result_idle_eutra_r16 = try root.decode_MeasResultIdleEUTRA_r16(b);
+        v.meas_result_idle_eutra_r16 = try internal.decode_MeasResultIdleEUTRA_r16(b);
     } else {
         v.meas_result_idle_eutra_r16 = null;
     }
     if (_p_2) {
         b.setPath("RRCResumeComplete_v1610_IEs.measResultIdleNR-r16");
-        v.meas_result_idle_nr_r16 = try root.decode_MeasResultIdleNR_r16(b);
+        v.meas_result_idle_nr_r16 = try internal.decode_MeasResultIdleNR_r16(b);
     } else {
         v.meas_result_idle_nr_r16 = null;
     }
     if (_p_3) {
         b.setPath("RRCResumeComplete_v1610_IEs.scg-Response-r16");
-        v.scg_response_r16 = try root.decode_RRCResumeComplete_v1610_IEs_Scg_Response_r16(b);
+        v.scg_response_r16 = try internal.decode_RRCResumeComplete_v1610_IEs_Scg_Response_r16(b);
     } else {
         v.scg_response_r16 = null;
     }
     if (_p_4) {
         b.setPath("RRCResumeComplete_v1610_IEs.ue-MeasurementsAvailable-r16");
-        v.ue_measurements_available_r16 = try root.decode_UE_MeasurementsAvailable_r16(b);
+        v.ue_measurements_available_r16 = try internal.decode_UE_MeasurementsAvailable_r16(b);
     } else {
         v.ue_measurements_available_r16 = null;
     }
     if (_p_5) {
         b.setPath("RRCResumeComplete_v1610_IEs.mobilityHistoryAvail-r16");
-        v.mobility_history_avail_r16 = try b.decodeEnumerated(1);
+        v.mobility_history_avail_r16 = @enumFromInt(try b.decodeEnumerated(1));
     } else {
         v.mobility_history_avail_r16 = null;
     }
     if (_p_6) {
         b.setPath("RRCResumeComplete_v1610_IEs.mobilityState-r16");
-        v.mobility_state_r16 = try b.decodeEnumerated(4);
+        v.mobility_state_r16 = @enumFromInt(try b.decodeEnumerated(4));
     } else {
         v.mobility_state_r16 = null;
     }
     if (_p_7) {
         b.setPath("RRCResumeComplete_v1610_IEs.needForGapsInfoNR-r16");
-        v.need_for_gaps_info_nr_r16 = try root.decode_NeedForGapsInfoNR_r16(b);
+        v.need_for_gaps_info_nr_r16 = try internal.decode_NeedForGapsInfoNR_r16(b);
     } else {
         v.need_for_gaps_info_nr_r16 = null;
     }
     if (_p_8) {
         b.setPath("RRCResumeComplete_v1610_IEs.nonCriticalExtension");
-        v.non_critical_extension = try root.decode_RRCResumeComplete_v1640_IEs(b);
+        v.non_critical_extension = try internal.decode_RRCResumeComplete_v1640_IEs(b);
     } else {
         v.non_critical_extension = null;
     }

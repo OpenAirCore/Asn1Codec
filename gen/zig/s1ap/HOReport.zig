@@ -3,11 +3,12 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // HOReport is a SEQUENCE type
 pub const HOReport = struct {
-    ho_type: root.HoType = 0,
-    ho_report_type: root.HoReportType = 0,
+    ho_type: root.HoType = @as(root.HoType, .ltetoutran),
+    ho_report_type: root.HoReportType = @as(root.HoReportType, .unnecessaryhotoanotherrat),
     hosource_id: root.IRAT_Cell_ID = .{ .none = {} },
     ho_target_id: root.IRAT_Cell_ID = .{ .none = {} },
     candidate_cell_list: root.CandidateCellList = &.{},
@@ -16,20 +17,37 @@ pub const HOReport = struct {
     unknown_extension_raw: runtime.BitString = .{},
     pub fn useTypedExtensions(self: *@This()) void { self.unknown_extension_raw = .{}; }
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
@@ -39,15 +57,15 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const HOReport) runtime.Error!void {
     if (!has_extensions) has_extensions = v.candidate_pci_list != null;
     try b.encodeBoolean(has_extensions);
     b.setPath("HOReport.hoType");
-    try root.encode_HoType(b, &v.ho_type);
+    try internal.encode_HoType(b, &v.ho_type);
     b.setPath("HOReport.hoReportType");
-    try root.encode_HoReportType(b, &v.ho_report_type);
+    try internal.encode_HoReportType(b, &v.ho_report_type);
     b.setPath("HOReport.hosourceID");
-    try root.encode_IRAT_Cell_ID(b, &v.hosource_id);
+    try internal.encode_IRAT_Cell_ID(b, &v.hosource_id);
     b.setPath("HOReport.hoTargetID");
-    try root.encode_IRAT_Cell_ID(b, &v.ho_target_id);
+    try internal.encode_IRAT_Cell_ID(b, &v.ho_target_id);
     b.setPath("HOReport.candidateCellList");
-    try root.encode_CandidateCellList(b, &v.candidate_cell_list);
+    try internal.encode_CandidateCellList(b, &v.candidate_cell_list);
     if (has_extensions) {
         var ext_count: usize = 1;
         if (v.unknown_extension_payloads.len > ext_count) ext_count = v.unknown_extension_payloads.len;
@@ -73,7 +91,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const HOReport) runtime.Error!void {
             group_payload_0.setPath("HOReport.candidatePCIList");
             if (v.candidate_pci_list) |*val| {
                 runtime.ignore(val);
-                try root.encode_CandidatePCIList(group_payload_0, &val.*);
+                try internal.encode_CandidatePCIList(group_payload_0, &val.*);
             }
             const _group_bytes = group_payload_0.bytes();
             if (ext_owned[0]) { if (ext_payloads[0]) |old| b.allocator.free(old); }
@@ -101,15 +119,15 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!HOReport {
     var v: HOReport = .{};
     const has_extensions = try b.decodeBoolean();
     b.setPath("HOReport.hoType");
-    v.ho_type = try root.decode_HoType(b);
+    v.ho_type = try internal.decode_HoType(b);
     b.setPath("HOReport.hoReportType");
-    v.ho_report_type = try root.decode_HoReportType(b);
+    v.ho_report_type = try internal.decode_HoReportType(b);
     b.setPath("HOReport.hosourceID");
-    v.hosource_id = try root.decode_IRAT_Cell_ID(b);
+    v.hosource_id = try internal.decode_IRAT_Cell_ID(b);
     b.setPath("HOReport.hoTargetID");
-    v.ho_target_id = try root.decode_IRAT_Cell_ID(b);
+    v.ho_target_id = try internal.decode_IRAT_Cell_ID(b);
     b.setPath("HOReport.candidateCellList");
-    v.candidate_cell_list = try root.decode_CandidateCellList(b);
+    v.candidate_cell_list = try internal.decode_CandidateCellList(b);
     v.unknown_extension_payloads = &.{};
     v.unknown_extension_raw = .{};
     v.candidate_pci_list = null;
@@ -135,7 +153,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!HOReport {
             switch (_i) {
                 0 => {
                     payload.setPath("HOReport.candidatePCIList");
-                    v.candidate_pci_list = try root.decode_CandidatePCIList(payload);
+                    v.candidate_pci_list = try internal.decode_CandidatePCIList(payload);
                 },
                 else => { v.unknown_extension_payloads[_i] = data; },
             }

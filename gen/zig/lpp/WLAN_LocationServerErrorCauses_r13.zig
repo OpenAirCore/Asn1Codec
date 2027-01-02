@@ -3,29 +3,49 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
+
+pub const WLAN_LocationServerErrorCauses_r13_Cause_r13 = enum(i64) { undefined = 0, requested_ad_not_available_v1420 = 1, not_allrequested_ad_available_v1420 = 2, _, };
 
 // WLAN_LocationServerErrorCauses_r13 is a SEQUENCE type
 pub const WLAN_LocationServerErrorCauses_r13 = struct {
-    cause_r13: i64 = 0,
+    cause_r13: WLAN_LocationServerErrorCauses_r13_Cause_r13 = @as(WLAN_LocationServerErrorCauses_r13_Cause_r13, .undefined),
     ap_location_data_unavailable_r14: ?void = null,
     unknown_extension_payloads: []?[]u8 = &.{},
     unknown_extension_raw: runtime.BitString = .{},
     pub fn useTypedExtensions(self: *@This()) void { self.unknown_extension_raw = .{}; }
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
@@ -35,12 +55,13 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const WLAN_LocationServerErrorCauses_
     if (!has_extensions) has_extensions = v.ap_location_data_unavailable_r14 != null;
     try b.encodeBoolean(has_extensions);
     b.setPath("WLAN_LocationServerErrorCauses_r13.cause-r13");
-    if (v.cause_r13 < 1) {
+    const _enum_int_546: i64 = @intFromEnum(v.cause_r13);
+    if (_enum_int_546 < 1) {
         try b.encodeBoolean(false);
-        try b.encodeConstrainedInt(@as(i64, v.cause_r13), 0, 0);
+        try b.encodeConstrainedInt(_enum_int_546, 0, 0);
     } else {
         try b.encodeBoolean(true);
-        try b.encodeNormallySmallLength(@as(i64, v.cause_r13) - 1);
+        try b.encodeNormallySmallLength(_enum_int_546 - 1);
     }
     if (has_extensions) {
         var ext_count: usize = 1;
@@ -98,12 +119,13 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!WLAN_LocationServerErrorCau
     var v: WLAN_LocationServerErrorCauses_r13 = .{};
     const has_extensions = try b.decodeBoolean();
     b.setPath("WLAN_LocationServerErrorCauses_r13.cause-r13");
-    const _ext_val_149 = try b.decodeBoolean();
-    if (_ext_val_149) {
-        const _ns_val_150 = try b.decodeNormallySmallLength();
-        v.cause_r13 = 1 + _ns_val_150;
+    const _ext_val_547 = try b.decodeBoolean();
+    if (_ext_val_547) {
+        const _ns_val_548 = try b.decodeNormallySmallLength();
+        const _enum_raw_549 = std.math.add(i64, 1, _ns_val_548) catch return b.fail(error.ConstraintViolation);
+        v.cause_r13 = @enumFromInt(_enum_raw_549);
     } else {
-        v.cause_r13 = try b.decodeConstrainedInt(0, 0);
+        v.cause_r13 = @enumFromInt(try b.decodeConstrainedInt(0, 0));
     }
     v.unknown_extension_payloads = &.{};
     v.unknown_extension_raw = .{};

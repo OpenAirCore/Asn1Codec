@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // IAB_Congestion_Indication_List is a SEQUENCE OF type
 pub const IAB_Congestion_Indication_List = []root.IAB_Congestion_Indication_Item;
@@ -11,7 +12,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const IAB_Congestion_Indication_List)
     b.setPath("IAB_Congestion_Indication_List");
     try runtime.encodeList(b, root.IAB_Congestion_Indication_Item, v.*, 1, root.maxnoofIABCongInd, false, struct {
         fn item(enc: *runtime.Encoder, item_val: *const root.IAB_Congestion_Indication_Item) runtime.Error!void {
-            try root.encode_IAB_Congestion_Indication_Item(enc, &item_val.*);
+            try internal.encode_IAB_Congestion_Indication_Item(enc, &item_val.*);
         }
     }.item);
 }
@@ -22,7 +23,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!IAB_Congestion_Indication_L
     b.setPath("IAB_Congestion_Indication_List");
     return try runtime.decodeList(b, root.IAB_Congestion_Indication_Item, 1, root.maxnoofIABCongInd, false, struct {
         fn item(dec: *runtime.Decoder) runtime.Error!root.IAB_Congestion_Indication_Item {
-            return try root.decode_IAB_Congestion_Indication_Item(dec);
+            return try internal.decode_IAB_Congestion_Indication_Item(dec);
         }
     }.item);
 }

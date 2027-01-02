@@ -3,31 +3,51 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
+
+pub const RANPagingAttemptInfo_NextPagingAreaScope = enum(i64) { same = 0, changed = 1, _, };
 
 // RANPagingAttemptInfo is a SEQUENCE type
 pub const RANPagingAttemptInfo = struct {
     paging_attempt_count: i64 = 0,
     intended_number_of_paging_attempts: i64 = 0,
-    next_paging_area_scope: ?i64 = null,
+    next_paging_area_scope: ?RANPagingAttemptInfo_NextPagingAreaScope = null,
     ie_extensions: ?[]root.RANPagingAttemptInfo_ExtIEs = null,
     unknown_extension_payloads: []?[]u8 = &.{},
     unknown_extension_raw: runtime.BitString = .{},
     pub fn useTypedExtensions(self: *@This()) void { self.unknown_extension_raw = .{}; }
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
@@ -45,12 +65,13 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const RANPagingAttemptInfo) runtime.E
         b.setPath("RANPagingAttemptInfo.nextPagingAreaScope");
         if (v.next_paging_area_scope) |*val| {
             runtime.ignore(val);
-            if (val.* < 2) {
+            const _enum_int_264: i64 = @intFromEnum(val.*);
+            if (_enum_int_264 < 2) {
                 try b.encodeBoolean(false);
-                try b.encodeConstrainedInt(@as(i64, val.*), 0, 1);
+                try b.encodeConstrainedInt(_enum_int_264, 0, 1);
             } else {
                 try b.encodeBoolean(true);
-                try b.encodeNormallySmallLength(@as(i64, val.*) - 2);
+                try b.encodeNormallySmallLength(_enum_int_264 - 2);
             }
         }
     }
@@ -58,7 +79,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const RANPagingAttemptInfo) runtime.E
         b.setPath("RANPagingAttemptInfo.iE-Extensions");
         if (v.ie_extensions) |*val| {
             runtime.ignore(val);
-            try runtime.encodeList(b, root.RANPagingAttemptInfo_ExtIEs, val.*, 1, root.maxProtocolExtensions, false, root.encode_RANPagingAttemptInfo_ExtIEs);
+            try runtime.encodeList(b, root.RANPagingAttemptInfo_ExtIEs, val.*, 1, root.maxProtocolExtensions, false, internal.encode_RANPagingAttemptInfo_ExtIEs);
         }
     }
     if (has_extensions) {
@@ -100,19 +121,20 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!RANPagingAttemptInfo {
     v.intended_number_of_paging_attempts = try b.decodeExtensibleInt(1, 16);
     if (_p_2) {
         b.setPath("RANPagingAttemptInfo.nextPagingAreaScope");
-        const _ext_val_131 = try b.decodeBoolean();
-        if (_ext_val_131) {
-            const _ns_val_132 = try b.decodeNormallySmallLength();
-            v.next_paging_area_scope = 2 + _ns_val_132;
+        const _ext_val_265 = try b.decodeBoolean();
+        if (_ext_val_265) {
+            const _ns_val_266 = try b.decodeNormallySmallLength();
+            const _enum_raw_267 = std.math.add(i64, 2, _ns_val_266) catch return b.fail(error.ConstraintViolation);
+            v.next_paging_area_scope = @enumFromInt(_enum_raw_267);
         } else {
-            v.next_paging_area_scope = try b.decodeConstrainedInt(0, 1);
+            v.next_paging_area_scope = @enumFromInt(try b.decodeConstrainedInt(0, 1));
         }
     } else {
         v.next_paging_area_scope = null;
     }
     if (_p_3) {
         b.setPath("RANPagingAttemptInfo.iE-Extensions");
-        v.ie_extensions = try runtime.decodeList(b, root.RANPagingAttemptInfo_ExtIEs, 1, root.maxProtocolExtensions, false, root.decode_RANPagingAttemptInfo_ExtIEs);
+        v.ie_extensions = try runtime.decodeList(b, root.RANPagingAttemptInfo_ExtIEs, 1, root.maxProtocolExtensions, false, internal.decode_RANPagingAttemptInfo_ExtIEs);
     } else {
         v.ie_extensions = null;
     }

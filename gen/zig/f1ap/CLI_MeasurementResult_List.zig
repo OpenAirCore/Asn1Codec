@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // CLI_MeasurementResult_List is a SEQUENCE OF type
 pub const CLI_MeasurementResult_List = []root.CLI_MeasurementResult_Item;
@@ -11,7 +12,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const CLI_MeasurementResult_List) run
     b.setPath("CLI_MeasurementResult_List");
     try runtime.encodeList(b, root.CLI_MeasurementResult_Item, v.*, 1, root.maxCellingNBDU, false, struct {
         fn item(enc: *runtime.Encoder, item_val: *const root.CLI_MeasurementResult_Item) runtime.Error!void {
-            try root.encode_CLI_MeasurementResult_Item(enc, &item_val.*);
+            try internal.encode_CLI_MeasurementResult_Item(enc, &item_val.*);
         }
     }.item);
 }
@@ -22,7 +23,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!CLI_MeasurementResult_List 
     b.setPath("CLI_MeasurementResult_List");
     return try runtime.decodeList(b, root.CLI_MeasurementResult_Item, 1, root.maxCellingNBDU, false, struct {
         fn item(dec: *runtime.Decoder) runtime.Error!root.CLI_MeasurementResult_Item {
-            return try root.decode_CLI_MeasurementResult_Item(dec);
+            return try internal.decode_CLI_MeasurementResult_Item(dec);
         }
     }.item);
 }

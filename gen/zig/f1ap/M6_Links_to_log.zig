@@ -3,18 +3,25 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // M6_Links_to_log is an ENUMERATED type
-pub const M6_Links_to_log = i64;
+pub const M6_Links_to_log = enum(i64) {
+    uplink = 0,
+    downlink = 1,
+    both_uplink_and_downlink = 2,
+    _,
+};
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const M6_Links_to_log) runtime.Error!void {
     b.setPath("M6_Links_to_log");
-    if (v.* < 3) {
+    const _int: i64 = @intFromEnum(v.*);
+    if (_int < 3) {
         try b.encodeBoolean(false);
-        try b.encodeConstrainedInt(v.*, 0, 2);
+        try b.encodeConstrainedInt(_int, 0, 2);
     } else {
         try b.encodeBoolean(true);
-        try b.encodeNormallySmallLength(v.* - 3);
+        try b.encodeNormallySmallLength(_int - 3);
     }
 }
 
@@ -25,9 +32,16 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!M6_Links_to_log {
     const ext = try b.decodeBoolean();
     if (ext) {
         const ns = try b.decodeNormallySmallLength();
-        return 3 + ns;
+        const _raw = std.math.add(i64, 3, ns) catch return b.fail(error.ConstraintViolation);
+        return @enumFromInt(_raw);
     }
-    return try b.decodeConstrainedInt(0, 2);
+    const _raw = try b.decodeConstrainedInt(0, 2);
+    return switch (_raw) {
+        0 => .uplink,
+        1 => .downlink,
+        2 => .both_uplink_and_downlink,
+        else => return b.fail(error.InvalidEnum),
+    };
 }
 
 pub fn validateImpl(v: *const M6_Links_to_log) runtime.Error!void { _ = v; }

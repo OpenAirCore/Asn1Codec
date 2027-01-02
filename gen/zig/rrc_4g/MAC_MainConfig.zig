@@ -3,12 +3,16 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
+
+pub const MAC_MainConfig_Rai_Activation_r14 = enum(i64) { true = 0, };
+pub const MAC_MainConfig_Ce_ETWS_CMAS_RxInConn_r16 = enum(i64) { true = 0, };
 
 // MAC_MainConfig is a SEQUENCE type
 pub const MAC_MainConfig = struct {
     ul_sch_config: ?root.MAC_MainConfig_Ul_SCH_Config = null,
     drx_config: ?root.DRX_Config = null,
-    time_alignment_timer_dedicated: root.TimeAlignmentTimer = 0,
+    time_alignment_timer_dedicated: root.TimeAlignmentTimer = @as(root.TimeAlignmentTimer, .sf500),
     phr_config: ?root.MAC_MainConfig_Phr_Config = null,
     sr_prohibit_timer_r9: ?i64 = null,
     mac_main_config_v1020: ?root.MAC_MainConfig_Mac_MainConfig_v1020 = null,
@@ -24,31 +28,48 @@ pub const MAC_MainConfig = struct {
     drx_config_r13: ?root.MAC_MainConfig_Drx_Config_r13 = null,
     skip_uplink_tx_r14: ?root.MAC_MainConfig_SkipUplinkTx_r14 = null,
     data_inactivity_timer_config_r14: ?root.MAC_MainConfig_DataInactivityTimerConfig_r14 = null,
-    rai_activation_r14: ?i64 = null,
+    rai_activation_r14: ?MAC_MainConfig_Rai_Activation_r14 = null,
     short_tti_and_spt_r15: ?root.MAC_MainConfig_ShortTTI_AndSPT_r15 = null,
     mpdcch_ul_harq_ack_feedback_config_r15: ?bool = null,
     dormant_state_timers_r15: ?root.MAC_MainConfig_DormantStateTimers_r15 = null,
-    ce_etws_cmas_rx_in_conn_r16: ?i64 = null,
+    ce_etws_cmas_rx_in_conn_r16: ?MAC_MainConfig_Ce_ETWS_CMAS_RxInConn_r16 = null,
     offset_threshold_ta_r17: ?root.SetupRelease = null,
     sr_prohibit_timer_offset_r17: ?root.SetupRelease = null,
     unknown_extension_payloads: []?[]u8 = &.{},
     unknown_extension_raw: runtime.BitString = .{},
     pub fn useTypedExtensions(self: *@This()) void { self.unknown_extension_raw = .{}; }
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
@@ -84,23 +105,23 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const MAC_MainConfig) runtime.Error!v
         b.setPath("MAC_MainConfig.ul-SCH-Config");
         if (v.ul_sch_config) |*val| {
             runtime.ignore(val);
-            try root.encode_MAC_MainConfig_Ul_SCH_Config(b, &val.*);
+            try internal.encode_MAC_MainConfig_Ul_SCH_Config(b, &val.*);
         }
     }
     if (v.drx_config != null) {
         b.setPath("MAC_MainConfig.drx-Config");
         if (v.drx_config) |*val| {
             runtime.ignore(val);
-            try root.encode_DRX_Config(b, &val.*);
+            try internal.encode_DRX_Config(b, &val.*);
         }
     }
     b.setPath("MAC_MainConfig.timeAlignmentTimerDedicated");
-    try root.encode_TimeAlignmentTimer(b, &v.time_alignment_timer_dedicated);
+    try internal.encode_TimeAlignmentTimer(b, &v.time_alignment_timer_dedicated);
     if (v.phr_config != null) {
         b.setPath("MAC_MainConfig.phr-Config");
         if (v.phr_config) |*val| {
             runtime.ignore(val);
-            try root.encode_MAC_MainConfig_Phr_Config(b, &val.*);
+            try internal.encode_MAC_MainConfig_Phr_Config(b, &val.*);
         }
     }
     if (has_extensions) {
@@ -151,7 +172,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const MAC_MainConfig) runtime.Error!v
                 group_payload_1.setPath("MAC_MainConfig.mac-MainConfig-v1020");
                 if (v.mac_main_config_v1020) |*val| {
                     runtime.ignore(val);
-                    try root.encode_MAC_MainConfig_Mac_MainConfig_v1020(group_payload_1, &val.*);
+                    try internal.encode_MAC_MainConfig_Mac_MainConfig_v1020(group_payload_1, &val.*);
                 }
             }
             const _group_bytes = group_payload_1.bytes();
@@ -174,21 +195,21 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const MAC_MainConfig) runtime.Error!v
                 group_payload_2.setPath("MAC_MainConfig.stag-ToReleaseList-r11");
                 if (v.stag_to_release_list_r11) |*val| {
                     runtime.ignore(val);
-                    try root.encode_STAG_ToReleaseList_r11(group_payload_2, &val.*);
+                    try internal.encode_STAG_ToReleaseList_r11(group_payload_2, &val.*);
                 }
             }
             if (v.stag_to_add_mod_list_r11 != null) {
                 group_payload_2.setPath("MAC_MainConfig.stag-ToAddModList-r11");
                 if (v.stag_to_add_mod_list_r11) |*val| {
                     runtime.ignore(val);
-                    try root.encode_STAG_ToAddModList_r11(group_payload_2, &val.*);
+                    try internal.encode_STAG_ToAddModList_r11(group_payload_2, &val.*);
                 }
             }
             if (v.drx_config_v1130 != null) {
                 group_payload_2.setPath("MAC_MainConfig.drx-Config-v1130");
                 if (v.drx_config_v1130) |*val| {
                     runtime.ignore(val);
-                    try root.encode_DRX_Config_v1130(group_payload_2, &val.*);
+                    try internal.encode_DRX_Config_v1130(group_payload_2, &val.*);
                 }
             }
             const _group_bytes = group_payload_2.bytes();
@@ -218,14 +239,14 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const MAC_MainConfig) runtime.Error!v
                 group_payload_3.setPath("MAC_MainConfig.dualConnectivityPHR");
                 if (v.dual_connectivity_phr) |*val| {
                     runtime.ignore(val);
-                    try root.encode_MAC_MainConfig_DualConnectivityPHR(group_payload_3, &val.*);
+                    try internal.encode_MAC_MainConfig_DualConnectivityPHR(group_payload_3, &val.*);
                 }
             }
             if (v.logical_channel_sr_config_r12 != null) {
                 group_payload_3.setPath("MAC_MainConfig.logicalChannelSR-Config-r12");
                 if (v.logical_channel_sr_config_r12) |*val| {
                     runtime.ignore(val);
-                    try root.encode_MAC_MainConfig_LogicalChannelSR_Config_r12(group_payload_3, &val.*);
+                    try internal.encode_MAC_MainConfig_LogicalChannelSR_Config_r12(group_payload_3, &val.*);
                 }
             }
             const _group_bytes = group_payload_3.bytes();
@@ -248,7 +269,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const MAC_MainConfig) runtime.Error!v
                 group_payload_4.setPath("MAC_MainConfig.drx-Config-v1310");
                 if (v.drx_config_v1310) |*val| {
                     runtime.ignore(val);
-                    try root.encode_DRX_Config_v1310(group_payload_4, &val.*);
+                    try internal.encode_DRX_Config_v1310(group_payload_4, &val.*);
                 }
             }
             if (v.extended_phr2_r13 != null) {
@@ -262,7 +283,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const MAC_MainConfig) runtime.Error!v
                 group_payload_4.setPath("MAC_MainConfig.eDRX-Config-CycleStartOffset-r13");
                 if (v.edrx_config_cycle_start_offset_r13) |*val| {
                     runtime.ignore(val);
-                    try root.encode_MAC_MainConfig_EDRX_Config_CycleStartOffset_r13(group_payload_4, &val.*);
+                    try internal.encode_MAC_MainConfig_EDRX_Config_CycleStartOffset_r13(group_payload_4, &val.*);
                 }
             }
             const _group_bytes = group_payload_4.bytes();
@@ -283,7 +304,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const MAC_MainConfig) runtime.Error!v
                 group_payload_5.setPath("MAC_MainConfig.drx-Config-r13");
                 if (v.drx_config_r13) |*val| {
                     runtime.ignore(val);
-                    try root.encode_MAC_MainConfig_Drx_Config_r13(group_payload_5, &val.*);
+                    try internal.encode_MAC_MainConfig_Drx_Config_r13(group_payload_5, &val.*);
                 }
             }
             const _group_bytes = group_payload_5.bytes();
@@ -305,14 +326,14 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const MAC_MainConfig) runtime.Error!v
                 group_payload_6.setPath("MAC_MainConfig.skipUplinkTx-r14");
                 if (v.skip_uplink_tx_r14) |*val| {
                     runtime.ignore(val);
-                    try root.encode_MAC_MainConfig_SkipUplinkTx_r14(group_payload_6, &val.*);
+                    try internal.encode_MAC_MainConfig_SkipUplinkTx_r14(group_payload_6, &val.*);
                 }
             }
             if (v.data_inactivity_timer_config_r14 != null) {
                 group_payload_6.setPath("MAC_MainConfig.dataInactivityTimerConfig-r14");
                 if (v.data_inactivity_timer_config_r14) |*val| {
                     runtime.ignore(val);
-                    try root.encode_MAC_MainConfig_DataInactivityTimerConfig_r14(group_payload_6, &val.*);
+                    try internal.encode_MAC_MainConfig_DataInactivityTimerConfig_r14(group_payload_6, &val.*);
                 }
             }
             const _group_bytes = group_payload_6.bytes();
@@ -333,7 +354,8 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const MAC_MainConfig) runtime.Error!v
                 group_payload_7.setPath("MAC_MainConfig.rai-Activation-r14");
                 if (v.rai_activation_r14) |*val| {
                     runtime.ignore(val);
-                    try group_payload_7.encodeEnumerated(@as(i64, val.*), 1);
+                    const _enum_int_349: i64 = @intFromEnum(val.*);
+                    try group_payload_7.encodeEnumerated(_enum_int_349, 1);
                 }
             }
             const _group_bytes = group_payload_7.bytes();
@@ -356,7 +378,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const MAC_MainConfig) runtime.Error!v
                 group_payload_8.setPath("MAC_MainConfig.shortTTI-AndSPT-r15");
                 if (v.short_tti_and_spt_r15) |*val| {
                     runtime.ignore(val);
-                    try root.encode_MAC_MainConfig_ShortTTI_AndSPT_r15(group_payload_8, &val.*);
+                    try internal.encode_MAC_MainConfig_ShortTTI_AndSPT_r15(group_payload_8, &val.*);
                 }
             }
             if (v.mpdcch_ul_harq_ack_feedback_config_r15 != null) {
@@ -370,7 +392,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const MAC_MainConfig) runtime.Error!v
                 group_payload_8.setPath("MAC_MainConfig.dormantStateTimers-r15");
                 if (v.dormant_state_timers_r15) |*val| {
                     runtime.ignore(val);
-                    try root.encode_MAC_MainConfig_DormantStateTimers_r15(group_payload_8, &val.*);
+                    try internal.encode_MAC_MainConfig_DormantStateTimers_r15(group_payload_8, &val.*);
                 }
             }
             const _group_bytes = group_payload_8.bytes();
@@ -391,7 +413,8 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const MAC_MainConfig) runtime.Error!v
                 group_payload_9.setPath("MAC_MainConfig.ce-ETWS-CMAS-RxInConn-r16");
                 if (v.ce_etws_cmas_rx_in_conn_r16) |*val| {
                     runtime.ignore(val);
-                    try group_payload_9.encodeEnumerated(@as(i64, val.*), 1);
+                    const _enum_int_350: i64 = @intFromEnum(val.*);
+                    try group_payload_9.encodeEnumerated(_enum_int_350, 1);
                 }
             }
             const _group_bytes = group_payload_9.bytes();
@@ -413,14 +436,14 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const MAC_MainConfig) runtime.Error!v
                 group_payload_10.setPath("MAC_MainConfig.offsetThresholdTA-r17");
                 if (v.offset_threshold_ta_r17) |*val| {
                     runtime.ignore(val);
-                    try root.encode_SetupRelease(group_payload_10, &val.*);
+                    try internal.encode_SetupRelease(group_payload_10, &val.*);
                 }
             }
             if (v.sr_prohibit_timer_offset_r17 != null) {
                 group_payload_10.setPath("MAC_MainConfig.sr-ProhibitTimerOffset-r17");
                 if (v.sr_prohibit_timer_offset_r17) |*val| {
                     runtime.ignore(val);
-                    try root.encode_SetupRelease(group_payload_10, &val.*);
+                    try internal.encode_SetupRelease(group_payload_10, &val.*);
                 }
             }
             const _group_bytes = group_payload_10.bytes();
@@ -453,21 +476,21 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!MAC_MainConfig {
     const _p_3 = try b.decodeBoolean();
     if (_p_0) {
         b.setPath("MAC_MainConfig.ul-SCH-Config");
-        v.ul_sch_config = try root.decode_MAC_MainConfig_Ul_SCH_Config(b);
+        v.ul_sch_config = try internal.decode_MAC_MainConfig_Ul_SCH_Config(b);
     } else {
         v.ul_sch_config = null;
     }
     if (_p_1) {
         b.setPath("MAC_MainConfig.drx-Config");
-        v.drx_config = try root.decode_DRX_Config(b);
+        v.drx_config = try internal.decode_DRX_Config(b);
     } else {
         v.drx_config = null;
     }
     b.setPath("MAC_MainConfig.timeAlignmentTimerDedicated");
-    v.time_alignment_timer_dedicated = try root.decode_TimeAlignmentTimer(b);
+    v.time_alignment_timer_dedicated = try internal.decode_TimeAlignmentTimer(b);
     if (_p_3) {
         b.setPath("MAC_MainConfig.phr-Config");
-        v.phr_config = try root.decode_MAC_MainConfig_Phr_Config(b);
+        v.phr_config = try internal.decode_MAC_MainConfig_Phr_Config(b);
     } else {
         v.phr_config = null;
     }
@@ -527,7 +550,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!MAC_MainConfig {
                     const p_0 = try payload.decodeBoolean();
                     if (p_0) {
                         payload.setPath("MAC_MainConfig.mac-MainConfig-v1020");
-                        v.mac_main_config_v1020 = try root.decode_MAC_MainConfig_Mac_MainConfig_v1020(payload);
+                        v.mac_main_config_v1020 = try internal.decode_MAC_MainConfig_Mac_MainConfig_v1020(payload);
                     } else {
                         v.mac_main_config_v1020 = null;
                     }
@@ -538,19 +561,19 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!MAC_MainConfig {
                     const p_2 = try payload.decodeBoolean();
                     if (p_0) {
                         payload.setPath("MAC_MainConfig.stag-ToReleaseList-r11");
-                        v.stag_to_release_list_r11 = try root.decode_STAG_ToReleaseList_r11(payload);
+                        v.stag_to_release_list_r11 = try internal.decode_STAG_ToReleaseList_r11(payload);
                     } else {
                         v.stag_to_release_list_r11 = null;
                     }
                     if (p_1) {
                         payload.setPath("MAC_MainConfig.stag-ToAddModList-r11");
-                        v.stag_to_add_mod_list_r11 = try root.decode_STAG_ToAddModList_r11(payload);
+                        v.stag_to_add_mod_list_r11 = try internal.decode_STAG_ToAddModList_r11(payload);
                     } else {
                         v.stag_to_add_mod_list_r11 = null;
                     }
                     if (p_2) {
                         payload.setPath("MAC_MainConfig.drx-Config-v1130");
-                        v.drx_config_v1130 = try root.decode_DRX_Config_v1130(payload);
+                        v.drx_config_v1130 = try internal.decode_DRX_Config_v1130(payload);
                     } else {
                         v.drx_config_v1130 = null;
                     }
@@ -567,13 +590,13 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!MAC_MainConfig {
                     }
                     if (p_1) {
                         payload.setPath("MAC_MainConfig.dualConnectivityPHR");
-                        v.dual_connectivity_phr = try root.decode_MAC_MainConfig_DualConnectivityPHR(payload);
+                        v.dual_connectivity_phr = try internal.decode_MAC_MainConfig_DualConnectivityPHR(payload);
                     } else {
                         v.dual_connectivity_phr = null;
                     }
                     if (p_2) {
                         payload.setPath("MAC_MainConfig.logicalChannelSR-Config-r12");
-                        v.logical_channel_sr_config_r12 = try root.decode_MAC_MainConfig_LogicalChannelSR_Config_r12(payload);
+                        v.logical_channel_sr_config_r12 = try internal.decode_MAC_MainConfig_LogicalChannelSR_Config_r12(payload);
                     } else {
                         v.logical_channel_sr_config_r12 = null;
                     }
@@ -584,7 +607,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!MAC_MainConfig {
                     const p_2 = try payload.decodeBoolean();
                     if (p_0) {
                         payload.setPath("MAC_MainConfig.drx-Config-v1310");
-                        v.drx_config_v1310 = try root.decode_DRX_Config_v1310(payload);
+                        v.drx_config_v1310 = try internal.decode_DRX_Config_v1310(payload);
                     } else {
                         v.drx_config_v1310 = null;
                     }
@@ -596,7 +619,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!MAC_MainConfig {
                     }
                     if (p_2) {
                         payload.setPath("MAC_MainConfig.eDRX-Config-CycleStartOffset-r13");
-                        v.edrx_config_cycle_start_offset_r13 = try root.decode_MAC_MainConfig_EDRX_Config_CycleStartOffset_r13(payload);
+                        v.edrx_config_cycle_start_offset_r13 = try internal.decode_MAC_MainConfig_EDRX_Config_CycleStartOffset_r13(payload);
                     } else {
                         v.edrx_config_cycle_start_offset_r13 = null;
                     }
@@ -605,7 +628,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!MAC_MainConfig {
                     const p_0 = try payload.decodeBoolean();
                     if (p_0) {
                         payload.setPath("MAC_MainConfig.drx-Config-r13");
-                        v.drx_config_r13 = try root.decode_MAC_MainConfig_Drx_Config_r13(payload);
+                        v.drx_config_r13 = try internal.decode_MAC_MainConfig_Drx_Config_r13(payload);
                     } else {
                         v.drx_config_r13 = null;
                     }
@@ -615,13 +638,13 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!MAC_MainConfig {
                     const p_1 = try payload.decodeBoolean();
                     if (p_0) {
                         payload.setPath("MAC_MainConfig.skipUplinkTx-r14");
-                        v.skip_uplink_tx_r14 = try root.decode_MAC_MainConfig_SkipUplinkTx_r14(payload);
+                        v.skip_uplink_tx_r14 = try internal.decode_MAC_MainConfig_SkipUplinkTx_r14(payload);
                     } else {
                         v.skip_uplink_tx_r14 = null;
                     }
                     if (p_1) {
                         payload.setPath("MAC_MainConfig.dataInactivityTimerConfig-r14");
-                        v.data_inactivity_timer_config_r14 = try root.decode_MAC_MainConfig_DataInactivityTimerConfig_r14(payload);
+                        v.data_inactivity_timer_config_r14 = try internal.decode_MAC_MainConfig_DataInactivityTimerConfig_r14(payload);
                     } else {
                         v.data_inactivity_timer_config_r14 = null;
                     }
@@ -630,7 +653,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!MAC_MainConfig {
                     const p_0 = try payload.decodeBoolean();
                     if (p_0) {
                         payload.setPath("MAC_MainConfig.rai-Activation-r14");
-                        v.rai_activation_r14 = try payload.decodeEnumerated(1);
+                        v.rai_activation_r14 = @enumFromInt(try payload.decodeEnumerated(1));
                     } else {
                         v.rai_activation_r14 = null;
                     }
@@ -641,7 +664,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!MAC_MainConfig {
                     const p_2 = try payload.decodeBoolean();
                     if (p_0) {
                         payload.setPath("MAC_MainConfig.shortTTI-AndSPT-r15");
-                        v.short_tti_and_spt_r15 = try root.decode_MAC_MainConfig_ShortTTI_AndSPT_r15(payload);
+                        v.short_tti_and_spt_r15 = try internal.decode_MAC_MainConfig_ShortTTI_AndSPT_r15(payload);
                     } else {
                         v.short_tti_and_spt_r15 = null;
                     }
@@ -653,7 +676,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!MAC_MainConfig {
                     }
                     if (p_2) {
                         payload.setPath("MAC_MainConfig.dormantStateTimers-r15");
-                        v.dormant_state_timers_r15 = try root.decode_MAC_MainConfig_DormantStateTimers_r15(payload);
+                        v.dormant_state_timers_r15 = try internal.decode_MAC_MainConfig_DormantStateTimers_r15(payload);
                     } else {
                         v.dormant_state_timers_r15 = null;
                     }
@@ -662,7 +685,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!MAC_MainConfig {
                     const p_0 = try payload.decodeBoolean();
                     if (p_0) {
                         payload.setPath("MAC_MainConfig.ce-ETWS-CMAS-RxInConn-r16");
-                        v.ce_etws_cmas_rx_in_conn_r16 = try payload.decodeEnumerated(1);
+                        v.ce_etws_cmas_rx_in_conn_r16 = @enumFromInt(try payload.decodeEnumerated(1));
                     } else {
                         v.ce_etws_cmas_rx_in_conn_r16 = null;
                     }
@@ -672,13 +695,13 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!MAC_MainConfig {
                     const p_1 = try payload.decodeBoolean();
                     if (p_0) {
                         payload.setPath("MAC_MainConfig.offsetThresholdTA-r17");
-                        v.offset_threshold_ta_r17 = try root.decode_SetupRelease(payload);
+                        v.offset_threshold_ta_r17 = try internal.decode_SetupRelease(payload);
                     } else {
                         v.offset_threshold_ta_r17 = null;
                     }
                     if (p_1) {
                         payload.setPath("MAC_MainConfig.sr-ProhibitTimerOffset-r17");
-                        v.sr_prohibit_timer_offset_r17 = try root.decode_SetupRelease(payload);
+                        v.sr_prohibit_timer_offset_r17 = try internal.decode_SetupRelease(payload);
                     } else {
                         v.sr_prohibit_timer_offset_r17 = null;
                     }

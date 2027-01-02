@@ -3,20 +3,62 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // SL_TimeOffsetEUTRA_r16 is an ENUMERATED type
-pub const SL_TimeOffsetEUTRA_r16 = i64;
+pub const SL_TimeOffsetEUTRA_r16 = enum(i64) {
+    ms0 = 0,
+    ms0dot25 = 1,
+    ms0dot5 = 2,
+    ms0dot625 = 3,
+    ms0dot75 = 4,
+    ms1 = 5,
+    ms1dot25 = 6,
+    ms1dot5 = 7,
+    ms1dot75 = 8,
+    ms2 = 9,
+    ms2dot5 = 10,
+    ms3 = 11,
+    ms4 = 12,
+    ms5 = 13,
+    ms6 = 14,
+    ms8 = 15,
+    ms10 = 16,
+    ms20 = 17,
+};
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const SL_TimeOffsetEUTRA_r16) runtime.Error!void {
     b.setPath("SL_TimeOffsetEUTRA_r16");
-    try b.encodeEnumerated(v.*, 18);
+    const _int: i64 = @intFromEnum(v.*);
+    try b.encodeEnumerated(_int, 18);
 }
 
 pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SL_TimeOffsetEUTRA_r16 {
     try b.enter();
     defer b.leave();
     b.setPath("SL_TimeOffsetEUTRA_r16");
-    return try b.decodeEnumerated(18);
+    const _raw = try b.decodeEnumerated(18);
+    return switch (_raw) {
+        0 => .ms0,
+        1 => .ms0dot25,
+        2 => .ms0dot5,
+        3 => .ms0dot625,
+        4 => .ms0dot75,
+        5 => .ms1,
+        6 => .ms1dot25,
+        7 => .ms1dot5,
+        8 => .ms1dot75,
+        9 => .ms2,
+        10 => .ms2dot5,
+        11 => .ms3,
+        12 => .ms4,
+        13 => .ms5,
+        14 => .ms6,
+        15 => .ms8,
+        16 => .ms10,
+        17 => .ms20,
+        else => return b.fail(error.InvalidEnum),
+    };
 }
 
 pub fn validateImpl(v: *const SL_TimeOffsetEUTRA_r16) runtime.Error!void { _ = v; }

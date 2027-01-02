@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // NumberOfDlFrames_Extended_EUTRA is an INTEGER type
 pub const NumberOfDlFrames_Extended_EUTRA = i64;

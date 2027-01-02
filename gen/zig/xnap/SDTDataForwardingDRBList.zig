@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // SDTDataForwardingDRBList is a SEQUENCE OF type
 pub const SDTDataForwardingDRBList = []root.SDTDataForwardingDRBList_Item;
@@ -11,7 +12,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const SDTDataForwardingDRBList) runti
     b.setPath("SDTDataForwardingDRBList");
     try runtime.encodeList(b, root.SDTDataForwardingDRBList_Item, v.*, 1, root.maxnoofDRBs, false, struct {
         fn item(enc: *runtime.Encoder, item_val: *const root.SDTDataForwardingDRBList_Item) runtime.Error!void {
-            try root.encode_SDTDataForwardingDRBList_Item(enc, &item_val.*);
+            try internal.encode_SDTDataForwardingDRBList_Item(enc, &item_val.*);
         }
     }.item);
 }
@@ -22,7 +23,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SDTDataForwardingDRBList {
     b.setPath("SDTDataForwardingDRBList");
     return try runtime.decodeList(b, root.SDTDataForwardingDRBList_Item, 1, root.maxnoofDRBs, false, struct {
         fn item(dec: *runtime.Decoder) runtime.Error!root.SDTDataForwardingDRBList_Item {
-            return try root.decode_SDTDataForwardingDRBList_Item(dec);
+            return try internal.decode_SDTDataForwardingDRBList_Item(dec);
         }
     }.item);
 }

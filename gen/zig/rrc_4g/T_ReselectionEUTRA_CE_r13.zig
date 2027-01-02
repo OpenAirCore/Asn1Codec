@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // T_ReselectionEUTRA_CE_r13 is an INTEGER type
 pub const T_ReselectionEUTRA_CE_r13 = i64;

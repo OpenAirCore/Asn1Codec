@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // AllowedTACs is a SEQUENCE OF type
 pub const AllowedTACs = []root.TAC;
@@ -11,7 +12,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const AllowedTACs) runtime.Error!void
     b.setPath("AllowedTACs");
     try runtime.encodeList(b, root.TAC, v.*, 1, root.maxnoofAllowedAreas, false, struct {
         fn item(enc: *runtime.Encoder, item_val: *const root.TAC) runtime.Error!void {
-            try root.encode_TAC(enc, &item_val.*);
+            try internal.encode_TAC(enc, &item_val.*);
         }
     }.item);
 }
@@ -22,7 +23,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!AllowedTACs {
     b.setPath("AllowedTACs");
     return try runtime.decodeList(b, root.TAC, 1, root.maxnoofAllowedAreas, false, struct {
         fn item(dec: *runtime.Decoder) runtime.Error!root.TAC {
-            return try root.decode_TAC(dec);
+            return try internal.decode_TAC(dec);
         }
     }.item);
 }

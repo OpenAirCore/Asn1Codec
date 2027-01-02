@@ -3,30 +3,55 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
+
+pub const VictimSystemType_r11_Gps_r11 = enum(i64) { true = 0, };
+pub const VictimSystemType_r11_Glonass_r11 = enum(i64) { true = 0, };
+pub const VictimSystemType_r11_Bds_r11 = enum(i64) { true = 0, };
+pub const VictimSystemType_r11_Galileo_r11 = enum(i64) { true = 0, };
+pub const VictimSystemType_r11_Wlan_r11 = enum(i64) { true = 0, };
+pub const VictimSystemType_r11_Bluetooth_r11 = enum(i64) { true = 0, };
 
 // VictimSystemType_r11 is a SEQUENCE type
 pub const VictimSystemType_r11 = struct {
-    gps_r11: ?i64 = null,
-    glonass_r11: ?i64 = null,
-    bds_r11: ?i64 = null,
-    galileo_r11: ?i64 = null,
-    wlan_r11: ?i64 = null,
-    bluetooth_r11: ?i64 = null,
+    gps_r11: ?VictimSystemType_r11_Gps_r11 = null,
+    glonass_r11: ?VictimSystemType_r11_Glonass_r11 = null,
+    bds_r11: ?VictimSystemType_r11_Bds_r11 = null,
+    galileo_r11: ?VictimSystemType_r11_Galileo_r11 = null,
+    wlan_r11: ?VictimSystemType_r11_Wlan_r11 = null,
+    bluetooth_r11: ?VictimSystemType_r11_Bluetooth_r11 = null,
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
@@ -42,42 +67,48 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const VictimSystemType_r11) runtime.E
         b.setPath("VictimSystemType_r11.gps-r11");
         if (v.gps_r11) |*val| {
             runtime.ignore(val);
-            try b.encodeEnumerated(@as(i64, val.*), 1);
+            const _enum_int_8: i64 = @intFromEnum(val.*);
+            try b.encodeEnumerated(_enum_int_8, 1);
         }
     }
     if (v.glonass_r11 != null) {
         b.setPath("VictimSystemType_r11.glonass-r11");
         if (v.glonass_r11) |*val| {
             runtime.ignore(val);
-            try b.encodeEnumerated(@as(i64, val.*), 1);
+            const _enum_int_9: i64 = @intFromEnum(val.*);
+            try b.encodeEnumerated(_enum_int_9, 1);
         }
     }
     if (v.bds_r11 != null) {
         b.setPath("VictimSystemType_r11.bds-r11");
         if (v.bds_r11) |*val| {
             runtime.ignore(val);
-            try b.encodeEnumerated(@as(i64, val.*), 1);
+            const _enum_int_10: i64 = @intFromEnum(val.*);
+            try b.encodeEnumerated(_enum_int_10, 1);
         }
     }
     if (v.galileo_r11 != null) {
         b.setPath("VictimSystemType_r11.galileo-r11");
         if (v.galileo_r11) |*val| {
             runtime.ignore(val);
-            try b.encodeEnumerated(@as(i64, val.*), 1);
+            const _enum_int_11: i64 = @intFromEnum(val.*);
+            try b.encodeEnumerated(_enum_int_11, 1);
         }
     }
     if (v.wlan_r11 != null) {
         b.setPath("VictimSystemType_r11.wlan-r11");
         if (v.wlan_r11) |*val| {
             runtime.ignore(val);
-            try b.encodeEnumerated(@as(i64, val.*), 1);
+            const _enum_int_12: i64 = @intFromEnum(val.*);
+            try b.encodeEnumerated(_enum_int_12, 1);
         }
     }
     if (v.bluetooth_r11 != null) {
         b.setPath("VictimSystemType_r11.bluetooth-r11");
         if (v.bluetooth_r11) |*val| {
             runtime.ignore(val);
-            try b.encodeEnumerated(@as(i64, val.*), 1);
+            const _enum_int_13: i64 = @intFromEnum(val.*);
+            try b.encodeEnumerated(_enum_int_13, 1);
         }
     }
 }
@@ -95,37 +126,37 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!VictimSystemType_r11 {
     const _p_5 = try b.decodeBoolean();
     if (_p_0) {
         b.setPath("VictimSystemType_r11.gps-r11");
-        v.gps_r11 = try b.decodeEnumerated(1);
+        v.gps_r11 = @enumFromInt(try b.decodeEnumerated(1));
     } else {
         v.gps_r11 = null;
     }
     if (_p_1) {
         b.setPath("VictimSystemType_r11.glonass-r11");
-        v.glonass_r11 = try b.decodeEnumerated(1);
+        v.glonass_r11 = @enumFromInt(try b.decodeEnumerated(1));
     } else {
         v.glonass_r11 = null;
     }
     if (_p_2) {
         b.setPath("VictimSystemType_r11.bds-r11");
-        v.bds_r11 = try b.decodeEnumerated(1);
+        v.bds_r11 = @enumFromInt(try b.decodeEnumerated(1));
     } else {
         v.bds_r11 = null;
     }
     if (_p_3) {
         b.setPath("VictimSystemType_r11.galileo-r11");
-        v.galileo_r11 = try b.decodeEnumerated(1);
+        v.galileo_r11 = @enumFromInt(try b.decodeEnumerated(1));
     } else {
         v.galileo_r11 = null;
     }
     if (_p_4) {
         b.setPath("VictimSystemType_r11.wlan-r11");
-        v.wlan_r11 = try b.decodeEnumerated(1);
+        v.wlan_r11 = @enumFromInt(try b.decodeEnumerated(1));
     } else {
         v.wlan_r11 = null;
     }
     if (_p_5) {
         b.setPath("VictimSystemType_r11.bluetooth-r11");
-        v.bluetooth_r11 = try b.decodeEnumerated(1);
+        v.bluetooth_r11 = @enumFromInt(try b.decodeEnumerated(1));
     } else {
         v.bluetooth_r11 = null;
     }

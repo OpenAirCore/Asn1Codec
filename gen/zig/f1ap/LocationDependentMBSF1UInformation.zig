@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // LocationDependentMBSF1UInformation is a SEQUENCE OF type
 pub const LocationDependentMBSF1UInformation = []root.LocationDependentMBSF1UInformation_Item;
@@ -11,7 +12,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const LocationDependentMBSF1UInformat
     b.setPath("LocationDependentMBSF1UInformation");
     try runtime.encodeList(b, root.LocationDependentMBSF1UInformation_Item, v.*, 1, root.maxnoofMBSAreaSessionIDs, false, struct {
         fn item(enc: *runtime.Encoder, item_val: *const root.LocationDependentMBSF1UInformation_Item) runtime.Error!void {
-            try root.encode_LocationDependentMBSF1UInformation_Item(enc, &item_val.*);
+            try internal.encode_LocationDependentMBSF1UInformation_Item(enc, &item_val.*);
         }
     }.item);
 }
@@ -22,7 +23,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!LocationDependentMBSF1UInfo
     b.setPath("LocationDependentMBSF1UInformation");
     return try runtime.decodeList(b, root.LocationDependentMBSF1UInformation_Item, 1, root.maxnoofMBSAreaSessionIDs, false, struct {
         fn item(dec: *runtime.Decoder) runtime.Error!root.LocationDependentMBSF1UInformation_Item {
-            return try root.decode_LocationDependentMBSF1UInformation_Item(dec);
+            return try internal.decode_LocationDependentMBSF1UInformation_Item(dec);
         }
     }.item);
 }

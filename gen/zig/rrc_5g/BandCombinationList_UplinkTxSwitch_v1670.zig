@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // BandCombinationList_UplinkTxSwitch_v1670 is a SEQUENCE OF type
 pub const BandCombinationList_UplinkTxSwitch_v1670 = []root.BandCombination_UplinkTxSwitch_v1670;
@@ -11,7 +12,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const BandCombinationList_UplinkTxSwi
     b.setPath("BandCombinationList_UplinkTxSwitch_v1670");
     try runtime.encodeList(b, root.BandCombination_UplinkTxSwitch_v1670, v.*, 1, root.maxBandComb, false, struct {
         fn item(enc: *runtime.Encoder, item_val: *const root.BandCombination_UplinkTxSwitch_v1670) runtime.Error!void {
-            try root.encode_BandCombination_UplinkTxSwitch_v1670(enc, &item_val.*);
+            try internal.encode_BandCombination_UplinkTxSwitch_v1670(enc, &item_val.*);
         }
     }.item);
 }
@@ -22,7 +23,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!BandCombinationList_UplinkT
     b.setPath("BandCombinationList_UplinkTxSwitch_v1670");
     return try runtime.decodeList(b, root.BandCombination_UplinkTxSwitch_v1670, 1, root.maxBandComb, false, struct {
         fn item(dec: *runtime.Decoder) runtime.Error!root.BandCombination_UplinkTxSwitch_v1670 {
-            return try root.decode_BandCombination_UplinkTxSwitch_v1670(dec);
+            return try internal.decode_BandCombination_UplinkTxSwitch_v1670(dec);
         }
     }.item);
 }

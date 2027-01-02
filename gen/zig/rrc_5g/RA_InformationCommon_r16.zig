@@ -3,57 +3,86 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
+
+pub const RA_InformationCommon_r16_Msg1_FDM_r16 = enum(i64) { one = 0, two = 1, four = 2, eight = 3, };
+pub const RA_InformationCommon_r16_Msg1_FDMCFRA_r16 = enum(i64) { one = 0, two = 1, four = 2, eight = 3, };
+pub const RA_InformationCommon_r16_Msg1_SCS_From_prach_ConfigurationIndex_r16 = enum(i64) { k_hz1dot25 = 0, k_hz5 = 1, spare2 = 2, spare1 = 3, };
+pub const RA_InformationCommon_r16_Msg1_SCS_From_prach_ConfigurationIndexCFRA_r16 = enum(i64) { k_hz1dot25 = 0, k_hz5 = 1, spare2 = 2, spare1 = 3, };
+pub const RA_InformationCommon_r16_MsgA_RO_FDM_r17 = enum(i64) { one = 0, two = 1, four = 2, eight = 3, };
+pub const RA_InformationCommon_r16_MsgA_RO_FDMCFRA_r17 = enum(i64) { one = 0, two = 1, four = 2, eight = 3, };
+pub const RA_InformationCommon_r16_MsgA_SCS_From_prach_ConfigurationIndex_r17 = enum(i64) { k_hz1dot25 = 0, k_hz5 = 1, spare2 = 2, spare1 = 3, };
+pub const RA_InformationCommon_r16_MsgA_TransMax_r17 = enum(i64) { n1 = 0, n2 = 1, n4 = 2, n6 = 3, n8 = 4, n10 = 5, n20 = 6, n50 = 7, n100 = 8, n200 = 9, };
+pub const RA_InformationCommon_r16_NrofMsgA_PO_FDM_r17 = enum(i64) { one = 0, two = 1, four = 2, eight = 3, };
+pub const RA_InformationCommon_r16_OnDemandSISuccess_r17 = enum(i64) { true = 0, };
 
 // RA_InformationCommon_r16 is a SEQUENCE type
 pub const RA_InformationCommon_r16 = struct {
     absolute_frequency_point_a_r16: root.ARFCN_ValueNR = 0,
     location_and_bandwidth_r16: i64 = 0,
-    subcarrier_spacing_r16: root.SubcarrierSpacing = 0,
+    subcarrier_spacing_r16: root.SubcarrierSpacing = @as(root.SubcarrierSpacing, .k_hz15),
     msg1_frequency_start_r16: ?i64 = null,
     msg1_frequency_start_cfra_r16: ?i64 = null,
     msg1_subcarrier_spacing_r16: ?root.SubcarrierSpacing = null,
     msg1_subcarrier_spacing_cfra_r16: ?root.SubcarrierSpacing = null,
-    msg1_fdm_r16: ?i64 = null,
-    msg1_fdmcfra_r16: ?i64 = null,
+    msg1_fdm_r16: ?RA_InformationCommon_r16_Msg1_FDM_r16 = null,
+    msg1_fdmcfra_r16: ?RA_InformationCommon_r16_Msg1_FDMCFRA_r16 = null,
     per_ra_info_list_r16: root.PerRAInfoList_r16 = &.{},
     per_ra_info_list_v1660: ?root.PerRAInfoList_v1660 = null,
-    msg1_scs_from_prach_configuration_index_r16: ?i64 = null,
-    msg1_scs_from_prach_configuration_index_cfra_r16: ?i64 = null,
+    msg1_scs_from_prach_configuration_index_r16: ?RA_InformationCommon_r16_Msg1_SCS_From_prach_ConfigurationIndex_r16 = null,
+    msg1_scs_from_prach_configuration_index_cfra_r16: ?RA_InformationCommon_r16_Msg1_SCS_From_prach_ConfigurationIndexCFRA_r16 = null,
     msg_a_ro_frequency_start_r17: ?i64 = null,
     msg_a_ro_frequency_start_cfra_r17: ?i64 = null,
     msg_a_subcarrier_spacing_r17: ?root.SubcarrierSpacing = null,
-    msg_a_ro_fdm_r17: ?i64 = null,
-    msg_a_ro_fdmcfra_r17: ?i64 = null,
-    msg_a_scs_from_prach_configuration_index_r17: ?i64 = null,
-    msg_a_trans_max_r17: ?i64 = null,
+    msg_a_ro_fdm_r17: ?RA_InformationCommon_r16_MsgA_RO_FDM_r17 = null,
+    msg_a_ro_fdmcfra_r17: ?RA_InformationCommon_r16_MsgA_RO_FDMCFRA_r17 = null,
+    msg_a_scs_from_prach_configuration_index_r17: ?RA_InformationCommon_r16_MsgA_SCS_From_prach_ConfigurationIndex_r17 = null,
+    msg_a_trans_max_r17: ?RA_InformationCommon_r16_MsgA_TransMax_r17 = null,
     msg_a_mcs_r17: ?i64 = null,
     nrof_pr_bs_per_msg_a_po_r17: ?i64 = null,
     msg_a_pusch_time_domain_allocation_r17: ?i64 = null,
     frequency_start_msg_a_pusch_r17: ?i64 = null,
-    nrof_msg_a_po_fdm_r17: ?i64 = null,
+    nrof_msg_a_po_fdm_r17: ?RA_InformationCommon_r16_NrofMsgA_PO_FDM_r17 = null,
     dl_pathloss_rsrp_r17: ?root.RSRP_Range = null,
     intended_si_bs_r17: ?[]root.SIB_Type_r17 = null,
     ssbs_for_si_acquisition_r17: ?[]root.SSB_Index = null,
     msg_a_pusch_payload_size_r17: ?runtime.BitString = null,
-    on_demand_si_success_r17: ?i64 = null,
+    on_demand_si_success_r17: ?RA_InformationCommon_r16_OnDemandSISuccess_r17 = null,
     unknown_extension_payloads: []?[]u8 = &.{},
     unknown_extension_raw: runtime.BitString = .{},
     pub fn useTypedExtensions(self: *@This()) void { self.unknown_extension_raw = .{}; }
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
@@ -88,11 +117,11 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const RA_InformationCommon_r16) runti
     try b.encodeBoolean(v.msg1_fdm_r16 != null);
     try b.encodeBoolean(v.msg1_fdmcfra_r16 != null);
     b.setPath("RA_InformationCommon_r16.absoluteFrequencyPointA-r16");
-    try root.encode_ARFCN_ValueNR(b, &v.absolute_frequency_point_a_r16);
+    try internal.encode_ARFCN_ValueNR(b, &v.absolute_frequency_point_a_r16);
     b.setPath("RA_InformationCommon_r16.locationAndBandwidth-r16");
     try b.encodeConstrainedInt(@as(i64, v.location_and_bandwidth_r16), 0, 37949);
     b.setPath("RA_InformationCommon_r16.subcarrierSpacing-r16");
-    try root.encode_SubcarrierSpacing(b, &v.subcarrier_spacing_r16);
+    try internal.encode_SubcarrierSpacing(b, &v.subcarrier_spacing_r16);
     if (v.msg1_frequency_start_r16 != null) {
         b.setPath("RA_InformationCommon_r16.msg1-FrequencyStart-r16");
         if (v.msg1_frequency_start_r16) |*val| {
@@ -111,32 +140,34 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const RA_InformationCommon_r16) runti
         b.setPath("RA_InformationCommon_r16.msg1-SubcarrierSpacing-r16");
         if (v.msg1_subcarrier_spacing_r16) |*val| {
             runtime.ignore(val);
-            try root.encode_SubcarrierSpacing(b, &val.*);
+            try internal.encode_SubcarrierSpacing(b, &val.*);
         }
     }
     if (v.msg1_subcarrier_spacing_cfra_r16 != null) {
         b.setPath("RA_InformationCommon_r16.msg1-SubcarrierSpacingCFRA-r16");
         if (v.msg1_subcarrier_spacing_cfra_r16) |*val| {
             runtime.ignore(val);
-            try root.encode_SubcarrierSpacing(b, &val.*);
+            try internal.encode_SubcarrierSpacing(b, &val.*);
         }
     }
     if (v.msg1_fdm_r16 != null) {
         b.setPath("RA_InformationCommon_r16.msg1-FDM-r16");
         if (v.msg1_fdm_r16) |*val| {
             runtime.ignore(val);
-            try b.encodeEnumerated(@as(i64, val.*), 4);
+            const _enum_int_117: i64 = @intFromEnum(val.*);
+            try b.encodeEnumerated(_enum_int_117, 4);
         }
     }
     if (v.msg1_fdmcfra_r16 != null) {
         b.setPath("RA_InformationCommon_r16.msg1-FDMCFRA-r16");
         if (v.msg1_fdmcfra_r16) |*val| {
             runtime.ignore(val);
-            try b.encodeEnumerated(@as(i64, val.*), 4);
+            const _enum_int_118: i64 = @intFromEnum(val.*);
+            try b.encodeEnumerated(_enum_int_118, 4);
         }
     }
     b.setPath("RA_InformationCommon_r16.perRAInfoList-r16");
-    try root.encode_PerRAInfoList_r16(b, &v.per_ra_info_list_r16);
+    try internal.encode_PerRAInfoList_r16(b, &v.per_ra_info_list_r16);
     if (has_extensions) {
         var ext_count: usize = 4;
         if (v.unknown_extension_payloads.len > ext_count) ext_count = v.unknown_extension_payloads.len;
@@ -164,7 +195,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const RA_InformationCommon_r16) runti
                 group_payload_0.setPath("RA_InformationCommon_r16.perRAInfoList-v1660");
                 if (v.per_ra_info_list_v1660) |*val| {
                     runtime.ignore(val);
-                    try root.encode_PerRAInfoList_v1660(group_payload_0, &val.*);
+                    try internal.encode_PerRAInfoList_v1660(group_payload_0, &val.*);
                 }
             }
             const _group_bytes = group_payload_0.bytes();
@@ -185,7 +216,8 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const RA_InformationCommon_r16) runti
                 group_payload_1.setPath("RA_InformationCommon_r16.msg1-SCS-From-prach-ConfigurationIndex-r16");
                 if (v.msg1_scs_from_prach_configuration_index_r16) |*val| {
                     runtime.ignore(val);
-                    try group_payload_1.encodeEnumerated(@as(i64, val.*), 4);
+                    const _enum_int_119: i64 = @intFromEnum(val.*);
+                    try group_payload_1.encodeEnumerated(_enum_int_119, 4);
                 }
             }
             const _group_bytes = group_payload_1.bytes();
@@ -206,7 +238,8 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const RA_InformationCommon_r16) runti
                 group_payload_2.setPath("RA_InformationCommon_r16.msg1-SCS-From-prach-ConfigurationIndexCFRA-r16");
                 if (v.msg1_scs_from_prach_configuration_index_cfra_r16) |*val| {
                     runtime.ignore(val);
-                    try group_payload_2.encodeEnumerated(@as(i64, val.*), 4);
+                    const _enum_int_120: i64 = @intFromEnum(val.*);
+                    try group_payload_2.encodeEnumerated(_enum_int_120, 4);
                 }
             }
             const _group_bytes = group_payload_2.bytes();
@@ -257,35 +290,39 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const RA_InformationCommon_r16) runti
                 group_payload_3.setPath("RA_InformationCommon_r16.msgA-SubcarrierSpacing-r17");
                 if (v.msg_a_subcarrier_spacing_r17) |*val| {
                     runtime.ignore(val);
-                    try root.encode_SubcarrierSpacing(group_payload_3, &val.*);
+                    try internal.encode_SubcarrierSpacing(group_payload_3, &val.*);
                 }
             }
             if (v.msg_a_ro_fdm_r17 != null) {
                 group_payload_3.setPath("RA_InformationCommon_r16.msgA-RO-FDM-r17");
                 if (v.msg_a_ro_fdm_r17) |*val| {
                     runtime.ignore(val);
-                    try group_payload_3.encodeEnumerated(@as(i64, val.*), 4);
+                    const _enum_int_121: i64 = @intFromEnum(val.*);
+                    try group_payload_3.encodeEnumerated(_enum_int_121, 4);
                 }
             }
             if (v.msg_a_ro_fdmcfra_r17 != null) {
                 group_payload_3.setPath("RA_InformationCommon_r16.msgA-RO-FDMCFRA-r17");
                 if (v.msg_a_ro_fdmcfra_r17) |*val| {
                     runtime.ignore(val);
-                    try group_payload_3.encodeEnumerated(@as(i64, val.*), 4);
+                    const _enum_int_122: i64 = @intFromEnum(val.*);
+                    try group_payload_3.encodeEnumerated(_enum_int_122, 4);
                 }
             }
             if (v.msg_a_scs_from_prach_configuration_index_r17 != null) {
                 group_payload_3.setPath("RA_InformationCommon_r16.msgA-SCS-From-prach-ConfigurationIndex-r17");
                 if (v.msg_a_scs_from_prach_configuration_index_r17) |*val| {
                     runtime.ignore(val);
-                    try group_payload_3.encodeEnumerated(@as(i64, val.*), 4);
+                    const _enum_int_123: i64 = @intFromEnum(val.*);
+                    try group_payload_3.encodeEnumerated(_enum_int_123, 4);
                 }
             }
             if (v.msg_a_trans_max_r17 != null) {
                 group_payload_3.setPath("RA_InformationCommon_r16.msgA-TransMax-r17");
                 if (v.msg_a_trans_max_r17) |*val| {
                     runtime.ignore(val);
-                    try group_payload_3.encodeEnumerated(@as(i64, val.*), 10);
+                    const _enum_int_124: i64 = @intFromEnum(val.*);
+                    try group_payload_3.encodeEnumerated(_enum_int_124, 10);
                 }
             }
             if (v.msg_a_mcs_r17 != null) {
@@ -320,28 +357,29 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const RA_InformationCommon_r16) runti
                 group_payload_3.setPath("RA_InformationCommon_r16.nrofMsgA-PO-FDM-r17");
                 if (v.nrof_msg_a_po_fdm_r17) |*val| {
                     runtime.ignore(val);
-                    try group_payload_3.encodeEnumerated(@as(i64, val.*), 4);
+                    const _enum_int_125: i64 = @intFromEnum(val.*);
+                    try group_payload_3.encodeEnumerated(_enum_int_125, 4);
                 }
             }
             if (v.dl_pathloss_rsrp_r17 != null) {
                 group_payload_3.setPath("RA_InformationCommon_r16.dlPathlossRSRP-r17");
                 if (v.dl_pathloss_rsrp_r17) |*val| {
                     runtime.ignore(val);
-                    try root.encode_RSRP_Range(group_payload_3, &val.*);
+                    try internal.encode_RSRP_Range(group_payload_3, &val.*);
                 }
             }
             if (v.intended_si_bs_r17 != null) {
                 group_payload_3.setPath("RA_InformationCommon_r16.intendedSIBs-r17");
                 if (v.intended_si_bs_r17) |*val| {
                     runtime.ignore(val);
-                    try runtime.encodeList(group_payload_3, root.SIB_Type_r17, val.*, 1, root.maxSIB, false, root.encode_SIB_Type_r17);
+                    try runtime.encodeList(group_payload_3, root.SIB_Type_r17, val.*, 1, root.maxSIB, false, internal.encode_SIB_Type_r17);
                 }
             }
             if (v.ssbs_for_si_acquisition_r17 != null) {
                 group_payload_3.setPath("RA_InformationCommon_r16.ssbsForSI-Acquisition-r17");
                 if (v.ssbs_for_si_acquisition_r17) |*val| {
                     runtime.ignore(val);
-                    try runtime.encodeList(group_payload_3, root.SSB_Index, val.*, 1, 64, false, root.encode_SSB_Index);
+                    try runtime.encodeList(group_payload_3, root.SSB_Index, val.*, 1, 64, false, internal.encode_SSB_Index);
                 }
             }
             if (v.msg_a_pusch_payload_size_r17 != null) {
@@ -355,7 +393,8 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const RA_InformationCommon_r16) runti
                 group_payload_3.setPath("RA_InformationCommon_r16.onDemandSISuccess-r17");
                 if (v.on_demand_si_success_r17) |*val| {
                     runtime.ignore(val);
-                    try group_payload_3.encodeEnumerated(@as(i64, val.*), 1);
+                    const _enum_int_126: i64 = @intFromEnum(val.*);
+                    try group_payload_3.encodeEnumerated(_enum_int_126, 1);
                 }
             }
             const _group_bytes = group_payload_3.bytes();
@@ -390,11 +429,11 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!RA_InformationCommon_r16 {
     const _p_7 = try b.decodeBoolean();
     const _p_8 = try b.decodeBoolean();
     b.setPath("RA_InformationCommon_r16.absoluteFrequencyPointA-r16");
-    v.absolute_frequency_point_a_r16 = try root.decode_ARFCN_ValueNR(b);
+    v.absolute_frequency_point_a_r16 = try internal.decode_ARFCN_ValueNR(b);
     b.setPath("RA_InformationCommon_r16.locationAndBandwidth-r16");
     v.location_and_bandwidth_r16 = try b.decodeConstrainedInt(0, 37949);
     b.setPath("RA_InformationCommon_r16.subcarrierSpacing-r16");
-    v.subcarrier_spacing_r16 = try root.decode_SubcarrierSpacing(b);
+    v.subcarrier_spacing_r16 = try internal.decode_SubcarrierSpacing(b);
     if (_p_3) {
         b.setPath("RA_InformationCommon_r16.msg1-FrequencyStart-r16");
         v.msg1_frequency_start_r16 = try b.decodeConstrainedInt(0, 274);
@@ -409,30 +448,30 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!RA_InformationCommon_r16 {
     }
     if (_p_5) {
         b.setPath("RA_InformationCommon_r16.msg1-SubcarrierSpacing-r16");
-        v.msg1_subcarrier_spacing_r16 = try root.decode_SubcarrierSpacing(b);
+        v.msg1_subcarrier_spacing_r16 = try internal.decode_SubcarrierSpacing(b);
     } else {
         v.msg1_subcarrier_spacing_r16 = null;
     }
     if (_p_6) {
         b.setPath("RA_InformationCommon_r16.msg1-SubcarrierSpacingCFRA-r16");
-        v.msg1_subcarrier_spacing_cfra_r16 = try root.decode_SubcarrierSpacing(b);
+        v.msg1_subcarrier_spacing_cfra_r16 = try internal.decode_SubcarrierSpacing(b);
     } else {
         v.msg1_subcarrier_spacing_cfra_r16 = null;
     }
     if (_p_7) {
         b.setPath("RA_InformationCommon_r16.msg1-FDM-r16");
-        v.msg1_fdm_r16 = try b.decodeEnumerated(4);
+        v.msg1_fdm_r16 = @enumFromInt(try b.decodeEnumerated(4));
     } else {
         v.msg1_fdm_r16 = null;
     }
     if (_p_8) {
         b.setPath("RA_InformationCommon_r16.msg1-FDMCFRA-r16");
-        v.msg1_fdmcfra_r16 = try b.decodeEnumerated(4);
+        v.msg1_fdmcfra_r16 = @enumFromInt(try b.decodeEnumerated(4));
     } else {
         v.msg1_fdmcfra_r16 = null;
     }
     b.setPath("RA_InformationCommon_r16.perRAInfoList-r16");
-    v.per_ra_info_list_r16 = try root.decode_PerRAInfoList_r16(b);
+    v.per_ra_info_list_r16 = try internal.decode_PerRAInfoList_r16(b);
     v.unknown_extension_payloads = &.{};
     v.unknown_extension_raw = .{};
     v.per_ra_info_list_v1660 = null;
@@ -479,7 +518,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!RA_InformationCommon_r16 {
                     const p_0 = try payload.decodeBoolean();
                     if (p_0) {
                         payload.setPath("RA_InformationCommon_r16.perRAInfoList-v1660");
-                        v.per_ra_info_list_v1660 = try root.decode_PerRAInfoList_v1660(payload);
+                        v.per_ra_info_list_v1660 = try internal.decode_PerRAInfoList_v1660(payload);
                     } else {
                         v.per_ra_info_list_v1660 = null;
                     }
@@ -488,7 +527,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!RA_InformationCommon_r16 {
                     const p_0 = try payload.decodeBoolean();
                     if (p_0) {
                         payload.setPath("RA_InformationCommon_r16.msg1-SCS-From-prach-ConfigurationIndex-r16");
-                        v.msg1_scs_from_prach_configuration_index_r16 = try payload.decodeEnumerated(4);
+                        v.msg1_scs_from_prach_configuration_index_r16 = @enumFromInt(try payload.decodeEnumerated(4));
                     } else {
                         v.msg1_scs_from_prach_configuration_index_r16 = null;
                     }
@@ -497,7 +536,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!RA_InformationCommon_r16 {
                     const p_0 = try payload.decodeBoolean();
                     if (p_0) {
                         payload.setPath("RA_InformationCommon_r16.msg1-SCS-From-prach-ConfigurationIndexCFRA-r16");
-                        v.msg1_scs_from_prach_configuration_index_cfra_r16 = try payload.decodeEnumerated(4);
+                        v.msg1_scs_from_prach_configuration_index_cfra_r16 = @enumFromInt(try payload.decodeEnumerated(4));
                     } else {
                         v.msg1_scs_from_prach_configuration_index_cfra_r16 = null;
                     }
@@ -534,31 +573,31 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!RA_InformationCommon_r16 {
                     }
                     if (p_2) {
                         payload.setPath("RA_InformationCommon_r16.msgA-SubcarrierSpacing-r17");
-                        v.msg_a_subcarrier_spacing_r17 = try root.decode_SubcarrierSpacing(payload);
+                        v.msg_a_subcarrier_spacing_r17 = try internal.decode_SubcarrierSpacing(payload);
                     } else {
                         v.msg_a_subcarrier_spacing_r17 = null;
                     }
                     if (p_3) {
                         payload.setPath("RA_InformationCommon_r16.msgA-RO-FDM-r17");
-                        v.msg_a_ro_fdm_r17 = try payload.decodeEnumerated(4);
+                        v.msg_a_ro_fdm_r17 = @enumFromInt(try payload.decodeEnumerated(4));
                     } else {
                         v.msg_a_ro_fdm_r17 = null;
                     }
                     if (p_4) {
                         payload.setPath("RA_InformationCommon_r16.msgA-RO-FDMCFRA-r17");
-                        v.msg_a_ro_fdmcfra_r17 = try payload.decodeEnumerated(4);
+                        v.msg_a_ro_fdmcfra_r17 = @enumFromInt(try payload.decodeEnumerated(4));
                     } else {
                         v.msg_a_ro_fdmcfra_r17 = null;
                     }
                     if (p_5) {
                         payload.setPath("RA_InformationCommon_r16.msgA-SCS-From-prach-ConfigurationIndex-r17");
-                        v.msg_a_scs_from_prach_configuration_index_r17 = try payload.decodeEnumerated(4);
+                        v.msg_a_scs_from_prach_configuration_index_r17 = @enumFromInt(try payload.decodeEnumerated(4));
                     } else {
                         v.msg_a_scs_from_prach_configuration_index_r17 = null;
                     }
                     if (p_6) {
                         payload.setPath("RA_InformationCommon_r16.msgA-TransMax-r17");
-                        v.msg_a_trans_max_r17 = try payload.decodeEnumerated(10);
+                        v.msg_a_trans_max_r17 = @enumFromInt(try payload.decodeEnumerated(10));
                     } else {
                         v.msg_a_trans_max_r17 = null;
                     }
@@ -588,25 +627,25 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!RA_InformationCommon_r16 {
                     }
                     if (p_11) {
                         payload.setPath("RA_InformationCommon_r16.nrofMsgA-PO-FDM-r17");
-                        v.nrof_msg_a_po_fdm_r17 = try payload.decodeEnumerated(4);
+                        v.nrof_msg_a_po_fdm_r17 = @enumFromInt(try payload.decodeEnumerated(4));
                     } else {
                         v.nrof_msg_a_po_fdm_r17 = null;
                     }
                     if (p_12) {
                         payload.setPath("RA_InformationCommon_r16.dlPathlossRSRP-r17");
-                        v.dl_pathloss_rsrp_r17 = try root.decode_RSRP_Range(payload);
+                        v.dl_pathloss_rsrp_r17 = try internal.decode_RSRP_Range(payload);
                     } else {
                         v.dl_pathloss_rsrp_r17 = null;
                     }
                     if (p_13) {
                         payload.setPath("RA_InformationCommon_r16.intendedSIBs-r17");
-                        v.intended_si_bs_r17 = try runtime.decodeList(payload, root.SIB_Type_r17, 1, root.maxSIB, false, root.decode_SIB_Type_r17);
+                        v.intended_si_bs_r17 = try runtime.decodeList(payload, root.SIB_Type_r17, 1, root.maxSIB, false, internal.decode_SIB_Type_r17);
                     } else {
                         v.intended_si_bs_r17 = null;
                     }
                     if (p_14) {
                         payload.setPath("RA_InformationCommon_r16.ssbsForSI-Acquisition-r17");
-                        v.ssbs_for_si_acquisition_r17 = try runtime.decodeList(payload, root.SSB_Index, 1, 64, false, root.decode_SSB_Index);
+                        v.ssbs_for_si_acquisition_r17 = try runtime.decodeList(payload, root.SSB_Index, 1, 64, false, internal.decode_SSB_Index);
                     } else {
                         v.ssbs_for_si_acquisition_r17 = null;
                     }
@@ -618,7 +657,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!RA_InformationCommon_r16 {
                     }
                     if (p_16) {
                         payload.setPath("RA_InformationCommon_r16.onDemandSISuccess-r17");
-                        v.on_demand_si_success_r17 = try payload.decodeEnumerated(1);
+                        v.on_demand_si_success_r17 = @enumFromInt(try payload.decodeEnumerated(1));
                     } else {
                         v.on_demand_si_success_r17 = null;
                     }

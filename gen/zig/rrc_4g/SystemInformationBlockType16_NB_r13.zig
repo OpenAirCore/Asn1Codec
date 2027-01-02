@@ -3,22 +3,23 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // SystemInformationBlockType16_NB_r13 is a reference to SystemInformationBlockType16_r11
 pub const SystemInformationBlockType16_NB_r13 = root.SystemInformationBlockType16_r11;
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const SystemInformationBlockType16_NB_r13) runtime.Error!void {
     b.setPath("SystemInformationBlockType16_NB_r13");
-    return root.encode_SystemInformationBlockType16_r11(b, v);
+    return internal.encode_SystemInformationBlockType16_r11(b, v);
 }
 
 pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SystemInformationBlockType16_NB_r13 {
     try b.enter();
     defer b.leave();
     b.setPath("SystemInformationBlockType16_NB_r13");
-    return root.decode_SystemInformationBlockType16_r11(b);
+    return internal.decode_SystemInformationBlockType16_r11(b);
 }
 
 pub fn validateImpl(v: *const SystemInformationBlockType16_NB_r13) runtime.Error!void {
-    return root.validate_SystemInformationBlockType16_r11(v);
+    return internal.validate_SystemInformationBlockType16_r11(v);
 }

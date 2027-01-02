@@ -3,36 +3,57 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
+
+pub const SL_FreqConfigCommon_r16_FrequencyShift7p5khzSL_r16 = enum(i64) { true = 0, };
+pub const SL_FreqConfigCommon_r16_Sl_SyncPriority_r16 = enum(i64) { gnss = 0, gnb_enb = 1, };
 
 // SL_FreqConfigCommon_r16 is a SEQUENCE type
 pub const SL_FreqConfigCommon_r16 = struct {
     sl_scs_specific_carrier_list_r16: []root.SCS_SpecificCarrier = &.{},
     sl_absolute_frequency_point_a_r16: root.ARFCN_ValueNR = 0,
     sl_absolute_frequency_ssb_r16: ?root.ARFCN_ValueNR = null,
-    frequency_shift7p5khz_sl_r16: ?i64 = null,
+    frequency_shift7p5khz_sl_r16: ?SL_FreqConfigCommon_r16_FrequencyShift7p5khzSL_r16 = null,
     value_n_r16: i64 = 0,
     sl_bwp_list_r16: ?[]root.SL_BWP_ConfigCommon_r16 = null,
-    sl_sync_priority_r16: ?i64 = null,
+    sl_sync_priority_r16: ?SL_FreqConfigCommon_r16_Sl_SyncPriority_r16 = null,
     sl_nb_as_sync_r16: ?bool = null,
     sl_sync_config_list_r16: ?root.SL_SyncConfigList_r16 = null,
     unknown_extension_payloads: []?[]u8 = &.{},
     unknown_extension_raw: runtime.BitString = .{},
     pub fn useTypedExtensions(self: *@This()) void { self.unknown_extension_raw = .{}; }
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
@@ -47,21 +68,22 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const SL_FreqConfigCommon_r16) runtim
     try b.encodeBoolean(v.sl_nb_as_sync_r16 != null);
     try b.encodeBoolean(v.sl_sync_config_list_r16 != null);
     b.setPath("SL_FreqConfigCommon_r16.sl-SCS-SpecificCarrierList-r16");
-    try runtime.encodeList(b, root.SCS_SpecificCarrier, v.sl_scs_specific_carrier_list_r16, 1, root.maxSCSs, false, root.encode_SCS_SpecificCarrier);
+    try runtime.encodeList(b, root.SCS_SpecificCarrier, v.sl_scs_specific_carrier_list_r16, 1, root.maxSCSs, false, internal.encode_SCS_SpecificCarrier);
     b.setPath("SL_FreqConfigCommon_r16.sl-AbsoluteFrequencyPointA-r16");
-    try root.encode_ARFCN_ValueNR(b, &v.sl_absolute_frequency_point_a_r16);
+    try internal.encode_ARFCN_ValueNR(b, &v.sl_absolute_frequency_point_a_r16);
     if (v.sl_absolute_frequency_ssb_r16 != null) {
         b.setPath("SL_FreqConfigCommon_r16.sl-AbsoluteFrequencySSB-r16");
         if (v.sl_absolute_frequency_ssb_r16) |*val| {
             runtime.ignore(val);
-            try root.encode_ARFCN_ValueNR(b, &val.*);
+            try internal.encode_ARFCN_ValueNR(b, &val.*);
         }
     }
     if (v.frequency_shift7p5khz_sl_r16 != null) {
         b.setPath("SL_FreqConfigCommon_r16.frequencyShift7p5khzSL-r16");
         if (v.frequency_shift7p5khz_sl_r16) |*val| {
             runtime.ignore(val);
-            try b.encodeEnumerated(@as(i64, val.*), 1);
+            const _enum_int_1816: i64 = @intFromEnum(val.*);
+            try b.encodeEnumerated(_enum_int_1816, 1);
         }
     }
     b.setPath("SL_FreqConfigCommon_r16.valueN-r16");
@@ -70,14 +92,15 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const SL_FreqConfigCommon_r16) runtim
         b.setPath("SL_FreqConfigCommon_r16.sl-BWP-List-r16");
         if (v.sl_bwp_list_r16) |*val| {
             runtime.ignore(val);
-            try runtime.encodeList(b, root.SL_BWP_ConfigCommon_r16, val.*, 1, 4, false, root.encode_SL_BWP_ConfigCommon_r16);
+            try runtime.encodeList(b, root.SL_BWP_ConfigCommon_r16, val.*, 1, 4, false, internal.encode_SL_BWP_ConfigCommon_r16);
         }
     }
     if (v.sl_sync_priority_r16 != null) {
         b.setPath("SL_FreqConfigCommon_r16.sl-SyncPriority-r16");
         if (v.sl_sync_priority_r16) |*val| {
             runtime.ignore(val);
-            try b.encodeEnumerated(@as(i64, val.*), 2);
+            const _enum_int_1817: i64 = @intFromEnum(val.*);
+            try b.encodeEnumerated(_enum_int_1817, 2);
         }
     }
     if (v.sl_nb_as_sync_r16 != null) {
@@ -91,7 +114,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const SL_FreqConfigCommon_r16) runtim
         b.setPath("SL_FreqConfigCommon_r16.sl-SyncConfigList-r16");
         if (v.sl_sync_config_list_r16) |*val| {
             runtime.ignore(val);
-            try root.encode_SL_SyncConfigList_r16(b, &val.*);
+            try internal.encode_SL_SyncConfigList_r16(b, &val.*);
         }
     }
     if (has_extensions) {
@@ -132,18 +155,18 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SL_FreqConfigCommon_r16 {
     const _p_7 = try b.decodeBoolean();
     const _p_8 = try b.decodeBoolean();
     b.setPath("SL_FreqConfigCommon_r16.sl-SCS-SpecificCarrierList-r16");
-    v.sl_scs_specific_carrier_list_r16 = try runtime.decodeList(b, root.SCS_SpecificCarrier, 1, root.maxSCSs, false, root.decode_SCS_SpecificCarrier);
+    v.sl_scs_specific_carrier_list_r16 = try runtime.decodeList(b, root.SCS_SpecificCarrier, 1, root.maxSCSs, false, internal.decode_SCS_SpecificCarrier);
     b.setPath("SL_FreqConfigCommon_r16.sl-AbsoluteFrequencyPointA-r16");
-    v.sl_absolute_frequency_point_a_r16 = try root.decode_ARFCN_ValueNR(b);
+    v.sl_absolute_frequency_point_a_r16 = try internal.decode_ARFCN_ValueNR(b);
     if (_p_2) {
         b.setPath("SL_FreqConfigCommon_r16.sl-AbsoluteFrequencySSB-r16");
-        v.sl_absolute_frequency_ssb_r16 = try root.decode_ARFCN_ValueNR(b);
+        v.sl_absolute_frequency_ssb_r16 = try internal.decode_ARFCN_ValueNR(b);
     } else {
         v.sl_absolute_frequency_ssb_r16 = null;
     }
     if (_p_3) {
         b.setPath("SL_FreqConfigCommon_r16.frequencyShift7p5khzSL-r16");
-        v.frequency_shift7p5khz_sl_r16 = try b.decodeEnumerated(1);
+        v.frequency_shift7p5khz_sl_r16 = @enumFromInt(try b.decodeEnumerated(1));
     } else {
         v.frequency_shift7p5khz_sl_r16 = null;
     }
@@ -151,13 +174,13 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SL_FreqConfigCommon_r16 {
     v.value_n_r16 = try b.decodeConstrainedInt(-1, 1);
     if (_p_5) {
         b.setPath("SL_FreqConfigCommon_r16.sl-BWP-List-r16");
-        v.sl_bwp_list_r16 = try runtime.decodeList(b, root.SL_BWP_ConfigCommon_r16, 1, 4, false, root.decode_SL_BWP_ConfigCommon_r16);
+        v.sl_bwp_list_r16 = try runtime.decodeList(b, root.SL_BWP_ConfigCommon_r16, 1, 4, false, internal.decode_SL_BWP_ConfigCommon_r16);
     } else {
         v.sl_bwp_list_r16 = null;
     }
     if (_p_6) {
         b.setPath("SL_FreqConfigCommon_r16.sl-SyncPriority-r16");
-        v.sl_sync_priority_r16 = try b.decodeEnumerated(2);
+        v.sl_sync_priority_r16 = @enumFromInt(try b.decodeEnumerated(2));
     } else {
         v.sl_sync_priority_r16 = null;
     }
@@ -169,7 +192,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SL_FreqConfigCommon_r16 {
     }
     if (_p_8) {
         b.setPath("SL_FreqConfigCommon_r16.sl-SyncConfigList-r16");
-        v.sl_sync_config_list_r16 = try root.decode_SL_SyncConfigList_r16(b);
+        v.sl_sync_config_list_r16 = try internal.decode_SL_SyncConfigList_r16(b);
     } else {
         v.sl_sync_config_list_r16 = null;
     }

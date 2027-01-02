@@ -3,84 +3,115 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
+
+pub const PDCP_ParametersNR_r15_Rohc_ContextMaxSessions_r15 = enum(i64) { cs2 = 0, cs4 = 1, cs8 = 2, cs12 = 3, cs16 = 4, cs24 = 5, cs32 = 6, cs48 = 7, cs64 = 8, cs128 = 9, cs256 = 10, cs512 = 11, cs1024 = 12, cs16384 = 13, spare2 = 14, spare1 = 15, };
+pub const PDCP_ParametersNR_r15_Rohc_ContextContinue_r15 = enum(i64) { supported = 0, };
+pub const PDCP_ParametersNR_r15_OutOfOrderDelivery_r15 = enum(i64) { supported = 0, };
+pub const PDCP_ParametersNR_r15_Sn_SizeLo_r15 = enum(i64) { supported = 0, };
+pub const PDCP_ParametersNR_r15_Ims_VoiceOverNR_PDCP_MCG_Bearer_r15 = enum(i64) { supported = 0, };
+pub const PDCP_ParametersNR_r15_Ims_VoiceOverNR_PDCP_SCG_Bearer_r15 = enum(i64) { supported = 0, };
 
 // PDCP_ParametersNR_r15 is a SEQUENCE type
 pub const PDCP_ParametersNR_r15 = struct {
     rohc_profiles_r15: root.ROHC_ProfileSupportList_r15 = .{},
-    rohc_context_max_sessions_r15: i64 = @as(i64, 4),
+    rohc_context_max_sessions_r15: PDCP_ParametersNR_r15_Rohc_ContextMaxSessions_r15 = @as(PDCP_ParametersNR_r15_Rohc_ContextMaxSessions_r15, .cs16),
     rohc_profiles_ul_only_r15: root.PDCP_ParametersNR_r15_Rohc_ProfilesUL_Only_r15 = .{},
-    rohc_context_continue_r15: ?i64 = null,
-    out_of_order_delivery_r15: ?i64 = null,
-    sn_size_lo_r15: ?i64 = null,
-    ims_voice_over_nr_pdcp_mcg_bearer_r15: ?i64 = null,
-    ims_voice_over_nr_pdcp_scg_bearer_r15: ?i64 = null,
+    rohc_context_continue_r15: ?PDCP_ParametersNR_r15_Rohc_ContextContinue_r15 = null,
+    out_of_order_delivery_r15: ?PDCP_ParametersNR_r15_OutOfOrderDelivery_r15 = null,
+    sn_size_lo_r15: ?PDCP_ParametersNR_r15_Sn_SizeLo_r15 = null,
+    ims_voice_over_nr_pdcp_mcg_bearer_r15: ?PDCP_ParametersNR_r15_Ims_VoiceOverNR_PDCP_MCG_Bearer_r15 = null,
+    ims_voice_over_nr_pdcp_scg_bearer_r15: ?PDCP_ParametersNR_r15_Ims_VoiceOverNR_PDCP_SCG_Bearer_r15 = null,
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const PDCP_ParametersNR_r15) runtime.Error!void {
     b.setPath("PDCP_ParametersNR_r15");
-    try b.encodeBoolean(v.rohc_context_max_sessions_r15 != @as(i64, 4));
+    try b.encodeBoolean(v.rohc_context_max_sessions_r15 != @as(PDCP_ParametersNR_r15_Rohc_ContextMaxSessions_r15, .cs16));
     try b.encodeBoolean(v.rohc_context_continue_r15 != null);
     try b.encodeBoolean(v.out_of_order_delivery_r15 != null);
     try b.encodeBoolean(v.sn_size_lo_r15 != null);
     try b.encodeBoolean(v.ims_voice_over_nr_pdcp_mcg_bearer_r15 != null);
     try b.encodeBoolean(v.ims_voice_over_nr_pdcp_scg_bearer_r15 != null);
     b.setPath("PDCP_ParametersNR_r15.rohc-Profiles-r15");
-    try root.encode_ROHC_ProfileSupportList_r15(b, &v.rohc_profiles_r15);
-    if (v.rohc_context_max_sessions_r15 != @as(i64, 4)) {
+    try internal.encode_ROHC_ProfileSupportList_r15(b, &v.rohc_profiles_r15);
+    if (v.rohc_context_max_sessions_r15 != @as(PDCP_ParametersNR_r15_Rohc_ContextMaxSessions_r15, .cs16)) {
         b.setPath("PDCP_ParametersNR_r15.rohc-ContextMaxSessions-r15");
-        try b.encodeEnumerated(@as(i64, v.rohc_context_max_sessions_r15), 16);
+        const _enum_int_1005: i64 = @intFromEnum(v.rohc_context_max_sessions_r15);
+        try b.encodeEnumerated(_enum_int_1005, 16);
     }
     b.setPath("PDCP_ParametersNR_r15.rohc-ProfilesUL-Only-r15");
-    try root.encode_PDCP_ParametersNR_r15_Rohc_ProfilesUL_Only_r15(b, &v.rohc_profiles_ul_only_r15);
+    try internal.encode_PDCP_ParametersNR_r15_Rohc_ProfilesUL_Only_r15(b, &v.rohc_profiles_ul_only_r15);
     if (v.rohc_context_continue_r15 != null) {
         b.setPath("PDCP_ParametersNR_r15.rohc-ContextContinue-r15");
         if (v.rohc_context_continue_r15) |*val| {
             runtime.ignore(val);
-            try b.encodeEnumerated(@as(i64, val.*), 1);
+            const _enum_int_1006: i64 = @intFromEnum(val.*);
+            try b.encodeEnumerated(_enum_int_1006, 1);
         }
     }
     if (v.out_of_order_delivery_r15 != null) {
         b.setPath("PDCP_ParametersNR_r15.outOfOrderDelivery-r15");
         if (v.out_of_order_delivery_r15) |*val| {
             runtime.ignore(val);
-            try b.encodeEnumerated(@as(i64, val.*), 1);
+            const _enum_int_1007: i64 = @intFromEnum(val.*);
+            try b.encodeEnumerated(_enum_int_1007, 1);
         }
     }
     if (v.sn_size_lo_r15 != null) {
         b.setPath("PDCP_ParametersNR_r15.sn-SizeLo-r15");
         if (v.sn_size_lo_r15) |*val| {
             runtime.ignore(val);
-            try b.encodeEnumerated(@as(i64, val.*), 1);
+            const _enum_int_1008: i64 = @intFromEnum(val.*);
+            try b.encodeEnumerated(_enum_int_1008, 1);
         }
     }
     if (v.ims_voice_over_nr_pdcp_mcg_bearer_r15 != null) {
         b.setPath("PDCP_ParametersNR_r15.ims-VoiceOverNR-PDCP-MCG-Bearer-r15");
         if (v.ims_voice_over_nr_pdcp_mcg_bearer_r15) |*val| {
             runtime.ignore(val);
-            try b.encodeEnumerated(@as(i64, val.*), 1);
+            const _enum_int_1009: i64 = @intFromEnum(val.*);
+            try b.encodeEnumerated(_enum_int_1009, 1);
         }
     }
     if (v.ims_voice_over_nr_pdcp_scg_bearer_r15 != null) {
         b.setPath("PDCP_ParametersNR_r15.ims-VoiceOverNR-PDCP-SCG-Bearer-r15");
         if (v.ims_voice_over_nr_pdcp_scg_bearer_r15) |*val| {
             runtime.ignore(val);
-            try b.encodeEnumerated(@as(i64, val.*), 1);
+            const _enum_int_1010: i64 = @intFromEnum(val.*);
+            try b.encodeEnumerated(_enum_int_1010, 1);
         }
     }
 }
@@ -97,42 +128,42 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!PDCP_ParametersNR_r15 {
     const _p_6 = try b.decodeBoolean();
     const _p_7 = try b.decodeBoolean();
     b.setPath("PDCP_ParametersNR_r15.rohc-Profiles-r15");
-    v.rohc_profiles_r15 = try root.decode_ROHC_ProfileSupportList_r15(b);
+    v.rohc_profiles_r15 = try internal.decode_ROHC_ProfileSupportList_r15(b);
     if (_p_1) {
         b.setPath("PDCP_ParametersNR_r15.rohc-ContextMaxSessions-r15");
-        v.rohc_context_max_sessions_r15 = try b.decodeEnumerated(16);
+        v.rohc_context_max_sessions_r15 = @enumFromInt(try b.decodeEnumerated(16));
     } else {
-        v.rohc_context_max_sessions_r15 = @as(i64, 4);
+        v.rohc_context_max_sessions_r15 = @as(PDCP_ParametersNR_r15_Rohc_ContextMaxSessions_r15, .cs16);
     }
     b.setPath("PDCP_ParametersNR_r15.rohc-ProfilesUL-Only-r15");
-    v.rohc_profiles_ul_only_r15 = try root.decode_PDCP_ParametersNR_r15_Rohc_ProfilesUL_Only_r15(b);
+    v.rohc_profiles_ul_only_r15 = try internal.decode_PDCP_ParametersNR_r15_Rohc_ProfilesUL_Only_r15(b);
     if (_p_3) {
         b.setPath("PDCP_ParametersNR_r15.rohc-ContextContinue-r15");
-        v.rohc_context_continue_r15 = try b.decodeEnumerated(1);
+        v.rohc_context_continue_r15 = @enumFromInt(try b.decodeEnumerated(1));
     } else {
         v.rohc_context_continue_r15 = null;
     }
     if (_p_4) {
         b.setPath("PDCP_ParametersNR_r15.outOfOrderDelivery-r15");
-        v.out_of_order_delivery_r15 = try b.decodeEnumerated(1);
+        v.out_of_order_delivery_r15 = @enumFromInt(try b.decodeEnumerated(1));
     } else {
         v.out_of_order_delivery_r15 = null;
     }
     if (_p_5) {
         b.setPath("PDCP_ParametersNR_r15.sn-SizeLo-r15");
-        v.sn_size_lo_r15 = try b.decodeEnumerated(1);
+        v.sn_size_lo_r15 = @enumFromInt(try b.decodeEnumerated(1));
     } else {
         v.sn_size_lo_r15 = null;
     }
     if (_p_6) {
         b.setPath("PDCP_ParametersNR_r15.ims-VoiceOverNR-PDCP-MCG-Bearer-r15");
-        v.ims_voice_over_nr_pdcp_mcg_bearer_r15 = try b.decodeEnumerated(1);
+        v.ims_voice_over_nr_pdcp_mcg_bearer_r15 = @enumFromInt(try b.decodeEnumerated(1));
     } else {
         v.ims_voice_over_nr_pdcp_mcg_bearer_r15 = null;
     }
     if (_p_7) {
         b.setPath("PDCP_ParametersNR_r15.ims-VoiceOverNR-PDCP-SCG-Bearer-r15");
-        v.ims_voice_over_nr_pdcp_scg_bearer_r15 = try b.decodeEnumerated(1);
+        v.ims_voice_over_nr_pdcp_scg_bearer_r15 = @enumFromInt(try b.decodeEnumerated(1));
     } else {
         v.ims_voice_over_nr_pdcp_scg_bearer_r15 = null;
     }

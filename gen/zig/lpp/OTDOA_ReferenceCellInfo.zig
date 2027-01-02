@@ -3,20 +3,26 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
+
+pub const OTDOA_ReferenceCellInfo_AntennaPortConfig = enum(i64) { ports1_or_2 = 0, ports4 = 1, _, };
+pub const OTDOA_ReferenceCellInfo_CpLength = enum(i64) { normal = 0, extended = 1, _, };
+pub const OTDOA_ReferenceCellInfo_CpLengthCRS_r14 = enum(i64) { normal = 0, extended = 1, _, };
+pub const OTDOA_ReferenceCellInfo_DlBandwidth_r14 = enum(i64) { n6 = 0, n15 = 1, n25 = 2, n50 = 3, n75 = 4, n100 = 5, };
 
 // OTDOA_ReferenceCellInfo is a SEQUENCE type
 pub const OTDOA_ReferenceCellInfo = struct {
     phys_cell_id: i64 = 0,
     cell_global_id: ?root.ECGI = null,
     earfcn_ref: ?root.ARFCN_ValueEUTRA = null,
-    antenna_port_config: ?i64 = null,
-    cp_length: i64 = 0,
+    antenna_port_config: ?OTDOA_ReferenceCellInfo_AntennaPortConfig = null,
+    cp_length: OTDOA_ReferenceCellInfo_CpLength = @as(OTDOA_ReferenceCellInfo_CpLength, .normal),
     prs_info: ?root.PRS_Info = null,
     earfcn_ref_v9a0: ?root.ARFCN_ValueEUTRA_v9a0 = null,
     tp_id_r14: ?i64 = null,
-    cp_length_crs_r14: ?i64 = null,
+    cp_length_crs_r14: ?OTDOA_ReferenceCellInfo_CpLengthCRS_r14 = null,
     same_mbsf_nconfig_ref_r14: ?bool = null,
-    dl_bandwidth_r14: ?i64 = null,
+    dl_bandwidth_r14: ?OTDOA_ReferenceCellInfo_DlBandwidth_r14 = null,
     add_pr_sconfig_ref_r14: ?[]root.PRS_Info = null,
     nr_lte_sfn_offset_r15: ?i64 = null,
     tdd_config_v1520: ?root.TDD_Config_v1520 = null,
@@ -25,20 +31,37 @@ pub const OTDOA_ReferenceCellInfo = struct {
     unknown_extension_raw: runtime.BitString = .{},
     pub fn useTypedExtensions(self: *@This()) void { self.unknown_extension_raw = .{}; }
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
@@ -65,42 +88,44 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const OTDOA_ReferenceCellInfo) runtim
         b.setPath("OTDOA_ReferenceCellInfo.cellGlobalId");
         if (v.cell_global_id) |*val| {
             runtime.ignore(val);
-            try root.encode_ECGI(b, &val.*);
+            try internal.encode_ECGI(b, &val.*);
         }
     }
     if (v.earfcn_ref != null) {
         b.setPath("OTDOA_ReferenceCellInfo.earfcnRef");
         if (v.earfcn_ref) |*val| {
             runtime.ignore(val);
-            try root.encode_ARFCN_ValueEUTRA(b, &val.*);
+            try internal.encode_ARFCN_ValueEUTRA(b, &val.*);
         }
     }
     if (v.antenna_port_config != null) {
         b.setPath("OTDOA_ReferenceCellInfo.antennaPortConfig");
         if (v.antenna_port_config) |*val| {
             runtime.ignore(val);
-            if (val.* < 2) {
+            const _enum_int_333: i64 = @intFromEnum(val.*);
+            if (_enum_int_333 < 2) {
                 try b.encodeBoolean(false);
-                try b.encodeConstrainedInt(@as(i64, val.*), 0, 1);
+                try b.encodeConstrainedInt(_enum_int_333, 0, 1);
             } else {
                 try b.encodeBoolean(true);
-                try b.encodeNormallySmallLength(@as(i64, val.*) - 2);
+                try b.encodeNormallySmallLength(_enum_int_333 - 2);
             }
         }
     }
     b.setPath("OTDOA_ReferenceCellInfo.cpLength");
-    if (v.cp_length < 2) {
+    const _enum_int_334: i64 = @intFromEnum(v.cp_length);
+    if (_enum_int_334 < 2) {
         try b.encodeBoolean(false);
-        try b.encodeConstrainedInt(@as(i64, v.cp_length), 0, 1);
+        try b.encodeConstrainedInt(_enum_int_334, 0, 1);
     } else {
         try b.encodeBoolean(true);
-        try b.encodeNormallySmallLength(@as(i64, v.cp_length) - 2);
+        try b.encodeNormallySmallLength(_enum_int_334 - 2);
     }
     if (v.prs_info != null) {
         b.setPath("OTDOA_ReferenceCellInfo.prsInfo");
         if (v.prs_info) |*val| {
             runtime.ignore(val);
-            try root.encode_PRS_Info(b, &val.*);
+            try internal.encode_PRS_Info(b, &val.*);
         }
     }
     if (has_extensions) {
@@ -130,7 +155,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const OTDOA_ReferenceCellInfo) runtim
                 group_payload_0.setPath("OTDOA_ReferenceCellInfo.earfcnRef-v9a0");
                 if (v.earfcn_ref_v9a0) |*val| {
                     runtime.ignore(val);
-                    try root.encode_ARFCN_ValueEUTRA_v9a0(group_payload_0, &val.*);
+                    try internal.encode_ARFCN_ValueEUTRA_v9a0(group_payload_0, &val.*);
                 }
             }
             const _group_bytes = group_payload_0.bytes();
@@ -162,12 +187,13 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const OTDOA_ReferenceCellInfo) runtim
                 group_payload_1.setPath("OTDOA_ReferenceCellInfo.cpLengthCRS-r14");
                 if (v.cp_length_crs_r14) |*val| {
                     runtime.ignore(val);
-                    if (val.* < 2) {
+                    const _enum_int_335: i64 = @intFromEnum(val.*);
+                    if (_enum_int_335 < 2) {
                         try group_payload_1.encodeBoolean(false);
-                        try group_payload_1.encodeConstrainedInt(@as(i64, val.*), 0, 1);
+                        try group_payload_1.encodeConstrainedInt(_enum_int_335, 0, 1);
                     } else {
                         try group_payload_1.encodeBoolean(true);
-                        try group_payload_1.encodeNormallySmallLength(@as(i64, val.*) - 2);
+                        try group_payload_1.encodeNormallySmallLength(_enum_int_335 - 2);
                     }
                 }
             }
@@ -182,14 +208,15 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const OTDOA_ReferenceCellInfo) runtim
                 group_payload_1.setPath("OTDOA_ReferenceCellInfo.dlBandwidth-r14");
                 if (v.dl_bandwidth_r14) |*val| {
                     runtime.ignore(val);
-                    try group_payload_1.encodeEnumerated(@as(i64, val.*), 6);
+                    const _enum_int_336: i64 = @intFromEnum(val.*);
+                    try group_payload_1.encodeEnumerated(_enum_int_336, 6);
                 }
             }
             if (v.add_pr_sconfig_ref_r14 != null) {
                 group_payload_1.setPath("OTDOA_ReferenceCellInfo.addPRSconfigRef-r14");
                 if (v.add_pr_sconfig_ref_r14) |*val| {
                     runtime.ignore(val);
-                    try runtime.encodeList(group_payload_1, root.PRS_Info, val.*, 1, 2, false, root.encode_PRS_Info);
+                    try runtime.encodeList(group_payload_1, root.PRS_Info, val.*, 1, 2, false, internal.encode_PRS_Info);
                 }
             }
             const _group_bytes = group_payload_1.bytes();
@@ -232,7 +259,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const OTDOA_ReferenceCellInfo) runtim
                 group_payload_3.setPath("OTDOA_ReferenceCellInfo.tdd-config-v1520");
                 if (v.tdd_config_v1520) |*val| {
                     runtime.ignore(val);
-                    try root.encode_TDD_Config_v1520(group_payload_3, &val.*);
+                    try internal.encode_TDD_Config_v1520(group_payload_3, &val.*);
                 }
             }
             if (v.nr_lte_fine_timing_offset_r15 != null) {
@@ -275,39 +302,41 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!OTDOA_ReferenceCellInfo {
     v.phys_cell_id = try b.decodeConstrainedInt(0, 503);
     if (_p_1) {
         b.setPath("OTDOA_ReferenceCellInfo.cellGlobalId");
-        v.cell_global_id = try root.decode_ECGI(b);
+        v.cell_global_id = try internal.decode_ECGI(b);
     } else {
         v.cell_global_id = null;
     }
     if (_p_2) {
         b.setPath("OTDOA_ReferenceCellInfo.earfcnRef");
-        v.earfcn_ref = try root.decode_ARFCN_ValueEUTRA(b);
+        v.earfcn_ref = try internal.decode_ARFCN_ValueEUTRA(b);
     } else {
         v.earfcn_ref = null;
     }
     if (_p_3) {
         b.setPath("OTDOA_ReferenceCellInfo.antennaPortConfig");
-        const _ext_val_75 = try b.decodeBoolean();
-        if (_ext_val_75) {
-            const _ns_val_76 = try b.decodeNormallySmallLength();
-            v.antenna_port_config = 2 + _ns_val_76;
+        const _ext_val_337 = try b.decodeBoolean();
+        if (_ext_val_337) {
+            const _ns_val_338 = try b.decodeNormallySmallLength();
+            const _enum_raw_339 = std.math.add(i64, 2, _ns_val_338) catch return b.fail(error.ConstraintViolation);
+            v.antenna_port_config = @enumFromInt(_enum_raw_339);
         } else {
-            v.antenna_port_config = try b.decodeConstrainedInt(0, 1);
+            v.antenna_port_config = @enumFromInt(try b.decodeConstrainedInt(0, 1));
         }
     } else {
         v.antenna_port_config = null;
     }
     b.setPath("OTDOA_ReferenceCellInfo.cpLength");
-    const _ext_val_77 = try b.decodeBoolean();
-    if (_ext_val_77) {
-        const _ns_val_78 = try b.decodeNormallySmallLength();
-        v.cp_length = 2 + _ns_val_78;
+    const _ext_val_340 = try b.decodeBoolean();
+    if (_ext_val_340) {
+        const _ns_val_341 = try b.decodeNormallySmallLength();
+        const _enum_raw_342 = std.math.add(i64, 2, _ns_val_341) catch return b.fail(error.ConstraintViolation);
+        v.cp_length = @enumFromInt(_enum_raw_342);
     } else {
-        v.cp_length = try b.decodeConstrainedInt(0, 1);
+        v.cp_length = @enumFromInt(try b.decodeConstrainedInt(0, 1));
     }
     if (_p_5) {
         b.setPath("OTDOA_ReferenceCellInfo.prsInfo");
-        v.prs_info = try root.decode_PRS_Info(b);
+        v.prs_info = try internal.decode_PRS_Info(b);
     } else {
         v.prs_info = null;
     }
@@ -346,7 +375,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!OTDOA_ReferenceCellInfo {
                     const p_0 = try payload.decodeBoolean();
                     if (p_0) {
                         payload.setPath("OTDOA_ReferenceCellInfo.earfcnRef-v9a0");
-                        v.earfcn_ref_v9a0 = try root.decode_ARFCN_ValueEUTRA_v9a0(payload);
+                        v.earfcn_ref_v9a0 = try internal.decode_ARFCN_ValueEUTRA_v9a0(payload);
                     } else {
                         v.earfcn_ref_v9a0 = null;
                     }
@@ -365,12 +394,13 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!OTDOA_ReferenceCellInfo {
                     }
                     if (p_1) {
                         payload.setPath("OTDOA_ReferenceCellInfo.cpLengthCRS-r14");
-                        const _ext_val_79 = try payload.decodeBoolean();
-                        if (_ext_val_79) {
-                            const _ns_val_80 = try payload.decodeNormallySmallLength();
-                            v.cp_length_crs_r14 = 2 + _ns_val_80;
+                        const _ext_val_343 = try payload.decodeBoolean();
+                        if (_ext_val_343) {
+                            const _ns_val_344 = try payload.decodeNormallySmallLength();
+                            const _enum_raw_345 = std.math.add(i64, 2, _ns_val_344) catch return payload.fail(error.ConstraintViolation);
+                            v.cp_length_crs_r14 = @enumFromInt(_enum_raw_345);
                         } else {
-                            v.cp_length_crs_r14 = try payload.decodeConstrainedInt(0, 1);
+                            v.cp_length_crs_r14 = @enumFromInt(try payload.decodeConstrainedInt(0, 1));
                         }
                     } else {
                         v.cp_length_crs_r14 = null;
@@ -383,13 +413,13 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!OTDOA_ReferenceCellInfo {
                     }
                     if (p_3) {
                         payload.setPath("OTDOA_ReferenceCellInfo.dlBandwidth-r14");
-                        v.dl_bandwidth_r14 = try payload.decodeEnumerated(6);
+                        v.dl_bandwidth_r14 = @enumFromInt(try payload.decodeEnumerated(6));
                     } else {
                         v.dl_bandwidth_r14 = null;
                     }
                     if (p_4) {
                         payload.setPath("OTDOA_ReferenceCellInfo.addPRSconfigRef-r14");
-                        v.add_pr_sconfig_ref_r14 = try runtime.decodeList(payload, root.PRS_Info, 1, 2, false, root.decode_PRS_Info);
+                        v.add_pr_sconfig_ref_r14 = try runtime.decodeList(payload, root.PRS_Info, 1, 2, false, internal.decode_PRS_Info);
                     } else {
                         v.add_pr_sconfig_ref_r14 = null;
                     }
@@ -408,7 +438,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!OTDOA_ReferenceCellInfo {
                     const p_1 = try payload.decodeBoolean();
                     if (p_0) {
                         payload.setPath("OTDOA_ReferenceCellInfo.tdd-config-v1520");
-                        v.tdd_config_v1520 = try root.decode_TDD_Config_v1520(payload);
+                        v.tdd_config_v1520 = try internal.decode_TDD_Config_v1520(payload);
                     } else {
                         v.tdd_config_v1520 = null;
                     }

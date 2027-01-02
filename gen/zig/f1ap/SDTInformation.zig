@@ -3,27 +3,48 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
+
+pub const SDTInformation_SdtIndicator = enum(i64) { true = 0, _, };
+pub const SDTInformation_SdtAssistantInformation = enum(i64) { singlepacket = 0, multiplepackets = 1, _, };
 
 // SDTInformation is a SEQUENCE type
 pub const SDTInformation = struct {
-    sdt_indicator: i64 = 0,
-    sdt_assistant_information: ?i64 = null,
+    sdt_indicator: SDTInformation_SdtIndicator = @as(SDTInformation_SdtIndicator, .true),
+    sdt_assistant_information: ?SDTInformation_SdtAssistantInformation = null,
     ie_extensions: ?[]root.SDTInformation_ExtIEs = null,
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
@@ -32,23 +53,25 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const SDTInformation) runtime.Error!v
     try b.encodeBoolean(v.sdt_assistant_information != null);
     try b.encodeBoolean(v.ie_extensions != null);
     b.setPath("SDTInformation.sdtIndicator");
-    if (v.sdt_indicator < 1) {
+    const _enum_int_252: i64 = @intFromEnum(v.sdt_indicator);
+    if (_enum_int_252 < 1) {
         try b.encodeBoolean(false);
-        try b.encodeConstrainedInt(@as(i64, v.sdt_indicator), 0, 0);
+        try b.encodeConstrainedInt(_enum_int_252, 0, 0);
     } else {
         try b.encodeBoolean(true);
-        try b.encodeNormallySmallLength(@as(i64, v.sdt_indicator) - 1);
+        try b.encodeNormallySmallLength(_enum_int_252 - 1);
     }
     if (v.sdt_assistant_information != null) {
         b.setPath("SDTInformation.sdtAssistantInformation");
         if (v.sdt_assistant_information) |*val| {
             runtime.ignore(val);
-            if (val.* < 2) {
+            const _enum_int_253: i64 = @intFromEnum(val.*);
+            if (_enum_int_253 < 2) {
                 try b.encodeBoolean(false);
-                try b.encodeConstrainedInt(@as(i64, val.*), 0, 1);
+                try b.encodeConstrainedInt(_enum_int_253, 0, 1);
             } else {
                 try b.encodeBoolean(true);
-                try b.encodeNormallySmallLength(@as(i64, val.*) - 2);
+                try b.encodeNormallySmallLength(_enum_int_253 - 2);
             }
         }
     }
@@ -56,7 +79,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const SDTInformation) runtime.Error!v
         b.setPath("SDTInformation.iE-Extensions");
         if (v.ie_extensions) |*val| {
             runtime.ignore(val);
-            try runtime.encodeList(b, root.SDTInformation_ExtIEs, val.*, 1, root.maxProtocolExtensions, false, root.encode_SDTInformation_ExtIEs);
+            try runtime.encodeList(b, root.SDTInformation_ExtIEs, val.*, 1, root.maxProtocolExtensions, false, internal.encode_SDTInformation_ExtIEs);
         }
     }
 }
@@ -69,28 +92,30 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SDTInformation {
     const _p_1 = try b.decodeBoolean();
     const _p_2 = try b.decodeBoolean();
     b.setPath("SDTInformation.sdtIndicator");
-    const _ext_val_121 = try b.decodeBoolean();
-    if (_ext_val_121) {
-        const _ns_val_122 = try b.decodeNormallySmallLength();
-        v.sdt_indicator = 1 + _ns_val_122;
+    const _ext_val_254 = try b.decodeBoolean();
+    if (_ext_val_254) {
+        const _ns_val_255 = try b.decodeNormallySmallLength();
+        const _enum_raw_256 = std.math.add(i64, 1, _ns_val_255) catch return b.fail(error.ConstraintViolation);
+        v.sdt_indicator = @enumFromInt(_enum_raw_256);
     } else {
-        v.sdt_indicator = try b.decodeConstrainedInt(0, 0);
+        v.sdt_indicator = @enumFromInt(try b.decodeConstrainedInt(0, 0));
     }
     if (_p_1) {
         b.setPath("SDTInformation.sdtAssistantInformation");
-        const _ext_val_123 = try b.decodeBoolean();
-        if (_ext_val_123) {
-            const _ns_val_124 = try b.decodeNormallySmallLength();
-            v.sdt_assistant_information = 2 + _ns_val_124;
+        const _ext_val_257 = try b.decodeBoolean();
+        if (_ext_val_257) {
+            const _ns_val_258 = try b.decodeNormallySmallLength();
+            const _enum_raw_259 = std.math.add(i64, 2, _ns_val_258) catch return b.fail(error.ConstraintViolation);
+            v.sdt_assistant_information = @enumFromInt(_enum_raw_259);
         } else {
-            v.sdt_assistant_information = try b.decodeConstrainedInt(0, 1);
+            v.sdt_assistant_information = @enumFromInt(try b.decodeConstrainedInt(0, 1));
         }
     } else {
         v.sdt_assistant_information = null;
     }
     if (_p_2) {
         b.setPath("SDTInformation.iE-Extensions");
-        v.ie_extensions = try runtime.decodeList(b, root.SDTInformation_ExtIEs, 1, root.maxProtocolExtensions, false, root.decode_SDTInformation_ExtIEs);
+        v.ie_extensions = try runtime.decodeList(b, root.SDTInformation_ExtIEs, 1, root.maxProtocolExtensions, false, internal.decode_SDTInformation_ExtIEs);
     } else {
         v.ie_extensions = null;
     }

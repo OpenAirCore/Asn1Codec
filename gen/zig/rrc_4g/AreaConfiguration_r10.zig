@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // AreaConfiguration_r10 is a CHOICE type
 pub const AreaConfiguration_r10 = union(enum) {
@@ -10,20 +11,37 @@ pub const AreaConfiguration_r10 = union(enum) {
     cell_global_id_list_r10: *root.CellGlobalIdList_r10,
     tracking_area_code_list_r10: *root.TrackingAreaCodeList_r10,
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
@@ -43,14 +61,14 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const AreaConfiguration_r10) runtime.
             runtime.ignore(payload);
             try b.encodeEnumerated(0, 2);
             b.setPath("AreaConfiguration_r10.cellGlobalIdList-r10");
-            try root.encode_CellGlobalIdList_r10(b, &payload.*);
+            try internal.encode_CellGlobalIdList_r10(b, &payload.*);
             return;
         },
         .tracking_area_code_list_r10 => |payload| {
             runtime.ignore(payload);
             try b.encodeEnumerated(1, 2);
             b.setPath("AreaConfiguration_r10.trackingAreaCodeList-r10");
-            try root.encode_TrackingAreaCodeList_r10(b, &payload.*);
+            try internal.encode_TrackingAreaCodeList_r10(b, &payload.*);
             return;
         },
     }
@@ -65,7 +83,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!AreaConfiguration_r10 {
         0 => {
             b.setPath("AreaConfiguration_r10.cellGlobalIdList-r10");
             var _val: root.CellGlobalIdList_r10 = undefined;
-            _val = try root.decode_CellGlobalIdList_r10(b);
+            _val = try internal.decode_CellGlobalIdList_r10(b);
             const _ptr = try b.create(root.CellGlobalIdList_r10);
             _ptr.* = _val;
             return .{ .cell_global_id_list_r10 = _ptr };
@@ -73,7 +91,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!AreaConfiguration_r10 {
         1 => {
             b.setPath("AreaConfiguration_r10.trackingAreaCodeList-r10");
             var _val: root.TrackingAreaCodeList_r10 = undefined;
-            _val = try root.decode_TrackingAreaCodeList_r10(b);
+            _val = try internal.decode_TrackingAreaCodeList_r10(b);
             const _ptr = try b.create(root.TrackingAreaCodeList_r10);
             _ptr.* = _val;
             return .{ .tracking_area_code_list_r10 = _ptr };

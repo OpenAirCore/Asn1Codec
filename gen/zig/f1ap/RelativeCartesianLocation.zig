@@ -3,30 +3,50 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
+
+pub const RelativeCartesianLocation_XYZunit = enum(i64) { mm = 0, cm = 1, dm = 2, _, };
 
 // RelativeCartesianLocation is a SEQUENCE type
 pub const RelativeCartesianLocation = struct {
-    xy_zunit: i64 = 0,
+    xy_zunit: RelativeCartesianLocation_XYZunit = @as(RelativeCartesianLocation_XYZunit, .mm),
     xvalue: i64 = 0,
     yvalue: i64 = 0,
     zvalue: i64 = 0,
     location_uncertainty: root.LocationUncertainty = .{},
     ie_extensions: ?[]root.RelativeCartesianLocation_ExtIEs = null,
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
@@ -34,12 +54,13 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const RelativeCartesianLocation) runt
     b.setPath("RelativeCartesianLocation");
     try b.encodeBoolean(v.ie_extensions != null);
     b.setPath("RelativeCartesianLocation.xYZunit");
-    if (v.xy_zunit < 3) {
+    const _enum_int_207: i64 = @intFromEnum(v.xy_zunit);
+    if (_enum_int_207 < 3) {
         try b.encodeBoolean(false);
-        try b.encodeConstrainedInt(@as(i64, v.xy_zunit), 0, 2);
+        try b.encodeConstrainedInt(_enum_int_207, 0, 2);
     } else {
         try b.encodeBoolean(true);
-        try b.encodeNormallySmallLength(@as(i64, v.xy_zunit) - 3);
+        try b.encodeNormallySmallLength(_enum_int_207 - 3);
     }
     b.setPath("RelativeCartesianLocation.xvalue");
     try b.encodeConstrainedInt(@as(i64, v.xvalue), -65536, 65535);
@@ -48,12 +69,12 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const RelativeCartesianLocation) runt
     b.setPath("RelativeCartesianLocation.zvalue");
     try b.encodeConstrainedInt(@as(i64, v.zvalue), -32768, 32767);
     b.setPath("RelativeCartesianLocation.locationUncertainty");
-    try root.encode_LocationUncertainty(b, &v.location_uncertainty);
+    try internal.encode_LocationUncertainty(b, &v.location_uncertainty);
     if (v.ie_extensions != null) {
         b.setPath("RelativeCartesianLocation.iE-Extensions");
         if (v.ie_extensions) |*val| {
             runtime.ignore(val);
-            try runtime.encodeList(b, root.RelativeCartesianLocation_ExtIEs, val.*, 1, root.maxProtocolExtensions, false, root.encode_RelativeCartesianLocation_ExtIEs);
+            try runtime.encodeList(b, root.RelativeCartesianLocation_ExtIEs, val.*, 1, root.maxProtocolExtensions, false, internal.encode_RelativeCartesianLocation_ExtIEs);
         }
     }
 }
@@ -65,12 +86,13 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!RelativeCartesianLocation {
     var v: RelativeCartesianLocation = .{};
     const _p_5 = try b.decodeBoolean();
     b.setPath("RelativeCartesianLocation.xYZunit");
-    const _ext_val_99 = try b.decodeBoolean();
-    if (_ext_val_99) {
-        const _ns_val_100 = try b.decodeNormallySmallLength();
-        v.xy_zunit = 3 + _ns_val_100;
+    const _ext_val_208 = try b.decodeBoolean();
+    if (_ext_val_208) {
+        const _ns_val_209 = try b.decodeNormallySmallLength();
+        const _enum_raw_210 = std.math.add(i64, 3, _ns_val_209) catch return b.fail(error.ConstraintViolation);
+        v.xy_zunit = @enumFromInt(_enum_raw_210);
     } else {
-        v.xy_zunit = try b.decodeConstrainedInt(0, 2);
+        v.xy_zunit = @enumFromInt(try b.decodeConstrainedInt(0, 2));
     }
     b.setPath("RelativeCartesianLocation.xvalue");
     v.xvalue = try b.decodeConstrainedInt(-65536, 65535);
@@ -79,10 +101,10 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!RelativeCartesianLocation {
     b.setPath("RelativeCartesianLocation.zvalue");
     v.zvalue = try b.decodeConstrainedInt(-32768, 32767);
     b.setPath("RelativeCartesianLocation.locationUncertainty");
-    v.location_uncertainty = try root.decode_LocationUncertainty(b);
+    v.location_uncertainty = try internal.decode_LocationUncertainty(b);
     if (_p_5) {
         b.setPath("RelativeCartesianLocation.iE-Extensions");
-        v.ie_extensions = try runtime.decodeList(b, root.RelativeCartesianLocation_ExtIEs, 1, root.maxProtocolExtensions, false, root.decode_RelativeCartesianLocation_ExtIEs);
+        v.ie_extensions = try runtime.decodeList(b, root.RelativeCartesianLocation_ExtIEs, 1, root.maxProtocolExtensions, false, internal.decode_RelativeCartesianLocation_ExtIEs);
     } else {
         v.ie_extensions = null;
     }

@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // AreaOfInterest is a SEQUENCE type
 pub const AreaOfInterest = struct {
@@ -14,20 +15,37 @@ pub const AreaOfInterest = struct {
     unknown_extension_raw: runtime.BitString = .{},
     pub fn useTypedExtensions(self: *@This()) void { self.unknown_extension_raw = .{}; }
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
@@ -43,28 +61,28 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const AreaOfInterest) runtime.Error!v
         b.setPath("AreaOfInterest.areaOfInterestTAIList");
         if (v.area_of_interest_tai_list) |*val| {
             runtime.ignore(val);
-            try root.encode_AreaOfInterestTAIList(b, &val.*);
+            try internal.encode_AreaOfInterestTAIList(b, &val.*);
         }
     }
     if (v.area_of_interest_cell_list != null) {
         b.setPath("AreaOfInterest.areaOfInterestCellList");
         if (v.area_of_interest_cell_list) |*val| {
             runtime.ignore(val);
-            try root.encode_AreaOfInterestCellList(b, &val.*);
+            try internal.encode_AreaOfInterestCellList(b, &val.*);
         }
     }
     if (v.area_of_interest_ran_node_list != null) {
         b.setPath("AreaOfInterest.areaOfInterestRANNodeList");
         if (v.area_of_interest_ran_node_list) |*val| {
             runtime.ignore(val);
-            try root.encode_AreaOfInterestRANNodeList(b, &val.*);
+            try internal.encode_AreaOfInterestRANNodeList(b, &val.*);
         }
     }
     if (v.ie_extensions != null) {
         b.setPath("AreaOfInterest.iE-Extensions");
         if (v.ie_extensions) |*val| {
             runtime.ignore(val);
-            try runtime.encodeList(b, root.AreaOfInterest_ExtIEs, val.*, 1, root.maxProtocolExtensions, false, root.encode_AreaOfInterest_ExtIEs);
+            try runtime.encodeList(b, root.AreaOfInterest_ExtIEs, val.*, 1, root.maxProtocolExtensions, false, internal.encode_AreaOfInterest_ExtIEs);
         }
     }
     if (has_extensions) {
@@ -104,25 +122,25 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!AreaOfInterest {
     const _p_3 = try b.decodeBoolean();
     if (_p_0) {
         b.setPath("AreaOfInterest.areaOfInterestTAIList");
-        v.area_of_interest_tai_list = try root.decode_AreaOfInterestTAIList(b);
+        v.area_of_interest_tai_list = try internal.decode_AreaOfInterestTAIList(b);
     } else {
         v.area_of_interest_tai_list = null;
     }
     if (_p_1) {
         b.setPath("AreaOfInterest.areaOfInterestCellList");
-        v.area_of_interest_cell_list = try root.decode_AreaOfInterestCellList(b);
+        v.area_of_interest_cell_list = try internal.decode_AreaOfInterestCellList(b);
     } else {
         v.area_of_interest_cell_list = null;
     }
     if (_p_2) {
         b.setPath("AreaOfInterest.areaOfInterestRANNodeList");
-        v.area_of_interest_ran_node_list = try root.decode_AreaOfInterestRANNodeList(b);
+        v.area_of_interest_ran_node_list = try internal.decode_AreaOfInterestRANNodeList(b);
     } else {
         v.area_of_interest_ran_node_list = null;
     }
     if (_p_3) {
         b.setPath("AreaOfInterest.iE-Extensions");
-        v.ie_extensions = try runtime.decodeList(b, root.AreaOfInterest_ExtIEs, 1, root.maxProtocolExtensions, false, root.decode_AreaOfInterest_ExtIEs);
+        v.ie_extensions = try runtime.decodeList(b, root.AreaOfInterest_ExtIEs, 1, root.maxProtocolExtensions, false, internal.decode_AreaOfInterest_ExtIEs);
     } else {
         v.ie_extensions = null;
     }

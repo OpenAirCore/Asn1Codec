@@ -3,6 +3,10 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
+
+pub const RadioResourceConfigCommonSCell_r10_Harq_ReferenceConfig_r14 = enum(i64) { sa2 = 0, sa4 = 1, sa5 = 2, };
+pub const RadioResourceConfigCommonSCell_r10_SoundingRS_FlexibleTiming_r14 = enum(i64) { true = 0, };
 
 // RadioResourceConfigCommonSCell_r10 is a SEQUENCE type
 pub const RadioResourceConfigCommonSCell_r10 = struct {
@@ -19,8 +23,8 @@ pub const RadioResourceConfigCommonSCell_r10 = struct {
     high_speed_config_s_cell_r14: ?root.HighSpeedConfigSCell_r14 = null,
     prach_config_v1430: ?root.PRACH_Config_v1430 = null,
     ul_configuration_r14: ?root.RadioResourceConfigCommonSCell_r10_Ul_Configuration_r14 = null,
-    harq_reference_config_r14: ?i64 = null,
-    sounding_rs_flexible_timing_r14: ?i64 = null,
+    harq_reference_config_r14: ?RadioResourceConfigCommonSCell_r10_Harq_ReferenceConfig_r14 = null,
+    sounding_rs_flexible_timing_r14: ?RadioResourceConfigCommonSCell_r10_SoundingRS_FlexibleTiming_r14 = null,
     mbsfn_subframe_config_list_v1430: ?root.MBSFN_SubframeConfigList_v1430 = null,
     uplink_power_control_common_s_cell_v1530: ?root.UplinkPowerControlCommon_v1530 = null,
     high_speed_enh_meas_flag_s_cell_r16: ?bool = null,
@@ -28,20 +32,37 @@ pub const RadioResourceConfigCommonSCell_r10 = struct {
     unknown_extension_raw: runtime.BitString = .{},
     pub fn useTypedExtensions(self: *@This()) void { self.unknown_extension_raw = .{}; }
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
@@ -67,12 +88,12 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const RadioResourceConfigCommonSCell_
     try b.encodeBoolean(has_extensions);
     try b.encodeBoolean(v.ul_configuration_r10 != null);
     b.setPath("RadioResourceConfigCommonSCell_r10.nonUL-Configuration-r10");
-    try root.encode_RadioResourceConfigCommonSCell_r10_NonUL_Configuration_r10(b, &v.non_ul_configuration_r10);
+    try internal.encode_RadioResourceConfigCommonSCell_r10_NonUL_Configuration_r10(b, &v.non_ul_configuration_r10);
     if (v.ul_configuration_r10 != null) {
         b.setPath("RadioResourceConfigCommonSCell_r10.ul-Configuration-r10");
         if (v.ul_configuration_r10) |*val| {
             runtime.ignore(val);
-            try root.encode_RadioResourceConfigCommonSCell_r10_Ul_Configuration_r10(b, &val.*);
+            try internal.encode_RadioResourceConfigCommonSCell_r10_Ul_Configuration_r10(b, &val.*);
         }
     }
     if (has_extensions) {
@@ -102,7 +123,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const RadioResourceConfigCommonSCell_
                 group_payload_0.setPath("RadioResourceConfigCommonSCell_r10.ul-CarrierFreq-v1090");
                 if (v.ul_carrier_freq_v1090) |*val| {
                     runtime.ignore(val);
-                    try root.encode_ARFCN_ValueEUTRA_v9e0(group_payload_0, &val.*);
+                    try internal.encode_ARFCN_ValueEUTRA_v9e0(group_payload_0, &val.*);
                 }
             }
             const _group_bytes = group_payload_0.bytes();
@@ -126,28 +147,28 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const RadioResourceConfigCommonSCell_
                 group_payload_1.setPath("RadioResourceConfigCommonSCell_r10.rach-ConfigCommonSCell-r11");
                 if (v.rach_config_common_s_cell_r11) |*val| {
                     runtime.ignore(val);
-                    try root.encode_RACH_ConfigCommonSCell_r11(group_payload_1, &val.*);
+                    try internal.encode_RACH_ConfigCommonSCell_r11(group_payload_1, &val.*);
                 }
             }
             if (v.prach_config_s_cell_r11 != null) {
                 group_payload_1.setPath("RadioResourceConfigCommonSCell_r10.prach-ConfigSCell-r11");
                 if (v.prach_config_s_cell_r11) |*val| {
                     runtime.ignore(val);
-                    try root.encode_PRACH_Config(group_payload_1, &val.*);
+                    try internal.encode_PRACH_Config(group_payload_1, &val.*);
                 }
             }
             if (v.tdd_config_v1130 != null) {
                 group_payload_1.setPath("RadioResourceConfigCommonSCell_r10.tdd-Config-v1130");
                 if (v.tdd_config_v1130) |*val| {
                     runtime.ignore(val);
-                    try root.encode_TDD_Config_v1130(group_payload_1, &val.*);
+                    try internal.encode_TDD_Config_v1130(group_payload_1, &val.*);
                 }
             }
             if (v.uplink_power_control_common_s_cell_v1130 != null) {
                 group_payload_1.setPath("RadioResourceConfigCommonSCell_r10.uplinkPowerControlCommonSCell-v1130");
                 if (v.uplink_power_control_common_s_cell_v1130) |*val| {
                     runtime.ignore(val);
-                    try root.encode_UplinkPowerControlCommonSCell_v1130(group_payload_1, &val.*);
+                    try internal.encode_UplinkPowerControlCommonSCell_v1130(group_payload_1, &val.*);
                 }
             }
             const _group_bytes = group_payload_1.bytes();
@@ -168,7 +189,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const RadioResourceConfigCommonSCell_
                 group_payload_2.setPath("RadioResourceConfigCommonSCell_r10.pusch-ConfigCommon-v1270");
                 if (v.pusch_config_common_v1270) |*val| {
                     runtime.ignore(val);
-                    try root.encode_PUSCH_ConfigCommon_v1270(group_payload_2, &val.*);
+                    try internal.encode_PUSCH_ConfigCommon_v1270(group_payload_2, &val.*);
                 }
             }
             const _group_bytes = group_payload_2.bytes();
@@ -190,14 +211,14 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const RadioResourceConfigCommonSCell_
                 group_payload_3.setPath("RadioResourceConfigCommonSCell_r10.pucch-ConfigCommon-r13");
                 if (v.pucch_config_common_r13) |*val| {
                     runtime.ignore(val);
-                    try root.encode_PUCCH_ConfigCommon(group_payload_3, &val.*);
+                    try internal.encode_PUCCH_ConfigCommon(group_payload_3, &val.*);
                 }
             }
             if (v.uplink_power_control_common_s_cell_v1310 != null) {
                 group_payload_3.setPath("RadioResourceConfigCommonSCell_r10.uplinkPowerControlCommonSCell-v1310");
                 if (v.uplink_power_control_common_s_cell_v1310) |*val| {
                     runtime.ignore(val);
-                    try root.encode_UplinkPowerControlCommonSCell_v1310(group_payload_3, &val.*);
+                    try internal.encode_UplinkPowerControlCommonSCell_v1310(group_payload_3, &val.*);
                 }
             }
             const _group_bytes = group_payload_3.bytes();
@@ -222,35 +243,37 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const RadioResourceConfigCommonSCell_
                 group_payload_4.setPath("RadioResourceConfigCommonSCell_r10.highSpeedConfigSCell-r14");
                 if (v.high_speed_config_s_cell_r14) |*val| {
                     runtime.ignore(val);
-                    try root.encode_HighSpeedConfigSCell_r14(group_payload_4, &val.*);
+                    try internal.encode_HighSpeedConfigSCell_r14(group_payload_4, &val.*);
                 }
             }
             if (v.prach_config_v1430 != null) {
                 group_payload_4.setPath("RadioResourceConfigCommonSCell_r10.prach-Config-v1430");
                 if (v.prach_config_v1430) |*val| {
                     runtime.ignore(val);
-                    try root.encode_PRACH_Config_v1430(group_payload_4, &val.*);
+                    try internal.encode_PRACH_Config_v1430(group_payload_4, &val.*);
                 }
             }
             if (v.ul_configuration_r14 != null) {
                 group_payload_4.setPath("RadioResourceConfigCommonSCell_r10.ul-Configuration-r14");
                 if (v.ul_configuration_r14) |*val| {
                     runtime.ignore(val);
-                    try root.encode_RadioResourceConfigCommonSCell_r10_Ul_Configuration_r14(group_payload_4, &val.*);
+                    try internal.encode_RadioResourceConfigCommonSCell_r10_Ul_Configuration_r14(group_payload_4, &val.*);
                 }
             }
             if (v.harq_reference_config_r14 != null) {
                 group_payload_4.setPath("RadioResourceConfigCommonSCell_r10.harq-ReferenceConfig-r14");
                 if (v.harq_reference_config_r14) |*val| {
                     runtime.ignore(val);
-                    try group_payload_4.encodeEnumerated(@as(i64, val.*), 3);
+                    const _enum_int_450: i64 = @intFromEnum(val.*);
+                    try group_payload_4.encodeEnumerated(_enum_int_450, 3);
                 }
             }
             if (v.sounding_rs_flexible_timing_r14 != null) {
                 group_payload_4.setPath("RadioResourceConfigCommonSCell_r10.soundingRS-FlexibleTiming-r14");
                 if (v.sounding_rs_flexible_timing_r14) |*val| {
                     runtime.ignore(val);
-                    try group_payload_4.encodeEnumerated(@as(i64, val.*), 1);
+                    const _enum_int_451: i64 = @intFromEnum(val.*);
+                    try group_payload_4.encodeEnumerated(_enum_int_451, 1);
                 }
             }
             const _group_bytes = group_payload_4.bytes();
@@ -271,7 +294,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const RadioResourceConfigCommonSCell_
                 group_payload_5.setPath("RadioResourceConfigCommonSCell_r10.mbsfn-SubframeConfigList-v1430");
                 if (v.mbsfn_subframe_config_list_v1430) |*val| {
                     runtime.ignore(val);
-                    try root.encode_MBSFN_SubframeConfigList_v1430(group_payload_5, &val.*);
+                    try internal.encode_MBSFN_SubframeConfigList_v1430(group_payload_5, &val.*);
                 }
             }
             const _group_bytes = group_payload_5.bytes();
@@ -292,7 +315,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const RadioResourceConfigCommonSCell_
                 group_payload_6.setPath("RadioResourceConfigCommonSCell_r10.uplinkPowerControlCommonSCell-v1530");
                 if (v.uplink_power_control_common_s_cell_v1530) |*val| {
                     runtime.ignore(val);
-                    try root.encode_UplinkPowerControlCommon_v1530(group_payload_6, &val.*);
+                    try internal.encode_UplinkPowerControlCommon_v1530(group_payload_6, &val.*);
                 }
             }
             const _group_bytes = group_payload_6.bytes();
@@ -343,10 +366,10 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!RadioResourceConfigCommonSC
     const has_extensions = try b.decodeBoolean();
     const _p_1 = try b.decodeBoolean();
     b.setPath("RadioResourceConfigCommonSCell_r10.nonUL-Configuration-r10");
-    v.non_ul_configuration_r10 = try root.decode_RadioResourceConfigCommonSCell_r10_NonUL_Configuration_r10(b);
+    v.non_ul_configuration_r10 = try internal.decode_RadioResourceConfigCommonSCell_r10_NonUL_Configuration_r10(b);
     if (_p_1) {
         b.setPath("RadioResourceConfigCommonSCell_r10.ul-Configuration-r10");
-        v.ul_configuration_r10 = try root.decode_RadioResourceConfigCommonSCell_r10_Ul_Configuration_r10(b);
+        v.ul_configuration_r10 = try internal.decode_RadioResourceConfigCommonSCell_r10_Ul_Configuration_r10(b);
     } else {
         v.ul_configuration_r10 = null;
     }
@@ -392,7 +415,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!RadioResourceConfigCommonSC
                     const p_0 = try payload.decodeBoolean();
                     if (p_0) {
                         payload.setPath("RadioResourceConfigCommonSCell_r10.ul-CarrierFreq-v1090");
-                        v.ul_carrier_freq_v1090 = try root.decode_ARFCN_ValueEUTRA_v9e0(payload);
+                        v.ul_carrier_freq_v1090 = try internal.decode_ARFCN_ValueEUTRA_v9e0(payload);
                     } else {
                         v.ul_carrier_freq_v1090 = null;
                     }
@@ -404,25 +427,25 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!RadioResourceConfigCommonSC
                     const p_3 = try payload.decodeBoolean();
                     if (p_0) {
                         payload.setPath("RadioResourceConfigCommonSCell_r10.rach-ConfigCommonSCell-r11");
-                        v.rach_config_common_s_cell_r11 = try root.decode_RACH_ConfigCommonSCell_r11(payload);
+                        v.rach_config_common_s_cell_r11 = try internal.decode_RACH_ConfigCommonSCell_r11(payload);
                     } else {
                         v.rach_config_common_s_cell_r11 = null;
                     }
                     if (p_1) {
                         payload.setPath("RadioResourceConfigCommonSCell_r10.prach-ConfigSCell-r11");
-                        v.prach_config_s_cell_r11 = try root.decode_PRACH_Config(payload);
+                        v.prach_config_s_cell_r11 = try internal.decode_PRACH_Config(payload);
                     } else {
                         v.prach_config_s_cell_r11 = null;
                     }
                     if (p_2) {
                         payload.setPath("RadioResourceConfigCommonSCell_r10.tdd-Config-v1130");
-                        v.tdd_config_v1130 = try root.decode_TDD_Config_v1130(payload);
+                        v.tdd_config_v1130 = try internal.decode_TDD_Config_v1130(payload);
                     } else {
                         v.tdd_config_v1130 = null;
                     }
                     if (p_3) {
                         payload.setPath("RadioResourceConfigCommonSCell_r10.uplinkPowerControlCommonSCell-v1130");
-                        v.uplink_power_control_common_s_cell_v1130 = try root.decode_UplinkPowerControlCommonSCell_v1130(payload);
+                        v.uplink_power_control_common_s_cell_v1130 = try internal.decode_UplinkPowerControlCommonSCell_v1130(payload);
                     } else {
                         v.uplink_power_control_common_s_cell_v1130 = null;
                     }
@@ -431,7 +454,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!RadioResourceConfigCommonSC
                     const p_0 = try payload.decodeBoolean();
                     if (p_0) {
                         payload.setPath("RadioResourceConfigCommonSCell_r10.pusch-ConfigCommon-v1270");
-                        v.pusch_config_common_v1270 = try root.decode_PUSCH_ConfigCommon_v1270(payload);
+                        v.pusch_config_common_v1270 = try internal.decode_PUSCH_ConfigCommon_v1270(payload);
                     } else {
                         v.pusch_config_common_v1270 = null;
                     }
@@ -441,13 +464,13 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!RadioResourceConfigCommonSC
                     const p_1 = try payload.decodeBoolean();
                     if (p_0) {
                         payload.setPath("RadioResourceConfigCommonSCell_r10.pucch-ConfigCommon-r13");
-                        v.pucch_config_common_r13 = try root.decode_PUCCH_ConfigCommon(payload);
+                        v.pucch_config_common_r13 = try internal.decode_PUCCH_ConfigCommon(payload);
                     } else {
                         v.pucch_config_common_r13 = null;
                     }
                     if (p_1) {
                         payload.setPath("RadioResourceConfigCommonSCell_r10.uplinkPowerControlCommonSCell-v1310");
-                        v.uplink_power_control_common_s_cell_v1310 = try root.decode_UplinkPowerControlCommonSCell_v1310(payload);
+                        v.uplink_power_control_common_s_cell_v1310 = try internal.decode_UplinkPowerControlCommonSCell_v1310(payload);
                     } else {
                         v.uplink_power_control_common_s_cell_v1310 = null;
                     }
@@ -460,31 +483,31 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!RadioResourceConfigCommonSC
                     const p_4 = try payload.decodeBoolean();
                     if (p_0) {
                         payload.setPath("RadioResourceConfigCommonSCell_r10.highSpeedConfigSCell-r14");
-                        v.high_speed_config_s_cell_r14 = try root.decode_HighSpeedConfigSCell_r14(payload);
+                        v.high_speed_config_s_cell_r14 = try internal.decode_HighSpeedConfigSCell_r14(payload);
                     } else {
                         v.high_speed_config_s_cell_r14 = null;
                     }
                     if (p_1) {
                         payload.setPath("RadioResourceConfigCommonSCell_r10.prach-Config-v1430");
-                        v.prach_config_v1430 = try root.decode_PRACH_Config_v1430(payload);
+                        v.prach_config_v1430 = try internal.decode_PRACH_Config_v1430(payload);
                     } else {
                         v.prach_config_v1430 = null;
                     }
                     if (p_2) {
                         payload.setPath("RadioResourceConfigCommonSCell_r10.ul-Configuration-r14");
-                        v.ul_configuration_r14 = try root.decode_RadioResourceConfigCommonSCell_r10_Ul_Configuration_r14(payload);
+                        v.ul_configuration_r14 = try internal.decode_RadioResourceConfigCommonSCell_r10_Ul_Configuration_r14(payload);
                     } else {
                         v.ul_configuration_r14 = null;
                     }
                     if (p_3) {
                         payload.setPath("RadioResourceConfigCommonSCell_r10.harq-ReferenceConfig-r14");
-                        v.harq_reference_config_r14 = try payload.decodeEnumerated(3);
+                        v.harq_reference_config_r14 = @enumFromInt(try payload.decodeEnumerated(3));
                     } else {
                         v.harq_reference_config_r14 = null;
                     }
                     if (p_4) {
                         payload.setPath("RadioResourceConfigCommonSCell_r10.soundingRS-FlexibleTiming-r14");
-                        v.sounding_rs_flexible_timing_r14 = try payload.decodeEnumerated(1);
+                        v.sounding_rs_flexible_timing_r14 = @enumFromInt(try payload.decodeEnumerated(1));
                     } else {
                         v.sounding_rs_flexible_timing_r14 = null;
                     }
@@ -493,7 +516,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!RadioResourceConfigCommonSC
                     const p_0 = try payload.decodeBoolean();
                     if (p_0) {
                         payload.setPath("RadioResourceConfigCommonSCell_r10.mbsfn-SubframeConfigList-v1430");
-                        v.mbsfn_subframe_config_list_v1430 = try root.decode_MBSFN_SubframeConfigList_v1430(payload);
+                        v.mbsfn_subframe_config_list_v1430 = try internal.decode_MBSFN_SubframeConfigList_v1430(payload);
                     } else {
                         v.mbsfn_subframe_config_list_v1430 = null;
                     }
@@ -502,7 +525,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!RadioResourceConfigCommonSC
                     const p_0 = try payload.decodeBoolean();
                     if (p_0) {
                         payload.setPath("RadioResourceConfigCommonSCell_r10.uplinkPowerControlCommonSCell-v1530");
-                        v.uplink_power_control_common_s_cell_v1530 = try root.decode_UplinkPowerControlCommon_v1530(payload);
+                        v.uplink_power_control_common_s_cell_v1530 = try internal.decode_UplinkPowerControlCommon_v1530(payload);
                     } else {
                         v.uplink_power_control_common_s_cell_v1530 = null;
                     }

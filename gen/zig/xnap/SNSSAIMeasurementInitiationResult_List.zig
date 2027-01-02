@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // SNSSAIMeasurementInitiationResult_List is a SEQUENCE OF type
 pub const SNSSAIMeasurementInitiationResult_List = []root.SNSSAIMeasurementInitiationResult_Item;
@@ -11,7 +12,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const SNSSAIMeasurementInitiationResu
     b.setPath("SNSSAIMeasurementInitiationResult_List");
     try runtime.encodeList(b, root.SNSSAIMeasurementInitiationResult_Item, v.*, 1, root.maxnoofSliceItems, false, struct {
         fn item(enc: *runtime.Encoder, item_val: *const root.SNSSAIMeasurementInitiationResult_Item) runtime.Error!void {
-            try root.encode_SNSSAIMeasurementInitiationResult_Item(enc, &item_val.*);
+            try internal.encode_SNSSAIMeasurementInitiationResult_Item(enc, &item_val.*);
         }
     }.item);
 }
@@ -22,7 +23,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SNSSAIMeasurementInitiation
     b.setPath("SNSSAIMeasurementInitiationResult_List");
     return try runtime.decodeList(b, root.SNSSAIMeasurementInitiationResult_Item, 1, root.maxnoofSliceItems, false, struct {
         fn item(dec: *runtime.Decoder) runtime.Error!root.SNSSAIMeasurementInitiationResult_Item {
-            return try root.decode_SNSSAIMeasurementInitiationResult_Item(dec);
+            return try internal.decode_SNSSAIMeasurementInitiationResult_Item(dec);
         }
     }.item);
 }

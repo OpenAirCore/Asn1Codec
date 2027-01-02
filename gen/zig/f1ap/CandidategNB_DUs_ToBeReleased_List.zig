@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // CandidategNB_DUs_ToBeReleased_List is a SEQUENCE OF type
 pub const CandidategNB_DUs_ToBeReleased_List = []root.CandidategNB_DUs_ToBeReleased_Item;
@@ -11,7 +12,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const CandidategNB_DUs_ToBeReleased_L
     b.setPath("CandidategNB_DUs_ToBeReleased_List");
     try runtime.encodeList(b, root.CandidategNB_DUs_ToBeReleased_Item, v.*, 1, root.maxnoofCandidategNBDUs, false, struct {
         fn item(enc: *runtime.Encoder, item_val: *const root.CandidategNB_DUs_ToBeReleased_Item) runtime.Error!void {
-            try root.encode_CandidategNB_DUs_ToBeReleased_Item(enc, &item_val.*);
+            try internal.encode_CandidategNB_DUs_ToBeReleased_Item(enc, &item_val.*);
         }
     }.item);
 }
@@ -22,7 +23,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!CandidategNB_DUs_ToBeReleas
     b.setPath("CandidategNB_DUs_ToBeReleased_List");
     return try runtime.decodeList(b, root.CandidategNB_DUs_ToBeReleased_Item, 1, root.maxnoofCandidategNBDUs, false, struct {
         fn item(dec: *runtime.Decoder) runtime.Error!root.CandidategNB_DUs_ToBeReleased_Item {
-            return try root.decode_CandidategNB_DUs_ToBeReleased_Item(dec);
+            return try internal.decode_CandidategNB_DUs_ToBeReleased_Item(dec);
         }
     }.item);
 }

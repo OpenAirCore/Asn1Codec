@@ -3,18 +3,30 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // PagingPriority is an ENUMERATED type
-pub const PagingPriority = i64;
+pub const PagingPriority = enum(i64) {
+    priolevel1 = 0,
+    priolevel2 = 1,
+    priolevel3 = 2,
+    priolevel4 = 3,
+    priolevel5 = 4,
+    priolevel6 = 5,
+    priolevel7 = 6,
+    priolevel8 = 7,
+    _,
+};
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const PagingPriority) runtime.Error!void {
     b.setPath("PagingPriority");
-    if (v.* < 8) {
+    const _int: i64 = @intFromEnum(v.*);
+    if (_int < 8) {
         try b.encodeBoolean(false);
-        try b.encodeConstrainedInt(v.*, 0, 7);
+        try b.encodeConstrainedInt(_int, 0, 7);
     } else {
         try b.encodeBoolean(true);
-        try b.encodeNormallySmallLength(v.* - 8);
+        try b.encodeNormallySmallLength(_int - 8);
     }
 }
 
@@ -25,9 +37,21 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!PagingPriority {
     const ext = try b.decodeBoolean();
     if (ext) {
         const ns = try b.decodeNormallySmallLength();
-        return 8 + ns;
+        const _raw = std.math.add(i64, 8, ns) catch return b.fail(error.ConstraintViolation);
+        return @enumFromInt(_raw);
     }
-    return try b.decodeConstrainedInt(0, 7);
+    const _raw = try b.decodeConstrainedInt(0, 7);
+    return switch (_raw) {
+        0 => .priolevel1,
+        1 => .priolevel2,
+        2 => .priolevel3,
+        3 => .priolevel4,
+        4 => .priolevel5,
+        5 => .priolevel6,
+        6 => .priolevel7,
+        7 => .priolevel8,
+        else => return b.fail(error.InvalidEnum),
+    };
 }
 
 pub fn validateImpl(v: *const PagingPriority) runtime.Error!void { _ = v; }

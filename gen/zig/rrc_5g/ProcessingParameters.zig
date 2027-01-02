@@ -3,26 +3,46 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
+
+pub const ProcessingParameters_Fallback = enum(i64) { sc = 0, cap1_only = 1, };
 
 // ProcessingParameters is a SEQUENCE type
 pub const ProcessingParameters = struct {
-    fallback: i64 = 0,
+    fallback: ProcessingParameters_Fallback = @as(ProcessingParameters_Fallback, .sc),
     different_tb_per_slot: ?root.ProcessingParameters_DifferentTB_PerSlot = null,
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
@@ -30,12 +50,13 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const ProcessingParameters) runtime.E
     b.setPath("ProcessingParameters");
     try b.encodeBoolean(v.different_tb_per_slot != null);
     b.setPath("ProcessingParameters.fallback");
-    try b.encodeEnumerated(@as(i64, v.fallback), 2);
+    const _enum_int_1477: i64 = @intFromEnum(v.fallback);
+    try b.encodeEnumerated(_enum_int_1477, 2);
     if (v.different_tb_per_slot != null) {
         b.setPath("ProcessingParameters.differentTB-PerSlot");
         if (v.different_tb_per_slot) |*val| {
             runtime.ignore(val);
-            try root.encode_ProcessingParameters_DifferentTB_PerSlot(b, &val.*);
+            try internal.encode_ProcessingParameters_DifferentTB_PerSlot(b, &val.*);
         }
     }
 }
@@ -47,10 +68,10 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!ProcessingParameters {
     var v: ProcessingParameters = .{};
     const _p_1 = try b.decodeBoolean();
     b.setPath("ProcessingParameters.fallback");
-    v.fallback = try b.decodeEnumerated(2);
+    v.fallback = @enumFromInt(try b.decodeEnumerated(2));
     if (_p_1) {
         b.setPath("ProcessingParameters.differentTB-PerSlot");
-        v.different_tb_per_slot = try root.decode_ProcessingParameters_DifferentTB_PerSlot(b);
+        v.different_tb_per_slot = try internal.decode_ProcessingParameters_DifferentTB_PerSlot(b);
     } else {
         v.different_tb_per_slot = null;
     }

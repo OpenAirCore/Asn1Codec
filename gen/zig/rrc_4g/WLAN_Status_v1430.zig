@@ -3,20 +3,30 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // WLAN_Status_v1430 is an ENUMERATED type
-pub const WLAN_Status_v1430 = i64;
+pub const WLAN_Status_v1430 = enum(i64) {
+    suspended = 0,
+    resumed = 1,
+};
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const WLAN_Status_v1430) runtime.Error!void {
     b.setPath("WLAN_Status_v1430");
-    try b.encodeEnumerated(v.*, 2);
+    const _int: i64 = @intFromEnum(v.*);
+    try b.encodeEnumerated(_int, 2);
 }
 
 pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!WLAN_Status_v1430 {
     try b.enter();
     defer b.leave();
     b.setPath("WLAN_Status_v1430");
-    return try b.decodeEnumerated(2);
+    const _raw = try b.decodeEnumerated(2);
+    return switch (_raw) {
+        0 => .suspended,
+        1 => .resumed,
+        else => return b.fail(error.InvalidEnum),
+    };
 }
 
 pub fn validateImpl(v: *const WLAN_Status_v1430) runtime.Error!void { _ = v; }

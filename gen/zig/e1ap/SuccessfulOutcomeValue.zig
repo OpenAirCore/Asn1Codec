@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // SuccessfulOutcomeValue is a CHOICE type
 pub const SuccessfulOutcomeValue = union(enum) {
@@ -29,20 +30,37 @@ pub const SuccessfulOutcomeValue = union(enum) {
     mc_bearer_context_release_complete: *root.MCBearerContextReleaseComplete,
     data_collection_response: *root.DataCollectionResponse,
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
@@ -80,67 +98,67 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const SuccessfulOutcomeValue) runtime
     switch (v.*) {
         .none => {},
         .reset_acknowledge => |payload| {
-            try root.encode_ResetAcknowledge(b, payload);
+            try internal.encode_ResetAcknowledge(b, payload);
         },
         .gnb_cu_up_e1_setup_response => |payload| {
-            try root.encode_GNB_CU_UP_E1SetupResponse(b, payload);
+            try internal.encode_GNB_CU_UP_E1SetupResponse(b, payload);
         },
         .gnb_cu_cp_e1_setup_response => |payload| {
-            try root.encode_GNB_CU_CP_E1SetupResponse(b, payload);
+            try internal.encode_GNB_CU_CP_E1SetupResponse(b, payload);
         },
         .gnb_cu_up_configuration_update_acknowledge => |payload| {
-            try root.encode_GNB_CU_UP_ConfigurationUpdateAcknowledge(b, payload);
+            try internal.encode_GNB_CU_UP_ConfigurationUpdateAcknowledge(b, payload);
         },
         .gnb_cu_cp_configuration_update_acknowledge => |payload| {
-            try root.encode_GNB_CU_CP_ConfigurationUpdateAcknowledge(b, payload);
+            try internal.encode_GNB_CU_CP_ConfigurationUpdateAcknowledge(b, payload);
         },
         .e1_release_response => |payload| {
-            try root.encode_E1ReleaseResponse(b, payload);
+            try internal.encode_E1ReleaseResponse(b, payload);
         },
         .bearer_context_setup_response => |payload| {
-            try root.encode_BearerContextSetupResponse(b, payload);
+            try internal.encode_BearerContextSetupResponse(b, payload);
         },
         .bearer_context_modification_response => |payload| {
-            try root.encode_BearerContextModificationResponse(b, payload);
+            try internal.encode_BearerContextModificationResponse(b, payload);
         },
         .bearer_context_modification_confirm => |payload| {
-            try root.encode_BearerContextModificationConfirm(b, payload);
+            try internal.encode_BearerContextModificationConfirm(b, payload);
         },
         .bearer_context_release_complete => |payload| {
-            try root.encode_BearerContextReleaseComplete(b, payload);
+            try internal.encode_BearerContextReleaseComplete(b, payload);
         },
         .resource_status_response => |payload| {
-            try root.encode_ResourceStatusResponse(b, payload);
+            try internal.encode_ResourceStatusResponse(b, payload);
         },
         .iab_uptnl_address_update_acknowledge => |payload| {
-            try root.encode_IAB_UPTNLAddressUpdateAcknowledge(b, payload);
+            try internal.encode_IAB_UPTNLAddressUpdateAcknowledge(b, payload);
         },
         .bc_bearer_context_setup_response => |payload| {
-            try root.encode_BCBearerContextSetupResponse(b, payload);
+            try internal.encode_BCBearerContextSetupResponse(b, payload);
         },
         .bc_bearer_context_modification_response => |payload| {
-            try root.encode_BCBearerContextModificationResponse(b, payload);
+            try internal.encode_BCBearerContextModificationResponse(b, payload);
         },
         .bc_bearer_context_modification_confirm => |payload| {
-            try root.encode_BCBearerContextModificationConfirm(b, payload);
+            try internal.encode_BCBearerContextModificationConfirm(b, payload);
         },
         .bc_bearer_context_release_complete => |payload| {
-            try root.encode_BCBearerContextReleaseComplete(b, payload);
+            try internal.encode_BCBearerContextReleaseComplete(b, payload);
         },
         .mc_bearer_context_setup_response => |payload| {
-            try root.encode_MCBearerContextSetupResponse(b, payload);
+            try internal.encode_MCBearerContextSetupResponse(b, payload);
         },
         .mc_bearer_context_modification_response => |payload| {
-            try root.encode_MCBearerContextModificationResponse(b, payload);
+            try internal.encode_MCBearerContextModificationResponse(b, payload);
         },
         .mc_bearer_context_modification_confirm => |payload| {
-            try root.encode_MCBearerContextModificationConfirm(b, payload);
+            try internal.encode_MCBearerContextModificationConfirm(b, payload);
         },
         .mc_bearer_context_release_complete => |payload| {
-            try root.encode_MCBearerContextReleaseComplete(b, payload);
+            try internal.encode_MCBearerContextReleaseComplete(b, payload);
         },
         .data_collection_response => |payload| {
-            try root.encode_DataCollectionResponse(b, payload);
+            try internal.encode_DataCollectionResponse(b, payload);
         },
     }
 }
@@ -153,147 +171,147 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SuccessfulOutcomeValue {
     switch (idx) {
         0 => {
             var val_tmp: root.ResetAcknowledge = undefined;
-            val_tmp = try root.decode_ResetAcknowledge(b);
+            val_tmp = try internal.decode_ResetAcknowledge(b);
             const ptr = try b.create(root.ResetAcknowledge);
             ptr.* = val_tmp;
             return .{ .reset_acknowledge = ptr };
         },
         1 => {
             var val_tmp: root.GNB_CU_UP_E1SetupResponse = undefined;
-            val_tmp = try root.decode_GNB_CU_UP_E1SetupResponse(b);
+            val_tmp = try internal.decode_GNB_CU_UP_E1SetupResponse(b);
             const ptr = try b.create(root.GNB_CU_UP_E1SetupResponse);
             ptr.* = val_tmp;
             return .{ .gnb_cu_up_e1_setup_response = ptr };
         },
         2 => {
             var val_tmp: root.GNB_CU_CP_E1SetupResponse = undefined;
-            val_tmp = try root.decode_GNB_CU_CP_E1SetupResponse(b);
+            val_tmp = try internal.decode_GNB_CU_CP_E1SetupResponse(b);
             const ptr = try b.create(root.GNB_CU_CP_E1SetupResponse);
             ptr.* = val_tmp;
             return .{ .gnb_cu_cp_e1_setup_response = ptr };
         },
         3 => {
             var val_tmp: root.GNB_CU_UP_ConfigurationUpdateAcknowledge = undefined;
-            val_tmp = try root.decode_GNB_CU_UP_ConfigurationUpdateAcknowledge(b);
+            val_tmp = try internal.decode_GNB_CU_UP_ConfigurationUpdateAcknowledge(b);
             const ptr = try b.create(root.GNB_CU_UP_ConfigurationUpdateAcknowledge);
             ptr.* = val_tmp;
             return .{ .gnb_cu_up_configuration_update_acknowledge = ptr };
         },
         4 => {
             var val_tmp: root.GNB_CU_CP_ConfigurationUpdateAcknowledge = undefined;
-            val_tmp = try root.decode_GNB_CU_CP_ConfigurationUpdateAcknowledge(b);
+            val_tmp = try internal.decode_GNB_CU_CP_ConfigurationUpdateAcknowledge(b);
             const ptr = try b.create(root.GNB_CU_CP_ConfigurationUpdateAcknowledge);
             ptr.* = val_tmp;
             return .{ .gnb_cu_cp_configuration_update_acknowledge = ptr };
         },
         5 => {
             var val_tmp: root.E1ReleaseResponse = undefined;
-            val_tmp = try root.decode_E1ReleaseResponse(b);
+            val_tmp = try internal.decode_E1ReleaseResponse(b);
             const ptr = try b.create(root.E1ReleaseResponse);
             ptr.* = val_tmp;
             return .{ .e1_release_response = ptr };
         },
         6 => {
             var val_tmp: root.BearerContextSetupResponse = undefined;
-            val_tmp = try root.decode_BearerContextSetupResponse(b);
+            val_tmp = try internal.decode_BearerContextSetupResponse(b);
             const ptr = try b.create(root.BearerContextSetupResponse);
             ptr.* = val_tmp;
             return .{ .bearer_context_setup_response = ptr };
         },
         7 => {
             var val_tmp: root.BearerContextModificationResponse = undefined;
-            val_tmp = try root.decode_BearerContextModificationResponse(b);
+            val_tmp = try internal.decode_BearerContextModificationResponse(b);
             const ptr = try b.create(root.BearerContextModificationResponse);
             ptr.* = val_tmp;
             return .{ .bearer_context_modification_response = ptr };
         },
         8 => {
             var val_tmp: root.BearerContextModificationConfirm = undefined;
-            val_tmp = try root.decode_BearerContextModificationConfirm(b);
+            val_tmp = try internal.decode_BearerContextModificationConfirm(b);
             const ptr = try b.create(root.BearerContextModificationConfirm);
             ptr.* = val_tmp;
             return .{ .bearer_context_modification_confirm = ptr };
         },
         9 => {
             var val_tmp: root.BearerContextReleaseComplete = undefined;
-            val_tmp = try root.decode_BearerContextReleaseComplete(b);
+            val_tmp = try internal.decode_BearerContextReleaseComplete(b);
             const ptr = try b.create(root.BearerContextReleaseComplete);
             ptr.* = val_tmp;
             return .{ .bearer_context_release_complete = ptr };
         },
         10 => {
             var val_tmp: root.ResourceStatusResponse = undefined;
-            val_tmp = try root.decode_ResourceStatusResponse(b);
+            val_tmp = try internal.decode_ResourceStatusResponse(b);
             const ptr = try b.create(root.ResourceStatusResponse);
             ptr.* = val_tmp;
             return .{ .resource_status_response = ptr };
         },
         11 => {
             var val_tmp: root.IAB_UPTNLAddressUpdateAcknowledge = undefined;
-            val_tmp = try root.decode_IAB_UPTNLAddressUpdateAcknowledge(b);
+            val_tmp = try internal.decode_IAB_UPTNLAddressUpdateAcknowledge(b);
             const ptr = try b.create(root.IAB_UPTNLAddressUpdateAcknowledge);
             ptr.* = val_tmp;
             return .{ .iab_uptnl_address_update_acknowledge = ptr };
         },
         12 => {
             var val_tmp: root.BCBearerContextSetupResponse = undefined;
-            val_tmp = try root.decode_BCBearerContextSetupResponse(b);
+            val_tmp = try internal.decode_BCBearerContextSetupResponse(b);
             const ptr = try b.create(root.BCBearerContextSetupResponse);
             ptr.* = val_tmp;
             return .{ .bc_bearer_context_setup_response = ptr };
         },
         13 => {
             var val_tmp: root.BCBearerContextModificationResponse = undefined;
-            val_tmp = try root.decode_BCBearerContextModificationResponse(b);
+            val_tmp = try internal.decode_BCBearerContextModificationResponse(b);
             const ptr = try b.create(root.BCBearerContextModificationResponse);
             ptr.* = val_tmp;
             return .{ .bc_bearer_context_modification_response = ptr };
         },
         14 => {
             var val_tmp: root.BCBearerContextModificationConfirm = undefined;
-            val_tmp = try root.decode_BCBearerContextModificationConfirm(b);
+            val_tmp = try internal.decode_BCBearerContextModificationConfirm(b);
             const ptr = try b.create(root.BCBearerContextModificationConfirm);
             ptr.* = val_tmp;
             return .{ .bc_bearer_context_modification_confirm = ptr };
         },
         15 => {
             var val_tmp: root.BCBearerContextReleaseComplete = undefined;
-            val_tmp = try root.decode_BCBearerContextReleaseComplete(b);
+            val_tmp = try internal.decode_BCBearerContextReleaseComplete(b);
             const ptr = try b.create(root.BCBearerContextReleaseComplete);
             ptr.* = val_tmp;
             return .{ .bc_bearer_context_release_complete = ptr };
         },
         16 => {
             var val_tmp: root.MCBearerContextSetupResponse = undefined;
-            val_tmp = try root.decode_MCBearerContextSetupResponse(b);
+            val_tmp = try internal.decode_MCBearerContextSetupResponse(b);
             const ptr = try b.create(root.MCBearerContextSetupResponse);
             ptr.* = val_tmp;
             return .{ .mc_bearer_context_setup_response = ptr };
         },
         17 => {
             var val_tmp: root.MCBearerContextModificationResponse = undefined;
-            val_tmp = try root.decode_MCBearerContextModificationResponse(b);
+            val_tmp = try internal.decode_MCBearerContextModificationResponse(b);
             const ptr = try b.create(root.MCBearerContextModificationResponse);
             ptr.* = val_tmp;
             return .{ .mc_bearer_context_modification_response = ptr };
         },
         18 => {
             var val_tmp: root.MCBearerContextModificationConfirm = undefined;
-            val_tmp = try root.decode_MCBearerContextModificationConfirm(b);
+            val_tmp = try internal.decode_MCBearerContextModificationConfirm(b);
             const ptr = try b.create(root.MCBearerContextModificationConfirm);
             ptr.* = val_tmp;
             return .{ .mc_bearer_context_modification_confirm = ptr };
         },
         19 => {
             var val_tmp: root.MCBearerContextReleaseComplete = undefined;
-            val_tmp = try root.decode_MCBearerContextReleaseComplete(b);
+            val_tmp = try internal.decode_MCBearerContextReleaseComplete(b);
             const ptr = try b.create(root.MCBearerContextReleaseComplete);
             ptr.* = val_tmp;
             return .{ .mc_bearer_context_release_complete = ptr };
         },
         20 => {
             var val_tmp: root.DataCollectionResponse = undefined;
-            val_tmp = try root.decode_DataCollectionResponse(b);
+            val_tmp = try internal.decode_DataCollectionResponse(b);
             const ptr = try b.create(root.DataCollectionResponse);
             ptr.* = val_tmp;
             return .{ .data_collection_response = ptr };

@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // SCG_ConfigInfo_r12_IEs is a SEQUENCE type
 pub const SCG_ConfigInfo_r12_IEs = struct {
@@ -26,29 +27,46 @@ pub const SCG_ConfigInfo_r12_IEs = struct {
     p_max_r12: ?root.P_Max = null,
     non_critical_extension: ?root.SCG_ConfigInfo_v1310_IEs = null,
     non_critical_extension_trailing_raw: ?runtime.BitString = null,
-    pub fn setEutra_CapabilityInfo_r12Raw(self: *@This(), data: []const u8) runtime.Error!void { self.eutra_capability_info_r12_raw = data; self.eutra_capability_info_r12 = null; }
+    pub fn setEutra_CapabilityInfo_r12Raw(self: *@This(), data: []const u8) void { self.eutra_capability_info_r12_raw = data; self.eutra_capability_info_r12 = null; }
     pub fn getEutra_CapabilityInfo_r12Raw(self: *const @This()) ?[]const u8 { return self.eutra_capability_info_r12_raw; }
     pub fn useEutra_CapabilityInfo_r12Typed(self: *@This()) void { self.eutra_capability_info_r12_raw = null; self.eutra_capability_info_r12_raw_decode_error = null; }
     pub fn Eutra_CapabilityInfo_r12DecodeError(self: *const @This()) ?runtime.Error { return self.eutra_capability_info_r12_raw_decode_error; }
-    pub fn setMbmsInterestIndication_r12Raw(self: *@This(), data: []const u8) runtime.Error!void { self.mbms_interest_indication_r12_raw = data; self.mbms_interest_indication_r12 = null; }
+    pub fn setMbmsInterestIndication_r12Raw(self: *@This(), data: []const u8) void { self.mbms_interest_indication_r12_raw = data; self.mbms_interest_indication_r12 = null; }
     pub fn getMbmsInterestIndication_r12Raw(self: *const @This()) ?[]const u8 { return self.mbms_interest_indication_r12_raw; }
     pub fn useMbmsInterestIndication_r12Typed(self: *@This()) void { self.mbms_interest_indication_r12_raw = null; self.mbms_interest_indication_r12_raw_decode_error = null; }
     pub fn MbmsInterestIndication_r12DecodeError(self: *const @This()) ?runtime.Error { return self.mbms_interest_indication_r12_raw_decode_error; }
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
@@ -73,35 +91,35 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const SCG_ConfigInfo_r12_IEs) runtime
         b.setPath("SCG_ConfigInfo_r12_IEs.radioResourceConfigDedMCG-r12");
         if (v.radio_resource_config_ded_mcg_r12) |*val| {
             runtime.ignore(val);
-            try root.encode_RadioResourceConfigDedicated(b, &val.*);
+            try internal.encode_RadioResourceConfigDedicated(b, &val.*);
         }
     }
     if (v.s_cell_to_add_mod_list_mcg_r12 != null) {
         b.setPath("SCG_ConfigInfo_r12_IEs.sCellToAddModListMCG-r12");
         if (v.s_cell_to_add_mod_list_mcg_r12) |*val| {
             runtime.ignore(val);
-            try root.encode_SCellToAddModList_r10(b, &val.*);
+            try internal.encode_SCellToAddModList_r10(b, &val.*);
         }
     }
     if (v.meas_gap_config_r12 != null) {
         b.setPath("SCG_ConfigInfo_r12_IEs.measGapConfig-r12");
         if (v.meas_gap_config_r12) |*val| {
             runtime.ignore(val);
-            try root.encode_MeasGapConfig(b, &val.*);
+            try internal.encode_MeasGapConfig(b, &val.*);
         }
     }
     if (v.power_coordination_info_r12 != null) {
         b.setPath("SCG_ConfigInfo_r12_IEs.powerCoordinationInfo-r12");
         if (v.power_coordination_info_r12) |*val| {
             runtime.ignore(val);
-            try root.encode_PowerCoordinationInfo_r12(b, &val.*);
+            try internal.encode_PowerCoordinationInfo_r12(b, &val.*);
         }
     }
     if (v.scg_radio_config_r12 != null) {
         b.setPath("SCG_ConfigInfo_r12_IEs.scg-RadioConfig-r12");
         if (v.scg_radio_config_r12) |*val| {
             runtime.ignore(val);
-            try root.encode_SCG_ConfigPartSCG_r12(b, &val.*);
+            try internal.encode_SCG_ConfigPartSCG_r12(b, &val.*);
         }
     }
     if ((v.eutra_capability_info_r12 != null or v.eutra_capability_info_r12_raw != null)) {
@@ -111,7 +129,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const SCG_ConfigInfo_r12_IEs) runtime
         } else if (v.eutra_capability_info_r12) |typed_val| {
             var child_eutra_capability_info_r12 = b.newChild();
             defer child_eutra_capability_info_r12.deinit();
-            try root.encode_UECapabilityInformation(&child_eutra_capability_info_r12, typed_val);
+            try internal.encode_UECapabilityInformation(&child_eutra_capability_info_r12, typed_val);
             try b.encodeOctetString(child_eutra_capability_info_r12.bytes(), 0, -1);
         } else {
             return b.fail(error.ConstraintViolation);
@@ -121,7 +139,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const SCG_ConfigInfo_r12_IEs) runtime
         b.setPath("SCG_ConfigInfo_r12_IEs.scg-ConfigRestrictInfo-r12");
         if (v.scg_config_restrict_info_r12) |*val| {
             runtime.ignore(val);
-            try root.encode_SCG_ConfigRestrictInfo_r12(b, &val.*);
+            try internal.encode_SCG_ConfigRestrictInfo_r12(b, &val.*);
         }
     }
     if ((v.mbms_interest_indication_r12 != null or v.mbms_interest_indication_r12_raw != null)) {
@@ -131,7 +149,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const SCG_ConfigInfo_r12_IEs) runtime
         } else if (v.mbms_interest_indication_r12) |typed_val| {
             var child_mbms_interest_indication_r12 = b.newChild();
             defer child_mbms_interest_indication_r12.deinit();
-            try root.encode_MBMSInterestIndication_r11(&child_mbms_interest_indication_r12, typed_val);
+            try internal.encode_MBMSInterestIndication_r11(&child_mbms_interest_indication_r12, typed_val);
             try b.encodeOctetString(child_mbms_interest_indication_r12.bytes(), 0, -1);
         } else {
             return b.fail(error.ConstraintViolation);
@@ -141,42 +159,42 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const SCG_ConfigInfo_r12_IEs) runtime
         b.setPath("SCG_ConfigInfo_r12_IEs.measResultServCellListSCG-r12");
         if (v.meas_result_serv_cell_list_scg_r12) |*val| {
             runtime.ignore(val);
-            try root.encode_MeasResultServCellListSCG_r12(b, &val.*);
+            try internal.encode_MeasResultServCellListSCG_r12(b, &val.*);
         }
     }
     if (v.drb_to_add_mod_list_scg_r12 != null) {
         b.setPath("SCG_ConfigInfo_r12_IEs.drb-ToAddModListSCG-r12");
         if (v.drb_to_add_mod_list_scg_r12) |*val| {
             runtime.ignore(val);
-            try root.encode_DRB_InfoListSCG_r12(b, &val.*);
+            try internal.encode_DRB_InfoListSCG_r12(b, &val.*);
         }
     }
     if (v.drb_to_release_list_scg_r12 != null) {
         b.setPath("SCG_ConfigInfo_r12_IEs.drb-ToReleaseListSCG-r12");
         if (v.drb_to_release_list_scg_r12) |*val| {
             runtime.ignore(val);
-            try root.encode_DRB_ToReleaseList(b, &val.*);
+            try internal.encode_DRB_ToReleaseList(b, &val.*);
         }
     }
     if (v.s_cell_to_add_mod_list_scg_r12 != null) {
         b.setPath("SCG_ConfigInfo_r12_IEs.sCellToAddModListSCG-r12");
         if (v.s_cell_to_add_mod_list_scg_r12) |*val| {
             runtime.ignore(val);
-            try root.encode_SCellToAddModListSCG_r12(b, &val.*);
+            try internal.encode_SCellToAddModListSCG_r12(b, &val.*);
         }
     }
     if (v.s_cell_to_release_list_scg_r12 != null) {
         b.setPath("SCG_ConfigInfo_r12_IEs.sCellToReleaseListSCG-r12");
         if (v.s_cell_to_release_list_scg_r12) |*val| {
             runtime.ignore(val);
-            try root.encode_SCellToReleaseList_r10(b, &val.*);
+            try internal.encode_SCellToReleaseList_r10(b, &val.*);
         }
     }
     if (v.p_max_r12 != null) {
         b.setPath("SCG_ConfigInfo_r12_IEs.p-Max-r12");
         if (v.p_max_r12) |*val| {
             runtime.ignore(val);
-            try root.encode_P_Max(b, &val.*);
+            try internal.encode_P_Max(b, &val.*);
         }
     }
     if (v.non_critical_extension_trailing_raw != null) {
@@ -209,31 +227,31 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SCG_ConfigInfo_r12_IEs {
     const _p_14 = try b.decodeBoolean();
     if (_p_0) {
         b.setPath("SCG_ConfigInfo_r12_IEs.radioResourceConfigDedMCG-r12");
-        v.radio_resource_config_ded_mcg_r12 = try root.decode_RadioResourceConfigDedicated(b);
+        v.radio_resource_config_ded_mcg_r12 = try internal.decode_RadioResourceConfigDedicated(b);
     } else {
         v.radio_resource_config_ded_mcg_r12 = null;
     }
     if (_p_1) {
         b.setPath("SCG_ConfigInfo_r12_IEs.sCellToAddModListMCG-r12");
-        v.s_cell_to_add_mod_list_mcg_r12 = try root.decode_SCellToAddModList_r10(b);
+        v.s_cell_to_add_mod_list_mcg_r12 = try internal.decode_SCellToAddModList_r10(b);
     } else {
         v.s_cell_to_add_mod_list_mcg_r12 = null;
     }
     if (_p_2) {
         b.setPath("SCG_ConfigInfo_r12_IEs.measGapConfig-r12");
-        v.meas_gap_config_r12 = try root.decode_MeasGapConfig(b);
+        v.meas_gap_config_r12 = try internal.decode_MeasGapConfig(b);
     } else {
         v.meas_gap_config_r12 = null;
     }
     if (_p_3) {
         b.setPath("SCG_ConfigInfo_r12_IEs.powerCoordinationInfo-r12");
-        v.power_coordination_info_r12 = try root.decode_PowerCoordinationInfo_r12(b);
+        v.power_coordination_info_r12 = try internal.decode_PowerCoordinationInfo_r12(b);
     } else {
         v.power_coordination_info_r12 = null;
     }
     if (_p_4) {
         b.setPath("SCG_ConfigInfo_r12_IEs.scg-RadioConfig-r12");
-        v.scg_radio_config_r12 = try root.decode_SCG_ConfigPartSCG_r12(b);
+        v.scg_radio_config_r12 = try internal.decode_SCG_ConfigPartSCG_r12(b);
     } else {
         v.scg_radio_config_r12 = null;
     }
@@ -243,7 +261,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SCG_ConfigInfo_r12_IEs {
         v.eutra_capability_info_r12_raw = data_eutra_capability_info_r12;
         v.eutra_capability_info_r12_raw_decode_error = null;
         var payload_eutra_capability_info_r12 = b.childNoDiag(data_eutra_capability_info_r12);
-        const ptr_eutra_capability_info_r12_val = root.decode_UECapabilityInformation(&payload_eutra_capability_info_r12) catch |err| blk: {
+        const ptr_eutra_capability_info_r12_val = internal.decode_UECapabilityInformation(&payload_eutra_capability_info_r12) catch |err| blk: {
                 v.eutra_capability_info_r12_raw_decode_error = err;
                 v.eutra_capability_info_r12 = null;
             break :blk null;
@@ -262,7 +280,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SCG_ConfigInfo_r12_IEs {
     }
     if (_p_6) {
         b.setPath("SCG_ConfigInfo_r12_IEs.scg-ConfigRestrictInfo-r12");
-        v.scg_config_restrict_info_r12 = try root.decode_SCG_ConfigRestrictInfo_r12(b);
+        v.scg_config_restrict_info_r12 = try internal.decode_SCG_ConfigRestrictInfo_r12(b);
     } else {
         v.scg_config_restrict_info_r12 = null;
     }
@@ -272,7 +290,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SCG_ConfigInfo_r12_IEs {
         v.mbms_interest_indication_r12_raw = data_mbms_interest_indication_r12;
         v.mbms_interest_indication_r12_raw_decode_error = null;
         var payload_mbms_interest_indication_r12 = b.childNoDiag(data_mbms_interest_indication_r12);
-        const ptr_mbms_interest_indication_r12_val = root.decode_MBMSInterestIndication_r11(&payload_mbms_interest_indication_r12) catch |err| blk: {
+        const ptr_mbms_interest_indication_r12_val = internal.decode_MBMSInterestIndication_r11(&payload_mbms_interest_indication_r12) catch |err| blk: {
                 v.mbms_interest_indication_r12_raw_decode_error = err;
                 v.mbms_interest_indication_r12 = null;
             break :blk null;
@@ -291,37 +309,37 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SCG_ConfigInfo_r12_IEs {
     }
     if (_p_8) {
         b.setPath("SCG_ConfigInfo_r12_IEs.measResultServCellListSCG-r12");
-        v.meas_result_serv_cell_list_scg_r12 = try root.decode_MeasResultServCellListSCG_r12(b);
+        v.meas_result_serv_cell_list_scg_r12 = try internal.decode_MeasResultServCellListSCG_r12(b);
     } else {
         v.meas_result_serv_cell_list_scg_r12 = null;
     }
     if (_p_9) {
         b.setPath("SCG_ConfigInfo_r12_IEs.drb-ToAddModListSCG-r12");
-        v.drb_to_add_mod_list_scg_r12 = try root.decode_DRB_InfoListSCG_r12(b);
+        v.drb_to_add_mod_list_scg_r12 = try internal.decode_DRB_InfoListSCG_r12(b);
     } else {
         v.drb_to_add_mod_list_scg_r12 = null;
     }
     if (_p_10) {
         b.setPath("SCG_ConfigInfo_r12_IEs.drb-ToReleaseListSCG-r12");
-        v.drb_to_release_list_scg_r12 = try root.decode_DRB_ToReleaseList(b);
+        v.drb_to_release_list_scg_r12 = try internal.decode_DRB_ToReleaseList(b);
     } else {
         v.drb_to_release_list_scg_r12 = null;
     }
     if (_p_11) {
         b.setPath("SCG_ConfigInfo_r12_IEs.sCellToAddModListSCG-r12");
-        v.s_cell_to_add_mod_list_scg_r12 = try root.decode_SCellToAddModListSCG_r12(b);
+        v.s_cell_to_add_mod_list_scg_r12 = try internal.decode_SCellToAddModListSCG_r12(b);
     } else {
         v.s_cell_to_add_mod_list_scg_r12 = null;
     }
     if (_p_12) {
         b.setPath("SCG_ConfigInfo_r12_IEs.sCellToReleaseListSCG-r12");
-        v.s_cell_to_release_list_scg_r12 = try root.decode_SCellToReleaseList_r10(b);
+        v.s_cell_to_release_list_scg_r12 = try internal.decode_SCellToReleaseList_r10(b);
     } else {
         v.s_cell_to_release_list_scg_r12 = null;
     }
     if (_p_13) {
         b.setPath("SCG_ConfigInfo_r12_IEs.p-Max-r12");
-        v.p_max_r12 = try root.decode_P_Max(b);
+        v.p_max_r12 = try internal.decode_P_Max(b);
     } else {
         v.p_max_r12 = null;
     }

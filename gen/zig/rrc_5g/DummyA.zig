@@ -3,29 +3,52 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
+
+pub const DummyA_MaxNumberPortsAcrossNZP_CSI_RS_PerCC = enum(i64) { p2 = 0, p4 = 1, p8 = 2, p12 = 3, p16 = 4, p24 = 5, p32 = 6, p40 = 7, p48 = 8, p56 = 9, p64 = 10, p72 = 11, p80 = 12, p88 = 13, p96 = 14, p104 = 15, p112 = 16, p120 = 17, p128 = 18, p136 = 19, p144 = 20, p152 = 21, p160 = 22, p168 = 23, p176 = 24, p184 = 25, p192 = 26, p200 = 27, p208 = 28, p216 = 29, p224 = 30, p232 = 31, p240 = 32, p248 = 33, p256 = 34, };
+pub const DummyA_MaxNumberCS_IM_PerCC = enum(i64) { n1 = 0, n2 = 1, n4 = 2, n8 = 3, n16 = 4, n32 = 5, };
+pub const DummyA_MaxNumberSimultaneousCSI_RS_ActBWP_AllCC = enum(i64) { n5 = 0, n6 = 1, n7 = 2, n8 = 3, n9 = 4, n10 = 5, n12 = 6, n14 = 7, n16 = 8, n18 = 9, n20 = 10, n22 = 11, n24 = 12, n26 = 13, n28 = 14, n30 = 15, n32 = 16, n34 = 17, n36 = 18, n38 = 19, n40 = 20, n42 = 21, n44 = 22, n46 = 23, n48 = 24, n50 = 25, n52 = 26, n54 = 27, n56 = 28, n58 = 29, n60 = 30, n62 = 31, n64 = 32, };
+pub const DummyA_TotalNumberPortsSimultaneousCSI_RS_ActBWP_AllCC = enum(i64) { p8 = 0, p12 = 1, p16 = 2, p24 = 3, p32 = 4, p40 = 5, p48 = 6, p56 = 7, p64 = 8, p72 = 9, p80 = 10, p88 = 11, p96 = 12, p104 = 13, p112 = 14, p120 = 15, p128 = 16, p136 = 17, p144 = 18, p152 = 19, p160 = 20, p168 = 21, p176 = 22, p184 = 23, p192 = 24, p200 = 25, p208 = 26, p216 = 27, p224 = 28, p232 = 29, p240 = 30, p248 = 31, p256 = 32, };
 
 // DummyA is a SEQUENCE type
 pub const DummyA = struct {
     max_number_nzp_csi_rs_per_cc: i64 = 0,
-    max_number_ports_across_nzp_csi_rs_per_cc: i64 = 0,
-    max_number_cs_im_per_cc: i64 = 0,
-    max_number_simultaneous_csi_rs_act_bwp_all_cc: i64 = 0,
-    total_number_ports_simultaneous_csi_rs_act_bwp_all_cc: i64 = 0,
+    max_number_ports_across_nzp_csi_rs_per_cc: DummyA_MaxNumberPortsAcrossNZP_CSI_RS_PerCC = @as(DummyA_MaxNumberPortsAcrossNZP_CSI_RS_PerCC, .p2),
+    max_number_cs_im_per_cc: DummyA_MaxNumberCS_IM_PerCC = @as(DummyA_MaxNumberCS_IM_PerCC, .n1),
+    max_number_simultaneous_csi_rs_act_bwp_all_cc: DummyA_MaxNumberSimultaneousCSI_RS_ActBWP_AllCC = @as(DummyA_MaxNumberSimultaneousCSI_RS_ActBWP_AllCC, .n5),
+    total_number_ports_simultaneous_csi_rs_act_bwp_all_cc: DummyA_TotalNumberPortsSimultaneousCSI_RS_ActBWP_AllCC = @as(DummyA_TotalNumberPortsSimultaneousCSI_RS_ActBWP_AllCC, .p8),
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
@@ -34,13 +57,17 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const DummyA) runtime.Error!void {
     b.setPath("DummyA.maxNumberNZP-CSI-RS-PerCC");
     try b.encodeConstrainedInt(@as(i64, v.max_number_nzp_csi_rs_per_cc), 1, 32);
     b.setPath("DummyA.maxNumberPortsAcrossNZP-CSI-RS-PerCC");
-    try b.encodeEnumerated(@as(i64, v.max_number_ports_across_nzp_csi_rs_per_cc), 35);
+    const _enum_int_853: i64 = @intFromEnum(v.max_number_ports_across_nzp_csi_rs_per_cc);
+    try b.encodeEnumerated(_enum_int_853, 35);
     b.setPath("DummyA.maxNumberCS-IM-PerCC");
-    try b.encodeEnumerated(@as(i64, v.max_number_cs_im_per_cc), 6);
+    const _enum_int_854: i64 = @intFromEnum(v.max_number_cs_im_per_cc);
+    try b.encodeEnumerated(_enum_int_854, 6);
     b.setPath("DummyA.maxNumberSimultaneousCSI-RS-ActBWP-AllCC");
-    try b.encodeEnumerated(@as(i64, v.max_number_simultaneous_csi_rs_act_bwp_all_cc), 33);
+    const _enum_int_855: i64 = @intFromEnum(v.max_number_simultaneous_csi_rs_act_bwp_all_cc);
+    try b.encodeEnumerated(_enum_int_855, 33);
     b.setPath("DummyA.totalNumberPortsSimultaneousCSI-RS-ActBWP-AllCC");
-    try b.encodeEnumerated(@as(i64, v.total_number_ports_simultaneous_csi_rs_act_bwp_all_cc), 33);
+    const _enum_int_856: i64 = @intFromEnum(v.total_number_ports_simultaneous_csi_rs_act_bwp_all_cc);
+    try b.encodeEnumerated(_enum_int_856, 33);
 }
 
 pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!DummyA {
@@ -51,13 +78,13 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!DummyA {
     b.setPath("DummyA.maxNumberNZP-CSI-RS-PerCC");
     v.max_number_nzp_csi_rs_per_cc = try b.decodeConstrainedInt(1, 32);
     b.setPath("DummyA.maxNumberPortsAcrossNZP-CSI-RS-PerCC");
-    v.max_number_ports_across_nzp_csi_rs_per_cc = try b.decodeEnumerated(35);
+    v.max_number_ports_across_nzp_csi_rs_per_cc = @enumFromInt(try b.decodeEnumerated(35));
     b.setPath("DummyA.maxNumberCS-IM-PerCC");
-    v.max_number_cs_im_per_cc = try b.decodeEnumerated(6);
+    v.max_number_cs_im_per_cc = @enumFromInt(try b.decodeEnumerated(6));
     b.setPath("DummyA.maxNumberSimultaneousCSI-RS-ActBWP-AllCC");
-    v.max_number_simultaneous_csi_rs_act_bwp_all_cc = try b.decodeEnumerated(33);
+    v.max_number_simultaneous_csi_rs_act_bwp_all_cc = @enumFromInt(try b.decodeEnumerated(33));
     b.setPath("DummyA.totalNumberPortsSimultaneousCSI-RS-ActBWP-AllCC");
-    v.total_number_ports_simultaneous_csi_rs_act_bwp_all_cc = try b.decodeEnumerated(33);
+    v.total_number_ports_simultaneous_csi_rs_act_bwp_all_cc = @enumFromInt(try b.decodeEnumerated(33));
     return v;
 }
 

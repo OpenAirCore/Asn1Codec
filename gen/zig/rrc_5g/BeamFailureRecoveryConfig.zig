@@ -3,6 +3,11 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
+
+pub const BeamFailureRecoveryConfig_Ssb_perRACH_Occasion = enum(i64) { one_eighth = 0, one_fourth = 1, one_half = 2, one = 3, two = 4, four = 5, eight = 6, sixteen = 7, };
+pub const BeamFailureRecoveryConfig_BeamFailureRecoveryTimer = enum(i64) { ms10 = 0, ms20 = 1, ms40 = 2, ms60 = 3, ms80 = 4, ms100 = 5, ms150 = 6, ms200 = 7, };
+pub const BeamFailureRecoveryConfig_SpCell_BFR_CBRA_r16 = enum(i64) { true = 0, };
 
 // BeamFailureRecoveryConfig is a SEQUENCE type
 pub const BeamFailureRecoveryConfig = struct {
@@ -10,33 +15,50 @@ pub const BeamFailureRecoveryConfig = struct {
     rach_config_bfr: ?root.RACH_ConfigGeneric = null,
     rsrp_threshold_ssb: ?root.RSRP_Range = null,
     candidate_beam_rs_list: ?[]root.PRACH_ResourceDedicatedBFR = null,
-    ssb_per_rach_occasion: ?i64 = null,
+    ssb_per_rach_occasion: ?BeamFailureRecoveryConfig_Ssb_perRACH_Occasion = null,
     ra_ssb_occasion_mask_index: ?i64 = null,
     recovery_search_space_id: ?root.SearchSpaceId = null,
     ra_prioritization: ?root.RA_Prioritization = null,
-    beam_failure_recovery_timer: ?i64 = null,
+    beam_failure_recovery_timer: ?BeamFailureRecoveryConfig_BeamFailureRecoveryTimer = null,
     msg1_subcarrier_spacing: ?root.SubcarrierSpacing = null,
     ra_prioritization_two_step_r16: ?root.RA_Prioritization = null,
     candidate_beam_rs_list_ext_v1610: ?root.SetupRelease = null,
-    sp_cell_bfr_cbra_r16: ?i64 = null,
+    sp_cell_bfr_cbra_r16: ?BeamFailureRecoveryConfig_SpCell_BFR_CBRA_r16 = null,
     unknown_extension_payloads: []?[]u8 = &.{},
     unknown_extension_raw: runtime.BitString = .{},
     pub fn useTypedExtensions(self: *@This()) void { self.unknown_extension_raw = .{}; }
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
@@ -68,28 +90,29 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const BeamFailureRecoveryConfig) runt
         b.setPath("BeamFailureRecoveryConfig.rach-ConfigBFR");
         if (v.rach_config_bfr) |*val| {
             runtime.ignore(val);
-            try root.encode_RACH_ConfigGeneric(b, &val.*);
+            try internal.encode_RACH_ConfigGeneric(b, &val.*);
         }
     }
     if (v.rsrp_threshold_ssb != null) {
         b.setPath("BeamFailureRecoveryConfig.rsrp-ThresholdSSB");
         if (v.rsrp_threshold_ssb) |*val| {
             runtime.ignore(val);
-            try root.encode_RSRP_Range(b, &val.*);
+            try internal.encode_RSRP_Range(b, &val.*);
         }
     }
     if (v.candidate_beam_rs_list != null) {
         b.setPath("BeamFailureRecoveryConfig.candidateBeamRSList");
         if (v.candidate_beam_rs_list) |*val| {
             runtime.ignore(val);
-            try runtime.encodeList(b, root.PRACH_ResourceDedicatedBFR, val.*, 1, root.maxNrofCandidateBeams, false, root.encode_PRACH_ResourceDedicatedBFR);
+            try runtime.encodeList(b, root.PRACH_ResourceDedicatedBFR, val.*, 1, root.maxNrofCandidateBeams, false, internal.encode_PRACH_ResourceDedicatedBFR);
         }
     }
     if (v.ssb_per_rach_occasion != null) {
         b.setPath("BeamFailureRecoveryConfig.ssb-perRACH-Occasion");
         if (v.ssb_per_rach_occasion) |*val| {
             runtime.ignore(val);
-            try b.encodeEnumerated(@as(i64, val.*), 8);
+            const _enum_int_170: i64 = @intFromEnum(val.*);
+            try b.encodeEnumerated(_enum_int_170, 8);
         }
     }
     if (v.ra_ssb_occasion_mask_index != null) {
@@ -103,21 +126,22 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const BeamFailureRecoveryConfig) runt
         b.setPath("BeamFailureRecoveryConfig.recoverySearchSpaceId");
         if (v.recovery_search_space_id) |*val| {
             runtime.ignore(val);
-            try root.encode_SearchSpaceId(b, &val.*);
+            try internal.encode_SearchSpaceId(b, &val.*);
         }
     }
     if (v.ra_prioritization != null) {
         b.setPath("BeamFailureRecoveryConfig.ra-Prioritization");
         if (v.ra_prioritization) |*val| {
             runtime.ignore(val);
-            try root.encode_RA_Prioritization(b, &val.*);
+            try internal.encode_RA_Prioritization(b, &val.*);
         }
     }
     if (v.beam_failure_recovery_timer != null) {
         b.setPath("BeamFailureRecoveryConfig.beamFailureRecoveryTimer");
         if (v.beam_failure_recovery_timer) |*val| {
             runtime.ignore(val);
-            try b.encodeEnumerated(@as(i64, val.*), 8);
+            const _enum_int_171: i64 = @intFromEnum(val.*);
+            try b.encodeEnumerated(_enum_int_171, 8);
         }
     }
     if (has_extensions) {
@@ -147,7 +171,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const BeamFailureRecoveryConfig) runt
                 group_payload_0.setPath("BeamFailureRecoveryConfig.msg1-SubcarrierSpacing");
                 if (v.msg1_subcarrier_spacing) |*val| {
                     runtime.ignore(val);
-                    try root.encode_SubcarrierSpacing(group_payload_0, &val.*);
+                    try internal.encode_SubcarrierSpacing(group_payload_0, &val.*);
                 }
             }
             const _group_bytes = group_payload_0.bytes();
@@ -169,14 +193,14 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const BeamFailureRecoveryConfig) runt
                 group_payload_1.setPath("BeamFailureRecoveryConfig.ra-PrioritizationTwoStep-r16");
                 if (v.ra_prioritization_two_step_r16) |*val| {
                     runtime.ignore(val);
-                    try root.encode_RA_Prioritization(group_payload_1, &val.*);
+                    try internal.encode_RA_Prioritization(group_payload_1, &val.*);
                 }
             }
             if (v.candidate_beam_rs_list_ext_v1610 != null) {
                 group_payload_1.setPath("BeamFailureRecoveryConfig.candidateBeamRSListExt-v1610");
                 if (v.candidate_beam_rs_list_ext_v1610) |*val| {
                     runtime.ignore(val);
-                    try root.encode_SetupRelease(group_payload_1, &val.*);
+                    try internal.encode_SetupRelease(group_payload_1, &val.*);
                 }
             }
             const _group_bytes = group_payload_1.bytes();
@@ -197,7 +221,8 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const BeamFailureRecoveryConfig) runt
                 group_payload_2.setPath("BeamFailureRecoveryConfig.spCell-BFR-CBRA-r16");
                 if (v.sp_cell_bfr_cbra_r16) |*val| {
                     runtime.ignore(val);
-                    try group_payload_2.encodeEnumerated(@as(i64, val.*), 1);
+                    const _enum_int_172: i64 = @intFromEnum(val.*);
+                    try group_payload_2.encodeEnumerated(_enum_int_172, 1);
                 }
             }
             const _group_bytes = group_payload_2.bytes();
@@ -242,25 +267,25 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!BeamFailureRecoveryConfig {
     }
     if (_p_1) {
         b.setPath("BeamFailureRecoveryConfig.rach-ConfigBFR");
-        v.rach_config_bfr = try root.decode_RACH_ConfigGeneric(b);
+        v.rach_config_bfr = try internal.decode_RACH_ConfigGeneric(b);
     } else {
         v.rach_config_bfr = null;
     }
     if (_p_2) {
         b.setPath("BeamFailureRecoveryConfig.rsrp-ThresholdSSB");
-        v.rsrp_threshold_ssb = try root.decode_RSRP_Range(b);
+        v.rsrp_threshold_ssb = try internal.decode_RSRP_Range(b);
     } else {
         v.rsrp_threshold_ssb = null;
     }
     if (_p_3) {
         b.setPath("BeamFailureRecoveryConfig.candidateBeamRSList");
-        v.candidate_beam_rs_list = try runtime.decodeList(b, root.PRACH_ResourceDedicatedBFR, 1, root.maxNrofCandidateBeams, false, root.decode_PRACH_ResourceDedicatedBFR);
+        v.candidate_beam_rs_list = try runtime.decodeList(b, root.PRACH_ResourceDedicatedBFR, 1, root.maxNrofCandidateBeams, false, internal.decode_PRACH_ResourceDedicatedBFR);
     } else {
         v.candidate_beam_rs_list = null;
     }
     if (_p_4) {
         b.setPath("BeamFailureRecoveryConfig.ssb-perRACH-Occasion");
-        v.ssb_per_rach_occasion = try b.decodeEnumerated(8);
+        v.ssb_per_rach_occasion = @enumFromInt(try b.decodeEnumerated(8));
     } else {
         v.ssb_per_rach_occasion = null;
     }
@@ -272,19 +297,19 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!BeamFailureRecoveryConfig {
     }
     if (_p_6) {
         b.setPath("BeamFailureRecoveryConfig.recoverySearchSpaceId");
-        v.recovery_search_space_id = try root.decode_SearchSpaceId(b);
+        v.recovery_search_space_id = try internal.decode_SearchSpaceId(b);
     } else {
         v.recovery_search_space_id = null;
     }
     if (_p_7) {
         b.setPath("BeamFailureRecoveryConfig.ra-Prioritization");
-        v.ra_prioritization = try root.decode_RA_Prioritization(b);
+        v.ra_prioritization = try internal.decode_RA_Prioritization(b);
     } else {
         v.ra_prioritization = null;
     }
     if (_p_8) {
         b.setPath("BeamFailureRecoveryConfig.beamFailureRecoveryTimer");
-        v.beam_failure_recovery_timer = try b.decodeEnumerated(8);
+        v.beam_failure_recovery_timer = @enumFromInt(try b.decodeEnumerated(8));
     } else {
         v.beam_failure_recovery_timer = null;
     }
@@ -318,7 +343,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!BeamFailureRecoveryConfig {
                     const p_0 = try payload.decodeBoolean();
                     if (p_0) {
                         payload.setPath("BeamFailureRecoveryConfig.msg1-SubcarrierSpacing");
-                        v.msg1_subcarrier_spacing = try root.decode_SubcarrierSpacing(payload);
+                        v.msg1_subcarrier_spacing = try internal.decode_SubcarrierSpacing(payload);
                     } else {
                         v.msg1_subcarrier_spacing = null;
                     }
@@ -328,13 +353,13 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!BeamFailureRecoveryConfig {
                     const p_1 = try payload.decodeBoolean();
                     if (p_0) {
                         payload.setPath("BeamFailureRecoveryConfig.ra-PrioritizationTwoStep-r16");
-                        v.ra_prioritization_two_step_r16 = try root.decode_RA_Prioritization(payload);
+                        v.ra_prioritization_two_step_r16 = try internal.decode_RA_Prioritization(payload);
                     } else {
                         v.ra_prioritization_two_step_r16 = null;
                     }
                     if (p_1) {
                         payload.setPath("BeamFailureRecoveryConfig.candidateBeamRSListExt-v1610");
-                        v.candidate_beam_rs_list_ext_v1610 = try root.decode_SetupRelease(payload);
+                        v.candidate_beam_rs_list_ext_v1610 = try internal.decode_SetupRelease(payload);
                     } else {
                         v.candidate_beam_rs_list_ext_v1610 = null;
                     }
@@ -343,7 +368,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!BeamFailureRecoveryConfig {
                     const p_0 = try payload.decodeBoolean();
                     if (p_0) {
                         payload.setPath("BeamFailureRecoveryConfig.spCell-BFR-CBRA-r16");
-                        v.sp_cell_bfr_cbra_r16 = try payload.decodeEnumerated(1);
+                        v.sp_cell_bfr_cbra_r16 = @enumFromInt(try payload.decodeEnumerated(1));
                     } else {
                         v.sp_cell_bfr_cbra_r16 = null;
                     }

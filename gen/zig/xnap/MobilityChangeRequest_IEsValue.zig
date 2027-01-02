@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // MobilityChangeRequest_IEsValue is a CHOICE type for MobilityChangeRequest_IEs values
 pub const MobilityChangeRequest_IEsValue = union(enum) {
@@ -12,20 +13,37 @@ pub const MobilityChangeRequest_IEsValue = union(enum) {
     cause: *root.Cause,
     ssb_offsets_list: *root.SSBOffsets_List,
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
@@ -42,16 +60,16 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const MobilityChangeRequest_IEsValue)
     switch (v.*) {
         .none => {},
         .global_ng_ran_cell_id => |payload| {
-            try root.encode_GlobalNG_RANCell_ID(b, payload);
+            try internal.encode_GlobalNG_RANCell_ID(b, payload);
         },
         .mobility_parameters_information => |payload| {
-            try root.encode_MobilityParametersInformation(b, payload);
+            try internal.encode_MobilityParametersInformation(b, payload);
         },
         .cause => |payload| {
-            try root.encode_Cause(b, payload);
+            try internal.encode_Cause(b, payload);
         },
         .ssb_offsets_list => |payload| {
-            try root.encode_SSBOffsets_List(b, payload);
+            try internal.encode_SSBOffsets_List(b, payload);
         },
     }
 }
@@ -65,7 +83,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!MobilityChangeRequest_IEsVa
         0 => {
             if (b.encoding == .aper) b.alignToByte();
             var val_tmp: root.GlobalNG_RANCell_ID = undefined;
-            val_tmp = try root.decode_GlobalNG_RANCell_ID(b);
+            val_tmp = try internal.decode_GlobalNG_RANCell_ID(b);
             const ptr = try b.create(root.GlobalNG_RANCell_ID);
             ptr.* = val_tmp;
             return .{ .global_ng_ran_cell_id = ptr };
@@ -73,7 +91,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!MobilityChangeRequest_IEsVa
         1 => {
             if (b.encoding == .aper) b.alignToByte();
             var val_tmp: root.MobilityParametersInformation = undefined;
-            val_tmp = try root.decode_MobilityParametersInformation(b);
+            val_tmp = try internal.decode_MobilityParametersInformation(b);
             const ptr = try b.create(root.MobilityParametersInformation);
             ptr.* = val_tmp;
             return .{ .mobility_parameters_information = ptr };
@@ -81,7 +99,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!MobilityChangeRequest_IEsVa
         2 => {
             if (b.encoding == .aper) b.alignToByte();
             var val_tmp: root.Cause = undefined;
-            val_tmp = try root.decode_Cause(b);
+            val_tmp = try internal.decode_Cause(b);
             const ptr = try b.create(root.Cause);
             ptr.* = val_tmp;
             return .{ .cause = ptr };
@@ -89,7 +107,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!MobilityChangeRequest_IEsVa
         3 => {
             if (b.encoding == .aper) b.alignToByte();
             var val_tmp: root.SSBOffsets_List = undefined;
-            val_tmp = try root.decode_SSBOffsets_List(b);
+            val_tmp = try internal.decode_SSBOffsets_List(b);
             const ptr = try b.create(root.SSBOffsets_List);
             ptr.* = val_tmp;
             return .{ .ssb_offsets_list = ptr };

@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // PC5RLCChannelFailedToBeModifiedList is a SEQUENCE OF type
 pub const PC5RLCChannelFailedToBeModifiedList = []root.PC5RLCChannelFailedToBeModifiedItem;
@@ -11,7 +12,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const PC5RLCChannelFailedToBeModified
     b.setPath("PC5RLCChannelFailedToBeModifiedList");
     try runtime.encodeList(b, root.PC5RLCChannelFailedToBeModifiedItem, v.*, 1, root.maxnoofPC5RLCChannels, false, struct {
         fn item(enc: *runtime.Encoder, item_val: *const root.PC5RLCChannelFailedToBeModifiedItem) runtime.Error!void {
-            try root.encode_PC5RLCChannelFailedToBeModifiedItem(enc, &item_val.*);
+            try internal.encode_PC5RLCChannelFailedToBeModifiedItem(enc, &item_val.*);
         }
     }.item);
 }
@@ -22,7 +23,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!PC5RLCChannelFailedToBeModi
     b.setPath("PC5RLCChannelFailedToBeModifiedList");
     return try runtime.decodeList(b, root.PC5RLCChannelFailedToBeModifiedItem, 1, root.maxnoofPC5RLCChannels, false, struct {
         fn item(dec: *runtime.Decoder) runtime.Error!root.PC5RLCChannelFailedToBeModifiedItem {
-            return try root.decode_PC5RLCChannelFailedToBeModifiedItem(dec);
+            return try internal.decode_PC5RLCChannelFailedToBeModifiedItem(dec);
         }
     }.item);
 }

@@ -3,36 +3,54 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // PositioningMeasurementUpdateIEs is an IE type of CLASS F1AP_PROTOCOL_IES
 pub const PositioningMeasurementUpdateIEs = struct {
     id: root.ProtocolIE_ID = 0,
-    criticality: root.Criticality = 0,
+    criticality: root.Criticality = @as(root.Criticality, .reject),
     value: root.PositioningMeasurementUpdateIEsValue = .{ .none = {} },
     unknown_value: ?[]u8 = null,
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const PositioningMeasurementUpdateIEs) runtime.Error!void {
     b.setPath("PositioningMeasurementUpdateIEs");
-    b.setIeContext(@as(i64, v.id), @as(i64, v.criticality));
-    try root.encode_ProtocolIE_ID(b, &v.id);
-    try root.encode_Criticality(b, &v.criticality);
+    b.setIeContext(@as(i64, v.id), @as(i64, @intFromEnum(v.criticality)));
+    try internal.encode_ProtocolIE_ID(b, &v.id);
+    try internal.encode_Criticality(b, &v.criticality);
     if (v.unknown_value) |data| {
         try b.encodeOctetString(data, 0, -1);
         return;
@@ -44,7 +62,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const PositioningMeasurementUpdateIEs
             var child_storage = b.newChild();
             defer child_storage.deinit();
             const child = &child_storage;
-            try root.encode_TransactionID(child, payload);
+            try internal.encode_TransactionID(child, payload);
             if (b.encoding == .aper) b.alignToByte();
             try b.encodeOctetString(child.bytes(), 0, -1);
         },
@@ -53,7 +71,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const PositioningMeasurementUpdateIEs
             var child_storage = b.newChild();
             defer child_storage.deinit();
             const child = &child_storage;
-            try root.encode_LMF_MeasurementID(child, payload);
+            try internal.encode_LMF_MeasurementID(child, payload);
             if (b.encoding == .aper) b.alignToByte();
             try b.encodeOctetString(child.bytes(), 0, -1);
         },
@@ -62,7 +80,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const PositioningMeasurementUpdateIEs
             var child_storage = b.newChild();
             defer child_storage.deinit();
             const child = &child_storage;
-            try root.encode_RAN_MeasurementID(child, payload);
+            try internal.encode_RAN_MeasurementID(child, payload);
             if (b.encoding == .aper) b.alignToByte();
             try b.encodeOctetString(child.bytes(), 0, -1);
         },
@@ -71,7 +89,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const PositioningMeasurementUpdateIEs
             var child_storage = b.newChild();
             defer child_storage.deinit();
             const child = &child_storage;
-            try root.encode_SRSConfiguration(child, payload);
+            try internal.encode_SRSConfiguration(child, payload);
             if (b.encoding == .aper) b.alignToByte();
             try b.encodeOctetString(child.bytes(), 0, -1);
         },
@@ -80,7 +98,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const PositioningMeasurementUpdateIEs
             var child_storage = b.newChild();
             defer child_storage.deinit();
             const child = &child_storage;
-            try root.encode_TRP_MeasurementUpdateList(child, payload);
+            try internal.encode_TRP_MeasurementUpdateList(child, payload);
             if (b.encoding == .aper) b.alignToByte();
             try b.encodeOctetString(child.bytes(), 0, -1);
         },
@@ -89,7 +107,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const PositioningMeasurementUpdateIEs
             var child_storage = b.newChild();
             defer child_storage.deinit();
             const child = &child_storage;
-            try root.encode_MeasurementCharacteristicsRequestIndicator(child, payload);
+            try internal.encode_MeasurementCharacteristicsRequestIndicator(child, payload);
             if (b.encoding == .aper) b.alignToByte();
             try b.encodeOctetString(child.bytes(), 0, -1);
         },
@@ -98,7 +116,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const PositioningMeasurementUpdateIEs
             var child_storage = b.newChild();
             defer child_storage.deinit();
             const child = &child_storage;
-            try root.encode_MeasurementTimeOccasion(child, payload);
+            try internal.encode_MeasurementTimeOccasion(child, payload);
             if (b.encoding == .aper) b.alignToByte();
             try b.encodeOctetString(child.bytes(), 0, -1);
         },
@@ -110,10 +128,10 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!PositioningMeasurementUpdat
     defer b.leave();
     b.setPath("PositioningMeasurementUpdateIEs");
     var v: PositioningMeasurementUpdateIEs = .{};
-    v.id = try root.decode_ProtocolIE_ID(b);
-    v.criticality = try root.decode_Criticality(b);
-    b.setIeContext(@as(i64, v.id), @as(i64, v.criticality));
-    switch (@as(i64, v.id)) {
+    v.id = try internal.decode_ProtocolIE_ID(b);
+    v.criticality = try internal.decode_Criticality(b);
+    b.setIeContext(@as(i64, v.id), @as(i64, @intFromEnum(v.criticality)));
+    switch (v.id) {
         root.ProtocolIEID_id_TransactionID => {
             b.setPath("PositioningMeasurementUpdateIEs.value.TransactionID");
             if (b.encoding == .aper) b.alignToByte();
@@ -121,7 +139,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!PositioningMeasurementUpdat
             var child_storage = b.child(data);
             const child = &child_storage;
             var val_tmp: root.TransactionID = undefined;
-            val_tmp = try root.decode_TransactionID(child);
+            val_tmp = try internal.decode_TransactionID(child);
             const ptr = try b.create(root.TransactionID);
             ptr.* = val_tmp;
             v.value = .{ .transaction_id = ptr };
@@ -133,7 +151,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!PositioningMeasurementUpdat
             var child_storage = b.child(data);
             const child = &child_storage;
             var val_tmp: root.LMF_MeasurementID = undefined;
-            val_tmp = try root.decode_LMF_MeasurementID(child);
+            val_tmp = try internal.decode_LMF_MeasurementID(child);
             const ptr = try b.create(root.LMF_MeasurementID);
             ptr.* = val_tmp;
             v.value = .{ .lmf_measurement_id = ptr };
@@ -145,7 +163,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!PositioningMeasurementUpdat
             var child_storage = b.child(data);
             const child = &child_storage;
             var val_tmp: root.RAN_MeasurementID = undefined;
-            val_tmp = try root.decode_RAN_MeasurementID(child);
+            val_tmp = try internal.decode_RAN_MeasurementID(child);
             const ptr = try b.create(root.RAN_MeasurementID);
             ptr.* = val_tmp;
             v.value = .{ .ran_measurement_id = ptr };
@@ -157,7 +175,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!PositioningMeasurementUpdat
             var child_storage = b.child(data);
             const child = &child_storage;
             var val_tmp: root.SRSConfiguration = undefined;
-            val_tmp = try root.decode_SRSConfiguration(child);
+            val_tmp = try internal.decode_SRSConfiguration(child);
             const ptr = try b.create(root.SRSConfiguration);
             ptr.* = val_tmp;
             v.value = .{ .srs_configuration = ptr };
@@ -169,7 +187,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!PositioningMeasurementUpdat
             var child_storage = b.child(data);
             const child = &child_storage;
             var val_tmp: root.TRP_MeasurementUpdateList = undefined;
-            val_tmp = try root.decode_TRP_MeasurementUpdateList(child);
+            val_tmp = try internal.decode_TRP_MeasurementUpdateList(child);
             const ptr = try b.create(root.TRP_MeasurementUpdateList);
             ptr.* = val_tmp;
             v.value = .{ .trp_measurement_update_list = ptr };
@@ -181,7 +199,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!PositioningMeasurementUpdat
             var child_storage = b.child(data);
             const child = &child_storage;
             var val_tmp: root.MeasurementCharacteristicsRequestIndicator = undefined;
-            val_tmp = try root.decode_MeasurementCharacteristicsRequestIndicator(child);
+            val_tmp = try internal.decode_MeasurementCharacteristicsRequestIndicator(child);
             const ptr = try b.create(root.MeasurementCharacteristicsRequestIndicator);
             ptr.* = val_tmp;
             v.value = .{ .measurement_characteristics_request_indicator = ptr };
@@ -193,7 +211,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!PositioningMeasurementUpdat
             var child_storage = b.child(data);
             const child = &child_storage;
             var val_tmp: root.MeasurementTimeOccasion = undefined;
-            val_tmp = try root.decode_MeasurementTimeOccasion(child);
+            val_tmp = try internal.decode_MeasurementTimeOccasion(child);
             const ptr = try b.create(root.MeasurementTimeOccasion);
             ptr.* = val_tmp;
             v.value = .{ .measurement_time_occasion = ptr };
@@ -206,75 +224,75 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!PositioningMeasurementUpdat
 }
 
 pub fn validateImpl(v: *const PositioningMeasurementUpdateIEs) runtime.Error!void {
-    switch (@as(i64, v.id)) {
+    switch (v.id) {
         root.ProtocolIEID_id_TransactionID => {
             switch (v.value) {
                 .transaction_id => |payload| {
-                    root.validate_TransactionID(payload) catch return error.ConstraintViolation;
+                    internal.validate_TransactionID(payload) catch return error.ConstraintViolation;
                 },
                 else => return error.ConstraintViolation,
             }
-            if (@as(i64, v.criticality) != root.CriticalityReject) return error.ConstraintViolation;
+            if (v.criticality != root.CriticalityReject) return error.ConstraintViolation;
             return;
         },
         root.ProtocolIEID_id_LMF_MeasurementID => {
             switch (v.value) {
                 .lmf_measurement_id => |payload| {
-                    root.validate_LMF_MeasurementID(payload) catch return error.ConstraintViolation;
+                    internal.validate_LMF_MeasurementID(payload) catch return error.ConstraintViolation;
                 },
                 else => return error.ConstraintViolation,
             }
-            if (@as(i64, v.criticality) != root.CriticalityReject) return error.ConstraintViolation;
+            if (v.criticality != root.CriticalityReject) return error.ConstraintViolation;
             return;
         },
         root.ProtocolIEID_id_RAN_MeasurementID => {
             switch (v.value) {
                 .ran_measurement_id => |payload| {
-                    root.validate_RAN_MeasurementID(payload) catch return error.ConstraintViolation;
+                    internal.validate_RAN_MeasurementID(payload) catch return error.ConstraintViolation;
                 },
                 else => return error.ConstraintViolation,
             }
-            if (@as(i64, v.criticality) != root.CriticalityReject) return error.ConstraintViolation;
+            if (v.criticality != root.CriticalityReject) return error.ConstraintViolation;
             return;
         },
         root.ProtocolIEID_id_SRSConfiguration => {
             switch (v.value) {
                 .srs_configuration => |payload| {
-                    root.validate_SRSConfiguration(payload) catch return error.ConstraintViolation;
+                    internal.validate_SRSConfiguration(payload) catch return error.ConstraintViolation;
                 },
                 else => return error.ConstraintViolation,
             }
-            if (@as(i64, v.criticality) != root.CriticalityIgnore) return error.ConstraintViolation;
+            if (v.criticality != root.CriticalityIgnore) return error.ConstraintViolation;
             return;
         },
         root.ProtocolIEID_id_TRP_MeasurementUpdateList => {
             switch (v.value) {
                 .trp_measurement_update_list => |payload| {
-                    root.validate_TRP_MeasurementUpdateList(payload) catch return error.ConstraintViolation;
+                    internal.validate_TRP_MeasurementUpdateList(payload) catch return error.ConstraintViolation;
                 },
                 else => return error.ConstraintViolation,
             }
-            if (@as(i64, v.criticality) != root.CriticalityReject) return error.ConstraintViolation;
+            if (v.criticality != root.CriticalityReject) return error.ConstraintViolation;
             return;
         },
         root.ProtocolIEID_id_MeasurementCharacteristicsRequestIndicator => {
             switch (v.value) {
                 .measurement_characteristics_request_indicator => |payload| {
-                    root.validate_MeasurementCharacteristicsRequestIndicator(payload) catch return error.ConstraintViolation;
+                    internal.validate_MeasurementCharacteristicsRequestIndicator(payload) catch return error.ConstraintViolation;
                 },
                 else => return error.ConstraintViolation,
             }
-            if (@as(i64, v.criticality) != root.CriticalityIgnore) return error.ConstraintViolation;
+            if (v.criticality != root.CriticalityIgnore) return error.ConstraintViolation;
             return;
         },
         root.ProtocolIEID_id_MeasurementTimeOccasion => {
             switch (v.value) {
                 .measurement_time_occasion => |payload| {
-                    root.validate_MeasurementTimeOccasion(payload) catch return error.ConstraintViolation;
+                    internal.validate_MeasurementTimeOccasion(payload) catch return error.ConstraintViolation;
                 },
                 else => return error.ConstraintViolation,
             }
-            if (@as(i64, v.criticality) != root.CriticalityIgnore) return error.ConstraintViolation;
+            if (v.criticality != root.CriticalityIgnore) return error.ConstraintViolation;
             return;
         },
         else => {

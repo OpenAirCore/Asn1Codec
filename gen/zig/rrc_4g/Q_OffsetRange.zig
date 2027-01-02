@@ -3,20 +3,88 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // Q_OffsetRange is an ENUMERATED type
-pub const Q_OffsetRange = i64;
+pub const Q_OffsetRange = enum(i64) {
+    db_24 = 0,
+    db_22 = 1,
+    db_20 = 2,
+    db_18 = 3,
+    db_16 = 4,
+    db_14 = 5,
+    db_12 = 6,
+    db_10 = 7,
+    db_8 = 8,
+    db_6 = 9,
+    db_5 = 10,
+    db_4 = 11,
+    db_3 = 12,
+    db_2 = 13,
+    db_1 = 14,
+    db0 = 15,
+    db1 = 16,
+    db2 = 17,
+    db3 = 18,
+    db4 = 19,
+    db5 = 20,
+    db6 = 21,
+    db8 = 22,
+    db10 = 23,
+    db12 = 24,
+    db14 = 25,
+    db16 = 26,
+    db18 = 27,
+    db20 = 28,
+    db22 = 29,
+    db24 = 30,
+};
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const Q_OffsetRange) runtime.Error!void {
     b.setPath("Q_OffsetRange");
-    try b.encodeEnumerated(v.*, 31);
+    const _int: i64 = @intFromEnum(v.*);
+    try b.encodeEnumerated(_int, 31);
 }
 
 pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!Q_OffsetRange {
     try b.enter();
     defer b.leave();
     b.setPath("Q_OffsetRange");
-    return try b.decodeEnumerated(31);
+    const _raw = try b.decodeEnumerated(31);
+    return switch (_raw) {
+        0 => .db_24,
+        1 => .db_22,
+        2 => .db_20,
+        3 => .db_18,
+        4 => .db_16,
+        5 => .db_14,
+        6 => .db_12,
+        7 => .db_10,
+        8 => .db_8,
+        9 => .db_6,
+        10 => .db_5,
+        11 => .db_4,
+        12 => .db_3,
+        13 => .db_2,
+        14 => .db_1,
+        15 => .db0,
+        16 => .db1,
+        17 => .db2,
+        18 => .db3,
+        19 => .db4,
+        20 => .db5,
+        21 => .db6,
+        22 => .db8,
+        23 => .db10,
+        24 => .db12,
+        25 => .db14,
+        26 => .db16,
+        27 => .db18,
+        28 => .db20,
+        29 => .db22,
+        30 => .db24,
+        else => return b.fail(error.InvalidEnum),
+    };
 }
 
 pub fn validateImpl(v: *const Q_OffsetRange) runtime.Error!void { _ = v; }

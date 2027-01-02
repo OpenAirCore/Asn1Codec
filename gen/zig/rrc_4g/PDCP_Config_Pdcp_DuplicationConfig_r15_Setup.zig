@@ -3,32 +3,53 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
+
+pub const PDCP_Config_Pdcp_DuplicationConfig_r15_Setup_Pdcp_Duplication_r15 = enum(i64) { configured = 0, activated = 1, };
 
 // PDCP_Config_Pdcp_DuplicationConfig_r15_Setup is a SEQUENCE type
 pub const PDCP_Config_Pdcp_DuplicationConfig_r15_Setup = struct {
-    pdcp_duplication_r15: i64 = 0,
+    pdcp_duplication_r15: PDCP_Config_Pdcp_DuplicationConfig_r15_Setup_Pdcp_Duplication_r15 = @as(PDCP_Config_Pdcp_DuplicationConfig_r15_Setup_Pdcp_Duplication_r15, .configured),
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const PDCP_Config_Pdcp_DuplicationConfig_r15_Setup) runtime.Error!void {
     b.setPath("PDCP_Config_Pdcp_DuplicationConfig_r15_Setup");
     b.setPath("PDCP_Config_Pdcp_DuplicationConfig_r15_Setup.pdcp-Duplication-r15");
-    try b.encodeEnumerated(@as(i64, v.pdcp_duplication_r15), 2);
+    const _enum_int_2055: i64 = @intFromEnum(v.pdcp_duplication_r15);
+    try b.encodeEnumerated(_enum_int_2055, 2);
 }
 
 pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!PDCP_Config_Pdcp_DuplicationConfig_r15_Setup {
@@ -37,7 +58,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!PDCP_Config_Pdcp_Duplicatio
     b.setPath("PDCP_Config_Pdcp_DuplicationConfig_r15_Setup");
     var v: PDCP_Config_Pdcp_DuplicationConfig_r15_Setup = .{};
     b.setPath("PDCP_Config_Pdcp_DuplicationConfig_r15_Setup.pdcp-Duplication-r15");
-    v.pdcp_duplication_r15 = try b.decodeEnumerated(2);
+    v.pdcp_duplication_r15 = @enumFromInt(try b.decodeEnumerated(2));
     return v;
 }
 

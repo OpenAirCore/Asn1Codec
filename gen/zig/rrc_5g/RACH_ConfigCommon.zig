@@ -3,6 +3,11 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
+
+pub const RACH_ConfigCommon_Ra_ContentionResolutionTimer = enum(i64) { sf8 = 0, sf16 = 1, sf24 = 2, sf32 = 3, sf40 = 4, sf48 = 5, sf56 = 6, sf64 = 7, };
+pub const RACH_ConfigCommon_RestrictedSetConfig = enum(i64) { unrestricted_set = 0, restricted_set_type_a = 1, restricted_set_type_b = 2, };
+pub const RACH_ConfigCommon_Msg3_transformPrecoder = enum(i64) { enabled = 0, };
 
 // RACH_ConfigCommon is a SEQUENCE type
 pub const RACH_ConfigCommon = struct {
@@ -10,13 +15,13 @@ pub const RACH_ConfigCommon = struct {
     total_number_of_ra_preambles: ?i64 = null,
     ssb_per_rach_occasion_and_cb_preambles_per_ssb: ?root.RACH_ConfigCommon_Ssb_perRACH_OccasionAndCB_PreamblesPerSSB = null,
     group_bconfigured: ?root.RACH_ConfigCommon_GroupBconfigured = null,
-    ra_contention_resolution_timer: i64 = 0,
+    ra_contention_resolution_timer: RACH_ConfigCommon_Ra_ContentionResolutionTimer = @as(RACH_ConfigCommon_Ra_ContentionResolutionTimer, .sf8),
     rsrp_threshold_ssb: ?root.RSRP_Range = null,
     rsrp_threshold_ssb_sul: ?root.RSRP_Range = null,
     prach_root_sequence_index: root.RACH_ConfigCommon_Prach_RootSequenceIndex = .{ .none = {} },
     msg1_subcarrier_spacing: ?root.SubcarrierSpacing = null,
-    restricted_set_config: i64 = 0,
-    msg3_transform_precoder: ?i64 = null,
+    restricted_set_config: RACH_ConfigCommon_RestrictedSetConfig = @as(RACH_ConfigCommon_RestrictedSetConfig, .unrestricted_set),
+    msg3_transform_precoder: ?RACH_ConfigCommon_Msg3_transformPrecoder = null,
     ra_prioritization_for_access_identity_r16: ?root.RACH_ConfigCommon_Ra_PrioritizationForAccessIdentity_r16 = null,
     prach_root_sequence_index_r16: ?root.RACH_ConfigCommon_Prach_RootSequenceIndex_r16 = null,
     ra_prioritization_for_slicing_r17: ?root.RA_PrioritizationForSlicing_r17 = null,
@@ -25,20 +30,37 @@ pub const RACH_ConfigCommon = struct {
     unknown_extension_raw: runtime.BitString = .{},
     pub fn useTypedExtensions(self: *@This()) void { self.unknown_extension_raw = .{}; }
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
@@ -58,7 +80,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const RACH_ConfigCommon) runtime.Erro
     try b.encodeBoolean(v.msg1_subcarrier_spacing != null);
     try b.encodeBoolean(v.msg3_transform_precoder != null);
     b.setPath("RACH_ConfigCommon.rach-ConfigGeneric");
-    try root.encode_RACH_ConfigGeneric(b, &v.rach_config_generic);
+    try internal.encode_RACH_ConfigGeneric(b, &v.rach_config_generic);
     if (v.total_number_of_ra_preambles != null) {
         b.setPath("RACH_ConfigCommon.totalNumberOfRA-Preambles");
         if (v.total_number_of_ra_preambles) |*val| {
@@ -70,48 +92,51 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const RACH_ConfigCommon) runtime.Erro
         b.setPath("RACH_ConfigCommon.ssb-perRACH-OccasionAndCB-PreamblesPerSSB");
         if (v.ssb_per_rach_occasion_and_cb_preambles_per_ssb) |*val| {
             runtime.ignore(val);
-            try root.encode_RACH_ConfigCommon_Ssb_perRACH_OccasionAndCB_PreamblesPerSSB(b, &val.*);
+            try internal.encode_RACH_ConfigCommon_Ssb_perRACH_OccasionAndCB_PreamblesPerSSB(b, &val.*);
         }
     }
     if (v.group_bconfigured != null) {
         b.setPath("RACH_ConfigCommon.groupBconfigured");
         if (v.group_bconfigured) |*val| {
             runtime.ignore(val);
-            try root.encode_RACH_ConfigCommon_GroupBconfigured(b, &val.*);
+            try internal.encode_RACH_ConfigCommon_GroupBconfigured(b, &val.*);
         }
     }
     b.setPath("RACH_ConfigCommon.ra-ContentionResolutionTimer");
-    try b.encodeEnumerated(@as(i64, v.ra_contention_resolution_timer), 8);
+    const _enum_int_529: i64 = @intFromEnum(v.ra_contention_resolution_timer);
+    try b.encodeEnumerated(_enum_int_529, 8);
     if (v.rsrp_threshold_ssb != null) {
         b.setPath("RACH_ConfigCommon.rsrp-ThresholdSSB");
         if (v.rsrp_threshold_ssb) |*val| {
             runtime.ignore(val);
-            try root.encode_RSRP_Range(b, &val.*);
+            try internal.encode_RSRP_Range(b, &val.*);
         }
     }
     if (v.rsrp_threshold_ssb_sul != null) {
         b.setPath("RACH_ConfigCommon.rsrp-ThresholdSSB-SUL");
         if (v.rsrp_threshold_ssb_sul) |*val| {
             runtime.ignore(val);
-            try root.encode_RSRP_Range(b, &val.*);
+            try internal.encode_RSRP_Range(b, &val.*);
         }
     }
     b.setPath("RACH_ConfigCommon.prach-RootSequenceIndex");
-    try root.encode_RACH_ConfigCommon_Prach_RootSequenceIndex(b, &v.prach_root_sequence_index);
+    try internal.encode_RACH_ConfigCommon_Prach_RootSequenceIndex(b, &v.prach_root_sequence_index);
     if (v.msg1_subcarrier_spacing != null) {
         b.setPath("RACH_ConfigCommon.msg1-SubcarrierSpacing");
         if (v.msg1_subcarrier_spacing) |*val| {
             runtime.ignore(val);
-            try root.encode_SubcarrierSpacing(b, &val.*);
+            try internal.encode_SubcarrierSpacing(b, &val.*);
         }
     }
     b.setPath("RACH_ConfigCommon.restrictedSetConfig");
-    try b.encodeEnumerated(@as(i64, v.restricted_set_config), 3);
+    const _enum_int_530: i64 = @intFromEnum(v.restricted_set_config);
+    try b.encodeEnumerated(_enum_int_530, 3);
     if (v.msg3_transform_precoder != null) {
         b.setPath("RACH_ConfigCommon.msg3-transformPrecoder");
         if (v.msg3_transform_precoder) |*val| {
             runtime.ignore(val);
-            try b.encodeEnumerated(@as(i64, val.*), 1);
+            const _enum_int_531: i64 = @intFromEnum(val.*);
+            try b.encodeEnumerated(_enum_int_531, 1);
         }
     }
     if (has_extensions) {
@@ -142,14 +167,14 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const RACH_ConfigCommon) runtime.Erro
                 group_payload_0.setPath("RACH_ConfigCommon.ra-PrioritizationForAccessIdentity-r16");
                 if (v.ra_prioritization_for_access_identity_r16) |*val| {
                     runtime.ignore(val);
-                    try root.encode_RACH_ConfigCommon_Ra_PrioritizationForAccessIdentity_r16(group_payload_0, &val.*);
+                    try internal.encode_RACH_ConfigCommon_Ra_PrioritizationForAccessIdentity_r16(group_payload_0, &val.*);
                 }
             }
             if (v.prach_root_sequence_index_r16 != null) {
                 group_payload_0.setPath("RACH_ConfigCommon.prach-RootSequenceIndex-r16");
                 if (v.prach_root_sequence_index_r16) |*val| {
                     runtime.ignore(val);
-                    try root.encode_RACH_ConfigCommon_Prach_RootSequenceIndex_r16(group_payload_0, &val.*);
+                    try internal.encode_RACH_ConfigCommon_Prach_RootSequenceIndex_r16(group_payload_0, &val.*);
                 }
             }
             const _group_bytes = group_payload_0.bytes();
@@ -171,14 +196,14 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const RACH_ConfigCommon) runtime.Erro
                 group_payload_1.setPath("RACH_ConfigCommon.ra-PrioritizationForSlicing-r17");
                 if (v.ra_prioritization_for_slicing_r17) |*val| {
                     runtime.ignore(val);
-                    try root.encode_RA_PrioritizationForSlicing_r17(group_payload_1, &val.*);
+                    try internal.encode_RA_PrioritizationForSlicing_r17(group_payload_1, &val.*);
                 }
             }
             if (v.feature_combination_preambles_list_r17 != null) {
                 group_payload_1.setPath("RACH_ConfigCommon.featureCombinationPreamblesList-r17");
                 if (v.feature_combination_preambles_list_r17) |*val| {
                     runtime.ignore(val);
-                    try runtime.encodeList(group_payload_1, root.FeatureCombinationPreambles_r17, val.*, 1, 256, false, root.encode_FeatureCombinationPreambles_r17);
+                    try runtime.encodeList(group_payload_1, root.FeatureCombinationPreambles_r17, val.*, 1, 256, false, internal.encode_FeatureCombinationPreambles_r17);
                 }
             }
             const _group_bytes = group_payload_1.bytes();
@@ -214,7 +239,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!RACH_ConfigCommon {
     const _p_8 = try b.decodeBoolean();
     const _p_10 = try b.decodeBoolean();
     b.setPath("RACH_ConfigCommon.rach-ConfigGeneric");
-    v.rach_config_generic = try root.decode_RACH_ConfigGeneric(b);
+    v.rach_config_generic = try internal.decode_RACH_ConfigGeneric(b);
     if (_p_1) {
         b.setPath("RACH_ConfigCommon.totalNumberOfRA-Preambles");
         v.total_number_of_ra_preambles = try b.decodeConstrainedInt(1, 63);
@@ -223,43 +248,43 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!RACH_ConfigCommon {
     }
     if (_p_2) {
         b.setPath("RACH_ConfigCommon.ssb-perRACH-OccasionAndCB-PreamblesPerSSB");
-        v.ssb_per_rach_occasion_and_cb_preambles_per_ssb = try root.decode_RACH_ConfigCommon_Ssb_perRACH_OccasionAndCB_PreamblesPerSSB(b);
+        v.ssb_per_rach_occasion_and_cb_preambles_per_ssb = try internal.decode_RACH_ConfigCommon_Ssb_perRACH_OccasionAndCB_PreamblesPerSSB(b);
     } else {
         v.ssb_per_rach_occasion_and_cb_preambles_per_ssb = null;
     }
     if (_p_3) {
         b.setPath("RACH_ConfigCommon.groupBconfigured");
-        v.group_bconfigured = try root.decode_RACH_ConfigCommon_GroupBconfigured(b);
+        v.group_bconfigured = try internal.decode_RACH_ConfigCommon_GroupBconfigured(b);
     } else {
         v.group_bconfigured = null;
     }
     b.setPath("RACH_ConfigCommon.ra-ContentionResolutionTimer");
-    v.ra_contention_resolution_timer = try b.decodeEnumerated(8);
+    v.ra_contention_resolution_timer = @enumFromInt(try b.decodeEnumerated(8));
     if (_p_5) {
         b.setPath("RACH_ConfigCommon.rsrp-ThresholdSSB");
-        v.rsrp_threshold_ssb = try root.decode_RSRP_Range(b);
+        v.rsrp_threshold_ssb = try internal.decode_RSRP_Range(b);
     } else {
         v.rsrp_threshold_ssb = null;
     }
     if (_p_6) {
         b.setPath("RACH_ConfigCommon.rsrp-ThresholdSSB-SUL");
-        v.rsrp_threshold_ssb_sul = try root.decode_RSRP_Range(b);
+        v.rsrp_threshold_ssb_sul = try internal.decode_RSRP_Range(b);
     } else {
         v.rsrp_threshold_ssb_sul = null;
     }
     b.setPath("RACH_ConfigCommon.prach-RootSequenceIndex");
-    v.prach_root_sequence_index = try root.decode_RACH_ConfigCommon_Prach_RootSequenceIndex(b);
+    v.prach_root_sequence_index = try internal.decode_RACH_ConfigCommon_Prach_RootSequenceIndex(b);
     if (_p_8) {
         b.setPath("RACH_ConfigCommon.msg1-SubcarrierSpacing");
-        v.msg1_subcarrier_spacing = try root.decode_SubcarrierSpacing(b);
+        v.msg1_subcarrier_spacing = try internal.decode_SubcarrierSpacing(b);
     } else {
         v.msg1_subcarrier_spacing = null;
     }
     b.setPath("RACH_ConfigCommon.restrictedSetConfig");
-    v.restricted_set_config = try b.decodeEnumerated(3);
+    v.restricted_set_config = @enumFromInt(try b.decodeEnumerated(3));
     if (_p_10) {
         b.setPath("RACH_ConfigCommon.msg3-transformPrecoder");
-        v.msg3_transform_precoder = try b.decodeEnumerated(1);
+        v.msg3_transform_precoder = @enumFromInt(try b.decodeEnumerated(1));
     } else {
         v.msg3_transform_precoder = null;
     }
@@ -294,13 +319,13 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!RACH_ConfigCommon {
                     const p_1 = try payload.decodeBoolean();
                     if (p_0) {
                         payload.setPath("RACH_ConfigCommon.ra-PrioritizationForAccessIdentity-r16");
-                        v.ra_prioritization_for_access_identity_r16 = try root.decode_RACH_ConfigCommon_Ra_PrioritizationForAccessIdentity_r16(payload);
+                        v.ra_prioritization_for_access_identity_r16 = try internal.decode_RACH_ConfigCommon_Ra_PrioritizationForAccessIdentity_r16(payload);
                     } else {
                         v.ra_prioritization_for_access_identity_r16 = null;
                     }
                     if (p_1) {
                         payload.setPath("RACH_ConfigCommon.prach-RootSequenceIndex-r16");
-                        v.prach_root_sequence_index_r16 = try root.decode_RACH_ConfigCommon_Prach_RootSequenceIndex_r16(payload);
+                        v.prach_root_sequence_index_r16 = try internal.decode_RACH_ConfigCommon_Prach_RootSequenceIndex_r16(payload);
                     } else {
                         v.prach_root_sequence_index_r16 = null;
                     }
@@ -310,13 +335,13 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!RACH_ConfigCommon {
                     const p_1 = try payload.decodeBoolean();
                     if (p_0) {
                         payload.setPath("RACH_ConfigCommon.ra-PrioritizationForSlicing-r17");
-                        v.ra_prioritization_for_slicing_r17 = try root.decode_RA_PrioritizationForSlicing_r17(payload);
+                        v.ra_prioritization_for_slicing_r17 = try internal.decode_RA_PrioritizationForSlicing_r17(payload);
                     } else {
                         v.ra_prioritization_for_slicing_r17 = null;
                     }
                     if (p_1) {
                         payload.setPath("RACH_ConfigCommon.featureCombinationPreamblesList-r17");
-                        v.feature_combination_preambles_list_r17 = try runtime.decodeList(payload, root.FeatureCombinationPreambles_r17, 1, 256, false, root.decode_FeatureCombinationPreambles_r17);
+                        v.feature_combination_preambles_list_r17 = try runtime.decodeList(payload, root.FeatureCombinationPreambles_r17, 1, 256, false, internal.decode_FeatureCombinationPreambles_r17);
                     } else {
                         v.feature_combination_preambles_list_r17 = null;
                     }

@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // IDC_SubframePatternList_r11 is a SEQUENCE OF type
 pub const IDC_SubframePatternList_r11 = []root.IDC_SubframePattern_r11;
@@ -11,7 +12,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const IDC_SubframePatternList_r11) ru
     b.setPath("IDC_SubframePatternList_r11");
     try runtime.encodeList(b, root.IDC_SubframePattern_r11, v.*, 1, 8, false, struct {
         fn item(enc: *runtime.Encoder, item_val: *const root.IDC_SubframePattern_r11) runtime.Error!void {
-            try root.encode_IDC_SubframePattern_r11(enc, &item_val.*);
+            try internal.encode_IDC_SubframePattern_r11(enc, &item_val.*);
         }
     }.item);
 }
@@ -22,7 +23,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!IDC_SubframePatternList_r11
     b.setPath("IDC_SubframePatternList_r11");
     return try runtime.decodeList(b, root.IDC_SubframePattern_r11, 1, 8, false, struct {
         fn item(dec: *runtime.Decoder) runtime.Error!root.IDC_SubframePattern_r11 {
-            return try root.decode_IDC_SubframePattern_r11(dec);
+            return try internal.decode_IDC_SubframePattern_r11(dec);
         }
     }.item);
 }

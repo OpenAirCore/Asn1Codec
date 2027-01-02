@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // PUSCH_PathlossReferenceRS_Id_v1610 is an INTEGER type
 pub const PUSCH_PathlossReferenceRS_Id_v1610 = i64;

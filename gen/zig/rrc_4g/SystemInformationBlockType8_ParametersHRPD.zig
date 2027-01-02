@@ -3,26 +3,44 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // SystemInformationBlockType8_ParametersHRPD is a SEQUENCE type
 pub const SystemInformationBlockType8_ParametersHRPD = struct {
     pre_registration_info_hrpd: root.PreRegistrationInfoHRPD = .{},
     cell_reselection_parameters_hrpd: ?root.CellReselectionParametersCDMA2000 = null,
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
@@ -30,12 +48,12 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const SystemInformationBlockType8_Par
     b.setPath("SystemInformationBlockType8_ParametersHRPD");
     try b.encodeBoolean(v.cell_reselection_parameters_hrpd != null);
     b.setPath("SystemInformationBlockType8_ParametersHRPD.preRegistrationInfoHRPD");
-    try root.encode_PreRegistrationInfoHRPD(b, &v.pre_registration_info_hrpd);
+    try internal.encode_PreRegistrationInfoHRPD(b, &v.pre_registration_info_hrpd);
     if (v.cell_reselection_parameters_hrpd != null) {
         b.setPath("SystemInformationBlockType8_ParametersHRPD.cellReselectionParametersHRPD");
         if (v.cell_reselection_parameters_hrpd) |*val| {
             runtime.ignore(val);
-            try root.encode_CellReselectionParametersCDMA2000(b, &val.*);
+            try internal.encode_CellReselectionParametersCDMA2000(b, &val.*);
         }
     }
 }
@@ -47,10 +65,10 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SystemInformationBlockType8
     var v: SystemInformationBlockType8_ParametersHRPD = .{};
     const _p_1 = try b.decodeBoolean();
     b.setPath("SystemInformationBlockType8_ParametersHRPD.preRegistrationInfoHRPD");
-    v.pre_registration_info_hrpd = try root.decode_PreRegistrationInfoHRPD(b);
+    v.pre_registration_info_hrpd = try internal.decode_PreRegistrationInfoHRPD(b);
     if (_p_1) {
         b.setPath("SystemInformationBlockType8_ParametersHRPD.cellReselectionParametersHRPD");
-        v.cell_reselection_parameters_hrpd = try root.decode_CellReselectionParametersCDMA2000(b);
+        v.cell_reselection_parameters_hrpd = try internal.decode_CellReselectionParametersCDMA2000(b);
     } else {
         v.cell_reselection_parameters_hrpd = null;
     }

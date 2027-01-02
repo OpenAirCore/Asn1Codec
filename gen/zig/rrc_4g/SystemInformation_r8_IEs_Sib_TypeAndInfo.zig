@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // SystemInformation_r8_IEs_Sib_TypeAndInfo is a CHOICE type
 pub const SystemInformation_r8_IEs_Sib_TypeAndInfoUnknownExtension = struct {
@@ -45,20 +46,37 @@ pub const SystemInformation_r8_IEs_Sib_TypeAndInfo = union(enum) {
     sib33_v1800: *root.SystemInformationBlockType33_r18,
     unknown_extension: SystemInformation_r8_IEs_Sib_TypeAndInfoUnknownExtension,
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
@@ -115,7 +133,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const SystemInformation_r8_IEs_Sib_Ty
             try b.encodeBoolean(false);
             try b.encodeEnumerated(0, 10);
             b.setPath("SystemInformation_r8_IEs_Sib_TypeAndInfo.sib2");
-            try root.encode_SystemInformationBlockType2(b, &payload.*);
+            try internal.encode_SystemInformationBlockType2(b, &payload.*);
             return;
         },
         .sib3 => |payload| {
@@ -123,7 +141,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const SystemInformation_r8_IEs_Sib_Ty
             try b.encodeBoolean(false);
             try b.encodeEnumerated(1, 10);
             b.setPath("SystemInformation_r8_IEs_Sib_TypeAndInfo.sib3");
-            try root.encode_SystemInformationBlockType3(b, &payload.*);
+            try internal.encode_SystemInformationBlockType3(b, &payload.*);
             return;
         },
         .sib4 => |payload| {
@@ -131,7 +149,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const SystemInformation_r8_IEs_Sib_Ty
             try b.encodeBoolean(false);
             try b.encodeEnumerated(2, 10);
             b.setPath("SystemInformation_r8_IEs_Sib_TypeAndInfo.sib4");
-            try root.encode_SystemInformationBlockType4(b, &payload.*);
+            try internal.encode_SystemInformationBlockType4(b, &payload.*);
             return;
         },
         .sib5 => |payload| {
@@ -139,7 +157,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const SystemInformation_r8_IEs_Sib_Ty
             try b.encodeBoolean(false);
             try b.encodeEnumerated(3, 10);
             b.setPath("SystemInformation_r8_IEs_Sib_TypeAndInfo.sib5");
-            try root.encode_SystemInformationBlockType5(b, &payload.*);
+            try internal.encode_SystemInformationBlockType5(b, &payload.*);
             return;
         },
         .sib6 => |payload| {
@@ -147,7 +165,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const SystemInformation_r8_IEs_Sib_Ty
             try b.encodeBoolean(false);
             try b.encodeEnumerated(4, 10);
             b.setPath("SystemInformation_r8_IEs_Sib_TypeAndInfo.sib6");
-            try root.encode_SystemInformationBlockType6(b, &payload.*);
+            try internal.encode_SystemInformationBlockType6(b, &payload.*);
             return;
         },
         .sib7 => |payload| {
@@ -155,7 +173,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const SystemInformation_r8_IEs_Sib_Ty
             try b.encodeBoolean(false);
             try b.encodeEnumerated(5, 10);
             b.setPath("SystemInformation_r8_IEs_Sib_TypeAndInfo.sib7");
-            try root.encode_SystemInformationBlockType7(b, &payload.*);
+            try internal.encode_SystemInformationBlockType7(b, &payload.*);
             return;
         },
         .sib8 => |payload| {
@@ -163,7 +181,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const SystemInformation_r8_IEs_Sib_Ty
             try b.encodeBoolean(false);
             try b.encodeEnumerated(6, 10);
             b.setPath("SystemInformation_r8_IEs_Sib_TypeAndInfo.sib8");
-            try root.encode_SystemInformationBlockType8(b, &payload.*);
+            try internal.encode_SystemInformationBlockType8(b, &payload.*);
             return;
         },
         .sib9 => |payload| {
@@ -171,7 +189,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const SystemInformation_r8_IEs_Sib_Ty
             try b.encodeBoolean(false);
             try b.encodeEnumerated(7, 10);
             b.setPath("SystemInformation_r8_IEs_Sib_TypeAndInfo.sib9");
-            try root.encode_SystemInformationBlockType9(b, &payload.*);
+            try internal.encode_SystemInformationBlockType9(b, &payload.*);
             return;
         },
         .sib10 => |payload| {
@@ -179,7 +197,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const SystemInformation_r8_IEs_Sib_Ty
             try b.encodeBoolean(false);
             try b.encodeEnumerated(8, 10);
             b.setPath("SystemInformation_r8_IEs_Sib_TypeAndInfo.sib10");
-            try root.encode_SystemInformationBlockType10(b, &payload.*);
+            try internal.encode_SystemInformationBlockType10(b, &payload.*);
             return;
         },
         .sib11 => |payload| {
@@ -187,7 +205,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const SystemInformation_r8_IEs_Sib_Ty
             try b.encodeBoolean(false);
             try b.encodeEnumerated(9, 10);
             b.setPath("SystemInformation_r8_IEs_Sib_TypeAndInfo.sib11");
-            try root.encode_SystemInformationBlockType11(b, &payload.*);
+            try internal.encode_SystemInformationBlockType11(b, &payload.*);
             return;
         },
         .sib12_v920 => |payload| {
@@ -198,7 +216,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const SystemInformation_r8_IEs_Sib_Ty
             var child_storage = b.newChild();
             defer child_storage.deinit();
             const child = &child_storage;
-            try root.encode_SystemInformationBlockType12_r9(child, &payload.*);
+            try internal.encode_SystemInformationBlockType12_r9(child, &payload.*);
             try b.encodeOctetString(child.bytes(), 0, -1);
             return;
         },
@@ -210,7 +228,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const SystemInformation_r8_IEs_Sib_Ty
             var child_storage = b.newChild();
             defer child_storage.deinit();
             const child = &child_storage;
-            try root.encode_SystemInformationBlockType13_r9(child, &payload.*);
+            try internal.encode_SystemInformationBlockType13_r9(child, &payload.*);
             try b.encodeOctetString(child.bytes(), 0, -1);
             return;
         },
@@ -222,7 +240,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const SystemInformation_r8_IEs_Sib_Ty
             var child_storage = b.newChild();
             defer child_storage.deinit();
             const child = &child_storage;
-            try root.encode_SystemInformationBlockType14_r11(child, &payload.*);
+            try internal.encode_SystemInformationBlockType14_r11(child, &payload.*);
             try b.encodeOctetString(child.bytes(), 0, -1);
             return;
         },
@@ -234,7 +252,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const SystemInformation_r8_IEs_Sib_Ty
             var child_storage = b.newChild();
             defer child_storage.deinit();
             const child = &child_storage;
-            try root.encode_SystemInformationBlockType15_r11(child, &payload.*);
+            try internal.encode_SystemInformationBlockType15_r11(child, &payload.*);
             try b.encodeOctetString(child.bytes(), 0, -1);
             return;
         },
@@ -246,7 +264,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const SystemInformation_r8_IEs_Sib_Ty
             var child_storage = b.newChild();
             defer child_storage.deinit();
             const child = &child_storage;
-            try root.encode_SystemInformationBlockType16_r11(child, &payload.*);
+            try internal.encode_SystemInformationBlockType16_r11(child, &payload.*);
             try b.encodeOctetString(child.bytes(), 0, -1);
             return;
         },
@@ -258,7 +276,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const SystemInformation_r8_IEs_Sib_Ty
             var child_storage = b.newChild();
             defer child_storage.deinit();
             const child = &child_storage;
-            try root.encode_SystemInformationBlockType17_r12(child, &payload.*);
+            try internal.encode_SystemInformationBlockType17_r12(child, &payload.*);
             try b.encodeOctetString(child.bytes(), 0, -1);
             return;
         },
@@ -270,7 +288,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const SystemInformation_r8_IEs_Sib_Ty
             var child_storage = b.newChild();
             defer child_storage.deinit();
             const child = &child_storage;
-            try root.encode_SystemInformationBlockType18_r12(child, &payload.*);
+            try internal.encode_SystemInformationBlockType18_r12(child, &payload.*);
             try b.encodeOctetString(child.bytes(), 0, -1);
             return;
         },
@@ -282,7 +300,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const SystemInformation_r8_IEs_Sib_Ty
             var child_storage = b.newChild();
             defer child_storage.deinit();
             const child = &child_storage;
-            try root.encode_SystemInformationBlockType19_r12(child, &payload.*);
+            try internal.encode_SystemInformationBlockType19_r12(child, &payload.*);
             try b.encodeOctetString(child.bytes(), 0, -1);
             return;
         },
@@ -294,7 +312,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const SystemInformation_r8_IEs_Sib_Ty
             var child_storage = b.newChild();
             defer child_storage.deinit();
             const child = &child_storage;
-            try root.encode_SystemInformationBlockType20_r13(child, &payload.*);
+            try internal.encode_SystemInformationBlockType20_r13(child, &payload.*);
             try b.encodeOctetString(child.bytes(), 0, -1);
             return;
         },
@@ -306,7 +324,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const SystemInformation_r8_IEs_Sib_Ty
             var child_storage = b.newChild();
             defer child_storage.deinit();
             const child = &child_storage;
-            try root.encode_SystemInformationBlockType21_r14(child, &payload.*);
+            try internal.encode_SystemInformationBlockType21_r14(child, &payload.*);
             try b.encodeOctetString(child.bytes(), 0, -1);
             return;
         },
@@ -318,7 +336,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const SystemInformation_r8_IEs_Sib_Ty
             var child_storage = b.newChild();
             defer child_storage.deinit();
             const child = &child_storage;
-            try root.encode_SystemInformationBlockType24_r15(child, &payload.*);
+            try internal.encode_SystemInformationBlockType24_r15(child, &payload.*);
             try b.encodeOctetString(child.bytes(), 0, -1);
             return;
         },
@@ -330,7 +348,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const SystemInformation_r8_IEs_Sib_Ty
             var child_storage = b.newChild();
             defer child_storage.deinit();
             const child = &child_storage;
-            try root.encode_SystemInformationBlockType25_r15(child, &payload.*);
+            try internal.encode_SystemInformationBlockType25_r15(child, &payload.*);
             try b.encodeOctetString(child.bytes(), 0, -1);
             return;
         },
@@ -342,7 +360,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const SystemInformation_r8_IEs_Sib_Ty
             var child_storage = b.newChild();
             defer child_storage.deinit();
             const child = &child_storage;
-            try root.encode_SystemInformationBlockType26_r15(child, &payload.*);
+            try internal.encode_SystemInformationBlockType26_r15(child, &payload.*);
             try b.encodeOctetString(child.bytes(), 0, -1);
             return;
         },
@@ -354,7 +372,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const SystemInformation_r8_IEs_Sib_Ty
             var child_storage = b.newChild();
             defer child_storage.deinit();
             const child = &child_storage;
-            try root.encode_SystemInformationBlockType26a_r16(child, &payload.*);
+            try internal.encode_SystemInformationBlockType26a_r16(child, &payload.*);
             try b.encodeOctetString(child.bytes(), 0, -1);
             return;
         },
@@ -366,7 +384,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const SystemInformation_r8_IEs_Sib_Ty
             var child_storage = b.newChild();
             defer child_storage.deinit();
             const child = &child_storage;
-            try root.encode_SystemInformationBlockType27_r16(child, &payload.*);
+            try internal.encode_SystemInformationBlockType27_r16(child, &payload.*);
             try b.encodeOctetString(child.bytes(), 0, -1);
             return;
         },
@@ -378,7 +396,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const SystemInformation_r8_IEs_Sib_Ty
             var child_storage = b.newChild();
             defer child_storage.deinit();
             const child = &child_storage;
-            try root.encode_SystemInformationBlockType28_r16(child, &payload.*);
+            try internal.encode_SystemInformationBlockType28_r16(child, &payload.*);
             try b.encodeOctetString(child.bytes(), 0, -1);
             return;
         },
@@ -390,7 +408,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const SystemInformation_r8_IEs_Sib_Ty
             var child_storage = b.newChild();
             defer child_storage.deinit();
             const child = &child_storage;
-            try root.encode_SystemInformationBlockType29_r16(child, &payload.*);
+            try internal.encode_SystemInformationBlockType29_r16(child, &payload.*);
             try b.encodeOctetString(child.bytes(), 0, -1);
             return;
         },
@@ -402,7 +420,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const SystemInformation_r8_IEs_Sib_Ty
             var child_storage = b.newChild();
             defer child_storage.deinit();
             const child = &child_storage;
-            try root.encode_SystemInformationBlockType30_r17(child, &payload.*);
+            try internal.encode_SystemInformationBlockType30_r17(child, &payload.*);
             try b.encodeOctetString(child.bytes(), 0, -1);
             return;
         },
@@ -414,7 +432,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const SystemInformation_r8_IEs_Sib_Ty
             var child_storage = b.newChild();
             defer child_storage.deinit();
             const child = &child_storage;
-            try root.encode_SystemInformationBlockType31_r17(child, &payload.*);
+            try internal.encode_SystemInformationBlockType31_r17(child, &payload.*);
             try b.encodeOctetString(child.bytes(), 0, -1);
             return;
         },
@@ -426,7 +444,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const SystemInformation_r8_IEs_Sib_Ty
             var child_storage = b.newChild();
             defer child_storage.deinit();
             const child = &child_storage;
-            try root.encode_SystemInformationBlockType32_r17(child, &payload.*);
+            try internal.encode_SystemInformationBlockType32_r17(child, &payload.*);
             try b.encodeOctetString(child.bytes(), 0, -1);
             return;
         },
@@ -438,7 +456,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const SystemInformation_r8_IEs_Sib_Ty
             var child_storage = b.newChild();
             defer child_storage.deinit();
             const child = &child_storage;
-            try root.encode_SystemInformationBlockType33_r18(child, &payload.*);
+            try internal.encode_SystemInformationBlockType33_r18(child, &payload.*);
             try b.encodeOctetString(child.bytes(), 0, -1);
             return;
         },
@@ -462,7 +480,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SystemInformation_r8_IEs_Si
             0 => {
                 b.setPath("SystemInformation_r8_IEs_Sib_TypeAndInfo.sib12-v920");
                 var _val: root.SystemInformationBlockType12_r9 = undefined;
-                _val = try root.decode_SystemInformationBlockType12_r9(payload);
+                _val = try internal.decode_SystemInformationBlockType12_r9(payload);
                 const _ptr = try payload.create(root.SystemInformationBlockType12_r9);
                 _ptr.* = _val;
                 return .{ .sib12_v920 = _ptr };
@@ -470,7 +488,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SystemInformation_r8_IEs_Si
             1 => {
                 b.setPath("SystemInformation_r8_IEs_Sib_TypeAndInfo.sib13-v920");
                 var _val: root.SystemInformationBlockType13_r9 = undefined;
-                _val = try root.decode_SystemInformationBlockType13_r9(payload);
+                _val = try internal.decode_SystemInformationBlockType13_r9(payload);
                 const _ptr = try payload.create(root.SystemInformationBlockType13_r9);
                 _ptr.* = _val;
                 return .{ .sib13_v920 = _ptr };
@@ -478,7 +496,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SystemInformation_r8_IEs_Si
             2 => {
                 b.setPath("SystemInformation_r8_IEs_Sib_TypeAndInfo.sib14-v1130");
                 var _val: root.SystemInformationBlockType14_r11 = undefined;
-                _val = try root.decode_SystemInformationBlockType14_r11(payload);
+                _val = try internal.decode_SystemInformationBlockType14_r11(payload);
                 const _ptr = try payload.create(root.SystemInformationBlockType14_r11);
                 _ptr.* = _val;
                 return .{ .sib14_v1130 = _ptr };
@@ -486,7 +504,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SystemInformation_r8_IEs_Si
             3 => {
                 b.setPath("SystemInformation_r8_IEs_Sib_TypeAndInfo.sib15-v1130");
                 var _val: root.SystemInformationBlockType15_r11 = undefined;
-                _val = try root.decode_SystemInformationBlockType15_r11(payload);
+                _val = try internal.decode_SystemInformationBlockType15_r11(payload);
                 const _ptr = try payload.create(root.SystemInformationBlockType15_r11);
                 _ptr.* = _val;
                 return .{ .sib15_v1130 = _ptr };
@@ -494,7 +512,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SystemInformation_r8_IEs_Si
             4 => {
                 b.setPath("SystemInformation_r8_IEs_Sib_TypeAndInfo.sib16-v1130");
                 var _val: root.SystemInformationBlockType16_r11 = undefined;
-                _val = try root.decode_SystemInformationBlockType16_r11(payload);
+                _val = try internal.decode_SystemInformationBlockType16_r11(payload);
                 const _ptr = try payload.create(root.SystemInformationBlockType16_r11);
                 _ptr.* = _val;
                 return .{ .sib16_v1130 = _ptr };
@@ -502,7 +520,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SystemInformation_r8_IEs_Si
             5 => {
                 b.setPath("SystemInformation_r8_IEs_Sib_TypeAndInfo.sib17-v1250");
                 var _val: root.SystemInformationBlockType17_r12 = undefined;
-                _val = try root.decode_SystemInformationBlockType17_r12(payload);
+                _val = try internal.decode_SystemInformationBlockType17_r12(payload);
                 const _ptr = try payload.create(root.SystemInformationBlockType17_r12);
                 _ptr.* = _val;
                 return .{ .sib17_v1250 = _ptr };
@@ -510,7 +528,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SystemInformation_r8_IEs_Si
             6 => {
                 b.setPath("SystemInformation_r8_IEs_Sib_TypeAndInfo.sib18-v1250");
                 var _val: root.SystemInformationBlockType18_r12 = undefined;
-                _val = try root.decode_SystemInformationBlockType18_r12(payload);
+                _val = try internal.decode_SystemInformationBlockType18_r12(payload);
                 const _ptr = try payload.create(root.SystemInformationBlockType18_r12);
                 _ptr.* = _val;
                 return .{ .sib18_v1250 = _ptr };
@@ -518,7 +536,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SystemInformation_r8_IEs_Si
             7 => {
                 b.setPath("SystemInformation_r8_IEs_Sib_TypeAndInfo.sib19-v1250");
                 var _val: root.SystemInformationBlockType19_r12 = undefined;
-                _val = try root.decode_SystemInformationBlockType19_r12(payload);
+                _val = try internal.decode_SystemInformationBlockType19_r12(payload);
                 const _ptr = try payload.create(root.SystemInformationBlockType19_r12);
                 _ptr.* = _val;
                 return .{ .sib19_v1250 = _ptr };
@@ -526,7 +544,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SystemInformation_r8_IEs_Si
             8 => {
                 b.setPath("SystemInformation_r8_IEs_Sib_TypeAndInfo.sib20-v1310");
                 var _val: root.SystemInformationBlockType20_r13 = undefined;
-                _val = try root.decode_SystemInformationBlockType20_r13(payload);
+                _val = try internal.decode_SystemInformationBlockType20_r13(payload);
                 const _ptr = try payload.create(root.SystemInformationBlockType20_r13);
                 _ptr.* = _val;
                 return .{ .sib20_v1310 = _ptr };
@@ -534,7 +552,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SystemInformation_r8_IEs_Si
             9 => {
                 b.setPath("SystemInformation_r8_IEs_Sib_TypeAndInfo.sib21-v1430");
                 var _val: root.SystemInformationBlockType21_r14 = undefined;
-                _val = try root.decode_SystemInformationBlockType21_r14(payload);
+                _val = try internal.decode_SystemInformationBlockType21_r14(payload);
                 const _ptr = try payload.create(root.SystemInformationBlockType21_r14);
                 _ptr.* = _val;
                 return .{ .sib21_v1430 = _ptr };
@@ -542,7 +560,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SystemInformation_r8_IEs_Si
             10 => {
                 b.setPath("SystemInformation_r8_IEs_Sib_TypeAndInfo.sib24-v1530");
                 var _val: root.SystemInformationBlockType24_r15 = undefined;
-                _val = try root.decode_SystemInformationBlockType24_r15(payload);
+                _val = try internal.decode_SystemInformationBlockType24_r15(payload);
                 const _ptr = try payload.create(root.SystemInformationBlockType24_r15);
                 _ptr.* = _val;
                 return .{ .sib24_v1530 = _ptr };
@@ -550,7 +568,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SystemInformation_r8_IEs_Si
             11 => {
                 b.setPath("SystemInformation_r8_IEs_Sib_TypeAndInfo.sib25-v1530");
                 var _val: root.SystemInformationBlockType25_r15 = undefined;
-                _val = try root.decode_SystemInformationBlockType25_r15(payload);
+                _val = try internal.decode_SystemInformationBlockType25_r15(payload);
                 const _ptr = try payload.create(root.SystemInformationBlockType25_r15);
                 _ptr.* = _val;
                 return .{ .sib25_v1530 = _ptr };
@@ -558,7 +576,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SystemInformation_r8_IEs_Si
             12 => {
                 b.setPath("SystemInformation_r8_IEs_Sib_TypeAndInfo.sib26-v1530");
                 var _val: root.SystemInformationBlockType26_r15 = undefined;
-                _val = try root.decode_SystemInformationBlockType26_r15(payload);
+                _val = try internal.decode_SystemInformationBlockType26_r15(payload);
                 const _ptr = try payload.create(root.SystemInformationBlockType26_r15);
                 _ptr.* = _val;
                 return .{ .sib26_v1530 = _ptr };
@@ -566,7 +584,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SystemInformation_r8_IEs_Si
             13 => {
                 b.setPath("SystemInformation_r8_IEs_Sib_TypeAndInfo.sib26a-v1610");
                 var _val: root.SystemInformationBlockType26a_r16 = undefined;
-                _val = try root.decode_SystemInformationBlockType26a_r16(payload);
+                _val = try internal.decode_SystemInformationBlockType26a_r16(payload);
                 const _ptr = try payload.create(root.SystemInformationBlockType26a_r16);
                 _ptr.* = _val;
                 return .{ .sib26a_v1610 = _ptr };
@@ -574,7 +592,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SystemInformation_r8_IEs_Si
             14 => {
                 b.setPath("SystemInformation_r8_IEs_Sib_TypeAndInfo.sib27-v1610");
                 var _val: root.SystemInformationBlockType27_r16 = undefined;
-                _val = try root.decode_SystemInformationBlockType27_r16(payload);
+                _val = try internal.decode_SystemInformationBlockType27_r16(payload);
                 const _ptr = try payload.create(root.SystemInformationBlockType27_r16);
                 _ptr.* = _val;
                 return .{ .sib27_v1610 = _ptr };
@@ -582,7 +600,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SystemInformation_r8_IEs_Si
             15 => {
                 b.setPath("SystemInformation_r8_IEs_Sib_TypeAndInfo.sib28-v1610");
                 var _val: root.SystemInformationBlockType28_r16 = undefined;
-                _val = try root.decode_SystemInformationBlockType28_r16(payload);
+                _val = try internal.decode_SystemInformationBlockType28_r16(payload);
                 const _ptr = try payload.create(root.SystemInformationBlockType28_r16);
                 _ptr.* = _val;
                 return .{ .sib28_v1610 = _ptr };
@@ -590,7 +608,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SystemInformation_r8_IEs_Si
             16 => {
                 b.setPath("SystemInformation_r8_IEs_Sib_TypeAndInfo.sib29-v1610");
                 var _val: root.SystemInformationBlockType29_r16 = undefined;
-                _val = try root.decode_SystemInformationBlockType29_r16(payload);
+                _val = try internal.decode_SystemInformationBlockType29_r16(payload);
                 const _ptr = try payload.create(root.SystemInformationBlockType29_r16);
                 _ptr.* = _val;
                 return .{ .sib29_v1610 = _ptr };
@@ -598,7 +616,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SystemInformation_r8_IEs_Si
             17 => {
                 b.setPath("SystemInformation_r8_IEs_Sib_TypeAndInfo.sib30-v1700");
                 var _val: root.SystemInformationBlockType30_r17 = undefined;
-                _val = try root.decode_SystemInformationBlockType30_r17(payload);
+                _val = try internal.decode_SystemInformationBlockType30_r17(payload);
                 const _ptr = try payload.create(root.SystemInformationBlockType30_r17);
                 _ptr.* = _val;
                 return .{ .sib30_v1700 = _ptr };
@@ -606,7 +624,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SystemInformation_r8_IEs_Si
             18 => {
                 b.setPath("SystemInformation_r8_IEs_Sib_TypeAndInfo.sib31-v1700");
                 var _val: root.SystemInformationBlockType31_r17 = undefined;
-                _val = try root.decode_SystemInformationBlockType31_r17(payload);
+                _val = try internal.decode_SystemInformationBlockType31_r17(payload);
                 const _ptr = try payload.create(root.SystemInformationBlockType31_r17);
                 _ptr.* = _val;
                 return .{ .sib31_v1700 = _ptr };
@@ -614,7 +632,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SystemInformation_r8_IEs_Si
             19 => {
                 b.setPath("SystemInformation_r8_IEs_Sib_TypeAndInfo.sib32-v1700");
                 var _val: root.SystemInformationBlockType32_r17 = undefined;
-                _val = try root.decode_SystemInformationBlockType32_r17(payload);
+                _val = try internal.decode_SystemInformationBlockType32_r17(payload);
                 const _ptr = try payload.create(root.SystemInformationBlockType32_r17);
                 _ptr.* = _val;
                 return .{ .sib32_v1700 = _ptr };
@@ -622,7 +640,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SystemInformation_r8_IEs_Si
             20 => {
                 b.setPath("SystemInformation_r8_IEs_Sib_TypeAndInfo.sib33-v1800");
                 var _val: root.SystemInformationBlockType33_r18 = undefined;
-                _val = try root.decode_SystemInformationBlockType33_r18(payload);
+                _val = try internal.decode_SystemInformationBlockType33_r18(payload);
                 const _ptr = try payload.create(root.SystemInformationBlockType33_r18);
                 _ptr.* = _val;
                 return .{ .sib33_v1800 = _ptr };
@@ -635,7 +653,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SystemInformation_r8_IEs_Si
         0 => {
             b.setPath("SystemInformation_r8_IEs_Sib_TypeAndInfo.sib2");
             var _val: root.SystemInformationBlockType2 = undefined;
-            _val = try root.decode_SystemInformationBlockType2(b);
+            _val = try internal.decode_SystemInformationBlockType2(b);
             const _ptr = try b.create(root.SystemInformationBlockType2);
             _ptr.* = _val;
             return .{ .sib2 = _ptr };
@@ -643,7 +661,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SystemInformation_r8_IEs_Si
         1 => {
             b.setPath("SystemInformation_r8_IEs_Sib_TypeAndInfo.sib3");
             var _val: root.SystemInformationBlockType3 = undefined;
-            _val = try root.decode_SystemInformationBlockType3(b);
+            _val = try internal.decode_SystemInformationBlockType3(b);
             const _ptr = try b.create(root.SystemInformationBlockType3);
             _ptr.* = _val;
             return .{ .sib3 = _ptr };
@@ -651,7 +669,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SystemInformation_r8_IEs_Si
         2 => {
             b.setPath("SystemInformation_r8_IEs_Sib_TypeAndInfo.sib4");
             var _val: root.SystemInformationBlockType4 = undefined;
-            _val = try root.decode_SystemInformationBlockType4(b);
+            _val = try internal.decode_SystemInformationBlockType4(b);
             const _ptr = try b.create(root.SystemInformationBlockType4);
             _ptr.* = _val;
             return .{ .sib4 = _ptr };
@@ -659,7 +677,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SystemInformation_r8_IEs_Si
         3 => {
             b.setPath("SystemInformation_r8_IEs_Sib_TypeAndInfo.sib5");
             var _val: root.SystemInformationBlockType5 = undefined;
-            _val = try root.decode_SystemInformationBlockType5(b);
+            _val = try internal.decode_SystemInformationBlockType5(b);
             const _ptr = try b.create(root.SystemInformationBlockType5);
             _ptr.* = _val;
             return .{ .sib5 = _ptr };
@@ -667,7 +685,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SystemInformation_r8_IEs_Si
         4 => {
             b.setPath("SystemInformation_r8_IEs_Sib_TypeAndInfo.sib6");
             var _val: root.SystemInformationBlockType6 = undefined;
-            _val = try root.decode_SystemInformationBlockType6(b);
+            _val = try internal.decode_SystemInformationBlockType6(b);
             const _ptr = try b.create(root.SystemInformationBlockType6);
             _ptr.* = _val;
             return .{ .sib6 = _ptr };
@@ -675,7 +693,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SystemInformation_r8_IEs_Si
         5 => {
             b.setPath("SystemInformation_r8_IEs_Sib_TypeAndInfo.sib7");
             var _val: root.SystemInformationBlockType7 = undefined;
-            _val = try root.decode_SystemInformationBlockType7(b);
+            _val = try internal.decode_SystemInformationBlockType7(b);
             const _ptr = try b.create(root.SystemInformationBlockType7);
             _ptr.* = _val;
             return .{ .sib7 = _ptr };
@@ -683,7 +701,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SystemInformation_r8_IEs_Si
         6 => {
             b.setPath("SystemInformation_r8_IEs_Sib_TypeAndInfo.sib8");
             var _val: root.SystemInformationBlockType8 = undefined;
-            _val = try root.decode_SystemInformationBlockType8(b);
+            _val = try internal.decode_SystemInformationBlockType8(b);
             const _ptr = try b.create(root.SystemInformationBlockType8);
             _ptr.* = _val;
             return .{ .sib8 = _ptr };
@@ -691,7 +709,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SystemInformation_r8_IEs_Si
         7 => {
             b.setPath("SystemInformation_r8_IEs_Sib_TypeAndInfo.sib9");
             var _val: root.SystemInformationBlockType9 = undefined;
-            _val = try root.decode_SystemInformationBlockType9(b);
+            _val = try internal.decode_SystemInformationBlockType9(b);
             const _ptr = try b.create(root.SystemInformationBlockType9);
             _ptr.* = _val;
             return .{ .sib9 = _ptr };
@@ -699,7 +717,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SystemInformation_r8_IEs_Si
         8 => {
             b.setPath("SystemInformation_r8_IEs_Sib_TypeAndInfo.sib10");
             var _val: root.SystemInformationBlockType10 = undefined;
-            _val = try root.decode_SystemInformationBlockType10(b);
+            _val = try internal.decode_SystemInformationBlockType10(b);
             const _ptr = try b.create(root.SystemInformationBlockType10);
             _ptr.* = _val;
             return .{ .sib10 = _ptr };
@@ -707,7 +725,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SystemInformation_r8_IEs_Si
         9 => {
             b.setPath("SystemInformation_r8_IEs_Sib_TypeAndInfo.sib11");
             var _val: root.SystemInformationBlockType11 = undefined;
-            _val = try root.decode_SystemInformationBlockType11(b);
+            _val = try internal.decode_SystemInformationBlockType11(b);
             const _ptr = try b.create(root.SystemInformationBlockType11);
             _ptr.* = _val;
             return .{ .sib11 = _ptr };

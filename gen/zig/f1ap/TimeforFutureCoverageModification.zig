@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // TimeforFutureCoverageModification is an INTEGER type
 pub const TimeforFutureCoverageModification = i64;

@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // Served_Cell_Information_ExtIEsValue is a CHOICE type for Served_Cell_Information_ExtIEs values
 pub const Served_Cell_Information_ExtIEsValue = union(enum) {
@@ -29,20 +30,37 @@ pub const Served_Cell_Information_ExtIEsValue = union(enum) {
     srs_resource_configuration: *root.SRS_Resource_Configuration,
     on_demand_sib1: *root.OnDemandSIB1,
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
@@ -76,67 +94,67 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const Served_Cell_Information_ExtIEsV
     switch (v.*) {
         .none => {},
         .ranac => |payload| {
-            try root.encode_RANAC(b, payload);
+            try internal.encode_RANAC(b, payload);
         },
         .extended_served_plm_ns_list => |payload| {
-            try root.encode_ExtendedServedPLMNs_List(b, payload);
+            try internal.encode_ExtendedServedPLMNs_List(b, payload);
         },
         .cell_direction => |payload| {
-            try root.encode_Cell_Direction(b, payload);
+            try internal.encode_Cell_Direction(b, payload);
         },
         .bplmn_id_info_list => |payload| {
-            try root.encode_BPLMN_ID_Info_List(b, payload);
+            try internal.encode_BPLMN_ID_Info_List(b, payload);
         },
         .cell_type => |payload| {
-            try root.encode_CellType(b, payload);
+            try internal.encode_CellType(b, payload);
         },
         .configured_tac_indication => |payload| {
-            try root.encode_ConfiguredTACIndication(b, payload);
+            try internal.encode_ConfiguredTACIndication(b, payload);
         },
         .aggressorg_nb_set_id => |payload| {
-            try root.encode_AggressorgNBSetID(b, payload);
+            try internal.encode_AggressorgNBSetID(b, payload);
         },
         .victimg_nb_set_id => |payload| {
-            try root.encode_VictimgNBSetID(b, payload);
+            try internal.encode_VictimgNBSetID(b, payload);
         },
         .iab_info_iab_du => |payload| {
-            try root.encode_IAB_Info_IAB_DU(b, payload);
+            try internal.encode_IAB_Info_IAB_DU(b, payload);
         },
         .ssb_positions_in_burst => |payload| {
-            try root.encode_SSB_PositionsInBurst(b, payload);
+            try internal.encode_SSB_PositionsInBurst(b, payload);
         },
         .nrprach_config => |payload| {
-            try root.encode_NRPRACHConfig(b, payload);
+            try internal.encode_NRPRACHConfig(b, payload);
         },
         .sfn_offset => |payload| {
-            try root.encode_SFN_Offset(b, payload);
+            try internal.encode_SFN_Offset(b, payload);
         },
         .npn_broadcast_information => |payload| {
-            try root.encode_NPNBroadcastInformation(b, payload);
+            try internal.encode_NPNBroadcastInformation(b, payload);
         },
         .supported_mbs_fsa_id_list => |payload| {
-            try root.encode_Supported_MBS_FSA_ID_List(b, payload);
+            try internal.encode_Supported_MBS_FSA_ID_List(b, payload);
         },
         .redcap_bcast_information => |payload| {
-            try root.encode_Redcap_Bcast_Information(b, payload);
+            try internal.encode_Redcap_Bcast_Information(b, payload);
         },
         .e_redcap_bcast_information => |payload| {
-            try root.encode_ERedcap_Bcast_Information(b, payload);
+            try internal.encode_ERedcap_Bcast_Information(b, payload);
         },
         .xr_bcast_information => |payload| {
-            try root.encode_XR_Bcast_Information(b, payload);
+            try internal.encode_XR_Bcast_Information(b, payload);
         },
         .barring_exemptionfor_emer_call_info => |payload| {
-            try root.encode_BarringExemptionforEmerCallInfo(b, payload);
+            try internal.encode_BarringExemptionforEmerCallInfo(b, payload);
         },
         .nzp_csi_rs_resources_config => |payload| {
-            try root.encode_NZP_CSI_RS_Resources_Config(b, payload);
+            try internal.encode_NZP_CSI_RS_Resources_Config(b, payload);
         },
         .srs_resource_configuration => |payload| {
-            try root.encode_SRS_Resource_Configuration(b, payload);
+            try internal.encode_SRS_Resource_Configuration(b, payload);
         },
         .on_demand_sib1 => |payload| {
-            try root.encode_OnDemandSIB1(b, payload);
+            try internal.encode_OnDemandSIB1(b, payload);
         },
     }
 }
@@ -150,7 +168,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!Served_Cell_Information_Ext
         0 => {
             if (b.encoding == .aper) b.alignToByte();
             var val_tmp: root.RANAC = undefined;
-            val_tmp = try root.decode_RANAC(b);
+            val_tmp = try internal.decode_RANAC(b);
             const ptr = try b.create(root.RANAC);
             ptr.* = val_tmp;
             return .{ .ranac = ptr };
@@ -158,7 +176,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!Served_Cell_Information_Ext
         1 => {
             if (b.encoding == .aper) b.alignToByte();
             var val_tmp: root.ExtendedServedPLMNs_List = undefined;
-            val_tmp = try root.decode_ExtendedServedPLMNs_List(b);
+            val_tmp = try internal.decode_ExtendedServedPLMNs_List(b);
             const ptr = try b.create(root.ExtendedServedPLMNs_List);
             ptr.* = val_tmp;
             return .{ .extended_served_plm_ns_list = ptr };
@@ -166,7 +184,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!Served_Cell_Information_Ext
         2 => {
             if (b.encoding == .aper) b.alignToByte();
             var val_tmp: root.Cell_Direction = undefined;
-            val_tmp = try root.decode_Cell_Direction(b);
+            val_tmp = try internal.decode_Cell_Direction(b);
             const ptr = try b.create(root.Cell_Direction);
             ptr.* = val_tmp;
             return .{ .cell_direction = ptr };
@@ -174,7 +192,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!Served_Cell_Information_Ext
         3 => {
             if (b.encoding == .aper) b.alignToByte();
             var val_tmp: root.BPLMN_ID_Info_List = undefined;
-            val_tmp = try root.decode_BPLMN_ID_Info_List(b);
+            val_tmp = try internal.decode_BPLMN_ID_Info_List(b);
             const ptr = try b.create(root.BPLMN_ID_Info_List);
             ptr.* = val_tmp;
             return .{ .bplmn_id_info_list = ptr };
@@ -182,7 +200,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!Served_Cell_Information_Ext
         4 => {
             if (b.encoding == .aper) b.alignToByte();
             var val_tmp: root.CellType = undefined;
-            val_tmp = try root.decode_CellType(b);
+            val_tmp = try internal.decode_CellType(b);
             const ptr = try b.create(root.CellType);
             ptr.* = val_tmp;
             return .{ .cell_type = ptr };
@@ -190,7 +208,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!Served_Cell_Information_Ext
         5 => {
             if (b.encoding == .aper) b.alignToByte();
             var val_tmp: root.ConfiguredTACIndication = undefined;
-            val_tmp = try root.decode_ConfiguredTACIndication(b);
+            val_tmp = try internal.decode_ConfiguredTACIndication(b);
             const ptr = try b.create(root.ConfiguredTACIndication);
             ptr.* = val_tmp;
             return .{ .configured_tac_indication = ptr };
@@ -198,7 +216,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!Served_Cell_Information_Ext
         6 => {
             if (b.encoding == .aper) b.alignToByte();
             var val_tmp: root.AggressorgNBSetID = undefined;
-            val_tmp = try root.decode_AggressorgNBSetID(b);
+            val_tmp = try internal.decode_AggressorgNBSetID(b);
             const ptr = try b.create(root.AggressorgNBSetID);
             ptr.* = val_tmp;
             return .{ .aggressorg_nb_set_id = ptr };
@@ -206,7 +224,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!Served_Cell_Information_Ext
         7 => {
             if (b.encoding == .aper) b.alignToByte();
             var val_tmp: root.VictimgNBSetID = undefined;
-            val_tmp = try root.decode_VictimgNBSetID(b);
+            val_tmp = try internal.decode_VictimgNBSetID(b);
             const ptr = try b.create(root.VictimgNBSetID);
             ptr.* = val_tmp;
             return .{ .victimg_nb_set_id = ptr };
@@ -214,7 +232,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!Served_Cell_Information_Ext
         8 => {
             if (b.encoding == .aper) b.alignToByte();
             var val_tmp: root.IAB_Info_IAB_DU = undefined;
-            val_tmp = try root.decode_IAB_Info_IAB_DU(b);
+            val_tmp = try internal.decode_IAB_Info_IAB_DU(b);
             const ptr = try b.create(root.IAB_Info_IAB_DU);
             ptr.* = val_tmp;
             return .{ .iab_info_iab_du = ptr };
@@ -222,7 +240,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!Served_Cell_Information_Ext
         9 => {
             if (b.encoding == .aper) b.alignToByte();
             var val_tmp: root.SSB_PositionsInBurst = undefined;
-            val_tmp = try root.decode_SSB_PositionsInBurst(b);
+            val_tmp = try internal.decode_SSB_PositionsInBurst(b);
             const ptr = try b.create(root.SSB_PositionsInBurst);
             ptr.* = val_tmp;
             return .{ .ssb_positions_in_burst = ptr };
@@ -230,7 +248,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!Served_Cell_Information_Ext
         10 => {
             if (b.encoding == .aper) b.alignToByte();
             var val_tmp: root.NRPRACHConfig = undefined;
-            val_tmp = try root.decode_NRPRACHConfig(b);
+            val_tmp = try internal.decode_NRPRACHConfig(b);
             const ptr = try b.create(root.NRPRACHConfig);
             ptr.* = val_tmp;
             return .{ .nrprach_config = ptr };
@@ -238,7 +256,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!Served_Cell_Information_Ext
         11 => {
             if (b.encoding == .aper) b.alignToByte();
             var val_tmp: root.SFN_Offset = undefined;
-            val_tmp = try root.decode_SFN_Offset(b);
+            val_tmp = try internal.decode_SFN_Offset(b);
             const ptr = try b.create(root.SFN_Offset);
             ptr.* = val_tmp;
             return .{ .sfn_offset = ptr };
@@ -246,7 +264,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!Served_Cell_Information_Ext
         12 => {
             if (b.encoding == .aper) b.alignToByte();
             var val_tmp: root.NPNBroadcastInformation = undefined;
-            val_tmp = try root.decode_NPNBroadcastInformation(b);
+            val_tmp = try internal.decode_NPNBroadcastInformation(b);
             const ptr = try b.create(root.NPNBroadcastInformation);
             ptr.* = val_tmp;
             return .{ .npn_broadcast_information = ptr };
@@ -254,7 +272,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!Served_Cell_Information_Ext
         13 => {
             if (b.encoding == .aper) b.alignToByte();
             var val_tmp: root.Supported_MBS_FSA_ID_List = undefined;
-            val_tmp = try root.decode_Supported_MBS_FSA_ID_List(b);
+            val_tmp = try internal.decode_Supported_MBS_FSA_ID_List(b);
             const ptr = try b.create(root.Supported_MBS_FSA_ID_List);
             ptr.* = val_tmp;
             return .{ .supported_mbs_fsa_id_list = ptr };
@@ -262,7 +280,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!Served_Cell_Information_Ext
         14 => {
             if (b.encoding == .aper) b.alignToByte();
             var val_tmp: root.Redcap_Bcast_Information = undefined;
-            val_tmp = try root.decode_Redcap_Bcast_Information(b);
+            val_tmp = try internal.decode_Redcap_Bcast_Information(b);
             const ptr = try b.create(root.Redcap_Bcast_Information);
             ptr.* = val_tmp;
             return .{ .redcap_bcast_information = ptr };
@@ -270,7 +288,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!Served_Cell_Information_Ext
         15 => {
             if (b.encoding == .aper) b.alignToByte();
             var val_tmp: root.ERedcap_Bcast_Information = undefined;
-            val_tmp = try root.decode_ERedcap_Bcast_Information(b);
+            val_tmp = try internal.decode_ERedcap_Bcast_Information(b);
             const ptr = try b.create(root.ERedcap_Bcast_Information);
             ptr.* = val_tmp;
             return .{ .e_redcap_bcast_information = ptr };
@@ -278,7 +296,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!Served_Cell_Information_Ext
         16 => {
             if (b.encoding == .aper) b.alignToByte();
             var val_tmp: root.XR_Bcast_Information = undefined;
-            val_tmp = try root.decode_XR_Bcast_Information(b);
+            val_tmp = try internal.decode_XR_Bcast_Information(b);
             const ptr = try b.create(root.XR_Bcast_Information);
             ptr.* = val_tmp;
             return .{ .xr_bcast_information = ptr };
@@ -286,7 +304,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!Served_Cell_Information_Ext
         17 => {
             if (b.encoding == .aper) b.alignToByte();
             var val_tmp: root.BarringExemptionforEmerCallInfo = undefined;
-            val_tmp = try root.decode_BarringExemptionforEmerCallInfo(b);
+            val_tmp = try internal.decode_BarringExemptionforEmerCallInfo(b);
             const ptr = try b.create(root.BarringExemptionforEmerCallInfo);
             ptr.* = val_tmp;
             return .{ .barring_exemptionfor_emer_call_info = ptr };
@@ -294,7 +312,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!Served_Cell_Information_Ext
         18 => {
             if (b.encoding == .aper) b.alignToByte();
             var val_tmp: root.NZP_CSI_RS_Resources_Config = undefined;
-            val_tmp = try root.decode_NZP_CSI_RS_Resources_Config(b);
+            val_tmp = try internal.decode_NZP_CSI_RS_Resources_Config(b);
             const ptr = try b.create(root.NZP_CSI_RS_Resources_Config);
             ptr.* = val_tmp;
             return .{ .nzp_csi_rs_resources_config = ptr };
@@ -302,7 +320,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!Served_Cell_Information_Ext
         19 => {
             if (b.encoding == .aper) b.alignToByte();
             var val_tmp: root.SRS_Resource_Configuration = undefined;
-            val_tmp = try root.decode_SRS_Resource_Configuration(b);
+            val_tmp = try internal.decode_SRS_Resource_Configuration(b);
             const ptr = try b.create(root.SRS_Resource_Configuration);
             ptr.* = val_tmp;
             return .{ .srs_resource_configuration = ptr };
@@ -310,7 +328,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!Served_Cell_Information_Ext
         20 => {
             if (b.encoding == .aper) b.alignToByte();
             var val_tmp: root.OnDemandSIB1 = undefined;
-            val_tmp = try root.decode_OnDemandSIB1(b);
+            val_tmp = try internal.decode_OnDemandSIB1(b);
             const ptr = try b.create(root.OnDemandSIB1);
             ptr.* = val_tmp;
             return .{ .on_demand_sib1 = ptr };

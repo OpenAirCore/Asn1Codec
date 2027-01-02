@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // ForbiddenAreaInformation is a SEQUENCE OF type
 pub const ForbiddenAreaInformation = []root.ForbiddenAreaInformation_Item;
@@ -11,7 +12,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const ForbiddenAreaInformation) runti
     b.setPath("ForbiddenAreaInformation");
     try runtime.encodeList(b, root.ForbiddenAreaInformation_Item, v.*, 1, root.maxnoofEPLMNsPlusOne, false, struct {
         fn item(enc: *runtime.Encoder, item_val: *const root.ForbiddenAreaInformation_Item) runtime.Error!void {
-            try root.encode_ForbiddenAreaInformation_Item(enc, &item_val.*);
+            try internal.encode_ForbiddenAreaInformation_Item(enc, &item_val.*);
         }
     }.item);
 }
@@ -22,7 +23,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!ForbiddenAreaInformation {
     b.setPath("ForbiddenAreaInformation");
     return try runtime.decodeList(b, root.ForbiddenAreaInformation_Item, 1, root.maxnoofEPLMNsPlusOne, false, struct {
         fn item(dec: *runtime.Decoder) runtime.Error!root.ForbiddenAreaInformation_Item {
-            return try root.decode_ForbiddenAreaInformation_Item(dec);
+            return try internal.decode_ForbiddenAreaInformation_Item(dec);
         }
     }.item);
 }

@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // NRFrequencyBand_List is a SEQUENCE OF type
 pub const NRFrequencyBand_List = []root.NRFrequencyBandItem;
@@ -11,7 +12,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const NRFrequencyBand_List) runtime.E
     b.setPath("NRFrequencyBand_List");
     try runtime.encodeList(b, root.NRFrequencyBandItem, v.*, 1, root.maxnoofNRCellBands, false, struct {
         fn item(enc: *runtime.Encoder, item_val: *const root.NRFrequencyBandItem) runtime.Error!void {
-            try root.encode_NRFrequencyBandItem(enc, &item_val.*);
+            try internal.encode_NRFrequencyBandItem(enc, &item_val.*);
         }
     }.item);
 }
@@ -22,7 +23,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!NRFrequencyBand_List {
     b.setPath("NRFrequencyBand_List");
     return try runtime.decodeList(b, root.NRFrequencyBandItem, 1, root.maxnoofNRCellBands, false, struct {
         fn item(dec: *runtime.Decoder) runtime.Error!root.NRFrequencyBandItem {
-            return try root.decode_NRFrequencyBandItem(dec);
+            return try internal.decode_NRFrequencyBandItem(dec);
         }
     }.item);
 }

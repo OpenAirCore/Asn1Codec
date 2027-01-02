@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // SRS_PosRRC_Inactive_r17 is an OCTET STRING type
 pub const SRS_PosRRC_Inactive_r17 = []u8;

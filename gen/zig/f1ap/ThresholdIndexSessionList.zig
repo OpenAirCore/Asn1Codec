@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // ThresholdIndexSessionList is a SEQUENCE OF type
 pub const ThresholdIndexSessionList = []root.ThresholdIndexSession_Item;
@@ -11,7 +12,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const ThresholdIndexSessionList) runt
     b.setPath("ThresholdIndexSessionList");
     try runtime.encodeList(b, root.ThresholdIndexSession_Item, v.*, 1, root.maxMBSSessionsinSessionInfoList, false, struct {
         fn item(enc: *runtime.Encoder, item_val: *const root.ThresholdIndexSession_Item) runtime.Error!void {
-            try root.encode_ThresholdIndexSession_Item(enc, &item_val.*);
+            try internal.encode_ThresholdIndexSession_Item(enc, &item_val.*);
         }
     }.item);
 }
@@ -22,7 +23,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!ThresholdIndexSessionList {
     b.setPath("ThresholdIndexSessionList");
     return try runtime.decodeList(b, root.ThresholdIndexSession_Item, 1, root.maxMBSSessionsinSessionInfoList, false, struct {
         fn item(dec: *runtime.Decoder) runtime.Error!root.ThresholdIndexSession_Item {
-            return try root.decode_ThresholdIndexSession_Item(dec);
+            return try internal.decode_ThresholdIndexSession_Item(dec);
         }
     }.item);
 }

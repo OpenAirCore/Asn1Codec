@@ -3,26 +3,44 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // FlightPathInfoReport_r15 is a SEQUENCE type
 pub const FlightPathInfoReport_r15 = struct {
     flight_path_r15: ?[]root.WayPointLocation_r15 = null,
     dummy: ?void = null,
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
@@ -34,7 +52,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const FlightPathInfoReport_r15) runti
         b.setPath("FlightPathInfoReport_r15.flightPath-r15");
         if (v.flight_path_r15) |*val| {
             runtime.ignore(val);
-            try runtime.encodeList(b, root.WayPointLocation_r15, val.*, 1, 20, false, root.encode_WayPointLocation_r15);
+            try runtime.encodeList(b, root.WayPointLocation_r15, val.*, 1, 20, false, internal.encode_WayPointLocation_r15);
         }
     }
     if (v.dummy != null) {
@@ -55,7 +73,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!FlightPathInfoReport_r15 {
     const _p_1 = try b.decodeBoolean();
     if (_p_0) {
         b.setPath("FlightPathInfoReport_r15.flightPath-r15");
-        v.flight_path_r15 = try runtime.decodeList(b, root.WayPointLocation_r15, 1, 20, false, root.decode_WayPointLocation_r15);
+        v.flight_path_r15 = try runtime.decodeList(b, root.WayPointLocation_r15, 1, 20, false, internal.decode_WayPointLocation_r15);
     } else {
         v.flight_path_r15 = null;
     }

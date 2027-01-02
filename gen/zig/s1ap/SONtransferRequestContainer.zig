@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // SONtransferRequestContainer is a CHOICE type
 pub const SONtransferRequestContainerUnknownExtension = struct {
@@ -21,20 +22,37 @@ pub const SONtransferRequestContainer = union(enum) {
     failure_event_reporting: *root.FailureEventReport,
     unknown_extension: SONtransferRequestContainerUnknownExtension,
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
@@ -77,7 +95,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const SONtransferRequestContainer) ru
             var child_storage = b.newChild();
             defer child_storage.deinit();
             const child = &child_storage;
-            try root.encode_MultiCellLoadReportingRequest(child, &payload.*);
+            try internal.encode_MultiCellLoadReportingRequest(child, &payload.*);
             try b.encodeOctetString(child.bytes(), 0, -1);
             return;
         },
@@ -89,7 +107,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const SONtransferRequestContainer) ru
             var child_storage = b.newChild();
             defer child_storage.deinit();
             const child = &child_storage;
-            try root.encode_EventTriggeredCellLoadReportingRequest(child, &payload.*);
+            try internal.encode_EventTriggeredCellLoadReportingRequest(child, &payload.*);
             try b.encodeOctetString(child.bytes(), 0, -1);
             return;
         },
@@ -101,7 +119,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const SONtransferRequestContainer) ru
             var child_storage = b.newChild();
             defer child_storage.deinit();
             const child = &child_storage;
-            try root.encode_HOReport(child, &payload.*);
+            try internal.encode_HOReport(child, &payload.*);
             try b.encodeOctetString(child.bytes(), 0, -1);
             return;
         },
@@ -113,7 +131,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const SONtransferRequestContainer) ru
             var child_storage = b.newChild();
             defer child_storage.deinit();
             const child = &child_storage;
-            try root.encode_CellActivationRequest(child, &payload.*);
+            try internal.encode_CellActivationRequest(child, &payload.*);
             try b.encodeOctetString(child.bytes(), 0, -1);
             return;
         },
@@ -125,7 +143,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const SONtransferRequestContainer) ru
             var child_storage = b.newChild();
             defer child_storage.deinit();
             const child = &child_storage;
-            try root.encode_CellStateIndication(child, &payload.*);
+            try internal.encode_CellStateIndication(child, &payload.*);
             try b.encodeOctetString(child.bytes(), 0, -1);
             return;
         },
@@ -137,7 +155,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const SONtransferRequestContainer) ru
             var child_storage = b.newChild();
             defer child_storage.deinit();
             const child = &child_storage;
-            try root.encode_FailureEventReport(child, &payload.*);
+            try internal.encode_FailureEventReport(child, &payload.*);
             try b.encodeOctetString(child.bytes(), 0, -1);
             return;
         },
@@ -161,7 +179,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SONtransferRequestContainer
             0 => {
                 b.setPath("SONtransferRequestContainer.multiCellLoadReporting");
                 var _val: root.MultiCellLoadReportingRequest = undefined;
-                _val = try root.decode_MultiCellLoadReportingRequest(payload);
+                _val = try internal.decode_MultiCellLoadReportingRequest(payload);
                 const _ptr = try payload.create(root.MultiCellLoadReportingRequest);
                 _ptr.* = _val;
                 return .{ .multi_cell_load_reporting = _ptr };
@@ -169,7 +187,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SONtransferRequestContainer
             1 => {
                 b.setPath("SONtransferRequestContainer.eventTriggeredCellLoadReporting");
                 var _val: root.EventTriggeredCellLoadReportingRequest = undefined;
-                _val = try root.decode_EventTriggeredCellLoadReportingRequest(payload);
+                _val = try internal.decode_EventTriggeredCellLoadReportingRequest(payload);
                 const _ptr = try payload.create(root.EventTriggeredCellLoadReportingRequest);
                 _ptr.* = _val;
                 return .{ .event_triggered_cell_load_reporting = _ptr };
@@ -177,7 +195,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SONtransferRequestContainer
             2 => {
                 b.setPath("SONtransferRequestContainer.hOReporting");
                 var _val: root.HOReport = undefined;
-                _val = try root.decode_HOReport(payload);
+                _val = try internal.decode_HOReport(payload);
                 const _ptr = try payload.create(root.HOReport);
                 _ptr.* = _val;
                 return .{ .ho_reporting = _ptr };
@@ -185,7 +203,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SONtransferRequestContainer
             3 => {
                 b.setPath("SONtransferRequestContainer.eutranCellActivation");
                 var _val: root.CellActivationRequest = undefined;
-                _val = try root.decode_CellActivationRequest(payload);
+                _val = try internal.decode_CellActivationRequest(payload);
                 const _ptr = try payload.create(root.CellActivationRequest);
                 _ptr.* = _val;
                 return .{ .eutran_cell_activation = _ptr };
@@ -193,7 +211,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SONtransferRequestContainer
             4 => {
                 b.setPath("SONtransferRequestContainer.energySavingsIndication");
                 var _val: root.CellStateIndication = undefined;
-                _val = try root.decode_CellStateIndication(payload);
+                _val = try internal.decode_CellStateIndication(payload);
                 const _ptr = try payload.create(root.CellStateIndication);
                 _ptr.* = _val;
                 return .{ .energy_savings_indication = _ptr };
@@ -201,7 +219,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SONtransferRequestContainer
             5 => {
                 b.setPath("SONtransferRequestContainer.failureEventReporting");
                 var _val: root.FailureEventReport = undefined;
-                _val = try root.decode_FailureEventReport(payload);
+                _val = try internal.decode_FailureEventReport(payload);
                 const _ptr = try payload.create(root.FailureEventReport);
                 _ptr.* = _val;
                 return .{ .failure_event_reporting = _ptr };

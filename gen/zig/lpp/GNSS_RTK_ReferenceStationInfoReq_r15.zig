@@ -3,6 +3,9 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
+
+pub const GNSS_RTK_ReferenceStationInfoReq_r15_EqualIntegerAmbiguityLevelReq_r19 = enum(i64) { true = 0, };
 
 // GNSS_RTK_ReferenceStationInfoReq_r15 is a SEQUENCE type
 pub const GNSS_RTK_ReferenceStationInfoReq_r15 = struct {
@@ -10,25 +13,42 @@ pub const GNSS_RTK_ReferenceStationInfoReq_r15 = struct {
     antenna_height_req_r15: bool = false,
     physical_reference_station_req_r15: bool = false,
     station_id_r15: ?root.GNSS_ReferenceStationID_r15 = null,
-    equal_integer_ambiguity_level_req_r19: ?i64 = null,
+    equal_integer_ambiguity_level_req_r19: ?GNSS_RTK_ReferenceStationInfoReq_r15_EqualIntegerAmbiguityLevelReq_r19 = null,
     unknown_extension_payloads: []?[]u8 = &.{},
     unknown_extension_raw: runtime.BitString = .{},
     pub fn useTypedExtensions(self: *@This()) void { self.unknown_extension_raw = .{}; }
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
@@ -48,7 +68,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const GNSS_RTK_ReferenceStationInfoRe
         b.setPath("GNSS_RTK_ReferenceStationInfoReq_r15.stationID-r15");
         if (v.station_id_r15) |*val| {
             runtime.ignore(val);
-            try root.encode_GNSS_ReferenceStationID_r15(b, &val.*);
+            try internal.encode_GNSS_ReferenceStationID_r15(b, &val.*);
         }
     }
     if (has_extensions) {
@@ -78,7 +98,8 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const GNSS_RTK_ReferenceStationInfoRe
                 group_payload_0.setPath("GNSS_RTK_ReferenceStationInfoReq_r15.equalIntegerAmbiguityLevelReq-r19");
                 if (v.equal_integer_ambiguity_level_req_r19) |*val| {
                     runtime.ignore(val);
-                    try group_payload_0.encodeEnumerated(@as(i64, val.*), 1);
+                    const _enum_int_443: i64 = @intFromEnum(val.*);
+                    try group_payload_0.encodeEnumerated(_enum_int_443, 1);
                 }
             }
             const _group_bytes = group_payload_0.bytes();
@@ -115,7 +136,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!GNSS_RTK_ReferenceStationIn
     v.physical_reference_station_req_r15 = try b.decodeBoolean();
     if (_p_3) {
         b.setPath("GNSS_RTK_ReferenceStationInfoReq_r15.stationID-r15");
-        v.station_id_r15 = try root.decode_GNSS_ReferenceStationID_r15(b);
+        v.station_id_r15 = try internal.decode_GNSS_ReferenceStationID_r15(b);
     } else {
         v.station_id_r15 = null;
     }
@@ -146,7 +167,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!GNSS_RTK_ReferenceStationIn
                     const p_0 = try payload.decodeBoolean();
                     if (p_0) {
                         payload.setPath("GNSS_RTK_ReferenceStationInfoReq_r15.equalIntegerAmbiguityLevelReq-r19");
-                        v.equal_integer_ambiguity_level_req_r19 = try payload.decodeEnumerated(1);
+                        v.equal_integer_ambiguity_level_req_r19 = @enumFromInt(try payload.decodeEnumerated(1));
                     } else {
                         v.equal_integer_ambiguity_level_req_r19 = null;
                     }

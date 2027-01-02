@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // ResultSS_RSRP_PerSSB is a SEQUENCE OF type
 pub const ResultSS_RSRP_PerSSB = []root.ResultSS_RSRP_PerSSB_Item;
@@ -11,7 +12,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const ResultSS_RSRP_PerSSB) runtime.E
     b.setPath("ResultSS_RSRP_PerSSB");
     try runtime.encodeList(b, root.ResultSS_RSRP_PerSSB_Item, v.*, 1, root.maxIndexesReport, false, struct {
         fn item(enc: *runtime.Encoder, item_val: *const root.ResultSS_RSRP_PerSSB_Item) runtime.Error!void {
-            try root.encode_ResultSS_RSRP_PerSSB_Item(enc, &item_val.*);
+            try internal.encode_ResultSS_RSRP_PerSSB_Item(enc, &item_val.*);
         }
     }.item);
 }
@@ -22,7 +23,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!ResultSS_RSRP_PerSSB {
     b.setPath("ResultSS_RSRP_PerSSB");
     return try runtime.decodeList(b, root.ResultSS_RSRP_PerSSB_Item, 1, root.maxIndexesReport, false, struct {
         fn item(dec: *runtime.Decoder) runtime.Error!root.ResultSS_RSRP_PerSSB_Item {
-            return try root.decode_ResultSS_RSRP_PerSSB_Item(dec);
+            return try internal.decode_ResultSS_RSRP_PerSSB_Item(dec);
         }
     }.item);
 }

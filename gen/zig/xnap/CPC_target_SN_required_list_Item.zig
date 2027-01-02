@@ -3,11 +3,12 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // CPC_target_SN_required_list_Item is a SEQUENCE type
 pub const CPC_target_SN_required_list_Item = struct {
     target_s_ng_ra_nnode_id: root.GlobalNG_RANNode_ID = .{ .none = {} },
-    cpc_indicator: root.CPCindicator = 0,
+    cpc_indicator: root.CPCindicator = @as(root.CPCindicator, .cpc_initiation),
     max_no_of_pscells: i64 = 0,
     cpac_estimated_arrival_probability: ?root.CHO_Probability = null,
     sn_to_mn_container: []u8 = &.{},
@@ -16,20 +17,37 @@ pub const CPC_target_SN_required_list_Item = struct {
     unknown_extension_raw: runtime.BitString = .{},
     pub fn useTypedExtensions(self: *@This()) void { self.unknown_extension_raw = .{}; }
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
@@ -40,16 +58,16 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const CPC_target_SN_required_list_Ite
     try b.encodeBoolean(v.cpac_estimated_arrival_probability != null);
     try b.encodeBoolean(v.ie_extensions != null);
     b.setPath("CPC_target_SN_required_list_Item.target-S-NG-RANnodeID");
-    try root.encode_GlobalNG_RANNode_ID(b, &v.target_s_ng_ra_nnode_id);
+    try internal.encode_GlobalNG_RANNode_ID(b, &v.target_s_ng_ra_nnode_id);
     b.setPath("CPC_target_SN_required_list_Item.cpc-indicator");
-    try root.encode_CPCindicator(b, &v.cpc_indicator);
+    try internal.encode_CPCindicator(b, &v.cpc_indicator);
     b.setPath("CPC_target_SN_required_list_Item.max-no-of-pscells");
     try b.encodeExtensibleInt(@as(i64, v.max_no_of_pscells), 1, root.maxnoofPSCellCandidates);
     if (v.cpac_estimated_arrival_probability != null) {
         b.setPath("CPC_target_SN_required_list_Item.cpac-EstimatedArrivalProbability");
         if (v.cpac_estimated_arrival_probability) |*val| {
             runtime.ignore(val);
-            try root.encode_CHO_Probability(b, &val.*);
+            try internal.encode_CHO_Probability(b, &val.*);
         }
     }
     b.setPath("CPC_target_SN_required_list_Item.sN-to-MN-Container");
@@ -58,7 +76,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const CPC_target_SN_required_list_Ite
         b.setPath("CPC_target_SN_required_list_Item.iE-Extensions");
         if (v.ie_extensions) |*val| {
             runtime.ignore(val);
-            try runtime.encodeList(b, root.CPC_target_SN_required_list_Item_ExtIEs, val.*, 1, root.maxProtocolExtensions, false, root.encode_CPC_target_SN_required_list_Item_ExtIEs);
+            try runtime.encodeList(b, root.CPC_target_SN_required_list_Item_ExtIEs, val.*, 1, root.maxProtocolExtensions, false, internal.encode_CPC_target_SN_required_list_Item_ExtIEs);
         }
     }
     if (has_extensions) {
@@ -95,14 +113,14 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!CPC_target_SN_required_list
     const _p_3 = try b.decodeBoolean();
     const _p_5 = try b.decodeBoolean();
     b.setPath("CPC_target_SN_required_list_Item.target-S-NG-RANnodeID");
-    v.target_s_ng_ra_nnode_id = try root.decode_GlobalNG_RANNode_ID(b);
+    v.target_s_ng_ra_nnode_id = try internal.decode_GlobalNG_RANNode_ID(b);
     b.setPath("CPC_target_SN_required_list_Item.cpc-indicator");
-    v.cpc_indicator = try root.decode_CPCindicator(b);
+    v.cpc_indicator = try internal.decode_CPCindicator(b);
     b.setPath("CPC_target_SN_required_list_Item.max-no-of-pscells");
     v.max_no_of_pscells = try b.decodeExtensibleInt(1, root.maxnoofPSCellCandidates);
     if (_p_3) {
         b.setPath("CPC_target_SN_required_list_Item.cpac-EstimatedArrivalProbability");
-        v.cpac_estimated_arrival_probability = try root.decode_CHO_Probability(b);
+        v.cpac_estimated_arrival_probability = try internal.decode_CHO_Probability(b);
     } else {
         v.cpac_estimated_arrival_probability = null;
     }
@@ -110,7 +128,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!CPC_target_SN_required_list
     v.sn_to_mn_container = try b.decodeOctetString(0, -1);
     if (_p_5) {
         b.setPath("CPC_target_SN_required_list_Item.iE-Extensions");
-        v.ie_extensions = try runtime.decodeList(b, root.CPC_target_SN_required_list_Item_ExtIEs, 1, root.maxProtocolExtensions, false, root.decode_CPC_target_SN_required_list_Item_ExtIEs);
+        v.ie_extensions = try runtime.decodeList(b, root.CPC_target_SN_required_list_Item_ExtIEs, 1, root.maxProtocolExtensions, false, internal.decode_CPC_target_SN_required_list_Item_ExtIEs);
     } else {
         v.ie_extensions = null;
     }

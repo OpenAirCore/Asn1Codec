@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // PRS_Resource_Set_ID is an INTEGER type
 pub const PRS_Resource_Set_ID = i64;

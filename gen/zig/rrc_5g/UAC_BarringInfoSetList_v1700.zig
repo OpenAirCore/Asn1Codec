@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // UAC_BarringInfoSetList_v1700 is a SEQUENCE OF type
 pub const UAC_BarringInfoSetList_v1700 = []root.UAC_BarringInfoSet_v1700;
@@ -11,7 +12,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const UAC_BarringInfoSetList_v1700) r
     b.setPath("UAC_BarringInfoSetList_v1700");
     try runtime.encodeList(b, root.UAC_BarringInfoSet_v1700, v.*, 1, root.maxBarringInfoSet, false, struct {
         fn item(enc: *runtime.Encoder, item_val: *const root.UAC_BarringInfoSet_v1700) runtime.Error!void {
-            try root.encode_UAC_BarringInfoSet_v1700(enc, &item_val.*);
+            try internal.encode_UAC_BarringInfoSet_v1700(enc, &item_val.*);
         }
     }.item);
 }
@@ -22,7 +23,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!UAC_BarringInfoSetList_v170
     b.setPath("UAC_BarringInfoSetList_v1700");
     return try runtime.decodeList(b, root.UAC_BarringInfoSet_v1700, 1, root.maxBarringInfoSet, false, struct {
         fn item(dec: *runtime.Decoder) runtime.Error!root.UAC_BarringInfoSet_v1700 {
-            return try root.decode_UAC_BarringInfoSet_v1700(dec);
+            return try internal.decode_UAC_BarringInfoSet_v1700(dec);
         }
     }.item);
 }

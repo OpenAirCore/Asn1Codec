@@ -3,33 +3,57 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
+
+pub const EUTRA_ParametersCommon_Mfbi_EUTRA = enum(i64) { supported = 0, };
+pub const EUTRA_ParametersCommon_MultiNS_Pmax_EUTRA = enum(i64) { supported = 0, };
+pub const EUTRA_ParametersCommon_Rs_SINR_MeasEUTRA = enum(i64) { supported = 0, };
+pub const EUTRA_ParametersCommon_Ne_DC = enum(i64) { supported = 0, };
+pub const EUTRA_ParametersCommon_Nr_HO_ToEN_DC_r16 = enum(i64) { supported = 0, };
 
 // EUTRA_ParametersCommon is a SEQUENCE type
 pub const EUTRA_ParametersCommon = struct {
-    mfbi_eutra: ?i64 = null,
+    mfbi_eutra: ?EUTRA_ParametersCommon_Mfbi_EUTRA = null,
     modified_mpr_behavior_eutra: ?runtime.BitString = null,
-    multi_ns_pmax_eutra: ?i64 = null,
-    rs_sinr_meas_eutra: ?i64 = null,
-    ne_dc: ?i64 = null,
-    nr_ho_to_en_dc_r16: ?i64 = null,
+    multi_ns_pmax_eutra: ?EUTRA_ParametersCommon_MultiNS_Pmax_EUTRA = null,
+    rs_sinr_meas_eutra: ?EUTRA_ParametersCommon_Rs_SINR_MeasEUTRA = null,
+    ne_dc: ?EUTRA_ParametersCommon_Ne_DC = null,
+    nr_ho_to_en_dc_r16: ?EUTRA_ParametersCommon_Nr_HO_ToEN_DC_r16 = null,
     unknown_extension_payloads: []?[]u8 = &.{},
     unknown_extension_raw: runtime.BitString = .{},
     pub fn useTypedExtensions(self: *@This()) void { self.unknown_extension_raw = .{}; }
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
@@ -47,7 +71,8 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const EUTRA_ParametersCommon) runtime
         b.setPath("EUTRA_ParametersCommon.mfbi-EUTRA");
         if (v.mfbi_eutra) |*val| {
             runtime.ignore(val);
-            try b.encodeEnumerated(@as(i64, val.*), 1);
+            const _enum_int_980: i64 = @intFromEnum(val.*);
+            try b.encodeEnumerated(_enum_int_980, 1);
         }
     }
     if (v.modified_mpr_behavior_eutra != null) {
@@ -61,14 +86,16 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const EUTRA_ParametersCommon) runtime
         b.setPath("EUTRA_ParametersCommon.multiNS-Pmax-EUTRA");
         if (v.multi_ns_pmax_eutra) |*val| {
             runtime.ignore(val);
-            try b.encodeEnumerated(@as(i64, val.*), 1);
+            const _enum_int_981: i64 = @intFromEnum(val.*);
+            try b.encodeEnumerated(_enum_int_981, 1);
         }
     }
     if (v.rs_sinr_meas_eutra != null) {
         b.setPath("EUTRA_ParametersCommon.rs-SINR-MeasEUTRA");
         if (v.rs_sinr_meas_eutra) |*val| {
             runtime.ignore(val);
-            try b.encodeEnumerated(@as(i64, val.*), 1);
+            const _enum_int_982: i64 = @intFromEnum(val.*);
+            try b.encodeEnumerated(_enum_int_982, 1);
         }
     }
     if (has_extensions) {
@@ -98,7 +125,8 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const EUTRA_ParametersCommon) runtime
                 group_payload_0.setPath("EUTRA_ParametersCommon.ne-DC");
                 if (v.ne_dc) |*val| {
                     runtime.ignore(val);
-                    try group_payload_0.encodeEnumerated(@as(i64, val.*), 1);
+                    const _enum_int_983: i64 = @intFromEnum(val.*);
+                    try group_payload_0.encodeEnumerated(_enum_int_983, 1);
                 }
             }
             const _group_bytes = group_payload_0.bytes();
@@ -119,7 +147,8 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const EUTRA_ParametersCommon) runtime
                 group_payload_1.setPath("EUTRA_ParametersCommon.nr-HO-ToEN-DC-r16");
                 if (v.nr_ho_to_en_dc_r16) |*val| {
                     runtime.ignore(val);
-                    try group_payload_1.encodeEnumerated(@as(i64, val.*), 1);
+                    const _enum_int_984: i64 = @intFromEnum(val.*);
+                    try group_payload_1.encodeEnumerated(_enum_int_984, 1);
                 }
             }
             const _group_bytes = group_payload_1.bytes();
@@ -153,7 +182,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!EUTRA_ParametersCommon {
     const _p_3 = try b.decodeBoolean();
     if (_p_0) {
         b.setPath("EUTRA_ParametersCommon.mfbi-EUTRA");
-        v.mfbi_eutra = try b.decodeEnumerated(1);
+        v.mfbi_eutra = @enumFromInt(try b.decodeEnumerated(1));
     } else {
         v.mfbi_eutra = null;
     }
@@ -165,13 +194,13 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!EUTRA_ParametersCommon {
     }
     if (_p_2) {
         b.setPath("EUTRA_ParametersCommon.multiNS-Pmax-EUTRA");
-        v.multi_ns_pmax_eutra = try b.decodeEnumerated(1);
+        v.multi_ns_pmax_eutra = @enumFromInt(try b.decodeEnumerated(1));
     } else {
         v.multi_ns_pmax_eutra = null;
     }
     if (_p_3) {
         b.setPath("EUTRA_ParametersCommon.rs-SINR-MeasEUTRA");
-        v.rs_sinr_meas_eutra = try b.decodeEnumerated(1);
+        v.rs_sinr_meas_eutra = @enumFromInt(try b.decodeEnumerated(1));
     } else {
         v.rs_sinr_meas_eutra = null;
     }
@@ -203,7 +232,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!EUTRA_ParametersCommon {
                     const p_0 = try payload.decodeBoolean();
                     if (p_0) {
                         payload.setPath("EUTRA_ParametersCommon.ne-DC");
-                        v.ne_dc = try payload.decodeEnumerated(1);
+                        v.ne_dc = @enumFromInt(try payload.decodeEnumerated(1));
                     } else {
                         v.ne_dc = null;
                     }
@@ -212,7 +241,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!EUTRA_ParametersCommon {
                     const p_0 = try payload.decodeBoolean();
                     if (p_0) {
                         payload.setPath("EUTRA_ParametersCommon.nr-HO-ToEN-DC-r16");
-                        v.nr_ho_to_en_dc_r16 = try payload.decodeEnumerated(1);
+                        v.nr_ho_to_en_dc_r16 = @enumFromInt(try payload.decodeEnumerated(1));
                     } else {
                         v.nr_ho_to_en_dc_r16 = null;
                     }

@@ -3,31 +3,51 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
+
+pub const CFRA_TwoStep_r16_MsgA_TransMax_r16 = enum(i64) { n1 = 0, n2 = 1, n4 = 2, n6 = 3, n8 = 4, n10 = 5, n20 = 6, n50 = 7, n100 = 8, n200 = 9, };
 
 // CFRA_TwoStep_r16 is a SEQUENCE type
 pub const CFRA_TwoStep_r16 = struct {
     occasions_two_step_ra_r16: ?root.CFRA_TwoStep_r16_OccasionsTwoStepRA_r16 = null,
     msg_a_cfra_pusch_r16: root.MsgA_PUSCH_Resource_r16 = .{},
-    msg_a_trans_max_r16: ?i64 = null,
+    msg_a_trans_max_r16: ?CFRA_TwoStep_r16_MsgA_TransMax_r16 = null,
     resources_two_step_r16: root.CFRA_TwoStep_r16_ResourcesTwoStep_r16 = .{},
     unknown_extension_payloads: []?[]u8 = &.{},
     unknown_extension_raw: runtime.BitString = .{},
     pub fn useTypedExtensions(self: *@This()) void { self.unknown_extension_raw = .{}; }
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
@@ -41,20 +61,21 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const CFRA_TwoStep_r16) runtime.Error
         b.setPath("CFRA_TwoStep_r16.occasionsTwoStepRA-r16");
         if (v.occasions_two_step_ra_r16) |*val| {
             runtime.ignore(val);
-            try root.encode_CFRA_TwoStep_r16_OccasionsTwoStepRA_r16(b, &val.*);
+            try internal.encode_CFRA_TwoStep_r16_OccasionsTwoStepRA_r16(b, &val.*);
         }
     }
     b.setPath("CFRA_TwoStep_r16.msgA-CFRA-PUSCH-r16");
-    try root.encode_MsgA_PUSCH_Resource_r16(b, &v.msg_a_cfra_pusch_r16);
+    try internal.encode_MsgA_PUSCH_Resource_r16(b, &v.msg_a_cfra_pusch_r16);
     if (v.msg_a_trans_max_r16 != null) {
         b.setPath("CFRA_TwoStep_r16.msgA-TransMax-r16");
         if (v.msg_a_trans_max_r16) |*val| {
             runtime.ignore(val);
-            try b.encodeEnumerated(@as(i64, val.*), 10);
+            const _enum_int_537: i64 = @intFromEnum(val.*);
+            try b.encodeEnumerated(_enum_int_537, 10);
         }
     }
     b.setPath("CFRA_TwoStep_r16.resourcesTwoStep-r16");
-    try root.encode_CFRA_TwoStep_r16_ResourcesTwoStep_r16(b, &v.resources_two_step_r16);
+    try internal.encode_CFRA_TwoStep_r16_ResourcesTwoStep_r16(b, &v.resources_two_step_r16);
     if (has_extensions) {
         if (v.unknown_extension_raw.bit_len > 0) {
             try b.writeBitStringRaw(v.unknown_extension_raw);
@@ -90,20 +111,20 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!CFRA_TwoStep_r16 {
     const _p_2 = try b.decodeBoolean();
     if (_p_0) {
         b.setPath("CFRA_TwoStep_r16.occasionsTwoStepRA-r16");
-        v.occasions_two_step_ra_r16 = try root.decode_CFRA_TwoStep_r16_OccasionsTwoStepRA_r16(b);
+        v.occasions_two_step_ra_r16 = try internal.decode_CFRA_TwoStep_r16_OccasionsTwoStepRA_r16(b);
     } else {
         v.occasions_two_step_ra_r16 = null;
     }
     b.setPath("CFRA_TwoStep_r16.msgA-CFRA-PUSCH-r16");
-    v.msg_a_cfra_pusch_r16 = try root.decode_MsgA_PUSCH_Resource_r16(b);
+    v.msg_a_cfra_pusch_r16 = try internal.decode_MsgA_PUSCH_Resource_r16(b);
     if (_p_2) {
         b.setPath("CFRA_TwoStep_r16.msgA-TransMax-r16");
-        v.msg_a_trans_max_r16 = try b.decodeEnumerated(10);
+        v.msg_a_trans_max_r16 = @enumFromInt(try b.decodeEnumerated(10));
     } else {
         v.msg_a_trans_max_r16 = null;
     }
     b.setPath("CFRA_TwoStep_r16.resourcesTwoStep-r16");
-    v.resources_two_step_r16 = try root.decode_CFRA_TwoStep_r16_ResourcesTwoStep_r16(b);
+    v.resources_two_step_r16 = try internal.decode_CFRA_TwoStep_r16_ResourcesTwoStep_r16(b);
     v.unknown_extension_payloads = &.{};
     v.unknown_extension_raw = .{};
     if (has_extensions) {

@@ -3,20 +3,30 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // GNB_CU_UP_OverloadInformation is an ENUMERATED type
-pub const GNB_CU_UP_OverloadInformation = i64;
+pub const GNB_CU_UP_OverloadInformation = enum(i64) {
+    overloaded = 0,
+    not_overloaded = 1,
+};
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const GNB_CU_UP_OverloadInformation) runtime.Error!void {
     b.setPath("GNB_CU_UP_OverloadInformation");
-    try b.encodeEnumerated(v.*, 2);
+    const _int: i64 = @intFromEnum(v.*);
+    try b.encodeEnumerated(_int, 2);
 }
 
 pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!GNB_CU_UP_OverloadInformation {
     try b.enter();
     defer b.leave();
     b.setPath("GNB_CU_UP_OverloadInformation");
-    return try b.decodeEnumerated(2);
+    const _raw = try b.decodeEnumerated(2);
+    return switch (_raw) {
+        0 => .overloaded,
+        1 => .not_overloaded,
+        else => return b.fail(error.InvalidEnum),
+    };
 }
 
 pub fn validateImpl(v: *const GNB_CU_UP_OverloadInformation) runtime.Error!void { _ = v; }

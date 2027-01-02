@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // GBR_QoSFlowInformation is a SEQUENCE type
 pub const GBR_QoSFlowInformation = struct {
@@ -17,20 +18,37 @@ pub const GBR_QoSFlowInformation = struct {
     unknown_extension_raw: runtime.BitString = .{},
     pub fn useTypedExtensions(self: *@This()) void { self.unknown_extension_raw = .{}; }
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
@@ -42,32 +60,32 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const GBR_QoSFlowInformation) runtime
     try b.encodeBoolean(v.max_packet_loss_rate_uplink != null);
     try b.encodeBoolean(v.ie_extensions != null);
     b.setPath("GBR_QoSFlowInformation.maxFlowBitRateDownlink");
-    try root.encode_BitRate(b, &v.max_flow_bit_rate_downlink);
+    try internal.encode_BitRate(b, &v.max_flow_bit_rate_downlink);
     b.setPath("GBR_QoSFlowInformation.maxFlowBitRateUplink");
-    try root.encode_BitRate(b, &v.max_flow_bit_rate_uplink);
+    try internal.encode_BitRate(b, &v.max_flow_bit_rate_uplink);
     b.setPath("GBR_QoSFlowInformation.guaranteedFlowBitRateDownlink");
-    try root.encode_BitRate(b, &v.guaranteed_flow_bit_rate_downlink);
+    try internal.encode_BitRate(b, &v.guaranteed_flow_bit_rate_downlink);
     b.setPath("GBR_QoSFlowInformation.guaranteedFlowBitRateUplink");
-    try root.encode_BitRate(b, &v.guaranteed_flow_bit_rate_uplink);
+    try internal.encode_BitRate(b, &v.guaranteed_flow_bit_rate_uplink);
     if (v.max_packet_loss_rate_downlink != null) {
         b.setPath("GBR_QoSFlowInformation.maxPacketLossRateDownlink");
         if (v.max_packet_loss_rate_downlink) |*val| {
             runtime.ignore(val);
-            try root.encode_MaxPacketLossRate(b, &val.*);
+            try internal.encode_MaxPacketLossRate(b, &val.*);
         }
     }
     if (v.max_packet_loss_rate_uplink != null) {
         b.setPath("GBR_QoSFlowInformation.maxPacketLossRateUplink");
         if (v.max_packet_loss_rate_uplink) |*val| {
             runtime.ignore(val);
-            try root.encode_MaxPacketLossRate(b, &val.*);
+            try internal.encode_MaxPacketLossRate(b, &val.*);
         }
     }
     if (v.ie_extensions != null) {
         b.setPath("GBR_QoSFlowInformation.iE-Extensions");
         if (v.ie_extensions) |*val| {
             runtime.ignore(val);
-            try runtime.encodeList(b, root.GBR_QosFlowInformation_ExtIEs, val.*, 1, root.maxProtocolExtensions, false, root.encode_GBR_QosFlowInformation_ExtIEs);
+            try runtime.encodeList(b, root.GBR_QosFlowInformation_ExtIEs, val.*, 1, root.maxProtocolExtensions, false, internal.encode_GBR_QosFlowInformation_ExtIEs);
         }
     }
     if (has_extensions) {
@@ -105,28 +123,28 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!GBR_QoSFlowInformation {
     const _p_5 = try b.decodeBoolean();
     const _p_6 = try b.decodeBoolean();
     b.setPath("GBR_QoSFlowInformation.maxFlowBitRateDownlink");
-    v.max_flow_bit_rate_downlink = try root.decode_BitRate(b);
+    v.max_flow_bit_rate_downlink = try internal.decode_BitRate(b);
     b.setPath("GBR_QoSFlowInformation.maxFlowBitRateUplink");
-    v.max_flow_bit_rate_uplink = try root.decode_BitRate(b);
+    v.max_flow_bit_rate_uplink = try internal.decode_BitRate(b);
     b.setPath("GBR_QoSFlowInformation.guaranteedFlowBitRateDownlink");
-    v.guaranteed_flow_bit_rate_downlink = try root.decode_BitRate(b);
+    v.guaranteed_flow_bit_rate_downlink = try internal.decode_BitRate(b);
     b.setPath("GBR_QoSFlowInformation.guaranteedFlowBitRateUplink");
-    v.guaranteed_flow_bit_rate_uplink = try root.decode_BitRate(b);
+    v.guaranteed_flow_bit_rate_uplink = try internal.decode_BitRate(b);
     if (_p_4) {
         b.setPath("GBR_QoSFlowInformation.maxPacketLossRateDownlink");
-        v.max_packet_loss_rate_downlink = try root.decode_MaxPacketLossRate(b);
+        v.max_packet_loss_rate_downlink = try internal.decode_MaxPacketLossRate(b);
     } else {
         v.max_packet_loss_rate_downlink = null;
     }
     if (_p_5) {
         b.setPath("GBR_QoSFlowInformation.maxPacketLossRateUplink");
-        v.max_packet_loss_rate_uplink = try root.decode_MaxPacketLossRate(b);
+        v.max_packet_loss_rate_uplink = try internal.decode_MaxPacketLossRate(b);
     } else {
         v.max_packet_loss_rate_uplink = null;
     }
     if (_p_6) {
         b.setPath("GBR_QoSFlowInformation.iE-Extensions");
-        v.ie_extensions = try runtime.decodeList(b, root.GBR_QosFlowInformation_ExtIEs, 1, root.maxProtocolExtensions, false, root.decode_GBR_QosFlowInformation_ExtIEs);
+        v.ie_extensions = try runtime.decodeList(b, root.GBR_QosFlowInformation_ExtIEs, 1, root.maxProtocolExtensions, false, internal.decode_GBR_QosFlowInformation_ExtIEs);
     } else {
         v.ie_extensions = null;
     }
@@ -167,7 +185,7 @@ pub fn validateImpl(v: *const GBR_QoSFlowInformation) runtime.Error!void {
             for (items[0..item_i]) |prev| {
                 if (prev.id == item.id) return error.ConstraintViolation;
             }
-            root.validate_GBR_QosFlowInformation_ExtIEs(&item) catch return error.ConstraintViolation;
+            internal.validate_GBR_QosFlowInformation_ExtIEs(&item) catch return error.ConstraintViolation;
         }
     }
     return;

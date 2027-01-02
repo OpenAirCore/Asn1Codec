@@ -3,34 +3,61 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
+
+pub const MIMO_UE_ParametersPerTM_v1430_Zp_CSI_RS_AperiodicInfo_r14 = enum(i64) { supported = 0, };
+pub const MIMO_UE_ParametersPerTM_v1430_Ul_dmrs_Enhancements_r14 = enum(i64) { supported = 0, };
+pub const MIMO_UE_ParametersPerTM_v1430_DensityReductionNP_r14 = enum(i64) { supported = 0, };
+pub const MIMO_UE_ParametersPerTM_v1430_DensityReductionBF_r14 = enum(i64) { supported = 0, };
+pub const MIMO_UE_ParametersPerTM_v1430_HybridCSI_r14 = enum(i64) { supported = 0, };
+pub const MIMO_UE_ParametersPerTM_v1430_SemiOL_r14 = enum(i64) { supported = 0, };
+pub const MIMO_UE_ParametersPerTM_v1430_Csi_ReportingNP_r14 = enum(i64) { supported = 0, };
+pub const MIMO_UE_ParametersPerTM_v1430_Csi_ReportingAdvanced_r14 = enum(i64) { supported = 0, };
 
 // MIMO_UE_ParametersPerTM_v1430 is a SEQUENCE type
 pub const MIMO_UE_ParametersPerTM_v1430 = struct {
     nzp_csi_rs_aperiodic_info_r14: ?root.MIMO_UE_ParametersPerTM_v1430_Nzp_CSI_RS_AperiodicInfo_r14 = null,
     nzp_csi_rs_periodic_info_r14: ?root.MIMO_UE_ParametersPerTM_v1430_Nzp_CSI_RS_PeriodicInfo_r14 = null,
-    zp_csi_rs_aperiodic_info_r14: ?i64 = null,
-    ul_dmrs_enhancements_r14: ?i64 = null,
-    density_reduction_np_r14: ?i64 = null,
-    density_reduction_bf_r14: ?i64 = null,
-    hybrid_csi_r14: ?i64 = null,
-    semi_ol_r14: ?i64 = null,
-    csi_reporting_np_r14: ?i64 = null,
-    csi_reporting_advanced_r14: ?i64 = null,
+    zp_csi_rs_aperiodic_info_r14: ?MIMO_UE_ParametersPerTM_v1430_Zp_CSI_RS_AperiodicInfo_r14 = null,
+    ul_dmrs_enhancements_r14: ?MIMO_UE_ParametersPerTM_v1430_Ul_dmrs_Enhancements_r14 = null,
+    density_reduction_np_r14: ?MIMO_UE_ParametersPerTM_v1430_DensityReductionNP_r14 = null,
+    density_reduction_bf_r14: ?MIMO_UE_ParametersPerTM_v1430_DensityReductionBF_r14 = null,
+    hybrid_csi_r14: ?MIMO_UE_ParametersPerTM_v1430_HybridCSI_r14 = null,
+    semi_ol_r14: ?MIMO_UE_ParametersPerTM_v1430_SemiOL_r14 = null,
+    csi_reporting_np_r14: ?MIMO_UE_ParametersPerTM_v1430_Csi_ReportingNP_r14 = null,
+    csi_reporting_advanced_r14: ?MIMO_UE_ParametersPerTM_v1430_Csi_ReportingAdvanced_r14 = null,
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
@@ -50,70 +77,78 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const MIMO_UE_ParametersPerTM_v1430) 
         b.setPath("MIMO_UE_ParametersPerTM_v1430.nzp-CSI-RS-AperiodicInfo-r14");
         if (v.nzp_csi_rs_aperiodic_info_r14) |*val| {
             runtime.ignore(val);
-            try root.encode_MIMO_UE_ParametersPerTM_v1430_Nzp_CSI_RS_AperiodicInfo_r14(b, &val.*);
+            try internal.encode_MIMO_UE_ParametersPerTM_v1430_Nzp_CSI_RS_AperiodicInfo_r14(b, &val.*);
         }
     }
     if (v.nzp_csi_rs_periodic_info_r14 != null) {
         b.setPath("MIMO_UE_ParametersPerTM_v1430.nzp-CSI-RS-PeriodicInfo-r14");
         if (v.nzp_csi_rs_periodic_info_r14) |*val| {
             runtime.ignore(val);
-            try root.encode_MIMO_UE_ParametersPerTM_v1430_Nzp_CSI_RS_PeriodicInfo_r14(b, &val.*);
+            try internal.encode_MIMO_UE_ParametersPerTM_v1430_Nzp_CSI_RS_PeriodicInfo_r14(b, &val.*);
         }
     }
     if (v.zp_csi_rs_aperiodic_info_r14 != null) {
         b.setPath("MIMO_UE_ParametersPerTM_v1430.zp-CSI-RS-AperiodicInfo-r14");
         if (v.zp_csi_rs_aperiodic_info_r14) |*val| {
             runtime.ignore(val);
-            try b.encodeEnumerated(@as(i64, val.*), 1);
+            const _enum_int_825: i64 = @intFromEnum(val.*);
+            try b.encodeEnumerated(_enum_int_825, 1);
         }
     }
     if (v.ul_dmrs_enhancements_r14 != null) {
         b.setPath("MIMO_UE_ParametersPerTM_v1430.ul-dmrs-Enhancements-r14");
         if (v.ul_dmrs_enhancements_r14) |*val| {
             runtime.ignore(val);
-            try b.encodeEnumerated(@as(i64, val.*), 1);
+            const _enum_int_826: i64 = @intFromEnum(val.*);
+            try b.encodeEnumerated(_enum_int_826, 1);
         }
     }
     if (v.density_reduction_np_r14 != null) {
         b.setPath("MIMO_UE_ParametersPerTM_v1430.densityReductionNP-r14");
         if (v.density_reduction_np_r14) |*val| {
             runtime.ignore(val);
-            try b.encodeEnumerated(@as(i64, val.*), 1);
+            const _enum_int_827: i64 = @intFromEnum(val.*);
+            try b.encodeEnumerated(_enum_int_827, 1);
         }
     }
     if (v.density_reduction_bf_r14 != null) {
         b.setPath("MIMO_UE_ParametersPerTM_v1430.densityReductionBF-r14");
         if (v.density_reduction_bf_r14) |*val| {
             runtime.ignore(val);
-            try b.encodeEnumerated(@as(i64, val.*), 1);
+            const _enum_int_828: i64 = @intFromEnum(val.*);
+            try b.encodeEnumerated(_enum_int_828, 1);
         }
     }
     if (v.hybrid_csi_r14 != null) {
         b.setPath("MIMO_UE_ParametersPerTM_v1430.hybridCSI-r14");
         if (v.hybrid_csi_r14) |*val| {
             runtime.ignore(val);
-            try b.encodeEnumerated(@as(i64, val.*), 1);
+            const _enum_int_829: i64 = @intFromEnum(val.*);
+            try b.encodeEnumerated(_enum_int_829, 1);
         }
     }
     if (v.semi_ol_r14 != null) {
         b.setPath("MIMO_UE_ParametersPerTM_v1430.semiOL-r14");
         if (v.semi_ol_r14) |*val| {
             runtime.ignore(val);
-            try b.encodeEnumerated(@as(i64, val.*), 1);
+            const _enum_int_830: i64 = @intFromEnum(val.*);
+            try b.encodeEnumerated(_enum_int_830, 1);
         }
     }
     if (v.csi_reporting_np_r14 != null) {
         b.setPath("MIMO_UE_ParametersPerTM_v1430.csi-ReportingNP-r14");
         if (v.csi_reporting_np_r14) |*val| {
             runtime.ignore(val);
-            try b.encodeEnumerated(@as(i64, val.*), 1);
+            const _enum_int_831: i64 = @intFromEnum(val.*);
+            try b.encodeEnumerated(_enum_int_831, 1);
         }
     }
     if (v.csi_reporting_advanced_r14 != null) {
         b.setPath("MIMO_UE_ParametersPerTM_v1430.csi-ReportingAdvanced-r14");
         if (v.csi_reporting_advanced_r14) |*val| {
             runtime.ignore(val);
-            try b.encodeEnumerated(@as(i64, val.*), 1);
+            const _enum_int_832: i64 = @intFromEnum(val.*);
+            try b.encodeEnumerated(_enum_int_832, 1);
         }
     }
 }
@@ -135,61 +170,61 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!MIMO_UE_ParametersPerTM_v14
     const _p_9 = try b.decodeBoolean();
     if (_p_0) {
         b.setPath("MIMO_UE_ParametersPerTM_v1430.nzp-CSI-RS-AperiodicInfo-r14");
-        v.nzp_csi_rs_aperiodic_info_r14 = try root.decode_MIMO_UE_ParametersPerTM_v1430_Nzp_CSI_RS_AperiodicInfo_r14(b);
+        v.nzp_csi_rs_aperiodic_info_r14 = try internal.decode_MIMO_UE_ParametersPerTM_v1430_Nzp_CSI_RS_AperiodicInfo_r14(b);
     } else {
         v.nzp_csi_rs_aperiodic_info_r14 = null;
     }
     if (_p_1) {
         b.setPath("MIMO_UE_ParametersPerTM_v1430.nzp-CSI-RS-PeriodicInfo-r14");
-        v.nzp_csi_rs_periodic_info_r14 = try root.decode_MIMO_UE_ParametersPerTM_v1430_Nzp_CSI_RS_PeriodicInfo_r14(b);
+        v.nzp_csi_rs_periodic_info_r14 = try internal.decode_MIMO_UE_ParametersPerTM_v1430_Nzp_CSI_RS_PeriodicInfo_r14(b);
     } else {
         v.nzp_csi_rs_periodic_info_r14 = null;
     }
     if (_p_2) {
         b.setPath("MIMO_UE_ParametersPerTM_v1430.zp-CSI-RS-AperiodicInfo-r14");
-        v.zp_csi_rs_aperiodic_info_r14 = try b.decodeEnumerated(1);
+        v.zp_csi_rs_aperiodic_info_r14 = @enumFromInt(try b.decodeEnumerated(1));
     } else {
         v.zp_csi_rs_aperiodic_info_r14 = null;
     }
     if (_p_3) {
         b.setPath("MIMO_UE_ParametersPerTM_v1430.ul-dmrs-Enhancements-r14");
-        v.ul_dmrs_enhancements_r14 = try b.decodeEnumerated(1);
+        v.ul_dmrs_enhancements_r14 = @enumFromInt(try b.decodeEnumerated(1));
     } else {
         v.ul_dmrs_enhancements_r14 = null;
     }
     if (_p_4) {
         b.setPath("MIMO_UE_ParametersPerTM_v1430.densityReductionNP-r14");
-        v.density_reduction_np_r14 = try b.decodeEnumerated(1);
+        v.density_reduction_np_r14 = @enumFromInt(try b.decodeEnumerated(1));
     } else {
         v.density_reduction_np_r14 = null;
     }
     if (_p_5) {
         b.setPath("MIMO_UE_ParametersPerTM_v1430.densityReductionBF-r14");
-        v.density_reduction_bf_r14 = try b.decodeEnumerated(1);
+        v.density_reduction_bf_r14 = @enumFromInt(try b.decodeEnumerated(1));
     } else {
         v.density_reduction_bf_r14 = null;
     }
     if (_p_6) {
         b.setPath("MIMO_UE_ParametersPerTM_v1430.hybridCSI-r14");
-        v.hybrid_csi_r14 = try b.decodeEnumerated(1);
+        v.hybrid_csi_r14 = @enumFromInt(try b.decodeEnumerated(1));
     } else {
         v.hybrid_csi_r14 = null;
     }
     if (_p_7) {
         b.setPath("MIMO_UE_ParametersPerTM_v1430.semiOL-r14");
-        v.semi_ol_r14 = try b.decodeEnumerated(1);
+        v.semi_ol_r14 = @enumFromInt(try b.decodeEnumerated(1));
     } else {
         v.semi_ol_r14 = null;
     }
     if (_p_8) {
         b.setPath("MIMO_UE_ParametersPerTM_v1430.csi-ReportingNP-r14");
-        v.csi_reporting_np_r14 = try b.decodeEnumerated(1);
+        v.csi_reporting_np_r14 = @enumFromInt(try b.decodeEnumerated(1));
     } else {
         v.csi_reporting_np_r14 = null;
     }
     if (_p_9) {
         b.setPath("MIMO_UE_ParametersPerTM_v1430.csi-ReportingAdvanced-r14");
-        v.csi_reporting_advanced_r14 = try b.decodeEnumerated(1);
+        v.csi_reporting_advanced_r14 = @enumFromInt(try b.decodeEnumerated(1));
     } else {
         v.csi_reporting_advanced_r14 = null;
     }

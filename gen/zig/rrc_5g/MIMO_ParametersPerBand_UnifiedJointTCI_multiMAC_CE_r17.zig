@@ -3,26 +3,47 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
+
+pub const MIMO_ParametersPerBand_UnifiedJointTCI_multiMAC_CE_r17_MinBeamApplicationTime_r17 = enum(i64) { n1 = 0, n2 = 1, n4 = 2, n7 = 3, n14 = 4, n28 = 5, n42 = 6, n56 = 7, n70 = 8, n84 = 9, n98 = 10, n112 = 11, n224 = 12, n336 = 13, };
+pub const MIMO_ParametersPerBand_UnifiedJointTCI_multiMAC_CE_r17_MaxNumMAC_CE_PerCC = enum(i64) { n2 = 0, n3 = 1, n4 = 2, n5 = 3, n6 = 4, n7 = 5, n8 = 6, };
 
 // MIMO_ParametersPerBand_UnifiedJointTCI_multiMAC_CE_r17 is a SEQUENCE type
 pub const MIMO_ParametersPerBand_UnifiedJointTCI_multiMAC_CE_r17 = struct {
-    min_beam_application_time_r17: ?i64 = null,
-    max_num_mac_ce_per_cc: i64 = 0,
+    min_beam_application_time_r17: ?MIMO_ParametersPerBand_UnifiedJointTCI_multiMAC_CE_r17_MinBeamApplicationTime_r17 = null,
+    max_num_mac_ce_per_cc: MIMO_ParametersPerBand_UnifiedJointTCI_multiMAC_CE_r17_MaxNumMAC_CE_PerCC = @as(MIMO_ParametersPerBand_UnifiedJointTCI_multiMAC_CE_r17_MaxNumMAC_CE_PerCC, .n2),
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
@@ -33,11 +54,13 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const MIMO_ParametersPerBand_UnifiedJ
         b.setPath("MIMO_ParametersPerBand_UnifiedJointTCI_multiMAC_CE_r17.minBeamApplicationTime-r17");
         if (v.min_beam_application_time_r17) |*val| {
             runtime.ignore(val);
-            try b.encodeEnumerated(@as(i64, val.*), 14);
+            const _enum_int_2220: i64 = @intFromEnum(val.*);
+            try b.encodeEnumerated(_enum_int_2220, 14);
         }
     }
     b.setPath("MIMO_ParametersPerBand_UnifiedJointTCI_multiMAC_CE_r17.maxNumMAC-CE-PerCC");
-    try b.encodeEnumerated(@as(i64, v.max_num_mac_ce_per_cc), 7);
+    const _enum_int_2221: i64 = @intFromEnum(v.max_num_mac_ce_per_cc);
+    try b.encodeEnumerated(_enum_int_2221, 7);
 }
 
 pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!MIMO_ParametersPerBand_UnifiedJointTCI_multiMAC_CE_r17 {
@@ -48,12 +71,12 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!MIMO_ParametersPerBand_Unif
     const _p_0 = try b.decodeBoolean();
     if (_p_0) {
         b.setPath("MIMO_ParametersPerBand_UnifiedJointTCI_multiMAC_CE_r17.minBeamApplicationTime-r17");
-        v.min_beam_application_time_r17 = try b.decodeEnumerated(14);
+        v.min_beam_application_time_r17 = @enumFromInt(try b.decodeEnumerated(14));
     } else {
         v.min_beam_application_time_r17 = null;
     }
     b.setPath("MIMO_ParametersPerBand_UnifiedJointTCI_multiMAC_CE_r17.maxNumMAC-CE-PerCC");
-    v.max_num_mac_ce_per_cc = try b.decodeEnumerated(7);
+    v.max_num_mac_ce_per_cc = @enumFromInt(try b.decodeEnumerated(7));
     return v;
 }
 

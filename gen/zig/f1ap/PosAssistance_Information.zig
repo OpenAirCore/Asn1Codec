@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // PosAssistance_Information is an OCTET STRING type
 pub const PosAssistance_Information = []u8;

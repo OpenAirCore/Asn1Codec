@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // UE_Rx_Tx_Time_Diff is an INTEGER type
 pub const UE_Rx_Tx_Time_Diff = i64;

@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // InterRAT_BandList is a SEQUENCE OF type
 pub const InterRAT_BandList = []root.InterRAT_BandInfo;
@@ -11,7 +12,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const InterRAT_BandList) runtime.Erro
     b.setPath("InterRAT_BandList");
     try runtime.encodeList(b, root.InterRAT_BandInfo, v.*, 1, root.maxBands, false, struct {
         fn item(enc: *runtime.Encoder, item_val: *const root.InterRAT_BandInfo) runtime.Error!void {
-            try root.encode_InterRAT_BandInfo(enc, &item_val.*);
+            try internal.encode_InterRAT_BandInfo(enc, &item_val.*);
         }
     }.item);
 }
@@ -22,7 +23,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!InterRAT_BandList {
     b.setPath("InterRAT_BandList");
     return try runtime.decodeList(b, root.InterRAT_BandInfo, 1, root.maxBands, false, struct {
         fn item(dec: *runtime.Decoder) runtime.Error!root.InterRAT_BandInfo {
-            return try root.decode_InterRAT_BandInfo(dec);
+            return try internal.decode_InterRAT_BandInfo(dec);
         }
     }.item);
 }

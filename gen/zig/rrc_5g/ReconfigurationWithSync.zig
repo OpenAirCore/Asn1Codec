@@ -3,12 +3,15 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
+
+pub const ReconfigurationWithSync_T304 = enum(i64) { ms50 = 0, ms100 = 1, ms150 = 2, ms200 = 3, ms500 = 4, ms1000 = 5, ms2000 = 6, ms10000 = 7, };
 
 // ReconfigurationWithSync is a SEQUENCE type
 pub const ReconfigurationWithSync = struct {
     sp_cell_config_common: ?root.ServingCellConfigCommon = null,
     new_ue_identity: root.RNTI_Value = 0,
-    t304: i64 = 0,
+    t304: ReconfigurationWithSync_T304 = @as(ReconfigurationWithSync_T304, .ms50),
     rach_config_dedicated: ?root.ReconfigurationWithSync_Rach_ConfigDedicated = null,
     smtc: ?root.SSB_MTC = null,
     daps_uplink_power_config_r16: ?root.DAPS_UplinkPowerConfig_r16 = null,
@@ -17,20 +20,37 @@ pub const ReconfigurationWithSync = struct {
     unknown_extension_raw: runtime.BitString = .{},
     pub fn useTypedExtensions(self: *@This()) void { self.unknown_extension_raw = .{}; }
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
@@ -47,18 +67,19 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const ReconfigurationWithSync) runtim
         b.setPath("ReconfigurationWithSync.spCellConfigCommon");
         if (v.sp_cell_config_common) |*val| {
             runtime.ignore(val);
-            try root.encode_ServingCellConfigCommon(b, &val.*);
+            try internal.encode_ServingCellConfigCommon(b, &val.*);
         }
     }
     b.setPath("ReconfigurationWithSync.newUE-Identity");
-    try root.encode_RNTI_Value(b, &v.new_ue_identity);
+    try internal.encode_RNTI_Value(b, &v.new_ue_identity);
     b.setPath("ReconfigurationWithSync.t304");
-    try b.encodeEnumerated(@as(i64, v.t304), 8);
+    const _enum_int_195: i64 = @intFromEnum(v.t304);
+    try b.encodeEnumerated(_enum_int_195, 8);
     if (v.rach_config_dedicated != null) {
         b.setPath("ReconfigurationWithSync.rach-ConfigDedicated");
         if (v.rach_config_dedicated) |*val| {
             runtime.ignore(val);
-            try root.encode_ReconfigurationWithSync_Rach_ConfigDedicated(b, &val.*);
+            try internal.encode_ReconfigurationWithSync_Rach_ConfigDedicated(b, &val.*);
         }
     }
     if (has_extensions) {
@@ -88,7 +109,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const ReconfigurationWithSync) runtim
                 group_payload_0.setPath("ReconfigurationWithSync.smtc");
                 if (v.smtc) |*val| {
                     runtime.ignore(val);
-                    try root.encode_SSB_MTC(group_payload_0, &val.*);
+                    try internal.encode_SSB_MTC(group_payload_0, &val.*);
                 }
             }
             const _group_bytes = group_payload_0.bytes();
@@ -109,7 +130,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const ReconfigurationWithSync) runtim
                 group_payload_1.setPath("ReconfigurationWithSync.daps-UplinkPowerConfig-r16");
                 if (v.daps_uplink_power_config_r16) |*val| {
                     runtime.ignore(val);
-                    try root.encode_DAPS_UplinkPowerConfig_r16(group_payload_1, &val.*);
+                    try internal.encode_DAPS_UplinkPowerConfig_r16(group_payload_1, &val.*);
                 }
             }
             const _group_bytes = group_payload_1.bytes();
@@ -130,7 +151,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const ReconfigurationWithSync) runtim
                 group_payload_2.setPath("ReconfigurationWithSync.sl-PathSwitchConfig-r17");
                 if (v.sl_path_switch_config_r17) |*val| {
                     runtime.ignore(val);
-                    try root.encode_SL_PathSwitchConfig_r17(group_payload_2, &val.*);
+                    try internal.encode_SL_PathSwitchConfig_r17(group_payload_2, &val.*);
                 }
             }
             const _group_bytes = group_payload_2.bytes();
@@ -162,17 +183,17 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!ReconfigurationWithSync {
     const _p_3 = try b.decodeBoolean();
     if (_p_0) {
         b.setPath("ReconfigurationWithSync.spCellConfigCommon");
-        v.sp_cell_config_common = try root.decode_ServingCellConfigCommon(b);
+        v.sp_cell_config_common = try internal.decode_ServingCellConfigCommon(b);
     } else {
         v.sp_cell_config_common = null;
     }
     b.setPath("ReconfigurationWithSync.newUE-Identity");
-    v.new_ue_identity = try root.decode_RNTI_Value(b);
+    v.new_ue_identity = try internal.decode_RNTI_Value(b);
     b.setPath("ReconfigurationWithSync.t304");
-    v.t304 = try b.decodeEnumerated(8);
+    v.t304 = @enumFromInt(try b.decodeEnumerated(8));
     if (_p_3) {
         b.setPath("ReconfigurationWithSync.rach-ConfigDedicated");
-        v.rach_config_dedicated = try root.decode_ReconfigurationWithSync_Rach_ConfigDedicated(b);
+        v.rach_config_dedicated = try internal.decode_ReconfigurationWithSync_Rach_ConfigDedicated(b);
     } else {
         v.rach_config_dedicated = null;
     }
@@ -205,7 +226,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!ReconfigurationWithSync {
                     const p_0 = try payload.decodeBoolean();
                     if (p_0) {
                         payload.setPath("ReconfigurationWithSync.smtc");
-                        v.smtc = try root.decode_SSB_MTC(payload);
+                        v.smtc = try internal.decode_SSB_MTC(payload);
                     } else {
                         v.smtc = null;
                     }
@@ -214,7 +235,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!ReconfigurationWithSync {
                     const p_0 = try payload.decodeBoolean();
                     if (p_0) {
                         payload.setPath("ReconfigurationWithSync.daps-UplinkPowerConfig-r16");
-                        v.daps_uplink_power_config_r16 = try root.decode_DAPS_UplinkPowerConfig_r16(payload);
+                        v.daps_uplink_power_config_r16 = try internal.decode_DAPS_UplinkPowerConfig_r16(payload);
                     } else {
                         v.daps_uplink_power_config_r16 = null;
                     }
@@ -223,7 +244,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!ReconfigurationWithSync {
                     const p_0 = try payload.decodeBoolean();
                     if (p_0) {
                         payload.setPath("ReconfigurationWithSync.sl-PathSwitchConfig-r17");
-                        v.sl_path_switch_config_r17 = try root.decode_SL_PathSwitchConfig_r17(payload);
+                        v.sl_path_switch_config_r17 = try internal.decode_SL_PathSwitchConfig_r17(payload);
                     } else {
                         v.sl_path_switch_config_r17 = null;
                     }

@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // PerRAInfoList_v1660 is a SEQUENCE OF type
 pub const PerRAInfoList_v1660 = []root.PerRACSI_RSInfo_v1660;
@@ -11,7 +12,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const PerRAInfoList_v1660) runtime.Er
     b.setPath("PerRAInfoList_v1660");
     try runtime.encodeList(b, root.PerRACSI_RSInfo_v1660, v.*, 1, 200, false, struct {
         fn item(enc: *runtime.Encoder, item_val: *const root.PerRACSI_RSInfo_v1660) runtime.Error!void {
-            try root.encode_PerRACSI_RSInfo_v1660(enc, &item_val.*);
+            try internal.encode_PerRACSI_RSInfo_v1660(enc, &item_val.*);
         }
     }.item);
 }
@@ -22,7 +23,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!PerRAInfoList_v1660 {
     b.setPath("PerRAInfoList_v1660");
     return try runtime.decodeList(b, root.PerRACSI_RSInfo_v1660, 1, 200, false, struct {
         fn item(dec: *runtime.Decoder) runtime.Error!root.PerRACSI_RSInfo_v1660 {
-            return try root.decode_PerRACSI_RSInfo_v1660(dec);
+            return try internal.decode_PerRACSI_RSInfo_v1660(dec);
         }
     }.item);
 }

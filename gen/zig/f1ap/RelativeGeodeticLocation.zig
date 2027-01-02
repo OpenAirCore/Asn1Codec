@@ -3,31 +3,52 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
+
+pub const RelativeGeodeticLocation_Milli_Arc_SecondUnits = enum(i64) { zerodot03 = 0, zerodot3 = 1, three = 2, _, };
+pub const RelativeGeodeticLocation_HeightUnits = enum(i64) { mm = 0, cm = 1, m = 2, _, };
 
 // RelativeGeodeticLocation is a SEQUENCE type
 pub const RelativeGeodeticLocation = struct {
-    milli_arc_second_units: i64 = 0,
-    height_units: i64 = 0,
+    milli_arc_second_units: RelativeGeodeticLocation_Milli_Arc_SecondUnits = @as(RelativeGeodeticLocation_Milli_Arc_SecondUnits, .zerodot03),
+    height_units: RelativeGeodeticLocation_HeightUnits = @as(RelativeGeodeticLocation_HeightUnits, .mm),
     delta_latitude: i64 = 0,
     delta_longitude: i64 = 0,
     delta_height: i64 = 0,
     location_uncertainty: root.LocationUncertainty = .{},
     ie_extensions: ?[]root.RelativeGeodeticLocation_ExtIEs = null,
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
@@ -35,20 +56,22 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const RelativeGeodeticLocation) runti
     b.setPath("RelativeGeodeticLocation");
     try b.encodeBoolean(v.ie_extensions != null);
     b.setPath("RelativeGeodeticLocation.milli-Arc-SecondUnits");
-    if (v.milli_arc_second_units < 3) {
+    const _enum_int_211: i64 = @intFromEnum(v.milli_arc_second_units);
+    if (_enum_int_211 < 3) {
         try b.encodeBoolean(false);
-        try b.encodeConstrainedInt(@as(i64, v.milli_arc_second_units), 0, 2);
+        try b.encodeConstrainedInt(_enum_int_211, 0, 2);
     } else {
         try b.encodeBoolean(true);
-        try b.encodeNormallySmallLength(@as(i64, v.milli_arc_second_units) - 3);
+        try b.encodeNormallySmallLength(_enum_int_211 - 3);
     }
     b.setPath("RelativeGeodeticLocation.heightUnits");
-    if (v.height_units < 3) {
+    const _enum_int_212: i64 = @intFromEnum(v.height_units);
+    if (_enum_int_212 < 3) {
         try b.encodeBoolean(false);
-        try b.encodeConstrainedInt(@as(i64, v.height_units), 0, 2);
+        try b.encodeConstrainedInt(_enum_int_212, 0, 2);
     } else {
         try b.encodeBoolean(true);
-        try b.encodeNormallySmallLength(@as(i64, v.height_units) - 3);
+        try b.encodeNormallySmallLength(_enum_int_212 - 3);
     }
     b.setPath("RelativeGeodeticLocation.deltaLatitude");
     try b.encodeConstrainedInt(@as(i64, v.delta_latitude), -1024, 1023);
@@ -57,12 +80,12 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const RelativeGeodeticLocation) runti
     b.setPath("RelativeGeodeticLocation.deltaHeight");
     try b.encodeConstrainedInt(@as(i64, v.delta_height), -1024, 1023);
     b.setPath("RelativeGeodeticLocation.locationUncertainty");
-    try root.encode_LocationUncertainty(b, &v.location_uncertainty);
+    try internal.encode_LocationUncertainty(b, &v.location_uncertainty);
     if (v.ie_extensions != null) {
         b.setPath("RelativeGeodeticLocation.iE-extensions");
         if (v.ie_extensions) |*val| {
             runtime.ignore(val);
-            try runtime.encodeList(b, root.RelativeGeodeticLocation_ExtIEs, val.*, 1, root.maxProtocolExtensions, false, root.encode_RelativeGeodeticLocation_ExtIEs);
+            try runtime.encodeList(b, root.RelativeGeodeticLocation_ExtIEs, val.*, 1, root.maxProtocolExtensions, false, internal.encode_RelativeGeodeticLocation_ExtIEs);
         }
     }
 }
@@ -74,20 +97,22 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!RelativeGeodeticLocation {
     var v: RelativeGeodeticLocation = .{};
     const _p_6 = try b.decodeBoolean();
     b.setPath("RelativeGeodeticLocation.milli-Arc-SecondUnits");
-    const _ext_val_101 = try b.decodeBoolean();
-    if (_ext_val_101) {
-        const _ns_val_102 = try b.decodeNormallySmallLength();
-        v.milli_arc_second_units = 3 + _ns_val_102;
+    const _ext_val_213 = try b.decodeBoolean();
+    if (_ext_val_213) {
+        const _ns_val_214 = try b.decodeNormallySmallLength();
+        const _enum_raw_215 = std.math.add(i64, 3, _ns_val_214) catch return b.fail(error.ConstraintViolation);
+        v.milli_arc_second_units = @enumFromInt(_enum_raw_215);
     } else {
-        v.milli_arc_second_units = try b.decodeConstrainedInt(0, 2);
+        v.milli_arc_second_units = @enumFromInt(try b.decodeConstrainedInt(0, 2));
     }
     b.setPath("RelativeGeodeticLocation.heightUnits");
-    const _ext_val_103 = try b.decodeBoolean();
-    if (_ext_val_103) {
-        const _ns_val_104 = try b.decodeNormallySmallLength();
-        v.height_units = 3 + _ns_val_104;
+    const _ext_val_216 = try b.decodeBoolean();
+    if (_ext_val_216) {
+        const _ns_val_217 = try b.decodeNormallySmallLength();
+        const _enum_raw_218 = std.math.add(i64, 3, _ns_val_217) catch return b.fail(error.ConstraintViolation);
+        v.height_units = @enumFromInt(_enum_raw_218);
     } else {
-        v.height_units = try b.decodeConstrainedInt(0, 2);
+        v.height_units = @enumFromInt(try b.decodeConstrainedInt(0, 2));
     }
     b.setPath("RelativeGeodeticLocation.deltaLatitude");
     v.delta_latitude = try b.decodeConstrainedInt(-1024, 1023);
@@ -96,10 +121,10 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!RelativeGeodeticLocation {
     b.setPath("RelativeGeodeticLocation.deltaHeight");
     v.delta_height = try b.decodeConstrainedInt(-1024, 1023);
     b.setPath("RelativeGeodeticLocation.locationUncertainty");
-    v.location_uncertainty = try root.decode_LocationUncertainty(b);
+    v.location_uncertainty = try internal.decode_LocationUncertainty(b);
     if (_p_6) {
         b.setPath("RelativeGeodeticLocation.iE-extensions");
-        v.ie_extensions = try runtime.decodeList(b, root.RelativeGeodeticLocation_ExtIEs, 1, root.maxProtocolExtensions, false, root.decode_RelativeGeodeticLocation_ExtIEs);
+        v.ie_extensions = try runtime.decodeList(b, root.RelativeGeodeticLocation_ExtIEs, 1, root.maxProtocolExtensions, false, internal.decode_RelativeGeodeticLocation_ExtIEs);
     } else {
         v.ie_extensions = null;
     }

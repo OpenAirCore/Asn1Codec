@@ -3,20 +3,90 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // UL_DataSplitThreshold is an ENUMERATED type
-pub const UL_DataSplitThreshold = i64;
+pub const UL_DataSplitThreshold = enum(i64) {
+    b0 = 0,
+    b100 = 1,
+    b200 = 2,
+    b400 = 3,
+    b800 = 4,
+    b1600 = 5,
+    b3200 = 6,
+    b6400 = 7,
+    b12800 = 8,
+    b25600 = 9,
+    b51200 = 10,
+    b102400 = 11,
+    b204800 = 12,
+    b409600 = 13,
+    b819200 = 14,
+    b1228800 = 15,
+    b1638400 = 16,
+    b2457600 = 17,
+    b3276800 = 18,
+    b4096000 = 19,
+    b4915200 = 20,
+    b5734400 = 21,
+    b6553600 = 22,
+    infinity = 23,
+    spare8 = 24,
+    spare7 = 25,
+    spare6 = 26,
+    spare5 = 27,
+    spare4 = 28,
+    spare3 = 29,
+    spare2 = 30,
+    spare1 = 31,
+};
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const UL_DataSplitThreshold) runtime.Error!void {
     b.setPath("UL_DataSplitThreshold");
-    try b.encodeEnumerated(v.*, 32);
+    const _int: i64 = @intFromEnum(v.*);
+    try b.encodeEnumerated(_int, 32);
 }
 
 pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!UL_DataSplitThreshold {
     try b.enter();
     defer b.leave();
     b.setPath("UL_DataSplitThreshold");
-    return try b.decodeEnumerated(32);
+    const _raw = try b.decodeEnumerated(32);
+    return switch (_raw) {
+        0 => .b0,
+        1 => .b100,
+        2 => .b200,
+        3 => .b400,
+        4 => .b800,
+        5 => .b1600,
+        6 => .b3200,
+        7 => .b6400,
+        8 => .b12800,
+        9 => .b25600,
+        10 => .b51200,
+        11 => .b102400,
+        12 => .b204800,
+        13 => .b409600,
+        14 => .b819200,
+        15 => .b1228800,
+        16 => .b1638400,
+        17 => .b2457600,
+        18 => .b3276800,
+        19 => .b4096000,
+        20 => .b4915200,
+        21 => .b5734400,
+        22 => .b6553600,
+        23 => .infinity,
+        24 => .spare8,
+        25 => .spare7,
+        26 => .spare6,
+        27 => .spare5,
+        28 => .spare4,
+        29 => .spare3,
+        30 => .spare2,
+        31 => .spare1,
+        else => return b.fail(error.InvalidEnum),
+    };
 }
 
 pub fn validateImpl(v: *const UL_DataSplitThreshold) runtime.Error!void { _ = v; }

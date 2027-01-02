@@ -3,12 +3,13 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // DRBsToBeSetupList_Setup_MNterminated_Item is a SEQUENCE type
 pub const DRBsToBeSetupList_Setup_MNterminated_Item = struct {
     drb_id: root.DRB_ID = 0,
     mn_ul_pdcp_up_tnl_info: root.UPTransportParameters = &.{},
-    rlc_mode: root.RLCMode = 0,
+    rlc_mode: root.RLCMode = @as(root.RLCMode, .rlc_am),
     ul_configuration: ?root.ULConfiguration = null,
     drb_qo_s: root.QoSFlowLevelQoSParameters = .{},
     pdcp_sn_length: ?root.PDCPSNLength = null,
@@ -20,20 +21,37 @@ pub const DRBsToBeSetupList_Setup_MNterminated_Item = struct {
     unknown_extension_raw: runtime.BitString = .{},
     pub fn useTypedExtensions(self: *@This()) void { self.unknown_extension_raw = .{}; }
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
@@ -47,48 +65,48 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const DRBsToBeSetupList_Setup_MNtermi
     try b.encodeBoolean(v.duplication_activation != null);
     try b.encodeBoolean(v.ie_extensions != null);
     b.setPath("DRBsToBeSetupList_Setup_MNterminated_Item.drb-ID");
-    try root.encode_DRB_ID(b, &v.drb_id);
+    try internal.encode_DRB_ID(b, &v.drb_id);
     b.setPath("DRBsToBeSetupList_Setup_MNterminated_Item.mN-UL-PDCP-UP-TNLInfo");
-    try root.encode_UPTransportParameters(b, &v.mn_ul_pdcp_up_tnl_info);
+    try internal.encode_UPTransportParameters(b, &v.mn_ul_pdcp_up_tnl_info);
     b.setPath("DRBsToBeSetupList_Setup_MNterminated_Item.rLC-Mode");
-    try root.encode_RLCMode(b, &v.rlc_mode);
+    try internal.encode_RLCMode(b, &v.rlc_mode);
     if (v.ul_configuration != null) {
         b.setPath("DRBsToBeSetupList_Setup_MNterminated_Item.uL-Configuration");
         if (v.ul_configuration) |*val| {
             runtime.ignore(val);
-            try root.encode_ULConfiguration(b, &val.*);
+            try internal.encode_ULConfiguration(b, &val.*);
         }
     }
     b.setPath("DRBsToBeSetupList_Setup_MNterminated_Item.dRB-QoS");
-    try root.encode_QoSFlowLevelQoSParameters(b, &v.drb_qo_s);
+    try internal.encode_QoSFlowLevelQoSParameters(b, &v.drb_qo_s);
     if (v.pdcp_sn_length != null) {
         b.setPath("DRBsToBeSetupList_Setup_MNterminated_Item.pDCP-SNLength");
         if (v.pdcp_sn_length) |*val| {
             runtime.ignore(val);
-            try root.encode_PDCPSNLength(b, &val.*);
+            try internal.encode_PDCPSNLength(b, &val.*);
         }
     }
     if (v.secondary_mn_ul_pdcp_up_tnl_info != null) {
         b.setPath("DRBsToBeSetupList_Setup_MNterminated_Item.secondary-MN-UL-PDCP-UP-TNLInfo");
         if (v.secondary_mn_ul_pdcp_up_tnl_info) |*val| {
             runtime.ignore(val);
-            try root.encode_UPTransportParameters(b, &val.*);
+            try internal.encode_UPTransportParameters(b, &val.*);
         }
     }
     if (v.duplication_activation != null) {
         b.setPath("DRBsToBeSetupList_Setup_MNterminated_Item.duplicationActivation");
         if (v.duplication_activation) |*val| {
             runtime.ignore(val);
-            try root.encode_DuplicationActivation(b, &val.*);
+            try internal.encode_DuplicationActivation(b, &val.*);
         }
     }
     b.setPath("DRBsToBeSetupList_Setup_MNterminated_Item.qoSFlowsMappedtoDRB-Setup-MNterminated");
-    try root.encode_QoSFlowsMappedtoDRB_Setup_MNterminated(b, &v.qo_s_flows_mappedto_drb_setup_m_nterminated);
+    try internal.encode_QoSFlowsMappedtoDRB_Setup_MNterminated(b, &v.qo_s_flows_mappedto_drb_setup_m_nterminated);
     if (v.ie_extensions != null) {
         b.setPath("DRBsToBeSetupList_Setup_MNterminated_Item.iE-Extensions");
         if (v.ie_extensions) |*val| {
             runtime.ignore(val);
-            try runtime.encodeList(b, root.DRBsToBeSetupList_Setup_MNterminated_Item_ExtIEs, val.*, 1, root.maxProtocolExtensions, false, root.encode_DRBsToBeSetupList_Setup_MNterminated_Item_ExtIEs);
+            try runtime.encodeList(b, root.DRBsToBeSetupList_Setup_MNterminated_Item_ExtIEs, val.*, 1, root.maxProtocolExtensions, false, internal.encode_DRBsToBeSetupList_Setup_MNterminated_Item_ExtIEs);
         }
     }
     if (has_extensions) {
@@ -128,42 +146,42 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!DRBsToBeSetupList_Setup_MNt
     const _p_7 = try b.decodeBoolean();
     const _p_9 = try b.decodeBoolean();
     b.setPath("DRBsToBeSetupList_Setup_MNterminated_Item.drb-ID");
-    v.drb_id = try root.decode_DRB_ID(b);
+    v.drb_id = try internal.decode_DRB_ID(b);
     b.setPath("DRBsToBeSetupList_Setup_MNterminated_Item.mN-UL-PDCP-UP-TNLInfo");
-    v.mn_ul_pdcp_up_tnl_info = try root.decode_UPTransportParameters(b);
+    v.mn_ul_pdcp_up_tnl_info = try internal.decode_UPTransportParameters(b);
     b.setPath("DRBsToBeSetupList_Setup_MNterminated_Item.rLC-Mode");
-    v.rlc_mode = try root.decode_RLCMode(b);
+    v.rlc_mode = try internal.decode_RLCMode(b);
     if (_p_3) {
         b.setPath("DRBsToBeSetupList_Setup_MNterminated_Item.uL-Configuration");
-        v.ul_configuration = try root.decode_ULConfiguration(b);
+        v.ul_configuration = try internal.decode_ULConfiguration(b);
     } else {
         v.ul_configuration = null;
     }
     b.setPath("DRBsToBeSetupList_Setup_MNterminated_Item.dRB-QoS");
-    v.drb_qo_s = try root.decode_QoSFlowLevelQoSParameters(b);
+    v.drb_qo_s = try internal.decode_QoSFlowLevelQoSParameters(b);
     if (_p_5) {
         b.setPath("DRBsToBeSetupList_Setup_MNterminated_Item.pDCP-SNLength");
-        v.pdcp_sn_length = try root.decode_PDCPSNLength(b);
+        v.pdcp_sn_length = try internal.decode_PDCPSNLength(b);
     } else {
         v.pdcp_sn_length = null;
     }
     if (_p_6) {
         b.setPath("DRBsToBeSetupList_Setup_MNterminated_Item.secondary-MN-UL-PDCP-UP-TNLInfo");
-        v.secondary_mn_ul_pdcp_up_tnl_info = try root.decode_UPTransportParameters(b);
+        v.secondary_mn_ul_pdcp_up_tnl_info = try internal.decode_UPTransportParameters(b);
     } else {
         v.secondary_mn_ul_pdcp_up_tnl_info = null;
     }
     if (_p_7) {
         b.setPath("DRBsToBeSetupList_Setup_MNterminated_Item.duplicationActivation");
-        v.duplication_activation = try root.decode_DuplicationActivation(b);
+        v.duplication_activation = try internal.decode_DuplicationActivation(b);
     } else {
         v.duplication_activation = null;
     }
     b.setPath("DRBsToBeSetupList_Setup_MNterminated_Item.qoSFlowsMappedtoDRB-Setup-MNterminated");
-    v.qo_s_flows_mappedto_drb_setup_m_nterminated = try root.decode_QoSFlowsMappedtoDRB_Setup_MNterminated(b);
+    v.qo_s_flows_mappedto_drb_setup_m_nterminated = try internal.decode_QoSFlowsMappedtoDRB_Setup_MNterminated(b);
     if (_p_9) {
         b.setPath("DRBsToBeSetupList_Setup_MNterminated_Item.iE-Extensions");
-        v.ie_extensions = try runtime.decodeList(b, root.DRBsToBeSetupList_Setup_MNterminated_Item_ExtIEs, 1, root.maxProtocolExtensions, false, root.decode_DRBsToBeSetupList_Setup_MNterminated_Item_ExtIEs);
+        v.ie_extensions = try runtime.decodeList(b, root.DRBsToBeSetupList_Setup_MNterminated_Item_ExtIEs, 1, root.maxProtocolExtensions, false, internal.decode_DRBsToBeSetupList_Setup_MNterminated_Item_ExtIEs);
     } else {
         v.ie_extensions = null;
     }
@@ -204,7 +222,7 @@ pub fn validateImpl(v: *const DRBsToBeSetupList_Setup_MNterminated_Item) runtime
             for (items[0..item_i]) |prev| {
                 if (prev.id == item.id) return error.ConstraintViolation;
             }
-            root.validate_DRBsToBeSetupList_Setup_MNterminated_Item_ExtIEs(&item) catch return error.ConstraintViolation;
+            internal.validate_DRBsToBeSetupList_Setup_MNterminated_Item_ExtIEs(&item) catch return error.ConstraintViolation;
         }
     }
     return;

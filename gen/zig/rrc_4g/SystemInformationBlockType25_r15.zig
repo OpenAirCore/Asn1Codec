@@ -3,6 +3,9 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
+
+pub const SystemInformationBlockType25_r15_Ab_PerRSRP_r16 = enum(i64) { thresh0 = 0, thresh1 = 1, thresh2 = 2, thresh3 = 3, };
 
 // SystemInformationBlockType25_r15 is a SEQUENCE type
 pub const SystemInformationBlockType25_r15 = struct {
@@ -11,27 +14,44 @@ pub const SystemInformationBlockType25_r15 = struct {
     uac_barring_info_set_list_r15: root.UAC_BarringInfoSetList_r15 = &.{},
     uac_ac1_select_assist_info_r15: ?root.SystemInformationBlockType25_r15_Uac_AC1_SelectAssistInfo_r15 = null,
     late_non_critical_extension: ?[]u8 = null,
-    ab_per_rsrp_r16: ?i64 = null,
+    ab_per_rsrp_r16: ?SystemInformationBlockType25_r15_Ab_PerRSRP_r16 = null,
     uac_ac1_select_assist_info_r16: ?[]root.UAC_AC1_SelectAssistInfo_r16 = null,
     uac_barring_info_set_list_v1700: ?root.UAC_BarringInfoSetList_v1700 = null,
     unknown_extension_payloads: []?[]u8 = &.{},
     unknown_extension_raw: runtime.BitString = .{},
     pub fn useTypedExtensions(self: *@This()) void { self.unknown_extension_raw = .{}; }
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
@@ -50,23 +70,23 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const SystemInformationBlockType25_r1
         b.setPath("SystemInformationBlockType25_r15.uac-BarringForCommon-r15");
         if (v.uac_barring_for_common_r15) |*val| {
             runtime.ignore(val);
-            try root.encode_UAC_BarringPerCatList_r15(b, &val.*);
+            try internal.encode_UAC_BarringPerCatList_r15(b, &val.*);
         }
     }
     if (v.uac_barring_per_plmn_list_r15 != null) {
         b.setPath("SystemInformationBlockType25_r15.uac-BarringPerPLMN-List-r15");
         if (v.uac_barring_per_plmn_list_r15) |*val| {
             runtime.ignore(val);
-            try root.encode_UAC_BarringPerPLMN_List_r15(b, &val.*);
+            try internal.encode_UAC_BarringPerPLMN_List_r15(b, &val.*);
         }
     }
     b.setPath("SystemInformationBlockType25_r15.uac-BarringInfoSetList-r15");
-    try root.encode_UAC_BarringInfoSetList_r15(b, &v.uac_barring_info_set_list_r15);
+    try internal.encode_UAC_BarringInfoSetList_r15(b, &v.uac_barring_info_set_list_r15);
     if (v.uac_ac1_select_assist_info_r15 != null) {
         b.setPath("SystemInformationBlockType25_r15.uac-AC1-SelectAssistInfo-r15");
         if (v.uac_ac1_select_assist_info_r15) |*val| {
             runtime.ignore(val);
-            try root.encode_SystemInformationBlockType25_r15_Uac_AC1_SelectAssistInfo_r15(b, &val.*);
+            try internal.encode_SystemInformationBlockType25_r15_Uac_AC1_SelectAssistInfo_r15(b, &val.*);
         }
     }
     if (v.late_non_critical_extension != null) {
@@ -103,7 +123,8 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const SystemInformationBlockType25_r1
                 group_payload_0.setPath("SystemInformationBlockType25_r15.ab-PerRSRP-r16");
                 if (v.ab_per_rsrp_r16) |*val| {
                     runtime.ignore(val);
-                    try group_payload_0.encodeEnumerated(@as(i64, val.*), 4);
+                    const _enum_int_273: i64 = @intFromEnum(val.*);
+                    try group_payload_0.encodeEnumerated(_enum_int_273, 4);
                 }
             }
             const _group_bytes = group_payload_0.bytes();
@@ -124,7 +145,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const SystemInformationBlockType25_r1
                 group_payload_1.setPath("SystemInformationBlockType25_r15.uac-AC1-SelectAssistInfo-r16");
                 if (v.uac_ac1_select_assist_info_r16) |*val| {
                     runtime.ignore(val);
-                    try runtime.encodeList(group_payload_1, root.UAC_AC1_SelectAssistInfo_r16, val.*, 2, 6, false, root.encode_UAC_AC1_SelectAssistInfo_r16);
+                    try runtime.encodeList(group_payload_1, root.UAC_AC1_SelectAssistInfo_r16, val.*, 2, 6, false, internal.encode_UAC_AC1_SelectAssistInfo_r16);
                 }
             }
             const _group_bytes = group_payload_1.bytes();
@@ -145,7 +166,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const SystemInformationBlockType25_r1
                 group_payload_2.setPath("SystemInformationBlockType25_r15.uac-BarringInfoSetList-v1700");
                 if (v.uac_barring_info_set_list_v1700) |*val| {
                     runtime.ignore(val);
-                    try root.encode_UAC_BarringInfoSetList_v1700(group_payload_2, &val.*);
+                    try internal.encode_UAC_BarringInfoSetList_v1700(group_payload_2, &val.*);
                 }
             }
             const _group_bytes = group_payload_2.bytes();
@@ -179,21 +200,21 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SystemInformationBlockType2
     const _p_4 = try b.decodeBoolean();
     if (_p_0) {
         b.setPath("SystemInformationBlockType25_r15.uac-BarringForCommon-r15");
-        v.uac_barring_for_common_r15 = try root.decode_UAC_BarringPerCatList_r15(b);
+        v.uac_barring_for_common_r15 = try internal.decode_UAC_BarringPerCatList_r15(b);
     } else {
         v.uac_barring_for_common_r15 = null;
     }
     if (_p_1) {
         b.setPath("SystemInformationBlockType25_r15.uac-BarringPerPLMN-List-r15");
-        v.uac_barring_per_plmn_list_r15 = try root.decode_UAC_BarringPerPLMN_List_r15(b);
+        v.uac_barring_per_plmn_list_r15 = try internal.decode_UAC_BarringPerPLMN_List_r15(b);
     } else {
         v.uac_barring_per_plmn_list_r15 = null;
     }
     b.setPath("SystemInformationBlockType25_r15.uac-BarringInfoSetList-r15");
-    v.uac_barring_info_set_list_r15 = try root.decode_UAC_BarringInfoSetList_r15(b);
+    v.uac_barring_info_set_list_r15 = try internal.decode_UAC_BarringInfoSetList_r15(b);
     if (_p_3) {
         b.setPath("SystemInformationBlockType25_r15.uac-AC1-SelectAssistInfo-r15");
-        v.uac_ac1_select_assist_info_r15 = try root.decode_SystemInformationBlockType25_r15_Uac_AC1_SelectAssistInfo_r15(b);
+        v.uac_ac1_select_assist_info_r15 = try internal.decode_SystemInformationBlockType25_r15_Uac_AC1_SelectAssistInfo_r15(b);
     } else {
         v.uac_ac1_select_assist_info_r15 = null;
     }
@@ -232,7 +253,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SystemInformationBlockType2
                     const p_0 = try payload.decodeBoolean();
                     if (p_0) {
                         payload.setPath("SystemInformationBlockType25_r15.ab-PerRSRP-r16");
-                        v.ab_per_rsrp_r16 = try payload.decodeEnumerated(4);
+                        v.ab_per_rsrp_r16 = @enumFromInt(try payload.decodeEnumerated(4));
                     } else {
                         v.ab_per_rsrp_r16 = null;
                     }
@@ -241,7 +262,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SystemInformationBlockType2
                     const p_0 = try payload.decodeBoolean();
                     if (p_0) {
                         payload.setPath("SystemInformationBlockType25_r15.uac-AC1-SelectAssistInfo-r16");
-                        v.uac_ac1_select_assist_info_r16 = try runtime.decodeList(payload, root.UAC_AC1_SelectAssistInfo_r16, 2, 6, false, root.decode_UAC_AC1_SelectAssistInfo_r16);
+                        v.uac_ac1_select_assist_info_r16 = try runtime.decodeList(payload, root.UAC_AC1_SelectAssistInfo_r16, 2, 6, false, internal.decode_UAC_AC1_SelectAssistInfo_r16);
                     } else {
                         v.uac_ac1_select_assist_info_r16 = null;
                     }
@@ -250,7 +271,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SystemInformationBlockType2
                     const p_0 = try payload.decodeBoolean();
                     if (p_0) {
                         payload.setPath("SystemInformationBlockType25_r15.uac-BarringInfoSetList-v1700");
-                        v.uac_barring_info_set_list_v1700 = try root.decode_UAC_BarringInfoSetList_v1700(payload);
+                        v.uac_barring_info_set_list_v1700 = try internal.decode_UAC_BarringInfoSetList_v1700(payload);
                     } else {
                         v.uac_barring_info_set_list_v1700 = null;
                     }

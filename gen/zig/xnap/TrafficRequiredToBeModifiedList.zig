@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // TrafficRequiredToBeModifiedList is a SEQUENCE OF type
 pub const TrafficRequiredToBeModifiedList = []root.TrafficRequiredToBeModified_Item;
@@ -11,7 +12,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const TrafficRequiredToBeModifiedList
     b.setPath("TrafficRequiredToBeModifiedList");
     try runtime.encodeList(b, root.TrafficRequiredToBeModified_Item, v.*, 1, root.maxnoofTrafficIndexEntries, false, struct {
         fn item(enc: *runtime.Encoder, item_val: *const root.TrafficRequiredToBeModified_Item) runtime.Error!void {
-            try root.encode_TrafficRequiredToBeModified_Item(enc, &item_val.*);
+            try internal.encode_TrafficRequiredToBeModified_Item(enc, &item_val.*);
         }
     }.item);
 }
@@ -22,7 +23,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!TrafficRequiredToBeModified
     b.setPath("TrafficRequiredToBeModifiedList");
     return try runtime.decodeList(b, root.TrafficRequiredToBeModified_Item, 1, root.maxnoofTrafficIndexEntries, false, struct {
         fn item(dec: *runtime.Decoder) runtime.Error!root.TrafficRequiredToBeModified_Item {
-            return try root.decode_TrafficRequiredToBeModified_Item(dec);
+            return try internal.decode_TrafficRequiredToBeModified_Item(dec);
         }
     }.item);
 }

@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // SNSSAIRadioResourceStatus_List is a SEQUENCE OF type
 pub const SNSSAIRadioResourceStatus_List = []root.SNSSAIRadioResourceStatus_Item;
@@ -11,7 +12,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const SNSSAIRadioResourceStatus_List)
     b.setPath("SNSSAIRadioResourceStatus_List");
     try runtime.encodeList(b, root.SNSSAIRadioResourceStatus_Item, v.*, 1, root.maxnoofSliceItems, false, struct {
         fn item(enc: *runtime.Encoder, item_val: *const root.SNSSAIRadioResourceStatus_Item) runtime.Error!void {
-            try root.encode_SNSSAIRadioResourceStatus_Item(enc, &item_val.*);
+            try internal.encode_SNSSAIRadioResourceStatus_Item(enc, &item_val.*);
         }
     }.item);
 }
@@ -22,7 +23,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SNSSAIRadioResourceStatus_L
     b.setPath("SNSSAIRadioResourceStatus_List");
     return try runtime.decodeList(b, root.SNSSAIRadioResourceStatus_Item, 1, root.maxnoofSliceItems, false, struct {
         fn item(dec: *runtime.Decoder) runtime.Error!root.SNSSAIRadioResourceStatus_Item {
-            return try root.decode_SNSSAIRadioResourceStatus_Item(dec);
+            return try internal.decode_SNSSAIRadioResourceStatus_Item(dec);
         }
     }.item);
 }

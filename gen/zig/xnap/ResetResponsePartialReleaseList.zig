@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // ResetResponsePartialReleaseList is a SEQUENCE OF type
 pub const ResetResponsePartialReleaseList = []root.ResetResponsePartialReleaseItem;
@@ -11,7 +12,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const ResetResponsePartialReleaseList
     b.setPath("ResetResponsePartialReleaseList");
     try runtime.encodeList(b, root.ResetResponsePartialReleaseItem, v.*, 1, root.maxnoofUEContexts, false, struct {
         fn item(enc: *runtime.Encoder, item_val: *const root.ResetResponsePartialReleaseItem) runtime.Error!void {
-            try root.encode_ResetResponsePartialReleaseItem(enc, &item_val.*);
+            try internal.encode_ResetResponsePartialReleaseItem(enc, &item_val.*);
         }
     }.item);
 }
@@ -22,7 +23,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!ResetResponsePartialRelease
     b.setPath("ResetResponsePartialReleaseList");
     return try runtime.decodeList(b, root.ResetResponsePartialReleaseItem, 1, root.maxnoofUEContexts, false, struct {
         fn item(dec: *runtime.Decoder) runtime.Error!root.ResetResponsePartialReleaseItem {
-            return try root.decode_ResetResponsePartialReleaseItem(dec);
+            return try internal.decode_ResetResponsePartialReleaseItem(dec);
         }
     }.item);
 }

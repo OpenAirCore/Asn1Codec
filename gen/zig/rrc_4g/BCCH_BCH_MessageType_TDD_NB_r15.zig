@@ -3,22 +3,23 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // BCCH_BCH_MessageType_TDD_NB_r15 is a reference to MasterInformationBlock_TDD_NB_r15
 pub const BCCH_BCH_MessageType_TDD_NB_r15 = root.MasterInformationBlock_TDD_NB_r15;
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const BCCH_BCH_MessageType_TDD_NB_r15) runtime.Error!void {
     b.setPath("BCCH_BCH_MessageType_TDD_NB_r15");
-    return root.encode_MasterInformationBlock_TDD_NB_r15(b, v);
+    return internal.encode_MasterInformationBlock_TDD_NB_r15(b, v);
 }
 
 pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!BCCH_BCH_MessageType_TDD_NB_r15 {
     try b.enter();
     defer b.leave();
     b.setPath("BCCH_BCH_MessageType_TDD_NB_r15");
-    return root.decode_MasterInformationBlock_TDD_NB_r15(b);
+    return internal.decode_MasterInformationBlock_TDD_NB_r15(b);
 }
 
 pub fn validateImpl(v: *const BCCH_BCH_MessageType_TDD_NB_r15) runtime.Error!void {
-    return root.validate_MasterInformationBlock_TDD_NB_r15(v);
+    return internal.validate_MasterInformationBlock_TDD_NB_r15(v);
 }

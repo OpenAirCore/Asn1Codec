@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // ResourceReservationConfigDL_r16 is a SEQUENCE type
 pub const ResourceReservationConfigDL_r16 = struct {
@@ -15,20 +16,37 @@ pub const ResourceReservationConfigDL_r16 = struct {
     unknown_extension_raw: runtime.BitString = .{},
     pub fn useTypedExtensions(self: *@This()) void { self.unknown_extension_raw = .{}; }
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
@@ -40,16 +58,16 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const ResourceReservationConfigDL_r16
     try b.encodeBoolean(v.symbol_bitmap1_r16 != null);
     try b.encodeBoolean(v.symbol_bitmap2_r16 != null);
     b.setPath("ResourceReservationConfigDL_r16.periodicityStartPos-r16");
-    try root.encode_PeriodicityStartPos_r16(b, &v.periodicity_start_pos_r16);
+    try internal.encode_PeriodicityStartPos_r16(b, &v.periodicity_start_pos_r16);
     if (v.resource_reservation_freq_r16 != null) {
         b.setPath("ResourceReservationConfigDL_r16.resourceReservationFreq-r16");
         if (v.resource_reservation_freq_r16) |*val| {
             runtime.ignore(val);
-            try root.encode_ResourceReservationConfigDL_r16_ResourceReservationFreq_r16(b, &val.*);
+            try internal.encode_ResourceReservationConfigDL_r16_ResourceReservationFreq_r16(b, &val.*);
         }
     }
     b.setPath("ResourceReservationConfigDL_r16.slotBitmap-r16");
-    try root.encode_ResourceReservationConfigDL_r16_SlotBitmap_r16(b, &v.slot_bitmap_r16);
+    try internal.encode_ResourceReservationConfigDL_r16_SlotBitmap_r16(b, &v.slot_bitmap_r16);
     if (v.symbol_bitmap1_r16 != null) {
         b.setPath("ResourceReservationConfigDL_r16.symbolBitmap1-r16");
         if (v.symbol_bitmap1_r16) |*val| {
@@ -99,15 +117,15 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!ResourceReservationConfigDL
     const _p_3 = try b.decodeBoolean();
     const _p_4 = try b.decodeBoolean();
     b.setPath("ResourceReservationConfigDL_r16.periodicityStartPos-r16");
-    v.periodicity_start_pos_r16 = try root.decode_PeriodicityStartPos_r16(b);
+    v.periodicity_start_pos_r16 = try internal.decode_PeriodicityStartPos_r16(b);
     if (_p_1) {
         b.setPath("ResourceReservationConfigDL_r16.resourceReservationFreq-r16");
-        v.resource_reservation_freq_r16 = try root.decode_ResourceReservationConfigDL_r16_ResourceReservationFreq_r16(b);
+        v.resource_reservation_freq_r16 = try internal.decode_ResourceReservationConfigDL_r16_ResourceReservationFreq_r16(b);
     } else {
         v.resource_reservation_freq_r16 = null;
     }
     b.setPath("ResourceReservationConfigDL_r16.slotBitmap-r16");
-    v.slot_bitmap_r16 = try root.decode_ResourceReservationConfigDL_r16_SlotBitmap_r16(b);
+    v.slot_bitmap_r16 = try internal.decode_ResourceReservationConfigDL_r16_SlotBitmap_r16(b);
     if (_p_3) {
         b.setPath("ResourceReservationConfigDL_r16.symbolBitmap1-r16");
         v.symbol_bitmap1_r16 = try b.decodeBitString(7, 7);

@@ -3,20 +3,42 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // T_Reselection_NB_r13 is an ENUMERATED type
-pub const T_Reselection_NB_r13 = i64;
+pub const T_Reselection_NB_r13 = enum(i64) {
+    s0 = 0,
+    s3 = 1,
+    s6 = 2,
+    s9 = 3,
+    s12 = 4,
+    s15 = 5,
+    s18 = 6,
+    s21 = 7,
+};
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const T_Reselection_NB_r13) runtime.Error!void {
     b.setPath("T_Reselection_NB_r13");
-    try b.encodeEnumerated(v.*, 8);
+    const _int: i64 = @intFromEnum(v.*);
+    try b.encodeEnumerated(_int, 8);
 }
 
 pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!T_Reselection_NB_r13 {
     try b.enter();
     defer b.leave();
     b.setPath("T_Reselection_NB_r13");
-    return try b.decodeEnumerated(8);
+    const _raw = try b.decodeEnumerated(8);
+    return switch (_raw) {
+        0 => .s0,
+        1 => .s3,
+        2 => .s6,
+        3 => .s9,
+        4 => .s12,
+        5 => .s15,
+        6 => .s18,
+        7 => .s21,
+        else => return b.fail(error.InvalidEnum),
+    };
 }
 
 pub fn validateImpl(v: *const T_Reselection_NB_r13) runtime.Error!void { _ = v; }

@@ -3,26 +3,44 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // CSI_AssociatedReportConfigInfo_ResourcesForChannel2_r17_Nzp_CSI_RS2_r17 is a SEQUENCE type
 pub const CSI_AssociatedReportConfigInfo_ResourcesForChannel2_r17_Nzp_CSI_RS2_r17 = struct {
     resource_set2_r17: i64 = 0,
     qcl_info2_r17: ?[]root.TCI_StateId = null,
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
@@ -35,7 +53,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const CSI_AssociatedReportConfigInfo_
         b.setPath("CSI_AssociatedReportConfigInfo_ResourcesForChannel2_r17_Nzp_CSI_RS2_r17.qcl-info2-r17");
         if (v.qcl_info2_r17) |*val| {
             runtime.ignore(val);
-            try runtime.encodeList(b, root.TCI_StateId, val.*, 1, 16, false, root.encode_TCI_StateId);
+            try runtime.encodeList(b, root.TCI_StateId, val.*, 1, 16, false, internal.encode_TCI_StateId);
         }
     }
 }
@@ -50,7 +68,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!CSI_AssociatedReportConfigI
     v.resource_set2_r17 = try b.decodeConstrainedInt(1, 16);
     if (_p_1) {
         b.setPath("CSI_AssociatedReportConfigInfo_ResourcesForChannel2_r17_Nzp_CSI_RS2_r17.qcl-info2-r17");
-        v.qcl_info2_r17 = try runtime.decodeList(b, root.TCI_StateId, 1, 16, false, root.decode_TCI_StateId);
+        v.qcl_info2_r17 = try runtime.decodeList(b, root.TCI_StateId, 1, 16, false, internal.decode_TCI_StateId);
     } else {
         v.qcl_info2_r17 = null;
     }

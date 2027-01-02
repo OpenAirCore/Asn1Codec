@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // CarrierFreqListUTRA_FDD is a SEQUENCE OF type
 pub const CarrierFreqListUTRA_FDD = []root.CarrierFreqUTRA_FDD;
@@ -11,7 +12,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const CarrierFreqListUTRA_FDD) runtim
     b.setPath("CarrierFreqListUTRA_FDD");
     try runtime.encodeList(b, root.CarrierFreqUTRA_FDD, v.*, 1, 16, false, struct {
         fn item(enc: *runtime.Encoder, item_val: *const root.CarrierFreqUTRA_FDD) runtime.Error!void {
-            try root.encode_CarrierFreqUTRA_FDD(enc, &item_val.*);
+            try internal.encode_CarrierFreqUTRA_FDD(enc, &item_val.*);
         }
     }.item);
 }
@@ -22,7 +23,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!CarrierFreqListUTRA_FDD {
     b.setPath("CarrierFreqListUTRA_FDD");
     return try runtime.decodeList(b, root.CarrierFreqUTRA_FDD, 1, 16, false, struct {
         fn item(dec: *runtime.Decoder) runtime.Error!root.CarrierFreqUTRA_FDD {
-            return try root.decode_CarrierFreqUTRA_FDD(dec);
+            return try internal.decode_CarrierFreqUTRA_FDD(dec);
         }
     }.item);
 }

@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // GNSS_UTC_Model is a CHOICE type
 pub const GNSS_UTC_ModelUnknownExtension = struct {
@@ -19,20 +20,37 @@ pub const GNSS_UTC_Model = union(enum) {
     utc_model5_r12: *root.UTC_ModelSet5_r12,
     unknown_extension: GNSS_UTC_ModelUnknownExtension,
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
@@ -63,7 +81,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const GNSS_UTC_Model) runtime.Error!v
             try b.encodeBoolean(false);
             try b.encodeEnumerated(0, 4);
             b.setPath("GNSS_UTC_Model.utcModel1");
-            try root.encode_UTC_ModelSet1(b, &payload.*);
+            try internal.encode_UTC_ModelSet1(b, &payload.*);
             return;
         },
         .utc_model2 => |payload| {
@@ -71,7 +89,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const GNSS_UTC_Model) runtime.Error!v
             try b.encodeBoolean(false);
             try b.encodeEnumerated(1, 4);
             b.setPath("GNSS_UTC_Model.utcModel2");
-            try root.encode_UTC_ModelSet2(b, &payload.*);
+            try internal.encode_UTC_ModelSet2(b, &payload.*);
             return;
         },
         .utc_model3 => |payload| {
@@ -79,7 +97,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const GNSS_UTC_Model) runtime.Error!v
             try b.encodeBoolean(false);
             try b.encodeEnumerated(2, 4);
             b.setPath("GNSS_UTC_Model.utcModel3");
-            try root.encode_UTC_ModelSet3(b, &payload.*);
+            try internal.encode_UTC_ModelSet3(b, &payload.*);
             return;
         },
         .utc_model4 => |payload| {
@@ -87,7 +105,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const GNSS_UTC_Model) runtime.Error!v
             try b.encodeBoolean(false);
             try b.encodeEnumerated(3, 4);
             b.setPath("GNSS_UTC_Model.utcModel4");
-            try root.encode_UTC_ModelSet4(b, &payload.*);
+            try internal.encode_UTC_ModelSet4(b, &payload.*);
             return;
         },
         .utc_model5_r12 => |payload| {
@@ -98,7 +116,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const GNSS_UTC_Model) runtime.Error!v
             var child_storage = b.newChild();
             defer child_storage.deinit();
             const child = &child_storage;
-            try root.encode_UTC_ModelSet5_r12(child, &payload.*);
+            try internal.encode_UTC_ModelSet5_r12(child, &payload.*);
             try b.encodeOctetString(child.bytes(), 0, -1);
             return;
         },
@@ -122,7 +140,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!GNSS_UTC_Model {
             0 => {
                 b.setPath("GNSS_UTC_Model.utcModel5-r12");
                 var _val: root.UTC_ModelSet5_r12 = undefined;
-                _val = try root.decode_UTC_ModelSet5_r12(payload);
+                _val = try internal.decode_UTC_ModelSet5_r12(payload);
                 const _ptr = try payload.create(root.UTC_ModelSet5_r12);
                 _ptr.* = _val;
                 return .{ .utc_model5_r12 = _ptr };
@@ -135,7 +153,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!GNSS_UTC_Model {
         0 => {
             b.setPath("GNSS_UTC_Model.utcModel1");
             var _val: root.UTC_ModelSet1 = undefined;
-            _val = try root.decode_UTC_ModelSet1(b);
+            _val = try internal.decode_UTC_ModelSet1(b);
             const _ptr = try b.create(root.UTC_ModelSet1);
             _ptr.* = _val;
             return .{ .utc_model1 = _ptr };
@@ -143,7 +161,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!GNSS_UTC_Model {
         1 => {
             b.setPath("GNSS_UTC_Model.utcModel2");
             var _val: root.UTC_ModelSet2 = undefined;
-            _val = try root.decode_UTC_ModelSet2(b);
+            _val = try internal.decode_UTC_ModelSet2(b);
             const _ptr = try b.create(root.UTC_ModelSet2);
             _ptr.* = _val;
             return .{ .utc_model2 = _ptr };
@@ -151,7 +169,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!GNSS_UTC_Model {
         2 => {
             b.setPath("GNSS_UTC_Model.utcModel3");
             var _val: root.UTC_ModelSet3 = undefined;
-            _val = try root.decode_UTC_ModelSet3(b);
+            _val = try internal.decode_UTC_ModelSet3(b);
             const _ptr = try b.create(root.UTC_ModelSet3);
             _ptr.* = _val;
             return .{ .utc_model3 = _ptr };
@@ -159,7 +177,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!GNSS_UTC_Model {
         3 => {
             b.setPath("GNSS_UTC_Model.utcModel4");
             var _val: root.UTC_ModelSet4 = undefined;
-            _val = try root.decode_UTC_ModelSet4(b);
+            _val = try internal.decode_UTC_ModelSet4(b);
             const _ptr = try b.create(root.UTC_ModelSet4);
             _ptr.* = _val;
             return .{ .utc_model4 = _ptr };

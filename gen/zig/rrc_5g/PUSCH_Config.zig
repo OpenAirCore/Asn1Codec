@@ -3,57 +3,88 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
+
+pub const PUSCH_Config_TxConfig = enum(i64) { codebook = 0, non_codebook = 1, };
+pub const PUSCH_Config_FrequencyHopping = enum(i64) { intra_slot = 0, inter_slot = 1, };
+pub const PUSCH_Config_ResourceAllocation = enum(i64) { resource_allocation_type0 = 0, resource_allocation_type1 = 1, dynamic_switch = 2, };
+pub const PUSCH_Config_Pusch_AggregationFactor = enum(i64) { n2 = 0, n4 = 1, n8 = 2, };
+pub const PUSCH_Config_Mcs_Table = enum(i64) { qam256 = 0, qam64_low_se = 1, };
+pub const PUSCH_Config_Mcs_TableTransformPrecoder = enum(i64) { qam256 = 0, qam64_low_se = 1, };
+pub const PUSCH_Config_TransformPrecoder = enum(i64) { enabled = 0, disabled = 1, };
+pub const PUSCH_Config_CodebookSubset = enum(i64) { fully_and_partial_and_non_coherent = 0, partial_and_non_coherent = 1, non_coherent = 2, };
+pub const PUSCH_Config_Rbg_Size = enum(i64) { config2 = 0, };
+pub const PUSCH_Config_Tp_pi2BPSK = enum(i64) { enabled = 0, };
+pub const PUSCH_Config_Dmrs_SequenceInitializationDCI_0_2_r16 = enum(i64) { enabled = 0, };
+pub const PUSCH_Config_AntennaPortsFieldPresenceDCI_0_2_r16 = enum(i64) { enabled = 0, };
+pub const PUSCH_Config_CodebookSubsetDCI_0_2_r16 = enum(i64) { fully_and_partial_and_non_coherent = 0, partial_and_non_coherent = 1, non_coherent = 2, };
+pub const PUSCH_Config_InvalidSymbolPatternIndicatorDCI_0_2_r16 = enum(i64) { enabled = 0, };
+pub const PUSCH_Config_Mcs_TableDCI_0_2_r16 = enum(i64) { qam256 = 0, qam64_low_se = 1, };
+pub const PUSCH_Config_Mcs_TableTransformPrecoderDCI_0_2_r16 = enum(i64) { qam256 = 0, qam64_low_se = 1, };
+pub const PUSCH_Config_PriorityIndicatorDCI_0_2_r16 = enum(i64) { enabled = 0, };
+pub const PUSCH_Config_Pusch_RepTypeIndicatorDCI_0_2_r16 = enum(i64) { pusch_rep_type_a = 0, pusch_rep_type_b = 1, };
+pub const PUSCH_Config_ResourceAllocationDCI_0_2_r16 = enum(i64) { resource_allocation_type0 = 0, resource_allocation_type1 = 1, dynamic_switch = 2, };
+pub const PUSCH_Config_ResourceAllocationType1GranularityDCI_0_2_r16 = enum(i64) { n2 = 0, n4 = 1, n8 = 2, n16 = 3, };
+pub const PUSCH_Config_InvalidSymbolPatternIndicatorDCI_0_1_r16 = enum(i64) { enabled = 0, };
+pub const PUSCH_Config_PriorityIndicatorDCI_0_1_r16 = enum(i64) { enabled = 0, };
+pub const PUSCH_Config_Pusch_RepTypeIndicatorDCI_0_1_r16 = enum(i64) { pusch_rep_type_a = 0, pusch_rep_type_b = 1, };
+pub const PUSCH_Config_FrequencyHoppingDCI_0_1_r16 = enum(i64) { inter_repetition = 0, inter_slot = 1, };
+pub const PUSCH_Config_Ul_FullPowerTransmission_r16 = enum(i64) { fullpower = 0, fullpower_mode1 = 1, fullpower_mode2 = 2, };
+pub const PUSCH_Config_MappingPattern_r17 = enum(i64) { cyclic_mapping = 0, sequential_mapping = 1, };
+pub const PUSCH_Config_SecondTPCFieldDCI_0_1_r17 = enum(i64) { enabled = 0, };
+pub const PUSCH_Config_SecondTPCFieldDCI_0_2_r17 = enum(i64) { enabled = 0, };
+pub const PUSCH_Config_AvailableSlotCounting_r17 = enum(i64) { enabled = 0, };
 
 // PUSCH_Config is a SEQUENCE type
 pub const PUSCH_Config = struct {
     data_scrambling_identity_pusch: ?i64 = null,
-    tx_config: ?i64 = null,
+    tx_config: ?PUSCH_Config_TxConfig = null,
     dmrs_uplink_for_pusch_mapping_type_a: ?root.SetupRelease = null,
     dmrs_uplink_for_pusch_mapping_type_b: ?root.SetupRelease = null,
     pusch_power_control: ?root.PUSCH_PowerControl = null,
-    frequency_hopping: ?i64 = null,
+    frequency_hopping: ?PUSCH_Config_FrequencyHopping = null,
     frequency_hopping_offset_lists: ?[]i64 = null,
-    resource_allocation: i64 = 0,
+    resource_allocation: PUSCH_Config_ResourceAllocation = @as(PUSCH_Config_ResourceAllocation, .resource_allocation_type0),
     pusch_time_domain_allocation_list: ?root.SetupRelease = null,
-    pusch_aggregation_factor: ?i64 = null,
-    mcs_table: ?i64 = null,
-    mcs_table_transform_precoder: ?i64 = null,
-    transform_precoder: ?i64 = null,
-    codebook_subset: ?i64 = null,
+    pusch_aggregation_factor: ?PUSCH_Config_Pusch_AggregationFactor = null,
+    mcs_table: ?PUSCH_Config_Mcs_Table = null,
+    mcs_table_transform_precoder: ?PUSCH_Config_Mcs_TableTransformPrecoder = null,
+    transform_precoder: ?PUSCH_Config_TransformPrecoder = null,
+    codebook_subset: ?PUSCH_Config_CodebookSubset = null,
     max_rank: ?i64 = null,
-    rbg_size: ?i64 = null,
+    rbg_size: ?PUSCH_Config_Rbg_Size = null,
     uci_on_pusch: ?root.SetupRelease = null,
-    tp_pi2_bpsk: ?i64 = null,
+    tp_pi2_bpsk: ?PUSCH_Config_Tp_pi2BPSK = null,
     minimum_scheduling_offset_k2_r16: ?root.SetupRelease = null,
     ul_access_config_list_dci_0_1_r16: ?root.SetupRelease = null,
     harq_process_number_size_dci_0_2_r16: ?i64 = null,
-    dmrs_sequence_initialization_dci_0_2_r16: ?i64 = null,
+    dmrs_sequence_initialization_dci_0_2_r16: ?PUSCH_Config_Dmrs_SequenceInitializationDCI_0_2_r16 = null,
     number_of_bits_for_rv_dci_0_2_r16: ?i64 = null,
-    antenna_ports_field_presence_dci_0_2_r16: ?i64 = null,
+    antenna_ports_field_presence_dci_0_2_r16: ?PUSCH_Config_AntennaPortsFieldPresenceDCI_0_2_r16 = null,
     dmrs_uplink_for_pusch_mapping_type_a_dci_0_2_r16: ?root.SetupRelease = null,
     dmrs_uplink_for_pusch_mapping_type_b_dci_0_2_r16: ?root.SetupRelease = null,
     frequency_hopping_dci_0_2_r16: ?root.PUSCH_Config_FrequencyHoppingDCI_0_2_r16 = null,
     frequency_hopping_offset_lists_dci_0_2_r16: ?root.SetupRelease = null,
-    codebook_subset_dci_0_2_r16: ?i64 = null,
-    invalid_symbol_pattern_indicator_dci_0_2_r16: ?i64 = null,
+    codebook_subset_dci_0_2_r16: ?PUSCH_Config_CodebookSubsetDCI_0_2_r16 = null,
+    invalid_symbol_pattern_indicator_dci_0_2_r16: ?PUSCH_Config_InvalidSymbolPatternIndicatorDCI_0_2_r16 = null,
     max_rank_dci_0_2_r16: ?i64 = null,
-    mcs_table_dci_0_2_r16: ?i64 = null,
-    mcs_table_transform_precoder_dci_0_2_r16: ?i64 = null,
-    priority_indicator_dci_0_2_r16: ?i64 = null,
-    pusch_rep_type_indicator_dci_0_2_r16: ?i64 = null,
-    resource_allocation_dci_0_2_r16: ?i64 = null,
-    resource_allocation_type1_granularity_dci_0_2_r16: ?i64 = null,
+    mcs_table_dci_0_2_r16: ?PUSCH_Config_Mcs_TableDCI_0_2_r16 = null,
+    mcs_table_transform_precoder_dci_0_2_r16: ?PUSCH_Config_Mcs_TableTransformPrecoderDCI_0_2_r16 = null,
+    priority_indicator_dci_0_2_r16: ?PUSCH_Config_PriorityIndicatorDCI_0_2_r16 = null,
+    pusch_rep_type_indicator_dci_0_2_r16: ?PUSCH_Config_Pusch_RepTypeIndicatorDCI_0_2_r16 = null,
+    resource_allocation_dci_0_2_r16: ?PUSCH_Config_ResourceAllocationDCI_0_2_r16 = null,
+    resource_allocation_type1_granularity_dci_0_2_r16: ?PUSCH_Config_ResourceAllocationType1GranularityDCI_0_2_r16 = null,
     uci_on_pusch_list_dci_0_2_r16: ?root.SetupRelease = null,
     pusch_time_domain_allocation_list_dci_0_2_r16: ?root.SetupRelease = null,
     pusch_time_domain_allocation_list_dci_0_1_r16: ?root.SetupRelease = null,
-    invalid_symbol_pattern_indicator_dci_0_1_r16: ?i64 = null,
-    priority_indicator_dci_0_1_r16: ?i64 = null,
-    pusch_rep_type_indicator_dci_0_1_r16: ?i64 = null,
-    frequency_hopping_dci_0_1_r16: ?i64 = null,
+    invalid_symbol_pattern_indicator_dci_0_1_r16: ?PUSCH_Config_InvalidSymbolPatternIndicatorDCI_0_1_r16 = null,
+    priority_indicator_dci_0_1_r16: ?PUSCH_Config_PriorityIndicatorDCI_0_1_r16 = null,
+    pusch_rep_type_indicator_dci_0_1_r16: ?PUSCH_Config_Pusch_RepTypeIndicatorDCI_0_1_r16 = null,
+    frequency_hopping_dci_0_1_r16: ?PUSCH_Config_FrequencyHoppingDCI_0_1_r16 = null,
     uci_on_pusch_list_dci_0_1_r16: ?root.SetupRelease = null,
     invalid_symbol_pattern_r16: ?root.InvalidSymbolPattern_r16 = null,
     pusch_power_control_v1610: ?root.SetupRelease = null,
-    ul_full_power_transmission_r16: ?i64 = null,
+    ul_full_power_transmission_r16: ?PUSCH_Config_Ul_FullPowerTransmission_r16 = null,
     pusch_time_domain_allocation_list_for_multi_pusch_r16: ?root.SetupRelease = null,
     number_of_invalid_symbols_for_dl_ul_switching_r16: ?i64 = null,
     ul_access_config_list_dci_0_2_r17: ?root.SetupRelease = null,
@@ -61,13 +92,13 @@ pub const PUSCH_Config = struct {
     beta_offsets_cross_pri1_r17: ?root.SetupRelease = null,
     beta_offsets_cross_pri0_dci_0_2_r17: ?root.SetupRelease = null,
     beta_offsets_cross_pri1_dci_0_2_r17: ?root.SetupRelease = null,
-    mapping_pattern_r17: ?i64 = null,
-    second_tpc_field_dci_0_1_r17: ?i64 = null,
-    second_tpc_field_dci_0_2_r17: ?i64 = null,
+    mapping_pattern_r17: ?PUSCH_Config_MappingPattern_r17 = null,
+    second_tpc_field_dci_0_1_r17: ?PUSCH_Config_SecondTPCFieldDCI_0_1_r17 = null,
+    second_tpc_field_dci_0_2_r17: ?PUSCH_Config_SecondTPCFieldDCI_0_2_r17 = null,
     sequence_offset_for_rv_r17: ?i64 = null,
     ul_access_config_list_dci_0_1_r17: ?root.SetupRelease = null,
     minimum_scheduling_offset_k2_r17: ?root.SetupRelease = null,
-    available_slot_counting_r17: ?i64 = null,
+    available_slot_counting_r17: ?PUSCH_Config_AvailableSlotCounting_r17 = null,
     dmrs_bundling_pusch_config_r17: ?root.SetupRelease = null,
     harq_process_number_size_dci_0_2_v1700: ?i64 = null,
     harq_process_number_size_dci_0_1_r17: ?i64 = null,
@@ -77,20 +108,37 @@ pub const PUSCH_Config = struct {
     unknown_extension_raw: runtime.BitString = .{},
     pub fn useTypedExtensions(self: *@This()) void { self.unknown_extension_raw = .{}; }
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
@@ -175,35 +223,37 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const PUSCH_Config) runtime.Error!voi
         b.setPath("PUSCH_Config.txConfig");
         if (v.tx_config) |*val| {
             runtime.ignore(val);
-            try b.encodeEnumerated(@as(i64, val.*), 2);
+            const _enum_int_484: i64 = @intFromEnum(val.*);
+            try b.encodeEnumerated(_enum_int_484, 2);
         }
     }
     if (v.dmrs_uplink_for_pusch_mapping_type_a != null) {
         b.setPath("PUSCH_Config.dmrs-UplinkForPUSCH-MappingTypeA");
         if (v.dmrs_uplink_for_pusch_mapping_type_a) |*val| {
             runtime.ignore(val);
-            try root.encode_SetupRelease(b, &val.*);
+            try internal.encode_SetupRelease(b, &val.*);
         }
     }
     if (v.dmrs_uplink_for_pusch_mapping_type_b != null) {
         b.setPath("PUSCH_Config.dmrs-UplinkForPUSCH-MappingTypeB");
         if (v.dmrs_uplink_for_pusch_mapping_type_b) |*val| {
             runtime.ignore(val);
-            try root.encode_SetupRelease(b, &val.*);
+            try internal.encode_SetupRelease(b, &val.*);
         }
     }
     if (v.pusch_power_control != null) {
         b.setPath("PUSCH_Config.pusch-PowerControl");
         if (v.pusch_power_control) |*val| {
             runtime.ignore(val);
-            try root.encode_PUSCH_PowerControl(b, &val.*);
+            try internal.encode_PUSCH_PowerControl(b, &val.*);
         }
     }
     if (v.frequency_hopping != null) {
         b.setPath("PUSCH_Config.frequencyHopping");
         if (v.frequency_hopping) |*val| {
             runtime.ignore(val);
-            try b.encodeEnumerated(@as(i64, val.*), 2);
+            const _enum_int_485: i64 = @intFromEnum(val.*);
+            try b.encodeEnumerated(_enum_int_485, 2);
         }
     }
     if (v.frequency_hopping_offset_lists != null) {
@@ -218,47 +268,53 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const PUSCH_Config) runtime.Error!voi
         }
     }
     b.setPath("PUSCH_Config.resourceAllocation");
-    try b.encodeEnumerated(@as(i64, v.resource_allocation), 3);
+    const _enum_int_486: i64 = @intFromEnum(v.resource_allocation);
+    try b.encodeEnumerated(_enum_int_486, 3);
     if (v.pusch_time_domain_allocation_list != null) {
         b.setPath("PUSCH_Config.pusch-TimeDomainAllocationList");
         if (v.pusch_time_domain_allocation_list) |*val| {
             runtime.ignore(val);
-            try root.encode_SetupRelease(b, &val.*);
+            try internal.encode_SetupRelease(b, &val.*);
         }
     }
     if (v.pusch_aggregation_factor != null) {
         b.setPath("PUSCH_Config.pusch-AggregationFactor");
         if (v.pusch_aggregation_factor) |*val| {
             runtime.ignore(val);
-            try b.encodeEnumerated(@as(i64, val.*), 3);
+            const _enum_int_487: i64 = @intFromEnum(val.*);
+            try b.encodeEnumerated(_enum_int_487, 3);
         }
     }
     if (v.mcs_table != null) {
         b.setPath("PUSCH_Config.mcs-Table");
         if (v.mcs_table) |*val| {
             runtime.ignore(val);
-            try b.encodeEnumerated(@as(i64, val.*), 2);
+            const _enum_int_488: i64 = @intFromEnum(val.*);
+            try b.encodeEnumerated(_enum_int_488, 2);
         }
     }
     if (v.mcs_table_transform_precoder != null) {
         b.setPath("PUSCH_Config.mcs-TableTransformPrecoder");
         if (v.mcs_table_transform_precoder) |*val| {
             runtime.ignore(val);
-            try b.encodeEnumerated(@as(i64, val.*), 2);
+            const _enum_int_489: i64 = @intFromEnum(val.*);
+            try b.encodeEnumerated(_enum_int_489, 2);
         }
     }
     if (v.transform_precoder != null) {
         b.setPath("PUSCH_Config.transformPrecoder");
         if (v.transform_precoder) |*val| {
             runtime.ignore(val);
-            try b.encodeEnumerated(@as(i64, val.*), 2);
+            const _enum_int_490: i64 = @intFromEnum(val.*);
+            try b.encodeEnumerated(_enum_int_490, 2);
         }
     }
     if (v.codebook_subset != null) {
         b.setPath("PUSCH_Config.codebookSubset");
         if (v.codebook_subset) |*val| {
             runtime.ignore(val);
-            try b.encodeEnumerated(@as(i64, val.*), 3);
+            const _enum_int_491: i64 = @intFromEnum(val.*);
+            try b.encodeEnumerated(_enum_int_491, 3);
         }
     }
     if (v.max_rank != null) {
@@ -272,21 +328,23 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const PUSCH_Config) runtime.Error!voi
         b.setPath("PUSCH_Config.rbg-Size");
         if (v.rbg_size) |*val| {
             runtime.ignore(val);
-            try b.encodeEnumerated(@as(i64, val.*), 1);
+            const _enum_int_492: i64 = @intFromEnum(val.*);
+            try b.encodeEnumerated(_enum_int_492, 1);
         }
     }
     if (v.uci_on_pusch != null) {
         b.setPath("PUSCH_Config.uci-OnPUSCH");
         if (v.uci_on_pusch) |*val| {
             runtime.ignore(val);
-            try root.encode_SetupRelease(b, &val.*);
+            try internal.encode_SetupRelease(b, &val.*);
         }
     }
     if (v.tp_pi2_bpsk != null) {
         b.setPath("PUSCH_Config.tp-pi2BPSK");
         if (v.tp_pi2_bpsk) |*val| {
             runtime.ignore(val);
-            try b.encodeEnumerated(@as(i64, val.*), 1);
+            const _enum_int_493: i64 = @intFromEnum(val.*);
+            try b.encodeEnumerated(_enum_int_493, 1);
         }
     }
     if (has_extensions) {
@@ -347,14 +405,14 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const PUSCH_Config) runtime.Error!voi
                 group_payload_0.setPath("PUSCH_Config.minimumSchedulingOffsetK2-r16");
                 if (v.minimum_scheduling_offset_k2_r16) |*val| {
                     runtime.ignore(val);
-                    try root.encode_SetupRelease(group_payload_0, &val.*);
+                    try internal.encode_SetupRelease(group_payload_0, &val.*);
                 }
             }
             if (v.ul_access_config_list_dci_0_1_r16 != null) {
                 group_payload_0.setPath("PUSCH_Config.ul-AccessConfigListDCI-0-1-r16");
                 if (v.ul_access_config_list_dci_0_1_r16) |*val| {
                     runtime.ignore(val);
-                    try root.encode_SetupRelease(group_payload_0, &val.*);
+                    try internal.encode_SetupRelease(group_payload_0, &val.*);
                 }
             }
             if (v.harq_process_number_size_dci_0_2_r16 != null) {
@@ -368,7 +426,8 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const PUSCH_Config) runtime.Error!voi
                 group_payload_0.setPath("PUSCH_Config.dmrs-SequenceInitializationDCI-0-2-r16");
                 if (v.dmrs_sequence_initialization_dci_0_2_r16) |*val| {
                     runtime.ignore(val);
-                    try group_payload_0.encodeEnumerated(@as(i64, val.*), 1);
+                    const _enum_int_494: i64 = @intFromEnum(val.*);
+                    try group_payload_0.encodeEnumerated(_enum_int_494, 1);
                 }
             }
             if (v.number_of_bits_for_rv_dci_0_2_r16 != null) {
@@ -382,49 +441,52 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const PUSCH_Config) runtime.Error!voi
                 group_payload_0.setPath("PUSCH_Config.antennaPortsFieldPresenceDCI-0-2-r16");
                 if (v.antenna_ports_field_presence_dci_0_2_r16) |*val| {
                     runtime.ignore(val);
-                    try group_payload_0.encodeEnumerated(@as(i64, val.*), 1);
+                    const _enum_int_495: i64 = @intFromEnum(val.*);
+                    try group_payload_0.encodeEnumerated(_enum_int_495, 1);
                 }
             }
             if (v.dmrs_uplink_for_pusch_mapping_type_a_dci_0_2_r16 != null) {
                 group_payload_0.setPath("PUSCH_Config.dmrs-UplinkForPUSCH-MappingTypeA-DCI-0-2-r16");
                 if (v.dmrs_uplink_for_pusch_mapping_type_a_dci_0_2_r16) |*val| {
                     runtime.ignore(val);
-                    try root.encode_SetupRelease(group_payload_0, &val.*);
+                    try internal.encode_SetupRelease(group_payload_0, &val.*);
                 }
             }
             if (v.dmrs_uplink_for_pusch_mapping_type_b_dci_0_2_r16 != null) {
                 group_payload_0.setPath("PUSCH_Config.dmrs-UplinkForPUSCH-MappingTypeB-DCI-0-2-r16");
                 if (v.dmrs_uplink_for_pusch_mapping_type_b_dci_0_2_r16) |*val| {
                     runtime.ignore(val);
-                    try root.encode_SetupRelease(group_payload_0, &val.*);
+                    try internal.encode_SetupRelease(group_payload_0, &val.*);
                 }
             }
             if (v.frequency_hopping_dci_0_2_r16 != null) {
                 group_payload_0.setPath("PUSCH_Config.frequencyHoppingDCI-0-2-r16");
                 if (v.frequency_hopping_dci_0_2_r16) |*val| {
                     runtime.ignore(val);
-                    try root.encode_PUSCH_Config_FrequencyHoppingDCI_0_2_r16(group_payload_0, &val.*);
+                    try internal.encode_PUSCH_Config_FrequencyHoppingDCI_0_2_r16(group_payload_0, &val.*);
                 }
             }
             if (v.frequency_hopping_offset_lists_dci_0_2_r16 != null) {
                 group_payload_0.setPath("PUSCH_Config.frequencyHoppingOffsetListsDCI-0-2-r16");
                 if (v.frequency_hopping_offset_lists_dci_0_2_r16) |*val| {
                     runtime.ignore(val);
-                    try root.encode_SetupRelease(group_payload_0, &val.*);
+                    try internal.encode_SetupRelease(group_payload_0, &val.*);
                 }
             }
             if (v.codebook_subset_dci_0_2_r16 != null) {
                 group_payload_0.setPath("PUSCH_Config.codebookSubsetDCI-0-2-r16");
                 if (v.codebook_subset_dci_0_2_r16) |*val| {
                     runtime.ignore(val);
-                    try group_payload_0.encodeEnumerated(@as(i64, val.*), 3);
+                    const _enum_int_496: i64 = @intFromEnum(val.*);
+                    try group_payload_0.encodeEnumerated(_enum_int_496, 3);
                 }
             }
             if (v.invalid_symbol_pattern_indicator_dci_0_2_r16 != null) {
                 group_payload_0.setPath("PUSCH_Config.invalidSymbolPatternIndicatorDCI-0-2-r16");
                 if (v.invalid_symbol_pattern_indicator_dci_0_2_r16) |*val| {
                     runtime.ignore(val);
-                    try group_payload_0.encodeEnumerated(@as(i64, val.*), 1);
+                    const _enum_int_497: i64 = @intFromEnum(val.*);
+                    try group_payload_0.encodeEnumerated(_enum_int_497, 1);
                 }
             }
             if (v.max_rank_dci_0_2_r16 != null) {
@@ -438,126 +500,137 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const PUSCH_Config) runtime.Error!voi
                 group_payload_0.setPath("PUSCH_Config.mcs-TableDCI-0-2-r16");
                 if (v.mcs_table_dci_0_2_r16) |*val| {
                     runtime.ignore(val);
-                    try group_payload_0.encodeEnumerated(@as(i64, val.*), 2);
+                    const _enum_int_498: i64 = @intFromEnum(val.*);
+                    try group_payload_0.encodeEnumerated(_enum_int_498, 2);
                 }
             }
             if (v.mcs_table_transform_precoder_dci_0_2_r16 != null) {
                 group_payload_0.setPath("PUSCH_Config.mcs-TableTransformPrecoderDCI-0-2-r16");
                 if (v.mcs_table_transform_precoder_dci_0_2_r16) |*val| {
                     runtime.ignore(val);
-                    try group_payload_0.encodeEnumerated(@as(i64, val.*), 2);
+                    const _enum_int_499: i64 = @intFromEnum(val.*);
+                    try group_payload_0.encodeEnumerated(_enum_int_499, 2);
                 }
             }
             if (v.priority_indicator_dci_0_2_r16 != null) {
                 group_payload_0.setPath("PUSCH_Config.priorityIndicatorDCI-0-2-r16");
                 if (v.priority_indicator_dci_0_2_r16) |*val| {
                     runtime.ignore(val);
-                    try group_payload_0.encodeEnumerated(@as(i64, val.*), 1);
+                    const _enum_int_500: i64 = @intFromEnum(val.*);
+                    try group_payload_0.encodeEnumerated(_enum_int_500, 1);
                 }
             }
             if (v.pusch_rep_type_indicator_dci_0_2_r16 != null) {
                 group_payload_0.setPath("PUSCH_Config.pusch-RepTypeIndicatorDCI-0-2-r16");
                 if (v.pusch_rep_type_indicator_dci_0_2_r16) |*val| {
                     runtime.ignore(val);
-                    try group_payload_0.encodeEnumerated(@as(i64, val.*), 2);
+                    const _enum_int_501: i64 = @intFromEnum(val.*);
+                    try group_payload_0.encodeEnumerated(_enum_int_501, 2);
                 }
             }
             if (v.resource_allocation_dci_0_2_r16 != null) {
                 group_payload_0.setPath("PUSCH_Config.resourceAllocationDCI-0-2-r16");
                 if (v.resource_allocation_dci_0_2_r16) |*val| {
                     runtime.ignore(val);
-                    try group_payload_0.encodeEnumerated(@as(i64, val.*), 3);
+                    const _enum_int_502: i64 = @intFromEnum(val.*);
+                    try group_payload_0.encodeEnumerated(_enum_int_502, 3);
                 }
             }
             if (v.resource_allocation_type1_granularity_dci_0_2_r16 != null) {
                 group_payload_0.setPath("PUSCH_Config.resourceAllocationType1GranularityDCI-0-2-r16");
                 if (v.resource_allocation_type1_granularity_dci_0_2_r16) |*val| {
                     runtime.ignore(val);
-                    try group_payload_0.encodeEnumerated(@as(i64, val.*), 4);
+                    const _enum_int_503: i64 = @intFromEnum(val.*);
+                    try group_payload_0.encodeEnumerated(_enum_int_503, 4);
                 }
             }
             if (v.uci_on_pusch_list_dci_0_2_r16 != null) {
                 group_payload_0.setPath("PUSCH_Config.uci-OnPUSCH-ListDCI-0-2-r16");
                 if (v.uci_on_pusch_list_dci_0_2_r16) |*val| {
                     runtime.ignore(val);
-                    try root.encode_SetupRelease(group_payload_0, &val.*);
+                    try internal.encode_SetupRelease(group_payload_0, &val.*);
                 }
             }
             if (v.pusch_time_domain_allocation_list_dci_0_2_r16 != null) {
                 group_payload_0.setPath("PUSCH_Config.pusch-TimeDomainAllocationListDCI-0-2-r16");
                 if (v.pusch_time_domain_allocation_list_dci_0_2_r16) |*val| {
                     runtime.ignore(val);
-                    try root.encode_SetupRelease(group_payload_0, &val.*);
+                    try internal.encode_SetupRelease(group_payload_0, &val.*);
                 }
             }
             if (v.pusch_time_domain_allocation_list_dci_0_1_r16 != null) {
                 group_payload_0.setPath("PUSCH_Config.pusch-TimeDomainAllocationListDCI-0-1-r16");
                 if (v.pusch_time_domain_allocation_list_dci_0_1_r16) |*val| {
                     runtime.ignore(val);
-                    try root.encode_SetupRelease(group_payload_0, &val.*);
+                    try internal.encode_SetupRelease(group_payload_0, &val.*);
                 }
             }
             if (v.invalid_symbol_pattern_indicator_dci_0_1_r16 != null) {
                 group_payload_0.setPath("PUSCH_Config.invalidSymbolPatternIndicatorDCI-0-1-r16");
                 if (v.invalid_symbol_pattern_indicator_dci_0_1_r16) |*val| {
                     runtime.ignore(val);
-                    try group_payload_0.encodeEnumerated(@as(i64, val.*), 1);
+                    const _enum_int_504: i64 = @intFromEnum(val.*);
+                    try group_payload_0.encodeEnumerated(_enum_int_504, 1);
                 }
             }
             if (v.priority_indicator_dci_0_1_r16 != null) {
                 group_payload_0.setPath("PUSCH_Config.priorityIndicatorDCI-0-1-r16");
                 if (v.priority_indicator_dci_0_1_r16) |*val| {
                     runtime.ignore(val);
-                    try group_payload_0.encodeEnumerated(@as(i64, val.*), 1);
+                    const _enum_int_505: i64 = @intFromEnum(val.*);
+                    try group_payload_0.encodeEnumerated(_enum_int_505, 1);
                 }
             }
             if (v.pusch_rep_type_indicator_dci_0_1_r16 != null) {
                 group_payload_0.setPath("PUSCH_Config.pusch-RepTypeIndicatorDCI-0-1-r16");
                 if (v.pusch_rep_type_indicator_dci_0_1_r16) |*val| {
                     runtime.ignore(val);
-                    try group_payload_0.encodeEnumerated(@as(i64, val.*), 2);
+                    const _enum_int_506: i64 = @intFromEnum(val.*);
+                    try group_payload_0.encodeEnumerated(_enum_int_506, 2);
                 }
             }
             if (v.frequency_hopping_dci_0_1_r16 != null) {
                 group_payload_0.setPath("PUSCH_Config.frequencyHoppingDCI-0-1-r16");
                 if (v.frequency_hopping_dci_0_1_r16) |*val| {
                     runtime.ignore(val);
-                    try group_payload_0.encodeEnumerated(@as(i64, val.*), 2);
+                    const _enum_int_507: i64 = @intFromEnum(val.*);
+                    try group_payload_0.encodeEnumerated(_enum_int_507, 2);
                 }
             }
             if (v.uci_on_pusch_list_dci_0_1_r16 != null) {
                 group_payload_0.setPath("PUSCH_Config.uci-OnPUSCH-ListDCI-0-1-r16");
                 if (v.uci_on_pusch_list_dci_0_1_r16) |*val| {
                     runtime.ignore(val);
-                    try root.encode_SetupRelease(group_payload_0, &val.*);
+                    try internal.encode_SetupRelease(group_payload_0, &val.*);
                 }
             }
             if (v.invalid_symbol_pattern_r16 != null) {
                 group_payload_0.setPath("PUSCH_Config.invalidSymbolPattern-r16");
                 if (v.invalid_symbol_pattern_r16) |*val| {
                     runtime.ignore(val);
-                    try root.encode_InvalidSymbolPattern_r16(group_payload_0, &val.*);
+                    try internal.encode_InvalidSymbolPattern_r16(group_payload_0, &val.*);
                 }
             }
             if (v.pusch_power_control_v1610 != null) {
                 group_payload_0.setPath("PUSCH_Config.pusch-PowerControl-v1610");
                 if (v.pusch_power_control_v1610) |*val| {
                     runtime.ignore(val);
-                    try root.encode_SetupRelease(group_payload_0, &val.*);
+                    try internal.encode_SetupRelease(group_payload_0, &val.*);
                 }
             }
             if (v.ul_full_power_transmission_r16 != null) {
                 group_payload_0.setPath("PUSCH_Config.ul-FullPowerTransmission-r16");
                 if (v.ul_full_power_transmission_r16) |*val| {
                     runtime.ignore(val);
-                    try group_payload_0.encodeEnumerated(@as(i64, val.*), 3);
+                    const _enum_int_508: i64 = @intFromEnum(val.*);
+                    try group_payload_0.encodeEnumerated(_enum_int_508, 3);
                 }
             }
             if (v.pusch_time_domain_allocation_list_for_multi_pusch_r16 != null) {
                 group_payload_0.setPath("PUSCH_Config.pusch-TimeDomainAllocationListForMultiPUSCH-r16");
                 if (v.pusch_time_domain_allocation_list_for_multi_pusch_r16) |*val| {
                     runtime.ignore(val);
-                    try root.encode_SetupRelease(group_payload_0, &val.*);
+                    try internal.encode_SetupRelease(group_payload_0, &val.*);
                 }
             }
             if (v.number_of_invalid_symbols_for_dl_ul_switching_r16 != null) {
@@ -601,56 +674,59 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const PUSCH_Config) runtime.Error!voi
                 group_payload_1.setPath("PUSCH_Config.ul-AccessConfigListDCI-0-2-r17");
                 if (v.ul_access_config_list_dci_0_2_r17) |*val| {
                     runtime.ignore(val);
-                    try root.encode_SetupRelease(group_payload_1, &val.*);
+                    try internal.encode_SetupRelease(group_payload_1, &val.*);
                 }
             }
             if (v.beta_offsets_cross_pri0_r17 != null) {
                 group_payload_1.setPath("PUSCH_Config.betaOffsetsCrossPri0-r17");
                 if (v.beta_offsets_cross_pri0_r17) |*val| {
                     runtime.ignore(val);
-                    try root.encode_SetupRelease(group_payload_1, &val.*);
+                    try internal.encode_SetupRelease(group_payload_1, &val.*);
                 }
             }
             if (v.beta_offsets_cross_pri1_r17 != null) {
                 group_payload_1.setPath("PUSCH_Config.betaOffsetsCrossPri1-r17");
                 if (v.beta_offsets_cross_pri1_r17) |*val| {
                     runtime.ignore(val);
-                    try root.encode_SetupRelease(group_payload_1, &val.*);
+                    try internal.encode_SetupRelease(group_payload_1, &val.*);
                 }
             }
             if (v.beta_offsets_cross_pri0_dci_0_2_r17 != null) {
                 group_payload_1.setPath("PUSCH_Config.betaOffsetsCrossPri0DCI-0-2-r17");
                 if (v.beta_offsets_cross_pri0_dci_0_2_r17) |*val| {
                     runtime.ignore(val);
-                    try root.encode_SetupRelease(group_payload_1, &val.*);
+                    try internal.encode_SetupRelease(group_payload_1, &val.*);
                 }
             }
             if (v.beta_offsets_cross_pri1_dci_0_2_r17 != null) {
                 group_payload_1.setPath("PUSCH_Config.betaOffsetsCrossPri1DCI-0-2-r17");
                 if (v.beta_offsets_cross_pri1_dci_0_2_r17) |*val| {
                     runtime.ignore(val);
-                    try root.encode_SetupRelease(group_payload_1, &val.*);
+                    try internal.encode_SetupRelease(group_payload_1, &val.*);
                 }
             }
             if (v.mapping_pattern_r17 != null) {
                 group_payload_1.setPath("PUSCH_Config.mappingPattern-r17");
                 if (v.mapping_pattern_r17) |*val| {
                     runtime.ignore(val);
-                    try group_payload_1.encodeEnumerated(@as(i64, val.*), 2);
+                    const _enum_int_509: i64 = @intFromEnum(val.*);
+                    try group_payload_1.encodeEnumerated(_enum_int_509, 2);
                 }
             }
             if (v.second_tpc_field_dci_0_1_r17 != null) {
                 group_payload_1.setPath("PUSCH_Config.secondTPCFieldDCI-0-1-r17");
                 if (v.second_tpc_field_dci_0_1_r17) |*val| {
                     runtime.ignore(val);
-                    try group_payload_1.encodeEnumerated(@as(i64, val.*), 1);
+                    const _enum_int_510: i64 = @intFromEnum(val.*);
+                    try group_payload_1.encodeEnumerated(_enum_int_510, 1);
                 }
             }
             if (v.second_tpc_field_dci_0_2_r17 != null) {
                 group_payload_1.setPath("PUSCH_Config.secondTPCFieldDCI-0-2-r17");
                 if (v.second_tpc_field_dci_0_2_r17) |*val| {
                     runtime.ignore(val);
-                    try group_payload_1.encodeEnumerated(@as(i64, val.*), 1);
+                    const _enum_int_511: i64 = @intFromEnum(val.*);
+                    try group_payload_1.encodeEnumerated(_enum_int_511, 1);
                 }
             }
             if (v.sequence_offset_for_rv_r17 != null) {
@@ -664,28 +740,29 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const PUSCH_Config) runtime.Error!voi
                 group_payload_1.setPath("PUSCH_Config.ul-AccessConfigListDCI-0-1-r17");
                 if (v.ul_access_config_list_dci_0_1_r17) |*val| {
                     runtime.ignore(val);
-                    try root.encode_SetupRelease(group_payload_1, &val.*);
+                    try internal.encode_SetupRelease(group_payload_1, &val.*);
                 }
             }
             if (v.minimum_scheduling_offset_k2_r17 != null) {
                 group_payload_1.setPath("PUSCH_Config.minimumSchedulingOffsetK2-r17");
                 if (v.minimum_scheduling_offset_k2_r17) |*val| {
                     runtime.ignore(val);
-                    try root.encode_SetupRelease(group_payload_1, &val.*);
+                    try internal.encode_SetupRelease(group_payload_1, &val.*);
                 }
             }
             if (v.available_slot_counting_r17 != null) {
                 group_payload_1.setPath("PUSCH_Config.availableSlotCounting-r17");
                 if (v.available_slot_counting_r17) |*val| {
                     runtime.ignore(val);
-                    try group_payload_1.encodeEnumerated(@as(i64, val.*), 1);
+                    const _enum_int_512: i64 = @intFromEnum(val.*);
+                    try group_payload_1.encodeEnumerated(_enum_int_512, 1);
                 }
             }
             if (v.dmrs_bundling_pusch_config_r17 != null) {
                 group_payload_1.setPath("PUSCH_Config.dmrs-BundlingPUSCH-Config-r17");
                 if (v.dmrs_bundling_pusch_config_r17) |*val| {
                     runtime.ignore(val);
-                    try root.encode_SetupRelease(group_payload_1, &val.*);
+                    try internal.encode_SetupRelease(group_payload_1, &val.*);
                 }
             }
             if (v.harq_process_number_size_dci_0_2_v1700 != null) {
@@ -704,14 +781,14 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const PUSCH_Config) runtime.Error!voi
                 group_payload_1.setPath("PUSCH_Config.mpe-ResourcePoolToAddModList-r17");
                 if (v.mpe_resource_pool_to_add_mod_list_r17) |*val| {
                     runtime.ignore(val);
-                    try runtime.encodeList(group_payload_1, root.MPE_Resource_r17, val.*, 1, 64, false, root.encode_MPE_Resource_r17);
+                    try runtime.encodeList(group_payload_1, root.MPE_Resource_r17, val.*, 1, 64, false, internal.encode_MPE_Resource_r17);
                 }
             }
             if (v.mpe_resource_pool_to_release_list_r17 != null) {
                 group_payload_1.setPath("PUSCH_Config.mpe-ResourcePoolToReleaseList-r17");
                 if (v.mpe_resource_pool_to_release_list_r17) |*val| {
                     runtime.ignore(val);
-                    try runtime.encodeList(group_payload_1, root.MPE_ResourceId_r17, val.*, 1, 64, false, root.encode_MPE_ResourceId_r17);
+                    try runtime.encodeList(group_payload_1, root.MPE_ResourceId_r17, val.*, 1, 64, false, internal.encode_MPE_ResourceId_r17);
                 }
             }
             const _group_bytes = group_payload_1.bytes();
@@ -764,31 +841,31 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!PUSCH_Config {
     }
     if (_p_1) {
         b.setPath("PUSCH_Config.txConfig");
-        v.tx_config = try b.decodeEnumerated(2);
+        v.tx_config = @enumFromInt(try b.decodeEnumerated(2));
     } else {
         v.tx_config = null;
     }
     if (_p_2) {
         b.setPath("PUSCH_Config.dmrs-UplinkForPUSCH-MappingTypeA");
-        v.dmrs_uplink_for_pusch_mapping_type_a = try root.decode_SetupRelease(b);
+        v.dmrs_uplink_for_pusch_mapping_type_a = try internal.decode_SetupRelease(b);
     } else {
         v.dmrs_uplink_for_pusch_mapping_type_a = null;
     }
     if (_p_3) {
         b.setPath("PUSCH_Config.dmrs-UplinkForPUSCH-MappingTypeB");
-        v.dmrs_uplink_for_pusch_mapping_type_b = try root.decode_SetupRelease(b);
+        v.dmrs_uplink_for_pusch_mapping_type_b = try internal.decode_SetupRelease(b);
     } else {
         v.dmrs_uplink_for_pusch_mapping_type_b = null;
     }
     if (_p_4) {
         b.setPath("PUSCH_Config.pusch-PowerControl");
-        v.pusch_power_control = try root.decode_PUSCH_PowerControl(b);
+        v.pusch_power_control = try internal.decode_PUSCH_PowerControl(b);
     } else {
         v.pusch_power_control = null;
     }
     if (_p_5) {
         b.setPath("PUSCH_Config.frequencyHopping");
-        v.frequency_hopping = try b.decodeEnumerated(2);
+        v.frequency_hopping = @enumFromInt(try b.decodeEnumerated(2));
     } else {
         v.frequency_hopping = null;
     }
@@ -803,40 +880,40 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!PUSCH_Config {
         v.frequency_hopping_offset_lists = null;
     }
     b.setPath("PUSCH_Config.resourceAllocation");
-    v.resource_allocation = try b.decodeEnumerated(3);
+    v.resource_allocation = @enumFromInt(try b.decodeEnumerated(3));
     if (_p_8) {
         b.setPath("PUSCH_Config.pusch-TimeDomainAllocationList");
-        v.pusch_time_domain_allocation_list = try root.decode_SetupRelease(b);
+        v.pusch_time_domain_allocation_list = try internal.decode_SetupRelease(b);
     } else {
         v.pusch_time_domain_allocation_list = null;
     }
     if (_p_9) {
         b.setPath("PUSCH_Config.pusch-AggregationFactor");
-        v.pusch_aggregation_factor = try b.decodeEnumerated(3);
+        v.pusch_aggregation_factor = @enumFromInt(try b.decodeEnumerated(3));
     } else {
         v.pusch_aggregation_factor = null;
     }
     if (_p_10) {
         b.setPath("PUSCH_Config.mcs-Table");
-        v.mcs_table = try b.decodeEnumerated(2);
+        v.mcs_table = @enumFromInt(try b.decodeEnumerated(2));
     } else {
         v.mcs_table = null;
     }
     if (_p_11) {
         b.setPath("PUSCH_Config.mcs-TableTransformPrecoder");
-        v.mcs_table_transform_precoder = try b.decodeEnumerated(2);
+        v.mcs_table_transform_precoder = @enumFromInt(try b.decodeEnumerated(2));
     } else {
         v.mcs_table_transform_precoder = null;
     }
     if (_p_12) {
         b.setPath("PUSCH_Config.transformPrecoder");
-        v.transform_precoder = try b.decodeEnumerated(2);
+        v.transform_precoder = @enumFromInt(try b.decodeEnumerated(2));
     } else {
         v.transform_precoder = null;
     }
     if (_p_13) {
         b.setPath("PUSCH_Config.codebookSubset");
-        v.codebook_subset = try b.decodeEnumerated(3);
+        v.codebook_subset = @enumFromInt(try b.decodeEnumerated(3));
     } else {
         v.codebook_subset = null;
     }
@@ -848,19 +925,19 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!PUSCH_Config {
     }
     if (_p_15) {
         b.setPath("PUSCH_Config.rbg-Size");
-        v.rbg_size = try b.decodeEnumerated(1);
+        v.rbg_size = @enumFromInt(try b.decodeEnumerated(1));
     } else {
         v.rbg_size = null;
     }
     if (_p_16) {
         b.setPath("PUSCH_Config.uci-OnPUSCH");
-        v.uci_on_pusch = try root.decode_SetupRelease(b);
+        v.uci_on_pusch = try internal.decode_SetupRelease(b);
     } else {
         v.uci_on_pusch = null;
     }
     if (_p_17) {
         b.setPath("PUSCH_Config.tp-pi2BPSK");
-        v.tp_pi2_bpsk = try b.decodeEnumerated(1);
+        v.tp_pi2_bpsk = @enumFromInt(try b.decodeEnumerated(1));
     } else {
         v.tp_pi2_bpsk = null;
     }
@@ -970,13 +1047,13 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!PUSCH_Config {
                     const p_31 = try payload.decodeBoolean();
                     if (p_0) {
                         payload.setPath("PUSCH_Config.minimumSchedulingOffsetK2-r16");
-                        v.minimum_scheduling_offset_k2_r16 = try root.decode_SetupRelease(payload);
+                        v.minimum_scheduling_offset_k2_r16 = try internal.decode_SetupRelease(payload);
                     } else {
                         v.minimum_scheduling_offset_k2_r16 = null;
                     }
                     if (p_1) {
                         payload.setPath("PUSCH_Config.ul-AccessConfigListDCI-0-1-r16");
-                        v.ul_access_config_list_dci_0_1_r16 = try root.decode_SetupRelease(payload);
+                        v.ul_access_config_list_dci_0_1_r16 = try internal.decode_SetupRelease(payload);
                     } else {
                         v.ul_access_config_list_dci_0_1_r16 = null;
                     }
@@ -988,7 +1065,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!PUSCH_Config {
                     }
                     if (p_3) {
                         payload.setPath("PUSCH_Config.dmrs-SequenceInitializationDCI-0-2-r16");
-                        v.dmrs_sequence_initialization_dci_0_2_r16 = try payload.decodeEnumerated(1);
+                        v.dmrs_sequence_initialization_dci_0_2_r16 = @enumFromInt(try payload.decodeEnumerated(1));
                     } else {
                         v.dmrs_sequence_initialization_dci_0_2_r16 = null;
                     }
@@ -1000,43 +1077,43 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!PUSCH_Config {
                     }
                     if (p_5) {
                         payload.setPath("PUSCH_Config.antennaPortsFieldPresenceDCI-0-2-r16");
-                        v.antenna_ports_field_presence_dci_0_2_r16 = try payload.decodeEnumerated(1);
+                        v.antenna_ports_field_presence_dci_0_2_r16 = @enumFromInt(try payload.decodeEnumerated(1));
                     } else {
                         v.antenna_ports_field_presence_dci_0_2_r16 = null;
                     }
                     if (p_6) {
                         payload.setPath("PUSCH_Config.dmrs-UplinkForPUSCH-MappingTypeA-DCI-0-2-r16");
-                        v.dmrs_uplink_for_pusch_mapping_type_a_dci_0_2_r16 = try root.decode_SetupRelease(payload);
+                        v.dmrs_uplink_for_pusch_mapping_type_a_dci_0_2_r16 = try internal.decode_SetupRelease(payload);
                     } else {
                         v.dmrs_uplink_for_pusch_mapping_type_a_dci_0_2_r16 = null;
                     }
                     if (p_7) {
                         payload.setPath("PUSCH_Config.dmrs-UplinkForPUSCH-MappingTypeB-DCI-0-2-r16");
-                        v.dmrs_uplink_for_pusch_mapping_type_b_dci_0_2_r16 = try root.decode_SetupRelease(payload);
+                        v.dmrs_uplink_for_pusch_mapping_type_b_dci_0_2_r16 = try internal.decode_SetupRelease(payload);
                     } else {
                         v.dmrs_uplink_for_pusch_mapping_type_b_dci_0_2_r16 = null;
                     }
                     if (p_8) {
                         payload.setPath("PUSCH_Config.frequencyHoppingDCI-0-2-r16");
-                        v.frequency_hopping_dci_0_2_r16 = try root.decode_PUSCH_Config_FrequencyHoppingDCI_0_2_r16(payload);
+                        v.frequency_hopping_dci_0_2_r16 = try internal.decode_PUSCH_Config_FrequencyHoppingDCI_0_2_r16(payload);
                     } else {
                         v.frequency_hopping_dci_0_2_r16 = null;
                     }
                     if (p_9) {
                         payload.setPath("PUSCH_Config.frequencyHoppingOffsetListsDCI-0-2-r16");
-                        v.frequency_hopping_offset_lists_dci_0_2_r16 = try root.decode_SetupRelease(payload);
+                        v.frequency_hopping_offset_lists_dci_0_2_r16 = try internal.decode_SetupRelease(payload);
                     } else {
                         v.frequency_hopping_offset_lists_dci_0_2_r16 = null;
                     }
                     if (p_10) {
                         payload.setPath("PUSCH_Config.codebookSubsetDCI-0-2-r16");
-                        v.codebook_subset_dci_0_2_r16 = try payload.decodeEnumerated(3);
+                        v.codebook_subset_dci_0_2_r16 = @enumFromInt(try payload.decodeEnumerated(3));
                     } else {
                         v.codebook_subset_dci_0_2_r16 = null;
                     }
                     if (p_11) {
                         payload.setPath("PUSCH_Config.invalidSymbolPatternIndicatorDCI-0-2-r16");
-                        v.invalid_symbol_pattern_indicator_dci_0_2_r16 = try payload.decodeEnumerated(1);
+                        v.invalid_symbol_pattern_indicator_dci_0_2_r16 = @enumFromInt(try payload.decodeEnumerated(1));
                     } else {
                         v.invalid_symbol_pattern_indicator_dci_0_2_r16 = null;
                     }
@@ -1048,109 +1125,109 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!PUSCH_Config {
                     }
                     if (p_13) {
                         payload.setPath("PUSCH_Config.mcs-TableDCI-0-2-r16");
-                        v.mcs_table_dci_0_2_r16 = try payload.decodeEnumerated(2);
+                        v.mcs_table_dci_0_2_r16 = @enumFromInt(try payload.decodeEnumerated(2));
                     } else {
                         v.mcs_table_dci_0_2_r16 = null;
                     }
                     if (p_14) {
                         payload.setPath("PUSCH_Config.mcs-TableTransformPrecoderDCI-0-2-r16");
-                        v.mcs_table_transform_precoder_dci_0_2_r16 = try payload.decodeEnumerated(2);
+                        v.mcs_table_transform_precoder_dci_0_2_r16 = @enumFromInt(try payload.decodeEnumerated(2));
                     } else {
                         v.mcs_table_transform_precoder_dci_0_2_r16 = null;
                     }
                     if (p_15) {
                         payload.setPath("PUSCH_Config.priorityIndicatorDCI-0-2-r16");
-                        v.priority_indicator_dci_0_2_r16 = try payload.decodeEnumerated(1);
+                        v.priority_indicator_dci_0_2_r16 = @enumFromInt(try payload.decodeEnumerated(1));
                     } else {
                         v.priority_indicator_dci_0_2_r16 = null;
                     }
                     if (p_16) {
                         payload.setPath("PUSCH_Config.pusch-RepTypeIndicatorDCI-0-2-r16");
-                        v.pusch_rep_type_indicator_dci_0_2_r16 = try payload.decodeEnumerated(2);
+                        v.pusch_rep_type_indicator_dci_0_2_r16 = @enumFromInt(try payload.decodeEnumerated(2));
                     } else {
                         v.pusch_rep_type_indicator_dci_0_2_r16 = null;
                     }
                     if (p_17) {
                         payload.setPath("PUSCH_Config.resourceAllocationDCI-0-2-r16");
-                        v.resource_allocation_dci_0_2_r16 = try payload.decodeEnumerated(3);
+                        v.resource_allocation_dci_0_2_r16 = @enumFromInt(try payload.decodeEnumerated(3));
                     } else {
                         v.resource_allocation_dci_0_2_r16 = null;
                     }
                     if (p_18) {
                         payload.setPath("PUSCH_Config.resourceAllocationType1GranularityDCI-0-2-r16");
-                        v.resource_allocation_type1_granularity_dci_0_2_r16 = try payload.decodeEnumerated(4);
+                        v.resource_allocation_type1_granularity_dci_0_2_r16 = @enumFromInt(try payload.decodeEnumerated(4));
                     } else {
                         v.resource_allocation_type1_granularity_dci_0_2_r16 = null;
                     }
                     if (p_19) {
                         payload.setPath("PUSCH_Config.uci-OnPUSCH-ListDCI-0-2-r16");
-                        v.uci_on_pusch_list_dci_0_2_r16 = try root.decode_SetupRelease(payload);
+                        v.uci_on_pusch_list_dci_0_2_r16 = try internal.decode_SetupRelease(payload);
                     } else {
                         v.uci_on_pusch_list_dci_0_2_r16 = null;
                     }
                     if (p_20) {
                         payload.setPath("PUSCH_Config.pusch-TimeDomainAllocationListDCI-0-2-r16");
-                        v.pusch_time_domain_allocation_list_dci_0_2_r16 = try root.decode_SetupRelease(payload);
+                        v.pusch_time_domain_allocation_list_dci_0_2_r16 = try internal.decode_SetupRelease(payload);
                     } else {
                         v.pusch_time_domain_allocation_list_dci_0_2_r16 = null;
                     }
                     if (p_21) {
                         payload.setPath("PUSCH_Config.pusch-TimeDomainAllocationListDCI-0-1-r16");
-                        v.pusch_time_domain_allocation_list_dci_0_1_r16 = try root.decode_SetupRelease(payload);
+                        v.pusch_time_domain_allocation_list_dci_0_1_r16 = try internal.decode_SetupRelease(payload);
                     } else {
                         v.pusch_time_domain_allocation_list_dci_0_1_r16 = null;
                     }
                     if (p_22) {
                         payload.setPath("PUSCH_Config.invalidSymbolPatternIndicatorDCI-0-1-r16");
-                        v.invalid_symbol_pattern_indicator_dci_0_1_r16 = try payload.decodeEnumerated(1);
+                        v.invalid_symbol_pattern_indicator_dci_0_1_r16 = @enumFromInt(try payload.decodeEnumerated(1));
                     } else {
                         v.invalid_symbol_pattern_indicator_dci_0_1_r16 = null;
                     }
                     if (p_23) {
                         payload.setPath("PUSCH_Config.priorityIndicatorDCI-0-1-r16");
-                        v.priority_indicator_dci_0_1_r16 = try payload.decodeEnumerated(1);
+                        v.priority_indicator_dci_0_1_r16 = @enumFromInt(try payload.decodeEnumerated(1));
                     } else {
                         v.priority_indicator_dci_0_1_r16 = null;
                     }
                     if (p_24) {
                         payload.setPath("PUSCH_Config.pusch-RepTypeIndicatorDCI-0-1-r16");
-                        v.pusch_rep_type_indicator_dci_0_1_r16 = try payload.decodeEnumerated(2);
+                        v.pusch_rep_type_indicator_dci_0_1_r16 = @enumFromInt(try payload.decodeEnumerated(2));
                     } else {
                         v.pusch_rep_type_indicator_dci_0_1_r16 = null;
                     }
                     if (p_25) {
                         payload.setPath("PUSCH_Config.frequencyHoppingDCI-0-1-r16");
-                        v.frequency_hopping_dci_0_1_r16 = try payload.decodeEnumerated(2);
+                        v.frequency_hopping_dci_0_1_r16 = @enumFromInt(try payload.decodeEnumerated(2));
                     } else {
                         v.frequency_hopping_dci_0_1_r16 = null;
                     }
                     if (p_26) {
                         payload.setPath("PUSCH_Config.uci-OnPUSCH-ListDCI-0-1-r16");
-                        v.uci_on_pusch_list_dci_0_1_r16 = try root.decode_SetupRelease(payload);
+                        v.uci_on_pusch_list_dci_0_1_r16 = try internal.decode_SetupRelease(payload);
                     } else {
                         v.uci_on_pusch_list_dci_0_1_r16 = null;
                     }
                     if (p_27) {
                         payload.setPath("PUSCH_Config.invalidSymbolPattern-r16");
-                        v.invalid_symbol_pattern_r16 = try root.decode_InvalidSymbolPattern_r16(payload);
+                        v.invalid_symbol_pattern_r16 = try internal.decode_InvalidSymbolPattern_r16(payload);
                     } else {
                         v.invalid_symbol_pattern_r16 = null;
                     }
                     if (p_28) {
                         payload.setPath("PUSCH_Config.pusch-PowerControl-v1610");
-                        v.pusch_power_control_v1610 = try root.decode_SetupRelease(payload);
+                        v.pusch_power_control_v1610 = try internal.decode_SetupRelease(payload);
                     } else {
                         v.pusch_power_control_v1610 = null;
                     }
                     if (p_29) {
                         payload.setPath("PUSCH_Config.ul-FullPowerTransmission-r16");
-                        v.ul_full_power_transmission_r16 = try payload.decodeEnumerated(3);
+                        v.ul_full_power_transmission_r16 = @enumFromInt(try payload.decodeEnumerated(3));
                     } else {
                         v.ul_full_power_transmission_r16 = null;
                     }
                     if (p_30) {
                         payload.setPath("PUSCH_Config.pusch-TimeDomainAllocationListForMultiPUSCH-r16");
-                        v.pusch_time_domain_allocation_list_for_multi_pusch_r16 = try root.decode_SetupRelease(payload);
+                        v.pusch_time_domain_allocation_list_for_multi_pusch_r16 = try internal.decode_SetupRelease(payload);
                     } else {
                         v.pusch_time_domain_allocation_list_for_multi_pusch_r16 = null;
                     }
@@ -1181,49 +1258,49 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!PUSCH_Config {
                     const p_16 = try payload.decodeBoolean();
                     if (p_0) {
                         payload.setPath("PUSCH_Config.ul-AccessConfigListDCI-0-2-r17");
-                        v.ul_access_config_list_dci_0_2_r17 = try root.decode_SetupRelease(payload);
+                        v.ul_access_config_list_dci_0_2_r17 = try internal.decode_SetupRelease(payload);
                     } else {
                         v.ul_access_config_list_dci_0_2_r17 = null;
                     }
                     if (p_1) {
                         payload.setPath("PUSCH_Config.betaOffsetsCrossPri0-r17");
-                        v.beta_offsets_cross_pri0_r17 = try root.decode_SetupRelease(payload);
+                        v.beta_offsets_cross_pri0_r17 = try internal.decode_SetupRelease(payload);
                     } else {
                         v.beta_offsets_cross_pri0_r17 = null;
                     }
                     if (p_2) {
                         payload.setPath("PUSCH_Config.betaOffsetsCrossPri1-r17");
-                        v.beta_offsets_cross_pri1_r17 = try root.decode_SetupRelease(payload);
+                        v.beta_offsets_cross_pri1_r17 = try internal.decode_SetupRelease(payload);
                     } else {
                         v.beta_offsets_cross_pri1_r17 = null;
                     }
                     if (p_3) {
                         payload.setPath("PUSCH_Config.betaOffsetsCrossPri0DCI-0-2-r17");
-                        v.beta_offsets_cross_pri0_dci_0_2_r17 = try root.decode_SetupRelease(payload);
+                        v.beta_offsets_cross_pri0_dci_0_2_r17 = try internal.decode_SetupRelease(payload);
                     } else {
                         v.beta_offsets_cross_pri0_dci_0_2_r17 = null;
                     }
                     if (p_4) {
                         payload.setPath("PUSCH_Config.betaOffsetsCrossPri1DCI-0-2-r17");
-                        v.beta_offsets_cross_pri1_dci_0_2_r17 = try root.decode_SetupRelease(payload);
+                        v.beta_offsets_cross_pri1_dci_0_2_r17 = try internal.decode_SetupRelease(payload);
                     } else {
                         v.beta_offsets_cross_pri1_dci_0_2_r17 = null;
                     }
                     if (p_5) {
                         payload.setPath("PUSCH_Config.mappingPattern-r17");
-                        v.mapping_pattern_r17 = try payload.decodeEnumerated(2);
+                        v.mapping_pattern_r17 = @enumFromInt(try payload.decodeEnumerated(2));
                     } else {
                         v.mapping_pattern_r17 = null;
                     }
                     if (p_6) {
                         payload.setPath("PUSCH_Config.secondTPCFieldDCI-0-1-r17");
-                        v.second_tpc_field_dci_0_1_r17 = try payload.decodeEnumerated(1);
+                        v.second_tpc_field_dci_0_1_r17 = @enumFromInt(try payload.decodeEnumerated(1));
                     } else {
                         v.second_tpc_field_dci_0_1_r17 = null;
                     }
                     if (p_7) {
                         payload.setPath("PUSCH_Config.secondTPCFieldDCI-0-2-r17");
-                        v.second_tpc_field_dci_0_2_r17 = try payload.decodeEnumerated(1);
+                        v.second_tpc_field_dci_0_2_r17 = @enumFromInt(try payload.decodeEnumerated(1));
                     } else {
                         v.second_tpc_field_dci_0_2_r17 = null;
                     }
@@ -1235,25 +1312,25 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!PUSCH_Config {
                     }
                     if (p_9) {
                         payload.setPath("PUSCH_Config.ul-AccessConfigListDCI-0-1-r17");
-                        v.ul_access_config_list_dci_0_1_r17 = try root.decode_SetupRelease(payload);
+                        v.ul_access_config_list_dci_0_1_r17 = try internal.decode_SetupRelease(payload);
                     } else {
                         v.ul_access_config_list_dci_0_1_r17 = null;
                     }
                     if (p_10) {
                         payload.setPath("PUSCH_Config.minimumSchedulingOffsetK2-r17");
-                        v.minimum_scheduling_offset_k2_r17 = try root.decode_SetupRelease(payload);
+                        v.minimum_scheduling_offset_k2_r17 = try internal.decode_SetupRelease(payload);
                     } else {
                         v.minimum_scheduling_offset_k2_r17 = null;
                     }
                     if (p_11) {
                         payload.setPath("PUSCH_Config.availableSlotCounting-r17");
-                        v.available_slot_counting_r17 = try payload.decodeEnumerated(1);
+                        v.available_slot_counting_r17 = @enumFromInt(try payload.decodeEnumerated(1));
                     } else {
                         v.available_slot_counting_r17 = null;
                     }
                     if (p_12) {
                         payload.setPath("PUSCH_Config.dmrs-BundlingPUSCH-Config-r17");
-                        v.dmrs_bundling_pusch_config_r17 = try root.decode_SetupRelease(payload);
+                        v.dmrs_bundling_pusch_config_r17 = try internal.decode_SetupRelease(payload);
                     } else {
                         v.dmrs_bundling_pusch_config_r17 = null;
                     }
@@ -1271,13 +1348,13 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!PUSCH_Config {
                     }
                     if (p_15) {
                         payload.setPath("PUSCH_Config.mpe-ResourcePoolToAddModList-r17");
-                        v.mpe_resource_pool_to_add_mod_list_r17 = try runtime.decodeList(payload, root.MPE_Resource_r17, 1, 64, false, root.decode_MPE_Resource_r17);
+                        v.mpe_resource_pool_to_add_mod_list_r17 = try runtime.decodeList(payload, root.MPE_Resource_r17, 1, 64, false, internal.decode_MPE_Resource_r17);
                     } else {
                         v.mpe_resource_pool_to_add_mod_list_r17 = null;
                     }
                     if (p_16) {
                         payload.setPath("PUSCH_Config.mpe-ResourcePoolToReleaseList-r17");
-                        v.mpe_resource_pool_to_release_list_r17 = try runtime.decodeList(payload, root.MPE_ResourceId_r17, 1, 64, false, root.decode_MPE_ResourceId_r17);
+                        v.mpe_resource_pool_to_release_list_r17 = try runtime.decodeList(payload, root.MPE_ResourceId_r17, 1, 64, false, internal.decode_MPE_ResourceId_r17);
                     } else {
                         v.mpe_resource_pool_to_release_list_r17 = null;
                     }

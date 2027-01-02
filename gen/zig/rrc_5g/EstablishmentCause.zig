@@ -3,20 +3,58 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // EstablishmentCause is an ENUMERATED type
-pub const EstablishmentCause = i64;
+pub const EstablishmentCause = enum(i64) {
+    emergency = 0,
+    high_priority_access = 1,
+    mt_access = 2,
+    mo_signalling = 3,
+    mo_data = 4,
+    mo_voice_call = 5,
+    mo_video_call = 6,
+    mo_sms = 7,
+    mps_priority_access = 8,
+    mcs_priority_access = 9,
+    spare6 = 10,
+    spare5 = 11,
+    spare4 = 12,
+    spare3 = 13,
+    spare2 = 14,
+    spare1 = 15,
+};
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const EstablishmentCause) runtime.Error!void {
     b.setPath("EstablishmentCause");
-    try b.encodeEnumerated(v.*, 16);
+    const _int: i64 = @intFromEnum(v.*);
+    try b.encodeEnumerated(_int, 16);
 }
 
 pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!EstablishmentCause {
     try b.enter();
     defer b.leave();
     b.setPath("EstablishmentCause");
-    return try b.decodeEnumerated(16);
+    const _raw = try b.decodeEnumerated(16);
+    return switch (_raw) {
+        0 => .emergency,
+        1 => .high_priority_access,
+        2 => .mt_access,
+        3 => .mo_signalling,
+        4 => .mo_data,
+        5 => .mo_voice_call,
+        6 => .mo_video_call,
+        7 => .mo_sms,
+        8 => .mps_priority_access,
+        9 => .mcs_priority_access,
+        10 => .spare6,
+        11 => .spare5,
+        12 => .spare4,
+        13 => .spare3,
+        14 => .spare2,
+        15 => .spare1,
+        else => return b.fail(error.InvalidEnum),
+    };
 }
 
 pub fn validateImpl(v: *const EstablishmentCause) runtime.Error!void { _ = v; }

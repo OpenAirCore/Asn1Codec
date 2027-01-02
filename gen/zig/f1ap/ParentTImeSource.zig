@@ -3,18 +3,31 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // ParentTImeSource is an ENUMERATED type
-pub const ParentTImeSource = i64;
+pub const ParentTImeSource = enum(i64) {
+    synce = 0,
+    ptp = 1,
+    gnss = 2,
+    atomicclock = 3,
+    terrestrialradio = 4,
+    serialtimecode = 5,
+    ntp = 6,
+    handset = 7,
+    other = 8,
+    _,
+};
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const ParentTImeSource) runtime.Error!void {
     b.setPath("ParentTImeSource");
-    if (v.* < 9) {
+    const _int: i64 = @intFromEnum(v.*);
+    if (_int < 9) {
         try b.encodeBoolean(false);
-        try b.encodeConstrainedInt(v.*, 0, 8);
+        try b.encodeConstrainedInt(_int, 0, 8);
     } else {
         try b.encodeBoolean(true);
-        try b.encodeNormallySmallLength(v.* - 9);
+        try b.encodeNormallySmallLength(_int - 9);
     }
 }
 
@@ -25,9 +38,22 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!ParentTImeSource {
     const ext = try b.decodeBoolean();
     if (ext) {
         const ns = try b.decodeNormallySmallLength();
-        return 9 + ns;
+        const _raw = std.math.add(i64, 9, ns) catch return b.fail(error.ConstraintViolation);
+        return @enumFromInt(_raw);
     }
-    return try b.decodeConstrainedInt(0, 8);
+    const _raw = try b.decodeConstrainedInt(0, 8);
+    return switch (_raw) {
+        0 => .synce,
+        1 => .ptp,
+        2 => .gnss,
+        3 => .atomicclock,
+        4 => .terrestrialradio,
+        5 => .serialtimecode,
+        6 => .ntp,
+        7 => .handset,
+        8 => .other,
+        else => return b.fail(error.InvalidEnum),
+    };
 }
 
 pub fn validateImpl(v: *const ParentTImeSource) runtime.Error!void { _ = v; }

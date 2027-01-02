@@ -3,6 +3,9 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
+
+pub const RRCReconfiguration_v1610_IEs_Daps_SourceRelease_r16 = enum(i64) { true = 0, };
 
 // RRCReconfiguration_v1610_IEs is a SEQUENCE type
 pub const RRCReconfiguration_v1610_IEs = struct {
@@ -10,7 +13,7 @@ pub const RRCReconfiguration_v1610_IEs = struct {
     bap_config_r16: ?root.SetupRelease = null,
     iab_ip_address_configuration_list_r16: ?root.IAB_IP_AddressConfigurationList_r16 = null,
     conditional_reconfiguration_r16: ?root.ConditionalReconfiguration_r16 = null,
-    daps_source_release_r16: ?i64 = null,
+    daps_source_release_r16: ?RRCReconfiguration_v1610_IEs_Daps_SourceRelease_r16 = null,
     t316_r16: ?root.SetupRelease = null,
     need_for_gaps_config_nr_r16: ?root.SetupRelease = null,
     on_demand_sib_request_r16: ?root.SetupRelease = null,
@@ -21,27 +24,44 @@ pub const RRCReconfiguration_v1610_IEs = struct {
     sl_config_dedicated_eutra_info_r16: ?root.SetupRelease = null,
     target_cell_smtc_scg_r16: ?root.SSB_MTC = null,
     non_critical_extension: ?root.RRCReconfiguration_v1700_IEs = null,
-    pub fn setDedicatedPosSysInfoDelivery_r16Raw(self: *@This(), data: []const u8) runtime.Error!void { self.dedicated_pos_sys_info_delivery_r16_raw = data; self.dedicated_pos_sys_info_delivery_r16 = null; }
+    pub fn setDedicatedPosSysInfoDelivery_r16Raw(self: *@This(), data: []const u8) void { self.dedicated_pos_sys_info_delivery_r16_raw = data; self.dedicated_pos_sys_info_delivery_r16 = null; }
     pub fn getDedicatedPosSysInfoDelivery_r16Raw(self: *const @This()) ?[]const u8 { return self.dedicated_pos_sys_info_delivery_r16_raw; }
     pub fn useDedicatedPosSysInfoDelivery_r16Typed(self: *@This()) void { self.dedicated_pos_sys_info_delivery_r16_raw = null; self.dedicated_pos_sys_info_delivery_r16_raw_decode_error = null; }
     pub fn DedicatedPosSysInfoDelivery_r16DecodeError(self: *const @This()) ?runtime.Error { return self.dedicated_pos_sys_info_delivery_r16_raw_decode_error; }
-    pub fn setContainingRaw(self: *@This(), data: []const u8) runtime.Error!void { return self.setDedicatedPosSysInfoDelivery_r16Raw(data); }
+    pub fn setContainingRaw(self: *@This(), data: []const u8) void { self.setDedicatedPosSysInfoDelivery_r16Raw(data); }
     pub fn getContainingRaw(self: *const @This()) ?[]const u8 { return self.getDedicatedPosSysInfoDelivery_r16Raw(); }
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
@@ -64,56 +84,57 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const RRCReconfiguration_v1610_IEs) r
         b.setPath("RRCReconfiguration_v1610_IEs.otherConfig-v1610");
         if (v.other_config_v1610) |*val| {
             runtime.ignore(val);
-            try root.encode_OtherConfig_v1610(b, &val.*);
+            try internal.encode_OtherConfig_v1610(b, &val.*);
         }
     }
     if (v.bap_config_r16 != null) {
         b.setPath("RRCReconfiguration_v1610_IEs.bap-Config-r16");
         if (v.bap_config_r16) |*val| {
             runtime.ignore(val);
-            try root.encode_SetupRelease(b, &val.*);
+            try internal.encode_SetupRelease(b, &val.*);
         }
     }
     if (v.iab_ip_address_configuration_list_r16 != null) {
         b.setPath("RRCReconfiguration_v1610_IEs.iab-IP-AddressConfigurationList-r16");
         if (v.iab_ip_address_configuration_list_r16) |*val| {
             runtime.ignore(val);
-            try root.encode_IAB_IP_AddressConfigurationList_r16(b, &val.*);
+            try internal.encode_IAB_IP_AddressConfigurationList_r16(b, &val.*);
         }
     }
     if (v.conditional_reconfiguration_r16 != null) {
         b.setPath("RRCReconfiguration_v1610_IEs.conditionalReconfiguration-r16");
         if (v.conditional_reconfiguration_r16) |*val| {
             runtime.ignore(val);
-            try root.encode_ConditionalReconfiguration_r16(b, &val.*);
+            try internal.encode_ConditionalReconfiguration_r16(b, &val.*);
         }
     }
     if (v.daps_source_release_r16 != null) {
         b.setPath("RRCReconfiguration_v1610_IEs.daps-SourceRelease-r16");
         if (v.daps_source_release_r16) |*val| {
             runtime.ignore(val);
-            try b.encodeEnumerated(@as(i64, val.*), 1);
+            const _enum_int_31: i64 = @intFromEnum(val.*);
+            try b.encodeEnumerated(_enum_int_31, 1);
         }
     }
     if (v.t316_r16 != null) {
         b.setPath("RRCReconfiguration_v1610_IEs.t316-r16");
         if (v.t316_r16) |*val| {
             runtime.ignore(val);
-            try root.encode_SetupRelease(b, &val.*);
+            try internal.encode_SetupRelease(b, &val.*);
         }
     }
     if (v.need_for_gaps_config_nr_r16 != null) {
         b.setPath("RRCReconfiguration_v1610_IEs.needForGapsConfigNR-r16");
         if (v.need_for_gaps_config_nr_r16) |*val| {
             runtime.ignore(val);
-            try root.encode_SetupRelease(b, &val.*);
+            try internal.encode_SetupRelease(b, &val.*);
         }
     }
     if (v.on_demand_sib_request_r16 != null) {
         b.setPath("RRCReconfiguration_v1610_IEs.onDemandSIB-Request-r16");
         if (v.on_demand_sib_request_r16) |*val| {
             runtime.ignore(val);
-            try root.encode_SetupRelease(b, &val.*);
+            try internal.encode_SetupRelease(b, &val.*);
         }
     }
     if ((v.dedicated_pos_sys_info_delivery_r16 != null or v.dedicated_pos_sys_info_delivery_r16_raw != null)) {
@@ -123,7 +144,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const RRCReconfiguration_v1610_IEs) r
         } else if (v.dedicated_pos_sys_info_delivery_r16) |typed_val| {
             var child_dedicated_pos_sys_info_delivery_r16 = b.newChild();
             defer child_dedicated_pos_sys_info_delivery_r16.deinit();
-            try root.encode_PosSystemInformation_r16_IEs(&child_dedicated_pos_sys_info_delivery_r16, typed_val);
+            try internal.encode_PosSystemInformation_r16_IEs(&child_dedicated_pos_sys_info_delivery_r16, typed_val);
             try b.encodeOctetString(child_dedicated_pos_sys_info_delivery_r16.bytes(), 0, -1);
         } else {
             return b.fail(error.ConstraintViolation);
@@ -133,28 +154,28 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const RRCReconfiguration_v1610_IEs) r
         b.setPath("RRCReconfiguration_v1610_IEs.sl-ConfigDedicatedNR-r16");
         if (v.sl_config_dedicated_nr_r16) |*val| {
             runtime.ignore(val);
-            try root.encode_SetupRelease(b, &val.*);
+            try internal.encode_SetupRelease(b, &val.*);
         }
     }
     if (v.sl_config_dedicated_eutra_info_r16 != null) {
         b.setPath("RRCReconfiguration_v1610_IEs.sl-ConfigDedicatedEUTRA-Info-r16");
         if (v.sl_config_dedicated_eutra_info_r16) |*val| {
             runtime.ignore(val);
-            try root.encode_SetupRelease(b, &val.*);
+            try internal.encode_SetupRelease(b, &val.*);
         }
     }
     if (v.target_cell_smtc_scg_r16 != null) {
         b.setPath("RRCReconfiguration_v1610_IEs.targetCellSMTC-SCG-r16");
         if (v.target_cell_smtc_scg_r16) |*val| {
             runtime.ignore(val);
-            try root.encode_SSB_MTC(b, &val.*);
+            try internal.encode_SSB_MTC(b, &val.*);
         }
     }
     if (v.non_critical_extension != null) {
         b.setPath("RRCReconfiguration_v1610_IEs.nonCriticalExtension");
         if (v.non_critical_extension) |*val| {
             runtime.ignore(val);
-            try root.encode_RRCReconfiguration_v1700_IEs(b, &val.*);
+            try internal.encode_RRCReconfiguration_v1700_IEs(b, &val.*);
         }
     }
 }
@@ -179,49 +200,49 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!RRCReconfiguration_v1610_IE
     const _p_12 = try b.decodeBoolean();
     if (_p_0) {
         b.setPath("RRCReconfiguration_v1610_IEs.otherConfig-v1610");
-        v.other_config_v1610 = try root.decode_OtherConfig_v1610(b);
+        v.other_config_v1610 = try internal.decode_OtherConfig_v1610(b);
     } else {
         v.other_config_v1610 = null;
     }
     if (_p_1) {
         b.setPath("RRCReconfiguration_v1610_IEs.bap-Config-r16");
-        v.bap_config_r16 = try root.decode_SetupRelease(b);
+        v.bap_config_r16 = try internal.decode_SetupRelease(b);
     } else {
         v.bap_config_r16 = null;
     }
     if (_p_2) {
         b.setPath("RRCReconfiguration_v1610_IEs.iab-IP-AddressConfigurationList-r16");
-        v.iab_ip_address_configuration_list_r16 = try root.decode_IAB_IP_AddressConfigurationList_r16(b);
+        v.iab_ip_address_configuration_list_r16 = try internal.decode_IAB_IP_AddressConfigurationList_r16(b);
     } else {
         v.iab_ip_address_configuration_list_r16 = null;
     }
     if (_p_3) {
         b.setPath("RRCReconfiguration_v1610_IEs.conditionalReconfiguration-r16");
-        v.conditional_reconfiguration_r16 = try root.decode_ConditionalReconfiguration_r16(b);
+        v.conditional_reconfiguration_r16 = try internal.decode_ConditionalReconfiguration_r16(b);
     } else {
         v.conditional_reconfiguration_r16 = null;
     }
     if (_p_4) {
         b.setPath("RRCReconfiguration_v1610_IEs.daps-SourceRelease-r16");
-        v.daps_source_release_r16 = try b.decodeEnumerated(1);
+        v.daps_source_release_r16 = @enumFromInt(try b.decodeEnumerated(1));
     } else {
         v.daps_source_release_r16 = null;
     }
     if (_p_5) {
         b.setPath("RRCReconfiguration_v1610_IEs.t316-r16");
-        v.t316_r16 = try root.decode_SetupRelease(b);
+        v.t316_r16 = try internal.decode_SetupRelease(b);
     } else {
         v.t316_r16 = null;
     }
     if (_p_6) {
         b.setPath("RRCReconfiguration_v1610_IEs.needForGapsConfigNR-r16");
-        v.need_for_gaps_config_nr_r16 = try root.decode_SetupRelease(b);
+        v.need_for_gaps_config_nr_r16 = try internal.decode_SetupRelease(b);
     } else {
         v.need_for_gaps_config_nr_r16 = null;
     }
     if (_p_7) {
         b.setPath("RRCReconfiguration_v1610_IEs.onDemandSIB-Request-r16");
-        v.on_demand_sib_request_r16 = try root.decode_SetupRelease(b);
+        v.on_demand_sib_request_r16 = try internal.decode_SetupRelease(b);
     } else {
         v.on_demand_sib_request_r16 = null;
     }
@@ -231,7 +252,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!RRCReconfiguration_v1610_IE
         v.dedicated_pos_sys_info_delivery_r16_raw = data_dedicated_pos_sys_info_delivery_r16;
         v.dedicated_pos_sys_info_delivery_r16_raw_decode_error = null;
         var payload_dedicated_pos_sys_info_delivery_r16 = b.childNoDiag(data_dedicated_pos_sys_info_delivery_r16);
-        const ptr_dedicated_pos_sys_info_delivery_r16_val = root.decode_PosSystemInformation_r16_IEs(&payload_dedicated_pos_sys_info_delivery_r16) catch |err| blk: {
+        const ptr_dedicated_pos_sys_info_delivery_r16_val = internal.decode_PosSystemInformation_r16_IEs(&payload_dedicated_pos_sys_info_delivery_r16) catch |err| blk: {
                 v.dedicated_pos_sys_info_delivery_r16_raw_decode_error = err;
                 v.dedicated_pos_sys_info_delivery_r16 = null;
             break :blk null;
@@ -250,25 +271,25 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!RRCReconfiguration_v1610_IE
     }
     if (_p_9) {
         b.setPath("RRCReconfiguration_v1610_IEs.sl-ConfigDedicatedNR-r16");
-        v.sl_config_dedicated_nr_r16 = try root.decode_SetupRelease(b);
+        v.sl_config_dedicated_nr_r16 = try internal.decode_SetupRelease(b);
     } else {
         v.sl_config_dedicated_nr_r16 = null;
     }
     if (_p_10) {
         b.setPath("RRCReconfiguration_v1610_IEs.sl-ConfigDedicatedEUTRA-Info-r16");
-        v.sl_config_dedicated_eutra_info_r16 = try root.decode_SetupRelease(b);
+        v.sl_config_dedicated_eutra_info_r16 = try internal.decode_SetupRelease(b);
     } else {
         v.sl_config_dedicated_eutra_info_r16 = null;
     }
     if (_p_11) {
         b.setPath("RRCReconfiguration_v1610_IEs.targetCellSMTC-SCG-r16");
-        v.target_cell_smtc_scg_r16 = try root.decode_SSB_MTC(b);
+        v.target_cell_smtc_scg_r16 = try internal.decode_SSB_MTC(b);
     } else {
         v.target_cell_smtc_scg_r16 = null;
     }
     if (_p_12) {
         b.setPath("RRCReconfiguration_v1610_IEs.nonCriticalExtension");
-        v.non_critical_extension = try root.decode_RRCReconfiguration_v1700_IEs(b);
+        v.non_critical_extension = try internal.decode_RRCReconfiguration_v1700_IEs(b);
     } else {
         v.non_critical_extension = null;
     }

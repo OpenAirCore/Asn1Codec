@@ -3,28 +3,48 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
+
+pub const SCPTMConfiguration_BR_v1610_MultiTB_Gap_r16 = enum(i64) { sf2 = 0, sf4 = 1, sf8 = 2, sf16 = 3, sf32 = 4, sf64 = 5, sf128 = 6, spare = 7, };
 
 // SCPTMConfiguration_BR_v1610 is a SEQUENCE type
 pub const SCPTMConfiguration_BR_v1610 = struct {
     sc_mtch_info_list_multi_tb_r16: root.SC_MTCH_InfoList_BR_r14 = &.{},
-    multi_tb_gap_r16: ?i64 = null,
+    multi_tb_gap_r16: ?SCPTMConfiguration_BR_v1610_MultiTB_Gap_r16 = null,
     non_critical_extension: ?void = null,
     non_critical_extension_trailing_raw: ?runtime.BitString = null,
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
@@ -33,12 +53,13 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const SCPTMConfiguration_BR_v1610) ru
     try b.encodeBoolean(v.multi_tb_gap_r16 != null);
     try b.encodeBoolean(v.non_critical_extension_trailing_raw != null);
     b.setPath("SCPTMConfiguration_BR_v1610.sc-MTCH-InfoList-MultiTB-r16");
-    try root.encode_SC_MTCH_InfoList_BR_r14(b, &v.sc_mtch_info_list_multi_tb_r16);
+    try internal.encode_SC_MTCH_InfoList_BR_r14(b, &v.sc_mtch_info_list_multi_tb_r16);
     if (v.multi_tb_gap_r16 != null) {
         b.setPath("SCPTMConfiguration_BR_v1610.multiTB-Gap-r16");
         if (v.multi_tb_gap_r16) |*val| {
             runtime.ignore(val);
-            try b.encodeEnumerated(@as(i64, val.*), 8);
+            const _enum_int_137: i64 = @intFromEnum(val.*);
+            try b.encodeEnumerated(_enum_int_137, 8);
         }
     }
     if (v.non_critical_extension_trailing_raw != null) {
@@ -57,10 +78,10 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SCPTMConfiguration_BR_v1610
     const _p_1 = try b.decodeBoolean();
     const _p_2 = try b.decodeBoolean();
     b.setPath("SCPTMConfiguration_BR_v1610.sc-MTCH-InfoList-MultiTB-r16");
-    v.sc_mtch_info_list_multi_tb_r16 = try root.decode_SC_MTCH_InfoList_BR_r14(b);
+    v.sc_mtch_info_list_multi_tb_r16 = try internal.decode_SC_MTCH_InfoList_BR_r14(b);
     if (_p_1) {
         b.setPath("SCPTMConfiguration_BR_v1610.multiTB-Gap-r16");
-        v.multi_tb_gap_r16 = try b.decodeEnumerated(8);
+        v.multi_tb_gap_r16 = @enumFromInt(try b.decodeEnumerated(8));
     } else {
         v.multi_tb_gap_r16 = null;
     }

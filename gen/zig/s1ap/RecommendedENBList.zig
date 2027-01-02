@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // RecommendedENBList is a SEQUENCE OF type
 pub const RecommendedENBList = []root.RecommendedENBItemIEs;
@@ -11,7 +12,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const RecommendedENBList) runtime.Err
     b.setPath("RecommendedENBList");
     try runtime.encodeList(b, root.RecommendedENBItemIEs, v.*, 1, root.maxnoofRecommendedENBs, false, struct {
         fn item(enc: *runtime.Encoder, item_val: *const root.RecommendedENBItemIEs) runtime.Error!void {
-            try root.encode_RecommendedENBItemIEs(enc, &item_val.*);
+            try internal.encode_RecommendedENBItemIEs(enc, &item_val.*);
         }
     }.item);
 }
@@ -22,7 +23,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!RecommendedENBList {
     b.setPath("RecommendedENBList");
     return try runtime.decodeList(b, root.RecommendedENBItemIEs, 1, root.maxnoofRecommendedENBs, false, struct {
         fn item(dec: *runtime.Decoder) runtime.Error!root.RecommendedENBItemIEs {
-            return try root.decode_RecommendedENBItemIEs(dec);
+            return try internal.decode_RecommendedENBItemIEs(dec);
         }
     }.item);
 }

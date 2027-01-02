@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // MBS_Flows_Mapped_To_MRB_List is a SEQUENCE OF type
 pub const MBS_Flows_Mapped_To_MRB_List = []root.MBS_Flows_Mapped_To_MRB_Item;
@@ -11,7 +12,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const MBS_Flows_Mapped_To_MRB_List) r
     b.setPath("MBS_Flows_Mapped_To_MRB_List");
     try runtime.encodeList(b, root.MBS_Flows_Mapped_To_MRB_Item, v.*, 1, root.maxnoofMBSQoSFlows, false, struct {
         fn item(enc: *runtime.Encoder, item_val: *const root.MBS_Flows_Mapped_To_MRB_Item) runtime.Error!void {
-            try root.encode_MBS_Flows_Mapped_To_MRB_Item(enc, &item_val.*);
+            try internal.encode_MBS_Flows_Mapped_To_MRB_Item(enc, &item_val.*);
         }
     }.item);
 }
@@ -22,7 +23,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!MBS_Flows_Mapped_To_MRB_Lis
     b.setPath("MBS_Flows_Mapped_To_MRB_List");
     return try runtime.decodeList(b, root.MBS_Flows_Mapped_To_MRB_Item, 1, root.maxnoofMBSQoSFlows, false, struct {
         fn item(dec: *runtime.Decoder) runtime.Error!root.MBS_Flows_Mapped_To_MRB_Item {
-            return try root.decode_MBS_Flows_Mapped_To_MRB_Item(dec);
+            return try internal.decode_MBS_Flows_Mapped_To_MRB_Item(dec);
         }
     }.item);
 }

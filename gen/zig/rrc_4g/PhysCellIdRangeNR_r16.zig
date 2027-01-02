@@ -3,26 +3,46 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
+
+pub const PhysCellIdRangeNR_r16_Range = enum(i64) { n4 = 0, n8 = 1, n12 = 2, n16 = 3, n24 = 4, n32 = 5, n48 = 6, n64 = 7, n84 = 8, n96 = 9, n128 = 10, n168 = 11, n252 = 12, n504 = 13, n1008 = 14, spare1 = 15, };
 
 // PhysCellIdRangeNR_r16 is a SEQUENCE type
 pub const PhysCellIdRangeNR_r16 = struct {
     start: root.PhysCellIdNR_r15 = 0,
-    range: ?i64 = null,
+    range: ?PhysCellIdRangeNR_r16_Range = null,
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
@@ -30,12 +50,13 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const PhysCellIdRangeNR_r16) runtime.
     b.setPath("PhysCellIdRangeNR_r16");
     try b.encodeBoolean(v.range != null);
     b.setPath("PhysCellIdRangeNR_r16.start");
-    try root.encode_PhysCellIdNR_r15(b, &v.start);
+    try internal.encode_PhysCellIdNR_r15(b, &v.start);
     if (v.range != null) {
         b.setPath("PhysCellIdRangeNR_r16.range");
         if (v.range) |*val| {
             runtime.ignore(val);
-            try b.encodeEnumerated(@as(i64, val.*), 16);
+            const _enum_int_567: i64 = @intFromEnum(val.*);
+            try b.encodeEnumerated(_enum_int_567, 16);
         }
     }
 }
@@ -47,10 +68,10 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!PhysCellIdRangeNR_r16 {
     var v: PhysCellIdRangeNR_r16 = .{};
     const _p_1 = try b.decodeBoolean();
     b.setPath("PhysCellIdRangeNR_r16.start");
-    v.start = try root.decode_PhysCellIdNR_r15(b);
+    v.start = try internal.decode_PhysCellIdNR_r15(b);
     if (_p_1) {
         b.setPath("PhysCellIdRangeNR_r16.range");
-        v.range = try b.decodeEnumerated(16);
+        v.range = @enumFromInt(try b.decodeEnumerated(16));
     } else {
         v.range = null;
     }

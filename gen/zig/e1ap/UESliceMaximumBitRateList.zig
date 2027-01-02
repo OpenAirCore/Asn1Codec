@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // UESliceMaximumBitRateList is a SEQUENCE OF type
 pub const UESliceMaximumBitRateList = []root.UESliceMaximumBitRateItem;
@@ -11,7 +12,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const UESliceMaximumBitRateList) runt
     b.setPath("UESliceMaximumBitRateList");
     try runtime.encodeList(b, root.UESliceMaximumBitRateItem, v.*, 1, root.maxnoofSMBRValues, false, struct {
         fn item(enc: *runtime.Encoder, item_val: *const root.UESliceMaximumBitRateItem) runtime.Error!void {
-            try root.encode_UESliceMaximumBitRateItem(enc, &item_val.*);
+            try internal.encode_UESliceMaximumBitRateItem(enc, &item_val.*);
         }
     }.item);
 }
@@ -22,7 +23,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!UESliceMaximumBitRateList {
     b.setPath("UESliceMaximumBitRateList");
     return try runtime.decodeList(b, root.UESliceMaximumBitRateItem, 1, root.maxnoofSMBRValues, false, struct {
         fn item(dec: *runtime.Decoder) runtime.Error!root.UESliceMaximumBitRateItem {
-            return try root.decode_UESliceMaximumBitRateItem(dec);
+            return try internal.decode_UESliceMaximumBitRateItem(dec);
         }
     }.item);
 }

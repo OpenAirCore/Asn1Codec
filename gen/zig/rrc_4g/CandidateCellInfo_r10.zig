@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // CandidateCellInfo_r10 is a SEQUENCE type
 pub const CandidateCellInfo_r10 = struct {
@@ -17,20 +18,37 @@ pub const CandidateCellInfo_r10 = struct {
     unknown_extension_raw: runtime.BitString = .{},
     pub fn useTypedExtensions(self: *@This()) void { self.unknown_extension_raw = .{}; }
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
@@ -44,21 +62,21 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const CandidateCellInfo_r10) runtime.
     try b.encodeBoolean(v.rsrp_result_r10 != null);
     try b.encodeBoolean(v.rsrq_result_r10 != null);
     b.setPath("CandidateCellInfo_r10.physCellId-r10");
-    try root.encode_PhysCellId(b, &v.phys_cell_id_r10);
+    try internal.encode_PhysCellId(b, &v.phys_cell_id_r10);
     b.setPath("CandidateCellInfo_r10.dl-CarrierFreq-r10");
-    try root.encode_ARFCN_ValueEUTRA(b, &v.dl_carrier_freq_r10);
+    try internal.encode_ARFCN_ValueEUTRA(b, &v.dl_carrier_freq_r10);
     if (v.rsrp_result_r10 != null) {
         b.setPath("CandidateCellInfo_r10.rsrpResult-r10");
         if (v.rsrp_result_r10) |*val| {
             runtime.ignore(val);
-            try root.encode_RSRP_Range(b, &val.*);
+            try internal.encode_RSRP_Range(b, &val.*);
         }
     }
     if (v.rsrq_result_r10 != null) {
         b.setPath("CandidateCellInfo_r10.rsrqResult-r10");
         if (v.rsrq_result_r10) |*val| {
             runtime.ignore(val);
-            try root.encode_RSRQ_Range(b, &val.*);
+            try internal.encode_RSRQ_Range(b, &val.*);
         }
     }
     if (has_extensions) {
@@ -88,7 +106,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const CandidateCellInfo_r10) runtime.
                 group_payload_0.setPath("CandidateCellInfo_r10.dl-CarrierFreq-v1090");
                 if (v.dl_carrier_freq_v1090) |*val| {
                     runtime.ignore(val);
-                    try root.encode_ARFCN_ValueEUTRA_v9e0(group_payload_0, &val.*);
+                    try internal.encode_ARFCN_ValueEUTRA_v9e0(group_payload_0, &val.*);
                 }
             }
             const _group_bytes = group_payload_0.bytes();
@@ -109,7 +127,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const CandidateCellInfo_r10) runtime.
                 group_payload_1.setPath("CandidateCellInfo_r10.rsrqResult-v1250");
                 if (v.rsrq_result_v1250) |*val| {
                     runtime.ignore(val);
-                    try root.encode_RSRQ_Range_v1250(group_payload_1, &val.*);
+                    try internal.encode_RSRQ_Range_v1250(group_payload_1, &val.*);
                 }
             }
             const _group_bytes = group_payload_1.bytes();
@@ -130,7 +148,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const CandidateCellInfo_r10) runtime.
                 group_payload_2.setPath("CandidateCellInfo_r10.rs-sinr-Result-r13");
                 if (v.rs_sinr_result_r13) |*val| {
                     runtime.ignore(val);
-                    try root.encode_RS_SINR_Range_r13(group_payload_2, &val.*);
+                    try internal.encode_RS_SINR_Range_r13(group_payload_2, &val.*);
                 }
             }
             const _group_bytes = group_payload_2.bytes();
@@ -161,18 +179,18 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!CandidateCellInfo_r10 {
     const _p_2 = try b.decodeBoolean();
     const _p_3 = try b.decodeBoolean();
     b.setPath("CandidateCellInfo_r10.physCellId-r10");
-    v.phys_cell_id_r10 = try root.decode_PhysCellId(b);
+    v.phys_cell_id_r10 = try internal.decode_PhysCellId(b);
     b.setPath("CandidateCellInfo_r10.dl-CarrierFreq-r10");
-    v.dl_carrier_freq_r10 = try root.decode_ARFCN_ValueEUTRA(b);
+    v.dl_carrier_freq_r10 = try internal.decode_ARFCN_ValueEUTRA(b);
     if (_p_2) {
         b.setPath("CandidateCellInfo_r10.rsrpResult-r10");
-        v.rsrp_result_r10 = try root.decode_RSRP_Range(b);
+        v.rsrp_result_r10 = try internal.decode_RSRP_Range(b);
     } else {
         v.rsrp_result_r10 = null;
     }
     if (_p_3) {
         b.setPath("CandidateCellInfo_r10.rsrqResult-r10");
-        v.rsrq_result_r10 = try root.decode_RSRQ_Range(b);
+        v.rsrq_result_r10 = try internal.decode_RSRQ_Range(b);
     } else {
         v.rsrq_result_r10 = null;
     }
@@ -205,7 +223,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!CandidateCellInfo_r10 {
                     const p_0 = try payload.decodeBoolean();
                     if (p_0) {
                         payload.setPath("CandidateCellInfo_r10.dl-CarrierFreq-v1090");
-                        v.dl_carrier_freq_v1090 = try root.decode_ARFCN_ValueEUTRA_v9e0(payload);
+                        v.dl_carrier_freq_v1090 = try internal.decode_ARFCN_ValueEUTRA_v9e0(payload);
                     } else {
                         v.dl_carrier_freq_v1090 = null;
                     }
@@ -214,7 +232,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!CandidateCellInfo_r10 {
                     const p_0 = try payload.decodeBoolean();
                     if (p_0) {
                         payload.setPath("CandidateCellInfo_r10.rsrqResult-v1250");
-                        v.rsrq_result_v1250 = try root.decode_RSRQ_Range_v1250(payload);
+                        v.rsrq_result_v1250 = try internal.decode_RSRQ_Range_v1250(payload);
                     } else {
                         v.rsrq_result_v1250 = null;
                     }
@@ -223,7 +241,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!CandidateCellInfo_r10 {
                     const p_0 = try payload.decodeBoolean();
                     if (p_0) {
                         payload.setPath("CandidateCellInfo_r10.rs-sinr-Result-r13");
-                        v.rs_sinr_result_r13 = try root.decode_RS_SINR_Range_r13(payload);
+                        v.rs_sinr_result_r13 = try internal.decode_RS_SINR_Range_r13(payload);
                     } else {
                         v.rs_sinr_result_r13 = null;
                     }

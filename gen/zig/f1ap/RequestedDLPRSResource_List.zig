@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // RequestedDLPRSResource_List is a SEQUENCE OF type
 pub const RequestedDLPRSResource_List = []root.RequestedDLPRSResource_Item;
@@ -11,7 +12,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const RequestedDLPRSResource_List) ru
     b.setPath("RequestedDLPRSResource_List");
     try runtime.encodeList(b, root.RequestedDLPRSResource_Item, v.*, 1, root.maxnoofPRSresources, false, struct {
         fn item(enc: *runtime.Encoder, item_val: *const root.RequestedDLPRSResource_Item) runtime.Error!void {
-            try root.encode_RequestedDLPRSResource_Item(enc, &item_val.*);
+            try internal.encode_RequestedDLPRSResource_Item(enc, &item_val.*);
         }
     }.item);
 }
@@ -22,7 +23,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!RequestedDLPRSResource_List
     b.setPath("RequestedDLPRSResource_List");
     return try runtime.decodeList(b, root.RequestedDLPRSResource_Item, 1, root.maxnoofPRSresources, false, struct {
         fn item(dec: *runtime.Decoder) runtime.Error!root.RequestedDLPRSResource_Item {
-            return try root.decode_RequestedDLPRSResource_Item(dec);
+            return try internal.decode_RequestedDLPRSResource_Item(dec);
         }
     }.item);
 }

@@ -3,41 +3,74 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
+
+pub const UE_BasedPerfMeas_Parameters_r16_BarometerMeasReport_r16 = enum(i64) { supported = 0, };
+pub const UE_BasedPerfMeas_Parameters_r16_ImmMeasBT_r16 = enum(i64) { supported = 0, };
+pub const UE_BasedPerfMeas_Parameters_r16_ImmMeasWLAN_r16 = enum(i64) { supported = 0, };
+pub const UE_BasedPerfMeas_Parameters_r16_LoggedMeasBT_r16 = enum(i64) { supported = 0, };
+pub const UE_BasedPerfMeas_Parameters_r16_LoggedMeasurements_r16 = enum(i64) { supported = 0, };
+pub const UE_BasedPerfMeas_Parameters_r16_LoggedMeasWLAN_r16 = enum(i64) { supported = 0, };
+pub const UE_BasedPerfMeas_Parameters_r16_OrientationMeasReport_r16 = enum(i64) { supported = 0, };
+pub const UE_BasedPerfMeas_Parameters_r16_SpeedMeasReport_r16 = enum(i64) { supported = 0, };
+pub const UE_BasedPerfMeas_Parameters_r16_Gnss_Location_r16 = enum(i64) { supported = 0, };
+pub const UE_BasedPerfMeas_Parameters_r16_UlPDCP_Delay_r16 = enum(i64) { supported = 0, };
+pub const UE_BasedPerfMeas_Parameters_r16_SigBasedLogMDT_OverrideProtect_r17 = enum(i64) { supported = 0, };
+pub const UE_BasedPerfMeas_Parameters_r16_MultipleCEF_Report_r17 = enum(i64) { supported = 0, };
+pub const UE_BasedPerfMeas_Parameters_r16_ExcessPacketDelay_r17 = enum(i64) { supported = 0, };
+pub const UE_BasedPerfMeas_Parameters_r16_EarlyMeasLog_r17 = enum(i64) { supported = 0, };
 
 // UE_BasedPerfMeas_Parameters_r16 is a SEQUENCE type
 pub const UE_BasedPerfMeas_Parameters_r16 = struct {
-    barometer_meas_report_r16: ?i64 = null,
-    imm_meas_bt_r16: ?i64 = null,
-    imm_meas_wlan_r16: ?i64 = null,
-    logged_meas_bt_r16: ?i64 = null,
-    logged_measurements_r16: ?i64 = null,
-    logged_meas_wlan_r16: ?i64 = null,
-    orientation_meas_report_r16: ?i64 = null,
-    speed_meas_report_r16: ?i64 = null,
-    gnss_location_r16: ?i64 = null,
-    ul_pdcp_delay_r16: ?i64 = null,
-    sig_based_log_mdt_override_protect_r17: ?i64 = null,
-    multiple_cef_report_r17: ?i64 = null,
-    excess_packet_delay_r17: ?i64 = null,
-    early_meas_log_r17: ?i64 = null,
+    barometer_meas_report_r16: ?UE_BasedPerfMeas_Parameters_r16_BarometerMeasReport_r16 = null,
+    imm_meas_bt_r16: ?UE_BasedPerfMeas_Parameters_r16_ImmMeasBT_r16 = null,
+    imm_meas_wlan_r16: ?UE_BasedPerfMeas_Parameters_r16_ImmMeasWLAN_r16 = null,
+    logged_meas_bt_r16: ?UE_BasedPerfMeas_Parameters_r16_LoggedMeasBT_r16 = null,
+    logged_measurements_r16: ?UE_BasedPerfMeas_Parameters_r16_LoggedMeasurements_r16 = null,
+    logged_meas_wlan_r16: ?UE_BasedPerfMeas_Parameters_r16_LoggedMeasWLAN_r16 = null,
+    orientation_meas_report_r16: ?UE_BasedPerfMeas_Parameters_r16_OrientationMeasReport_r16 = null,
+    speed_meas_report_r16: ?UE_BasedPerfMeas_Parameters_r16_SpeedMeasReport_r16 = null,
+    gnss_location_r16: ?UE_BasedPerfMeas_Parameters_r16_Gnss_Location_r16 = null,
+    ul_pdcp_delay_r16: ?UE_BasedPerfMeas_Parameters_r16_UlPDCP_Delay_r16 = null,
+    sig_based_log_mdt_override_protect_r17: ?UE_BasedPerfMeas_Parameters_r16_SigBasedLogMDT_OverrideProtect_r17 = null,
+    multiple_cef_report_r17: ?UE_BasedPerfMeas_Parameters_r16_MultipleCEF_Report_r17 = null,
+    excess_packet_delay_r17: ?UE_BasedPerfMeas_Parameters_r16_ExcessPacketDelay_r17 = null,
+    early_meas_log_r17: ?UE_BasedPerfMeas_Parameters_r16_EarlyMeasLog_r17 = null,
     unknown_extension_payloads: []?[]u8 = &.{},
     unknown_extension_raw: runtime.BitString = .{},
     pub fn useTypedExtensions(self: *@This()) void { self.unknown_extension_raw = .{}; }
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
@@ -63,70 +96,80 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const UE_BasedPerfMeas_Parameters_r16
         b.setPath("UE_BasedPerfMeas_Parameters_r16.barometerMeasReport-r16");
         if (v.barometer_meas_report_r16) |*val| {
             runtime.ignore(val);
-            try b.encodeEnumerated(@as(i64, val.*), 1);
+            const _enum_int_1646: i64 = @intFromEnum(val.*);
+            try b.encodeEnumerated(_enum_int_1646, 1);
         }
     }
     if (v.imm_meas_bt_r16 != null) {
         b.setPath("UE_BasedPerfMeas_Parameters_r16.immMeasBT-r16");
         if (v.imm_meas_bt_r16) |*val| {
             runtime.ignore(val);
-            try b.encodeEnumerated(@as(i64, val.*), 1);
+            const _enum_int_1647: i64 = @intFromEnum(val.*);
+            try b.encodeEnumerated(_enum_int_1647, 1);
         }
     }
     if (v.imm_meas_wlan_r16 != null) {
         b.setPath("UE_BasedPerfMeas_Parameters_r16.immMeasWLAN-r16");
         if (v.imm_meas_wlan_r16) |*val| {
             runtime.ignore(val);
-            try b.encodeEnumerated(@as(i64, val.*), 1);
+            const _enum_int_1648: i64 = @intFromEnum(val.*);
+            try b.encodeEnumerated(_enum_int_1648, 1);
         }
     }
     if (v.logged_meas_bt_r16 != null) {
         b.setPath("UE_BasedPerfMeas_Parameters_r16.loggedMeasBT-r16");
         if (v.logged_meas_bt_r16) |*val| {
             runtime.ignore(val);
-            try b.encodeEnumerated(@as(i64, val.*), 1);
+            const _enum_int_1649: i64 = @intFromEnum(val.*);
+            try b.encodeEnumerated(_enum_int_1649, 1);
         }
     }
     if (v.logged_measurements_r16 != null) {
         b.setPath("UE_BasedPerfMeas_Parameters_r16.loggedMeasurements-r16");
         if (v.logged_measurements_r16) |*val| {
             runtime.ignore(val);
-            try b.encodeEnumerated(@as(i64, val.*), 1);
+            const _enum_int_1650: i64 = @intFromEnum(val.*);
+            try b.encodeEnumerated(_enum_int_1650, 1);
         }
     }
     if (v.logged_meas_wlan_r16 != null) {
         b.setPath("UE_BasedPerfMeas_Parameters_r16.loggedMeasWLAN-r16");
         if (v.logged_meas_wlan_r16) |*val| {
             runtime.ignore(val);
-            try b.encodeEnumerated(@as(i64, val.*), 1);
+            const _enum_int_1651: i64 = @intFromEnum(val.*);
+            try b.encodeEnumerated(_enum_int_1651, 1);
         }
     }
     if (v.orientation_meas_report_r16 != null) {
         b.setPath("UE_BasedPerfMeas_Parameters_r16.orientationMeasReport-r16");
         if (v.orientation_meas_report_r16) |*val| {
             runtime.ignore(val);
-            try b.encodeEnumerated(@as(i64, val.*), 1);
+            const _enum_int_1652: i64 = @intFromEnum(val.*);
+            try b.encodeEnumerated(_enum_int_1652, 1);
         }
     }
     if (v.speed_meas_report_r16 != null) {
         b.setPath("UE_BasedPerfMeas_Parameters_r16.speedMeasReport-r16");
         if (v.speed_meas_report_r16) |*val| {
             runtime.ignore(val);
-            try b.encodeEnumerated(@as(i64, val.*), 1);
+            const _enum_int_1653: i64 = @intFromEnum(val.*);
+            try b.encodeEnumerated(_enum_int_1653, 1);
         }
     }
     if (v.gnss_location_r16 != null) {
         b.setPath("UE_BasedPerfMeas_Parameters_r16.gnss-Location-r16");
         if (v.gnss_location_r16) |*val| {
             runtime.ignore(val);
-            try b.encodeEnumerated(@as(i64, val.*), 1);
+            const _enum_int_1654: i64 = @intFromEnum(val.*);
+            try b.encodeEnumerated(_enum_int_1654, 1);
         }
     }
     if (v.ul_pdcp_delay_r16 != null) {
         b.setPath("UE_BasedPerfMeas_Parameters_r16.ulPDCP-Delay-r16");
         if (v.ul_pdcp_delay_r16) |*val| {
             runtime.ignore(val);
-            try b.encodeEnumerated(@as(i64, val.*), 1);
+            const _enum_int_1655: i64 = @intFromEnum(val.*);
+            try b.encodeEnumerated(_enum_int_1655, 1);
         }
     }
     if (has_extensions) {
@@ -159,28 +202,32 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const UE_BasedPerfMeas_Parameters_r16
                 group_payload_0.setPath("UE_BasedPerfMeas_Parameters_r16.sigBasedLogMDT-OverrideProtect-r17");
                 if (v.sig_based_log_mdt_override_protect_r17) |*val| {
                     runtime.ignore(val);
-                    try group_payload_0.encodeEnumerated(@as(i64, val.*), 1);
+                    const _enum_int_1656: i64 = @intFromEnum(val.*);
+                    try group_payload_0.encodeEnumerated(_enum_int_1656, 1);
                 }
             }
             if (v.multiple_cef_report_r17 != null) {
                 group_payload_0.setPath("UE_BasedPerfMeas_Parameters_r16.multipleCEF-Report-r17");
                 if (v.multiple_cef_report_r17) |*val| {
                     runtime.ignore(val);
-                    try group_payload_0.encodeEnumerated(@as(i64, val.*), 1);
+                    const _enum_int_1657: i64 = @intFromEnum(val.*);
+                    try group_payload_0.encodeEnumerated(_enum_int_1657, 1);
                 }
             }
             if (v.excess_packet_delay_r17 != null) {
                 group_payload_0.setPath("UE_BasedPerfMeas_Parameters_r16.excessPacketDelay-r17");
                 if (v.excess_packet_delay_r17) |*val| {
                     runtime.ignore(val);
-                    try group_payload_0.encodeEnumerated(@as(i64, val.*), 1);
+                    const _enum_int_1658: i64 = @intFromEnum(val.*);
+                    try group_payload_0.encodeEnumerated(_enum_int_1658, 1);
                 }
             }
             if (v.early_meas_log_r17 != null) {
                 group_payload_0.setPath("UE_BasedPerfMeas_Parameters_r16.earlyMeasLog-r17");
                 if (v.early_meas_log_r17) |*val| {
                     runtime.ignore(val);
-                    try group_payload_0.encodeEnumerated(@as(i64, val.*), 1);
+                    const _enum_int_1659: i64 = @intFromEnum(val.*);
+                    try group_payload_0.encodeEnumerated(_enum_int_1659, 1);
                 }
             }
             const _group_bytes = group_payload_0.bytes();
@@ -220,61 +267,61 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!UE_BasedPerfMeas_Parameters
     const _p_9 = try b.decodeBoolean();
     if (_p_0) {
         b.setPath("UE_BasedPerfMeas_Parameters_r16.barometerMeasReport-r16");
-        v.barometer_meas_report_r16 = try b.decodeEnumerated(1);
+        v.barometer_meas_report_r16 = @enumFromInt(try b.decodeEnumerated(1));
     } else {
         v.barometer_meas_report_r16 = null;
     }
     if (_p_1) {
         b.setPath("UE_BasedPerfMeas_Parameters_r16.immMeasBT-r16");
-        v.imm_meas_bt_r16 = try b.decodeEnumerated(1);
+        v.imm_meas_bt_r16 = @enumFromInt(try b.decodeEnumerated(1));
     } else {
         v.imm_meas_bt_r16 = null;
     }
     if (_p_2) {
         b.setPath("UE_BasedPerfMeas_Parameters_r16.immMeasWLAN-r16");
-        v.imm_meas_wlan_r16 = try b.decodeEnumerated(1);
+        v.imm_meas_wlan_r16 = @enumFromInt(try b.decodeEnumerated(1));
     } else {
         v.imm_meas_wlan_r16 = null;
     }
     if (_p_3) {
         b.setPath("UE_BasedPerfMeas_Parameters_r16.loggedMeasBT-r16");
-        v.logged_meas_bt_r16 = try b.decodeEnumerated(1);
+        v.logged_meas_bt_r16 = @enumFromInt(try b.decodeEnumerated(1));
     } else {
         v.logged_meas_bt_r16 = null;
     }
     if (_p_4) {
         b.setPath("UE_BasedPerfMeas_Parameters_r16.loggedMeasurements-r16");
-        v.logged_measurements_r16 = try b.decodeEnumerated(1);
+        v.logged_measurements_r16 = @enumFromInt(try b.decodeEnumerated(1));
     } else {
         v.logged_measurements_r16 = null;
     }
     if (_p_5) {
         b.setPath("UE_BasedPerfMeas_Parameters_r16.loggedMeasWLAN-r16");
-        v.logged_meas_wlan_r16 = try b.decodeEnumerated(1);
+        v.logged_meas_wlan_r16 = @enumFromInt(try b.decodeEnumerated(1));
     } else {
         v.logged_meas_wlan_r16 = null;
     }
     if (_p_6) {
         b.setPath("UE_BasedPerfMeas_Parameters_r16.orientationMeasReport-r16");
-        v.orientation_meas_report_r16 = try b.decodeEnumerated(1);
+        v.orientation_meas_report_r16 = @enumFromInt(try b.decodeEnumerated(1));
     } else {
         v.orientation_meas_report_r16 = null;
     }
     if (_p_7) {
         b.setPath("UE_BasedPerfMeas_Parameters_r16.speedMeasReport-r16");
-        v.speed_meas_report_r16 = try b.decodeEnumerated(1);
+        v.speed_meas_report_r16 = @enumFromInt(try b.decodeEnumerated(1));
     } else {
         v.speed_meas_report_r16 = null;
     }
     if (_p_8) {
         b.setPath("UE_BasedPerfMeas_Parameters_r16.gnss-Location-r16");
-        v.gnss_location_r16 = try b.decodeEnumerated(1);
+        v.gnss_location_r16 = @enumFromInt(try b.decodeEnumerated(1));
     } else {
         v.gnss_location_r16 = null;
     }
     if (_p_9) {
         b.setPath("UE_BasedPerfMeas_Parameters_r16.ulPDCP-Delay-r16");
-        v.ul_pdcp_delay_r16 = try b.decodeEnumerated(1);
+        v.ul_pdcp_delay_r16 = @enumFromInt(try b.decodeEnumerated(1));
     } else {
         v.ul_pdcp_delay_r16 = null;
     }
@@ -311,25 +358,25 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!UE_BasedPerfMeas_Parameters
                     const p_3 = try payload.decodeBoolean();
                     if (p_0) {
                         payload.setPath("UE_BasedPerfMeas_Parameters_r16.sigBasedLogMDT-OverrideProtect-r17");
-                        v.sig_based_log_mdt_override_protect_r17 = try payload.decodeEnumerated(1);
+                        v.sig_based_log_mdt_override_protect_r17 = @enumFromInt(try payload.decodeEnumerated(1));
                     } else {
                         v.sig_based_log_mdt_override_protect_r17 = null;
                     }
                     if (p_1) {
                         payload.setPath("UE_BasedPerfMeas_Parameters_r16.multipleCEF-Report-r17");
-                        v.multiple_cef_report_r17 = try payload.decodeEnumerated(1);
+                        v.multiple_cef_report_r17 = @enumFromInt(try payload.decodeEnumerated(1));
                     } else {
                         v.multiple_cef_report_r17 = null;
                     }
                     if (p_2) {
                         payload.setPath("UE_BasedPerfMeas_Parameters_r16.excessPacketDelay-r17");
-                        v.excess_packet_delay_r17 = try payload.decodeEnumerated(1);
+                        v.excess_packet_delay_r17 = @enumFromInt(try payload.decodeEnumerated(1));
                     } else {
                         v.excess_packet_delay_r17 = null;
                     }
                     if (p_3) {
                         payload.setPath("UE_BasedPerfMeas_Parameters_r16.earlyMeasLog-r17");
-                        v.early_meas_log_r17 = try payload.decodeEnumerated(1);
+                        v.early_meas_log_r17 = @enumFromInt(try payload.decodeEnumerated(1));
                     } else {
                         v.early_meas_log_r17 = null;
                     }

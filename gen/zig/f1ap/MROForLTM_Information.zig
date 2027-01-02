@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // MROForLTM_Information is a SEQUENCE type
 pub const MROForLTM_Information = struct {
@@ -15,20 +16,37 @@ pub const MROForLTM_Information = struct {
     unknown_extension_raw: runtime.BitString = .{},
     pub fn useTypedExtensions(self: *@This()) void { self.unknown_extension_raw = .{}; }
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
@@ -41,33 +59,33 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const MROForLTM_Information) runtime.
     try b.encodeBoolean(v.ta_value != null);
     try b.encodeBoolean(v.ie_extensions != null);
     b.setPath("MROForLTM_Information.gNB-CUorDU-UE-F1AP-ID");
-    try root.encode_GNB_CUorDU_UE_F1AP_ID(b, &v.gnb_c_uor_du_ue_f1_ap_id);
+    try internal.encode_GNB_CUorDU_UE_F1AP_ID(b, &v.gnb_c_uor_du_ue_f1_ap_id);
     if (v.bfr_ssb_index != null) {
         b.setPath("MROForLTM_Information.bFR-SSB-Index");
         if (v.bfr_ssb_index) |*val| {
             runtime.ignore(val);
-            try root.encode_SSB_Index(b, &val.*);
+            try internal.encode_SSB_Index(b, &val.*);
         }
     }
     if (v.target_ssb_index_failure != null) {
         b.setPath("MROForLTM_Information.target-SSB-Index-Failure");
         if (v.target_ssb_index_failure) |*val| {
             runtime.ignore(val);
-            try root.encode_SSB_Index(b, &val.*);
+            try internal.encode_SSB_Index(b, &val.*);
         }
     }
     if (v.ta_value != null) {
         b.setPath("MROForLTM_Information.tA-Value");
         if (v.ta_value) |*val| {
             runtime.ignore(val);
-            try root.encode_TAValue(b, &val.*);
+            try internal.encode_TAValue(b, &val.*);
         }
     }
     if (v.ie_extensions != null) {
         b.setPath("MROForLTM_Information.iE-Extensions");
         if (v.ie_extensions) |*val| {
             runtime.ignore(val);
-            try runtime.encodeList(b, root.MROForLTM_Information_ExtIEs, val.*, 1, root.maxProtocolExtensions, false, root.encode_MROForLTM_Information_ExtIEs);
+            try runtime.encodeList(b, root.MROForLTM_Information_ExtIEs, val.*, 1, root.maxProtocolExtensions, false, internal.encode_MROForLTM_Information_ExtIEs);
         }
     }
     if (has_extensions) {
@@ -106,28 +124,28 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!MROForLTM_Information {
     const _p_3 = try b.decodeBoolean();
     const _p_4 = try b.decodeBoolean();
     b.setPath("MROForLTM_Information.gNB-CUorDU-UE-F1AP-ID");
-    v.gnb_c_uor_du_ue_f1_ap_id = try root.decode_GNB_CUorDU_UE_F1AP_ID(b);
+    v.gnb_c_uor_du_ue_f1_ap_id = try internal.decode_GNB_CUorDU_UE_F1AP_ID(b);
     if (_p_1) {
         b.setPath("MROForLTM_Information.bFR-SSB-Index");
-        v.bfr_ssb_index = try root.decode_SSB_Index(b);
+        v.bfr_ssb_index = try internal.decode_SSB_Index(b);
     } else {
         v.bfr_ssb_index = null;
     }
     if (_p_2) {
         b.setPath("MROForLTM_Information.target-SSB-Index-Failure");
-        v.target_ssb_index_failure = try root.decode_SSB_Index(b);
+        v.target_ssb_index_failure = try internal.decode_SSB_Index(b);
     } else {
         v.target_ssb_index_failure = null;
     }
     if (_p_3) {
         b.setPath("MROForLTM_Information.tA-Value");
-        v.ta_value = try root.decode_TAValue(b);
+        v.ta_value = try internal.decode_TAValue(b);
     } else {
         v.ta_value = null;
     }
     if (_p_4) {
         b.setPath("MROForLTM_Information.iE-Extensions");
-        v.ie_extensions = try runtime.decodeList(b, root.MROForLTM_Information_ExtIEs, 1, root.maxProtocolExtensions, false, root.decode_MROForLTM_Information_ExtIEs);
+        v.ie_extensions = try runtime.decodeList(b, root.MROForLTM_Information_ExtIEs, 1, root.maxProtocolExtensions, false, internal.decode_MROForLTM_Information_ExtIEs);
     } else {
         v.ie_extensions = null;
     }

@@ -3,10 +3,11 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // RACH_ConfigCommon_NB_r13 is a SEQUENCE type
 pub const RACH_ConfigCommon_NB_r13 = struct {
-    preamble_trans_max_ce_r13: root.PreambleTransMax = 0,
+    preamble_trans_max_ce_r13: root.PreambleTransMax = @as(root.PreambleTransMax, .n3),
     power_ramping_parameters_r13: root.PowerRampingParameters = .{},
     rach_info_list_r13: root.RACH_InfoList_NB_r13 = &.{},
     conn_est_fail_offset_r13: ?i64 = null,
@@ -16,20 +17,37 @@ pub const RACH_ConfigCommon_NB_r13 = struct {
     unknown_extension_raw: runtime.BitString = .{},
     pub fn useTypedExtensions(self: *@This()) void { self.unknown_extension_raw = .{}; }
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
@@ -41,11 +59,11 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const RACH_ConfigCommon_NB_r13) runti
     try b.encodeBoolean(has_extensions);
     try b.encodeBoolean(v.conn_est_fail_offset_r13 != null);
     b.setPath("RACH_ConfigCommon_NB_r13.preambleTransMax-CE-r13");
-    try root.encode_PreambleTransMax(b, &v.preamble_trans_max_ce_r13);
+    try internal.encode_PreambleTransMax(b, &v.preamble_trans_max_ce_r13);
     b.setPath("RACH_ConfigCommon_NB_r13.powerRampingParameters-r13");
-    try root.encode_PowerRampingParameters(b, &v.power_ramping_parameters_r13);
+    try internal.encode_PowerRampingParameters(b, &v.power_ramping_parameters_r13);
     b.setPath("RACH_ConfigCommon_NB_r13.rach-InfoList-r13");
-    try root.encode_RACH_InfoList_NB_r13(b, &v.rach_info_list_r13);
+    try internal.encode_RACH_InfoList_NB_r13(b, &v.rach_info_list_r13);
     if (v.conn_est_fail_offset_r13 != null) {
         b.setPath("RACH_ConfigCommon_NB_r13.connEstFailOffset-r13");
         if (v.conn_est_fail_offset_r13) |*val| {
@@ -80,7 +98,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const RACH_ConfigCommon_NB_r13) runti
                 group_payload_0.setPath("RACH_ConfigCommon_NB_r13.powerRampingParameters-v1450");
                 if (v.power_ramping_parameters_v1450) |*val| {
                     runtime.ignore(val);
-                    try root.encode_PowerRampingParameters_NB_v1450(group_payload_0, &val.*);
+                    try internal.encode_PowerRampingParameters_NB_v1450(group_payload_0, &val.*);
                 }
             }
             const _group_bytes = group_payload_0.bytes();
@@ -101,7 +119,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const RACH_ConfigCommon_NB_r13) runti
                 group_payload_1.setPath("RACH_ConfigCommon_NB_r13.rach-InfoList-v1530");
                 if (v.rach_info_list_v1530) |*val| {
                     runtime.ignore(val);
-                    try root.encode_RACH_InfoList_NB_v1530(group_payload_1, &val.*);
+                    try internal.encode_RACH_InfoList_NB_v1530(group_payload_1, &val.*);
                 }
             }
             const _group_bytes = group_payload_1.bytes();
@@ -131,11 +149,11 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!RACH_ConfigCommon_NB_r13 {
     const has_extensions = try b.decodeBoolean();
     const _p_3 = try b.decodeBoolean();
     b.setPath("RACH_ConfigCommon_NB_r13.preambleTransMax-CE-r13");
-    v.preamble_trans_max_ce_r13 = try root.decode_PreambleTransMax(b);
+    v.preamble_trans_max_ce_r13 = try internal.decode_PreambleTransMax(b);
     b.setPath("RACH_ConfigCommon_NB_r13.powerRampingParameters-r13");
-    v.power_ramping_parameters_r13 = try root.decode_PowerRampingParameters(b);
+    v.power_ramping_parameters_r13 = try internal.decode_PowerRampingParameters(b);
     b.setPath("RACH_ConfigCommon_NB_r13.rach-InfoList-r13");
-    v.rach_info_list_r13 = try root.decode_RACH_InfoList_NB_r13(b);
+    v.rach_info_list_r13 = try internal.decode_RACH_InfoList_NB_r13(b);
     if (_p_3) {
         b.setPath("RACH_ConfigCommon_NB_r13.connEstFailOffset-r13");
         v.conn_est_fail_offset_r13 = try b.decodeConstrainedInt(0, 15);
@@ -170,7 +188,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!RACH_ConfigCommon_NB_r13 {
                     const p_0 = try payload.decodeBoolean();
                     if (p_0) {
                         payload.setPath("RACH_ConfigCommon_NB_r13.powerRampingParameters-v1450");
-                        v.power_ramping_parameters_v1450 = try root.decode_PowerRampingParameters_NB_v1450(payload);
+                        v.power_ramping_parameters_v1450 = try internal.decode_PowerRampingParameters_NB_v1450(payload);
                     } else {
                         v.power_ramping_parameters_v1450 = null;
                     }
@@ -179,7 +197,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!RACH_ConfigCommon_NB_r13 {
                     const p_0 = try payload.decodeBoolean();
                     if (p_0) {
                         payload.setPath("RACH_ConfigCommon_NB_r13.rach-InfoList-v1530");
-                        v.rach_info_list_v1530 = try root.decode_RACH_InfoList_NB_v1530(payload);
+                        v.rach_info_list_v1530 = try internal.decode_RACH_InfoList_NB_v1530(payload);
                     } else {
                         v.rach_info_list_v1530 = null;
                     }

@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // MBSFN_SubframeConfigList_v1430 is a SEQUENCE OF type
 pub const MBSFN_SubframeConfigList_v1430 = []root.MBSFN_SubframeConfig_v1430;
@@ -11,7 +12,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const MBSFN_SubframeConfigList_v1430)
     b.setPath("MBSFN_SubframeConfigList_v1430");
     try runtime.encodeList(b, root.MBSFN_SubframeConfig_v1430, v.*, 1, 8, false, struct {
         fn item(enc: *runtime.Encoder, item_val: *const root.MBSFN_SubframeConfig_v1430) runtime.Error!void {
-            try root.encode_MBSFN_SubframeConfig_v1430(enc, &item_val.*);
+            try internal.encode_MBSFN_SubframeConfig_v1430(enc, &item_val.*);
         }
     }.item);
 }
@@ -22,7 +23,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!MBSFN_SubframeConfigList_v1
     b.setPath("MBSFN_SubframeConfigList_v1430");
     return try runtime.decodeList(b, root.MBSFN_SubframeConfig_v1430, 1, 8, false, struct {
         fn item(dec: *runtime.Decoder) runtime.Error!root.MBSFN_SubframeConfig_v1430 {
-            return try root.decode_MBSFN_SubframeConfig_v1430(dec);
+            return try internal.decode_MBSFN_SubframeConfig_v1430(dec);
         }
     }.item);
 }

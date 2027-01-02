@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // SupportedBandListUTRA_TDD384 is a SEQUENCE OF type
 pub const SupportedBandListUTRA_TDD384 = []root.SupportedBandUTRA_TDD384;
@@ -11,7 +12,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const SupportedBandListUTRA_TDD384) r
     b.setPath("SupportedBandListUTRA_TDD384");
     try runtime.encodeList(b, root.SupportedBandUTRA_TDD384, v.*, 1, root.maxBands, false, struct {
         fn item(enc: *runtime.Encoder, item_val: *const root.SupportedBandUTRA_TDD384) runtime.Error!void {
-            try root.encode_SupportedBandUTRA_TDD384(enc, &item_val.*);
+            try internal.encode_SupportedBandUTRA_TDD384(enc, &item_val.*);
         }
     }.item);
 }
@@ -22,7 +23,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SupportedBandListUTRA_TDD38
     b.setPath("SupportedBandListUTRA_TDD384");
     return try runtime.decodeList(b, root.SupportedBandUTRA_TDD384, 1, root.maxBands, false, struct {
         fn item(dec: *runtime.Decoder) runtime.Error!root.SupportedBandUTRA_TDD384 {
-            return try root.decode_SupportedBandUTRA_TDD384(dec);
+            return try internal.decode_SupportedBandUTRA_TDD384(dec);
         }
     }.item);
 }

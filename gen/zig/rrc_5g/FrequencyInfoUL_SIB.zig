@@ -3,6 +3,9 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
+
+pub const FrequencyInfoUL_SIB_FrequencyShift7p5khz = enum(i64) { true = 0, };
 
 // FrequencyInfoUL_SIB is a SEQUENCE type
 pub const FrequencyInfoUL_SIB = struct {
@@ -10,25 +13,42 @@ pub const FrequencyInfoUL_SIB = struct {
     absolute_frequency_point_a: ?root.ARFCN_ValueNR = null,
     scs_specific_carrier_list: []root.SCS_SpecificCarrier = &.{},
     p_max: ?root.P_Max = null,
-    frequency_shift7p5khz: ?i64 = null,
+    frequency_shift7p5khz: ?FrequencyInfoUL_SIB_FrequencyShift7p5khz = null,
     unknown_extension_payloads: []?[]u8 = &.{},
     unknown_extension_raw: runtime.BitString = .{},
     pub fn useTypedExtensions(self: *@This()) void { self.unknown_extension_raw = .{}; }
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
@@ -44,30 +64,31 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const FrequencyInfoUL_SIB) runtime.Er
         b.setPath("FrequencyInfoUL_SIB.frequencyBandList");
         if (v.frequency_band_list) |*val| {
             runtime.ignore(val);
-            try root.encode_MultiFrequencyBandListNR_SIB(b, &val.*);
+            try internal.encode_MultiFrequencyBandListNR_SIB(b, &val.*);
         }
     }
     if (v.absolute_frequency_point_a != null) {
         b.setPath("FrequencyInfoUL_SIB.absoluteFrequencyPointA");
         if (v.absolute_frequency_point_a) |*val| {
             runtime.ignore(val);
-            try root.encode_ARFCN_ValueNR(b, &val.*);
+            try internal.encode_ARFCN_ValueNR(b, &val.*);
         }
     }
     b.setPath("FrequencyInfoUL_SIB.scs-SpecificCarrierList");
-    try runtime.encodeList(b, root.SCS_SpecificCarrier, v.scs_specific_carrier_list, 1, root.maxSCSs, false, root.encode_SCS_SpecificCarrier);
+    try runtime.encodeList(b, root.SCS_SpecificCarrier, v.scs_specific_carrier_list, 1, root.maxSCSs, false, internal.encode_SCS_SpecificCarrier);
     if (v.p_max != null) {
         b.setPath("FrequencyInfoUL_SIB.p-Max");
         if (v.p_max) |*val| {
             runtime.ignore(val);
-            try root.encode_P_Max(b, &val.*);
+            try internal.encode_P_Max(b, &val.*);
         }
     }
     if (v.frequency_shift7p5khz != null) {
         b.setPath("FrequencyInfoUL_SIB.frequencyShift7p5khz");
         if (v.frequency_shift7p5khz) |*val| {
             runtime.ignore(val);
-            try b.encodeEnumerated(@as(i64, val.*), 1);
+            const _enum_int_281: i64 = @intFromEnum(val.*);
+            try b.encodeEnumerated(_enum_int_281, 1);
         }
     }
     if (has_extensions) {
@@ -107,27 +128,27 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!FrequencyInfoUL_SIB {
     const _p_4 = try b.decodeBoolean();
     if (_p_0) {
         b.setPath("FrequencyInfoUL_SIB.frequencyBandList");
-        v.frequency_band_list = try root.decode_MultiFrequencyBandListNR_SIB(b);
+        v.frequency_band_list = try internal.decode_MultiFrequencyBandListNR_SIB(b);
     } else {
         v.frequency_band_list = null;
     }
     if (_p_1) {
         b.setPath("FrequencyInfoUL_SIB.absoluteFrequencyPointA");
-        v.absolute_frequency_point_a = try root.decode_ARFCN_ValueNR(b);
+        v.absolute_frequency_point_a = try internal.decode_ARFCN_ValueNR(b);
     } else {
         v.absolute_frequency_point_a = null;
     }
     b.setPath("FrequencyInfoUL_SIB.scs-SpecificCarrierList");
-    v.scs_specific_carrier_list = try runtime.decodeList(b, root.SCS_SpecificCarrier, 1, root.maxSCSs, false, root.decode_SCS_SpecificCarrier);
+    v.scs_specific_carrier_list = try runtime.decodeList(b, root.SCS_SpecificCarrier, 1, root.maxSCSs, false, internal.decode_SCS_SpecificCarrier);
     if (_p_3) {
         b.setPath("FrequencyInfoUL_SIB.p-Max");
-        v.p_max = try root.decode_P_Max(b);
+        v.p_max = try internal.decode_P_Max(b);
     } else {
         v.p_max = null;
     }
     if (_p_4) {
         b.setPath("FrequencyInfoUL_SIB.frequencyShift7p5khz");
-        v.frequency_shift7p5khz = try b.decodeEnumerated(1);
+        v.frequency_shift7p5khz = @enumFromInt(try b.decodeEnumerated(1));
     } else {
         v.frequency_shift7p5khz = null;
     }

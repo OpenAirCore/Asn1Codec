@@ -3,46 +3,76 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
+
+pub const NR_Multi_RTT_RequestLocationInformation_r16_Nr_UE_RxTxTimeDiffMeasurementInfoRequest_r16 = enum(i64) { true = 0, };
+pub const NR_Multi_RTT_RequestLocationInformation_r16_AdditionalPaths_r16 = enum(i64) { requested = 0, };
+pub const NR_Multi_RTT_RequestLocationInformation_r16_Nr_UE_RxTxTEG_Request_r17 = enum(i64) { case1 = 0, case2 = 1, case3 = 2, _, };
+pub const NR_Multi_RTT_RequestLocationInformation_r16_MeasureSameDL_PRS_ResourceWithDifferentRxTxTEGs_r17 = enum(i64) { n0 = 0, n2 = 1, n3 = 2, n4 = 3, n6 = 4, n8 = 5, _, };
+pub const NR_Multi_RTT_RequestLocationInformation_r16_MeasureSameDL_PRS_ResourceWithDifferentRxTEGs_r17 = enum(i64) { n0 = 0, n2 = 1, n3 = 2, n4 = 3, n6 = 4, n8 = 5, _, };
+pub const NR_Multi_RTT_RequestLocationInformation_r16_ReducedDL_PRS_ProcessingSamples_r17 = enum(i64) { requested = 0, _, };
+pub const NR_Multi_RTT_RequestLocationInformation_r16_AdditionalPathsExt_r17 = enum(i64) { requested = 0, };
+pub const NR_Multi_RTT_RequestLocationInformation_r16_AdditionalPathsDL_PRS_RSRP_Request_r17 = enum(i64) { requested = 0, };
+pub const NR_Multi_RTT_RequestLocationInformation_r16_MultiMeasInSameReport_r17 = enum(i64) { requested = 0, };
+pub const NR_Multi_RTT_RequestLocationInformation_r16_LowerRxBeamSweepingFactor_FR2_r17 = enum(i64) { requested = 0, };
+pub const NR_Multi_RTT_RequestLocationInformation_r16_Nr_NTN_UE_RxTxMeasurementsRequest_r18 = enum(i64) { requested = 0, };
 
 // NR_Multi_RTT_RequestLocationInformation_r16 is a SEQUENCE type
 pub const NR_Multi_RTT_RequestLocationInformation_r16 = struct {
-    nr_ue_rx_tx_time_diff_measurement_info_request_r16: ?i64 = null,
+    nr_ue_rx_tx_time_diff_measurement_info_request_r16: ?NR_Multi_RTT_RequestLocationInformation_r16_Nr_UE_RxTxTimeDiffMeasurementInfoRequest_r16 = null,
     nr_requested_measurements_r16: runtime.BitString = .{},
     nr_assistance_availability_r16: bool = false,
     nr_multi_rtt_report_config_r16: root.NR_Multi_RTT_ReportConfig_r16 = .{},
-    additional_paths_r16: ?i64 = null,
-    nr_ue_rx_tx_teg_request_r17: ?i64 = null,
-    measure_same_dl_prs_resource_with_different_rx_tx_te_gs_r17: ?i64 = null,
-    measure_same_dl_prs_resource_with_different_rx_te_gs_r17: ?i64 = null,
-    reduced_dl_prs_processing_samples_r17: ?i64 = null,
+    additional_paths_r16: ?NR_Multi_RTT_RequestLocationInformation_r16_AdditionalPaths_r16 = null,
+    nr_ue_rx_tx_teg_request_r17: ?NR_Multi_RTT_RequestLocationInformation_r16_Nr_UE_RxTxTEG_Request_r17 = null,
+    measure_same_dl_prs_resource_with_different_rx_tx_te_gs_r17: ?NR_Multi_RTT_RequestLocationInformation_r16_MeasureSameDL_PRS_ResourceWithDifferentRxTxTEGs_r17 = null,
+    measure_same_dl_prs_resource_with_different_rx_te_gs_r17: ?NR_Multi_RTT_RequestLocationInformation_r16_MeasureSameDL_PRS_ResourceWithDifferentRxTEGs_r17 = null,
+    reduced_dl_prs_processing_samples_r17: ?NR_Multi_RTT_RequestLocationInformation_r16_ReducedDL_PRS_ProcessingSamples_r17 = null,
     nr_los_nlos_indicator_request_r17: ?root.NR_Multi_RTT_RequestLocationInformation_r16_Nr_los_nlos_IndicatorRequest_r17 = null,
-    additional_paths_ext_r17: ?i64 = null,
-    additional_paths_dl_prs_rsrp_request_r17: ?i64 = null,
-    multi_meas_in_same_report_r17: ?i64 = null,
-    lower_rx_beam_sweeping_factor_fr2_r17: ?i64 = null,
+    additional_paths_ext_r17: ?NR_Multi_RTT_RequestLocationInformation_r16_AdditionalPathsExt_r17 = null,
+    additional_paths_dl_prs_rsrp_request_r17: ?NR_Multi_RTT_RequestLocationInformation_r16_AdditionalPathsDL_PRS_RSRP_Request_r17 = null,
+    multi_meas_in_same_report_r17: ?NR_Multi_RTT_RequestLocationInformation_r16_MultiMeasInSameReport_r17 = null,
+    lower_rx_beam_sweeping_factor_fr2_r17: ?NR_Multi_RTT_RequestLocationInformation_r16_LowerRxBeamSweepingFactor_FR2_r17 = null,
     nr_dl_prs_rx_hopping_request_r18: ?root.NR_Multi_RTT_RequestLocationInformation_r16_Nr_DL_PRS_RxHoppingRequest_r18 = null,
     timing_reporting_granularity_factor_ext_r18: ?i64 = null,
     nr_dl_prs_joint_measurement_request_r18: ?root.NR_Multi_RTT_RequestLocationInformation_r16_Nr_DL_PRS_JointMeasurementRequest_r18 = null,
     nr_dl_prs_measurement_time_windows_config_r18: ?root.NR_DL_PRS_MeasurementTimeWindowsConfig_r18 = null,
-    nr_ntn_ue_rx_tx_measurements_request_r18: ?i64 = null,
+    nr_ntn_ue_rx_tx_measurements_request_r18: ?NR_Multi_RTT_RequestLocationInformation_r16_Nr_NTN_UE_RxTxMeasurementsRequest_r18 = null,
     unknown_extension_payloads: []?[]u8 = &.{},
     unknown_extension_raw: runtime.BitString = .{},
     pub fn useTypedExtensions(self: *@This()) void { self.unknown_extension_raw = .{}; }
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
@@ -70,7 +100,8 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const NR_Multi_RTT_RequestLocationInf
         b.setPath("NR_Multi_RTT_RequestLocationInformation_r16.nr-UE-RxTxTimeDiffMeasurementInfoRequest-r16");
         if (v.nr_ue_rx_tx_time_diff_measurement_info_request_r16) |*val| {
             runtime.ignore(val);
-            try b.encodeEnumerated(@as(i64, val.*), 1);
+            const _enum_int_679: i64 = @intFromEnum(val.*);
+            try b.encodeEnumerated(_enum_int_679, 1);
         }
     }
     b.setPath("NR_Multi_RTT_RequestLocationInformation_r16.nr-RequestedMeasurements-r16");
@@ -78,12 +109,13 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const NR_Multi_RTT_RequestLocationInf
     b.setPath("NR_Multi_RTT_RequestLocationInformation_r16.nr-AssistanceAvailability-r16");
     try b.encodeBoolean(v.nr_assistance_availability_r16);
     b.setPath("NR_Multi_RTT_RequestLocationInformation_r16.nr-Multi-RTT-ReportConfig-r16");
-    try root.encode_NR_Multi_RTT_ReportConfig_r16(b, &v.nr_multi_rtt_report_config_r16);
+    try internal.encode_NR_Multi_RTT_ReportConfig_r16(b, &v.nr_multi_rtt_report_config_r16);
     if (v.additional_paths_r16 != null) {
         b.setPath("NR_Multi_RTT_RequestLocationInformation_r16.additionalPaths-r16");
         if (v.additional_paths_r16) |*val| {
             runtime.ignore(val);
-            try b.encodeEnumerated(@as(i64, val.*), 1);
+            const _enum_int_680: i64 = @intFromEnum(val.*);
+            try b.encodeEnumerated(_enum_int_680, 1);
         }
     }
     if (has_extensions) {
@@ -121,12 +153,13 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const NR_Multi_RTT_RequestLocationInf
                 group_payload_0.setPath("NR_Multi_RTT_RequestLocationInformation_r16.nr-UE-RxTxTEG-Request-r17");
                 if (v.nr_ue_rx_tx_teg_request_r17) |*val| {
                     runtime.ignore(val);
-                    if (val.* < 3) {
+                    const _enum_int_681: i64 = @intFromEnum(val.*);
+                    if (_enum_int_681 < 3) {
                         try group_payload_0.encodeBoolean(false);
-                        try group_payload_0.encodeConstrainedInt(@as(i64, val.*), 0, 2);
+                        try group_payload_0.encodeConstrainedInt(_enum_int_681, 0, 2);
                     } else {
                         try group_payload_0.encodeBoolean(true);
-                        try group_payload_0.encodeNormallySmallLength(@as(i64, val.*) - 3);
+                        try group_payload_0.encodeNormallySmallLength(_enum_int_681 - 3);
                     }
                 }
             }
@@ -134,12 +167,13 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const NR_Multi_RTT_RequestLocationInf
                 group_payload_0.setPath("NR_Multi_RTT_RequestLocationInformation_r16.measureSameDL-PRS-ResourceWithDifferentRxTxTEGs-r17");
                 if (v.measure_same_dl_prs_resource_with_different_rx_tx_te_gs_r17) |*val| {
                     runtime.ignore(val);
-                    if (val.* < 6) {
+                    const _enum_int_682: i64 = @intFromEnum(val.*);
+                    if (_enum_int_682 < 6) {
                         try group_payload_0.encodeBoolean(false);
-                        try group_payload_0.encodeConstrainedInt(@as(i64, val.*), 0, 5);
+                        try group_payload_0.encodeConstrainedInt(_enum_int_682, 0, 5);
                     } else {
                         try group_payload_0.encodeBoolean(true);
-                        try group_payload_0.encodeNormallySmallLength(@as(i64, val.*) - 6);
+                        try group_payload_0.encodeNormallySmallLength(_enum_int_682 - 6);
                     }
                 }
             }
@@ -147,12 +181,13 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const NR_Multi_RTT_RequestLocationInf
                 group_payload_0.setPath("NR_Multi_RTT_RequestLocationInformation_r16.measureSameDL-PRS-ResourceWithDifferentRxTEGs-r17");
                 if (v.measure_same_dl_prs_resource_with_different_rx_te_gs_r17) |*val| {
                     runtime.ignore(val);
-                    if (val.* < 6) {
+                    const _enum_int_683: i64 = @intFromEnum(val.*);
+                    if (_enum_int_683 < 6) {
                         try group_payload_0.encodeBoolean(false);
-                        try group_payload_0.encodeConstrainedInt(@as(i64, val.*), 0, 5);
+                        try group_payload_0.encodeConstrainedInt(_enum_int_683, 0, 5);
                     } else {
                         try group_payload_0.encodeBoolean(true);
-                        try group_payload_0.encodeNormallySmallLength(@as(i64, val.*) - 6);
+                        try group_payload_0.encodeNormallySmallLength(_enum_int_683 - 6);
                     }
                 }
             }
@@ -160,12 +195,13 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const NR_Multi_RTT_RequestLocationInf
                 group_payload_0.setPath("NR_Multi_RTT_RequestLocationInformation_r16.reducedDL-PRS-ProcessingSamples-r17");
                 if (v.reduced_dl_prs_processing_samples_r17) |*val| {
                     runtime.ignore(val);
-                    if (val.* < 1) {
+                    const _enum_int_684: i64 = @intFromEnum(val.*);
+                    if (_enum_int_684 < 1) {
                         try group_payload_0.encodeBoolean(false);
-                        try group_payload_0.encodeConstrainedInt(@as(i64, val.*), 0, 0);
+                        try group_payload_0.encodeConstrainedInt(_enum_int_684, 0, 0);
                     } else {
                         try group_payload_0.encodeBoolean(true);
-                        try group_payload_0.encodeNormallySmallLength(@as(i64, val.*) - 1);
+                        try group_payload_0.encodeNormallySmallLength(_enum_int_684 - 1);
                     }
                 }
             }
@@ -173,35 +209,39 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const NR_Multi_RTT_RequestLocationInf
                 group_payload_0.setPath("NR_Multi_RTT_RequestLocationInformation_r16.nr-los-nlos-IndicatorRequest-r17");
                 if (v.nr_los_nlos_indicator_request_r17) |*val| {
                     runtime.ignore(val);
-                    try root.encode_NR_Multi_RTT_RequestLocationInformation_r16_Nr_los_nlos_IndicatorRequest_r17(group_payload_0, &val.*);
+                    try internal.encode_NR_Multi_RTT_RequestLocationInformation_r16_Nr_los_nlos_IndicatorRequest_r17(group_payload_0, &val.*);
                 }
             }
             if (v.additional_paths_ext_r17 != null) {
                 group_payload_0.setPath("NR_Multi_RTT_RequestLocationInformation_r16.additionalPathsExt-r17");
                 if (v.additional_paths_ext_r17) |*val| {
                     runtime.ignore(val);
-                    try group_payload_0.encodeEnumerated(@as(i64, val.*), 1);
+                    const _enum_int_685: i64 = @intFromEnum(val.*);
+                    try group_payload_0.encodeEnumerated(_enum_int_685, 1);
                 }
             }
             if (v.additional_paths_dl_prs_rsrp_request_r17 != null) {
                 group_payload_0.setPath("NR_Multi_RTT_RequestLocationInformation_r16.additionalPathsDL-PRS-RSRP-Request-r17");
                 if (v.additional_paths_dl_prs_rsrp_request_r17) |*val| {
                     runtime.ignore(val);
-                    try group_payload_0.encodeEnumerated(@as(i64, val.*), 1);
+                    const _enum_int_686: i64 = @intFromEnum(val.*);
+                    try group_payload_0.encodeEnumerated(_enum_int_686, 1);
                 }
             }
             if (v.multi_meas_in_same_report_r17 != null) {
                 group_payload_0.setPath("NR_Multi_RTT_RequestLocationInformation_r16.multiMeasInSameReport-r17");
                 if (v.multi_meas_in_same_report_r17) |*val| {
                     runtime.ignore(val);
-                    try group_payload_0.encodeEnumerated(@as(i64, val.*), 1);
+                    const _enum_int_687: i64 = @intFromEnum(val.*);
+                    try group_payload_0.encodeEnumerated(_enum_int_687, 1);
                 }
             }
             if (v.lower_rx_beam_sweeping_factor_fr2_r17 != null) {
                 group_payload_0.setPath("NR_Multi_RTT_RequestLocationInformation_r16.lowerRxBeamSweepingFactor-FR2-r17");
                 if (v.lower_rx_beam_sweeping_factor_fr2_r17) |*val| {
                     runtime.ignore(val);
-                    try group_payload_0.encodeEnumerated(@as(i64, val.*), 1);
+                    const _enum_int_688: i64 = @intFromEnum(val.*);
+                    try group_payload_0.encodeEnumerated(_enum_int_688, 1);
                 }
             }
             const _group_bytes = group_payload_0.bytes();
@@ -225,7 +265,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const NR_Multi_RTT_RequestLocationInf
                 group_payload_1.setPath("NR_Multi_RTT_RequestLocationInformation_r16.nr-DL-PRS-RxHoppingRequest-r18");
                 if (v.nr_dl_prs_rx_hopping_request_r18) |*val| {
                     runtime.ignore(val);
-                    try root.encode_NR_Multi_RTT_RequestLocationInformation_r16_Nr_DL_PRS_RxHoppingRequest_r18(group_payload_1, &val.*);
+                    try internal.encode_NR_Multi_RTT_RequestLocationInformation_r16_Nr_DL_PRS_RxHoppingRequest_r18(group_payload_1, &val.*);
                 }
             }
             if (v.timing_reporting_granularity_factor_ext_r18 != null) {
@@ -239,14 +279,14 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const NR_Multi_RTT_RequestLocationInf
                 group_payload_1.setPath("NR_Multi_RTT_RequestLocationInformation_r16.nr-DL-PRS-JointMeasurementRequest-r18");
                 if (v.nr_dl_prs_joint_measurement_request_r18) |*val| {
                     runtime.ignore(val);
-                    try root.encode_NR_Multi_RTT_RequestLocationInformation_r16_Nr_DL_PRS_JointMeasurementRequest_r18(group_payload_1, &val.*);
+                    try internal.encode_NR_Multi_RTT_RequestLocationInformation_r16_Nr_DL_PRS_JointMeasurementRequest_r18(group_payload_1, &val.*);
                 }
             }
             if (v.nr_dl_prs_measurement_time_windows_config_r18 != null) {
                 group_payload_1.setPath("NR_Multi_RTT_RequestLocationInformation_r16.nr-DL-PRS-MeasurementTimeWindowsConfig-r18");
                 if (v.nr_dl_prs_measurement_time_windows_config_r18) |*val| {
                     runtime.ignore(val);
-                    try root.encode_NR_DL_PRS_MeasurementTimeWindowsConfig_r18(group_payload_1, &val.*);
+                    try internal.encode_NR_DL_PRS_MeasurementTimeWindowsConfig_r18(group_payload_1, &val.*);
                 }
             }
             const _group_bytes = group_payload_1.bytes();
@@ -267,7 +307,8 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const NR_Multi_RTT_RequestLocationInf
                 group_payload_2.setPath("NR_Multi_RTT_RequestLocationInformation_r16.nr-NTN-UE-RxTxMeasurementsRequest-r18");
                 if (v.nr_ntn_ue_rx_tx_measurements_request_r18) |*val| {
                     runtime.ignore(val);
-                    try group_payload_2.encodeEnumerated(@as(i64, val.*), 1);
+                    const _enum_int_689: i64 = @intFromEnum(val.*);
+                    try group_payload_2.encodeEnumerated(_enum_int_689, 1);
                 }
             }
             const _group_bytes = group_payload_2.bytes();
@@ -299,7 +340,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!NR_Multi_RTT_RequestLocatio
     const _p_4 = try b.decodeBoolean();
     if (_p_0) {
         b.setPath("NR_Multi_RTT_RequestLocationInformation_r16.nr-UE-RxTxTimeDiffMeasurementInfoRequest-r16");
-        v.nr_ue_rx_tx_time_diff_measurement_info_request_r16 = try b.decodeEnumerated(1);
+        v.nr_ue_rx_tx_time_diff_measurement_info_request_r16 = @enumFromInt(try b.decodeEnumerated(1));
     } else {
         v.nr_ue_rx_tx_time_diff_measurement_info_request_r16 = null;
     }
@@ -308,10 +349,10 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!NR_Multi_RTT_RequestLocatio
     b.setPath("NR_Multi_RTT_RequestLocationInformation_r16.nr-AssistanceAvailability-r16");
     v.nr_assistance_availability_r16 = try b.decodeBoolean();
     b.setPath("NR_Multi_RTT_RequestLocationInformation_r16.nr-Multi-RTT-ReportConfig-r16");
-    v.nr_multi_rtt_report_config_r16 = try root.decode_NR_Multi_RTT_ReportConfig_r16(b);
+    v.nr_multi_rtt_report_config_r16 = try internal.decode_NR_Multi_RTT_ReportConfig_r16(b);
     if (_p_4) {
         b.setPath("NR_Multi_RTT_RequestLocationInformation_r16.additionalPaths-r16");
-        v.additional_paths_r16 = try b.decodeEnumerated(1);
+        v.additional_paths_r16 = @enumFromInt(try b.decodeEnumerated(1));
     } else {
         v.additional_paths_r16 = null;
     }
@@ -363,79 +404,83 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!NR_Multi_RTT_RequestLocatio
                     const p_8 = try payload.decodeBoolean();
                     if (p_0) {
                         payload.setPath("NR_Multi_RTT_RequestLocationInformation_r16.nr-UE-RxTxTEG-Request-r17");
-                        const _ext_val_177 = try payload.decodeBoolean();
-                        if (_ext_val_177) {
-                            const _ns_val_178 = try payload.decodeNormallySmallLength();
-                            v.nr_ue_rx_tx_teg_request_r17 = 3 + _ns_val_178;
+                        const _ext_val_690 = try payload.decodeBoolean();
+                        if (_ext_val_690) {
+                            const _ns_val_691 = try payload.decodeNormallySmallLength();
+                            const _enum_raw_692 = std.math.add(i64, 3, _ns_val_691) catch return payload.fail(error.ConstraintViolation);
+                            v.nr_ue_rx_tx_teg_request_r17 = @enumFromInt(_enum_raw_692);
                         } else {
-                            v.nr_ue_rx_tx_teg_request_r17 = try payload.decodeConstrainedInt(0, 2);
+                            v.nr_ue_rx_tx_teg_request_r17 = @enumFromInt(try payload.decodeConstrainedInt(0, 2));
                         }
                     } else {
                         v.nr_ue_rx_tx_teg_request_r17 = null;
                     }
                     if (p_1) {
                         payload.setPath("NR_Multi_RTT_RequestLocationInformation_r16.measureSameDL-PRS-ResourceWithDifferentRxTxTEGs-r17");
-                        const _ext_val_179 = try payload.decodeBoolean();
-                        if (_ext_val_179) {
-                            const _ns_val_180 = try payload.decodeNormallySmallLength();
-                            v.measure_same_dl_prs_resource_with_different_rx_tx_te_gs_r17 = 6 + _ns_val_180;
+                        const _ext_val_693 = try payload.decodeBoolean();
+                        if (_ext_val_693) {
+                            const _ns_val_694 = try payload.decodeNormallySmallLength();
+                            const _enum_raw_695 = std.math.add(i64, 6, _ns_val_694) catch return payload.fail(error.ConstraintViolation);
+                            v.measure_same_dl_prs_resource_with_different_rx_tx_te_gs_r17 = @enumFromInt(_enum_raw_695);
                         } else {
-                            v.measure_same_dl_prs_resource_with_different_rx_tx_te_gs_r17 = try payload.decodeConstrainedInt(0, 5);
+                            v.measure_same_dl_prs_resource_with_different_rx_tx_te_gs_r17 = @enumFromInt(try payload.decodeConstrainedInt(0, 5));
                         }
                     } else {
                         v.measure_same_dl_prs_resource_with_different_rx_tx_te_gs_r17 = null;
                     }
                     if (p_2) {
                         payload.setPath("NR_Multi_RTT_RequestLocationInformation_r16.measureSameDL-PRS-ResourceWithDifferentRxTEGs-r17");
-                        const _ext_val_181 = try payload.decodeBoolean();
-                        if (_ext_val_181) {
-                            const _ns_val_182 = try payload.decodeNormallySmallLength();
-                            v.measure_same_dl_prs_resource_with_different_rx_te_gs_r17 = 6 + _ns_val_182;
+                        const _ext_val_696 = try payload.decodeBoolean();
+                        if (_ext_val_696) {
+                            const _ns_val_697 = try payload.decodeNormallySmallLength();
+                            const _enum_raw_698 = std.math.add(i64, 6, _ns_val_697) catch return payload.fail(error.ConstraintViolation);
+                            v.measure_same_dl_prs_resource_with_different_rx_te_gs_r17 = @enumFromInt(_enum_raw_698);
                         } else {
-                            v.measure_same_dl_prs_resource_with_different_rx_te_gs_r17 = try payload.decodeConstrainedInt(0, 5);
+                            v.measure_same_dl_prs_resource_with_different_rx_te_gs_r17 = @enumFromInt(try payload.decodeConstrainedInt(0, 5));
                         }
                     } else {
                         v.measure_same_dl_prs_resource_with_different_rx_te_gs_r17 = null;
                     }
                     if (p_3) {
                         payload.setPath("NR_Multi_RTT_RequestLocationInformation_r16.reducedDL-PRS-ProcessingSamples-r17");
-                        const _ext_val_183 = try payload.decodeBoolean();
-                        if (_ext_val_183) {
-                            const _ns_val_184 = try payload.decodeNormallySmallLength();
-                            v.reduced_dl_prs_processing_samples_r17 = 1 + _ns_val_184;
+                        const _ext_val_699 = try payload.decodeBoolean();
+                        if (_ext_val_699) {
+                            const _ns_val_700 = try payload.decodeNormallySmallLength();
+                            const _enum_raw_701 = std.math.add(i64, 1, _ns_val_700) catch return payload.fail(error.ConstraintViolation);
+                            v.reduced_dl_prs_processing_samples_r17 = @enumFromInt(_enum_raw_701);
                         } else {
-                            v.reduced_dl_prs_processing_samples_r17 = try payload.decodeConstrainedInt(0, 0);
+                            v.reduced_dl_prs_processing_samples_r17 = @enumFromInt(try payload.decodeConstrainedInt(0, 0));
                         }
                     } else {
                         v.reduced_dl_prs_processing_samples_r17 = null;
                     }
                     if (p_4) {
                         payload.setPath("NR_Multi_RTT_RequestLocationInformation_r16.nr-los-nlos-IndicatorRequest-r17");
-                        v.nr_los_nlos_indicator_request_r17 = try root.decode_NR_Multi_RTT_RequestLocationInformation_r16_Nr_los_nlos_IndicatorRequest_r17(payload);
+                        v.nr_los_nlos_indicator_request_r17 = try internal.decode_NR_Multi_RTT_RequestLocationInformation_r16_Nr_los_nlos_IndicatorRequest_r17(payload);
                     } else {
                         v.nr_los_nlos_indicator_request_r17 = null;
                     }
                     if (p_5) {
                         payload.setPath("NR_Multi_RTT_RequestLocationInformation_r16.additionalPathsExt-r17");
-                        v.additional_paths_ext_r17 = try payload.decodeEnumerated(1);
+                        v.additional_paths_ext_r17 = @enumFromInt(try payload.decodeEnumerated(1));
                     } else {
                         v.additional_paths_ext_r17 = null;
                     }
                     if (p_6) {
                         payload.setPath("NR_Multi_RTT_RequestLocationInformation_r16.additionalPathsDL-PRS-RSRP-Request-r17");
-                        v.additional_paths_dl_prs_rsrp_request_r17 = try payload.decodeEnumerated(1);
+                        v.additional_paths_dl_prs_rsrp_request_r17 = @enumFromInt(try payload.decodeEnumerated(1));
                     } else {
                         v.additional_paths_dl_prs_rsrp_request_r17 = null;
                     }
                     if (p_7) {
                         payload.setPath("NR_Multi_RTT_RequestLocationInformation_r16.multiMeasInSameReport-r17");
-                        v.multi_meas_in_same_report_r17 = try payload.decodeEnumerated(1);
+                        v.multi_meas_in_same_report_r17 = @enumFromInt(try payload.decodeEnumerated(1));
                     } else {
                         v.multi_meas_in_same_report_r17 = null;
                     }
                     if (p_8) {
                         payload.setPath("NR_Multi_RTT_RequestLocationInformation_r16.lowerRxBeamSweepingFactor-FR2-r17");
-                        v.lower_rx_beam_sweeping_factor_fr2_r17 = try payload.decodeEnumerated(1);
+                        v.lower_rx_beam_sweeping_factor_fr2_r17 = @enumFromInt(try payload.decodeEnumerated(1));
                     } else {
                         v.lower_rx_beam_sweeping_factor_fr2_r17 = null;
                     }
@@ -447,7 +492,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!NR_Multi_RTT_RequestLocatio
                     const p_3 = try payload.decodeBoolean();
                     if (p_0) {
                         payload.setPath("NR_Multi_RTT_RequestLocationInformation_r16.nr-DL-PRS-RxHoppingRequest-r18");
-                        v.nr_dl_prs_rx_hopping_request_r18 = try root.decode_NR_Multi_RTT_RequestLocationInformation_r16_Nr_DL_PRS_RxHoppingRequest_r18(payload);
+                        v.nr_dl_prs_rx_hopping_request_r18 = try internal.decode_NR_Multi_RTT_RequestLocationInformation_r16_Nr_DL_PRS_RxHoppingRequest_r18(payload);
                     } else {
                         v.nr_dl_prs_rx_hopping_request_r18 = null;
                     }
@@ -459,13 +504,13 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!NR_Multi_RTT_RequestLocatio
                     }
                     if (p_2) {
                         payload.setPath("NR_Multi_RTT_RequestLocationInformation_r16.nr-DL-PRS-JointMeasurementRequest-r18");
-                        v.nr_dl_prs_joint_measurement_request_r18 = try root.decode_NR_Multi_RTT_RequestLocationInformation_r16_Nr_DL_PRS_JointMeasurementRequest_r18(payload);
+                        v.nr_dl_prs_joint_measurement_request_r18 = try internal.decode_NR_Multi_RTT_RequestLocationInformation_r16_Nr_DL_PRS_JointMeasurementRequest_r18(payload);
                     } else {
                         v.nr_dl_prs_joint_measurement_request_r18 = null;
                     }
                     if (p_3) {
                         payload.setPath("NR_Multi_RTT_RequestLocationInformation_r16.nr-DL-PRS-MeasurementTimeWindowsConfig-r18");
-                        v.nr_dl_prs_measurement_time_windows_config_r18 = try root.decode_NR_DL_PRS_MeasurementTimeWindowsConfig_r18(payload);
+                        v.nr_dl_prs_measurement_time_windows_config_r18 = try internal.decode_NR_DL_PRS_MeasurementTimeWindowsConfig_r18(payload);
                     } else {
                         v.nr_dl_prs_measurement_time_windows_config_r18 = null;
                     }
@@ -474,7 +519,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!NR_Multi_RTT_RequestLocatio
                     const p_0 = try payload.decodeBoolean();
                     if (p_0) {
                         payload.setPath("NR_Multi_RTT_RequestLocationInformation_r16.nr-NTN-UE-RxTxMeasurementsRequest-r18");
-                        v.nr_ntn_ue_rx_tx_measurements_request_r18 = try payload.decodeEnumerated(1);
+                        v.nr_ntn_ue_rx_tx_measurements_request_r18 = @enumFromInt(try payload.decodeEnumerated(1));
                     } else {
                         v.nr_ntn_ue_rx_tx_measurements_request_r18 = null;
                     }

@@ -3,6 +3,12 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
+
+pub const CB_Msg3_Config_NB_r19_Cb_Msg3_PhysicalConfig_r19_Alpha_NB_r19 = enum(i64) { al0 = 0, al04 = 1, al05 = 2, al06 = 3, al07 = 4, al08 = 5, al09 = 6, al1 = 7, };
+pub const CB_Msg3_Config_NB_r19_Cb_Msg3_PhysicalConfig_r19_Npdcch_NumRepetitions_r19 = enum(i64) { r1 = 0, r2 = 1, r4 = 2, r8 = 3, r16 = 4, r32 = 5, r64 = 6, r128 = 7, r256 = 8, r512 = 9, r1024 = 10, r2048 = 11, spare4 = 12, spare3 = 13, spare2 = 14, spare1 = 15, };
+pub const CB_Msg3_Config_NB_r19_Cb_Msg3_PhysicalConfig_r19_Npdcch_StartSF_CSS_r19 = enum(i64) { v1dot5 = 0, v2 = 1, v4 = 2, v8 = 3, v16 = 4, v32 = 5, v48 = 6, v64 = 7, };
+pub const CB_Msg3_Config_NB_r19_Cb_Msg3_PhysicalConfig_r19_Npdcch_Offset_CSS_r19 = enum(i64) { zero = 0, one_eighth = 1, one_fourth = 2, three_eighth = 3, };
 
 // CB_Msg3_Config_NB_r19_Cb_Msg3_PhysicalConfig_r19 is a SEQUENCE type
 pub const CB_Msg3_Config_NB_r19_Cb_Msg3_PhysicalConfig_r19 = struct {
@@ -11,26 +17,43 @@ pub const CB_Msg3_Config_NB_r19_Cb_Msg3_PhysicalConfig_r19 = struct {
     npusch_sub_carrier_set_list_r19: ?root.CB_Msg3_Config_NB_r19_Cb_Msg3_PhysicalConfig_r19_Npusch_SubCarrierSetList_r19 = null,
     npusch_mcs_r19: ?root.CB_Msg3_Config_NB_r19_Cb_Msg3_PhysicalConfig_r19_Npusch_MCS_r19 = null,
     ack_num_repetitions_nb_r19: ?root.ACK_NACK_NumRepetitions_NB_r13 = null,
-    alpha_nb_r19: ?i64 = null,
+    alpha_nb_r19: ?CB_Msg3_Config_NB_r19_Cb_Msg3_PhysicalConfig_r19_Alpha_NB_r19 = null,
     npdcch_carrier_index_r19: ?i64 = null,
-    npdcch_num_repetitions_r19: ?i64 = null,
-    npdcch_start_sf_css_r19: ?i64 = null,
-    npdcch_offset_css_r19: ?i64 = null,
+    npdcch_num_repetitions_r19: ?CB_Msg3_Config_NB_r19_Cb_Msg3_PhysicalConfig_r19_Npdcch_NumRepetitions_r19 = null,
+    npdcch_start_sf_css_r19: ?CB_Msg3_Config_NB_r19_Cb_Msg3_PhysicalConfig_r19_Npdcch_StartSF_CSS_r19 = null,
+    npdcch_offset_css_r19: ?CB_Msg3_Config_NB_r19_Cb_Msg3_PhysicalConfig_r19_Npdcch_Offset_CSS_r19 = null,
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
@@ -64,28 +87,29 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const CB_Msg3_Config_NB_r19_Cb_Msg3_P
         b.setPath("CB_Msg3_Config_NB_r19_Cb_Msg3_PhysicalConfig_r19.npusch-SubCarrierSetList-r19");
         if (v.npusch_sub_carrier_set_list_r19) |*val| {
             runtime.ignore(val);
-            try root.encode_CB_Msg3_Config_NB_r19_Cb_Msg3_PhysicalConfig_r19_Npusch_SubCarrierSetList_r19(b, &val.*);
+            try internal.encode_CB_Msg3_Config_NB_r19_Cb_Msg3_PhysicalConfig_r19_Npusch_SubCarrierSetList_r19(b, &val.*);
         }
     }
     if (v.npusch_mcs_r19 != null) {
         b.setPath("CB_Msg3_Config_NB_r19_Cb_Msg3_PhysicalConfig_r19.npusch-MCS-r19");
         if (v.npusch_mcs_r19) |*val| {
             runtime.ignore(val);
-            try root.encode_CB_Msg3_Config_NB_r19_Cb_Msg3_PhysicalConfig_r19_Npusch_MCS_r19(b, &val.*);
+            try internal.encode_CB_Msg3_Config_NB_r19_Cb_Msg3_PhysicalConfig_r19_Npusch_MCS_r19(b, &val.*);
         }
     }
     if (v.ack_num_repetitions_nb_r19 != null) {
         b.setPath("CB_Msg3_Config_NB_r19_Cb_Msg3_PhysicalConfig_r19.ack-NumRepetitions-NB-r19");
         if (v.ack_num_repetitions_nb_r19) |*val| {
             runtime.ignore(val);
-            try root.encode_ACK_NACK_NumRepetitions_NB_r13(b, &val.*);
+            try internal.encode_ACK_NACK_NumRepetitions_NB_r13(b, &val.*);
         }
     }
     if (v.alpha_nb_r19 != null) {
         b.setPath("CB_Msg3_Config_NB_r19_Cb_Msg3_PhysicalConfig_r19.alpha-NB-r19");
         if (v.alpha_nb_r19) |*val| {
             runtime.ignore(val);
-            try b.encodeEnumerated(@as(i64, val.*), 8);
+            const _enum_int_1964: i64 = @intFromEnum(val.*);
+            try b.encodeEnumerated(_enum_int_1964, 8);
         }
     }
     if (v.npdcch_carrier_index_r19 != null) {
@@ -99,21 +123,24 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const CB_Msg3_Config_NB_r19_Cb_Msg3_P
         b.setPath("CB_Msg3_Config_NB_r19_Cb_Msg3_PhysicalConfig_r19.npdcch-NumRepetitions-r19");
         if (v.npdcch_num_repetitions_r19) |*val| {
             runtime.ignore(val);
-            try b.encodeEnumerated(@as(i64, val.*), 16);
+            const _enum_int_1965: i64 = @intFromEnum(val.*);
+            try b.encodeEnumerated(_enum_int_1965, 16);
         }
     }
     if (v.npdcch_start_sf_css_r19 != null) {
         b.setPath("CB_Msg3_Config_NB_r19_Cb_Msg3_PhysicalConfig_r19.npdcch-StartSF-CSS-r19");
         if (v.npdcch_start_sf_css_r19) |*val| {
             runtime.ignore(val);
-            try b.encodeEnumerated(@as(i64, val.*), 8);
+            const _enum_int_1966: i64 = @intFromEnum(val.*);
+            try b.encodeEnumerated(_enum_int_1966, 8);
         }
     }
     if (v.npdcch_offset_css_r19 != null) {
         b.setPath("CB_Msg3_Config_NB_r19_Cb_Msg3_PhysicalConfig_r19.npdcch-Offset-CSS-r19");
         if (v.npdcch_offset_css_r19) |*val| {
             runtime.ignore(val);
-            try b.encodeEnumerated(@as(i64, val.*), 4);
+            const _enum_int_1967: i64 = @intFromEnum(val.*);
+            try b.encodeEnumerated(_enum_int_1967, 4);
         }
     }
 }
@@ -147,25 +174,25 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!CB_Msg3_Config_NB_r19_Cb_Ms
     }
     if (_p_2) {
         b.setPath("CB_Msg3_Config_NB_r19_Cb_Msg3_PhysicalConfig_r19.npusch-SubCarrierSetList-r19");
-        v.npusch_sub_carrier_set_list_r19 = try root.decode_CB_Msg3_Config_NB_r19_Cb_Msg3_PhysicalConfig_r19_Npusch_SubCarrierSetList_r19(b);
+        v.npusch_sub_carrier_set_list_r19 = try internal.decode_CB_Msg3_Config_NB_r19_Cb_Msg3_PhysicalConfig_r19_Npusch_SubCarrierSetList_r19(b);
     } else {
         v.npusch_sub_carrier_set_list_r19 = null;
     }
     if (_p_3) {
         b.setPath("CB_Msg3_Config_NB_r19_Cb_Msg3_PhysicalConfig_r19.npusch-MCS-r19");
-        v.npusch_mcs_r19 = try root.decode_CB_Msg3_Config_NB_r19_Cb_Msg3_PhysicalConfig_r19_Npusch_MCS_r19(b);
+        v.npusch_mcs_r19 = try internal.decode_CB_Msg3_Config_NB_r19_Cb_Msg3_PhysicalConfig_r19_Npusch_MCS_r19(b);
     } else {
         v.npusch_mcs_r19 = null;
     }
     if (_p_4) {
         b.setPath("CB_Msg3_Config_NB_r19_Cb_Msg3_PhysicalConfig_r19.ack-NumRepetitions-NB-r19");
-        v.ack_num_repetitions_nb_r19 = try root.decode_ACK_NACK_NumRepetitions_NB_r13(b);
+        v.ack_num_repetitions_nb_r19 = try internal.decode_ACK_NACK_NumRepetitions_NB_r13(b);
     } else {
         v.ack_num_repetitions_nb_r19 = null;
     }
     if (_p_5) {
         b.setPath("CB_Msg3_Config_NB_r19_Cb_Msg3_PhysicalConfig_r19.alpha-NB-r19");
-        v.alpha_nb_r19 = try b.decodeEnumerated(8);
+        v.alpha_nb_r19 = @enumFromInt(try b.decodeEnumerated(8));
     } else {
         v.alpha_nb_r19 = null;
     }
@@ -177,19 +204,19 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!CB_Msg3_Config_NB_r19_Cb_Ms
     }
     if (_p_7) {
         b.setPath("CB_Msg3_Config_NB_r19_Cb_Msg3_PhysicalConfig_r19.npdcch-NumRepetitions-r19");
-        v.npdcch_num_repetitions_r19 = try b.decodeEnumerated(16);
+        v.npdcch_num_repetitions_r19 = @enumFromInt(try b.decodeEnumerated(16));
     } else {
         v.npdcch_num_repetitions_r19 = null;
     }
     if (_p_8) {
         b.setPath("CB_Msg3_Config_NB_r19_Cb_Msg3_PhysicalConfig_r19.npdcch-StartSF-CSS-r19");
-        v.npdcch_start_sf_css_r19 = try b.decodeEnumerated(8);
+        v.npdcch_start_sf_css_r19 = @enumFromInt(try b.decodeEnumerated(8));
     } else {
         v.npdcch_start_sf_css_r19 = null;
     }
     if (_p_9) {
         b.setPath("CB_Msg3_Config_NB_r19_Cb_Msg3_PhysicalConfig_r19.npdcch-Offset-CSS-r19");
-        v.npdcch_offset_css_r19 = try b.decodeEnumerated(4);
+        v.npdcch_offset_css_r19 = @enumFromInt(try b.decodeEnumerated(4));
     } else {
         v.npdcch_offset_css_r19 = null;
     }

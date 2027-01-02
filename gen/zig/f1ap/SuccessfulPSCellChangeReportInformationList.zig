@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // SuccessfulPSCellChangeReportInformationList is a SEQUENCE OF type
 pub const SuccessfulPSCellChangeReportInformationList = []root.SuccessfulPSCellChangeReportInformation_Item;
@@ -11,7 +12,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const SuccessfulPSCellChangeReportInf
     b.setPath("SuccessfulPSCellChangeReportInformationList");
     try runtime.encodeList(b, root.SuccessfulPSCellChangeReportInformation_Item, v.*, 1, root.maxnoofSuccessfulPSCellChangeReports, false, struct {
         fn item(enc: *runtime.Encoder, item_val: *const root.SuccessfulPSCellChangeReportInformation_Item) runtime.Error!void {
-            try root.encode_SuccessfulPSCellChangeReportInformation_Item(enc, &item_val.*);
+            try internal.encode_SuccessfulPSCellChangeReportInformation_Item(enc, &item_val.*);
         }
     }.item);
 }
@@ -22,7 +23,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SuccessfulPSCellChangeRepor
     b.setPath("SuccessfulPSCellChangeReportInformationList");
     return try runtime.decodeList(b, root.SuccessfulPSCellChangeReportInformation_Item, 1, root.maxnoofSuccessfulPSCellChangeReports, false, struct {
         fn item(dec: *runtime.Decoder) runtime.Error!root.SuccessfulPSCellChangeReportInformation_Item {
-            return try root.decode_SuccessfulPSCellChangeReportInformation_Item(dec);
+            return try internal.decode_SuccessfulPSCellChangeReportInformation_Item(dec);
         }
     }.item);
 }

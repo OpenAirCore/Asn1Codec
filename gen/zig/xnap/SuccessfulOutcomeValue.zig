@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // SuccessfulOutcomeValue is a CHOICE type
 pub const SuccessfulOutcomeValue = union(enum) {
@@ -32,20 +33,37 @@ pub const SuccessfulOutcomeValue = union(enum) {
     ltm_configuration_update_acknowledge: *root.LTMConfigurationUpdateAcknowledge,
     csirs_coordination_response: *root.CSIRSCoordinationResponse,
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
@@ -86,76 +104,76 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const SuccessfulOutcomeValue) runtime
     switch (v.*) {
         .none => {},
         .handover_request_acknowledge => |payload| {
-            try root.encode_HandoverRequestAcknowledge(b, payload);
+            try internal.encode_HandoverRequestAcknowledge(b, payload);
         },
         .retrieve_ue_context_response => |payload| {
-            try root.encode_RetrieveUEContextResponse(b, payload);
+            try internal.encode_RetrieveUEContextResponse(b, payload);
         },
         .s_node_addition_request_acknowledge => |payload| {
-            try root.encode_SNodeAdditionRequestAcknowledge(b, payload);
+            try internal.encode_SNodeAdditionRequestAcknowledge(b, payload);
         },
         .s_node_modification_request_acknowledge => |payload| {
-            try root.encode_SNodeModificationRequestAcknowledge(b, payload);
+            try internal.encode_SNodeModificationRequestAcknowledge(b, payload);
         },
         .s_node_modification_confirm => |payload| {
-            try root.encode_SNodeModificationConfirm(b, payload);
+            try internal.encode_SNodeModificationConfirm(b, payload);
         },
         .s_node_release_request_acknowledge => |payload| {
-            try root.encode_SNodeReleaseRequestAcknowledge(b, payload);
+            try internal.encode_SNodeReleaseRequestAcknowledge(b, payload);
         },
         .s_node_release_confirm => |payload| {
-            try root.encode_SNodeReleaseConfirm(b, payload);
+            try internal.encode_SNodeReleaseConfirm(b, payload);
         },
         .s_node_change_confirm => |payload| {
-            try root.encode_SNodeChangeConfirm(b, payload);
+            try internal.encode_SNodeChangeConfirm(b, payload);
         },
         .xn_removal_response => |payload| {
-            try root.encode_XnRemovalResponse(b, payload);
+            try internal.encode_XnRemovalResponse(b, payload);
         },
         .xn_setup_response => |payload| {
-            try root.encode_XnSetupResponse(b, payload);
+            try internal.encode_XnSetupResponse(b, payload);
         },
         .ngran_node_configuration_update_acknowledge => |payload| {
-            try root.encode_NGRANNodeConfigurationUpdateAcknowledge(b, payload);
+            try internal.encode_NGRANNodeConfigurationUpdateAcknowledge(b, payload);
         },
         .partial_ue_context_transfer_acknowledge => |payload| {
-            try root.encode_PartialUEContextTransferAcknowledge(b, payload);
+            try internal.encode_PartialUEContextTransferAcknowledge(b, payload);
         },
         .e_utra_nr_cell_resource_coordination_response => |payload| {
-            try root.encode_E_UTRA_NR_CellResourceCoordinationResponse(b, payload);
+            try internal.encode_E_UTRA_NR_CellResourceCoordinationResponse(b, payload);
         },
         .cell_activation_response => |payload| {
-            try root.encode_CellActivationResponse(b, payload);
+            try internal.encode_CellActivationResponse(b, payload);
         },
         .reset_response => |payload| {
-            try root.encode_ResetResponse(b, payload);
+            try internal.encode_ResetResponse(b, payload);
         },
         .resource_status_response => |payload| {
-            try root.encode_ResourceStatusResponse(b, payload);
+            try internal.encode_ResourceStatusResponse(b, payload);
         },
         .mobility_change_acknowledge => |payload| {
-            try root.encode_MobilityChangeAcknowledge(b, payload);
+            try internal.encode_MobilityChangeAcknowledge(b, payload);
         },
         .iab_transport_migration_management_response => |payload| {
-            try root.encode_IABTransportMigrationManagementResponse(b, payload);
+            try internal.encode_IABTransportMigrationManagementResponse(b, payload);
         },
         .iab_transport_migration_modification_response => |payload| {
-            try root.encode_IABTransportMigrationModificationResponse(b, payload);
+            try internal.encode_IABTransportMigrationModificationResponse(b, payload);
         },
         .iab_resource_coordination_response => |payload| {
-            try root.encode_IABResourceCoordinationResponse(b, payload);
+            try internal.encode_IABResourceCoordinationResponse(b, payload);
         },
         .data_collection_response => |payload| {
-            try root.encode_DataCollectionResponse(b, payload);
+            try internal.encode_DataCollectionResponse(b, payload);
         },
         .odsib1_configuration_provision_response => |payload| {
-            try root.encode_ODSIB1ConfigurationProvisionResponse(b, payload);
+            try internal.encode_ODSIB1ConfigurationProvisionResponse(b, payload);
         },
         .ltm_configuration_update_acknowledge => |payload| {
-            try root.encode_LTMConfigurationUpdateAcknowledge(b, payload);
+            try internal.encode_LTMConfigurationUpdateAcknowledge(b, payload);
         },
         .csirs_coordination_response => |payload| {
-            try root.encode_CSIRSCoordinationResponse(b, payload);
+            try internal.encode_CSIRSCoordinationResponse(b, payload);
         },
     }
 }
@@ -168,168 +186,168 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SuccessfulOutcomeValue {
     switch (idx) {
         0 => {
             var val_tmp: root.HandoverRequestAcknowledge = undefined;
-            val_tmp = try root.decode_HandoverRequestAcknowledge(b);
+            val_tmp = try internal.decode_HandoverRequestAcknowledge(b);
             const ptr = try b.create(root.HandoverRequestAcknowledge);
             ptr.* = val_tmp;
             return .{ .handover_request_acknowledge = ptr };
         },
         1 => {
             var val_tmp: root.RetrieveUEContextResponse = undefined;
-            val_tmp = try root.decode_RetrieveUEContextResponse(b);
+            val_tmp = try internal.decode_RetrieveUEContextResponse(b);
             const ptr = try b.create(root.RetrieveUEContextResponse);
             ptr.* = val_tmp;
             return .{ .retrieve_ue_context_response = ptr };
         },
         2 => {
             var val_tmp: root.SNodeAdditionRequestAcknowledge = undefined;
-            val_tmp = try root.decode_SNodeAdditionRequestAcknowledge(b);
+            val_tmp = try internal.decode_SNodeAdditionRequestAcknowledge(b);
             const ptr = try b.create(root.SNodeAdditionRequestAcknowledge);
             ptr.* = val_tmp;
             return .{ .s_node_addition_request_acknowledge = ptr };
         },
         3 => {
             var val_tmp: root.SNodeModificationRequestAcknowledge = undefined;
-            val_tmp = try root.decode_SNodeModificationRequestAcknowledge(b);
+            val_tmp = try internal.decode_SNodeModificationRequestAcknowledge(b);
             const ptr = try b.create(root.SNodeModificationRequestAcknowledge);
             ptr.* = val_tmp;
             return .{ .s_node_modification_request_acknowledge = ptr };
         },
         4 => {
             var val_tmp: root.SNodeModificationConfirm = undefined;
-            val_tmp = try root.decode_SNodeModificationConfirm(b);
+            val_tmp = try internal.decode_SNodeModificationConfirm(b);
             const ptr = try b.create(root.SNodeModificationConfirm);
             ptr.* = val_tmp;
             return .{ .s_node_modification_confirm = ptr };
         },
         5 => {
             var val_tmp: root.SNodeReleaseRequestAcknowledge = undefined;
-            val_tmp = try root.decode_SNodeReleaseRequestAcknowledge(b);
+            val_tmp = try internal.decode_SNodeReleaseRequestAcknowledge(b);
             const ptr = try b.create(root.SNodeReleaseRequestAcknowledge);
             ptr.* = val_tmp;
             return .{ .s_node_release_request_acknowledge = ptr };
         },
         6 => {
             var val_tmp: root.SNodeReleaseConfirm = undefined;
-            val_tmp = try root.decode_SNodeReleaseConfirm(b);
+            val_tmp = try internal.decode_SNodeReleaseConfirm(b);
             const ptr = try b.create(root.SNodeReleaseConfirm);
             ptr.* = val_tmp;
             return .{ .s_node_release_confirm = ptr };
         },
         7 => {
             var val_tmp: root.SNodeChangeConfirm = undefined;
-            val_tmp = try root.decode_SNodeChangeConfirm(b);
+            val_tmp = try internal.decode_SNodeChangeConfirm(b);
             const ptr = try b.create(root.SNodeChangeConfirm);
             ptr.* = val_tmp;
             return .{ .s_node_change_confirm = ptr };
         },
         8 => {
             var val_tmp: root.XnRemovalResponse = undefined;
-            val_tmp = try root.decode_XnRemovalResponse(b);
+            val_tmp = try internal.decode_XnRemovalResponse(b);
             const ptr = try b.create(root.XnRemovalResponse);
             ptr.* = val_tmp;
             return .{ .xn_removal_response = ptr };
         },
         9 => {
             var val_tmp: root.XnSetupResponse = undefined;
-            val_tmp = try root.decode_XnSetupResponse(b);
+            val_tmp = try internal.decode_XnSetupResponse(b);
             const ptr = try b.create(root.XnSetupResponse);
             ptr.* = val_tmp;
             return .{ .xn_setup_response = ptr };
         },
         10 => {
             var val_tmp: root.NGRANNodeConfigurationUpdateAcknowledge = undefined;
-            val_tmp = try root.decode_NGRANNodeConfigurationUpdateAcknowledge(b);
+            val_tmp = try internal.decode_NGRANNodeConfigurationUpdateAcknowledge(b);
             const ptr = try b.create(root.NGRANNodeConfigurationUpdateAcknowledge);
             ptr.* = val_tmp;
             return .{ .ngran_node_configuration_update_acknowledge = ptr };
         },
         11 => {
             var val_tmp: root.PartialUEContextTransferAcknowledge = undefined;
-            val_tmp = try root.decode_PartialUEContextTransferAcknowledge(b);
+            val_tmp = try internal.decode_PartialUEContextTransferAcknowledge(b);
             const ptr = try b.create(root.PartialUEContextTransferAcknowledge);
             ptr.* = val_tmp;
             return .{ .partial_ue_context_transfer_acknowledge = ptr };
         },
         12 => {
             var val_tmp: root.E_UTRA_NR_CellResourceCoordinationResponse = undefined;
-            val_tmp = try root.decode_E_UTRA_NR_CellResourceCoordinationResponse(b);
+            val_tmp = try internal.decode_E_UTRA_NR_CellResourceCoordinationResponse(b);
             const ptr = try b.create(root.E_UTRA_NR_CellResourceCoordinationResponse);
             ptr.* = val_tmp;
             return .{ .e_utra_nr_cell_resource_coordination_response = ptr };
         },
         13 => {
             var val_tmp: root.CellActivationResponse = undefined;
-            val_tmp = try root.decode_CellActivationResponse(b);
+            val_tmp = try internal.decode_CellActivationResponse(b);
             const ptr = try b.create(root.CellActivationResponse);
             ptr.* = val_tmp;
             return .{ .cell_activation_response = ptr };
         },
         14 => {
             var val_tmp: root.ResetResponse = undefined;
-            val_tmp = try root.decode_ResetResponse(b);
+            val_tmp = try internal.decode_ResetResponse(b);
             const ptr = try b.create(root.ResetResponse);
             ptr.* = val_tmp;
             return .{ .reset_response = ptr };
         },
         15 => {
             var val_tmp: root.ResourceStatusResponse = undefined;
-            val_tmp = try root.decode_ResourceStatusResponse(b);
+            val_tmp = try internal.decode_ResourceStatusResponse(b);
             const ptr = try b.create(root.ResourceStatusResponse);
             ptr.* = val_tmp;
             return .{ .resource_status_response = ptr };
         },
         16 => {
             var val_tmp: root.MobilityChangeAcknowledge = undefined;
-            val_tmp = try root.decode_MobilityChangeAcknowledge(b);
+            val_tmp = try internal.decode_MobilityChangeAcknowledge(b);
             const ptr = try b.create(root.MobilityChangeAcknowledge);
             ptr.* = val_tmp;
             return .{ .mobility_change_acknowledge = ptr };
         },
         17 => {
             var val_tmp: root.IABTransportMigrationManagementResponse = undefined;
-            val_tmp = try root.decode_IABTransportMigrationManagementResponse(b);
+            val_tmp = try internal.decode_IABTransportMigrationManagementResponse(b);
             const ptr = try b.create(root.IABTransportMigrationManagementResponse);
             ptr.* = val_tmp;
             return .{ .iab_transport_migration_management_response = ptr };
         },
         18 => {
             var val_tmp: root.IABTransportMigrationModificationResponse = undefined;
-            val_tmp = try root.decode_IABTransportMigrationModificationResponse(b);
+            val_tmp = try internal.decode_IABTransportMigrationModificationResponse(b);
             const ptr = try b.create(root.IABTransportMigrationModificationResponse);
             ptr.* = val_tmp;
             return .{ .iab_transport_migration_modification_response = ptr };
         },
         19 => {
             var val_tmp: root.IABResourceCoordinationResponse = undefined;
-            val_tmp = try root.decode_IABResourceCoordinationResponse(b);
+            val_tmp = try internal.decode_IABResourceCoordinationResponse(b);
             const ptr = try b.create(root.IABResourceCoordinationResponse);
             ptr.* = val_tmp;
             return .{ .iab_resource_coordination_response = ptr };
         },
         20 => {
             var val_tmp: root.DataCollectionResponse = undefined;
-            val_tmp = try root.decode_DataCollectionResponse(b);
+            val_tmp = try internal.decode_DataCollectionResponse(b);
             const ptr = try b.create(root.DataCollectionResponse);
             ptr.* = val_tmp;
             return .{ .data_collection_response = ptr };
         },
         21 => {
             var val_tmp: root.ODSIB1ConfigurationProvisionResponse = undefined;
-            val_tmp = try root.decode_ODSIB1ConfigurationProvisionResponse(b);
+            val_tmp = try internal.decode_ODSIB1ConfigurationProvisionResponse(b);
             const ptr = try b.create(root.ODSIB1ConfigurationProvisionResponse);
             ptr.* = val_tmp;
             return .{ .odsib1_configuration_provision_response = ptr };
         },
         22 => {
             var val_tmp: root.LTMConfigurationUpdateAcknowledge = undefined;
-            val_tmp = try root.decode_LTMConfigurationUpdateAcknowledge(b);
+            val_tmp = try internal.decode_LTMConfigurationUpdateAcknowledge(b);
             const ptr = try b.create(root.LTMConfigurationUpdateAcknowledge);
             ptr.* = val_tmp;
             return .{ .ltm_configuration_update_acknowledge = ptr };
         },
         23 => {
             var val_tmp: root.CSIRSCoordinationResponse = undefined;
-            val_tmp = try root.decode_CSIRSCoordinationResponse(b);
+            val_tmp = try internal.decode_CSIRSCoordinationResponse(b);
             const ptr = try b.create(root.CSIRSCoordinationResponse);
             ptr.* = val_tmp;
             return .{ .csirs_coordination_response = ptr };

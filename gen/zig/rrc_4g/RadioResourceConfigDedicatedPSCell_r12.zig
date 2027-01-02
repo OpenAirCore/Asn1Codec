@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // RadioResourceConfigDedicatedPSCell_r12 is a SEQUENCE type
 pub const RadioResourceConfigDedicatedPSCell_r12 = struct {
@@ -19,20 +20,37 @@ pub const RadioResourceConfigDedicatedPSCell_r12 = struct {
     unknown_extension_raw: runtime.BitString = .{},
     pub fn useTypedExtensions(self: *@This()) void { self.unknown_extension_raw = .{}; }
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
@@ -53,21 +71,21 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const RadioResourceConfigDedicatedPSC
         b.setPath("RadioResourceConfigDedicatedPSCell_r12.physicalConfigDedicatedPSCell-r12");
         if (v.physical_config_dedicated_ps_cell_r12) |*val| {
             runtime.ignore(val);
-            try root.encode_PhysicalConfigDedicated(b, &val.*);
+            try internal.encode_PhysicalConfigDedicated(b, &val.*);
         }
     }
     if (v.sps_config_r12 != null) {
         b.setPath("RadioResourceConfigDedicatedPSCell_r12.sps-Config-r12");
         if (v.sps_config_r12) |*val| {
             runtime.ignore(val);
-            try root.encode_SPS_Config(b, &val.*);
+            try internal.encode_SPS_Config(b, &val.*);
         }
     }
     if (v.naics_info_r12 != null) {
         b.setPath("RadioResourceConfigDedicatedPSCell_r12.naics-Info-r12");
         if (v.naics_info_r12) |*val| {
             runtime.ignore(val);
-            try root.encode_NAICS_AssistanceInfo_r12(b, &val.*);
+            try internal.encode_NAICS_AssistanceInfo_r12(b, &val.*);
         }
     }
     if (has_extensions) {
@@ -97,7 +115,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const RadioResourceConfigDedicatedPSC
                 group_payload_0.setPath("RadioResourceConfigDedicatedPSCell_r12.neighCellsCRS-InfoPSCell-r13");
                 if (v.neigh_cells_crs_info_ps_cell_r13) |*val| {
                     runtime.ignore(val);
-                    try root.encode_NeighCellsCRS_Info_r13(group_payload_0, &val.*);
+                    try internal.encode_NeighCellsCRS_Info_r13(group_payload_0, &val.*);
                 }
             }
             const _group_bytes = group_payload_0.bytes();
@@ -118,7 +136,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const RadioResourceConfigDedicatedPSC
                 group_payload_1.setPath("RadioResourceConfigDedicatedPSCell_r12.sps-Config-v1430");
                 if (v.sps_config_v1430) |*val| {
                     runtime.ignore(val);
-                    try root.encode_SPS_Config_v1430(group_payload_1, &val.*);
+                    try internal.encode_SPS_Config_v1430(group_payload_1, &val.*);
                 }
             }
             const _group_bytes = group_payload_1.bytes();
@@ -141,7 +159,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const RadioResourceConfigDedicatedPSC
                 group_payload_2.setPath("RadioResourceConfigDedicatedPSCell_r12.sps-Config-v1530");
                 if (v.sps_config_v1530) |*val| {
                     runtime.ignore(val);
-                    try root.encode_SPS_Config_v1530(group_payload_2, &val.*);
+                    try internal.encode_SPS_Config_v1530(group_payload_2, &val.*);
                 }
             }
             if (v.crs_intf_mitig_enabled_r15 != null) {
@@ -155,7 +173,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const RadioResourceConfigDedicatedPSC
                 group_payload_2.setPath("RadioResourceConfigDedicatedPSCell_r12.neighCellsCRS-Info-r15");
                 if (v.neigh_cells_crs_info_r15) |*val| {
                     runtime.ignore(val);
-                    try root.encode_NeighCellsCRS_Info_r15(group_payload_2, &val.*);
+                    try internal.encode_NeighCellsCRS_Info_r15(group_payload_2, &val.*);
                 }
             }
             const _group_bytes = group_payload_2.bytes();
@@ -176,7 +194,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const RadioResourceConfigDedicatedPSC
                 group_payload_3.setPath("RadioResourceConfigDedicatedPSCell_r12.sps-Config-v1540");
                 if (v.sps_config_v1540) |*val| {
                     runtime.ignore(val);
-                    try root.encode_SPS_Config_v1540(group_payload_3, &val.*);
+                    try internal.encode_SPS_Config_v1540(group_payload_3, &val.*);
                 }
             }
             const _group_bytes = group_payload_3.bytes();
@@ -209,19 +227,19 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!RadioResourceConfigDedicate
     const _p_2 = try b.decodeBoolean();
     if (_p_0) {
         b.setPath("RadioResourceConfigDedicatedPSCell_r12.physicalConfigDedicatedPSCell-r12");
-        v.physical_config_dedicated_ps_cell_r12 = try root.decode_PhysicalConfigDedicated(b);
+        v.physical_config_dedicated_ps_cell_r12 = try internal.decode_PhysicalConfigDedicated(b);
     } else {
         v.physical_config_dedicated_ps_cell_r12 = null;
     }
     if (_p_1) {
         b.setPath("RadioResourceConfigDedicatedPSCell_r12.sps-Config-r12");
-        v.sps_config_r12 = try root.decode_SPS_Config(b);
+        v.sps_config_r12 = try internal.decode_SPS_Config(b);
     } else {
         v.sps_config_r12 = null;
     }
     if (_p_2) {
         b.setPath("RadioResourceConfigDedicatedPSCell_r12.naics-Info-r12");
-        v.naics_info_r12 = try root.decode_NAICS_AssistanceInfo_r12(b);
+        v.naics_info_r12 = try internal.decode_NAICS_AssistanceInfo_r12(b);
     } else {
         v.naics_info_r12 = null;
     }
@@ -257,7 +275,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!RadioResourceConfigDedicate
                     const p_0 = try payload.decodeBoolean();
                     if (p_0) {
                         payload.setPath("RadioResourceConfigDedicatedPSCell_r12.neighCellsCRS-InfoPSCell-r13");
-                        v.neigh_cells_crs_info_ps_cell_r13 = try root.decode_NeighCellsCRS_Info_r13(payload);
+                        v.neigh_cells_crs_info_ps_cell_r13 = try internal.decode_NeighCellsCRS_Info_r13(payload);
                     } else {
                         v.neigh_cells_crs_info_ps_cell_r13 = null;
                     }
@@ -266,7 +284,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!RadioResourceConfigDedicate
                     const p_0 = try payload.decodeBoolean();
                     if (p_0) {
                         payload.setPath("RadioResourceConfigDedicatedPSCell_r12.sps-Config-v1430");
-                        v.sps_config_v1430 = try root.decode_SPS_Config_v1430(payload);
+                        v.sps_config_v1430 = try internal.decode_SPS_Config_v1430(payload);
                     } else {
                         v.sps_config_v1430 = null;
                     }
@@ -277,7 +295,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!RadioResourceConfigDedicate
                     const p_2 = try payload.decodeBoolean();
                     if (p_0) {
                         payload.setPath("RadioResourceConfigDedicatedPSCell_r12.sps-Config-v1530");
-                        v.sps_config_v1530 = try root.decode_SPS_Config_v1530(payload);
+                        v.sps_config_v1530 = try internal.decode_SPS_Config_v1530(payload);
                     } else {
                         v.sps_config_v1530 = null;
                     }
@@ -289,7 +307,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!RadioResourceConfigDedicate
                     }
                     if (p_2) {
                         payload.setPath("RadioResourceConfigDedicatedPSCell_r12.neighCellsCRS-Info-r15");
-                        v.neigh_cells_crs_info_r15 = try root.decode_NeighCellsCRS_Info_r15(payload);
+                        v.neigh_cells_crs_info_r15 = try internal.decode_NeighCellsCRS_Info_r15(payload);
                     } else {
                         v.neigh_cells_crs_info_r15 = null;
                     }
@@ -298,7 +316,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!RadioResourceConfigDedicate
                     const p_0 = try payload.decodeBoolean();
                     if (p_0) {
                         payload.setPath("RadioResourceConfigDedicatedPSCell_r12.sps-Config-v1540");
-                        v.sps_config_v1540 = try root.decode_SPS_Config_v1540(payload);
+                        v.sps_config_v1540 = try internal.decode_SPS_Config_v1540(payload);
                     } else {
                         v.sps_config_v1540 = null;
                     }

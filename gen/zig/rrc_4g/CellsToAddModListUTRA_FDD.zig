@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // CellsToAddModListUTRA_FDD is a SEQUENCE OF type
 pub const CellsToAddModListUTRA_FDD = []root.CellsToAddModUTRA_FDD;
@@ -11,7 +12,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const CellsToAddModListUTRA_FDD) runt
     b.setPath("CellsToAddModListUTRA_FDD");
     try runtime.encodeList(b, root.CellsToAddModUTRA_FDD, v.*, 1, root.maxCellMeas, false, struct {
         fn item(enc: *runtime.Encoder, item_val: *const root.CellsToAddModUTRA_FDD) runtime.Error!void {
-            try root.encode_CellsToAddModUTRA_FDD(enc, &item_val.*);
+            try internal.encode_CellsToAddModUTRA_FDD(enc, &item_val.*);
         }
     }.item);
 }
@@ -22,7 +23,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!CellsToAddModListUTRA_FDD {
     b.setPath("CellsToAddModListUTRA_FDD");
     return try runtime.decodeList(b, root.CellsToAddModUTRA_FDD, 1, root.maxCellMeas, false, struct {
         fn item(dec: *runtime.Decoder) runtime.Error!root.CellsToAddModUTRA_FDD {
-            return try root.decode_CellsToAddModUTRA_FDD(dec);
+            return try internal.decode_CellsToAddModUTRA_FDD(dec);
         }
     }.item);
 }

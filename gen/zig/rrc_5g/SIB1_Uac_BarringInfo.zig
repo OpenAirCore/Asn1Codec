@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // SIB1_Uac_BarringInfo is a SEQUENCE type
 pub const SIB1_Uac_BarringInfo = struct {
@@ -11,20 +12,37 @@ pub const SIB1_Uac_BarringInfo = struct {
     uac_barring_info_set_list: root.UAC_BarringInfoSetList = &.{},
     uac_access_category1_selection_assistance_info: ?root.SIB1_Uac_BarringInfo_Uac_AccessCategory1_SelectionAssistanceInfo = null,
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
@@ -37,23 +55,23 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const SIB1_Uac_BarringInfo) runtime.E
         b.setPath("SIB1_Uac_BarringInfo.uac-BarringForCommon");
         if (v.uac_barring_for_common) |*val| {
             runtime.ignore(val);
-            try root.encode_UAC_BarringPerCatList(b, &val.*);
+            try internal.encode_UAC_BarringPerCatList(b, &val.*);
         }
     }
     if (v.uac_barring_per_plmn_list != null) {
         b.setPath("SIB1_Uac_BarringInfo.uac-BarringPerPLMN-List");
         if (v.uac_barring_per_plmn_list) |*val| {
             runtime.ignore(val);
-            try root.encode_UAC_BarringPerPLMN_List(b, &val.*);
+            try internal.encode_UAC_BarringPerPLMN_List(b, &val.*);
         }
     }
     b.setPath("SIB1_Uac_BarringInfo.uac-BarringInfoSetList");
-    try root.encode_UAC_BarringInfoSetList(b, &v.uac_barring_info_set_list);
+    try internal.encode_UAC_BarringInfoSetList(b, &v.uac_barring_info_set_list);
     if (v.uac_access_category1_selection_assistance_info != null) {
         b.setPath("SIB1_Uac_BarringInfo.uac-AccessCategory1-SelectionAssistanceInfo");
         if (v.uac_access_category1_selection_assistance_info) |*val| {
             runtime.ignore(val);
-            try root.encode_SIB1_Uac_BarringInfo_Uac_AccessCategory1_SelectionAssistanceInfo(b, &val.*);
+            try internal.encode_SIB1_Uac_BarringInfo_Uac_AccessCategory1_SelectionAssistanceInfo(b, &val.*);
         }
     }
 }
@@ -68,21 +86,21 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SIB1_Uac_BarringInfo {
     const _p_3 = try b.decodeBoolean();
     if (_p_0) {
         b.setPath("SIB1_Uac_BarringInfo.uac-BarringForCommon");
-        v.uac_barring_for_common = try root.decode_UAC_BarringPerCatList(b);
+        v.uac_barring_for_common = try internal.decode_UAC_BarringPerCatList(b);
     } else {
         v.uac_barring_for_common = null;
     }
     if (_p_1) {
         b.setPath("SIB1_Uac_BarringInfo.uac-BarringPerPLMN-List");
-        v.uac_barring_per_plmn_list = try root.decode_UAC_BarringPerPLMN_List(b);
+        v.uac_barring_per_plmn_list = try internal.decode_UAC_BarringPerPLMN_List(b);
     } else {
         v.uac_barring_per_plmn_list = null;
     }
     b.setPath("SIB1_Uac_BarringInfo.uac-BarringInfoSetList");
-    v.uac_barring_info_set_list = try root.decode_UAC_BarringInfoSetList(b);
+    v.uac_barring_info_set_list = try internal.decode_UAC_BarringInfoSetList(b);
     if (_p_3) {
         b.setPath("SIB1_Uac_BarringInfo.uac-AccessCategory1-SelectionAssistanceInfo");
-        v.uac_access_category1_selection_assistance_info = try root.decode_SIB1_Uac_BarringInfo_Uac_AccessCategory1_SelectionAssistanceInfo(b);
+        v.uac_access_category1_selection_assistance_info = try internal.decode_SIB1_Uac_BarringInfo_Uac_AccessCategory1_SelectionAssistanceInfo(b);
     } else {
         v.uac_access_category1_selection_assistance_info = null;
     }

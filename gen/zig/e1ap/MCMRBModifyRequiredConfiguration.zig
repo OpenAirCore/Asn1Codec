@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // MCMRBModifyRequiredConfiguration is a SEQUENCE OF type
 pub const MCMRBModifyRequiredConfiguration = []root.MCMRBModifyRequiredConfiguration_Item;
@@ -11,7 +12,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const MCMRBModifyRequiredConfiguratio
     b.setPath("MCMRBModifyRequiredConfiguration");
     try runtime.encodeList(b, root.MCMRBModifyRequiredConfiguration_Item, v.*, 1, root.maxnoofMRBs, false, struct {
         fn item(enc: *runtime.Encoder, item_val: *const root.MCMRBModifyRequiredConfiguration_Item) runtime.Error!void {
-            try root.encode_MCMRBModifyRequiredConfiguration_Item(enc, &item_val.*);
+            try internal.encode_MCMRBModifyRequiredConfiguration_Item(enc, &item_val.*);
         }
     }.item);
 }
@@ -22,7 +23,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!MCMRBModifyRequiredConfigur
     b.setPath("MCMRBModifyRequiredConfiguration");
     return try runtime.decodeList(b, root.MCMRBModifyRequiredConfiguration_Item, 1, root.maxnoofMRBs, false, struct {
         fn item(dec: *runtime.Decoder) runtime.Error!root.MCMRBModifyRequiredConfiguration_Item {
-            return try root.decode_MCMRBModifyRequiredConfiguration_Item(dec);
+            return try internal.decode_MCMRBModifyRequiredConfiguration_Item(dec);
         }
     }.item);
 }

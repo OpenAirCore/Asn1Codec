@@ -3,18 +3,43 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // OTDOA_Information_Item is an ENUMERATED type
-pub const OTDOA_Information_Item = i64;
+pub const OTDOA_Information_Item = enum(i64) {
+    pci = 0,
+    cgi = 1,
+    tac = 2,
+    earfcn = 3,
+    prs_bandwidth = 4,
+    prs_config_index = 5,
+    cp_length = 6,
+    no_dl_frames = 7,
+    no_antenna_ports = 8,
+    sfn_init_time = 9,
+    ng_ran_access_point_position = 10,
+    prsmutingconfiguration = 11,
+    prsid = 12,
+    tpid = 13,
+    tp_type = 14,
+    crs_c_plength = 15,
+    dl_bandwidth = 16,
+    multipleprs_configurationsper_cell = 17,
+    prs_occasion_group = 18,
+    prs_frequency_hopping_configuration = 19,
+    tdd_config = 20,
+    _,
+};
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const OTDOA_Information_Item) runtime.Error!void {
     b.setPath("OTDOA_Information_Item");
-    if (v.* < 20) {
+    const _int: i64 = @intFromEnum(v.*);
+    if (_int < 20) {
         try b.encodeBoolean(false);
-        try b.encodeConstrainedInt(v.*, 0, 19);
+        try b.encodeConstrainedInt(_int, 0, 19);
     } else {
         try b.encodeBoolean(true);
-        try b.encodeNormallySmallLength(v.* - 20);
+        try b.encodeNormallySmallLength(_int - 20);
     }
 }
 
@@ -25,9 +50,33 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!OTDOA_Information_Item {
     const ext = try b.decodeBoolean();
     if (ext) {
         const ns = try b.decodeNormallySmallLength();
-        return 20 + ns;
+        const _raw = std.math.add(i64, 20, ns) catch return b.fail(error.ConstraintViolation);
+        return @enumFromInt(_raw);
     }
-    return try b.decodeConstrainedInt(0, 19);
+    const _raw = try b.decodeConstrainedInt(0, 19);
+    return switch (_raw) {
+        0 => .pci,
+        1 => .cgi,
+        2 => .tac,
+        3 => .earfcn,
+        4 => .prs_bandwidth,
+        5 => .prs_config_index,
+        6 => .cp_length,
+        7 => .no_dl_frames,
+        8 => .no_antenna_ports,
+        9 => .sfn_init_time,
+        10 => .ng_ran_access_point_position,
+        11 => .prsmutingconfiguration,
+        12 => .prsid,
+        13 => .tpid,
+        14 => .tp_type,
+        15 => .crs_c_plength,
+        16 => .dl_bandwidth,
+        17 => .multipleprs_configurationsper_cell,
+        18 => .prs_occasion_group,
+        19 => .prs_frequency_hopping_configuration,
+        else => return b.fail(error.InvalidEnum),
+    };
 }
 
 pub fn validateImpl(v: *const OTDOA_Information_Item) runtime.Error!void { _ = v; }

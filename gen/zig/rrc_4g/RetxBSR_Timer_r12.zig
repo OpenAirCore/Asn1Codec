@@ -3,20 +3,42 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // RetxBSR_Timer_r12 is an ENUMERATED type
-pub const RetxBSR_Timer_r12 = i64;
+pub const RetxBSR_Timer_r12 = enum(i64) {
+    sf320 = 0,
+    sf640 = 1,
+    sf1280 = 2,
+    sf2560 = 3,
+    sf5120 = 4,
+    sf10240 = 5,
+    spare2 = 6,
+    spare1 = 7,
+};
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const RetxBSR_Timer_r12) runtime.Error!void {
     b.setPath("RetxBSR_Timer_r12");
-    try b.encodeEnumerated(v.*, 8);
+    const _int: i64 = @intFromEnum(v.*);
+    try b.encodeEnumerated(_int, 8);
 }
 
 pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!RetxBSR_Timer_r12 {
     try b.enter();
     defer b.leave();
     b.setPath("RetxBSR_Timer_r12");
-    return try b.decodeEnumerated(8);
+    const _raw = try b.decodeEnumerated(8);
+    return switch (_raw) {
+        0 => .sf320,
+        1 => .sf640,
+        2 => .sf1280,
+        3 => .sf2560,
+        4 => .sf5120,
+        5 => .sf10240,
+        6 => .spare2,
+        7 => .spare1,
+        else => return b.fail(error.InvalidEnum),
+    };
 }
 
 pub fn validateImpl(v: *const RetxBSR_Timer_r12) runtime.Error!void { _ = v; }

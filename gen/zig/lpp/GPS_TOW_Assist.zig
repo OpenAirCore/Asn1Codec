@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // GPS_TOW_Assist is a SEQUENCE OF type
 pub const GPS_TOW_Assist = []root.GPS_TOW_AssistElement;
@@ -11,7 +12,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const GPS_TOW_Assist) runtime.Error!v
     b.setPath("GPS_TOW_Assist");
     try runtime.encodeList(b, root.GPS_TOW_AssistElement, v.*, 1, 64, false, struct {
         fn item(enc: *runtime.Encoder, item_val: *const root.GPS_TOW_AssistElement) runtime.Error!void {
-            try root.encode_GPS_TOW_AssistElement(enc, &item_val.*);
+            try internal.encode_GPS_TOW_AssistElement(enc, &item_val.*);
         }
     }.item);
 }
@@ -22,7 +23,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!GPS_TOW_Assist {
     b.setPath("GPS_TOW_Assist");
     return try runtime.decodeList(b, root.GPS_TOW_AssistElement, 1, 64, false, struct {
         fn item(dec: *runtime.Decoder) runtime.Error!root.GPS_TOW_AssistElement {
-            return try root.decode_GPS_TOW_AssistElement(dec);
+            return try internal.decode_GPS_TOW_AssistElement(dec);
         }
     }.item);
 }

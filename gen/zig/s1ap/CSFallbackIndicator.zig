@@ -3,18 +3,24 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // CSFallbackIndicator is an ENUMERATED type
-pub const CSFallbackIndicator = i64;
+pub const CSFallbackIndicator = enum(i64) {
+    cs_fallback_required = 0,
+    cs_fallback_high_priority = 1,
+    _,
+};
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const CSFallbackIndicator) runtime.Error!void {
     b.setPath("CSFallbackIndicator");
-    if (v.* < 1) {
+    const _int: i64 = @intFromEnum(v.*);
+    if (_int < 1) {
         try b.encodeBoolean(false);
-        try b.encodeConstrainedInt(v.*, 0, 0);
+        try b.encodeConstrainedInt(_int, 0, 0);
     } else {
         try b.encodeBoolean(true);
-        try b.encodeNormallySmallLength(v.* - 1);
+        try b.encodeNormallySmallLength(_int - 1);
     }
 }
 
@@ -25,9 +31,14 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!CSFallbackIndicator {
     const ext = try b.decodeBoolean();
     if (ext) {
         const ns = try b.decodeNormallySmallLength();
-        return 1 + ns;
+        const _raw = std.math.add(i64, 1, ns) catch return b.fail(error.ConstraintViolation);
+        return @enumFromInt(_raw);
     }
-    return try b.decodeConstrainedInt(0, 0);
+    const _raw = try b.decodeConstrainedInt(0, 0);
+    return switch (_raw) {
+        0 => .cs_fallback_required,
+        else => return b.fail(error.InvalidEnum),
+    };
 }
 
 pub fn validateImpl(v: *const CSFallbackIndicator) runtime.Error!void { _ = v; }

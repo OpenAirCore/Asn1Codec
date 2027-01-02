@@ -3,33 +3,56 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
+
+pub const PosGapConfig_r17_Mgl_r17 = enum(i64) { ms1dot5 = 0, ms3 = 1, ms3dot5 = 2, ms4 = 3, ms5dot5 = 4, ms6 = 5, ms10 = 6, ms20 = 7, };
+pub const PosGapConfig_r17_Mgrp_r17 = enum(i64) { ms20 = 0, ms40 = 1, ms80 = 2, ms160 = 3, };
+pub const PosGapConfig_r17_Mgta_r17 = enum(i64) { ms0 = 0, ms0dot25 = 1, ms0dot5 = 2, };
+pub const PosGapConfig_r17_GapType_r17 = enum(i64) { per_ue = 0, per_fr1 = 1, per_fr2 = 2, };
 
 // PosGapConfig_r17 is a SEQUENCE type
 pub const PosGapConfig_r17 = struct {
     meas_pos_pre_config_gap_id_r17: root.MeasPosPreConfigGapId_r17 = 0,
     gap_offset_r17: i64 = 0,
-    mgl_r17: i64 = 0,
-    mgrp_r17: i64 = 0,
-    mgta_r17: i64 = 0,
-    gap_type_r17: i64 = 0,
+    mgl_r17: PosGapConfig_r17_Mgl_r17 = @as(PosGapConfig_r17_Mgl_r17, .ms1dot5),
+    mgrp_r17: PosGapConfig_r17_Mgrp_r17 = @as(PosGapConfig_r17_Mgrp_r17, .ms20),
+    mgta_r17: PosGapConfig_r17_Mgta_r17 = @as(PosGapConfig_r17_Mgta_r17, .ms0),
+    gap_type_r17: PosGapConfig_r17_GapType_r17 = @as(PosGapConfig_r17_GapType_r17, .per_ue),
     unknown_extension_payloads: []?[]u8 = &.{},
     unknown_extension_raw: runtime.BitString = .{},
     pub fn useTypedExtensions(self: *@This()) void { self.unknown_extension_raw = .{}; }
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
@@ -38,17 +61,21 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const PosGapConfig_r17) runtime.Error
     const has_extensions: bool = v.unknown_extension_payloads.len > 0 or v.unknown_extension_raw.bit_len > 0;
     try b.encodeBoolean(has_extensions);
     b.setPath("PosGapConfig_r17.measPosPreConfigGapId-r17");
-    try root.encode_MeasPosPreConfigGapId_r17(b, &v.meas_pos_pre_config_gap_id_r17);
+    try internal.encode_MeasPosPreConfigGapId_r17(b, &v.meas_pos_pre_config_gap_id_r17);
     b.setPath("PosGapConfig_r17.gapOffset-r17");
     try b.encodeConstrainedInt(@as(i64, v.gap_offset_r17), 0, 159);
     b.setPath("PosGapConfig_r17.mgl-r17");
-    try b.encodeEnumerated(@as(i64, v.mgl_r17), 8);
+    const _enum_int_321: i64 = @intFromEnum(v.mgl_r17);
+    try b.encodeEnumerated(_enum_int_321, 8);
     b.setPath("PosGapConfig_r17.mgrp-r17");
-    try b.encodeEnumerated(@as(i64, v.mgrp_r17), 4);
+    const _enum_int_322: i64 = @intFromEnum(v.mgrp_r17);
+    try b.encodeEnumerated(_enum_int_322, 4);
     b.setPath("PosGapConfig_r17.mgta-r17");
-    try b.encodeEnumerated(@as(i64, v.mgta_r17), 3);
+    const _enum_int_323: i64 = @intFromEnum(v.mgta_r17);
+    try b.encodeEnumerated(_enum_int_323, 3);
     b.setPath("PosGapConfig_r17.gapType-r17");
-    try b.encodeEnumerated(@as(i64, v.gap_type_r17), 3);
+    const _enum_int_324: i64 = @intFromEnum(v.gap_type_r17);
+    try b.encodeEnumerated(_enum_int_324, 3);
     if (has_extensions) {
         if (v.unknown_extension_raw.bit_len > 0) {
             try b.writeBitStringRaw(v.unknown_extension_raw);
@@ -81,17 +108,17 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!PosGapConfig_r17 {
     var v: PosGapConfig_r17 = .{};
     const has_extensions = try b.decodeBoolean();
     b.setPath("PosGapConfig_r17.measPosPreConfigGapId-r17");
-    v.meas_pos_pre_config_gap_id_r17 = try root.decode_MeasPosPreConfigGapId_r17(b);
+    v.meas_pos_pre_config_gap_id_r17 = try internal.decode_MeasPosPreConfigGapId_r17(b);
     b.setPath("PosGapConfig_r17.gapOffset-r17");
     v.gap_offset_r17 = try b.decodeConstrainedInt(0, 159);
     b.setPath("PosGapConfig_r17.mgl-r17");
-    v.mgl_r17 = try b.decodeEnumerated(8);
+    v.mgl_r17 = @enumFromInt(try b.decodeEnumerated(8));
     b.setPath("PosGapConfig_r17.mgrp-r17");
-    v.mgrp_r17 = try b.decodeEnumerated(4);
+    v.mgrp_r17 = @enumFromInt(try b.decodeEnumerated(4));
     b.setPath("PosGapConfig_r17.mgta-r17");
-    v.mgta_r17 = try b.decodeEnumerated(3);
+    v.mgta_r17 = @enumFromInt(try b.decodeEnumerated(3));
     b.setPath("PosGapConfig_r17.gapType-r17");
-    v.gap_type_r17 = try b.decodeEnumerated(3);
+    v.gap_type_r17 = @enumFromInt(try b.decodeEnumerated(3));
     v.unknown_extension_payloads = &.{};
     v.unknown_extension_raw = .{};
     if (has_extensions) {

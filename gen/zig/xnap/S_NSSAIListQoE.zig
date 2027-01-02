@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // S_NSSAIListQoE is a SEQUENCE OF type
 pub const S_NSSAIListQoE = []root.S_NSSAI;
@@ -11,7 +12,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const S_NSSAIListQoE) runtime.Error!v
     b.setPath("S_NSSAIListQoE");
     try runtime.encodeList(b, root.S_NSSAI, v.*, 1, root.maxnoofSNSSAIforQMC, false, struct {
         fn item(enc: *runtime.Encoder, item_val: *const root.S_NSSAI) runtime.Error!void {
-            try root.encode_S_NSSAI(enc, &item_val.*);
+            try internal.encode_S_NSSAI(enc, &item_val.*);
         }
     }.item);
 }
@@ -22,7 +23,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!S_NSSAIListQoE {
     b.setPath("S_NSSAIListQoE");
     return try runtime.decodeList(b, root.S_NSSAI, 1, root.maxnoofSNSSAIforQMC, false, struct {
         fn item(dec: *runtime.Decoder) runtime.Error!root.S_NSSAI {
-            return try root.decode_S_NSSAI(dec);
+            return try internal.decode_S_NSSAI(dec);
         }
     }.item);
 }

@@ -3,36 +3,54 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // UplinkS1cdma2000tunnellingIEs is an IE type of CLASS S1AP_PROTOCOL_IES
 pub const UplinkS1cdma2000tunnellingIEs = struct {
     id: root.ProtocolIE_ID = 0,
-    criticality: root.Criticality = 0,
+    criticality: root.Criticality = @as(root.Criticality, .reject),
     value: root.UplinkS1cdma2000tunnellingIEsValue = .{ .none = {} },
     unknown_value: ?[]u8 = null,
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const UplinkS1cdma2000tunnellingIEs) runtime.Error!void {
     b.setPath("UplinkS1cdma2000tunnellingIEs");
-    b.setIeContext(@as(i64, v.id), @as(i64, v.criticality));
-    try root.encode_ProtocolIE_ID(b, &v.id);
-    try root.encode_Criticality(b, &v.criticality);
+    b.setIeContext(@as(i64, v.id), @as(i64, @intFromEnum(v.criticality)));
+    try internal.encode_ProtocolIE_ID(b, &v.id);
+    try internal.encode_Criticality(b, &v.criticality);
     if (v.unknown_value) |data| {
         try b.encodeOctetString(data, 0, -1);
         return;
@@ -44,7 +62,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const UplinkS1cdma2000tunnellingIEs) 
             var child_storage = b.newChild();
             defer child_storage.deinit();
             const child = &child_storage;
-            try root.encode_MME_UE_S1AP_ID(child, payload);
+            try internal.encode_MME_UE_S1AP_ID(child, payload);
             if (b.encoding == .aper) b.alignToByte();
             try b.encodeOctetString(child.bytes(), 0, -1);
         },
@@ -53,7 +71,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const UplinkS1cdma2000tunnellingIEs) 
             var child_storage = b.newChild();
             defer child_storage.deinit();
             const child = &child_storage;
-            try root.encode_ENB_UE_S1AP_ID(child, payload);
+            try internal.encode_ENB_UE_S1AP_ID(child, payload);
             if (b.encoding == .aper) b.alignToByte();
             try b.encodeOctetString(child.bytes(), 0, -1);
         },
@@ -62,7 +80,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const UplinkS1cdma2000tunnellingIEs) 
             var child_storage = b.newChild();
             defer child_storage.deinit();
             const child = &child_storage;
-            try root.encode_Cdma2000RATType(child, payload);
+            try internal.encode_Cdma2000RATType(child, payload);
             if (b.encoding == .aper) b.alignToByte();
             try b.encodeOctetString(child.bytes(), 0, -1);
         },
@@ -71,7 +89,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const UplinkS1cdma2000tunnellingIEs) 
             var child_storage = b.newChild();
             defer child_storage.deinit();
             const child = &child_storage;
-            try root.encode_Cdma2000SectorID(child, payload);
+            try internal.encode_Cdma2000SectorID(child, payload);
             if (b.encoding == .aper) b.alignToByte();
             try b.encodeOctetString(child.bytes(), 0, -1);
         },
@@ -80,7 +98,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const UplinkS1cdma2000tunnellingIEs) 
             var child_storage = b.newChild();
             defer child_storage.deinit();
             const child = &child_storage;
-            try root.encode_Cdma2000HORequiredIndication(child, payload);
+            try internal.encode_Cdma2000HORequiredIndication(child, payload);
             if (b.encoding == .aper) b.alignToByte();
             try b.encodeOctetString(child.bytes(), 0, -1);
         },
@@ -89,7 +107,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const UplinkS1cdma2000tunnellingIEs) 
             var child_storage = b.newChild();
             defer child_storage.deinit();
             const child = &child_storage;
-            try root.encode_Cdma2000OneXSRVCCInfo(child, payload);
+            try internal.encode_Cdma2000OneXSRVCCInfo(child, payload);
             if (b.encoding == .aper) b.alignToByte();
             try b.encodeOctetString(child.bytes(), 0, -1);
         },
@@ -98,7 +116,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const UplinkS1cdma2000tunnellingIEs) 
             var child_storage = b.newChild();
             defer child_storage.deinit();
             const child = &child_storage;
-            try root.encode_Cdma2000OneXRAND(child, payload);
+            try internal.encode_Cdma2000OneXRAND(child, payload);
             if (b.encoding == .aper) b.alignToByte();
             try b.encodeOctetString(child.bytes(), 0, -1);
         },
@@ -107,7 +125,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const UplinkS1cdma2000tunnellingIEs) 
             var child_storage = b.newChild();
             defer child_storage.deinit();
             const child = &child_storage;
-            try root.encode_Cdma2000PDU(child, payload);
+            try internal.encode_Cdma2000PDU(child, payload);
             if (b.encoding == .aper) b.alignToByte();
             try b.encodeOctetString(child.bytes(), 0, -1);
         },
@@ -116,7 +134,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const UplinkS1cdma2000tunnellingIEs) 
             var child_storage = b.newChild();
             defer child_storage.deinit();
             const child = &child_storage;
-            try root.encode_EUTRANRoundTripDelayEstimationInfo(child, payload);
+            try internal.encode_EUTRANRoundTripDelayEstimationInfo(child, payload);
             if (b.encoding == .aper) b.alignToByte();
             try b.encodeOctetString(child.bytes(), 0, -1);
         },
@@ -128,10 +146,10 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!UplinkS1cdma2000tunnellingI
     defer b.leave();
     b.setPath("UplinkS1cdma2000tunnellingIEs");
     var v: UplinkS1cdma2000tunnellingIEs = .{};
-    v.id = try root.decode_ProtocolIE_ID(b);
-    v.criticality = try root.decode_Criticality(b);
-    b.setIeContext(@as(i64, v.id), @as(i64, v.criticality));
-    switch (@as(i64, v.id)) {
+    v.id = try internal.decode_ProtocolIE_ID(b);
+    v.criticality = try internal.decode_Criticality(b);
+    b.setIeContext(@as(i64, v.id), @as(i64, @intFromEnum(v.criticality)));
+    switch (v.id) {
         root.ProtocolIEID_id_MME_UE_S1AP_ID => {
             b.setPath("UplinkS1cdma2000tunnellingIEs.value.MME_UE_S1AP_ID");
             if (b.encoding == .aper) b.alignToByte();
@@ -139,7 +157,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!UplinkS1cdma2000tunnellingI
             var child_storage = b.child(data);
             const child = &child_storage;
             var val_tmp: root.MME_UE_S1AP_ID = undefined;
-            val_tmp = try root.decode_MME_UE_S1AP_ID(child);
+            val_tmp = try internal.decode_MME_UE_S1AP_ID(child);
             const ptr = try b.create(root.MME_UE_S1AP_ID);
             ptr.* = val_tmp;
             v.value = .{ .mme_ue_s1_ap_id = ptr };
@@ -151,7 +169,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!UplinkS1cdma2000tunnellingI
             var child_storage = b.child(data);
             const child = &child_storage;
             var val_tmp: root.ENB_UE_S1AP_ID = undefined;
-            val_tmp = try root.decode_ENB_UE_S1AP_ID(child);
+            val_tmp = try internal.decode_ENB_UE_S1AP_ID(child);
             const ptr = try b.create(root.ENB_UE_S1AP_ID);
             ptr.* = val_tmp;
             v.value = .{ .enb_ue_s1_ap_id = ptr };
@@ -163,7 +181,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!UplinkS1cdma2000tunnellingI
             var child_storage = b.child(data);
             const child = &child_storage;
             var val_tmp: root.Cdma2000RATType = undefined;
-            val_tmp = try root.decode_Cdma2000RATType(child);
+            val_tmp = try internal.decode_Cdma2000RATType(child);
             const ptr = try b.create(root.Cdma2000RATType);
             ptr.* = val_tmp;
             v.value = .{ .cdma2000_rat_type = ptr };
@@ -175,7 +193,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!UplinkS1cdma2000tunnellingI
             var child_storage = b.child(data);
             const child = &child_storage;
             var val_tmp: root.Cdma2000SectorID = undefined;
-            val_tmp = try root.decode_Cdma2000SectorID(child);
+            val_tmp = try internal.decode_Cdma2000SectorID(child);
             const ptr = try b.create(root.Cdma2000SectorID);
             ptr.* = val_tmp;
             v.value = .{ .cdma2000_sector_id = ptr };
@@ -187,7 +205,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!UplinkS1cdma2000tunnellingI
             var child_storage = b.child(data);
             const child = &child_storage;
             var val_tmp: root.Cdma2000HORequiredIndication = undefined;
-            val_tmp = try root.decode_Cdma2000HORequiredIndication(child);
+            val_tmp = try internal.decode_Cdma2000HORequiredIndication(child);
             const ptr = try b.create(root.Cdma2000HORequiredIndication);
             ptr.* = val_tmp;
             v.value = .{ .cdma2000_ho_required_indication = ptr };
@@ -199,7 +217,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!UplinkS1cdma2000tunnellingI
             var child_storage = b.child(data);
             const child = &child_storage;
             var val_tmp: root.Cdma2000OneXSRVCCInfo = undefined;
-            val_tmp = try root.decode_Cdma2000OneXSRVCCInfo(child);
+            val_tmp = try internal.decode_Cdma2000OneXSRVCCInfo(child);
             const ptr = try b.create(root.Cdma2000OneXSRVCCInfo);
             ptr.* = val_tmp;
             v.value = .{ .cdma2000_one_xsrvcc_info = ptr };
@@ -211,7 +229,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!UplinkS1cdma2000tunnellingI
             var child_storage = b.child(data);
             const child = &child_storage;
             var val_tmp: root.Cdma2000OneXRAND = undefined;
-            val_tmp = try root.decode_Cdma2000OneXRAND(child);
+            val_tmp = try internal.decode_Cdma2000OneXRAND(child);
             const ptr = try b.create(root.Cdma2000OneXRAND);
             ptr.* = val_tmp;
             v.value = .{ .cdma2000_one_xrand = ptr };
@@ -223,7 +241,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!UplinkS1cdma2000tunnellingI
             var child_storage = b.child(data);
             const child = &child_storage;
             var val_tmp: root.Cdma2000PDU = undefined;
-            val_tmp = try root.decode_Cdma2000PDU(child);
+            val_tmp = try internal.decode_Cdma2000PDU(child);
             const ptr = try b.create(root.Cdma2000PDU);
             ptr.* = val_tmp;
             v.value = .{ .cdma2000_pdu = ptr };
@@ -235,7 +253,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!UplinkS1cdma2000tunnellingI
             var child_storage = b.child(data);
             const child = &child_storage;
             var val_tmp: root.EUTRANRoundTripDelayEstimationInfo = undefined;
-            val_tmp = try root.decode_EUTRANRoundTripDelayEstimationInfo(child);
+            val_tmp = try internal.decode_EUTRANRoundTripDelayEstimationInfo(child);
             const ptr = try b.create(root.EUTRANRoundTripDelayEstimationInfo);
             ptr.* = val_tmp;
             v.value = .{ .eutran_round_trip_delay_estimation_info = ptr };
@@ -248,95 +266,95 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!UplinkS1cdma2000tunnellingI
 }
 
 pub fn validateImpl(v: *const UplinkS1cdma2000tunnellingIEs) runtime.Error!void {
-    switch (@as(i64, v.id)) {
+    switch (v.id) {
         root.ProtocolIEID_id_MME_UE_S1AP_ID => {
             switch (v.value) {
                 .mme_ue_s1_ap_id => |payload| {
-                    root.validate_MME_UE_S1AP_ID(payload) catch return error.ConstraintViolation;
+                    internal.validate_MME_UE_S1AP_ID(payload) catch return error.ConstraintViolation;
                 },
                 else => return error.ConstraintViolation,
             }
-            if (@as(i64, v.criticality) != root.CriticalityReject) return error.ConstraintViolation;
+            if (v.criticality != root.CriticalityReject) return error.ConstraintViolation;
             return;
         },
         root.ProtocolIEID_id_eNB_UE_S1AP_ID => {
             switch (v.value) {
                 .enb_ue_s1_ap_id => |payload| {
-                    root.validate_ENB_UE_S1AP_ID(payload) catch return error.ConstraintViolation;
+                    internal.validate_ENB_UE_S1AP_ID(payload) catch return error.ConstraintViolation;
                 },
                 else => return error.ConstraintViolation,
             }
-            if (@as(i64, v.criticality) != root.CriticalityReject) return error.ConstraintViolation;
+            if (v.criticality != root.CriticalityReject) return error.ConstraintViolation;
             return;
         },
         root.ProtocolIEID_id_cdma2000RATType => {
             switch (v.value) {
                 .cdma2000_rat_type => |payload| {
-                    root.validate_Cdma2000RATType(payload) catch return error.ConstraintViolation;
+                    internal.validate_Cdma2000RATType(payload) catch return error.ConstraintViolation;
                 },
                 else => return error.ConstraintViolation,
             }
-            if (@as(i64, v.criticality) != root.CriticalityReject) return error.ConstraintViolation;
+            if (v.criticality != root.CriticalityReject) return error.ConstraintViolation;
             return;
         },
         root.ProtocolIEID_id_cdma2000SectorID => {
             switch (v.value) {
                 .cdma2000_sector_id => |payload| {
-                    root.validate_Cdma2000SectorID(payload) catch return error.ConstraintViolation;
+                    internal.validate_Cdma2000SectorID(payload) catch return error.ConstraintViolation;
                 },
                 else => return error.ConstraintViolation,
             }
-            if (@as(i64, v.criticality) != root.CriticalityReject) return error.ConstraintViolation;
+            if (v.criticality != root.CriticalityReject) return error.ConstraintViolation;
             return;
         },
         root.ProtocolIEID_id_cdma2000HORequiredIndication => {
             switch (v.value) {
                 .cdma2000_ho_required_indication => |payload| {
-                    root.validate_Cdma2000HORequiredIndication(payload) catch return error.ConstraintViolation;
+                    internal.validate_Cdma2000HORequiredIndication(payload) catch return error.ConstraintViolation;
                 },
                 else => return error.ConstraintViolation,
             }
-            if (@as(i64, v.criticality) != root.CriticalityIgnore) return error.ConstraintViolation;
+            if (v.criticality != root.CriticalityIgnore) return error.ConstraintViolation;
             return;
         },
         root.ProtocolIEID_id_cdma2000OneXSRVCCInfo => {
             switch (v.value) {
                 .cdma2000_one_xsrvcc_info => |payload| {
-                    root.validate_Cdma2000OneXSRVCCInfo(payload) catch return error.ConstraintViolation;
+                    internal.validate_Cdma2000OneXSRVCCInfo(payload) catch return error.ConstraintViolation;
                 },
                 else => return error.ConstraintViolation,
             }
-            if (@as(i64, v.criticality) != root.CriticalityReject) return error.ConstraintViolation;
+            if (v.criticality != root.CriticalityReject) return error.ConstraintViolation;
             return;
         },
         root.ProtocolIEID_id_cdma2000OneXRAND => {
             switch (v.value) {
                 .cdma2000_one_xrand => |payload| {
-                    root.validate_Cdma2000OneXRAND(payload) catch return error.ConstraintViolation;
+                    internal.validate_Cdma2000OneXRAND(payload) catch return error.ConstraintViolation;
                 },
                 else => return error.ConstraintViolation,
             }
-            if (@as(i64, v.criticality) != root.CriticalityReject) return error.ConstraintViolation;
+            if (v.criticality != root.CriticalityReject) return error.ConstraintViolation;
             return;
         },
         root.ProtocolIEID_id_cdma2000PDU => {
             switch (v.value) {
                 .cdma2000_pdu => |payload| {
-                    root.validate_Cdma2000PDU(payload) catch return error.ConstraintViolation;
+                    internal.validate_Cdma2000PDU(payload) catch return error.ConstraintViolation;
                 },
                 else => return error.ConstraintViolation,
             }
-            if (@as(i64, v.criticality) != root.CriticalityReject) return error.ConstraintViolation;
+            if (v.criticality != root.CriticalityReject) return error.ConstraintViolation;
             return;
         },
         root.ProtocolIEID_id_EUTRANRoundTripDelayEstimationInfo => {
             switch (v.value) {
                 .eutran_round_trip_delay_estimation_info => |payload| {
-                    root.validate_EUTRANRoundTripDelayEstimationInfo(payload) catch return error.ConstraintViolation;
+                    internal.validate_EUTRANRoundTripDelayEstimationInfo(payload) catch return error.ConstraintViolation;
                 },
                 else => return error.ConstraintViolation,
             }
-            if (@as(i64, v.criticality) != root.CriticalityIgnore) return error.ConstraintViolation;
+            if (v.criticality != root.CriticalityIgnore) return error.ConstraintViolation;
             return;
         },
         else => {

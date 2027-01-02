@@ -3,18 +3,30 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // PosMeasurementType is an ENUMERATED type
-pub const PosMeasurementType = i64;
+pub const PosMeasurementType = enum(i64) {
+    gnb_rx_tx = 0,
+    ul_srs_rsrp = 1,
+    ul_aoa = 2,
+    ul_rtoa = 3,
+    multiple_ul_aoa = 4,
+    ul_srs_rsrpp = 5,
+    ul_rscp = 6,
+    ul_srs_tdct = 7,
+    _,
+};
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const PosMeasurementType) runtime.Error!void {
     b.setPath("PosMeasurementType");
-    if (v.* < 4) {
+    const _int: i64 = @intFromEnum(v.*);
+    if (_int < 4) {
         try b.encodeBoolean(false);
-        try b.encodeConstrainedInt(v.*, 0, 3);
+        try b.encodeConstrainedInt(_int, 0, 3);
     } else {
         try b.encodeBoolean(true);
-        try b.encodeNormallySmallLength(v.* - 4);
+        try b.encodeNormallySmallLength(_int - 4);
     }
 }
 
@@ -25,9 +37,17 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!PosMeasurementType {
     const ext = try b.decodeBoolean();
     if (ext) {
         const ns = try b.decodeNormallySmallLength();
-        return 4 + ns;
+        const _raw = std.math.add(i64, 4, ns) catch return b.fail(error.ConstraintViolation);
+        return @enumFromInt(_raw);
     }
-    return try b.decodeConstrainedInt(0, 3);
+    const _raw = try b.decodeConstrainedInt(0, 3);
+    return switch (_raw) {
+        0 => .gnb_rx_tx,
+        1 => .ul_srs_rsrp,
+        2 => .ul_aoa,
+        3 => .ul_rtoa,
+        else => return b.fail(error.InvalidEnum),
+    };
 }
 
 pub fn validateImpl(v: *const PosMeasurementType) runtime.Error!void { _ = v; }

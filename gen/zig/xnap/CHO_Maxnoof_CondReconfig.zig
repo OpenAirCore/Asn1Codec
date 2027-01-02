@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // CHO_Maxnoof_CondReconfig is an INTEGER type
 pub const CHO_Maxnoof_CondReconfig = i64;

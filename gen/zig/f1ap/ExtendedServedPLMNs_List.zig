@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // ExtendedServedPLMNs_List is a SEQUENCE OF type
 pub const ExtendedServedPLMNs_List = []root.ExtendedServedPLMNs_Item;
@@ -11,7 +12,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const ExtendedServedPLMNs_List) runti
     b.setPath("ExtendedServedPLMNs_List");
     try runtime.encodeList(b, root.ExtendedServedPLMNs_Item, v.*, 1, root.maxnoofExtendedBPLMNs, false, struct {
         fn item(enc: *runtime.Encoder, item_val: *const root.ExtendedServedPLMNs_Item) runtime.Error!void {
-            try root.encode_ExtendedServedPLMNs_Item(enc, &item_val.*);
+            try internal.encode_ExtendedServedPLMNs_Item(enc, &item_val.*);
         }
     }.item);
 }
@@ -22,7 +23,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!ExtendedServedPLMNs_List {
     b.setPath("ExtendedServedPLMNs_List");
     return try runtime.decodeList(b, root.ExtendedServedPLMNs_Item, 1, root.maxnoofExtendedBPLMNs, false, struct {
         fn item(dec: *runtime.Decoder) runtime.Error!root.ExtendedServedPLMNs_Item {
-            return try root.decode_ExtendedServedPLMNs_Item(dec);
+            return try internal.decode_ExtendedServedPLMNs_Item(dec);
         }
     }.item);
 }

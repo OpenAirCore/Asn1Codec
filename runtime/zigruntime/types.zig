@@ -5,6 +5,8 @@ pub const Allocator = std.mem.Allocator;
 pub const Error = error{
     OutOfMemory,
     BufferUnderflow,
+    BufferOverflow,
+    TrailingData,
     ConstraintViolation,
     ResourceLimit,
     InvalidChoice,
@@ -34,6 +36,10 @@ pub const Limits = struct {
 pub const DecodeOptions = struct {
     encoding: ?Encoding = null,
     limits: Limits = .{},
+    /// Run the generated `validate` pass after wire decoding.
+    validate_after_decode: bool = false,
+    /// Reject input that contains whole unconsumed trailing bytes.
+    require_full_input: bool = false,
 };
 
 pub const EncodeOptions = struct {

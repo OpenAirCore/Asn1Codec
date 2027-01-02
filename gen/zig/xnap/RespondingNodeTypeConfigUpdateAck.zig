@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // RespondingNodeTypeConfigUpdateAck is a CHOICE type
 pub const RespondingNodeTypeConfigUpdateAck = union(enum) {
@@ -11,20 +12,37 @@ pub const RespondingNodeTypeConfigUpdateAck = union(enum) {
     gnb: *root.RespondingNodeTypeConfigUpdateAck_gNB,
     choice_extension: []root.RespondingNodeTypeConfigUpdateAck_ExtIEs,
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
@@ -45,21 +63,21 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const RespondingNodeTypeConfigUpdateA
             runtime.ignore(payload);
             try b.encodeEnumerated(0, 3);
             b.setPath("RespondingNodeTypeConfigUpdateAck.ng-eNB");
-            try root.encode_RespondingNodeTypeConfigUpdateAck_ng_eNB(b, &payload.*);
+            try internal.encode_RespondingNodeTypeConfigUpdateAck_ng_eNB(b, &payload.*);
             return;
         },
         .gnb => |payload| {
             runtime.ignore(payload);
             try b.encodeEnumerated(1, 3);
             b.setPath("RespondingNodeTypeConfigUpdateAck.gNB");
-            try root.encode_RespondingNodeTypeConfigUpdateAck_gNB(b, &payload.*);
+            try internal.encode_RespondingNodeTypeConfigUpdateAck_gNB(b, &payload.*);
             return;
         },
         .choice_extension => |payload| {
             runtime.ignore(payload);
             try b.encodeEnumerated(2, 3);
             b.setPath("RespondingNodeTypeConfigUpdateAck.choice-extension");
-            try runtime.encodeList(b, root.RespondingNodeTypeConfigUpdateAck_ExtIEs, payload, 0, -1, false, root.encode_RespondingNodeTypeConfigUpdateAck_ExtIEs);
+            try runtime.encodeList(b, root.RespondingNodeTypeConfigUpdateAck_ExtIEs, payload, 0, -1, false, internal.encode_RespondingNodeTypeConfigUpdateAck_ExtIEs);
             return;
         },
     }
@@ -74,7 +92,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!RespondingNodeTypeConfigUpd
         0 => {
             b.setPath("RespondingNodeTypeConfigUpdateAck.ng-eNB");
             var _val: root.RespondingNodeTypeConfigUpdateAck_ng_eNB = undefined;
-            _val = try root.decode_RespondingNodeTypeConfigUpdateAck_ng_eNB(b);
+            _val = try internal.decode_RespondingNodeTypeConfigUpdateAck_ng_eNB(b);
             const _ptr = try b.create(root.RespondingNodeTypeConfigUpdateAck_ng_eNB);
             _ptr.* = _val;
             return .{ .ng_e_nb = _ptr };
@@ -82,7 +100,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!RespondingNodeTypeConfigUpd
         1 => {
             b.setPath("RespondingNodeTypeConfigUpdateAck.gNB");
             var _val: root.RespondingNodeTypeConfigUpdateAck_gNB = undefined;
-            _val = try root.decode_RespondingNodeTypeConfigUpdateAck_gNB(b);
+            _val = try internal.decode_RespondingNodeTypeConfigUpdateAck_gNB(b);
             const _ptr = try b.create(root.RespondingNodeTypeConfigUpdateAck_gNB);
             _ptr.* = _val;
             return .{ .gnb = _ptr };
@@ -90,7 +108,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!RespondingNodeTypeConfigUpd
         2 => {
             b.setPath("RespondingNodeTypeConfigUpdateAck.choice-extension");
             var _val: []root.RespondingNodeTypeConfigUpdateAck_ExtIEs = undefined;
-            _val = try runtime.decodeList(b, root.RespondingNodeTypeConfigUpdateAck_ExtIEs, 0, -1, false, root.decode_RespondingNodeTypeConfigUpdateAck_ExtIEs);
+            _val = try runtime.decodeList(b, root.RespondingNodeTypeConfigUpdateAck_ExtIEs, 0, -1, false, internal.decode_RespondingNodeTypeConfigUpdateAck_ExtIEs);
             return .{ .choice_extension = _val };
         },
         else => return b.fail(error.ConstraintViolation),

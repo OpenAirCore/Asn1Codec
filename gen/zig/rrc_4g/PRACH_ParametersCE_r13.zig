@@ -3,32 +3,56 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
+
+pub const PRACH_ParametersCE_r13_Prach_StartingSubframe_r13 = enum(i64) { sf2 = 0, sf4 = 1, sf8 = 2, sf16 = 3, sf32 = 4, sf64 = 5, sf128 = 6, sf256 = 7, };
+pub const PRACH_ParametersCE_r13_MaxNumPreambleAttemptCE_r13 = enum(i64) { n3 = 0, n4 = 1, n5 = 2, n6 = 3, n7 = 4, n8 = 5, n10 = 6, };
+pub const PRACH_ParametersCE_r13_NumRepetitionPerPreambleAttempt_r13 = enum(i64) { n1 = 0, n2 = 1, n4 = 2, n8 = 3, n16 = 4, n32 = 5, n64 = 6, n128 = 7, };
+pub const PRACH_ParametersCE_r13_Mpdcch_NumRepetition_RA_r13 = enum(i64) { r1 = 0, r2 = 1, r4 = 2, r8 = 3, r16 = 4, r32 = 5, r64 = 6, r128 = 7, r256 = 8, };
+pub const PRACH_ParametersCE_r13_Prach_HoppingConfig_r13 = enum(i64) { on = 0, off = 1, };
 
 // PRACH_ParametersCE_r13 is a SEQUENCE type
 pub const PRACH_ParametersCE_r13 = struct {
     prach_config_index_r13: i64 = 0,
     prach_freq_offset_r13: i64 = 0,
-    prach_starting_subframe_r13: ?i64 = null,
-    max_num_preamble_attempt_ce_r13: ?i64 = null,
-    num_repetition_per_preamble_attempt_r13: i64 = 0,
+    prach_starting_subframe_r13: ?PRACH_ParametersCE_r13_Prach_StartingSubframe_r13 = null,
+    max_num_preamble_attempt_ce_r13: ?PRACH_ParametersCE_r13_MaxNumPreambleAttemptCE_r13 = null,
+    num_repetition_per_preamble_attempt_r13: PRACH_ParametersCE_r13_NumRepetitionPerPreambleAttempt_r13 = @as(PRACH_ParametersCE_r13_NumRepetitionPerPreambleAttempt_r13, .n1),
     mpdcch_narrowbands_to_monitor_r13: []i64 = &.{},
-    mpdcch_num_repetition_ra_r13: i64 = 0,
-    prach_hopping_config_r13: i64 = 0,
+    mpdcch_num_repetition_ra_r13: PRACH_ParametersCE_r13_Mpdcch_NumRepetition_RA_r13 = @as(PRACH_ParametersCE_r13_Mpdcch_NumRepetition_RA_r13, .r1),
+    prach_hopping_config_r13: PRACH_ParametersCE_r13_Prach_HoppingConfig_r13 = @as(PRACH_ParametersCE_r13_Prach_HoppingConfig_r13, .on),
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
@@ -44,18 +68,21 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const PRACH_ParametersCE_r13) runtime
         b.setPath("PRACH_ParametersCE_r13.prach-StartingSubframe-r13");
         if (v.prach_starting_subframe_r13) |*val| {
             runtime.ignore(val);
-            try b.encodeEnumerated(@as(i64, val.*), 8);
+            const _enum_int_399: i64 = @intFromEnum(val.*);
+            try b.encodeEnumerated(_enum_int_399, 8);
         }
     }
     if (v.max_num_preamble_attempt_ce_r13 != null) {
         b.setPath("PRACH_ParametersCE_r13.maxNumPreambleAttemptCE-r13");
         if (v.max_num_preamble_attempt_ce_r13) |*val| {
             runtime.ignore(val);
-            try b.encodeEnumerated(@as(i64, val.*), 7);
+            const _enum_int_400: i64 = @intFromEnum(val.*);
+            try b.encodeEnumerated(_enum_int_400, 7);
         }
     }
     b.setPath("PRACH_ParametersCE_r13.numRepetitionPerPreambleAttempt-r13");
-    try b.encodeEnumerated(@as(i64, v.num_repetition_per_preamble_attempt_r13), 8);
+    const _enum_int_401: i64 = @intFromEnum(v.num_repetition_per_preamble_attempt_r13);
+    try b.encodeEnumerated(_enum_int_401, 8);
     b.setPath("PRACH_ParametersCE_r13.mpdcch-NarrowbandsToMonitor-r13");
     try runtime.encodeList(b, i64, v.mpdcch_narrowbands_to_monitor_r13, 1, 2, false, struct {
         fn item(enc: *runtime.Encoder, item_val: *const i64) runtime.Error!void {
@@ -63,9 +90,11 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const PRACH_ParametersCE_r13) runtime
         }
     }.item);
     b.setPath("PRACH_ParametersCE_r13.mpdcch-NumRepetition-RA-r13");
-    try b.encodeEnumerated(@as(i64, v.mpdcch_num_repetition_ra_r13), 9);
+    const _enum_int_402: i64 = @intFromEnum(v.mpdcch_num_repetition_ra_r13);
+    try b.encodeEnumerated(_enum_int_402, 9);
     b.setPath("PRACH_ParametersCE_r13.prach-HoppingConfig-r13");
-    try b.encodeEnumerated(@as(i64, v.prach_hopping_config_r13), 2);
+    const _enum_int_403: i64 = @intFromEnum(v.prach_hopping_config_r13);
+    try b.encodeEnumerated(_enum_int_403, 2);
 }
 
 pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!PRACH_ParametersCE_r13 {
@@ -81,18 +110,18 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!PRACH_ParametersCE_r13 {
     v.prach_freq_offset_r13 = try b.decodeConstrainedInt(0, 94);
     if (_p_2) {
         b.setPath("PRACH_ParametersCE_r13.prach-StartingSubframe-r13");
-        v.prach_starting_subframe_r13 = try b.decodeEnumerated(8);
+        v.prach_starting_subframe_r13 = @enumFromInt(try b.decodeEnumerated(8));
     } else {
         v.prach_starting_subframe_r13 = null;
     }
     if (_p_3) {
         b.setPath("PRACH_ParametersCE_r13.maxNumPreambleAttemptCE-r13");
-        v.max_num_preamble_attempt_ce_r13 = try b.decodeEnumerated(7);
+        v.max_num_preamble_attempt_ce_r13 = @enumFromInt(try b.decodeEnumerated(7));
     } else {
         v.max_num_preamble_attempt_ce_r13 = null;
     }
     b.setPath("PRACH_ParametersCE_r13.numRepetitionPerPreambleAttempt-r13");
-    v.num_repetition_per_preamble_attempt_r13 = try b.decodeEnumerated(8);
+    v.num_repetition_per_preamble_attempt_r13 = @enumFromInt(try b.decodeEnumerated(8));
     b.setPath("PRACH_ParametersCE_r13.mpdcch-NarrowbandsToMonitor-r13");
     v.mpdcch_narrowbands_to_monitor_r13 =  try runtime.decodeList(b, i64, 1, 2, false, struct {
         fn item(dec: *runtime.Decoder) runtime.Error!i64 {
@@ -100,9 +129,9 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!PRACH_ParametersCE_r13 {
         }
     }.item);
     b.setPath("PRACH_ParametersCE_r13.mpdcch-NumRepetition-RA-r13");
-    v.mpdcch_num_repetition_ra_r13 = try b.decodeEnumerated(9);
+    v.mpdcch_num_repetition_ra_r13 = @enumFromInt(try b.decodeEnumerated(9));
     b.setPath("PRACH_ParametersCE_r13.prach-HoppingConfig-r13");
-    v.prach_hopping_config_r13 = try b.decodeEnumerated(2);
+    v.prach_hopping_config_r13 = @enumFromInt(try b.decodeEnumerated(2));
     return v;
 }
 

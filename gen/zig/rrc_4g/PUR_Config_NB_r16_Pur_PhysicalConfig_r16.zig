@@ -3,6 +3,10 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
+
+pub const PUR_Config_NB_r16_Pur_PhysicalConfig_r16_Alpha_r16 = enum(i64) { al0 = 0, al04 = 1, al05 = 2, al06 = 3, al07 = 4, al08 = 5, al09 = 6, al1 = 7, };
+pub const PUR_Config_NB_r16_Pur_PhysicalConfig_r16_Npusch_CyclicShift_r16 = enum(i64) { n0 = 0, n6 = 1, };
 
 // PUR_Config_NB_r16_Pur_PhysicalConfig_r16 is a SEQUENCE type
 pub const PUR_Config_NB_r16_Pur_PhysicalConfig_r16 = struct {
@@ -12,47 +16,66 @@ pub const PUR_Config_NB_r16_Pur_PhysicalConfig_r16 = struct {
     npusch_sub_carrier_set_index_r16: root.PUR_Config_NB_r16_Pur_PhysicalConfig_r16_Npusch_SubCarrierSetIndex_r16 = .{ .none = {} },
     npusch_mcs_r16: root.PUR_Config_NB_r16_Pur_PhysicalConfig_r16_Npusch_MCS_r16 = .{ .none = {} },
     p0_ue_npusch_r16: i64 = 0,
-    alpha_r16: i64 = 0,
-    npusch_cyclic_shift_r16: i64 = 0,
+    alpha_r16: PUR_Config_NB_r16_Pur_PhysicalConfig_r16_Alpha_r16 = @as(PUR_Config_NB_r16_Pur_PhysicalConfig_r16_Alpha_r16, .al0),
+    npusch_cyclic_shift_r16: PUR_Config_NB_r16_Pur_PhysicalConfig_r16_Npusch_CyclicShift_r16 = @as(PUR_Config_NB_r16_Pur_PhysicalConfig_r16_Npusch_CyclicShift_r16, .n0),
     npdcch_config_r16: root.NPDCCH_ConfigDedicated_NB_r13 = .{},
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const PUR_Config_NB_r16_Pur_PhysicalConfig_r16) runtime.Error!void {
     b.setPath("PUR_Config_NB_r16_Pur_PhysicalConfig_r16");
     b.setPath("PUR_Config_NB_r16_Pur_PhysicalConfig_r16.carrierConfig-r16");
-    try root.encode_CarrierConfigDedicated_NB_r13(b, &v.carrier_config_r16);
+    try internal.encode_CarrierConfigDedicated_NB_r13(b, &v.carrier_config_r16);
     b.setPath("PUR_Config_NB_r16_Pur_PhysicalConfig_r16.npusch-NumRUsIndex-r16");
     try b.encodeConstrainedInt(@as(i64, v.npusch_num_r_us_index_r16), 0, 7);
     b.setPath("PUR_Config_NB_r16_Pur_PhysicalConfig_r16.npusch-NumRepetitionsIndex-r16");
     try b.encodeConstrainedInt(@as(i64, v.npusch_num_repetitions_index_r16), 0, 7);
     b.setPath("PUR_Config_NB_r16_Pur_PhysicalConfig_r16.npusch-SubCarrierSetIndex-r16");
-    try root.encode_PUR_Config_NB_r16_Pur_PhysicalConfig_r16_Npusch_SubCarrierSetIndex_r16(b, &v.npusch_sub_carrier_set_index_r16);
+    try internal.encode_PUR_Config_NB_r16_Pur_PhysicalConfig_r16_Npusch_SubCarrierSetIndex_r16(b, &v.npusch_sub_carrier_set_index_r16);
     b.setPath("PUR_Config_NB_r16_Pur_PhysicalConfig_r16.npusch-MCS-r16");
-    try root.encode_PUR_Config_NB_r16_Pur_PhysicalConfig_r16_Npusch_MCS_r16(b, &v.npusch_mcs_r16);
+    try internal.encode_PUR_Config_NB_r16_Pur_PhysicalConfig_r16_Npusch_MCS_r16(b, &v.npusch_mcs_r16);
     b.setPath("PUR_Config_NB_r16_Pur_PhysicalConfig_r16.p0-UE-NPUSCH-r16");
     try b.encodeConstrainedInt(@as(i64, v.p0_ue_npusch_r16), -8, 7);
     b.setPath("PUR_Config_NB_r16_Pur_PhysicalConfig_r16.alpha-r16");
-    try b.encodeEnumerated(@as(i64, v.alpha_r16), 8);
+    const _enum_int_2005: i64 = @intFromEnum(v.alpha_r16);
+    try b.encodeEnumerated(_enum_int_2005, 8);
     b.setPath("PUR_Config_NB_r16_Pur_PhysicalConfig_r16.npusch-CyclicShift-r16");
-    try b.encodeEnumerated(@as(i64, v.npusch_cyclic_shift_r16), 2);
+    const _enum_int_2006: i64 = @intFromEnum(v.npusch_cyclic_shift_r16);
+    try b.encodeEnumerated(_enum_int_2006, 2);
     b.setPath("PUR_Config_NB_r16_Pur_PhysicalConfig_r16.npdcch-Config-r16");
-    try root.encode_NPDCCH_ConfigDedicated_NB_r13(b, &v.npdcch_config_r16);
+    try internal.encode_NPDCCH_ConfigDedicated_NB_r13(b, &v.npdcch_config_r16);
 }
 
 pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!PUR_Config_NB_r16_Pur_PhysicalConfig_r16 {
@@ -61,23 +84,23 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!PUR_Config_NB_r16_Pur_Physi
     b.setPath("PUR_Config_NB_r16_Pur_PhysicalConfig_r16");
     var v: PUR_Config_NB_r16_Pur_PhysicalConfig_r16 = .{};
     b.setPath("PUR_Config_NB_r16_Pur_PhysicalConfig_r16.carrierConfig-r16");
-    v.carrier_config_r16 = try root.decode_CarrierConfigDedicated_NB_r13(b);
+    v.carrier_config_r16 = try internal.decode_CarrierConfigDedicated_NB_r13(b);
     b.setPath("PUR_Config_NB_r16_Pur_PhysicalConfig_r16.npusch-NumRUsIndex-r16");
     v.npusch_num_r_us_index_r16 = try b.decodeConstrainedInt(0, 7);
     b.setPath("PUR_Config_NB_r16_Pur_PhysicalConfig_r16.npusch-NumRepetitionsIndex-r16");
     v.npusch_num_repetitions_index_r16 = try b.decodeConstrainedInt(0, 7);
     b.setPath("PUR_Config_NB_r16_Pur_PhysicalConfig_r16.npusch-SubCarrierSetIndex-r16");
-    v.npusch_sub_carrier_set_index_r16 = try root.decode_PUR_Config_NB_r16_Pur_PhysicalConfig_r16_Npusch_SubCarrierSetIndex_r16(b);
+    v.npusch_sub_carrier_set_index_r16 = try internal.decode_PUR_Config_NB_r16_Pur_PhysicalConfig_r16_Npusch_SubCarrierSetIndex_r16(b);
     b.setPath("PUR_Config_NB_r16_Pur_PhysicalConfig_r16.npusch-MCS-r16");
-    v.npusch_mcs_r16 = try root.decode_PUR_Config_NB_r16_Pur_PhysicalConfig_r16_Npusch_MCS_r16(b);
+    v.npusch_mcs_r16 = try internal.decode_PUR_Config_NB_r16_Pur_PhysicalConfig_r16_Npusch_MCS_r16(b);
     b.setPath("PUR_Config_NB_r16_Pur_PhysicalConfig_r16.p0-UE-NPUSCH-r16");
     v.p0_ue_npusch_r16 = try b.decodeConstrainedInt(-8, 7);
     b.setPath("PUR_Config_NB_r16_Pur_PhysicalConfig_r16.alpha-r16");
-    v.alpha_r16 = try b.decodeEnumerated(8);
+    v.alpha_r16 = @enumFromInt(try b.decodeEnumerated(8));
     b.setPath("PUR_Config_NB_r16_Pur_PhysicalConfig_r16.npusch-CyclicShift-r16");
-    v.npusch_cyclic_shift_r16 = try b.decodeEnumerated(2);
+    v.npusch_cyclic_shift_r16 = @enumFromInt(try b.decodeEnumerated(2));
     b.setPath("PUR_Config_NB_r16_Pur_PhysicalConfig_r16.npdcch-Config-r16");
-    v.npdcch_config_r16 = try root.decode_NPDCCH_ConfigDedicated_NB_r13(b);
+    v.npdcch_config_r16 = try internal.decode_NPDCCH_ConfigDedicated_NB_r13(b);
     return v;
 }
 

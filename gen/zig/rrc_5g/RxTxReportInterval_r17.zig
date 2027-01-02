@@ -3,20 +3,58 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // RxTxReportInterval_r17 is an ENUMERATED type
-pub const RxTxReportInterval_r17 = i64;
+pub const RxTxReportInterval_r17 = enum(i64) {
+    ms80 = 0,
+    ms120 = 1,
+    ms160 = 2,
+    ms240 = 3,
+    ms320 = 4,
+    ms480 = 5,
+    ms640 = 6,
+    ms1024 = 7,
+    ms1280 = 8,
+    ms2048 = 9,
+    ms2560 = 10,
+    ms5120 = 11,
+    spare4 = 12,
+    spare3 = 13,
+    spare2 = 14,
+    spare1 = 15,
+};
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const RxTxReportInterval_r17) runtime.Error!void {
     b.setPath("RxTxReportInterval_r17");
-    try b.encodeEnumerated(v.*, 16);
+    const _int: i64 = @intFromEnum(v.*);
+    try b.encodeEnumerated(_int, 16);
 }
 
 pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!RxTxReportInterval_r17 {
     try b.enter();
     defer b.leave();
     b.setPath("RxTxReportInterval_r17");
-    return try b.decodeEnumerated(16);
+    const _raw = try b.decodeEnumerated(16);
+    return switch (_raw) {
+        0 => .ms80,
+        1 => .ms120,
+        2 => .ms160,
+        3 => .ms240,
+        4 => .ms320,
+        5 => .ms480,
+        6 => .ms640,
+        7 => .ms1024,
+        8 => .ms1280,
+        9 => .ms2048,
+        10 => .ms2560,
+        11 => .ms5120,
+        12 => .spare4,
+        13 => .spare3,
+        14 => .spare2,
+        15 => .spare1,
+        else => return b.fail(error.InvalidEnum),
+    };
 }
 
 pub fn validateImpl(v: *const RxTxReportInterval_r17) runtime.Error!void { _ = v; }

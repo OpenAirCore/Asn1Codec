@@ -3,27 +3,49 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
+
+pub const BandParameters_v1610_IntraFreqDAPS_r16_IntraFreqAsyncDAPS_r16 = enum(i64) { supported = 0, };
+pub const BandParameters_v1610_IntraFreqDAPS_r16_Dummy = enum(i64) { supported = 0, };
+pub const BandParameters_v1610_IntraFreqDAPS_r16_IntraFreqTwoTAGs_DAPS_r16 = enum(i64) { supported = 0, };
 
 // BandParameters_v1610_IntraFreqDAPS_r16 is a SEQUENCE type
 pub const BandParameters_v1610_IntraFreqDAPS_r16 = struct {
-    intra_freq_async_daps_r16: ?i64 = null,
-    dummy: ?i64 = null,
-    intra_freq_two_ta_gs_daps_r16: ?i64 = null,
+    intra_freq_async_daps_r16: ?BandParameters_v1610_IntraFreqDAPS_r16_IntraFreqAsyncDAPS_r16 = null,
+    dummy: ?BandParameters_v1610_IntraFreqDAPS_r16_Dummy = null,
+    intra_freq_two_ta_gs_daps_r16: ?BandParameters_v1610_IntraFreqDAPS_r16_IntraFreqTwoTAGs_DAPS_r16 = null,
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
@@ -36,21 +58,24 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const BandParameters_v1610_IntraFreqD
         b.setPath("BandParameters_v1610_IntraFreqDAPS_r16.intraFreqAsyncDAPS-r16");
         if (v.intra_freq_async_daps_r16) |*val| {
             runtime.ignore(val);
-            try b.encodeEnumerated(@as(i64, val.*), 1);
+            const _enum_int_1908: i64 = @intFromEnum(val.*);
+            try b.encodeEnumerated(_enum_int_1908, 1);
         }
     }
     if (v.dummy != null) {
         b.setPath("BandParameters_v1610_IntraFreqDAPS_r16.dummy");
         if (v.dummy) |*val| {
             runtime.ignore(val);
-            try b.encodeEnumerated(@as(i64, val.*), 1);
+            const _enum_int_1909: i64 = @intFromEnum(val.*);
+            try b.encodeEnumerated(_enum_int_1909, 1);
         }
     }
     if (v.intra_freq_two_ta_gs_daps_r16 != null) {
         b.setPath("BandParameters_v1610_IntraFreqDAPS_r16.intraFreqTwoTAGs-DAPS-r16");
         if (v.intra_freq_two_ta_gs_daps_r16) |*val| {
             runtime.ignore(val);
-            try b.encodeEnumerated(@as(i64, val.*), 1);
+            const _enum_int_1910: i64 = @intFromEnum(val.*);
+            try b.encodeEnumerated(_enum_int_1910, 1);
         }
     }
 }
@@ -65,19 +90,19 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!BandParameters_v1610_IntraF
     const _p_2 = try b.decodeBoolean();
     if (_p_0) {
         b.setPath("BandParameters_v1610_IntraFreqDAPS_r16.intraFreqAsyncDAPS-r16");
-        v.intra_freq_async_daps_r16 = try b.decodeEnumerated(1);
+        v.intra_freq_async_daps_r16 = @enumFromInt(try b.decodeEnumerated(1));
     } else {
         v.intra_freq_async_daps_r16 = null;
     }
     if (_p_1) {
         b.setPath("BandParameters_v1610_IntraFreqDAPS_r16.dummy");
-        v.dummy = try b.decodeEnumerated(1);
+        v.dummy = @enumFromInt(try b.decodeEnumerated(1));
     } else {
         v.dummy = null;
     }
     if (_p_2) {
         b.setPath("BandParameters_v1610_IntraFreqDAPS_r16.intraFreqTwoTAGs-DAPS-r16");
-        v.intra_freq_two_ta_gs_daps_r16 = try b.decodeEnumerated(1);
+        v.intra_freq_two_ta_gs_daps_r16 = @enumFromInt(try b.decodeEnumerated(1));
     } else {
         v.intra_freq_two_ta_gs_daps_r16 = null;
     }

@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // AS_Config is a SEQUENCE type
 pub const AS_Config = struct {
@@ -27,28 +28,45 @@ pub const AS_Config = struct {
     as_config_nr_v1620: ?root.AS_ConfigNR_v1620 = null,
     unknown_extension_payloads: []?[]u8 = &.{},
     unknown_extension_raw: runtime.BitString = .{},
-    pub fn setSourceSystemInformationBlockType1ExtRaw(self: *@This(), data: []const u8) runtime.Error!void { self.source_system_information_block_type1_ext_raw = data; self.source_system_information_block_type1_ext = null; }
+    pub fn setSourceSystemInformationBlockType1ExtRaw(self: *@This(), data: []const u8) void { self.source_system_information_block_type1_ext_raw = data; self.source_system_information_block_type1_ext = null; }
     pub fn getSourceSystemInformationBlockType1ExtRaw(self: *const @This()) ?[]const u8 { return self.source_system_information_block_type1_ext_raw; }
     pub fn useSourceSystemInformationBlockType1ExtTyped(self: *@This()) void { self.source_system_information_block_type1_ext_raw = null; self.source_system_information_block_type1_ext_raw_decode_error = null; }
     pub fn SourceSystemInformationBlockType1ExtDecodeError(self: *const @This()) ?runtime.Error { return self.source_system_information_block_type1_ext_raw_decode_error; }
-    pub fn setContainingRaw(self: *@This(), data: []const u8) runtime.Error!void { return self.setSourceSystemInformationBlockType1ExtRaw(data); }
+    pub fn setContainingRaw(self: *@This(), data: []const u8) void { self.setSourceSystemInformationBlockType1ExtRaw(data); }
     pub fn getContainingRaw(self: *const @This()) ?[]const u8 { return self.getSourceSystemInformationBlockType1ExtRaw(); }
     pub fn useTypedExtensions(self: *@This()) void { self.unknown_extension_raw = .{}; }
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
@@ -65,23 +83,23 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const AS_Config) runtime.Error!void {
     if (!has_extensions) has_extensions = v.as_config_nr_v1620 != null;
     try b.encodeBoolean(has_extensions);
     b.setPath("AS_Config.sourceMeasConfig");
-    try root.encode_MeasConfig(b, &v.source_meas_config);
+    try internal.encode_MeasConfig(b, &v.source_meas_config);
     b.setPath("AS_Config.sourceRadioResourceConfig");
-    try root.encode_RadioResourceConfigDedicated(b, &v.source_radio_resource_config);
+    try internal.encode_RadioResourceConfigDedicated(b, &v.source_radio_resource_config);
     b.setPath("AS_Config.sourceSecurityAlgorithmConfig");
-    try root.encode_SecurityAlgorithmConfig(b, &v.source_security_algorithm_config);
+    try internal.encode_SecurityAlgorithmConfig(b, &v.source_security_algorithm_config);
     b.setPath("AS_Config.sourceUE-Identity");
-    try root.encode_C_RNTI(b, &v.source_ue_identity);
+    try internal.encode_C_RNTI(b, &v.source_ue_identity);
     b.setPath("AS_Config.sourceMasterInformationBlock");
-    try root.encode_MasterInformationBlock(b, &v.source_master_information_block);
+    try internal.encode_MasterInformationBlock(b, &v.source_master_information_block);
     b.setPath("AS_Config.sourceSystemInformationBlockType1");
-    try root.encode_SystemInformationBlockType1(b, &v.source_system_information_block_type1);
+    try internal.encode_SystemInformationBlockType1(b, &v.source_system_information_block_type1);
     b.setPath("AS_Config.sourceSystemInformationBlockType2");
-    try root.encode_SystemInformationBlockType2(b, &v.source_system_information_block_type2);
+    try internal.encode_SystemInformationBlockType2(b, &v.source_system_information_block_type2);
     b.setPath("AS_Config.antennaInfoCommon");
-    try root.encode_AntennaInfoCommon(b, &v.antenna_info_common);
+    try internal.encode_AntennaInfoCommon(b, &v.antenna_info_common);
     b.setPath("AS_Config.sourceDl-CarrierFreq");
-    try root.encode_ARFCN_ValueEUTRA(b, &v.source_dl_carrier_freq);
+    try internal.encode_ARFCN_ValueEUTRA(b, &v.source_dl_carrier_freq);
     if (has_extensions) {
         var ext_count: usize = 7;
         if (v.unknown_extension_payloads.len > ext_count) ext_count = v.unknown_extension_payloads.len;
@@ -108,7 +126,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const AS_Config) runtime.Error!void {
             if ((v.source_system_information_block_type1_ext != null or v.source_system_information_block_type1_ext_raw != null)) {
                 group_payload_0.setPath("AS_Config.sourceSystemInformationBlockType1Ext");
                 if (v.source_system_information_block_type1_ext != null) {
-                    try root.encode_SystemInformationBlockType1_v890_IEs(group_payload_0, v.source_system_information_block_type1_ext.?);
+                    try internal.encode_SystemInformationBlockType1_v890_IEs(group_payload_0, v.source_system_information_block_type1_ext.?);
                 } else if (v.source_system_information_block_type1_ext_raw) |raw_data| {
                     try group_payload_0.encodeOctetString(raw_data, 0, -1);
                 } else {
@@ -116,7 +134,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const AS_Config) runtime.Error!void {
                 }
             }
             group_payload_0.setPath("AS_Config.sourceOtherConfig-r9");
-            try root.encode_OtherConfig_r9(group_payload_0, &v.source_other_config_r9);
+            try internal.encode_OtherConfig_r9(group_payload_0, &v.source_other_config_r9);
             const _group_bytes = group_payload_0.bytes();
             if (ext_owned[0]) { if (ext_payloads[0]) |old| b.allocator.free(old); }
             if (_group_bytes.len == 0) {
@@ -135,7 +153,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const AS_Config) runtime.Error!void {
                 group_payload_1.setPath("AS_Config.sourceSCellConfigList-r10");
                 if (v.source_s_cell_config_list_r10) |*val| {
                     runtime.ignore(val);
-                    try root.encode_SCellToAddModList_r10(group_payload_1, &val.*);
+                    try internal.encode_SCellToAddModList_r10(group_payload_1, &val.*);
                 }
             }
             const _group_bytes = group_payload_1.bytes();
@@ -156,7 +174,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const AS_Config) runtime.Error!void {
                 group_payload_2.setPath("AS_Config.sourceConfigSCG-r12");
                 if (v.source_config_scg_r12) |*val| {
                     runtime.ignore(val);
-                    try root.encode_SCG_Config_r12(group_payload_2, &val.*);
+                    try internal.encode_SCG_Config_r12(group_payload_2, &val.*);
                 }
             }
             const _group_bytes = group_payload_2.bytes();
@@ -177,7 +195,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const AS_Config) runtime.Error!void {
                 group_payload_3.setPath("AS_Config.as-ConfigNR-r15");
                 if (v.as_config_nr_r15) |*val| {
                     runtime.ignore(val);
-                    try root.encode_AS_ConfigNR_r15(group_payload_3, &val.*);
+                    try internal.encode_AS_ConfigNR_r15(group_payload_3, &val.*);
                 }
             }
             const _group_bytes = group_payload_3.bytes();
@@ -198,7 +216,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const AS_Config) runtime.Error!void {
                 group_payload_4.setPath("AS_Config.as-Config-v1550");
                 if (v.as_config_v1550) |*val| {
                     runtime.ignore(val);
-                    try root.encode_AS_Config_v1550(group_payload_4, &val.*);
+                    try internal.encode_AS_Config_v1550(group_payload_4, &val.*);
                 }
             }
             const _group_bytes = group_payload_4.bytes();
@@ -219,7 +237,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const AS_Config) runtime.Error!void {
                 group_payload_5.setPath("AS_Config.as-ConfigNR-v1570");
                 if (v.as_config_nr_v1570) |*val| {
                     runtime.ignore(val);
-                    try root.encode_AS_ConfigNR_v1570(group_payload_5, &val.*);
+                    try internal.encode_AS_ConfigNR_v1570(group_payload_5, &val.*);
                 }
             }
             const _group_bytes = group_payload_5.bytes();
@@ -240,7 +258,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const AS_Config) runtime.Error!void {
                 group_payload_6.setPath("AS_Config.as-ConfigNR-v1620");
                 if (v.as_config_nr_v1620) |*val| {
                     runtime.ignore(val);
-                    try root.encode_AS_ConfigNR_v1620(group_payload_6, &val.*);
+                    try internal.encode_AS_ConfigNR_v1620(group_payload_6, &val.*);
                 }
             }
             const _group_bytes = group_payload_6.bytes();
@@ -269,23 +287,23 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!AS_Config {
     var v: AS_Config = .{};
     const has_extensions = try b.decodeBoolean();
     b.setPath("AS_Config.sourceMeasConfig");
-    v.source_meas_config = try root.decode_MeasConfig(b);
+    v.source_meas_config = try internal.decode_MeasConfig(b);
     b.setPath("AS_Config.sourceRadioResourceConfig");
-    v.source_radio_resource_config = try root.decode_RadioResourceConfigDedicated(b);
+    v.source_radio_resource_config = try internal.decode_RadioResourceConfigDedicated(b);
     b.setPath("AS_Config.sourceSecurityAlgorithmConfig");
-    v.source_security_algorithm_config = try root.decode_SecurityAlgorithmConfig(b);
+    v.source_security_algorithm_config = try internal.decode_SecurityAlgorithmConfig(b);
     b.setPath("AS_Config.sourceUE-Identity");
-    v.source_ue_identity = try root.decode_C_RNTI(b);
+    v.source_ue_identity = try internal.decode_C_RNTI(b);
     b.setPath("AS_Config.sourceMasterInformationBlock");
-    v.source_master_information_block = try root.decode_MasterInformationBlock(b);
+    v.source_master_information_block = try internal.decode_MasterInformationBlock(b);
     b.setPath("AS_Config.sourceSystemInformationBlockType1");
-    v.source_system_information_block_type1 = try root.decode_SystemInformationBlockType1(b);
+    v.source_system_information_block_type1 = try internal.decode_SystemInformationBlockType1(b);
     b.setPath("AS_Config.sourceSystemInformationBlockType2");
-    v.source_system_information_block_type2 = try root.decode_SystemInformationBlockType2(b);
+    v.source_system_information_block_type2 = try internal.decode_SystemInformationBlockType2(b);
     b.setPath("AS_Config.antennaInfoCommon");
-    v.antenna_info_common = try root.decode_AntennaInfoCommon(b);
+    v.antenna_info_common = try internal.decode_AntennaInfoCommon(b);
     b.setPath("AS_Config.sourceDl-CarrierFreq");
-    v.source_dl_carrier_freq = try root.decode_ARFCN_ValueEUTRA(b);
+    v.source_dl_carrier_freq = try internal.decode_ARFCN_ValueEUTRA(b);
     v.unknown_extension_payloads = &.{};
     v.unknown_extension_raw = .{};
     v.source_system_information_block_type1_ext = null;
@@ -322,7 +340,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!AS_Config {
                     if (p_0) {
                         payload.setPath("AS_Config.sourceSystemInformationBlockType1Ext");
                         payload.setPath("AS_Config.sourceSystemInformationBlockType1Ext");
-                        const const_val_source_system_information_block_type1_ext = try root.decode_SystemInformationBlockType1_v890_IEs(payload);
+                        const const_val_source_system_information_block_type1_ext = try internal.decode_SystemInformationBlockType1_v890_IEs(payload);
                         const const_val_source_system_information_block_type1_ext_ptr = try payload.create(root.SystemInformationBlockType1_v890_IEs);
                         const_val_source_system_information_block_type1_ext_ptr.* = const_val_source_system_information_block_type1_ext;
                         v.source_system_information_block_type1_ext = const_val_source_system_information_block_type1_ext_ptr;
@@ -331,13 +349,13 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!AS_Config {
                         v.source_system_information_block_type1_ext = null;
                     }
                     payload.setPath("AS_Config.sourceOtherConfig-r9");
-                    v.source_other_config_r9 = try root.decode_OtherConfig_r9(payload);
+                    v.source_other_config_r9 = try internal.decode_OtherConfig_r9(payload);
                 },
                 1 => {
                     const p_0 = try payload.decodeBoolean();
                     if (p_0) {
                         payload.setPath("AS_Config.sourceSCellConfigList-r10");
-                        v.source_s_cell_config_list_r10 = try root.decode_SCellToAddModList_r10(payload);
+                        v.source_s_cell_config_list_r10 = try internal.decode_SCellToAddModList_r10(payload);
                     } else {
                         v.source_s_cell_config_list_r10 = null;
                     }
@@ -346,7 +364,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!AS_Config {
                     const p_0 = try payload.decodeBoolean();
                     if (p_0) {
                         payload.setPath("AS_Config.sourceConfigSCG-r12");
-                        v.source_config_scg_r12 = try root.decode_SCG_Config_r12(payload);
+                        v.source_config_scg_r12 = try internal.decode_SCG_Config_r12(payload);
                     } else {
                         v.source_config_scg_r12 = null;
                     }
@@ -355,7 +373,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!AS_Config {
                     const p_0 = try payload.decodeBoolean();
                     if (p_0) {
                         payload.setPath("AS_Config.as-ConfigNR-r15");
-                        v.as_config_nr_r15 = try root.decode_AS_ConfigNR_r15(payload);
+                        v.as_config_nr_r15 = try internal.decode_AS_ConfigNR_r15(payload);
                     } else {
                         v.as_config_nr_r15 = null;
                     }
@@ -364,7 +382,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!AS_Config {
                     const p_0 = try payload.decodeBoolean();
                     if (p_0) {
                         payload.setPath("AS_Config.as-Config-v1550");
-                        v.as_config_v1550 = try root.decode_AS_Config_v1550(payload);
+                        v.as_config_v1550 = try internal.decode_AS_Config_v1550(payload);
                     } else {
                         v.as_config_v1550 = null;
                     }
@@ -373,7 +391,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!AS_Config {
                     const p_0 = try payload.decodeBoolean();
                     if (p_0) {
                         payload.setPath("AS_Config.as-ConfigNR-v1570");
-                        v.as_config_nr_v1570 = try root.decode_AS_ConfigNR_v1570(payload);
+                        v.as_config_nr_v1570 = try internal.decode_AS_ConfigNR_v1570(payload);
                     } else {
                         v.as_config_nr_v1570 = null;
                     }
@@ -382,7 +400,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!AS_Config {
                     const p_0 = try payload.decodeBoolean();
                     if (p_0) {
                         payload.setPath("AS_Config.as-ConfigNR-v1620");
-                        v.as_config_nr_v1620 = try root.decode_AS_ConfigNR_v1620(payload);
+                        v.as_config_nr_v1620 = try internal.decode_AS_ConfigNR_v1620(payload);
                     } else {
                         v.as_config_nr_v1620 = null;
                     }

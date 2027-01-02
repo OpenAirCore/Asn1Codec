@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // NRCarrierList is a SEQUENCE OF type
 pub const NRCarrierList = []root.NRCarrierItem;
@@ -11,7 +12,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const NRCarrierList) runtime.Error!vo
     b.setPath("NRCarrierList");
     try runtime.encodeList(b, root.NRCarrierItem, v.*, 1, root.maxnoofNRSCSs, false, struct {
         fn item(enc: *runtime.Encoder, item_val: *const root.NRCarrierItem) runtime.Error!void {
-            try root.encode_NRCarrierItem(enc, &item_val.*);
+            try internal.encode_NRCarrierItem(enc, &item_val.*);
         }
     }.item);
 }
@@ -22,7 +23,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!NRCarrierList {
     b.setPath("NRCarrierList");
     return try runtime.decodeList(b, root.NRCarrierItem, 1, root.maxnoofNRSCSs, false, struct {
         fn item(dec: *runtime.Decoder) runtime.Error!root.NRCarrierItem {
-            return try root.decode_NRCarrierItem(dec);
+            return try internal.decode_NRCarrierItem(dec);
         }
     }.item);
 }

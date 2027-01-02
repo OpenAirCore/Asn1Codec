@@ -3,31 +3,51 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
+
+pub const MRBForwardingResourceRequest_Item_MrbForwardingAddressRequest = enum(i64) { request = 0, _, };
 
 // MRBForwardingResourceRequest_Item is a SEQUENCE type
 pub const MRBForwardingResourceRequest_Item = struct {
     mrb_id: root.MRB_ID = 0,
     mrb_progress_request_type: ?root.MRB_ProgressInformationType = null,
-    mrb_forwarding_address_request: ?i64 = null,
+    mrb_forwarding_address_request: ?MRBForwardingResourceRequest_Item_MrbForwardingAddressRequest = null,
     ie_extensions: ?[]root.MRBForwardingResourceRequest_Item_ExtIEs = null,
     unknown_extension_payloads: []?[]u8 = &.{},
     unknown_extension_raw: runtime.BitString = .{},
     pub fn useTypedExtensions(self: *@This()) void { self.unknown_extension_raw = .{}; }
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
@@ -39,24 +59,25 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const MRBForwardingResourceRequest_It
     try b.encodeBoolean(v.mrb_forwarding_address_request != null);
     try b.encodeBoolean(v.ie_extensions != null);
     b.setPath("MRBForwardingResourceRequest_Item.mrb-ID");
-    try root.encode_MRB_ID(b, &v.mrb_id);
+    try internal.encode_MRB_ID(b, &v.mrb_id);
     if (v.mrb_progress_request_type != null) {
         b.setPath("MRBForwardingResourceRequest_Item.mrbProgressRequestType");
         if (v.mrb_progress_request_type) |*val| {
             runtime.ignore(val);
-            try root.encode_MRB_ProgressInformationType(b, &val.*);
+            try internal.encode_MRB_ProgressInformationType(b, &val.*);
         }
     }
     if (v.mrb_forwarding_address_request != null) {
         b.setPath("MRBForwardingResourceRequest_Item.mrbForwardingAddressRequest");
         if (v.mrb_forwarding_address_request) |*val| {
             runtime.ignore(val);
-            if (val.* < 1) {
+            const _enum_int_62: i64 = @intFromEnum(val.*);
+            if (_enum_int_62 < 1) {
                 try b.encodeBoolean(false);
-                try b.encodeConstrainedInt(@as(i64, val.*), 0, 0);
+                try b.encodeConstrainedInt(_enum_int_62, 0, 0);
             } else {
                 try b.encodeBoolean(true);
-                try b.encodeNormallySmallLength(@as(i64, val.*) - 1);
+                try b.encodeNormallySmallLength(_enum_int_62 - 1);
             }
         }
     }
@@ -64,7 +85,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const MRBForwardingResourceRequest_It
         b.setPath("MRBForwardingResourceRequest_Item.iE-Extensions");
         if (v.ie_extensions) |*val| {
             runtime.ignore(val);
-            try runtime.encodeList(b, root.MRBForwardingResourceRequest_Item_ExtIEs, val.*, 1, root.maxProtocolExtensions, false, root.encode_MRBForwardingResourceRequest_Item_ExtIEs);
+            try runtime.encodeList(b, root.MRBForwardingResourceRequest_Item_ExtIEs, val.*, 1, root.maxProtocolExtensions, false, internal.encode_MRBForwardingResourceRequest_Item_ExtIEs);
         }
     }
     if (has_extensions) {
@@ -102,28 +123,29 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!MRBForwardingResourceReques
     const _p_2 = try b.decodeBoolean();
     const _p_3 = try b.decodeBoolean();
     b.setPath("MRBForwardingResourceRequest_Item.mrb-ID");
-    v.mrb_id = try root.decode_MRB_ID(b);
+    v.mrb_id = try internal.decode_MRB_ID(b);
     if (_p_1) {
         b.setPath("MRBForwardingResourceRequest_Item.mrbProgressRequestType");
-        v.mrb_progress_request_type = try root.decode_MRB_ProgressInformationType(b);
+        v.mrb_progress_request_type = try internal.decode_MRB_ProgressInformationType(b);
     } else {
         v.mrb_progress_request_type = null;
     }
     if (_p_2) {
         b.setPath("MRBForwardingResourceRequest_Item.mrbForwardingAddressRequest");
-        const _ext_val_31 = try b.decodeBoolean();
-        if (_ext_val_31) {
-            const _ns_val_32 = try b.decodeNormallySmallLength();
-            v.mrb_forwarding_address_request = 1 + _ns_val_32;
+        const _ext_val_63 = try b.decodeBoolean();
+        if (_ext_val_63) {
+            const _ns_val_64 = try b.decodeNormallySmallLength();
+            const _enum_raw_65 = std.math.add(i64, 1, _ns_val_64) catch return b.fail(error.ConstraintViolation);
+            v.mrb_forwarding_address_request = @enumFromInt(_enum_raw_65);
         } else {
-            v.mrb_forwarding_address_request = try b.decodeConstrainedInt(0, 0);
+            v.mrb_forwarding_address_request = @enumFromInt(try b.decodeConstrainedInt(0, 0));
         }
     } else {
         v.mrb_forwarding_address_request = null;
     }
     if (_p_3) {
         b.setPath("MRBForwardingResourceRequest_Item.iE-Extensions");
-        v.ie_extensions = try runtime.decodeList(b, root.MRBForwardingResourceRequest_Item_ExtIEs, 1, root.maxProtocolExtensions, false, root.decode_MRBForwardingResourceRequest_Item_ExtIEs);
+        v.ie_extensions = try runtime.decodeList(b, root.MRBForwardingResourceRequest_Item_ExtIEs, 1, root.maxProtocolExtensions, false, internal.decode_MRBForwardingResourceRequest_Item_ExtIEs);
     } else {
         v.ie_extensions = null;
     }

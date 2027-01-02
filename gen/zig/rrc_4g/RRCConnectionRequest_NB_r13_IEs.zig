@@ -3,31 +3,52 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
+
+pub const RRCConnectionRequest_NB_r13_IEs_MultiToneSupport_r13 = enum(i64) { true = 0, };
+pub const RRCConnectionRequest_NB_r13_IEs_MultiCarrierSupport_r13 = enum(i64) { true = 0, };
 
 // RRCConnectionRequest_NB_r13_IEs is a SEQUENCE type
 pub const RRCConnectionRequest_NB_r13_IEs = struct {
     ue_identity_r13: root.InitialUE_Identity = .{ .none = {} },
-    establishment_cause_r13: root.EstablishmentCause_NB_r13 = 0,
-    multi_tone_support_r13: ?i64 = null,
-    multi_carrier_support_r13: ?i64 = null,
+    establishment_cause_r13: root.EstablishmentCause_NB_r13 = @as(root.EstablishmentCause_NB_r13, .mt_access),
+    multi_tone_support_r13: ?RRCConnectionRequest_NB_r13_IEs_MultiToneSupport_r13 = null,
+    multi_carrier_support_r13: ?RRCConnectionRequest_NB_r13_IEs_MultiCarrierSupport_r13 = null,
     early_contention_resolution_r14: bool = false,
-    cqi_npdcch_r14: root.CQI_NPDCCH_NB_r14 = 0,
+    cqi_npdcch_r14: root.CQI_NPDCCH_NB_r14 = @as(root.CQI_NPDCCH_NB_r14, .no_measurements),
     spare: runtime.BitString = .{},
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
@@ -36,27 +57,29 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const RRCConnectionRequest_NB_r13_IEs
     try b.encodeBoolean(v.multi_tone_support_r13 != null);
     try b.encodeBoolean(v.multi_carrier_support_r13 != null);
     b.setPath("RRCConnectionRequest_NB_r13_IEs.ue-Identity-r13");
-    try root.encode_InitialUE_Identity(b, &v.ue_identity_r13);
+    try internal.encode_InitialUE_Identity(b, &v.ue_identity_r13);
     b.setPath("RRCConnectionRequest_NB_r13_IEs.establishmentCause-r13");
-    try root.encode_EstablishmentCause_NB_r13(b, &v.establishment_cause_r13);
+    try internal.encode_EstablishmentCause_NB_r13(b, &v.establishment_cause_r13);
     if (v.multi_tone_support_r13 != null) {
         b.setPath("RRCConnectionRequest_NB_r13_IEs.multiToneSupport-r13");
         if (v.multi_tone_support_r13) |*val| {
             runtime.ignore(val);
-            try b.encodeEnumerated(@as(i64, val.*), 1);
+            const _enum_int_1332: i64 = @intFromEnum(val.*);
+            try b.encodeEnumerated(_enum_int_1332, 1);
         }
     }
     if (v.multi_carrier_support_r13 != null) {
         b.setPath("RRCConnectionRequest_NB_r13_IEs.multiCarrierSupport-r13");
         if (v.multi_carrier_support_r13) |*val| {
             runtime.ignore(val);
-            try b.encodeEnumerated(@as(i64, val.*), 1);
+            const _enum_int_1333: i64 = @intFromEnum(val.*);
+            try b.encodeEnumerated(_enum_int_1333, 1);
         }
     }
     b.setPath("RRCConnectionRequest_NB_r13_IEs.earlyContentionResolution-r14");
     try b.encodeBoolean(v.early_contention_resolution_r14);
     b.setPath("RRCConnectionRequest_NB_r13_IEs.cqi-NPDCCH-r14");
-    try root.encode_CQI_NPDCCH_NB_r14(b, &v.cqi_npdcch_r14);
+    try internal.encode_CQI_NPDCCH_NB_r14(b, &v.cqi_npdcch_r14);
     b.setPath("RRCConnectionRequest_NB_r13_IEs.spare");
     try b.encodeBitString((v.spare).data, 17, 17, 17);
 }
@@ -69,25 +92,25 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!RRCConnectionRequest_NB_r13
     const _p_2 = try b.decodeBoolean();
     const _p_3 = try b.decodeBoolean();
     b.setPath("RRCConnectionRequest_NB_r13_IEs.ue-Identity-r13");
-    v.ue_identity_r13 = try root.decode_InitialUE_Identity(b);
+    v.ue_identity_r13 = try internal.decode_InitialUE_Identity(b);
     b.setPath("RRCConnectionRequest_NB_r13_IEs.establishmentCause-r13");
-    v.establishment_cause_r13 = try root.decode_EstablishmentCause_NB_r13(b);
+    v.establishment_cause_r13 = try internal.decode_EstablishmentCause_NB_r13(b);
     if (_p_2) {
         b.setPath("RRCConnectionRequest_NB_r13_IEs.multiToneSupport-r13");
-        v.multi_tone_support_r13 = try b.decodeEnumerated(1);
+        v.multi_tone_support_r13 = @enumFromInt(try b.decodeEnumerated(1));
     } else {
         v.multi_tone_support_r13 = null;
     }
     if (_p_3) {
         b.setPath("RRCConnectionRequest_NB_r13_IEs.multiCarrierSupport-r13");
-        v.multi_carrier_support_r13 = try b.decodeEnumerated(1);
+        v.multi_carrier_support_r13 = @enumFromInt(try b.decodeEnumerated(1));
     } else {
         v.multi_carrier_support_r13 = null;
     }
     b.setPath("RRCConnectionRequest_NB_r13_IEs.earlyContentionResolution-r14");
     v.early_contention_resolution_r14 = try b.decodeBoolean();
     b.setPath("RRCConnectionRequest_NB_r13_IEs.cqi-NPDCCH-r14");
-    v.cqi_npdcch_r14 = try root.decode_CQI_NPDCCH_NB_r14(b);
+    v.cqi_npdcch_r14 = try internal.decode_CQI_NPDCCH_NB_r14(b);
     b.setPath("RRCConnectionRequest_NB_r13_IEs.spare");
     v.spare = try b.decodeBitString(17, 17);
     return v;

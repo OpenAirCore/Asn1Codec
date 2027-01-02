@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // MultiBandNsPmaxListNR_Aerial_1_r18 is a SEQUENCE OF type
 pub const MultiBandNsPmaxListNR_Aerial_1_r18 = []root.NS_PmaxListNR_Aerial_r18;
@@ -11,7 +12,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const MultiBandNsPmaxListNR_Aerial_1_
     b.setPath("MultiBandNsPmaxListNR_Aerial_1_r18");
     try runtime.encodeList(b, root.NS_PmaxListNR_Aerial_r18, v.*, 1, 31, false, struct {
         fn item(enc: *runtime.Encoder, item_val: *const root.NS_PmaxListNR_Aerial_r18) runtime.Error!void {
-            try root.encode_NS_PmaxListNR_Aerial_r18(enc, &item_val.*);
+            try internal.encode_NS_PmaxListNR_Aerial_r18(enc, &item_val.*);
         }
     }.item);
 }
@@ -22,7 +23,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!MultiBandNsPmaxListNR_Aeria
     b.setPath("MultiBandNsPmaxListNR_Aerial_1_r18");
     return try runtime.decodeList(b, root.NS_PmaxListNR_Aerial_r18, 1, 31, false, struct {
         fn item(dec: *runtime.Decoder) runtime.Error!root.NS_PmaxListNR_Aerial_r18 {
-            return try root.decode_NS_PmaxListNR_Aerial_r18(dec);
+            return try internal.decode_NS_PmaxListNR_Aerial_r18(dec);
         }
     }.item);
 }

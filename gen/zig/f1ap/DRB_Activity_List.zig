@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // DRB_Activity_List is a SEQUENCE OF type
 pub const DRB_Activity_List = []root.DRB_Activity_ItemIEs;
@@ -11,7 +12,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const DRB_Activity_List) runtime.Erro
     b.setPath("DRB_Activity_List");
     try runtime.encodeList(b, root.DRB_Activity_ItemIEs, v.*, 1, root.maxnoofDRBs, false, struct {
         fn item(enc: *runtime.Encoder, item_val: *const root.DRB_Activity_ItemIEs) runtime.Error!void {
-            try root.encode_DRB_Activity_ItemIEs(enc, &item_val.*);
+            try internal.encode_DRB_Activity_ItemIEs(enc, &item_val.*);
         }
     }.item);
 }
@@ -22,7 +23,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!DRB_Activity_List {
     b.setPath("DRB_Activity_List");
     return try runtime.decodeList(b, root.DRB_Activity_ItemIEs, 1, root.maxnoofDRBs, false, struct {
         fn item(dec: *runtime.Decoder) runtime.Error!root.DRB_Activity_ItemIEs {
-            return try root.decode_DRB_Activity_ItemIEs(dec);
+            return try internal.decode_DRB_Activity_ItemIEs(dec);
         }
     }.item);
 }

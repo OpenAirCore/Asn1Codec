@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // UE_TxTEG_AssociationList_r17 is a SEQUENCE OF type
 pub const UE_TxTEG_AssociationList_r17 = []root.UE_TxTEG_Association_r17;
@@ -11,7 +12,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const UE_TxTEG_AssociationList_r17) r
     b.setPath("UE_TxTEG_AssociationList_r17");
     try runtime.encodeList(b, root.UE_TxTEG_Association_r17, v.*, 1, 256, false, struct {
         fn item(enc: *runtime.Encoder, item_val: *const root.UE_TxTEG_Association_r17) runtime.Error!void {
-            try root.encode_UE_TxTEG_Association_r17(enc, &item_val.*);
+            try internal.encode_UE_TxTEG_Association_r17(enc, &item_val.*);
         }
     }.item);
 }
@@ -22,7 +23,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!UE_TxTEG_AssociationList_r1
     b.setPath("UE_TxTEG_AssociationList_r17");
     return try runtime.decodeList(b, root.UE_TxTEG_Association_r17, 1, 256, false, struct {
         fn item(dec: *runtime.Decoder) runtime.Error!root.UE_TxTEG_Association_r17 {
-            return try root.decode_UE_TxTEG_Association_r17(dec);
+            return try internal.decode_UE_TxTEG_Association_r17(dec);
         }
     }.item);
 }

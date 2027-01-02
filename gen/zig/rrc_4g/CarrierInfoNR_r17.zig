@@ -3,27 +3,47 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
+
+pub const CarrierInfoNR_r17_SubcarrierSpacingSSB_r17 = enum(i64) { k_hz15 = 0, k_hz30 = 1, k_hz120 = 2, k_hz240 = 3, k_hz480 = 4, spare1 = 5, };
 
 // CarrierInfoNR_r17 is a SEQUENCE type
 pub const CarrierInfoNR_r17 = struct {
     carrier_freq_r17: root.ARFCN_ValueNR_r15 = 0,
-    subcarrier_spacing_ssb_r17: i64 = 0,
+    subcarrier_spacing_ssb_r17: CarrierInfoNR_r17_SubcarrierSpacingSSB_r17 = @as(CarrierInfoNR_r17_SubcarrierSpacingSSB_r17, .k_hz15),
     smtc_r17: ?root.MTC_SSB_NR_r15 = null,
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
@@ -31,14 +51,15 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const CarrierInfoNR_r17) runtime.Erro
     b.setPath("CarrierInfoNR_r17");
     try b.encodeBoolean(v.smtc_r17 != null);
     b.setPath("CarrierInfoNR_r17.carrierFreq-r17");
-    try root.encode_ARFCN_ValueNR_r15(b, &v.carrier_freq_r17);
+    try internal.encode_ARFCN_ValueNR_r15(b, &v.carrier_freq_r17);
     b.setPath("CarrierInfoNR_r17.subcarrierSpacingSSB-r17");
-    try b.encodeEnumerated(@as(i64, v.subcarrier_spacing_ssb_r17), 6);
+    const _enum_int_84: i64 = @intFromEnum(v.subcarrier_spacing_ssb_r17);
+    try b.encodeEnumerated(_enum_int_84, 6);
     if (v.smtc_r17 != null) {
         b.setPath("CarrierInfoNR_r17.smtc-r17");
         if (v.smtc_r17) |*val| {
             runtime.ignore(val);
-            try root.encode_MTC_SSB_NR_r15(b, &val.*);
+            try internal.encode_MTC_SSB_NR_r15(b, &val.*);
         }
     }
 }
@@ -50,12 +71,12 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!CarrierInfoNR_r17 {
     var v: CarrierInfoNR_r17 = .{};
     const _p_2 = try b.decodeBoolean();
     b.setPath("CarrierInfoNR_r17.carrierFreq-r17");
-    v.carrier_freq_r17 = try root.decode_ARFCN_ValueNR_r15(b);
+    v.carrier_freq_r17 = try internal.decode_ARFCN_ValueNR_r15(b);
     b.setPath("CarrierInfoNR_r17.subcarrierSpacingSSB-r17");
-    v.subcarrier_spacing_ssb_r17 = try b.decodeEnumerated(6);
+    v.subcarrier_spacing_ssb_r17 = @enumFromInt(try b.decodeEnumerated(6));
     if (_p_2) {
         b.setPath("CarrierInfoNR_r17.smtc-r17");
-        v.smtc_r17 = try root.decode_MTC_SSB_NR_r15(b);
+        v.smtc_r17 = try internal.decode_MTC_SSB_NR_r15(b);
     } else {
         v.smtc_r17 = null;
     }

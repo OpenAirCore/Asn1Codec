@@ -3,10 +3,13 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
+
+pub const DynamicPQIDescriptor_ResourceType = enum(i64) { gbr = 0, non_gbr = 1, delay_critical_grb = 2, _, };
 
 // DynamicPQIDescriptor is a SEQUENCE type
 pub const DynamicPQIDescriptor = struct {
-    resource_type: ?i64 = null,
+    resource_type: ?DynamicPQIDescriptor_ResourceType = null,
     qo_s_priority_level: i64 = 0,
     packet_delay_budget: root.PacketDelayBudget = 0,
     packet_error_rate: root.PacketErrorRate = .{},
@@ -14,20 +17,37 @@ pub const DynamicPQIDescriptor = struct {
     max_data_burst_volume: ?root.MaxDataBurstVolume = null,
     ie_extensions: ?[]root.DynamicPQIDescriptor_ExtIEs = null,
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
@@ -41,40 +61,41 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const DynamicPQIDescriptor) runtime.E
         b.setPath("DynamicPQIDescriptor.resourceType");
         if (v.resource_type) |*val| {
             runtime.ignore(val);
-            if (val.* < 3) {
+            const _enum_int_35: i64 = @intFromEnum(val.*);
+            if (_enum_int_35 < 3) {
                 try b.encodeBoolean(false);
-                try b.encodeConstrainedInt(@as(i64, val.*), 0, 2);
+                try b.encodeConstrainedInt(_enum_int_35, 0, 2);
             } else {
                 try b.encodeBoolean(true);
-                try b.encodeNormallySmallLength(@as(i64, val.*) - 3);
+                try b.encodeNormallySmallLength(_enum_int_35 - 3);
             }
         }
     }
     b.setPath("DynamicPQIDescriptor.qoSPriorityLevel");
     try b.encodeExtensibleInt(@as(i64, v.qo_s_priority_level), 1, 8);
     b.setPath("DynamicPQIDescriptor.packetDelayBudget");
-    try root.encode_PacketDelayBudget(b, &v.packet_delay_budget);
+    try internal.encode_PacketDelayBudget(b, &v.packet_delay_budget);
     b.setPath("DynamicPQIDescriptor.packetErrorRate");
-    try root.encode_PacketErrorRate(b, &v.packet_error_rate);
+    try internal.encode_PacketErrorRate(b, &v.packet_error_rate);
     if (v.averaging_window != null) {
         b.setPath("DynamicPQIDescriptor.averagingWindow");
         if (v.averaging_window) |*val| {
             runtime.ignore(val);
-            try root.encode_AveragingWindow(b, &val.*);
+            try internal.encode_AveragingWindow(b, &val.*);
         }
     }
     if (v.max_data_burst_volume != null) {
         b.setPath("DynamicPQIDescriptor.maxDataBurstVolume");
         if (v.max_data_burst_volume) |*val| {
             runtime.ignore(val);
-            try root.encode_MaxDataBurstVolume(b, &val.*);
+            try internal.encode_MaxDataBurstVolume(b, &val.*);
         }
     }
     if (v.ie_extensions != null) {
         b.setPath("DynamicPQIDescriptor.iE-Extensions");
         if (v.ie_extensions) |*val| {
             runtime.ignore(val);
-            try runtime.encodeList(b, root.DynamicPQIDescriptor_ExtIEs, val.*, 1, root.maxProtocolExtensions, false, root.encode_DynamicPQIDescriptor_ExtIEs);
+            try runtime.encodeList(b, root.DynamicPQIDescriptor_ExtIEs, val.*, 1, root.maxProtocolExtensions, false, internal.encode_DynamicPQIDescriptor_ExtIEs);
         }
     }
 }
@@ -90,12 +111,13 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!DynamicPQIDescriptor {
     const _p_6 = try b.decodeBoolean();
     if (_p_0) {
         b.setPath("DynamicPQIDescriptor.resourceType");
-        const _ext_val_15 = try b.decodeBoolean();
-        if (_ext_val_15) {
-            const _ns_val_16 = try b.decodeNormallySmallLength();
-            v.resource_type = 3 + _ns_val_16;
+        const _ext_val_36 = try b.decodeBoolean();
+        if (_ext_val_36) {
+            const _ns_val_37 = try b.decodeNormallySmallLength();
+            const _enum_raw_38 = std.math.add(i64, 3, _ns_val_37) catch return b.fail(error.ConstraintViolation);
+            v.resource_type = @enumFromInt(_enum_raw_38);
         } else {
-            v.resource_type = try b.decodeConstrainedInt(0, 2);
+            v.resource_type = @enumFromInt(try b.decodeConstrainedInt(0, 2));
         }
     } else {
         v.resource_type = null;
@@ -103,24 +125,24 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!DynamicPQIDescriptor {
     b.setPath("DynamicPQIDescriptor.qoSPriorityLevel");
     v.qo_s_priority_level = try b.decodeExtensibleInt(1, 8);
     b.setPath("DynamicPQIDescriptor.packetDelayBudget");
-    v.packet_delay_budget = try root.decode_PacketDelayBudget(b);
+    v.packet_delay_budget = try internal.decode_PacketDelayBudget(b);
     b.setPath("DynamicPQIDescriptor.packetErrorRate");
-    v.packet_error_rate = try root.decode_PacketErrorRate(b);
+    v.packet_error_rate = try internal.decode_PacketErrorRate(b);
     if (_p_4) {
         b.setPath("DynamicPQIDescriptor.averagingWindow");
-        v.averaging_window = try root.decode_AveragingWindow(b);
+        v.averaging_window = try internal.decode_AveragingWindow(b);
     } else {
         v.averaging_window = null;
     }
     if (_p_5) {
         b.setPath("DynamicPQIDescriptor.maxDataBurstVolume");
-        v.max_data_burst_volume = try root.decode_MaxDataBurstVolume(b);
+        v.max_data_burst_volume = try internal.decode_MaxDataBurstVolume(b);
     } else {
         v.max_data_burst_volume = null;
     }
     if (_p_6) {
         b.setPath("DynamicPQIDescriptor.iE-Extensions");
-        v.ie_extensions = try runtime.decodeList(b, root.DynamicPQIDescriptor_ExtIEs, 1, root.maxProtocolExtensions, false, root.decode_DynamicPQIDescriptor_ExtIEs);
+        v.ie_extensions = try runtime.decodeList(b, root.DynamicPQIDescriptor_ExtIEs, 1, root.maxProtocolExtensions, false, internal.decode_DynamicPQIDescriptor_ExtIEs);
     } else {
         v.ie_extensions = null;
     }

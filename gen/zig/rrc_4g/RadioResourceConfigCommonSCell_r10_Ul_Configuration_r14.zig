@@ -3,30 +3,48 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // RadioResourceConfigCommonSCell_r10_Ul_Configuration_r14 is a SEQUENCE type
 pub const RadioResourceConfigCommonSCell_r10_Ul_Configuration_r14 = struct {
     ul_freq_info_r14: root.RadioResourceConfigCommonSCell_r10_Ul_Configuration_r14_Ul_FreqInfo_r14 = .{},
     p_max_r14: ?root.P_Max = null,
     sounding_rs_ul_config_common_r14: root.SoundingRS_UL_ConfigCommon = .{ .none = {} },
-    ul_cyclic_prefix_length_r14: root.UL_CyclicPrefixLength = 0,
+    ul_cyclic_prefix_length_r14: root.UL_CyclicPrefixLength = @as(root.UL_CyclicPrefixLength, .len1),
     prach_config_s_cell_r14: ?root.PRACH_ConfigSCell_r10 = null,
     uplink_power_control_common_pusch_less_cell_v1430: ?root.UplinkPowerControlCommonPUSCH_LessCell_v1430 = null,
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
@@ -36,30 +54,30 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const RadioResourceConfigCommonSCell_
     try b.encodeBoolean(v.prach_config_s_cell_r14 != null);
     try b.encodeBoolean(v.uplink_power_control_common_pusch_less_cell_v1430 != null);
     b.setPath("RadioResourceConfigCommonSCell_r10_Ul_Configuration_r14.ul-FreqInfo-r14");
-    try root.encode_RadioResourceConfigCommonSCell_r10_Ul_Configuration_r14_Ul_FreqInfo_r14(b, &v.ul_freq_info_r14);
+    try internal.encode_RadioResourceConfigCommonSCell_r10_Ul_Configuration_r14_Ul_FreqInfo_r14(b, &v.ul_freq_info_r14);
     if (v.p_max_r14 != null) {
         b.setPath("RadioResourceConfigCommonSCell_r10_Ul_Configuration_r14.p-Max-r14");
         if (v.p_max_r14) |*val| {
             runtime.ignore(val);
-            try root.encode_P_Max(b, &val.*);
+            try internal.encode_P_Max(b, &val.*);
         }
     }
     b.setPath("RadioResourceConfigCommonSCell_r10_Ul_Configuration_r14.soundingRS-UL-ConfigCommon-r14");
-    try root.encode_SoundingRS_UL_ConfigCommon(b, &v.sounding_rs_ul_config_common_r14);
+    try internal.encode_SoundingRS_UL_ConfigCommon(b, &v.sounding_rs_ul_config_common_r14);
     b.setPath("RadioResourceConfigCommonSCell_r10_Ul_Configuration_r14.ul-CyclicPrefixLength-r14");
-    try root.encode_UL_CyclicPrefixLength(b, &v.ul_cyclic_prefix_length_r14);
+    try internal.encode_UL_CyclicPrefixLength(b, &v.ul_cyclic_prefix_length_r14);
     if (v.prach_config_s_cell_r14 != null) {
         b.setPath("RadioResourceConfigCommonSCell_r10_Ul_Configuration_r14.prach-ConfigSCell-r14");
         if (v.prach_config_s_cell_r14) |*val| {
             runtime.ignore(val);
-            try root.encode_PRACH_ConfigSCell_r10(b, &val.*);
+            try internal.encode_PRACH_ConfigSCell_r10(b, &val.*);
         }
     }
     if (v.uplink_power_control_common_pusch_less_cell_v1430 != null) {
         b.setPath("RadioResourceConfigCommonSCell_r10_Ul_Configuration_r14.uplinkPowerControlCommonPUSCH-LessCell-v1430");
         if (v.uplink_power_control_common_pusch_less_cell_v1430) |*val| {
             runtime.ignore(val);
-            try root.encode_UplinkPowerControlCommonPUSCH_LessCell_v1430(b, &val.*);
+            try internal.encode_UplinkPowerControlCommonPUSCH_LessCell_v1430(b, &val.*);
         }
     }
 }
@@ -73,26 +91,26 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!RadioResourceConfigCommonSC
     const _p_4 = try b.decodeBoolean();
     const _p_5 = try b.decodeBoolean();
     b.setPath("RadioResourceConfigCommonSCell_r10_Ul_Configuration_r14.ul-FreqInfo-r14");
-    v.ul_freq_info_r14 = try root.decode_RadioResourceConfigCommonSCell_r10_Ul_Configuration_r14_Ul_FreqInfo_r14(b);
+    v.ul_freq_info_r14 = try internal.decode_RadioResourceConfigCommonSCell_r10_Ul_Configuration_r14_Ul_FreqInfo_r14(b);
     if (_p_1) {
         b.setPath("RadioResourceConfigCommonSCell_r10_Ul_Configuration_r14.p-Max-r14");
-        v.p_max_r14 = try root.decode_P_Max(b);
+        v.p_max_r14 = try internal.decode_P_Max(b);
     } else {
         v.p_max_r14 = null;
     }
     b.setPath("RadioResourceConfigCommonSCell_r10_Ul_Configuration_r14.soundingRS-UL-ConfigCommon-r14");
-    v.sounding_rs_ul_config_common_r14 = try root.decode_SoundingRS_UL_ConfigCommon(b);
+    v.sounding_rs_ul_config_common_r14 = try internal.decode_SoundingRS_UL_ConfigCommon(b);
     b.setPath("RadioResourceConfigCommonSCell_r10_Ul_Configuration_r14.ul-CyclicPrefixLength-r14");
-    v.ul_cyclic_prefix_length_r14 = try root.decode_UL_CyclicPrefixLength(b);
+    v.ul_cyclic_prefix_length_r14 = try internal.decode_UL_CyclicPrefixLength(b);
     if (_p_4) {
         b.setPath("RadioResourceConfigCommonSCell_r10_Ul_Configuration_r14.prach-ConfigSCell-r14");
-        v.prach_config_s_cell_r14 = try root.decode_PRACH_ConfigSCell_r10(b);
+        v.prach_config_s_cell_r14 = try internal.decode_PRACH_ConfigSCell_r10(b);
     } else {
         v.prach_config_s_cell_r14 = null;
     }
     if (_p_5) {
         b.setPath("RadioResourceConfigCommonSCell_r10_Ul_Configuration_r14.uplinkPowerControlCommonPUSCH-LessCell-v1430");
-        v.uplink_power_control_common_pusch_less_cell_v1430 = try root.decode_UplinkPowerControlCommonPUSCH_LessCell_v1430(b);
+        v.uplink_power_control_common_pusch_less_cell_v1430 = try internal.decode_UplinkPowerControlCommonPUSCH_LessCell_v1430(b);
     } else {
         v.uplink_power_control_common_pusch_less_cell_v1430 = null;
     }

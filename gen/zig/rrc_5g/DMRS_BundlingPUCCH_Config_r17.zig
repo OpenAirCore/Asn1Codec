@@ -3,31 +3,53 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
+
+pub const DMRS_BundlingPUCCH_Config_r17_Pucch_DMRS_Bundling_r17 = enum(i64) { enabled = 0, };
+pub const DMRS_BundlingPUCCH_Config_r17_Pucch_WindowRestart_r17 = enum(i64) { enabled = 0, };
+pub const DMRS_BundlingPUCCH_Config_r17_Pucch_FrequencyHoppingInterval_r17 = enum(i64) { s2 = 0, s4 = 1, s5 = 2, s10 = 3, };
 
 // DMRS_BundlingPUCCH_Config_r17 is a SEQUENCE type
 pub const DMRS_BundlingPUCCH_Config_r17 = struct {
-    pucch_dmrs_bundling_r17: ?i64 = null,
+    pucch_dmrs_bundling_r17: ?DMRS_BundlingPUCCH_Config_r17_Pucch_DMRS_Bundling_r17 = null,
     pucch_time_domain_window_length_r17: ?i64 = null,
-    pucch_window_restart_r17: ?i64 = null,
-    pucch_frequency_hopping_interval_r17: ?i64 = null,
+    pucch_window_restart_r17: ?DMRS_BundlingPUCCH_Config_r17_Pucch_WindowRestart_r17 = null,
+    pucch_frequency_hopping_interval_r17: ?DMRS_BundlingPUCCH_Config_r17_Pucch_FrequencyHoppingInterval_r17 = null,
     unknown_extension_payloads: []?[]u8 = &.{},
     unknown_extension_raw: runtime.BitString = .{},
     pub fn useTypedExtensions(self: *@This()) void { self.unknown_extension_raw = .{}; }
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
@@ -43,7 +65,8 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const DMRS_BundlingPUCCH_Config_r17) 
         b.setPath("DMRS_BundlingPUCCH_Config_r17.pucch-DMRS-Bundling-r17");
         if (v.pucch_dmrs_bundling_r17) |*val| {
             runtime.ignore(val);
-            try b.encodeEnumerated(@as(i64, val.*), 1);
+            const _enum_int_249: i64 = @intFromEnum(val.*);
+            try b.encodeEnumerated(_enum_int_249, 1);
         }
     }
     if (v.pucch_time_domain_window_length_r17 != null) {
@@ -57,14 +80,16 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const DMRS_BundlingPUCCH_Config_r17) 
         b.setPath("DMRS_BundlingPUCCH_Config_r17.pucch-WindowRestart-r17");
         if (v.pucch_window_restart_r17) |*val| {
             runtime.ignore(val);
-            try b.encodeEnumerated(@as(i64, val.*), 1);
+            const _enum_int_250: i64 = @intFromEnum(val.*);
+            try b.encodeEnumerated(_enum_int_250, 1);
         }
     }
     if (v.pucch_frequency_hopping_interval_r17 != null) {
         b.setPath("DMRS_BundlingPUCCH_Config_r17.pucch-FrequencyHoppingInterval-r17");
         if (v.pucch_frequency_hopping_interval_r17) |*val| {
             runtime.ignore(val);
-            try b.encodeEnumerated(@as(i64, val.*), 4);
+            const _enum_int_251: i64 = @intFromEnum(val.*);
+            try b.encodeEnumerated(_enum_int_251, 4);
         }
     }
     if (has_extensions) {
@@ -104,7 +129,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!DMRS_BundlingPUCCH_Config_r
     const _p_3 = try b.decodeBoolean();
     if (_p_0) {
         b.setPath("DMRS_BundlingPUCCH_Config_r17.pucch-DMRS-Bundling-r17");
-        v.pucch_dmrs_bundling_r17 = try b.decodeEnumerated(1);
+        v.pucch_dmrs_bundling_r17 = @enumFromInt(try b.decodeEnumerated(1));
     } else {
         v.pucch_dmrs_bundling_r17 = null;
     }
@@ -116,13 +141,13 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!DMRS_BundlingPUCCH_Config_r
     }
     if (_p_2) {
         b.setPath("DMRS_BundlingPUCCH_Config_r17.pucch-WindowRestart-r17");
-        v.pucch_window_restart_r17 = try b.decodeEnumerated(1);
+        v.pucch_window_restart_r17 = @enumFromInt(try b.decodeEnumerated(1));
     } else {
         v.pucch_window_restart_r17 = null;
     }
     if (_p_3) {
         b.setPath("DMRS_BundlingPUCCH_Config_r17.pucch-FrequencyHoppingInterval-r17");
-        v.pucch_frequency_hopping_interval_r17 = try b.decodeEnumerated(4);
+        v.pucch_frequency_hopping_interval_r17 = @enumFromInt(try b.decodeEnumerated(4));
     } else {
         v.pucch_frequency_hopping_interval_r17 = null;
     }

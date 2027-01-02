@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // MulticastF1UContext_ToBeSetup_List is a SEQUENCE OF type
 pub const MulticastF1UContext_ToBeSetup_List = []root.MulticastF1UContext_ToBeSetup_ItemIEs;
@@ -11,7 +12,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const MulticastF1UContext_ToBeSetup_L
     b.setPath("MulticastF1UContext_ToBeSetup_List");
     try runtime.encodeList(b, root.MulticastF1UContext_ToBeSetup_ItemIEs, v.*, 1, root.maxnoofMRBs, false, struct {
         fn item(enc: *runtime.Encoder, item_val: *const root.MulticastF1UContext_ToBeSetup_ItemIEs) runtime.Error!void {
-            try root.encode_MulticastF1UContext_ToBeSetup_ItemIEs(enc, &item_val.*);
+            try internal.encode_MulticastF1UContext_ToBeSetup_ItemIEs(enc, &item_val.*);
         }
     }.item);
 }
@@ -22,7 +23,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!MulticastF1UContext_ToBeSet
     b.setPath("MulticastF1UContext_ToBeSetup_List");
     return try runtime.decodeList(b, root.MulticastF1UContext_ToBeSetup_ItemIEs, 1, root.maxnoofMRBs, false, struct {
         fn item(dec: *runtime.Decoder) runtime.Error!root.MulticastF1UContext_ToBeSetup_ItemIEs {
-            return try root.decode_MulticastF1UContext_ToBeSetup_ItemIEs(dec);
+            return try internal.decode_MulticastF1UContext_ToBeSetup_ItemIEs(dec);
         }
     }.item);
 }

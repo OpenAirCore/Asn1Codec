@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // PosSRSResource_List is a SEQUENCE OF type
 pub const PosSRSResource_List = []root.PosSRSResource_Item;
@@ -11,7 +12,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const PosSRSResource_List) runtime.Er
     b.setPath("PosSRSResource_List");
     try runtime.encodeList(b, root.PosSRSResource_Item, v.*, 1, 64, false, struct {
         fn item(enc: *runtime.Encoder, item_val: *const root.PosSRSResource_Item) runtime.Error!void {
-            try root.encode_PosSRSResource_Item(enc, &item_val.*);
+            try internal.encode_PosSRSResource_Item(enc, &item_val.*);
         }
     }.item);
 }
@@ -22,7 +23,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!PosSRSResource_List {
     b.setPath("PosSRSResource_List");
     return try runtime.decodeList(b, root.PosSRSResource_Item, 1, 64, false, struct {
         fn item(dec: *runtime.Decoder) runtime.Error!root.PosSRSResource_Item {
-            return try root.decode_PosSRSResource_Item(dec);
+            return try internal.decode_PosSRSResource_Item(dec);
         }
     }.item);
 }

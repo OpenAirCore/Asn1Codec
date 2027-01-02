@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // PagingRecordList_v1700 is a SEQUENCE OF type
 pub const PagingRecordList_v1700 = []root.PagingRecord_v1700;
@@ -11,7 +12,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const PagingRecordList_v1700) runtime
     b.setPath("PagingRecordList_v1700");
     try runtime.encodeList(b, root.PagingRecord_v1700, v.*, 1, root.maxNrofPageRec, false, struct {
         fn item(enc: *runtime.Encoder, item_val: *const root.PagingRecord_v1700) runtime.Error!void {
-            try root.encode_PagingRecord_v1700(enc, &item_val.*);
+            try internal.encode_PagingRecord_v1700(enc, &item_val.*);
         }
     }.item);
 }
@@ -22,7 +23,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!PagingRecordList_v1700 {
     b.setPath("PagingRecordList_v1700");
     return try runtime.decodeList(b, root.PagingRecord_v1700, 1, root.maxNrofPageRec, false, struct {
         fn item(dec: *runtime.Decoder) runtime.Error!root.PagingRecord_v1700 {
-            return try root.decode_PagingRecord_v1700(dec);
+            return try internal.decode_PagingRecord_v1700(dec);
         }
     }.item);
 }

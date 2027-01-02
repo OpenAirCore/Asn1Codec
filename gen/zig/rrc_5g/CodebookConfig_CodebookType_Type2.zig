@@ -3,41 +3,64 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
+
+pub const CodebookConfig_CodebookType_Type2_PhaseAlphabetSize = enum(i64) { n4 = 0, n8 = 1, };
+pub const CodebookConfig_CodebookType_Type2_NumberOfBeams = enum(i64) { two = 0, three = 1, four = 2, };
 
 // CodebookConfig_CodebookType_Type2 is a SEQUENCE type
 pub const CodebookConfig_CodebookType_Type2 = struct {
     sub_type: root.CodebookConfig_CodebookType_Type2_SubType = .{ .none = {} },
-    phase_alphabet_size: i64 = 0,
+    phase_alphabet_size: CodebookConfig_CodebookType_Type2_PhaseAlphabetSize = @as(CodebookConfig_CodebookType_Type2_PhaseAlphabetSize, .n4),
     subband_amplitude: bool = false,
-    number_of_beams: i64 = 0,
+    number_of_beams: CodebookConfig_CodebookType_Type2_NumberOfBeams = @as(CodebookConfig_CodebookType_Type2_NumberOfBeams, .two),
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const CodebookConfig_CodebookType_Type2) runtime.Error!void {
     b.setPath("CodebookConfig_CodebookType_Type2");
     b.setPath("CodebookConfig_CodebookType_Type2.subType");
-    try root.encode_CodebookConfig_CodebookType_Type2_SubType(b, &v.sub_type);
+    try internal.encode_CodebookConfig_CodebookType_Type2_SubType(b, &v.sub_type);
     b.setPath("CodebookConfig_CodebookType_Type2.phaseAlphabetSize");
-    try b.encodeEnumerated(@as(i64, v.phase_alphabet_size), 2);
+    const _enum_int_2363: i64 = @intFromEnum(v.phase_alphabet_size);
+    try b.encodeEnumerated(_enum_int_2363, 2);
     b.setPath("CodebookConfig_CodebookType_Type2.subbandAmplitude");
     try b.encodeBoolean(v.subband_amplitude);
     b.setPath("CodebookConfig_CodebookType_Type2.numberOfBeams");
-    try b.encodeEnumerated(@as(i64, v.number_of_beams), 3);
+    const _enum_int_2364: i64 = @intFromEnum(v.number_of_beams);
+    try b.encodeEnumerated(_enum_int_2364, 3);
 }
 
 pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!CodebookConfig_CodebookType_Type2 {
@@ -46,13 +69,13 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!CodebookConfig_CodebookType
     b.setPath("CodebookConfig_CodebookType_Type2");
     var v: CodebookConfig_CodebookType_Type2 = .{};
     b.setPath("CodebookConfig_CodebookType_Type2.subType");
-    v.sub_type = try root.decode_CodebookConfig_CodebookType_Type2_SubType(b);
+    v.sub_type = try internal.decode_CodebookConfig_CodebookType_Type2_SubType(b);
     b.setPath("CodebookConfig_CodebookType_Type2.phaseAlphabetSize");
-    v.phase_alphabet_size = try b.decodeEnumerated(2);
+    v.phase_alphabet_size = @enumFromInt(try b.decodeEnumerated(2));
     b.setPath("CodebookConfig_CodebookType_Type2.subbandAmplitude");
     v.subband_amplitude = try b.decodeBoolean();
     b.setPath("CodebookConfig_CodebookType_Type2.numberOfBeams");
-    v.number_of_beams = try b.decodeEnumerated(3);
+    v.number_of_beams = @enumFromInt(try b.decodeEnumerated(3));
     return v;
 }
 

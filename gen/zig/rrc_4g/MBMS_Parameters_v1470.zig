@@ -3,27 +3,48 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
+
+pub const MBMS_Parameters_v1470_Mbms_ScalingFactor1dot25_r14 = enum(i64) { n3 = 0, n6 = 1, n9 = 2, n12 = 3, };
+pub const MBMS_Parameters_v1470_Mbms_ScalingFactor7dot5_r14 = enum(i64) { n1 = 0, n2 = 1, n3 = 2, n4 = 3, };
 
 // MBMS_Parameters_v1470 is a SEQUENCE type
 pub const MBMS_Parameters_v1470 = struct {
     mbms_max_bw_r14: root.MBMS_Parameters_v1470_Mbms_MaxBW_r14 = .{ .none = {} },
-    mbms_scaling_factor1dot25_r14: ?i64 = null,
-    mbms_scaling_factor7dot5_r14: ?i64 = null,
+    mbms_scaling_factor1dot25_r14: ?MBMS_Parameters_v1470_Mbms_ScalingFactor1dot25_r14 = null,
+    mbms_scaling_factor7dot5_r14: ?MBMS_Parameters_v1470_Mbms_ScalingFactor7dot5_r14 = null,
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
@@ -32,19 +53,21 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const MBMS_Parameters_v1470) runtime.
     try b.encodeBoolean(v.mbms_scaling_factor1dot25_r14 != null);
     try b.encodeBoolean(v.mbms_scaling_factor7dot5_r14 != null);
     b.setPath("MBMS_Parameters_v1470.mbms-MaxBW-r14");
-    try root.encode_MBMS_Parameters_v1470_Mbms_MaxBW_r14(b, &v.mbms_max_bw_r14);
+    try internal.encode_MBMS_Parameters_v1470_Mbms_MaxBW_r14(b, &v.mbms_max_bw_r14);
     if (v.mbms_scaling_factor1dot25_r14 != null) {
         b.setPath("MBMS_Parameters_v1470.mbms-ScalingFactor1dot25-r14");
         if (v.mbms_scaling_factor1dot25_r14) |*val| {
             runtime.ignore(val);
-            try b.encodeEnumerated(@as(i64, val.*), 4);
+            const _enum_int_1113: i64 = @intFromEnum(val.*);
+            try b.encodeEnumerated(_enum_int_1113, 4);
         }
     }
     if (v.mbms_scaling_factor7dot5_r14 != null) {
         b.setPath("MBMS_Parameters_v1470.mbms-ScalingFactor7dot5-r14");
         if (v.mbms_scaling_factor7dot5_r14) |*val| {
             runtime.ignore(val);
-            try b.encodeEnumerated(@as(i64, val.*), 4);
+            const _enum_int_1114: i64 = @intFromEnum(val.*);
+            try b.encodeEnumerated(_enum_int_1114, 4);
         }
     }
 }
@@ -57,16 +80,16 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!MBMS_Parameters_v1470 {
     const _p_1 = try b.decodeBoolean();
     const _p_2 = try b.decodeBoolean();
     b.setPath("MBMS_Parameters_v1470.mbms-MaxBW-r14");
-    v.mbms_max_bw_r14 = try root.decode_MBMS_Parameters_v1470_Mbms_MaxBW_r14(b);
+    v.mbms_max_bw_r14 = try internal.decode_MBMS_Parameters_v1470_Mbms_MaxBW_r14(b);
     if (_p_1) {
         b.setPath("MBMS_Parameters_v1470.mbms-ScalingFactor1dot25-r14");
-        v.mbms_scaling_factor1dot25_r14 = try b.decodeEnumerated(4);
+        v.mbms_scaling_factor1dot25_r14 = @enumFromInt(try b.decodeEnumerated(4));
     } else {
         v.mbms_scaling_factor1dot25_r14 = null;
     }
     if (_p_2) {
         b.setPath("MBMS_Parameters_v1470.mbms-ScalingFactor7dot5-r14");
-        v.mbms_scaling_factor7dot5_r14 = try b.decodeEnumerated(4);
+        v.mbms_scaling_factor7dot5_r14 = @enumFromInt(try b.decodeEnumerated(4));
     } else {
         v.mbms_scaling_factor7dot5_r14 = null;
     }

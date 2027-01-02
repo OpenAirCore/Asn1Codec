@@ -3,35 +3,62 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
+
+pub const CA_ParametersNR_Dummy = enum(i64) { supported = 0, };
+pub const CA_ParametersNR_ParallelTxSRS_PUCCH_PUSCH = enum(i64) { supported = 0, };
+pub const CA_ParametersNR_ParallelTxPRACH_SRS_PUCCH_PUSCH = enum(i64) { supported = 0, };
+pub const CA_ParametersNR_SimultaneousRxTxInterBandCA = enum(i64) { supported = 0, };
+pub const CA_ParametersNR_SimultaneousRxTxSUL = enum(i64) { supported = 0, };
+pub const CA_ParametersNR_DiffNumerologyAcrossPUCCH_Group = enum(i64) { supported = 0, };
+pub const CA_ParametersNR_DiffNumerologyWithinPUCCH_GroupSmallerSCS = enum(i64) { supported = 0, };
+pub const CA_ParametersNR_SupportedNumberTAG = enum(i64) { n2 = 0, n3 = 1, n4 = 2, };
 
 // CA_ParametersNR is a SEQUENCE type
 pub const CA_ParametersNR = struct {
-    dummy: ?i64 = null,
-    parallel_tx_srs_pucch_pusch: ?i64 = null,
-    parallel_tx_prach_srs_pucch_pusch: ?i64 = null,
-    simultaneous_rx_tx_inter_band_ca: ?i64 = null,
-    simultaneous_rx_tx_sul: ?i64 = null,
-    diff_numerology_across_pucch_group: ?i64 = null,
-    diff_numerology_within_pucch_group_smaller_scs: ?i64 = null,
-    supported_number_tag: ?i64 = null,
+    dummy: ?CA_ParametersNR_Dummy = null,
+    parallel_tx_srs_pucch_pusch: ?CA_ParametersNR_ParallelTxSRS_PUCCH_PUSCH = null,
+    parallel_tx_prach_srs_pucch_pusch: ?CA_ParametersNR_ParallelTxPRACH_SRS_PUCCH_PUSCH = null,
+    simultaneous_rx_tx_inter_band_ca: ?CA_ParametersNR_SimultaneousRxTxInterBandCA = null,
+    simultaneous_rx_tx_sul: ?CA_ParametersNR_SimultaneousRxTxSUL = null,
+    diff_numerology_across_pucch_group: ?CA_ParametersNR_DiffNumerologyAcrossPUCCH_Group = null,
+    diff_numerology_within_pucch_group_smaller_scs: ?CA_ParametersNR_DiffNumerologyWithinPUCCH_GroupSmallerSCS = null,
+    supported_number_tag: ?CA_ParametersNR_SupportedNumberTAG = null,
     unknown_extension_payloads: []?[]u8 = &.{},
     unknown_extension_raw: runtime.BitString = .{},
     pub fn useTypedExtensions(self: *@This()) void { self.unknown_extension_raw = .{}; }
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
@@ -51,56 +78,64 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const CA_ParametersNR) runtime.Error!
         b.setPath("CA_ParametersNR.dummy");
         if (v.dummy) |*val| {
             runtime.ignore(val);
-            try b.encodeEnumerated(@as(i64, val.*), 1);
+            const _enum_int_734: i64 = @intFromEnum(val.*);
+            try b.encodeEnumerated(_enum_int_734, 1);
         }
     }
     if (v.parallel_tx_srs_pucch_pusch != null) {
         b.setPath("CA_ParametersNR.parallelTxSRS-PUCCH-PUSCH");
         if (v.parallel_tx_srs_pucch_pusch) |*val| {
             runtime.ignore(val);
-            try b.encodeEnumerated(@as(i64, val.*), 1);
+            const _enum_int_735: i64 = @intFromEnum(val.*);
+            try b.encodeEnumerated(_enum_int_735, 1);
         }
     }
     if (v.parallel_tx_prach_srs_pucch_pusch != null) {
         b.setPath("CA_ParametersNR.parallelTxPRACH-SRS-PUCCH-PUSCH");
         if (v.parallel_tx_prach_srs_pucch_pusch) |*val| {
             runtime.ignore(val);
-            try b.encodeEnumerated(@as(i64, val.*), 1);
+            const _enum_int_736: i64 = @intFromEnum(val.*);
+            try b.encodeEnumerated(_enum_int_736, 1);
         }
     }
     if (v.simultaneous_rx_tx_inter_band_ca != null) {
         b.setPath("CA_ParametersNR.simultaneousRxTxInterBandCA");
         if (v.simultaneous_rx_tx_inter_band_ca) |*val| {
             runtime.ignore(val);
-            try b.encodeEnumerated(@as(i64, val.*), 1);
+            const _enum_int_737: i64 = @intFromEnum(val.*);
+            try b.encodeEnumerated(_enum_int_737, 1);
         }
     }
     if (v.simultaneous_rx_tx_sul != null) {
         b.setPath("CA_ParametersNR.simultaneousRxTxSUL");
         if (v.simultaneous_rx_tx_sul) |*val| {
             runtime.ignore(val);
-            try b.encodeEnumerated(@as(i64, val.*), 1);
+            const _enum_int_738: i64 = @intFromEnum(val.*);
+            try b.encodeEnumerated(_enum_int_738, 1);
         }
     }
     if (v.diff_numerology_across_pucch_group != null) {
         b.setPath("CA_ParametersNR.diffNumerologyAcrossPUCCH-Group");
         if (v.diff_numerology_across_pucch_group) |*val| {
             runtime.ignore(val);
-            try b.encodeEnumerated(@as(i64, val.*), 1);
+            const _enum_int_739: i64 = @intFromEnum(val.*);
+            try b.encodeEnumerated(_enum_int_739, 1);
         }
     }
     if (v.diff_numerology_within_pucch_group_smaller_scs != null) {
         b.setPath("CA_ParametersNR.diffNumerologyWithinPUCCH-GroupSmallerSCS");
         if (v.diff_numerology_within_pucch_group_smaller_scs) |*val| {
             runtime.ignore(val);
-            try b.encodeEnumerated(@as(i64, val.*), 1);
+            const _enum_int_740: i64 = @intFromEnum(val.*);
+            try b.encodeEnumerated(_enum_int_740, 1);
         }
     }
     if (v.supported_number_tag != null) {
         b.setPath("CA_ParametersNR.supportedNumberTAG");
         if (v.supported_number_tag) |*val| {
             runtime.ignore(val);
-            try b.encodeEnumerated(@as(i64, val.*), 3);
+            const _enum_int_741: i64 = @intFromEnum(val.*);
+            try b.encodeEnumerated(_enum_int_741, 3);
         }
     }
     if (has_extensions) {
@@ -144,49 +179,49 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!CA_ParametersNR {
     const _p_7 = try b.decodeBoolean();
     if (_p_0) {
         b.setPath("CA_ParametersNR.dummy");
-        v.dummy = try b.decodeEnumerated(1);
+        v.dummy = @enumFromInt(try b.decodeEnumerated(1));
     } else {
         v.dummy = null;
     }
     if (_p_1) {
         b.setPath("CA_ParametersNR.parallelTxSRS-PUCCH-PUSCH");
-        v.parallel_tx_srs_pucch_pusch = try b.decodeEnumerated(1);
+        v.parallel_tx_srs_pucch_pusch = @enumFromInt(try b.decodeEnumerated(1));
     } else {
         v.parallel_tx_srs_pucch_pusch = null;
     }
     if (_p_2) {
         b.setPath("CA_ParametersNR.parallelTxPRACH-SRS-PUCCH-PUSCH");
-        v.parallel_tx_prach_srs_pucch_pusch = try b.decodeEnumerated(1);
+        v.parallel_tx_prach_srs_pucch_pusch = @enumFromInt(try b.decodeEnumerated(1));
     } else {
         v.parallel_tx_prach_srs_pucch_pusch = null;
     }
     if (_p_3) {
         b.setPath("CA_ParametersNR.simultaneousRxTxInterBandCA");
-        v.simultaneous_rx_tx_inter_band_ca = try b.decodeEnumerated(1);
+        v.simultaneous_rx_tx_inter_band_ca = @enumFromInt(try b.decodeEnumerated(1));
     } else {
         v.simultaneous_rx_tx_inter_band_ca = null;
     }
     if (_p_4) {
         b.setPath("CA_ParametersNR.simultaneousRxTxSUL");
-        v.simultaneous_rx_tx_sul = try b.decodeEnumerated(1);
+        v.simultaneous_rx_tx_sul = @enumFromInt(try b.decodeEnumerated(1));
     } else {
         v.simultaneous_rx_tx_sul = null;
     }
     if (_p_5) {
         b.setPath("CA_ParametersNR.diffNumerologyAcrossPUCCH-Group");
-        v.diff_numerology_across_pucch_group = try b.decodeEnumerated(1);
+        v.diff_numerology_across_pucch_group = @enumFromInt(try b.decodeEnumerated(1));
     } else {
         v.diff_numerology_across_pucch_group = null;
     }
     if (_p_6) {
         b.setPath("CA_ParametersNR.diffNumerologyWithinPUCCH-GroupSmallerSCS");
-        v.diff_numerology_within_pucch_group_smaller_scs = try b.decodeEnumerated(1);
+        v.diff_numerology_within_pucch_group_smaller_scs = @enumFromInt(try b.decodeEnumerated(1));
     } else {
         v.diff_numerology_within_pucch_group_smaller_scs = null;
     }
     if (_p_7) {
         b.setPath("CA_ParametersNR.supportedNumberTAG");
-        v.supported_number_tag = try b.decodeEnumerated(3);
+        v.supported_number_tag = @enumFromInt(try b.decodeEnumerated(3));
     } else {
         v.supported_number_tag = null;
     }

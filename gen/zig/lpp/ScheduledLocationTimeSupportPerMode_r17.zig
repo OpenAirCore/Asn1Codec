@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // ScheduledLocationTimeSupportPerMode_r17 is a SEQUENCE type
 pub const ScheduledLocationTimeSupportPerMode_r17 = struct {
@@ -15,20 +16,37 @@ pub const ScheduledLocationTimeSupportPerMode_r17 = struct {
     unknown_extension_raw: runtime.BitString = .{},
     pub fn useTypedExtensions(self: *@This()) void { self.unknown_extension_raw = .{}; }
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
@@ -45,35 +63,35 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const ScheduledLocationTimeSupportPer
         b.setPath("ScheduledLocationTimeSupportPerMode_r17.utcTime-r17");
         if (v.utc_time_r17) |*val| {
             runtime.ignore(val);
-            try root.encode_PositioningModes(b, &val.*);
+            try internal.encode_PositioningModes(b, &val.*);
         }
     }
     if (v.gnss_time_r17 != null) {
         b.setPath("ScheduledLocationTimeSupportPerMode_r17.gnssTime-r17");
         if (v.gnss_time_r17) |*val| {
             runtime.ignore(val);
-            try root.encode_ScheduledLocationTimeSupportPerMode_r17_GnssTime_r17(b, &val.*);
+            try internal.encode_ScheduledLocationTimeSupportPerMode_r17_GnssTime_r17(b, &val.*);
         }
     }
     if (v.e_utra_time_r17 != null) {
         b.setPath("ScheduledLocationTimeSupportPerMode_r17.e-utraTime-r17");
         if (v.e_utra_time_r17) |*val| {
             runtime.ignore(val);
-            try root.encode_PositioningModes(b, &val.*);
+            try internal.encode_PositioningModes(b, &val.*);
         }
     }
     if (v.nr_time_r17 != null) {
         b.setPath("ScheduledLocationTimeSupportPerMode_r17.nrTime-r17");
         if (v.nr_time_r17) |*val| {
             runtime.ignore(val);
-            try root.encode_PositioningModes(b, &val.*);
+            try internal.encode_PositioningModes(b, &val.*);
         }
     }
     if (v.relative_time_r17 != null) {
         b.setPath("ScheduledLocationTimeSupportPerMode_r17.relativeTime-r17");
         if (v.relative_time_r17) |*val| {
             runtime.ignore(val);
-            try root.encode_PositioningModes(b, &val.*);
+            try internal.encode_PositioningModes(b, &val.*);
         }
     }
     if (has_extensions) {
@@ -114,31 +132,31 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!ScheduledLocationTimeSuppor
     const _p_4 = try b.decodeBoolean();
     if (_p_0) {
         b.setPath("ScheduledLocationTimeSupportPerMode_r17.utcTime-r17");
-        v.utc_time_r17 = try root.decode_PositioningModes(b);
+        v.utc_time_r17 = try internal.decode_PositioningModes(b);
     } else {
         v.utc_time_r17 = null;
     }
     if (_p_1) {
         b.setPath("ScheduledLocationTimeSupportPerMode_r17.gnssTime-r17");
-        v.gnss_time_r17 = try root.decode_ScheduledLocationTimeSupportPerMode_r17_GnssTime_r17(b);
+        v.gnss_time_r17 = try internal.decode_ScheduledLocationTimeSupportPerMode_r17_GnssTime_r17(b);
     } else {
         v.gnss_time_r17 = null;
     }
     if (_p_2) {
         b.setPath("ScheduledLocationTimeSupportPerMode_r17.e-utraTime-r17");
-        v.e_utra_time_r17 = try root.decode_PositioningModes(b);
+        v.e_utra_time_r17 = try internal.decode_PositioningModes(b);
     } else {
         v.e_utra_time_r17 = null;
     }
     if (_p_3) {
         b.setPath("ScheduledLocationTimeSupportPerMode_r17.nrTime-r17");
-        v.nr_time_r17 = try root.decode_PositioningModes(b);
+        v.nr_time_r17 = try internal.decode_PositioningModes(b);
     } else {
         v.nr_time_r17 = null;
     }
     if (_p_4) {
         b.setPath("ScheduledLocationTimeSupportPerMode_r17.relativeTime-r17");
-        v.relative_time_r17 = try root.decode_PositioningModes(b);
+        v.relative_time_r17 = try internal.decode_PositioningModes(b);
     } else {
         v.relative_time_r17 = null;
     }

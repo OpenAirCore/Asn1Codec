@@ -3,32 +3,59 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
+
+pub const FeatureSetUplink_v1710_MTRP_PUSCH_TypeA_CB_r17 = enum(i64) { n1 = 0, n2 = 1, n4 = 2, };
+pub const FeatureSetUplink_v1710_MTRP_PUSCH_RepetitionTypeA_r17 = enum(i64) { n1 = 0, n2 = 1, n3 = 2, n4 = 3, };
+pub const FeatureSetUplink_v1710_MTRP_PUCCH_IntraSlot_r17 = enum(i64) { pf0_2 = 0, pf1_3_4 = 1, pf0_4 = 2, };
+pub const FeatureSetUplink_v1710_Srs_AntennaSwitching2SP_1Periodic_r17 = enum(i64) { supported = 0, };
+pub const FeatureSetUplink_v1710_Srs_ExtensionAperiodicSRS_r17 = enum(i64) { supported = 0, };
+pub const FeatureSetUplink_v1710_Srs_OneAP_SRS_r17 = enum(i64) { supported = 0, };
+pub const FeatureSetUplink_v1710_Ue_PowerClassPerBandPerBC_r17 = enum(i64) { pc1dot5 = 0, pc2 = 1, pc3 = 2, };
+pub const FeatureSetUplink_v1710_Tx_Support_UL_GapFR2_r17 = enum(i64) { supported = 0, };
 
 // FeatureSetUplink_v1710 is a SEQUENCE type
 pub const FeatureSetUplink_v1710 = struct {
-    mtrp_pusch_type_a_cb_r17: ?i64 = null,
-    mtrp_pusch_repetition_type_a_r17: ?i64 = null,
-    mtrp_pucch_intra_slot_r17: ?i64 = null,
-    srs_antenna_switching2_sp_1_periodic_r17: ?i64 = null,
-    srs_extension_aperiodic_srs_r17: ?i64 = null,
-    srs_one_ap_srs_r17: ?i64 = null,
-    ue_power_class_per_band_per_bc_r17: ?i64 = null,
-    tx_support_ul_gap_fr2_r17: ?i64 = null,
+    mtrp_pusch_type_a_cb_r17: ?FeatureSetUplink_v1710_MTRP_PUSCH_TypeA_CB_r17 = null,
+    mtrp_pusch_repetition_type_a_r17: ?FeatureSetUplink_v1710_MTRP_PUSCH_RepetitionTypeA_r17 = null,
+    mtrp_pucch_intra_slot_r17: ?FeatureSetUplink_v1710_MTRP_PUCCH_IntraSlot_r17 = null,
+    srs_antenna_switching2_sp_1_periodic_r17: ?FeatureSetUplink_v1710_Srs_AntennaSwitching2SP_1Periodic_r17 = null,
+    srs_extension_aperiodic_srs_r17: ?FeatureSetUplink_v1710_Srs_ExtensionAperiodicSRS_r17 = null,
+    srs_one_ap_srs_r17: ?FeatureSetUplink_v1710_Srs_OneAP_SRS_r17 = null,
+    ue_power_class_per_band_per_bc_r17: ?FeatureSetUplink_v1710_Ue_PowerClassPerBandPerBC_r17 = null,
+    tx_support_ul_gap_fr2_r17: ?FeatureSetUplink_v1710_Tx_Support_UL_GapFR2_r17 = null,
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
@@ -46,56 +73,64 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const FeatureSetUplink_v1710) runtime
         b.setPath("FeatureSetUplink_v1710.mTRP-PUSCH-TypeA-CB-r17");
         if (v.mtrp_pusch_type_a_cb_r17) |*val| {
             runtime.ignore(val);
-            try b.encodeEnumerated(@as(i64, val.*), 3);
+            const _enum_int_918: i64 = @intFromEnum(val.*);
+            try b.encodeEnumerated(_enum_int_918, 3);
         }
     }
     if (v.mtrp_pusch_repetition_type_a_r17 != null) {
         b.setPath("FeatureSetUplink_v1710.mTRP-PUSCH-RepetitionTypeA-r17");
         if (v.mtrp_pusch_repetition_type_a_r17) |*val| {
             runtime.ignore(val);
-            try b.encodeEnumerated(@as(i64, val.*), 4);
+            const _enum_int_919: i64 = @intFromEnum(val.*);
+            try b.encodeEnumerated(_enum_int_919, 4);
         }
     }
     if (v.mtrp_pucch_intra_slot_r17 != null) {
         b.setPath("FeatureSetUplink_v1710.mTRP-PUCCH-IntraSlot-r17");
         if (v.mtrp_pucch_intra_slot_r17) |*val| {
             runtime.ignore(val);
-            try b.encodeEnumerated(@as(i64, val.*), 3);
+            const _enum_int_920: i64 = @intFromEnum(val.*);
+            try b.encodeEnumerated(_enum_int_920, 3);
         }
     }
     if (v.srs_antenna_switching2_sp_1_periodic_r17 != null) {
         b.setPath("FeatureSetUplink_v1710.srs-AntennaSwitching2SP-1Periodic-r17");
         if (v.srs_antenna_switching2_sp_1_periodic_r17) |*val| {
             runtime.ignore(val);
-            try b.encodeEnumerated(@as(i64, val.*), 1);
+            const _enum_int_921: i64 = @intFromEnum(val.*);
+            try b.encodeEnumerated(_enum_int_921, 1);
         }
     }
     if (v.srs_extension_aperiodic_srs_r17 != null) {
         b.setPath("FeatureSetUplink_v1710.srs-ExtensionAperiodicSRS-r17");
         if (v.srs_extension_aperiodic_srs_r17) |*val| {
             runtime.ignore(val);
-            try b.encodeEnumerated(@as(i64, val.*), 1);
+            const _enum_int_922: i64 = @intFromEnum(val.*);
+            try b.encodeEnumerated(_enum_int_922, 1);
         }
     }
     if (v.srs_one_ap_srs_r17 != null) {
         b.setPath("FeatureSetUplink_v1710.srs-OneAP-SRS-r17");
         if (v.srs_one_ap_srs_r17) |*val| {
             runtime.ignore(val);
-            try b.encodeEnumerated(@as(i64, val.*), 1);
+            const _enum_int_923: i64 = @intFromEnum(val.*);
+            try b.encodeEnumerated(_enum_int_923, 1);
         }
     }
     if (v.ue_power_class_per_band_per_bc_r17 != null) {
         b.setPath("FeatureSetUplink_v1710.ue-PowerClassPerBandPerBC-r17");
         if (v.ue_power_class_per_band_per_bc_r17) |*val| {
             runtime.ignore(val);
-            try b.encodeEnumerated(@as(i64, val.*), 3);
+            const _enum_int_924: i64 = @intFromEnum(val.*);
+            try b.encodeEnumerated(_enum_int_924, 3);
         }
     }
     if (v.tx_support_ul_gap_fr2_r17 != null) {
         b.setPath("FeatureSetUplink_v1710.tx-Support-UL-GapFR2-r17");
         if (v.tx_support_ul_gap_fr2_r17) |*val| {
             runtime.ignore(val);
-            try b.encodeEnumerated(@as(i64, val.*), 1);
+            const _enum_int_925: i64 = @intFromEnum(val.*);
+            try b.encodeEnumerated(_enum_int_925, 1);
         }
     }
 }
@@ -115,49 +150,49 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!FeatureSetUplink_v1710 {
     const _p_7 = try b.decodeBoolean();
     if (_p_0) {
         b.setPath("FeatureSetUplink_v1710.mTRP-PUSCH-TypeA-CB-r17");
-        v.mtrp_pusch_type_a_cb_r17 = try b.decodeEnumerated(3);
+        v.mtrp_pusch_type_a_cb_r17 = @enumFromInt(try b.decodeEnumerated(3));
     } else {
         v.mtrp_pusch_type_a_cb_r17 = null;
     }
     if (_p_1) {
         b.setPath("FeatureSetUplink_v1710.mTRP-PUSCH-RepetitionTypeA-r17");
-        v.mtrp_pusch_repetition_type_a_r17 = try b.decodeEnumerated(4);
+        v.mtrp_pusch_repetition_type_a_r17 = @enumFromInt(try b.decodeEnumerated(4));
     } else {
         v.mtrp_pusch_repetition_type_a_r17 = null;
     }
     if (_p_2) {
         b.setPath("FeatureSetUplink_v1710.mTRP-PUCCH-IntraSlot-r17");
-        v.mtrp_pucch_intra_slot_r17 = try b.decodeEnumerated(3);
+        v.mtrp_pucch_intra_slot_r17 = @enumFromInt(try b.decodeEnumerated(3));
     } else {
         v.mtrp_pucch_intra_slot_r17 = null;
     }
     if (_p_3) {
         b.setPath("FeatureSetUplink_v1710.srs-AntennaSwitching2SP-1Periodic-r17");
-        v.srs_antenna_switching2_sp_1_periodic_r17 = try b.decodeEnumerated(1);
+        v.srs_antenna_switching2_sp_1_periodic_r17 = @enumFromInt(try b.decodeEnumerated(1));
     } else {
         v.srs_antenna_switching2_sp_1_periodic_r17 = null;
     }
     if (_p_4) {
         b.setPath("FeatureSetUplink_v1710.srs-ExtensionAperiodicSRS-r17");
-        v.srs_extension_aperiodic_srs_r17 = try b.decodeEnumerated(1);
+        v.srs_extension_aperiodic_srs_r17 = @enumFromInt(try b.decodeEnumerated(1));
     } else {
         v.srs_extension_aperiodic_srs_r17 = null;
     }
     if (_p_5) {
         b.setPath("FeatureSetUplink_v1710.srs-OneAP-SRS-r17");
-        v.srs_one_ap_srs_r17 = try b.decodeEnumerated(1);
+        v.srs_one_ap_srs_r17 = @enumFromInt(try b.decodeEnumerated(1));
     } else {
         v.srs_one_ap_srs_r17 = null;
     }
     if (_p_6) {
         b.setPath("FeatureSetUplink_v1710.ue-PowerClassPerBandPerBC-r17");
-        v.ue_power_class_per_band_per_bc_r17 = try b.decodeEnumerated(3);
+        v.ue_power_class_per_band_per_bc_r17 = @enumFromInt(try b.decodeEnumerated(3));
     } else {
         v.ue_power_class_per_band_per_bc_r17 = null;
     }
     if (_p_7) {
         b.setPath("FeatureSetUplink_v1710.tx-Support-UL-GapFR2-r17");
-        v.tx_support_ul_gap_fr2_r17 = try b.decodeEnumerated(1);
+        v.tx_support_ul_gap_fr2_r17 = @enumFromInt(try b.decodeEnumerated(1));
     } else {
         v.tx_support_ul_gap_fr2_r17 = null;
     }

@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // BCBearerContextToSetup is a SEQUENCE type
 pub const BCBearerContextToSetup = struct {
@@ -15,20 +16,37 @@ pub const BCBearerContextToSetup = struct {
     unknown_extension_raw: runtime.BitString = .{},
     pub fn useTypedExtensions(self: *@This()) void { self.unknown_extension_raw = .{}; }
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
@@ -40,28 +58,28 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const BCBearerContextToSetup) runtime
     try b.encodeBoolean(v.requested_action != null);
     try b.encodeBoolean(v.ie_extensions != null);
     b.setPath("BCBearerContextToSetup.snssai");
-    try root.encode_SNSSAI(b, &v.snssai);
+    try internal.encode_SNSSAI(b, &v.snssai);
     if (v.bc_bearer_context_ngu_tnl_infoat5_gc != null) {
         b.setPath("BCBearerContextToSetup.bcBearerContextNGU-TNLInfoat5GC");
         if (v.bc_bearer_context_ngu_tnl_infoat5_gc) |*val| {
             runtime.ignore(val);
-            try root.encode_BCBearerContextNGU_TNLInfoat5GC(b, &val.*);
+            try internal.encode_BCBearerContextNGU_TNLInfoat5GC(b, &val.*);
         }
     }
     b.setPath("BCBearerContextToSetup.bcMRBToSetupList");
-    try root.encode_BCMRBSetupConfiguration(b, &v.bc_mrb_to_setup_list);
+    try internal.encode_BCMRBSetupConfiguration(b, &v.bc_mrb_to_setup_list);
     if (v.requested_action != null) {
         b.setPath("BCBearerContextToSetup.requestedAction");
         if (v.requested_action) |*val| {
             runtime.ignore(val);
-            try root.encode_RequestedAction4AvailNGUTermination(b, &val.*);
+            try internal.encode_RequestedAction4AvailNGUTermination(b, &val.*);
         }
     }
     if (v.ie_extensions != null) {
         b.setPath("BCBearerContextToSetup.iE-Extensions");
         if (v.ie_extensions) |*val| {
             runtime.ignore(val);
-            try runtime.encodeList(b, root.BCBearerContextToSetup_ExtIEs, val.*, 1, root.maxProtocolExtensions, false, root.encode_BCBearerContextToSetup_ExtIEs);
+            try runtime.encodeList(b, root.BCBearerContextToSetup_ExtIEs, val.*, 1, root.maxProtocolExtensions, false, internal.encode_BCBearerContextToSetup_ExtIEs);
         }
     }
     if (has_extensions) {
@@ -99,24 +117,24 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!BCBearerContextToSetup {
     const _p_3 = try b.decodeBoolean();
     const _p_4 = try b.decodeBoolean();
     b.setPath("BCBearerContextToSetup.snssai");
-    v.snssai = try root.decode_SNSSAI(b);
+    v.snssai = try internal.decode_SNSSAI(b);
     if (_p_1) {
         b.setPath("BCBearerContextToSetup.bcBearerContextNGU-TNLInfoat5GC");
-        v.bc_bearer_context_ngu_tnl_infoat5_gc = try root.decode_BCBearerContextNGU_TNLInfoat5GC(b);
+        v.bc_bearer_context_ngu_tnl_infoat5_gc = try internal.decode_BCBearerContextNGU_TNLInfoat5GC(b);
     } else {
         v.bc_bearer_context_ngu_tnl_infoat5_gc = null;
     }
     b.setPath("BCBearerContextToSetup.bcMRBToSetupList");
-    v.bc_mrb_to_setup_list = try root.decode_BCMRBSetupConfiguration(b);
+    v.bc_mrb_to_setup_list = try internal.decode_BCMRBSetupConfiguration(b);
     if (_p_3) {
         b.setPath("BCBearerContextToSetup.requestedAction");
-        v.requested_action = try root.decode_RequestedAction4AvailNGUTermination(b);
+        v.requested_action = try internal.decode_RequestedAction4AvailNGUTermination(b);
     } else {
         v.requested_action = null;
     }
     if (_p_4) {
         b.setPath("BCBearerContextToSetup.iE-Extensions");
-        v.ie_extensions = try runtime.decodeList(b, root.BCBearerContextToSetup_ExtIEs, 1, root.maxProtocolExtensions, false, root.decode_BCBearerContextToSetup_ExtIEs);
+        v.ie_extensions = try runtime.decodeList(b, root.BCBearerContextToSetup_ExtIEs, 1, root.maxProtocolExtensions, false, internal.decode_BCBearerContextToSetup_ExtIEs);
     } else {
         v.ie_extensions = null;
     }

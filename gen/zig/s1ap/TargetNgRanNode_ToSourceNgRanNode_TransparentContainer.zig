@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // TargetNgRanNode_ToSourceNgRanNode_TransparentContainer is an OCTET STRING type
 pub const TargetNgRanNode_ToSourceNgRanNode_TransparentContainer = []u8;

@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // SlotOffsetForRemainingHopsList is a SEQUENCE OF type
 pub const SlotOffsetForRemainingHopsList = []root.SlotOffsetForRemainingHopsItem;
@@ -11,7 +12,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const SlotOffsetForRemainingHopsList)
     b.setPath("SlotOffsetForRemainingHopsList");
     try runtime.encodeList(b, root.SlotOffsetForRemainingHopsItem, v.*, 1, root.maxnoofHopsMinusOne, false, struct {
         fn item(enc: *runtime.Encoder, item_val: *const root.SlotOffsetForRemainingHopsItem) runtime.Error!void {
-            try root.encode_SlotOffsetForRemainingHopsItem(enc, &item_val.*);
+            try internal.encode_SlotOffsetForRemainingHopsItem(enc, &item_val.*);
         }
     }.item);
 }
@@ -22,7 +23,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SlotOffsetForRemainingHopsL
     b.setPath("SlotOffsetForRemainingHopsList");
     return try runtime.decodeList(b, root.SlotOffsetForRemainingHopsItem, 1, root.maxnoofHopsMinusOne, false, struct {
         fn item(dec: *runtime.Decoder) runtime.Error!root.SlotOffsetForRemainingHopsItem {
-            return try root.decode_SlotOffsetForRemainingHopsItem(dec);
+            return try internal.decode_SlotOffsetForRemainingHopsItem(dec);
         }
     }.item);
 }

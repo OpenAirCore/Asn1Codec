@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // E_RABSubjecttoDataForwardingList is a SEQUENCE OF type
 pub const E_RABSubjecttoDataForwardingList = []root.E_RABDataForwardingItemIEs;
@@ -11,7 +12,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const E_RABSubjecttoDataForwardingLis
     b.setPath("E_RABSubjecttoDataForwardingList");
     try runtime.encodeList(b, root.E_RABDataForwardingItemIEs, v.*, 1, 256, false, struct {
         fn item(enc: *runtime.Encoder, item_val: *const root.E_RABDataForwardingItemIEs) runtime.Error!void {
-            try root.encode_E_RABDataForwardingItemIEs(enc, &item_val.*);
+            try internal.encode_E_RABDataForwardingItemIEs(enc, &item_val.*);
         }
     }.item);
 }
@@ -22,7 +23,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!E_RABSubjecttoDataForwardin
     b.setPath("E_RABSubjecttoDataForwardingList");
     return try runtime.decodeList(b, root.E_RABDataForwardingItemIEs, 1, 256, false, struct {
         fn item(dec: *runtime.Decoder) runtime.Error!root.E_RABDataForwardingItemIEs {
-            return try root.decode_E_RABDataForwardingItemIEs(dec);
+            return try internal.decode_E_RABDataForwardingItemIEs(dec);
         }
     }.item);
 }

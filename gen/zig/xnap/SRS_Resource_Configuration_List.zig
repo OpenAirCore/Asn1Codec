@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // SRS_Resource_Configuration_List is a SEQUENCE OF type
 pub const SRS_Resource_Configuration_List = []root.SRS_Resource_Configuration_List_Item;
@@ -11,7 +12,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const SRS_Resource_Configuration_List
     b.setPath("SRS_Resource_Configuration_List");
     try runtime.encodeList(b, root.SRS_Resource_Configuration_List_Item, v.*, 1, 64, false, struct {
         fn item(enc: *runtime.Encoder, item_val: *const root.SRS_Resource_Configuration_List_Item) runtime.Error!void {
-            try root.encode_SRS_Resource_Configuration_List_Item(enc, &item_val.*);
+            try internal.encode_SRS_Resource_Configuration_List_Item(enc, &item_val.*);
         }
     }.item);
 }
@@ -22,7 +23,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SRS_Resource_Configuration_
     b.setPath("SRS_Resource_Configuration_List");
     return try runtime.decodeList(b, root.SRS_Resource_Configuration_List_Item, 1, 64, false, struct {
         fn item(dec: *runtime.Decoder) runtime.Error!root.SRS_Resource_Configuration_List_Item {
-            return try root.decode_SRS_Resource_Configuration_List_Item(dec);
+            return try internal.decode_SRS_Resource_Configuration_List_Item(dec);
         }
     }.item);
 }

@@ -3,28 +3,50 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
+
+pub const RedistributionServingInfo_r13_RedistributionFactorCell_r13 = enum(i64) { true = 0, };
+pub const RedistributionServingInfo_r13_T360_r13 = enum(i64) { min4 = 0, min8 = 1, min16 = 2, min32 = 3, infinity = 4, spare3 = 5, spare2 = 6, spare1 = 7, };
+pub const RedistributionServingInfo_r13_RedistrOnPagingOnly_r13 = enum(i64) { true = 0, };
 
 // RedistributionServingInfo_r13 is a SEQUENCE type
 pub const RedistributionServingInfo_r13 = struct {
     redistribution_factor_serving_r13: i64 = 0,
-    redistribution_factor_cell_r13: ?i64 = null,
-    t360_r13: i64 = 0,
-    redistr_on_paging_only_r13: ?i64 = null,
+    redistribution_factor_cell_r13: ?RedistributionServingInfo_r13_RedistributionFactorCell_r13 = null,
+    t360_r13: RedistributionServingInfo_r13_T360_r13 = @as(RedistributionServingInfo_r13_T360_r13, .min4),
+    redistr_on_paging_only_r13: ?RedistributionServingInfo_r13_RedistrOnPagingOnly_r13 = null,
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
@@ -38,16 +60,19 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const RedistributionServingInfo_r13) 
         b.setPath("RedistributionServingInfo_r13.redistributionFactorCell-r13");
         if (v.redistribution_factor_cell_r13) |*val| {
             runtime.ignore(val);
-            try b.encodeEnumerated(@as(i64, val.*), 1);
+            const _enum_int_239: i64 = @intFromEnum(val.*);
+            try b.encodeEnumerated(_enum_int_239, 1);
         }
     }
     b.setPath("RedistributionServingInfo_r13.t360-r13");
-    try b.encodeEnumerated(@as(i64, v.t360_r13), 8);
+    const _enum_int_240: i64 = @intFromEnum(v.t360_r13);
+    try b.encodeEnumerated(_enum_int_240, 8);
     if (v.redistr_on_paging_only_r13 != null) {
         b.setPath("RedistributionServingInfo_r13.redistrOnPagingOnly-r13");
         if (v.redistr_on_paging_only_r13) |*val| {
             runtime.ignore(val);
-            try b.encodeEnumerated(@as(i64, val.*), 1);
+            const _enum_int_241: i64 = @intFromEnum(val.*);
+            try b.encodeEnumerated(_enum_int_241, 1);
         }
     }
 }
@@ -63,15 +88,15 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!RedistributionServingInfo_r
     v.redistribution_factor_serving_r13 = try b.decodeConstrainedInt(0, 10);
     if (_p_1) {
         b.setPath("RedistributionServingInfo_r13.redistributionFactorCell-r13");
-        v.redistribution_factor_cell_r13 = try b.decodeEnumerated(1);
+        v.redistribution_factor_cell_r13 = @enumFromInt(try b.decodeEnumerated(1));
     } else {
         v.redistribution_factor_cell_r13 = null;
     }
     b.setPath("RedistributionServingInfo_r13.t360-r13");
-    v.t360_r13 = try b.decodeEnumerated(8);
+    v.t360_r13 = @enumFromInt(try b.decodeEnumerated(8));
     if (_p_3) {
         b.setPath("RedistributionServingInfo_r13.redistrOnPagingOnly-r13");
-        v.redistr_on_paging_only_r13 = try b.decodeEnumerated(1);
+        v.redistr_on_paging_only_r13 = @enumFromInt(try b.decodeEnumerated(1));
     } else {
         v.redistr_on_paging_only_r13 = null;
     }

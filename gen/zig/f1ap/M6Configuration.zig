@@ -3,30 +3,48 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // M6Configuration is a SEQUENCE type
 pub const M6Configuration = struct {
-    m6report_interval: root.M6report_Interval = 0,
-    m6_links_to_log: root.M6_Links_to_log = 0,
+    m6report_interval: root.M6report_Interval = @as(root.M6report_Interval, .ms120),
+    m6_links_to_log: root.M6_Links_to_log = @as(root.M6_Links_to_log, .uplink),
     ie_extensions: ?[]root.M6Configuration_ExtIEs = null,
     unknown_extension_payloads: []?[]u8 = &.{},
     unknown_extension_raw: runtime.BitString = .{},
     pub fn useTypedExtensions(self: *@This()) void { self.unknown_extension_raw = .{}; }
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
@@ -36,14 +54,14 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const M6Configuration) runtime.Error!
     try b.encodeBoolean(has_extensions);
     try b.encodeBoolean(v.ie_extensions != null);
     b.setPath("M6Configuration.m6report-Interval");
-    try root.encode_M6report_Interval(b, &v.m6report_interval);
+    try internal.encode_M6report_Interval(b, &v.m6report_interval);
     b.setPath("M6Configuration.m6-links-to-log");
-    try root.encode_M6_Links_to_log(b, &v.m6_links_to_log);
+    try internal.encode_M6_Links_to_log(b, &v.m6_links_to_log);
     if (v.ie_extensions != null) {
         b.setPath("M6Configuration.iE-Extensions");
         if (v.ie_extensions) |*val| {
             runtime.ignore(val);
-            try runtime.encodeList(b, root.M6Configuration_ExtIEs, val.*, 1, root.maxProtocolExtensions, false, root.encode_M6Configuration_ExtIEs);
+            try runtime.encodeList(b, root.M6Configuration_ExtIEs, val.*, 1, root.maxProtocolExtensions, false, internal.encode_M6Configuration_ExtIEs);
         }
     }
     if (has_extensions) {
@@ -79,12 +97,12 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!M6Configuration {
     const has_extensions = try b.decodeBoolean();
     const _p_2 = try b.decodeBoolean();
     b.setPath("M6Configuration.m6report-Interval");
-    v.m6report_interval = try root.decode_M6report_Interval(b);
+    v.m6report_interval = try internal.decode_M6report_Interval(b);
     b.setPath("M6Configuration.m6-links-to-log");
-    v.m6_links_to_log = try root.decode_M6_Links_to_log(b);
+    v.m6_links_to_log = try internal.decode_M6_Links_to_log(b);
     if (_p_2) {
         b.setPath("M6Configuration.iE-Extensions");
-        v.ie_extensions = try runtime.decodeList(b, root.M6Configuration_ExtIEs, 1, root.maxProtocolExtensions, false, root.decode_M6Configuration_ExtIEs);
+        v.ie_extensions = try runtime.decodeList(b, root.M6Configuration_ExtIEs, 1, root.maxProtocolExtensions, false, internal.decode_M6Configuration_ExtIEs);
     } else {
         v.ie_extensions = null;
     }
@@ -125,7 +143,7 @@ pub fn validateImpl(v: *const M6Configuration) runtime.Error!void {
             for (items[0..item_i]) |prev| {
                 if (prev.id == item.id) return error.ConstraintViolation;
             }
-            root.validate_M6Configuration_ExtIEs(&item) catch return error.ConstraintViolation;
+            internal.validate_M6Configuration_ExtIEs(&item) catch return error.ConstraintViolation;
         }
     }
     return;

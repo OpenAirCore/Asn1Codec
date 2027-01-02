@@ -3,28 +3,49 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
+
+pub const CodebookParameters_Type2_AmplitudeScalingType = enum(i64) { wideband = 0, wideband_and_subband = 1, };
+pub const CodebookParameters_Type2_AmplitudeSubsetRestriction = enum(i64) { supported = 0, };
 
 // CodebookParameters_Type2 is a SEQUENCE type
 pub const CodebookParameters_Type2 = struct {
     supported_csi_rs_resource_list: []root.SupportedCSI_RS_Resource = &.{},
     parameter_lx: i64 = 0,
-    amplitude_scaling_type: i64 = 0,
-    amplitude_subset_restriction: ?i64 = null,
+    amplitude_scaling_type: CodebookParameters_Type2_AmplitudeScalingType = @as(CodebookParameters_Type2_AmplitudeScalingType, .wideband),
+    amplitude_subset_restriction: ?CodebookParameters_Type2_AmplitudeSubsetRestriction = null,
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
@@ -32,16 +53,18 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const CodebookParameters_Type2) runti
     b.setPath("CodebookParameters_Type2");
     try b.encodeBoolean(v.amplitude_subset_restriction != null);
     b.setPath("CodebookParameters_Type2.supportedCSI-RS-ResourceList");
-    try runtime.encodeList(b, root.SupportedCSI_RS_Resource, v.supported_csi_rs_resource_list, 1, 7, false, root.encode_SupportedCSI_RS_Resource);
+    try runtime.encodeList(b, root.SupportedCSI_RS_Resource, v.supported_csi_rs_resource_list, 1, 7, false, internal.encode_SupportedCSI_RS_Resource);
     b.setPath("CodebookParameters_Type2.parameterLx");
     try b.encodeConstrainedInt(@as(i64, v.parameter_lx), 2, 4);
     b.setPath("CodebookParameters_Type2.amplitudeScalingType");
-    try b.encodeEnumerated(@as(i64, v.amplitude_scaling_type), 2);
+    const _enum_int_2083: i64 = @intFromEnum(v.amplitude_scaling_type);
+    try b.encodeEnumerated(_enum_int_2083, 2);
     if (v.amplitude_subset_restriction != null) {
         b.setPath("CodebookParameters_Type2.amplitudeSubsetRestriction");
         if (v.amplitude_subset_restriction) |*val| {
             runtime.ignore(val);
-            try b.encodeEnumerated(@as(i64, val.*), 1);
+            const _enum_int_2084: i64 = @intFromEnum(val.*);
+            try b.encodeEnumerated(_enum_int_2084, 1);
         }
     }
 }
@@ -53,14 +76,14 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!CodebookParameters_Type2 {
     var v: CodebookParameters_Type2 = .{};
     const _p_3 = try b.decodeBoolean();
     b.setPath("CodebookParameters_Type2.supportedCSI-RS-ResourceList");
-    v.supported_csi_rs_resource_list = try runtime.decodeList(b, root.SupportedCSI_RS_Resource, 1, 7, false, root.decode_SupportedCSI_RS_Resource);
+    v.supported_csi_rs_resource_list = try runtime.decodeList(b, root.SupportedCSI_RS_Resource, 1, 7, false, internal.decode_SupportedCSI_RS_Resource);
     b.setPath("CodebookParameters_Type2.parameterLx");
     v.parameter_lx = try b.decodeConstrainedInt(2, 4);
     b.setPath("CodebookParameters_Type2.amplitudeScalingType");
-    v.amplitude_scaling_type = try b.decodeEnumerated(2);
+    v.amplitude_scaling_type = @enumFromInt(try b.decodeEnumerated(2));
     if (_p_3) {
         b.setPath("CodebookParameters_Type2.amplitudeSubsetRestriction");
-        v.amplitude_subset_restriction = try b.decodeEnumerated(1);
+        v.amplitude_subset_restriction = @enumFromInt(try b.decodeEnumerated(1));
     } else {
         v.amplitude_subset_restriction = null;
     }

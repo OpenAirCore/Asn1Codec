@@ -3,17 +3,22 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
+
+pub const PUR_Config_NB_r16_Pur_ImplicitReleaseAfter_r16 = enum(i64) { n2 = 0, n4 = 1, n8 = 2, spare = 3, };
+pub const PUR_Config_NB_r16_Pur_ResponseWindowTimer_r16 = enum(i64) { pp1 = 0, pp2 = 1, pp3 = 2, pp4 = 3, pp8 = 4, pp16 = 5, pp32 = 6, pp64 = 7, };
+pub const PUR_Config_NB_r16_Pur_NumOccasions_r16 = enum(i64) { one = 0, infinite = 1, };
 
 // PUR_Config_NB_r16 is a SEQUENCE type
 pub const PUR_Config_NB_r16 = struct {
     pur_config_id_r16: ?root.PUR_ConfigID_NB_r16 = null,
     pur_time_alignment_timer_r16: ?i64 = null,
     pur_nrsrp_change_threshold_r16: ?root.SetupRelease = null,
-    pur_implicit_release_after_r16: ?i64 = null,
+    pur_implicit_release_after_r16: ?PUR_Config_NB_r16_Pur_ImplicitReleaseAfter_r16 = null,
     pur_rnti_r16: ?root.C_RNTI = null,
-    pur_response_window_timer_r16: ?i64 = null,
+    pur_response_window_timer_r16: ?PUR_Config_NB_r16_Pur_ResponseWindowTimer_r16 = null,
     pur_start_time_parameters_r16: ?root.PUR_Config_NB_r16_Pur_StartTimeParameters_r16 = null,
-    pur_num_occasions_r16: i64 = 0,
+    pur_num_occasions_r16: PUR_Config_NB_r16_Pur_NumOccasions_r16 = @as(PUR_Config_NB_r16_Pur_NumOccasions_r16, .one),
     pur_physical_config_r16: ?root.PUR_Config_NB_r16_Pur_PhysicalConfig_r16 = null,
     pur_physical_config_v1650: ?root.PUR_Config_NB_r16_Pur_PhysicalConfig_v1650 = null,
     pur_physical_config_v1700: ?root.PUR_Config_NB_r16_Pur_PhysicalConfig_v1700 = null,
@@ -21,20 +26,37 @@ pub const PUR_Config_NB_r16 = struct {
     unknown_extension_raw: runtime.BitString = .{},
     pub fn useTypedExtensions(self: *@This()) void { self.unknown_extension_raw = .{}; }
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
@@ -56,7 +78,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const PUR_Config_NB_r16) runtime.Erro
         b.setPath("PUR_Config_NB_r16.pur-ConfigID-r16");
         if (v.pur_config_id_r16) |*val| {
             runtime.ignore(val);
-            try root.encode_PUR_ConfigID_NB_r16(b, &val.*);
+            try internal.encode_PUR_ConfigID_NB_r16(b, &val.*);
         }
     }
     if (v.pur_time_alignment_timer_r16 != null) {
@@ -70,44 +92,47 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const PUR_Config_NB_r16) runtime.Erro
         b.setPath("PUR_Config_NB_r16.pur-NRSRP-ChangeThreshold-r16");
         if (v.pur_nrsrp_change_threshold_r16) |*val| {
             runtime.ignore(val);
-            try root.encode_SetupRelease(b, &val.*);
+            try internal.encode_SetupRelease(b, &val.*);
         }
     }
     if (v.pur_implicit_release_after_r16 != null) {
         b.setPath("PUR_Config_NB_r16.pur-ImplicitReleaseAfter-r16");
         if (v.pur_implicit_release_after_r16) |*val| {
             runtime.ignore(val);
-            try b.encodeEnumerated(@as(i64, val.*), 4);
+            const _enum_int_1474: i64 = @intFromEnum(val.*);
+            try b.encodeEnumerated(_enum_int_1474, 4);
         }
     }
     if (v.pur_rnti_r16 != null) {
         b.setPath("PUR_Config_NB_r16.pur-RNTI-r16");
         if (v.pur_rnti_r16) |*val| {
             runtime.ignore(val);
-            try root.encode_C_RNTI(b, &val.*);
+            try internal.encode_C_RNTI(b, &val.*);
         }
     }
     if (v.pur_response_window_timer_r16 != null) {
         b.setPath("PUR_Config_NB_r16.pur-ResponseWindowTimer-r16");
         if (v.pur_response_window_timer_r16) |*val| {
             runtime.ignore(val);
-            try b.encodeEnumerated(@as(i64, val.*), 8);
+            const _enum_int_1475: i64 = @intFromEnum(val.*);
+            try b.encodeEnumerated(_enum_int_1475, 8);
         }
     }
     if (v.pur_start_time_parameters_r16 != null) {
         b.setPath("PUR_Config_NB_r16.pur-StartTimeParameters-r16");
         if (v.pur_start_time_parameters_r16) |*val| {
             runtime.ignore(val);
-            try root.encode_PUR_Config_NB_r16_Pur_StartTimeParameters_r16(b, &val.*);
+            try internal.encode_PUR_Config_NB_r16_Pur_StartTimeParameters_r16(b, &val.*);
         }
     }
     b.setPath("PUR_Config_NB_r16.pur-NumOccasions-r16");
-    try b.encodeEnumerated(@as(i64, v.pur_num_occasions_r16), 2);
+    const _enum_int_1476: i64 = @intFromEnum(v.pur_num_occasions_r16);
+    try b.encodeEnumerated(_enum_int_1476, 2);
     if (v.pur_physical_config_r16 != null) {
         b.setPath("PUR_Config_NB_r16.pur-PhysicalConfig-r16");
         if (v.pur_physical_config_r16) |*val| {
             runtime.ignore(val);
-            try root.encode_PUR_Config_NB_r16_Pur_PhysicalConfig_r16(b, &val.*);
+            try internal.encode_PUR_Config_NB_r16_Pur_PhysicalConfig_r16(b, &val.*);
         }
     }
     if (has_extensions) {
@@ -137,7 +162,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const PUR_Config_NB_r16) runtime.Erro
                 group_payload_0.setPath("PUR_Config_NB_r16.pur-PhysicalConfig-v1650");
                 if (v.pur_physical_config_v1650) |*val| {
                     runtime.ignore(val);
-                    try root.encode_PUR_Config_NB_r16_Pur_PhysicalConfig_v1650(group_payload_0, &val.*);
+                    try internal.encode_PUR_Config_NB_r16_Pur_PhysicalConfig_v1650(group_payload_0, &val.*);
                 }
             }
             const _group_bytes = group_payload_0.bytes();
@@ -158,7 +183,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const PUR_Config_NB_r16) runtime.Erro
                 group_payload_1.setPath("PUR_Config_NB_r16.pur-PhysicalConfig-v1700");
                 if (v.pur_physical_config_v1700) |*val| {
                     runtime.ignore(val);
-                    try root.encode_PUR_Config_NB_r16_Pur_PhysicalConfig_v1700(group_payload_1, &val.*);
+                    try internal.encode_PUR_Config_NB_r16_Pur_PhysicalConfig_v1700(group_payload_1, &val.*);
                 }
             }
             const _group_bytes = group_payload_1.bytes();
@@ -196,7 +221,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!PUR_Config_NB_r16 {
     const _p_8 = try b.decodeBoolean();
     if (_p_0) {
         b.setPath("PUR_Config_NB_r16.pur-ConfigID-r16");
-        v.pur_config_id_r16 = try root.decode_PUR_ConfigID_NB_r16(b);
+        v.pur_config_id_r16 = try internal.decode_PUR_ConfigID_NB_r16(b);
     } else {
         v.pur_config_id_r16 = null;
     }
@@ -208,39 +233,39 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!PUR_Config_NB_r16 {
     }
     if (_p_2) {
         b.setPath("PUR_Config_NB_r16.pur-NRSRP-ChangeThreshold-r16");
-        v.pur_nrsrp_change_threshold_r16 = try root.decode_SetupRelease(b);
+        v.pur_nrsrp_change_threshold_r16 = try internal.decode_SetupRelease(b);
     } else {
         v.pur_nrsrp_change_threshold_r16 = null;
     }
     if (_p_3) {
         b.setPath("PUR_Config_NB_r16.pur-ImplicitReleaseAfter-r16");
-        v.pur_implicit_release_after_r16 = try b.decodeEnumerated(4);
+        v.pur_implicit_release_after_r16 = @enumFromInt(try b.decodeEnumerated(4));
     } else {
         v.pur_implicit_release_after_r16 = null;
     }
     if (_p_4) {
         b.setPath("PUR_Config_NB_r16.pur-RNTI-r16");
-        v.pur_rnti_r16 = try root.decode_C_RNTI(b);
+        v.pur_rnti_r16 = try internal.decode_C_RNTI(b);
     } else {
         v.pur_rnti_r16 = null;
     }
     if (_p_5) {
         b.setPath("PUR_Config_NB_r16.pur-ResponseWindowTimer-r16");
-        v.pur_response_window_timer_r16 = try b.decodeEnumerated(8);
+        v.pur_response_window_timer_r16 = @enumFromInt(try b.decodeEnumerated(8));
     } else {
         v.pur_response_window_timer_r16 = null;
     }
     if (_p_6) {
         b.setPath("PUR_Config_NB_r16.pur-StartTimeParameters-r16");
-        v.pur_start_time_parameters_r16 = try root.decode_PUR_Config_NB_r16_Pur_StartTimeParameters_r16(b);
+        v.pur_start_time_parameters_r16 = try internal.decode_PUR_Config_NB_r16_Pur_StartTimeParameters_r16(b);
     } else {
         v.pur_start_time_parameters_r16 = null;
     }
     b.setPath("PUR_Config_NB_r16.pur-NumOccasions-r16");
-    v.pur_num_occasions_r16 = try b.decodeEnumerated(2);
+    v.pur_num_occasions_r16 = @enumFromInt(try b.decodeEnumerated(2));
     if (_p_8) {
         b.setPath("PUR_Config_NB_r16.pur-PhysicalConfig-r16");
-        v.pur_physical_config_r16 = try root.decode_PUR_Config_NB_r16_Pur_PhysicalConfig_r16(b);
+        v.pur_physical_config_r16 = try internal.decode_PUR_Config_NB_r16_Pur_PhysicalConfig_r16(b);
     } else {
         v.pur_physical_config_r16 = null;
     }
@@ -272,7 +297,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!PUR_Config_NB_r16 {
                     const p_0 = try payload.decodeBoolean();
                     if (p_0) {
                         payload.setPath("PUR_Config_NB_r16.pur-PhysicalConfig-v1650");
-                        v.pur_physical_config_v1650 = try root.decode_PUR_Config_NB_r16_Pur_PhysicalConfig_v1650(payload);
+                        v.pur_physical_config_v1650 = try internal.decode_PUR_Config_NB_r16_Pur_PhysicalConfig_v1650(payload);
                     } else {
                         v.pur_physical_config_v1650 = null;
                     }
@@ -281,7 +306,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!PUR_Config_NB_r16 {
                     const p_0 = try payload.decodeBoolean();
                     if (p_0) {
                         payload.setPath("PUR_Config_NB_r16.pur-PhysicalConfig-v1700");
-                        v.pur_physical_config_v1700 = try root.decode_PUR_Config_NB_r16_Pur_PhysicalConfig_v1700(payload);
+                        v.pur_physical_config_v1700 = try internal.decode_PUR_Config_NB_r16_Pur_PhysicalConfig_v1700(payload);
                     } else {
                         v.pur_physical_config_v1700 = null;
                     }

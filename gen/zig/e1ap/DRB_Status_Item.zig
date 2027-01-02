@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // DRB_Status_Item is a SEQUENCE type
 pub const DRB_Status_Item = struct {
@@ -14,20 +15,37 @@ pub const DRB_Status_Item = struct {
     unknown_extension_raw: runtime.BitString = .{},
     pub fn useTypedExtensions(self: *@This()) void { self.unknown_extension_raw = .{}; }
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
@@ -39,26 +57,26 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const DRB_Status_Item) runtime.Error!
     try b.encodeBoolean(v.pdcp_ul_count != null);
     try b.encodeBoolean(v.ie_extensions != null);
     b.setPath("DRB_Status_Item.dRB-ID");
-    try root.encode_DRB_ID(b, &v.drb_id);
+    try internal.encode_DRB_ID(b, &v.drb_id);
     if (v.pdcp_dl_count != null) {
         b.setPath("DRB_Status_Item.pDCP-DL-Count");
         if (v.pdcp_dl_count) |*val| {
             runtime.ignore(val);
-            try root.encode_PDCP_Count(b, &val.*);
+            try internal.encode_PDCP_Count(b, &val.*);
         }
     }
     if (v.pdcp_ul_count != null) {
         b.setPath("DRB_Status_Item.pDCP-UL-Count");
         if (v.pdcp_ul_count) |*val| {
             runtime.ignore(val);
-            try root.encode_PDCP_Count(b, &val.*);
+            try internal.encode_PDCP_Count(b, &val.*);
         }
     }
     if (v.ie_extensions != null) {
         b.setPath("DRB_Status_Item.iE-Extensions");
         if (v.ie_extensions) |*val| {
             runtime.ignore(val);
-            try runtime.encodeList(b, root.DRB_Status_ItemExtIEs, val.*, 1, root.maxProtocolExtensions, false, root.encode_DRB_Status_ItemExtIEs);
+            try runtime.encodeList(b, root.DRB_Status_ItemExtIEs, val.*, 1, root.maxProtocolExtensions, false, internal.encode_DRB_Status_ItemExtIEs);
         }
     }
     if (has_extensions) {
@@ -96,22 +114,22 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!DRB_Status_Item {
     const _p_2 = try b.decodeBoolean();
     const _p_3 = try b.decodeBoolean();
     b.setPath("DRB_Status_Item.dRB-ID");
-    v.drb_id = try root.decode_DRB_ID(b);
+    v.drb_id = try internal.decode_DRB_ID(b);
     if (_p_1) {
         b.setPath("DRB_Status_Item.pDCP-DL-Count");
-        v.pdcp_dl_count = try root.decode_PDCP_Count(b);
+        v.pdcp_dl_count = try internal.decode_PDCP_Count(b);
     } else {
         v.pdcp_dl_count = null;
     }
     if (_p_2) {
         b.setPath("DRB_Status_Item.pDCP-UL-Count");
-        v.pdcp_ul_count = try root.decode_PDCP_Count(b);
+        v.pdcp_ul_count = try internal.decode_PDCP_Count(b);
     } else {
         v.pdcp_ul_count = null;
     }
     if (_p_3) {
         b.setPath("DRB_Status_Item.iE-Extensions");
-        v.ie_extensions = try runtime.decodeList(b, root.DRB_Status_ItemExtIEs, 1, root.maxProtocolExtensions, false, root.decode_DRB_Status_ItemExtIEs);
+        v.ie_extensions = try runtime.decodeList(b, root.DRB_Status_ItemExtIEs, 1, root.maxProtocolExtensions, false, internal.decode_DRB_Status_ItemExtIEs);
     } else {
         v.ie_extensions = null;
     }

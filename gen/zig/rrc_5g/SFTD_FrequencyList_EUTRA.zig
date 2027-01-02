@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // SFTD_FrequencyList_EUTRA is a SEQUENCE OF type
 pub const SFTD_FrequencyList_EUTRA = []root.ARFCN_ValueEUTRA;
@@ -11,7 +12,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const SFTD_FrequencyList_EUTRA) runti
     b.setPath("SFTD_FrequencyList_EUTRA");
     try runtime.encodeList(b, root.ARFCN_ValueEUTRA, v.*, 1, root.maxCellSFTD, false, struct {
         fn item(enc: *runtime.Encoder, item_val: *const root.ARFCN_ValueEUTRA) runtime.Error!void {
-            try root.encode_ARFCN_ValueEUTRA(enc, &item_val.*);
+            try internal.encode_ARFCN_ValueEUTRA(enc, &item_val.*);
         }
     }.item);
 }
@@ -22,7 +23,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SFTD_FrequencyList_EUTRA {
     b.setPath("SFTD_FrequencyList_EUTRA");
     return try runtime.decodeList(b, root.ARFCN_ValueEUTRA, 1, root.maxCellSFTD, false, struct {
         fn item(dec: *runtime.Decoder) runtime.Error!root.ARFCN_ValueEUTRA {
-            return try root.decode_ARFCN_ValueEUTRA(dec);
+            return try internal.decode_ARFCN_ValueEUTRA(dec);
         }
     }.item);
 }

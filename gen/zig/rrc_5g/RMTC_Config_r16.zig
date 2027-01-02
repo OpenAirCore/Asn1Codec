@@ -3,37 +3,62 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
+
+pub const RMTC_Config_r16_Rmtc_Periodicity_r16 = enum(i64) { ms40 = 0, ms80 = 1, ms160 = 2, ms320 = 3, ms640 = 4, };
+pub const RMTC_Config_r16_MeasDurationSymbols_r16 = enum(i64) { sym1 = 0, sym14or12 = 1, sym28or24 = 2, sym42or36 = 3, sym70or60 = 4, };
+pub const RMTC_Config_r16_Ref_SCS_CP_r16 = enum(i64) { k_hz15 = 0, k_hz30 = 1, k_hz60_ncp = 2, k_hz60_ecp = 3, };
+pub const RMTC_Config_r16_Rmtc_Bandwidth_r17 = enum(i64) { mhz100 = 0, mhz400 = 1, mhz800 = 2, mhz1600 = 3, mhz2000 = 4, };
+pub const RMTC_Config_r16_MeasDurationSymbols_v1700 = enum(i64) { sym140 = 0, sym560 = 1, sym1120 = 2, };
+pub const RMTC_Config_r16_Ref_SCS_CP_v1700 = enum(i64) { k_hz120 = 0, k_hz480 = 1, k_hz960 = 2, };
 
 // RMTC_Config_r16 is a SEQUENCE type
 pub const RMTC_Config_r16 = struct {
-    rmtc_periodicity_r16: i64 = 0,
+    rmtc_periodicity_r16: RMTC_Config_r16_Rmtc_Periodicity_r16 = @as(RMTC_Config_r16_Rmtc_Periodicity_r16, .ms40),
     rmtc_subframe_offset_r16: ?i64 = null,
-    meas_duration_symbols_r16: i64 = 0,
+    meas_duration_symbols_r16: RMTC_Config_r16_MeasDurationSymbols_r16 = @as(RMTC_Config_r16_MeasDurationSymbols_r16, .sym1),
     rmtc_frequency_r16: root.ARFCN_ValueNR = 0,
-    ref_scs_cp_r16: i64 = 0,
-    rmtc_bandwidth_r17: ?i64 = null,
-    meas_duration_symbols_v1700: ?i64 = null,
-    ref_scs_cp_v1700: ?i64 = null,
+    ref_scs_cp_r16: RMTC_Config_r16_Ref_SCS_CP_r16 = @as(RMTC_Config_r16_Ref_SCS_CP_r16, .k_hz15),
+    rmtc_bandwidth_r17: ?RMTC_Config_r16_Rmtc_Bandwidth_r17 = null,
+    meas_duration_symbols_v1700: ?RMTC_Config_r16_MeasDurationSymbols_v1700 = null,
+    ref_scs_cp_v1700: ?RMTC_Config_r16_Ref_SCS_CP_v1700 = null,
     tci_state_info_r17: ?root.RMTC_Config_r16_Tci_StateInfo_r17 = null,
     ref_bwp_id_r17: ?root.BWP_Id = null,
     unknown_extension_payloads: []?[]u8 = &.{},
     unknown_extension_raw: runtime.BitString = .{},
     pub fn useTypedExtensions(self: *@This()) void { self.unknown_extension_raw = .{}; }
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
@@ -48,7 +73,8 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const RMTC_Config_r16) runtime.Error!
     try b.encodeBoolean(has_extensions);
     try b.encodeBoolean(v.rmtc_subframe_offset_r16 != null);
     b.setPath("RMTC_Config_r16.rmtc-Periodicity-r16");
-    try b.encodeEnumerated(@as(i64, v.rmtc_periodicity_r16), 5);
+    const _enum_int_333: i64 = @intFromEnum(v.rmtc_periodicity_r16);
+    try b.encodeEnumerated(_enum_int_333, 5);
     if (v.rmtc_subframe_offset_r16 != null) {
         b.setPath("RMTC_Config_r16.rmtc-SubframeOffset-r16");
         if (v.rmtc_subframe_offset_r16) |*val| {
@@ -57,11 +83,13 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const RMTC_Config_r16) runtime.Error!
         }
     }
     b.setPath("RMTC_Config_r16.measDurationSymbols-r16");
-    try b.encodeEnumerated(@as(i64, v.meas_duration_symbols_r16), 5);
+    const _enum_int_334: i64 = @intFromEnum(v.meas_duration_symbols_r16);
+    try b.encodeEnumerated(_enum_int_334, 5);
     b.setPath("RMTC_Config_r16.rmtc-Frequency-r16");
-    try root.encode_ARFCN_ValueNR(b, &v.rmtc_frequency_r16);
+    try internal.encode_ARFCN_ValueNR(b, &v.rmtc_frequency_r16);
     b.setPath("RMTC_Config_r16.ref-SCS-CP-r16");
-    try b.encodeEnumerated(@as(i64, v.ref_scs_cp_r16), 4);
+    const _enum_int_335: i64 = @intFromEnum(v.ref_scs_cp_r16);
+    try b.encodeEnumerated(_enum_int_335, 4);
     if (has_extensions) {
         var ext_count: usize = 2;
         if (v.unknown_extension_payloads.len > ext_count) ext_count = v.unknown_extension_payloads.len;
@@ -92,28 +120,31 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const RMTC_Config_r16) runtime.Error!
                 group_payload_0.setPath("RMTC_Config_r16.rmtc-Bandwidth-r17");
                 if (v.rmtc_bandwidth_r17) |*val| {
                     runtime.ignore(val);
-                    try group_payload_0.encodeEnumerated(@as(i64, val.*), 5);
+                    const _enum_int_336: i64 = @intFromEnum(val.*);
+                    try group_payload_0.encodeEnumerated(_enum_int_336, 5);
                 }
             }
             if (v.meas_duration_symbols_v1700 != null) {
                 group_payload_0.setPath("RMTC_Config_r16.measDurationSymbols-v1700");
                 if (v.meas_duration_symbols_v1700) |*val| {
                     runtime.ignore(val);
-                    try group_payload_0.encodeEnumerated(@as(i64, val.*), 3);
+                    const _enum_int_337: i64 = @intFromEnum(val.*);
+                    try group_payload_0.encodeEnumerated(_enum_int_337, 3);
                 }
             }
             if (v.ref_scs_cp_v1700 != null) {
                 group_payload_0.setPath("RMTC_Config_r16.ref-SCS-CP-v1700");
                 if (v.ref_scs_cp_v1700) |*val| {
                     runtime.ignore(val);
-                    try group_payload_0.encodeEnumerated(@as(i64, val.*), 3);
+                    const _enum_int_338: i64 = @intFromEnum(val.*);
+                    try group_payload_0.encodeEnumerated(_enum_int_338, 3);
                 }
             }
             if (v.tci_state_info_r17 != null) {
                 group_payload_0.setPath("RMTC_Config_r16.tci-StateInfo-r17");
                 if (v.tci_state_info_r17) |*val| {
                     runtime.ignore(val);
-                    try root.encode_RMTC_Config_r16_Tci_StateInfo_r17(group_payload_0, &val.*);
+                    try internal.encode_RMTC_Config_r16_Tci_StateInfo_r17(group_payload_0, &val.*);
                 }
             }
             const _group_bytes = group_payload_0.bytes();
@@ -134,7 +165,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const RMTC_Config_r16) runtime.Error!
                 group_payload_1.setPath("RMTC_Config_r16.ref-BWPId-r17");
                 if (v.ref_bwp_id_r17) |*val| {
                     runtime.ignore(val);
-                    try root.encode_BWP_Id(group_payload_1, &val.*);
+                    try internal.encode_BWP_Id(group_payload_1, &val.*);
                 }
             }
             const _group_bytes = group_payload_1.bytes();
@@ -164,7 +195,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!RMTC_Config_r16 {
     const has_extensions = try b.decodeBoolean();
     const _p_1 = try b.decodeBoolean();
     b.setPath("RMTC_Config_r16.rmtc-Periodicity-r16");
-    v.rmtc_periodicity_r16 = try b.decodeEnumerated(5);
+    v.rmtc_periodicity_r16 = @enumFromInt(try b.decodeEnumerated(5));
     if (_p_1) {
         b.setPath("RMTC_Config_r16.rmtc-SubframeOffset-r16");
         v.rmtc_subframe_offset_r16 = try b.decodeConstrainedInt(0, 639);
@@ -172,11 +203,11 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!RMTC_Config_r16 {
         v.rmtc_subframe_offset_r16 = null;
     }
     b.setPath("RMTC_Config_r16.measDurationSymbols-r16");
-    v.meas_duration_symbols_r16 = try b.decodeEnumerated(5);
+    v.meas_duration_symbols_r16 = @enumFromInt(try b.decodeEnumerated(5));
     b.setPath("RMTC_Config_r16.rmtc-Frequency-r16");
-    v.rmtc_frequency_r16 = try root.decode_ARFCN_ValueNR(b);
+    v.rmtc_frequency_r16 = try internal.decode_ARFCN_ValueNR(b);
     b.setPath("RMTC_Config_r16.ref-SCS-CP-r16");
-    v.ref_scs_cp_r16 = try b.decodeEnumerated(4);
+    v.ref_scs_cp_r16 = @enumFromInt(try b.decodeEnumerated(4));
     v.unknown_extension_payloads = &.{};
     v.unknown_extension_raw = .{};
     v.rmtc_bandwidth_r17 = null;
@@ -211,25 +242,25 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!RMTC_Config_r16 {
                     const p_3 = try payload.decodeBoolean();
                     if (p_0) {
                         payload.setPath("RMTC_Config_r16.rmtc-Bandwidth-r17");
-                        v.rmtc_bandwidth_r17 = try payload.decodeEnumerated(5);
+                        v.rmtc_bandwidth_r17 = @enumFromInt(try payload.decodeEnumerated(5));
                     } else {
                         v.rmtc_bandwidth_r17 = null;
                     }
                     if (p_1) {
                         payload.setPath("RMTC_Config_r16.measDurationSymbols-v1700");
-                        v.meas_duration_symbols_v1700 = try payload.decodeEnumerated(3);
+                        v.meas_duration_symbols_v1700 = @enumFromInt(try payload.decodeEnumerated(3));
                     } else {
                         v.meas_duration_symbols_v1700 = null;
                     }
                     if (p_2) {
                         payload.setPath("RMTC_Config_r16.ref-SCS-CP-v1700");
-                        v.ref_scs_cp_v1700 = try payload.decodeEnumerated(3);
+                        v.ref_scs_cp_v1700 = @enumFromInt(try payload.decodeEnumerated(3));
                     } else {
                         v.ref_scs_cp_v1700 = null;
                     }
                     if (p_3) {
                         payload.setPath("RMTC_Config_r16.tci-StateInfo-r17");
-                        v.tci_state_info_r17 = try root.decode_RMTC_Config_r16_Tci_StateInfo_r17(payload);
+                        v.tci_state_info_r17 = try internal.decode_RMTC_Config_r16_Tci_StateInfo_r17(payload);
                     } else {
                         v.tci_state_info_r17 = null;
                     }
@@ -238,7 +269,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!RMTC_Config_r16 {
                     const p_0 = try payload.decodeBoolean();
                     if (p_0) {
                         payload.setPath("RMTC_Config_r16.ref-BWPId-r17");
-                        v.ref_bwp_id_r17 = try root.decode_BWP_Id(payload);
+                        v.ref_bwp_id_r17 = try internal.decode_BWP_Id(payload);
                     } else {
                         v.ref_bwp_id_r17 = null;
                     }

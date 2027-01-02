@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // DRB_To_Modify_Item_NG_RAN_ExtIEsValue is a CHOICE type for DRB_To_Modify_Item_NG_RAN_ExtIEs values
 pub const DRB_To_Modify_Item_NG_RAN_ExtIEsValue = union(enum) {
@@ -16,20 +17,37 @@ pub const DRB_To_Modify_Item_NG_RAN_ExtIEsValue = union(enum) {
     sd_tindicator_mod: *root.SDTindicatorMod,
     pdcp_count_reset: *root.PDCP_COUNT_Reset,
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
@@ -50,28 +68,28 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const DRB_To_Modify_Item_NG_RAN_ExtIE
     switch (v.*) {
         .none => {},
         .qo_s_flow_list => |payload| {
-            try root.encode_QoS_Flow_List(b, payload);
+            try internal.encode_QoS_Flow_List(b, payload);
         },
         .qo_s_flow_level_qo_s_parameters => |payload| {
-            try root.encode_QoSFlowLevelQoSParameters(b, payload);
+            try internal.encode_QoSFlowLevelQoSParameters(b, payload);
         },
         .early_forwarding_count_req => |payload| {
-            try root.encode_EarlyForwardingCOUNTReq(b, payload);
+            try internal.encode_EarlyForwardingCOUNTReq(b, payload);
         },
         .early_forwarding_count_info => |payload| {
-            try root.encode_EarlyForwardingCOUNTInfo(b, payload);
+            try internal.encode_EarlyForwardingCOUNTInfo(b, payload);
         },
         .daps_request_info => |payload| {
-            try root.encode_DAPSRequestInfo(b, payload);
+            try internal.encode_DAPSRequestInfo(b, payload);
         },
         .early_data_forwarding_indicator => |payload| {
-            try root.encode_EarlyDataForwardingIndicator(b, payload);
+            try internal.encode_EarlyDataForwardingIndicator(b, payload);
         },
         .sd_tindicator_mod => |payload| {
-            try root.encode_SDTindicatorMod(b, payload);
+            try internal.encode_SDTindicatorMod(b, payload);
         },
         .pdcp_count_reset => |payload| {
-            try root.encode_PDCP_COUNT_Reset(b, payload);
+            try internal.encode_PDCP_COUNT_Reset(b, payload);
         },
     }
 }
@@ -85,7 +103,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!DRB_To_Modify_Item_NG_RAN_E
         0 => {
             if (b.encoding == .aper) b.alignToByte();
             var val_tmp: root.QoS_Flow_List = undefined;
-            val_tmp = try root.decode_QoS_Flow_List(b);
+            val_tmp = try internal.decode_QoS_Flow_List(b);
             const ptr = try b.create(root.QoS_Flow_List);
             ptr.* = val_tmp;
             return .{ .qo_s_flow_list = ptr };
@@ -93,7 +111,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!DRB_To_Modify_Item_NG_RAN_E
         1 => {
             if (b.encoding == .aper) b.alignToByte();
             var val_tmp: root.QoSFlowLevelQoSParameters = undefined;
-            val_tmp = try root.decode_QoSFlowLevelQoSParameters(b);
+            val_tmp = try internal.decode_QoSFlowLevelQoSParameters(b);
             const ptr = try b.create(root.QoSFlowLevelQoSParameters);
             ptr.* = val_tmp;
             return .{ .qo_s_flow_level_qo_s_parameters = ptr };
@@ -101,7 +119,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!DRB_To_Modify_Item_NG_RAN_E
         2 => {
             if (b.encoding == .aper) b.alignToByte();
             var val_tmp: root.EarlyForwardingCOUNTReq = undefined;
-            val_tmp = try root.decode_EarlyForwardingCOUNTReq(b);
+            val_tmp = try internal.decode_EarlyForwardingCOUNTReq(b);
             const ptr = try b.create(root.EarlyForwardingCOUNTReq);
             ptr.* = val_tmp;
             return .{ .early_forwarding_count_req = ptr };
@@ -109,7 +127,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!DRB_To_Modify_Item_NG_RAN_E
         3 => {
             if (b.encoding == .aper) b.alignToByte();
             var val_tmp: root.EarlyForwardingCOUNTInfo = undefined;
-            val_tmp = try root.decode_EarlyForwardingCOUNTInfo(b);
+            val_tmp = try internal.decode_EarlyForwardingCOUNTInfo(b);
             const ptr = try b.create(root.EarlyForwardingCOUNTInfo);
             ptr.* = val_tmp;
             return .{ .early_forwarding_count_info = ptr };
@@ -117,7 +135,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!DRB_To_Modify_Item_NG_RAN_E
         4 => {
             if (b.encoding == .aper) b.alignToByte();
             var val_tmp: root.DAPSRequestInfo = undefined;
-            val_tmp = try root.decode_DAPSRequestInfo(b);
+            val_tmp = try internal.decode_DAPSRequestInfo(b);
             const ptr = try b.create(root.DAPSRequestInfo);
             ptr.* = val_tmp;
             return .{ .daps_request_info = ptr };
@@ -125,7 +143,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!DRB_To_Modify_Item_NG_RAN_E
         5 => {
             if (b.encoding == .aper) b.alignToByte();
             var val_tmp: root.EarlyDataForwardingIndicator = undefined;
-            val_tmp = try root.decode_EarlyDataForwardingIndicator(b);
+            val_tmp = try internal.decode_EarlyDataForwardingIndicator(b);
             const ptr = try b.create(root.EarlyDataForwardingIndicator);
             ptr.* = val_tmp;
             return .{ .early_data_forwarding_indicator = ptr };
@@ -133,7 +151,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!DRB_To_Modify_Item_NG_RAN_E
         6 => {
             if (b.encoding == .aper) b.alignToByte();
             var val_tmp: root.SDTindicatorMod = undefined;
-            val_tmp = try root.decode_SDTindicatorMod(b);
+            val_tmp = try internal.decode_SDTindicatorMod(b);
             const ptr = try b.create(root.SDTindicatorMod);
             ptr.* = val_tmp;
             return .{ .sd_tindicator_mod = ptr };
@@ -141,7 +159,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!DRB_To_Modify_Item_NG_RAN_E
         7 => {
             if (b.encoding == .aper) b.alignToByte();
             var val_tmp: root.PDCP_COUNT_Reset = undefined;
-            val_tmp = try root.decode_PDCP_COUNT_Reset(b);
+            val_tmp = try internal.decode_PDCP_COUNT_Reset(b);
             const ptr = try b.create(root.PDCP_COUNT_Reset);
             ptr.* = val_tmp;
             return .{ .pdcp_count_reset = ptr };

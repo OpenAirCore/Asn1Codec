@@ -3,27 +3,48 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
+
+pub const MRB_PDCP_ConfigBroadcast_r17_Pdcp_SN_SizeDL_r17 = enum(i64) { len12bits = 0, };
+pub const MRB_PDCP_ConfigBroadcast_r17_T_Reordering_r17 = enum(i64) { ms1 = 0, ms10 = 1, ms40 = 2, ms160 = 3, ms500 = 4, ms1000 = 5, ms1250 = 6, ms2750 = 7, };
 
 // MRB_PDCP_ConfigBroadcast_r17 is a SEQUENCE type
 pub const MRB_PDCP_ConfigBroadcast_r17 = struct {
-    pdcp_sn_size_dl_r17: ?i64 = null,
+    pdcp_sn_size_dl_r17: ?MRB_PDCP_ConfigBroadcast_r17_Pdcp_SN_SizeDL_r17 = null,
     header_compression_r17: root.MRB_PDCP_ConfigBroadcast_r17_HeaderCompression_r17 = .{ .none = {} },
-    t_reordering_r17: ?i64 = null,
+    t_reordering_r17: ?MRB_PDCP_ConfigBroadcast_r17_T_Reordering_r17 = null,
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
@@ -35,16 +56,18 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const MRB_PDCP_ConfigBroadcast_r17) r
         b.setPath("MRB_PDCP_ConfigBroadcast_r17.pdcp-SN-SizeDL-r17");
         if (v.pdcp_sn_size_dl_r17) |*val| {
             runtime.ignore(val);
-            try b.encodeEnumerated(@as(i64, val.*), 1);
+            const _enum_int_1884: i64 = @intFromEnum(val.*);
+            try b.encodeEnumerated(_enum_int_1884, 1);
         }
     }
     b.setPath("MRB_PDCP_ConfigBroadcast_r17.headerCompression-r17");
-    try root.encode_MRB_PDCP_ConfigBroadcast_r17_HeaderCompression_r17(b, &v.header_compression_r17);
+    try internal.encode_MRB_PDCP_ConfigBroadcast_r17_HeaderCompression_r17(b, &v.header_compression_r17);
     if (v.t_reordering_r17 != null) {
         b.setPath("MRB_PDCP_ConfigBroadcast_r17.t-Reordering-r17");
         if (v.t_reordering_r17) |*val| {
             runtime.ignore(val);
-            try b.encodeEnumerated(@as(i64, val.*), 8);
+            const _enum_int_1885: i64 = @intFromEnum(val.*);
+            try b.encodeEnumerated(_enum_int_1885, 8);
         }
     }
 }
@@ -58,15 +81,15 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!MRB_PDCP_ConfigBroadcast_r1
     const _p_2 = try b.decodeBoolean();
     if (_p_0) {
         b.setPath("MRB_PDCP_ConfigBroadcast_r17.pdcp-SN-SizeDL-r17");
-        v.pdcp_sn_size_dl_r17 = try b.decodeEnumerated(1);
+        v.pdcp_sn_size_dl_r17 = @enumFromInt(try b.decodeEnumerated(1));
     } else {
         v.pdcp_sn_size_dl_r17 = null;
     }
     b.setPath("MRB_PDCP_ConfigBroadcast_r17.headerCompression-r17");
-    v.header_compression_r17 = try root.decode_MRB_PDCP_ConfigBroadcast_r17_HeaderCompression_r17(b);
+    v.header_compression_r17 = try internal.decode_MRB_PDCP_ConfigBroadcast_r17_HeaderCompression_r17(b);
     if (_p_2) {
         b.setPath("MRB_PDCP_ConfigBroadcast_r17.t-Reordering-r17");
-        v.t_reordering_r17 = try b.decodeEnumerated(8);
+        v.t_reordering_r17 = @enumFromInt(try b.decodeEnumerated(8));
     } else {
         v.t_reordering_r17 = null;
     }

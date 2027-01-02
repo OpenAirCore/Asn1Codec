@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // MeasObjectToRemoveListExt_r13 is a SEQUENCE OF type
 pub const MeasObjectToRemoveListExt_r13 = []root.MeasObjectId_v1310;
@@ -11,7 +12,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const MeasObjectToRemoveListExt_r13) 
     b.setPath("MeasObjectToRemoveListExt_r13");
     try runtime.encodeList(b, root.MeasObjectId_v1310, v.*, 1, root.maxObjectId, false, struct {
         fn item(enc: *runtime.Encoder, item_val: *const root.MeasObjectId_v1310) runtime.Error!void {
-            try root.encode_MeasObjectId_v1310(enc, &item_val.*);
+            try internal.encode_MeasObjectId_v1310(enc, &item_val.*);
         }
     }.item);
 }
@@ -22,7 +23,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!MeasObjectToRemoveListExt_r
     b.setPath("MeasObjectToRemoveListExt_r13");
     return try runtime.decodeList(b, root.MeasObjectId_v1310, 1, root.maxObjectId, false, struct {
         fn item(dec: *runtime.Decoder) runtime.Error!root.MeasObjectId_v1310 {
-            return try root.decode_MeasObjectId_v1310(dec);
+            return try internal.decode_MeasObjectId_v1310(dec);
         }
     }.item);
 }

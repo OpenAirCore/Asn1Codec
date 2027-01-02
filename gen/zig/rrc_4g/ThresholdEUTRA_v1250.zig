@@ -3,22 +3,23 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // ThresholdEUTRA_v1250 is a reference to CSI_RSRP_Range_r12
 pub const ThresholdEUTRA_v1250 = root.CSI_RSRP_Range_r12;
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const ThresholdEUTRA_v1250) runtime.Error!void {
     b.setPath("ThresholdEUTRA_v1250");
-    return root.encode_CSI_RSRP_Range_r12(b, v);
+    return internal.encode_CSI_RSRP_Range_r12(b, v);
 }
 
 pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!ThresholdEUTRA_v1250 {
     try b.enter();
     defer b.leave();
     b.setPath("ThresholdEUTRA_v1250");
-    return root.decode_CSI_RSRP_Range_r12(b);
+    return internal.decode_CSI_RSRP_Range_r12(b);
 }
 
 pub fn validateImpl(v: *const ThresholdEUTRA_v1250) runtime.Error!void {
-    return root.validate_CSI_RSRP_Range_r12(v);
+    return internal.validate_CSI_RSRP_Range_r12(v);
 }

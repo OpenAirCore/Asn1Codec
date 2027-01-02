@@ -3,18 +3,48 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // SIB_Type is an ENUMERATED type
-pub const SIB_Type = i64;
+pub const SIB_Type = enum(i64) {
+    sib_type3 = 0,
+    sib_type4 = 1,
+    sib_type5 = 2,
+    sib_type6 = 3,
+    sib_type7 = 4,
+    sib_type8 = 5,
+    sib_type9 = 6,
+    sib_type10 = 7,
+    sib_type11 = 8,
+    sib_type12_v920 = 9,
+    sib_type13_v920 = 10,
+    sib_type14_v1130 = 11,
+    sib_type15_v1130 = 12,
+    sib_type16_v1130 = 13,
+    sib_type17_v1250 = 14,
+    sib_type18_v1250 = 15,
+    sib_type19_v1250 = 16,
+    sib_type20_v1310 = 17,
+    sib_type21_v1430 = 18,
+    sib_type24_v1530 = 19,
+    sib_type25_v1530 = 20,
+    sib_type26_v1530 = 21,
+    sib_type26a_v1610 = 22,
+    sib_type27_v1610 = 23,
+    sib_type28_v1610 = 24,
+    sib_type29_v1610 = 25,
+    _,
+};
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const SIB_Type) runtime.Error!void {
     b.setPath("SIB_Type");
-    if (v.* < 16) {
+    const _int: i64 = @intFromEnum(v.*);
+    if (_int < 16) {
         try b.encodeBoolean(false);
-        try b.encodeConstrainedInt(v.*, 0, 15);
+        try b.encodeConstrainedInt(_int, 0, 15);
     } else {
         try b.encodeBoolean(true);
-        try b.encodeNormallySmallLength(v.* - 16);
+        try b.encodeNormallySmallLength(_int - 16);
     }
 }
 
@@ -25,9 +55,29 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SIB_Type {
     const ext = try b.decodeBoolean();
     if (ext) {
         const ns = try b.decodeNormallySmallLength();
-        return 16 + ns;
+        const _raw = std.math.add(i64, 16, ns) catch return b.fail(error.ConstraintViolation);
+        return @enumFromInt(_raw);
     }
-    return try b.decodeConstrainedInt(0, 15);
+    const _raw = try b.decodeConstrainedInt(0, 15);
+    return switch (_raw) {
+        0 => .sib_type3,
+        1 => .sib_type4,
+        2 => .sib_type5,
+        3 => .sib_type6,
+        4 => .sib_type7,
+        5 => .sib_type8,
+        6 => .sib_type9,
+        7 => .sib_type10,
+        8 => .sib_type11,
+        9 => .sib_type12_v920,
+        10 => .sib_type13_v920,
+        11 => .sib_type14_v1130,
+        12 => .sib_type15_v1130,
+        13 => .sib_type16_v1130,
+        14 => .sib_type17_v1250,
+        15 => .sib_type18_v1250,
+        else => return b.fail(error.InvalidEnum),
+    };
 }
 
 pub fn validateImpl(v: *const SIB_Type) runtime.Error!void { _ = v; }

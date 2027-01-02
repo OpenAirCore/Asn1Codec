@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // OTDOA_SignalMeasurementInformation is a SEQUENCE type
 pub const OTDOA_SignalMeasurementInformation = struct {
@@ -24,20 +25,37 @@ pub const OTDOA_SignalMeasurementInformation = struct {
     unknown_extension_raw: runtime.BitString = .{},
     pub fn useTypedExtensions(self: *@This()) void { self.unknown_extension_raw = .{}; }
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
@@ -64,25 +82,25 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const OTDOA_SignalMeasurementInformat
         b.setPath("OTDOA_SignalMeasurementInformation.cellGlobalIdRef");
         if (v.cell_global_id_ref) |*val| {
             runtime.ignore(val);
-            try root.encode_ECGI(b, &val.*);
+            try internal.encode_ECGI(b, &val.*);
         }
     }
     if (v.earfcn_ref != null) {
         b.setPath("OTDOA_SignalMeasurementInformation.earfcnRef");
         if (v.earfcn_ref) |*val| {
             runtime.ignore(val);
-            try root.encode_ARFCN_ValueEUTRA(b, &val.*);
+            try internal.encode_ARFCN_ValueEUTRA(b, &val.*);
         }
     }
     if (v.reference_quality != null) {
         b.setPath("OTDOA_SignalMeasurementInformation.referenceQuality");
         if (v.reference_quality) |*val| {
             runtime.ignore(val);
-            try root.encode_OTDOA_MeasQuality(b, &val.*);
+            try internal.encode_OTDOA_MeasQuality(b, &val.*);
         }
     }
     b.setPath("OTDOA_SignalMeasurementInformation.neighbourMeasurementList");
-    try root.encode_NeighbourMeasurementList(b, &v.neighbour_measurement_list);
+    try internal.encode_NeighbourMeasurementList(b, &v.neighbour_measurement_list);
     if (has_extensions) {
         var ext_count: usize = 3;
         if (v.unknown_extension_payloads.len > ext_count) ext_count = v.unknown_extension_payloads.len;
@@ -110,7 +128,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const OTDOA_SignalMeasurementInformat
                 group_payload_0.setPath("OTDOA_SignalMeasurementInformation.earfcnRef-v9a0");
                 if (v.earfcn_ref_v9a0) |*val| {
                     runtime.ignore(val);
-                    try root.encode_ARFCN_ValueEUTRA_v9a0(group_payload_0, &val.*);
+                    try internal.encode_ARFCN_ValueEUTRA_v9a0(group_payload_0, &val.*);
                 }
             }
             const _group_bytes = group_payload_0.bytes();
@@ -150,7 +168,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const OTDOA_SignalMeasurementInformat
                 group_payload_1.setPath("OTDOA_SignalMeasurementInformation.additionalPathsRef-r14");
                 if (v.additional_paths_ref_r14) |*val| {
                     runtime.ignore(val);
-                    try root.encode_AdditionalPathList_r14(group_payload_1, &val.*);
+                    try internal.encode_AdditionalPathList_r14(group_payload_1, &val.*);
                 }
             }
             if (v.nprs_id_ref_r14 != null) {
@@ -164,7 +182,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const OTDOA_SignalMeasurementInformat
                 group_payload_1.setPath("OTDOA_SignalMeasurementInformation.carrierFreqOffsetNB-Ref-r14");
                 if (v.carrier_freq_offset_nb_ref_r14) |*val| {
                     runtime.ignore(val);
-                    try root.encode_CarrierFreqOffsetNB_r14(group_payload_1, &val.*);
+                    try internal.encode_CarrierFreqOffsetNB_r14(group_payload_1, &val.*);
                 }
             }
             if (v.hyper_sfn_r14 != null) {
@@ -192,7 +210,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const OTDOA_SignalMeasurementInformat
                 group_payload_2.setPath("OTDOA_SignalMeasurementInformation.motionTimeSource-r15");
                 if (v.motion_time_source_r15) |*val| {
                     runtime.ignore(val);
-                    try root.encode_MotionTimeSource_r15(group_payload_2, &val.*);
+                    try internal.encode_MotionTimeSource_r15(group_payload_2, &val.*);
                 }
             }
             const _group_bytes = group_payload_2.bytes();
@@ -229,24 +247,24 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!OTDOA_SignalMeasurementInfo
     v.phys_cell_id_ref = try b.decodeConstrainedInt(0, 503);
     if (_p_2) {
         b.setPath("OTDOA_SignalMeasurementInformation.cellGlobalIdRef");
-        v.cell_global_id_ref = try root.decode_ECGI(b);
+        v.cell_global_id_ref = try internal.decode_ECGI(b);
     } else {
         v.cell_global_id_ref = null;
     }
     if (_p_3) {
         b.setPath("OTDOA_SignalMeasurementInformation.earfcnRef");
-        v.earfcn_ref = try root.decode_ARFCN_ValueEUTRA(b);
+        v.earfcn_ref = try internal.decode_ARFCN_ValueEUTRA(b);
     } else {
         v.earfcn_ref = null;
     }
     if (_p_4) {
         b.setPath("OTDOA_SignalMeasurementInformation.referenceQuality");
-        v.reference_quality = try root.decode_OTDOA_MeasQuality(b);
+        v.reference_quality = try internal.decode_OTDOA_MeasQuality(b);
     } else {
         v.reference_quality = null;
     }
     b.setPath("OTDOA_SignalMeasurementInformation.neighbourMeasurementList");
-    v.neighbour_measurement_list = try root.decode_NeighbourMeasurementList(b);
+    v.neighbour_measurement_list = try internal.decode_NeighbourMeasurementList(b);
     v.unknown_extension_payloads = &.{};
     v.unknown_extension_raw = .{};
     v.earfcn_ref_v9a0 = null;
@@ -281,7 +299,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!OTDOA_SignalMeasurementInfo
                     const p_0 = try payload.decodeBoolean();
                     if (p_0) {
                         payload.setPath("OTDOA_SignalMeasurementInformation.earfcnRef-v9a0");
-                        v.earfcn_ref_v9a0 = try root.decode_ARFCN_ValueEUTRA_v9a0(payload);
+                        v.earfcn_ref_v9a0 = try internal.decode_ARFCN_ValueEUTRA_v9a0(payload);
                     } else {
                         v.earfcn_ref_v9a0 = null;
                     }
@@ -307,7 +325,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!OTDOA_SignalMeasurementInfo
                     }
                     if (p_2) {
                         payload.setPath("OTDOA_SignalMeasurementInformation.additionalPathsRef-r14");
-                        v.additional_paths_ref_r14 = try root.decode_AdditionalPathList_r14(payload);
+                        v.additional_paths_ref_r14 = try internal.decode_AdditionalPathList_r14(payload);
                     } else {
                         v.additional_paths_ref_r14 = null;
                     }
@@ -319,7 +337,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!OTDOA_SignalMeasurementInfo
                     }
                     if (p_4) {
                         payload.setPath("OTDOA_SignalMeasurementInformation.carrierFreqOffsetNB-Ref-r14");
-                        v.carrier_freq_offset_nb_ref_r14 = try root.decode_CarrierFreqOffsetNB_r14(payload);
+                        v.carrier_freq_offset_nb_ref_r14 = try internal.decode_CarrierFreqOffsetNB_r14(payload);
                     } else {
                         v.carrier_freq_offset_nb_ref_r14 = null;
                     }
@@ -334,7 +352,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!OTDOA_SignalMeasurementInfo
                     const p_0 = try payload.decodeBoolean();
                     if (p_0) {
                         payload.setPath("OTDOA_SignalMeasurementInformation.motionTimeSource-r15");
-                        v.motion_time_source_r15 = try root.decode_MotionTimeSource_r15(payload);
+                        v.motion_time_source_r15 = try internal.decode_MotionTimeSource_r15(payload);
                     } else {
                         v.motion_time_source_r15 = null;
                     }

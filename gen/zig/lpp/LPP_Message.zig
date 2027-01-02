@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // LPP_Message is a SEQUENCE type
 pub const LPP_Message = struct {
@@ -12,20 +13,37 @@ pub const LPP_Message = struct {
     acknowledgement: ?root.Acknowledgement = null,
     lpp_message_body: ?root.LPP_MessageBody = null,
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
@@ -39,7 +57,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const LPP_Message) runtime.Error!void
         b.setPath("LPP_Message.transactionID");
         if (v.transaction_id) |*val| {
             runtime.ignore(val);
-            try root.encode_LPP_TransactionID(b, &val.*);
+            try internal.encode_LPP_TransactionID(b, &val.*);
         }
     }
     b.setPath("LPP_Message.endTransaction");
@@ -48,21 +66,21 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const LPP_Message) runtime.Error!void
         b.setPath("LPP_Message.sequenceNumber");
         if (v.sequence_number) |*val| {
             runtime.ignore(val);
-            try root.encode_SequenceNumber(b, &val.*);
+            try internal.encode_SequenceNumber(b, &val.*);
         }
     }
     if (v.acknowledgement != null) {
         b.setPath("LPP_Message.acknowledgement");
         if (v.acknowledgement) |*val| {
             runtime.ignore(val);
-            try root.encode_Acknowledgement(b, &val.*);
+            try internal.encode_Acknowledgement(b, &val.*);
         }
     }
     if (v.lpp_message_body != null) {
         b.setPath("LPP_Message.lpp-MessageBody");
         if (v.lpp_message_body) |*val| {
             runtime.ignore(val);
-            try root.encode_LPP_MessageBody(b, &val.*);
+            try internal.encode_LPP_MessageBody(b, &val.*);
         }
     }
 }
@@ -78,7 +96,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!LPP_Message {
     const _p_4 = try b.decodeBoolean();
     if (_p_0) {
         b.setPath("LPP_Message.transactionID");
-        v.transaction_id = try root.decode_LPP_TransactionID(b);
+        v.transaction_id = try internal.decode_LPP_TransactionID(b);
     } else {
         v.transaction_id = null;
     }
@@ -86,19 +104,19 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!LPP_Message {
     v.end_transaction = try b.decodeBoolean();
     if (_p_2) {
         b.setPath("LPP_Message.sequenceNumber");
-        v.sequence_number = try root.decode_SequenceNumber(b);
+        v.sequence_number = try internal.decode_SequenceNumber(b);
     } else {
         v.sequence_number = null;
     }
     if (_p_3) {
         b.setPath("LPP_Message.acknowledgement");
-        v.acknowledgement = try root.decode_Acknowledgement(b);
+        v.acknowledgement = try internal.decode_Acknowledgement(b);
     } else {
         v.acknowledgement = null;
     }
     if (_p_4) {
         b.setPath("LPP_Message.lpp-MessageBody");
-        v.lpp_message_body = try root.decode_LPP_MessageBody(b);
+        v.lpp_message_body = try internal.decode_LPP_MessageBody(b);
     } else {
         v.lpp_message_body = null;
     }

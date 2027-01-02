@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // P0_SL_r12 is an INTEGER type
 pub const P0_SL_r12 = i64;

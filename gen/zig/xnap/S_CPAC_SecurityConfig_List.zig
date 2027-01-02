@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // S_CPAC_SecurityConfig_List is a SEQUENCE OF type
 pub const S_CPAC_SecurityConfig_List = []root.S_CPAC_SecurityConfig_Item;
@@ -11,7 +12,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const S_CPAC_SecurityConfig_List) run
     b.setPath("S_CPAC_SecurityConfig_List");
     try runtime.encodeList(b, root.S_CPAC_SecurityConfig_Item, v.*, 1, root.maxnoofSecurityConfigurations, false, struct {
         fn item(enc: *runtime.Encoder, item_val: *const root.S_CPAC_SecurityConfig_Item) runtime.Error!void {
-            try root.encode_S_CPAC_SecurityConfig_Item(enc, &item_val.*);
+            try internal.encode_S_CPAC_SecurityConfig_Item(enc, &item_val.*);
         }
     }.item);
 }
@@ -22,7 +23,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!S_CPAC_SecurityConfig_List 
     b.setPath("S_CPAC_SecurityConfig_List");
     return try runtime.decodeList(b, root.S_CPAC_SecurityConfig_Item, 1, root.maxnoofSecurityConfigurations, false, struct {
         fn item(dec: *runtime.Decoder) runtime.Error!root.S_CPAC_SecurityConfig_Item {
-            return try root.decode_S_CPAC_SecurityConfig_Item(dec);
+            return try internal.decode_S_CPAC_SecurityConfig_Item(dec);
         }
     }.item);
 }

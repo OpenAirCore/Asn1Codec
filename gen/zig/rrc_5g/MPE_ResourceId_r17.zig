@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // MPE_ResourceId_r17 is an INTEGER type
 pub const MPE_ResourceId_r17 = i64;

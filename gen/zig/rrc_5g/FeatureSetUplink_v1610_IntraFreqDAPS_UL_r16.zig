@@ -3,29 +3,53 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
+
+pub const FeatureSetUplink_v1610_IntraFreqDAPS_UL_r16_Dummy = enum(i64) { supported = 0, };
+pub const FeatureSetUplink_v1610_IntraFreqDAPS_UL_r16_IntraFreqTwoTAGs_DAPS_r16 = enum(i64) { supported = 0, };
+pub const FeatureSetUplink_v1610_IntraFreqDAPS_UL_r16_Dummy1 = enum(i64) { supported = 0, };
+pub const FeatureSetUplink_v1610_IntraFreqDAPS_UL_r16_Dummy2 = enum(i64) { supported = 0, };
+pub const FeatureSetUplink_v1610_IntraFreqDAPS_UL_r16_Dummy3 = enum(i64) { short = 0, long = 1, };
 
 // FeatureSetUplink_v1610_IntraFreqDAPS_UL_r16 is a SEQUENCE type
 pub const FeatureSetUplink_v1610_IntraFreqDAPS_UL_r16 = struct {
-    dummy: ?i64 = null,
-    intra_freq_two_ta_gs_daps_r16: ?i64 = null,
-    dummy1: ?i64 = null,
-    dummy2: ?i64 = null,
-    dummy3: ?i64 = null,
+    dummy: ?FeatureSetUplink_v1610_IntraFreqDAPS_UL_r16_Dummy = null,
+    intra_freq_two_ta_gs_daps_r16: ?FeatureSetUplink_v1610_IntraFreqDAPS_UL_r16_IntraFreqTwoTAGs_DAPS_r16 = null,
+    dummy1: ?FeatureSetUplink_v1610_IntraFreqDAPS_UL_r16_Dummy1 = null,
+    dummy2: ?FeatureSetUplink_v1610_IntraFreqDAPS_UL_r16_Dummy2 = null,
+    dummy3: ?FeatureSetUplink_v1610_IntraFreqDAPS_UL_r16_Dummy3 = null,
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
@@ -40,35 +64,40 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const FeatureSetUplink_v1610_IntraFre
         b.setPath("FeatureSetUplink_v1610_IntraFreqDAPS_UL_r16.dummy");
         if (v.dummy) |*val| {
             runtime.ignore(val);
-            try b.encodeEnumerated(@as(i64, val.*), 1);
+            const _enum_int_2135: i64 = @intFromEnum(val.*);
+            try b.encodeEnumerated(_enum_int_2135, 1);
         }
     }
     if (v.intra_freq_two_ta_gs_daps_r16 != null) {
         b.setPath("FeatureSetUplink_v1610_IntraFreqDAPS_UL_r16.intraFreqTwoTAGs-DAPS-r16");
         if (v.intra_freq_two_ta_gs_daps_r16) |*val| {
             runtime.ignore(val);
-            try b.encodeEnumerated(@as(i64, val.*), 1);
+            const _enum_int_2136: i64 = @intFromEnum(val.*);
+            try b.encodeEnumerated(_enum_int_2136, 1);
         }
     }
     if (v.dummy1 != null) {
         b.setPath("FeatureSetUplink_v1610_IntraFreqDAPS_UL_r16.dummy1");
         if (v.dummy1) |*val| {
             runtime.ignore(val);
-            try b.encodeEnumerated(@as(i64, val.*), 1);
+            const _enum_int_2137: i64 = @intFromEnum(val.*);
+            try b.encodeEnumerated(_enum_int_2137, 1);
         }
     }
     if (v.dummy2 != null) {
         b.setPath("FeatureSetUplink_v1610_IntraFreqDAPS_UL_r16.dummy2");
         if (v.dummy2) |*val| {
             runtime.ignore(val);
-            try b.encodeEnumerated(@as(i64, val.*), 1);
+            const _enum_int_2138: i64 = @intFromEnum(val.*);
+            try b.encodeEnumerated(_enum_int_2138, 1);
         }
     }
     if (v.dummy3 != null) {
         b.setPath("FeatureSetUplink_v1610_IntraFreqDAPS_UL_r16.dummy3");
         if (v.dummy3) |*val| {
             runtime.ignore(val);
-            try b.encodeEnumerated(@as(i64, val.*), 2);
+            const _enum_int_2139: i64 = @intFromEnum(val.*);
+            try b.encodeEnumerated(_enum_int_2139, 2);
         }
     }
 }
@@ -85,31 +114,31 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!FeatureSetUplink_v1610_Intr
     const _p_4 = try b.decodeBoolean();
     if (_p_0) {
         b.setPath("FeatureSetUplink_v1610_IntraFreqDAPS_UL_r16.dummy");
-        v.dummy = try b.decodeEnumerated(1);
+        v.dummy = @enumFromInt(try b.decodeEnumerated(1));
     } else {
         v.dummy = null;
     }
     if (_p_1) {
         b.setPath("FeatureSetUplink_v1610_IntraFreqDAPS_UL_r16.intraFreqTwoTAGs-DAPS-r16");
-        v.intra_freq_two_ta_gs_daps_r16 = try b.decodeEnumerated(1);
+        v.intra_freq_two_ta_gs_daps_r16 = @enumFromInt(try b.decodeEnumerated(1));
     } else {
         v.intra_freq_two_ta_gs_daps_r16 = null;
     }
     if (_p_2) {
         b.setPath("FeatureSetUplink_v1610_IntraFreqDAPS_UL_r16.dummy1");
-        v.dummy1 = try b.decodeEnumerated(1);
+        v.dummy1 = @enumFromInt(try b.decodeEnumerated(1));
     } else {
         v.dummy1 = null;
     }
     if (_p_3) {
         b.setPath("FeatureSetUplink_v1610_IntraFreqDAPS_UL_r16.dummy2");
-        v.dummy2 = try b.decodeEnumerated(1);
+        v.dummy2 = @enumFromInt(try b.decodeEnumerated(1));
     } else {
         v.dummy2 = null;
     }
     if (_p_4) {
         b.setPath("FeatureSetUplink_v1610_IntraFreqDAPS_UL_r16.dummy3");
-        v.dummy3 = try b.decodeEnumerated(2);
+        v.dummy3 = @enumFromInt(try b.decodeEnumerated(2));
     } else {
         v.dummy3 = null;
     }

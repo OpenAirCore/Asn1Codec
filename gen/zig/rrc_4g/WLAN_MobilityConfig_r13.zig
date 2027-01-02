@@ -3,32 +3,53 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
+
+pub const WLAN_MobilityConfig_r13_AssociationTimer_r13 = enum(i64) { s10 = 0, s30 = 1, s60 = 2, s120 = 3, s240 = 4, };
+pub const WLAN_MobilityConfig_r13_SuccessReportRequested_r13 = enum(i64) { true = 0, };
 
 // WLAN_MobilityConfig_r13 is a SEQUENCE type
 pub const WLAN_MobilityConfig_r13 = struct {
     wlan_to_release_list_r13: ?root.WLAN_Id_List_r13 = null,
     wlan_to_add_list_r13: ?root.WLAN_Id_List_r13 = null,
-    association_timer_r13: ?i64 = null,
-    success_report_requested_r13: ?i64 = null,
+    association_timer_r13: ?WLAN_MobilityConfig_r13_AssociationTimer_r13 = null,
+    success_report_requested_r13: ?WLAN_MobilityConfig_r13_SuccessReportRequested_r13 = null,
     wlan_suspend_config_r14: ?root.WLAN_SuspendConfig_r14 = null,
     unknown_extension_payloads: []?[]u8 = &.{},
     unknown_extension_raw: runtime.BitString = .{},
     pub fn useTypedExtensions(self: *@This()) void { self.unknown_extension_raw = .{}; }
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
@@ -45,28 +66,30 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const WLAN_MobilityConfig_r13) runtim
         b.setPath("WLAN_MobilityConfig_r13.wlan-ToReleaseList-r13");
         if (v.wlan_to_release_list_r13) |*val| {
             runtime.ignore(val);
-            try root.encode_WLAN_Id_List_r13(b, &val.*);
+            try internal.encode_WLAN_Id_List_r13(b, &val.*);
         }
     }
     if (v.wlan_to_add_list_r13 != null) {
         b.setPath("WLAN_MobilityConfig_r13.wlan-ToAddList-r13");
         if (v.wlan_to_add_list_r13) |*val| {
             runtime.ignore(val);
-            try root.encode_WLAN_Id_List_r13(b, &val.*);
+            try internal.encode_WLAN_Id_List_r13(b, &val.*);
         }
     }
     if (v.association_timer_r13 != null) {
         b.setPath("WLAN_MobilityConfig_r13.associationTimer-r13");
         if (v.association_timer_r13) |*val| {
             runtime.ignore(val);
-            try b.encodeEnumerated(@as(i64, val.*), 5);
+            const _enum_int_536: i64 = @intFromEnum(val.*);
+            try b.encodeEnumerated(_enum_int_536, 5);
         }
     }
     if (v.success_report_requested_r13 != null) {
         b.setPath("WLAN_MobilityConfig_r13.successReportRequested-r13");
         if (v.success_report_requested_r13) |*val| {
             runtime.ignore(val);
-            try b.encodeEnumerated(@as(i64, val.*), 1);
+            const _enum_int_537: i64 = @intFromEnum(val.*);
+            try b.encodeEnumerated(_enum_int_537, 1);
         }
     }
     if (has_extensions) {
@@ -96,7 +119,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const WLAN_MobilityConfig_r13) runtim
                 group_payload_0.setPath("WLAN_MobilityConfig_r13.wlan-SuspendConfig-r14");
                 if (v.wlan_suspend_config_r14) |*val| {
                     runtime.ignore(val);
-                    try root.encode_WLAN_SuspendConfig_r14(group_payload_0, &val.*);
+                    try internal.encode_WLAN_SuspendConfig_r14(group_payload_0, &val.*);
                 }
             }
             const _group_bytes = group_payload_0.bytes();
@@ -130,25 +153,25 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!WLAN_MobilityConfig_r13 {
     const _p_3 = try b.decodeBoolean();
     if (_p_0) {
         b.setPath("WLAN_MobilityConfig_r13.wlan-ToReleaseList-r13");
-        v.wlan_to_release_list_r13 = try root.decode_WLAN_Id_List_r13(b);
+        v.wlan_to_release_list_r13 = try internal.decode_WLAN_Id_List_r13(b);
     } else {
         v.wlan_to_release_list_r13 = null;
     }
     if (_p_1) {
         b.setPath("WLAN_MobilityConfig_r13.wlan-ToAddList-r13");
-        v.wlan_to_add_list_r13 = try root.decode_WLAN_Id_List_r13(b);
+        v.wlan_to_add_list_r13 = try internal.decode_WLAN_Id_List_r13(b);
     } else {
         v.wlan_to_add_list_r13 = null;
     }
     if (_p_2) {
         b.setPath("WLAN_MobilityConfig_r13.associationTimer-r13");
-        v.association_timer_r13 = try b.decodeEnumerated(5);
+        v.association_timer_r13 = @enumFromInt(try b.decodeEnumerated(5));
     } else {
         v.association_timer_r13 = null;
     }
     if (_p_3) {
         b.setPath("WLAN_MobilityConfig_r13.successReportRequested-r13");
-        v.success_report_requested_r13 = try b.decodeEnumerated(1);
+        v.success_report_requested_r13 = @enumFromInt(try b.decodeEnumerated(1));
     } else {
         v.success_report_requested_r13 = null;
     }
@@ -179,7 +202,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!WLAN_MobilityConfig_r13 {
                     const p_0 = try payload.decodeBoolean();
                     if (p_0) {
                         payload.setPath("WLAN_MobilityConfig_r13.wlan-SuspendConfig-r14");
-                        v.wlan_suspend_config_r14 = try root.decode_WLAN_SuspendConfig_r14(payload);
+                        v.wlan_suspend_config_r14 = try internal.decode_WLAN_SuspendConfig_r14(payload);
                     } else {
                         v.wlan_suspend_config_r14 = null;
                     }

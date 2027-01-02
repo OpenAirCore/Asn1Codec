@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // MIABF1SetupOutcomeNotificationIEsValue is a CHOICE type for MIABF1SetupOutcomeNotificationIEs values
 pub const MIABF1SetupOutcomeNotificationIEsValue = union(enum) {
@@ -12,20 +13,37 @@ pub const MIABF1SetupOutcomeNotificationIEsValue = union(enum) {
     activated_cells_mapping_list: *root.Activated_Cells_Mapping_List,
     global_gnb_id: *root.GlobalGNB_ID,
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
@@ -42,16 +60,16 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const MIABF1SetupOutcomeNotificationI
     switch (v.*) {
         .none => {},
         .transaction_id => |payload| {
-            try root.encode_TransactionID(b, payload);
+            try internal.encode_TransactionID(b, payload);
         },
         .f1_setup_outcome => |payload| {
-            try root.encode_F1SetupOutcome(b, payload);
+            try internal.encode_F1SetupOutcome(b, payload);
         },
         .activated_cells_mapping_list => |payload| {
-            try root.encode_Activated_Cells_Mapping_List(b, payload);
+            try internal.encode_Activated_Cells_Mapping_List(b, payload);
         },
         .global_gnb_id => |payload| {
-            try root.encode_GlobalGNB_ID(b, payload);
+            try internal.encode_GlobalGNB_ID(b, payload);
         },
     }
 }
@@ -65,7 +83,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!MIABF1SetupOutcomeNotificat
         0 => {
             if (b.encoding == .aper) b.alignToByte();
             var val_tmp: root.TransactionID = undefined;
-            val_tmp = try root.decode_TransactionID(b);
+            val_tmp = try internal.decode_TransactionID(b);
             const ptr = try b.create(root.TransactionID);
             ptr.* = val_tmp;
             return .{ .transaction_id = ptr };
@@ -73,7 +91,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!MIABF1SetupOutcomeNotificat
         1 => {
             if (b.encoding == .aper) b.alignToByte();
             var val_tmp: root.F1SetupOutcome = undefined;
-            val_tmp = try root.decode_F1SetupOutcome(b);
+            val_tmp = try internal.decode_F1SetupOutcome(b);
             const ptr = try b.create(root.F1SetupOutcome);
             ptr.* = val_tmp;
             return .{ .f1_setup_outcome = ptr };
@@ -81,7 +99,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!MIABF1SetupOutcomeNotificat
         2 => {
             if (b.encoding == .aper) b.alignToByte();
             var val_tmp: root.Activated_Cells_Mapping_List = undefined;
-            val_tmp = try root.decode_Activated_Cells_Mapping_List(b);
+            val_tmp = try internal.decode_Activated_Cells_Mapping_List(b);
             const ptr = try b.create(root.Activated_Cells_Mapping_List);
             ptr.* = val_tmp;
             return .{ .activated_cells_mapping_list = ptr };
@@ -89,7 +107,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!MIABF1SetupOutcomeNotificat
         3 => {
             if (b.encoding == .aper) b.alignToByte();
             var val_tmp: root.GlobalGNB_ID = undefined;
-            val_tmp = try root.decode_GlobalGNB_ID(b);
+            val_tmp = try internal.decode_GlobalGNB_ID(b);
             const ptr = try b.create(root.GlobalGNB_ID);
             ptr.* = val_tmp;
             return .{ .global_gnb_id = ptr };

@@ -3,13 +3,16 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
+
+pub const RRCReconfiguration_v1530_IEs_FullConfig = enum(i64) { true = 0, };
 
 // RRCReconfiguration_v1530_IEs is a SEQUENCE type
 pub const RRCReconfiguration_v1530_IEs = struct {
     master_cell_group: ?*root.CellGroupConfig = null,
     master_cell_group_raw: ?[]const u8 = null,
     master_cell_group_raw_decode_error: ?runtime.Error = null,
-    full_config: ?i64 = null,
+    full_config: ?RRCReconfiguration_v1530_IEs_FullConfig = null,
     dedicated_nas_message_list: ?[]root.DedicatedNAS_Message = null,
     master_key_update: ?root.MasterKeyUpdate = null,
     dedicated_sib1_delivery: ?*root.SIB1 = null,
@@ -20,33 +23,50 @@ pub const RRCReconfiguration_v1530_IEs = struct {
     dedicated_system_information_delivery_raw_decode_error: ?runtime.Error = null,
     other_config: ?root.OtherConfig = null,
     non_critical_extension: ?root.RRCReconfiguration_v1540_IEs = null,
-    pub fn setMasterCellGroupRaw(self: *@This(), data: []const u8) runtime.Error!void { self.master_cell_group_raw = data; self.master_cell_group = null; }
+    pub fn setMasterCellGroupRaw(self: *@This(), data: []const u8) void { self.master_cell_group_raw = data; self.master_cell_group = null; }
     pub fn getMasterCellGroupRaw(self: *const @This()) ?[]const u8 { return self.master_cell_group_raw; }
     pub fn useMasterCellGroupTyped(self: *@This()) void { self.master_cell_group_raw = null; self.master_cell_group_raw_decode_error = null; }
     pub fn MasterCellGroupDecodeError(self: *const @This()) ?runtime.Error { return self.master_cell_group_raw_decode_error; }
-    pub fn setDedicatedSIB1_DeliveryRaw(self: *@This(), data: []const u8) runtime.Error!void { self.dedicated_sib1_delivery_raw = data; self.dedicated_sib1_delivery = null; }
+    pub fn setDedicatedSIB1_DeliveryRaw(self: *@This(), data: []const u8) void { self.dedicated_sib1_delivery_raw = data; self.dedicated_sib1_delivery = null; }
     pub fn getDedicatedSIB1_DeliveryRaw(self: *const @This()) ?[]const u8 { return self.dedicated_sib1_delivery_raw; }
     pub fn useDedicatedSIB1_DeliveryTyped(self: *@This()) void { self.dedicated_sib1_delivery_raw = null; self.dedicated_sib1_delivery_raw_decode_error = null; }
     pub fn DedicatedSIB1_DeliveryDecodeError(self: *const @This()) ?runtime.Error { return self.dedicated_sib1_delivery_raw_decode_error; }
-    pub fn setDedicatedSystemInformationDeliveryRaw(self: *@This(), data: []const u8) runtime.Error!void { self.dedicated_system_information_delivery_raw = data; self.dedicated_system_information_delivery = null; }
+    pub fn setDedicatedSystemInformationDeliveryRaw(self: *@This(), data: []const u8) void { self.dedicated_system_information_delivery_raw = data; self.dedicated_system_information_delivery = null; }
     pub fn getDedicatedSystemInformationDeliveryRaw(self: *const @This()) ?[]const u8 { return self.dedicated_system_information_delivery_raw; }
     pub fn useDedicatedSystemInformationDeliveryTyped(self: *@This()) void { self.dedicated_system_information_delivery_raw = null; self.dedicated_system_information_delivery_raw_decode_error = null; }
     pub fn DedicatedSystemInformationDeliveryDecodeError(self: *const @This()) ?runtime.Error { return self.dedicated_system_information_delivery_raw_decode_error; }
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
@@ -67,7 +87,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const RRCReconfiguration_v1530_IEs) r
         } else if (v.master_cell_group) |typed_val| {
             var child_master_cell_group = b.newChild();
             defer child_master_cell_group.deinit();
-            try root.encode_CellGroupConfig(&child_master_cell_group, typed_val);
+            try internal.encode_CellGroupConfig(&child_master_cell_group, typed_val);
             try b.encodeOctetString(child_master_cell_group.bytes(), 0, -1);
         } else {
             return b.fail(error.ConstraintViolation);
@@ -77,21 +97,22 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const RRCReconfiguration_v1530_IEs) r
         b.setPath("RRCReconfiguration_v1530_IEs.fullConfig");
         if (v.full_config) |*val| {
             runtime.ignore(val);
-            try b.encodeEnumerated(@as(i64, val.*), 1);
+            const _enum_int_30: i64 = @intFromEnum(val.*);
+            try b.encodeEnumerated(_enum_int_30, 1);
         }
     }
     if (v.dedicated_nas_message_list != null) {
         b.setPath("RRCReconfiguration_v1530_IEs.dedicatedNAS-MessageList");
         if (v.dedicated_nas_message_list) |*val| {
             runtime.ignore(val);
-            try runtime.encodeList(b, root.DedicatedNAS_Message, val.*, 1, root.maxDRB, false, root.encode_DedicatedNAS_Message);
+            try runtime.encodeList(b, root.DedicatedNAS_Message, val.*, 1, root.maxDRB, false, internal.encode_DedicatedNAS_Message);
         }
     }
     if (v.master_key_update != null) {
         b.setPath("RRCReconfiguration_v1530_IEs.masterKeyUpdate");
         if (v.master_key_update) |*val| {
             runtime.ignore(val);
-            try root.encode_MasterKeyUpdate(b, &val.*);
+            try internal.encode_MasterKeyUpdate(b, &val.*);
         }
     }
     if ((v.dedicated_sib1_delivery != null or v.dedicated_sib1_delivery_raw != null)) {
@@ -101,7 +122,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const RRCReconfiguration_v1530_IEs) r
         } else if (v.dedicated_sib1_delivery) |typed_val| {
             var child_dedicated_sib1_delivery = b.newChild();
             defer child_dedicated_sib1_delivery.deinit();
-            try root.encode_SIB1(&child_dedicated_sib1_delivery, typed_val);
+            try internal.encode_SIB1(&child_dedicated_sib1_delivery, typed_val);
             try b.encodeOctetString(child_dedicated_sib1_delivery.bytes(), 0, -1);
         } else {
             return b.fail(error.ConstraintViolation);
@@ -114,7 +135,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const RRCReconfiguration_v1530_IEs) r
         } else if (v.dedicated_system_information_delivery) |typed_val| {
             var child_dedicated_system_information_delivery = b.newChild();
             defer child_dedicated_system_information_delivery.deinit();
-            try root.encode_SystemInformation(&child_dedicated_system_information_delivery, typed_val);
+            try internal.encode_SystemInformation(&child_dedicated_system_information_delivery, typed_val);
             try b.encodeOctetString(child_dedicated_system_information_delivery.bytes(), 0, -1);
         } else {
             return b.fail(error.ConstraintViolation);
@@ -124,14 +145,14 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const RRCReconfiguration_v1530_IEs) r
         b.setPath("RRCReconfiguration_v1530_IEs.otherConfig");
         if (v.other_config) |*val| {
             runtime.ignore(val);
-            try root.encode_OtherConfig(b, &val.*);
+            try internal.encode_OtherConfig(b, &val.*);
         }
     }
     if (v.non_critical_extension != null) {
         b.setPath("RRCReconfiguration_v1530_IEs.nonCriticalExtension");
         if (v.non_critical_extension) |*val| {
             runtime.ignore(val);
-            try root.encode_RRCReconfiguration_v1540_IEs(b, &val.*);
+            try internal.encode_RRCReconfiguration_v1540_IEs(b, &val.*);
         }
     }
 }
@@ -155,7 +176,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!RRCReconfiguration_v1530_IE
         v.master_cell_group_raw = data_master_cell_group;
         v.master_cell_group_raw_decode_error = null;
         var payload_master_cell_group = b.childNoDiag(data_master_cell_group);
-        const ptr_master_cell_group_val = root.decode_CellGroupConfig(&payload_master_cell_group) catch |err| blk: {
+        const ptr_master_cell_group_val = internal.decode_CellGroupConfig(&payload_master_cell_group) catch |err| blk: {
                 v.master_cell_group_raw_decode_error = err;
                 v.master_cell_group = null;
             break :blk null;
@@ -174,19 +195,19 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!RRCReconfiguration_v1530_IE
     }
     if (_p_1) {
         b.setPath("RRCReconfiguration_v1530_IEs.fullConfig");
-        v.full_config = try b.decodeEnumerated(1);
+        v.full_config = @enumFromInt(try b.decodeEnumerated(1));
     } else {
         v.full_config = null;
     }
     if (_p_2) {
         b.setPath("RRCReconfiguration_v1530_IEs.dedicatedNAS-MessageList");
-        v.dedicated_nas_message_list = try runtime.decodeList(b, root.DedicatedNAS_Message, 1, root.maxDRB, false, root.decode_DedicatedNAS_Message);
+        v.dedicated_nas_message_list = try runtime.decodeList(b, root.DedicatedNAS_Message, 1, root.maxDRB, false, internal.decode_DedicatedNAS_Message);
     } else {
         v.dedicated_nas_message_list = null;
     }
     if (_p_3) {
         b.setPath("RRCReconfiguration_v1530_IEs.masterKeyUpdate");
-        v.master_key_update = try root.decode_MasterKeyUpdate(b);
+        v.master_key_update = try internal.decode_MasterKeyUpdate(b);
     } else {
         v.master_key_update = null;
     }
@@ -196,7 +217,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!RRCReconfiguration_v1530_IE
         v.dedicated_sib1_delivery_raw = data_dedicated_sib1_delivery;
         v.dedicated_sib1_delivery_raw_decode_error = null;
         var payload_dedicated_sib1_delivery = b.childNoDiag(data_dedicated_sib1_delivery);
-        const ptr_dedicated_sib1_delivery_val = root.decode_SIB1(&payload_dedicated_sib1_delivery) catch |err| blk: {
+        const ptr_dedicated_sib1_delivery_val = internal.decode_SIB1(&payload_dedicated_sib1_delivery) catch |err| blk: {
                 v.dedicated_sib1_delivery_raw_decode_error = err;
                 v.dedicated_sib1_delivery = null;
             break :blk null;
@@ -219,7 +240,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!RRCReconfiguration_v1530_IE
         v.dedicated_system_information_delivery_raw = data_dedicated_system_information_delivery;
         v.dedicated_system_information_delivery_raw_decode_error = null;
         var payload_dedicated_system_information_delivery = b.childNoDiag(data_dedicated_system_information_delivery);
-        const ptr_dedicated_system_information_delivery_val = root.decode_SystemInformation(&payload_dedicated_system_information_delivery) catch |err| blk: {
+        const ptr_dedicated_system_information_delivery_val = internal.decode_SystemInformation(&payload_dedicated_system_information_delivery) catch |err| blk: {
                 v.dedicated_system_information_delivery_raw_decode_error = err;
                 v.dedicated_system_information_delivery = null;
             break :blk null;
@@ -238,13 +259,13 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!RRCReconfiguration_v1530_IE
     }
     if (_p_6) {
         b.setPath("RRCReconfiguration_v1530_IEs.otherConfig");
-        v.other_config = try root.decode_OtherConfig(b);
+        v.other_config = try internal.decode_OtherConfig(b);
     } else {
         v.other_config = null;
     }
     if (_p_7) {
         b.setPath("RRCReconfiguration_v1530_IEs.nonCriticalExtension");
-        v.non_critical_extension = try root.decode_RRCReconfiguration_v1540_IEs(b);
+        v.non_critical_extension = try internal.decode_RRCReconfiguration_v1540_IEs(b);
     } else {
         v.non_critical_extension = null;
     }

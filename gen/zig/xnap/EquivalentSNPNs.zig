@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // EquivalentSNPNs is a SEQUENCE OF type
 pub const EquivalentSNPNs = []root.SNPNIdentity;
@@ -11,7 +12,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const EquivalentSNPNs) runtime.Error!
     b.setPath("EquivalentSNPNs");
     try runtime.encodeList(b, root.SNPNIdentity, v.*, 1, root.maxnoofESNPNs, false, struct {
         fn item(enc: *runtime.Encoder, item_val: *const root.SNPNIdentity) runtime.Error!void {
-            try root.encode_SNPNIdentity(enc, &item_val.*);
+            try internal.encode_SNPNIdentity(enc, &item_val.*);
         }
     }.item);
 }
@@ -22,7 +23,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!EquivalentSNPNs {
     b.setPath("EquivalentSNPNs");
     return try runtime.decodeList(b, root.SNPNIdentity, 1, root.maxnoofESNPNs, false, struct {
         fn item(dec: *runtime.Decoder) runtime.Error!root.SNPNIdentity {
-            return try root.decode_SNPNIdentity(dec);
+            return try internal.decode_SNPNIdentity(dec);
         }
     }.item);
 }

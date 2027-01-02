@@ -3,6 +3,11 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
+
+pub const ConfiguredGrantConfig_Rrc_ConfiguredUplinkGrant_Pusch_RepTypeIndicator_r16 = enum(i64) { pusch_rep_type_a = 0, pusch_rep_type_b = 1, };
+pub const ConfiguredGrantConfig_Rrc_ConfiguredUplinkGrant_FrequencyHoppingPUSCH_RepTypeB_r16 = enum(i64) { inter_repetition = 0, inter_slot = 1, };
+pub const ConfiguredGrantConfig_Rrc_ConfiguredUplinkGrant_TimeReferenceSFN_r16 = enum(i64) { sfn512 = 0, };
 
 // ConfiguredGrantConfig_Rrc_ConfiguredUplinkGrant is a SEQUENCE type
 pub const ConfiguredGrantConfig_Rrc_ConfiguredUplinkGrant = struct {
@@ -16,9 +21,9 @@ pub const ConfiguredGrantConfig_Rrc_ConfiguredUplinkGrant = struct {
     mcs_and_tbs: i64 = 0,
     frequency_hopping_offset: ?i64 = null,
     pathloss_reference_index: i64 = 0,
-    pusch_rep_type_indicator_r16: ?i64 = null,
-    frequency_hopping_pusch_rep_type_b_r16: ?i64 = null,
-    time_reference_sfn_r16: ?i64 = null,
+    pusch_rep_type_indicator_r16: ?ConfiguredGrantConfig_Rrc_ConfiguredUplinkGrant_Pusch_RepTypeIndicator_r16 = null,
+    frequency_hopping_pusch_rep_type_b_r16: ?ConfiguredGrantConfig_Rrc_ConfiguredUplinkGrant_FrequencyHoppingPUSCH_RepTypeB_r16 = null,
+    time_reference_sfn_r16: ?ConfiguredGrantConfig_Rrc_ConfiguredUplinkGrant_TimeReferenceSFN_r16 = null,
     pathloss_reference_index2_r17: ?i64 = null,
     srs_resource_indicator2_r17: ?i64 = null,
     precoding_and_number_of_layers2_r17: ?i64 = null,
@@ -29,20 +34,37 @@ pub const ConfiguredGrantConfig_Rrc_ConfiguredUplinkGrant = struct {
     unknown_extension_raw: runtime.BitString = .{},
     pub fn useTypedExtensions(self: *@This()) void { self.unknown_extension_raw = .{}; }
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
@@ -126,21 +148,24 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const ConfiguredGrantConfig_Rrc_Confi
                 group_payload_0.setPath("ConfiguredGrantConfig_Rrc_ConfiguredUplinkGrant.pusch-RepTypeIndicator-r16");
                 if (v.pusch_rep_type_indicator_r16) |*val| {
                     runtime.ignore(val);
-                    try group_payload_0.encodeEnumerated(@as(i64, val.*), 2);
+                    const _enum_int_1975: i64 = @intFromEnum(val.*);
+                    try group_payload_0.encodeEnumerated(_enum_int_1975, 2);
                 }
             }
             if (v.frequency_hopping_pusch_rep_type_b_r16 != null) {
                 group_payload_0.setPath("ConfiguredGrantConfig_Rrc_ConfiguredUplinkGrant.frequencyHoppingPUSCH-RepTypeB-r16");
                 if (v.frequency_hopping_pusch_rep_type_b_r16) |*val| {
                     runtime.ignore(val);
-                    try group_payload_0.encodeEnumerated(@as(i64, val.*), 2);
+                    const _enum_int_1976: i64 = @intFromEnum(val.*);
+                    try group_payload_0.encodeEnumerated(_enum_int_1976, 2);
                 }
             }
             if (v.time_reference_sfn_r16 != null) {
                 group_payload_0.setPath("ConfiguredGrantConfig_Rrc_ConfiguredUplinkGrant.timeReferenceSFN-r16");
                 if (v.time_reference_sfn_r16) |*val| {
                     runtime.ignore(val);
-                    try group_payload_0.encodeEnumerated(@as(i64, val.*), 1);
+                    const _enum_int_1977: i64 = @intFromEnum(val.*);
+                    try group_payload_0.encodeEnumerated(_enum_int_1977, 1);
                 }
             }
             const _group_bytes = group_payload_0.bytes();
@@ -201,7 +226,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const ConfiguredGrantConfig_Rrc_Confi
                 group_payload_1.setPath("ConfiguredGrantConfig_Rrc_ConfiguredUplinkGrant.cg-SDT-Configuration-r17");
                 if (v.cg_sdt_configuration_r17) |*val| {
                     runtime.ignore(val);
-                    try root.encode_CG_SDT_Configuration_r17(group_payload_1, &val.*);
+                    try internal.encode_CG_SDT_Configuration_r17(group_payload_1, &val.*);
                 }
             }
             const _group_bytes = group_payload_1.bytes();
@@ -301,19 +326,19 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!ConfiguredGrantConfig_Rrc_C
                     const p_2 = try payload.decodeBoolean();
                     if (p_0) {
                         payload.setPath("ConfiguredGrantConfig_Rrc_ConfiguredUplinkGrant.pusch-RepTypeIndicator-r16");
-                        v.pusch_rep_type_indicator_r16 = try payload.decodeEnumerated(2);
+                        v.pusch_rep_type_indicator_r16 = @enumFromInt(try payload.decodeEnumerated(2));
                     } else {
                         v.pusch_rep_type_indicator_r16 = null;
                     }
                     if (p_1) {
                         payload.setPath("ConfiguredGrantConfig_Rrc_ConfiguredUplinkGrant.frequencyHoppingPUSCH-RepTypeB-r16");
-                        v.frequency_hopping_pusch_rep_type_b_r16 = try payload.decodeEnumerated(2);
+                        v.frequency_hopping_pusch_rep_type_b_r16 = @enumFromInt(try payload.decodeEnumerated(2));
                     } else {
                         v.frequency_hopping_pusch_rep_type_b_r16 = null;
                     }
                     if (p_2) {
                         payload.setPath("ConfiguredGrantConfig_Rrc_ConfiguredUplinkGrant.timeReferenceSFN-r16");
-                        v.time_reference_sfn_r16 = try payload.decodeEnumerated(1);
+                        v.time_reference_sfn_r16 = @enumFromInt(try payload.decodeEnumerated(1));
                     } else {
                         v.time_reference_sfn_r16 = null;
                     }
@@ -357,7 +382,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!ConfiguredGrantConfig_Rrc_C
                     }
                     if (p_5) {
                         payload.setPath("ConfiguredGrantConfig_Rrc_ConfiguredUplinkGrant.cg-SDT-Configuration-r17");
-                        v.cg_sdt_configuration_r17 = try root.decode_CG_SDT_Configuration_r17(payload);
+                        v.cg_sdt_configuration_r17 = try internal.decode_CG_SDT_Configuration_r17(payload);
                     } else {
                         v.cg_sdt_configuration_r17 = null;
                     }

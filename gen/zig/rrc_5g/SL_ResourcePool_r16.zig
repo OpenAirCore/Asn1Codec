@@ -3,6 +3,14 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
+
+pub const SL_ResourcePool_r16_Sl_SubchannelSize_r16 = enum(i64) { n10 = 0, n12 = 1, n15 = 2, n20 = 3, n25 = 4, n50 = 5, n75 = 6, n100 = 7, };
+pub const SL_ResourcePool_r16_Sl_Additional_MCS_Table_r16 = enum(i64) { qam256 = 0, qam64_low_se = 1, qam256_qam64_low_se = 2, };
+pub const SL_ResourcePool_r16_Sl_TimeWindowSizeCBR_r16 = enum(i64) { ms100 = 0, slot100 = 1, };
+pub const SL_ResourcePool_r16_Sl_TimeWindowSizeCR_r16 = enum(i64) { ms1000 = 0, slot1000 = 1, };
+pub const SL_ResourcePool_r16_Sl_PreemptionEnable_r16 = enum(i64) { enabled = 0, pl1 = 1, pl2 = 2, pl3 = 3, pl4 = 4, pl5 = 5, pl6 = 6, pl7 = 7, pl8 = 8, };
+pub const SL_ResourcePool_r16_Sl_X_Overhead_r16 = enum(i64) { n0 = 0, n3 = 1, n6 = 2, n9 = 3, };
 
 // SL_ResourcePool_r16 is a SEQUENCE type
 pub const SL_ResourcePool_r16 = struct {
@@ -10,24 +18,24 @@ pub const SL_ResourcePool_r16 = struct {
     sl_pssch_config_r16: ?root.SetupRelease = null,
     sl_psfch_config_r16: ?root.SetupRelease = null,
     sl_sync_allowed_r16: ?root.SL_SyncAllowed_r16 = null,
-    sl_subchannel_size_r16: ?i64 = null,
+    sl_subchannel_size_r16: ?SL_ResourcePool_r16_Sl_SubchannelSize_r16 = null,
     dummy: ?i64 = null,
     sl_start_rb_subchannel_r16: ?i64 = null,
     sl_num_subchannel_r16: ?i64 = null,
-    sl_additional_mcs_table_r16: ?i64 = null,
+    sl_additional_mcs_table_r16: ?SL_ResourcePool_r16_Sl_Additional_MCS_Table_r16 = null,
     sl_thresh_s_rssi_cbr_r16: ?i64 = null,
-    sl_time_window_size_cbr_r16: ?i64 = null,
-    sl_time_window_size_cr_r16: ?i64 = null,
+    sl_time_window_size_cbr_r16: ?SL_ResourcePool_r16_Sl_TimeWindowSizeCBR_r16 = null,
+    sl_time_window_size_cr_r16: ?SL_ResourcePool_r16_Sl_TimeWindowSizeCR_r16 = null,
     sl_ptrs_config_r16: ?root.SL_PTRS_Config_r16 = null,
     sl_ue_selected_config_rp_r16: ?root.SL_UE_SelectedConfigRP_r16 = null,
     sl_rx_parameters_ncell_r16: ?root.SL_ResourcePool_r16_Sl_RxParametersNcell_r16 = null,
     sl_zone_config_mcr_list_r16: ?[]root.SL_ZoneConfigMCR_r16 = null,
     sl_filter_coefficient_r16: ?root.FilterCoefficient = null,
     sl_rb_number_r16: ?i64 = null,
-    sl_preemption_enable_r16: ?i64 = null,
+    sl_preemption_enable_r16: ?SL_ResourcePool_r16_Sl_PreemptionEnable_r16 = null,
     sl_priority_threshold_ul_urllc_r16: ?i64 = null,
     sl_priority_threshold_r16: ?i64 = null,
-    sl_x_overhead_r16: ?i64 = null,
+    sl_x_overhead_r16: ?SL_ResourcePool_r16_Sl_X_Overhead_r16 = null,
     sl_power_control_r16: ?root.SL_PowerControl_r16 = null,
     sl_tx_percentage_list_r16: ?root.SL_TxPercentageList_r16 = null,
     sl_min_max_mcs_list_r16: ?root.SL_MinMaxMCS_List_r16 = null,
@@ -38,20 +46,37 @@ pub const SL_ResourcePool_r16 = struct {
     unknown_extension_raw: runtime.BitString = .{},
     pub fn useTypedExtensions(self: *@This()) void { self.unknown_extension_raw = .{}; }
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
@@ -91,35 +116,36 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const SL_ResourcePool_r16) runtime.Er
         b.setPath("SL_ResourcePool_r16.sl-PSCCH-Config-r16");
         if (v.sl_pscch_config_r16) |*val| {
             runtime.ignore(val);
-            try root.encode_SetupRelease(b, &val.*);
+            try internal.encode_SetupRelease(b, &val.*);
         }
     }
     if (v.sl_pssch_config_r16 != null) {
         b.setPath("SL_ResourcePool_r16.sl-PSSCH-Config-r16");
         if (v.sl_pssch_config_r16) |*val| {
             runtime.ignore(val);
-            try root.encode_SetupRelease(b, &val.*);
+            try internal.encode_SetupRelease(b, &val.*);
         }
     }
     if (v.sl_psfch_config_r16 != null) {
         b.setPath("SL_ResourcePool_r16.sl-PSFCH-Config-r16");
         if (v.sl_psfch_config_r16) |*val| {
             runtime.ignore(val);
-            try root.encode_SetupRelease(b, &val.*);
+            try internal.encode_SetupRelease(b, &val.*);
         }
     }
     if (v.sl_sync_allowed_r16 != null) {
         b.setPath("SL_ResourcePool_r16.sl-SyncAllowed-r16");
         if (v.sl_sync_allowed_r16) |*val| {
             runtime.ignore(val);
-            try root.encode_SL_SyncAllowed_r16(b, &val.*);
+            try internal.encode_SL_SyncAllowed_r16(b, &val.*);
         }
     }
     if (v.sl_subchannel_size_r16 != null) {
         b.setPath("SL_ResourcePool_r16.sl-SubchannelSize-r16");
         if (v.sl_subchannel_size_r16) |*val| {
             runtime.ignore(val);
-            try b.encodeEnumerated(@as(i64, val.*), 8);
+            const _enum_int_1844: i64 = @intFromEnum(val.*);
+            try b.encodeEnumerated(_enum_int_1844, 8);
         }
     }
     if (v.dummy != null) {
@@ -147,7 +173,8 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const SL_ResourcePool_r16) runtime.Er
         b.setPath("SL_ResourcePool_r16.sl-Additional-MCS-Table-r16");
         if (v.sl_additional_mcs_table_r16) |*val| {
             runtime.ignore(val);
-            try b.encodeEnumerated(@as(i64, val.*), 3);
+            const _enum_int_1845: i64 = @intFromEnum(val.*);
+            try b.encodeEnumerated(_enum_int_1845, 3);
         }
     }
     if (v.sl_thresh_s_rssi_cbr_r16 != null) {
@@ -161,49 +188,51 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const SL_ResourcePool_r16) runtime.Er
         b.setPath("SL_ResourcePool_r16.sl-TimeWindowSizeCBR-r16");
         if (v.sl_time_window_size_cbr_r16) |*val| {
             runtime.ignore(val);
-            try b.encodeEnumerated(@as(i64, val.*), 2);
+            const _enum_int_1846: i64 = @intFromEnum(val.*);
+            try b.encodeEnumerated(_enum_int_1846, 2);
         }
     }
     if (v.sl_time_window_size_cr_r16 != null) {
         b.setPath("SL_ResourcePool_r16.sl-TimeWindowSizeCR-r16");
         if (v.sl_time_window_size_cr_r16) |*val| {
             runtime.ignore(val);
-            try b.encodeEnumerated(@as(i64, val.*), 2);
+            const _enum_int_1847: i64 = @intFromEnum(val.*);
+            try b.encodeEnumerated(_enum_int_1847, 2);
         }
     }
     if (v.sl_ptrs_config_r16 != null) {
         b.setPath("SL_ResourcePool_r16.sl-PTRS-Config-r16");
         if (v.sl_ptrs_config_r16) |*val| {
             runtime.ignore(val);
-            try root.encode_SL_PTRS_Config_r16(b, &val.*);
+            try internal.encode_SL_PTRS_Config_r16(b, &val.*);
         }
     }
     if (v.sl_ue_selected_config_rp_r16 != null) {
         b.setPath("SL_ResourcePool_r16.sl-UE-SelectedConfigRP-r16");
         if (v.sl_ue_selected_config_rp_r16) |*val| {
             runtime.ignore(val);
-            try root.encode_SL_UE_SelectedConfigRP_r16(b, &val.*);
+            try internal.encode_SL_UE_SelectedConfigRP_r16(b, &val.*);
         }
     }
     if (v.sl_rx_parameters_ncell_r16 != null) {
         b.setPath("SL_ResourcePool_r16.sl-RxParametersNcell-r16");
         if (v.sl_rx_parameters_ncell_r16) |*val| {
             runtime.ignore(val);
-            try root.encode_SL_ResourcePool_r16_Sl_RxParametersNcell_r16(b, &val.*);
+            try internal.encode_SL_ResourcePool_r16_Sl_RxParametersNcell_r16(b, &val.*);
         }
     }
     if (v.sl_zone_config_mcr_list_r16 != null) {
         b.setPath("SL_ResourcePool_r16.sl-ZoneConfigMCR-List-r16");
         if (v.sl_zone_config_mcr_list_r16) |*val| {
             runtime.ignore(val);
-            try runtime.encodeList(b, root.SL_ZoneConfigMCR_r16, val.*, 16, 16, false, root.encode_SL_ZoneConfigMCR_r16);
+            try runtime.encodeList(b, root.SL_ZoneConfigMCR_r16, val.*, 16, 16, false, internal.encode_SL_ZoneConfigMCR_r16);
         }
     }
     if (v.sl_filter_coefficient_r16 != null) {
         b.setPath("SL_ResourcePool_r16.sl-FilterCoefficient-r16");
         if (v.sl_filter_coefficient_r16) |*val| {
             runtime.ignore(val);
-            try root.encode_FilterCoefficient(b, &val.*);
+            try internal.encode_FilterCoefficient(b, &val.*);
         }
     }
     if (v.sl_rb_number_r16 != null) {
@@ -217,7 +246,8 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const SL_ResourcePool_r16) runtime.Er
         b.setPath("SL_ResourcePool_r16.sl-PreemptionEnable-r16");
         if (v.sl_preemption_enable_r16) |*val| {
             runtime.ignore(val);
-            try b.encodeEnumerated(@as(i64, val.*), 9);
+            const _enum_int_1848: i64 = @intFromEnum(val.*);
+            try b.encodeEnumerated(_enum_int_1848, 9);
         }
     }
     if (v.sl_priority_threshold_ul_urllc_r16 != null) {
@@ -238,28 +268,29 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const SL_ResourcePool_r16) runtime.Er
         b.setPath("SL_ResourcePool_r16.sl-X-Overhead-r16");
         if (v.sl_x_overhead_r16) |*val| {
             runtime.ignore(val);
-            try b.encodeEnumerated(@as(i64, val.*), 4);
+            const _enum_int_1849: i64 = @intFromEnum(val.*);
+            try b.encodeEnumerated(_enum_int_1849, 4);
         }
     }
     if (v.sl_power_control_r16 != null) {
         b.setPath("SL_ResourcePool_r16.sl-PowerControl-r16");
         if (v.sl_power_control_r16) |*val| {
             runtime.ignore(val);
-            try root.encode_SL_PowerControl_r16(b, &val.*);
+            try internal.encode_SL_PowerControl_r16(b, &val.*);
         }
     }
     if (v.sl_tx_percentage_list_r16 != null) {
         b.setPath("SL_ResourcePool_r16.sl-TxPercentageList-r16");
         if (v.sl_tx_percentage_list_r16) |*val| {
             runtime.ignore(val);
-            try root.encode_SL_TxPercentageList_r16(b, &val.*);
+            try internal.encode_SL_TxPercentageList_r16(b, &val.*);
         }
     }
     if (v.sl_min_max_mcs_list_r16 != null) {
         b.setPath("SL_ResourcePool_r16.sl-MinMaxMCS-List-r16");
         if (v.sl_min_max_mcs_list_r16) |*val| {
             runtime.ignore(val);
-            try root.encode_SL_MinMaxMCS_List_r16(b, &val.*);
+            try internal.encode_SL_MinMaxMCS_List_r16(b, &val.*);
         }
     }
     if (has_extensions) {
@@ -311,14 +342,14 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const SL_ResourcePool_r16) runtime.Er
                 group_payload_1.setPath("SL_ResourcePool_r16.sl-PBPS-CPS-Config-r17");
                 if (v.sl_pbps_cps_config_r17) |*val| {
                     runtime.ignore(val);
-                    try root.encode_SetupRelease(group_payload_1, &val.*);
+                    try internal.encode_SetupRelease(group_payload_1, &val.*);
                 }
             }
             if (v.sl_inter_ue_coordination_config_r17 != null) {
                 group_payload_1.setPath("SL_ResourcePool_r16.sl-InterUE-CoordinationConfig-r17");
                 if (v.sl_inter_ue_coordination_config_r17) |*val| {
                     runtime.ignore(val);
-                    try root.encode_SetupRelease(group_payload_1, &val.*);
+                    try internal.encode_SetupRelease(group_payload_1, &val.*);
                 }
             }
             const _group_bytes = group_payload_1.bytes();
@@ -373,31 +404,31 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SL_ResourcePool_r16 {
     const _p_24 = try b.decodeBoolean();
     if (_p_0) {
         b.setPath("SL_ResourcePool_r16.sl-PSCCH-Config-r16");
-        v.sl_pscch_config_r16 = try root.decode_SetupRelease(b);
+        v.sl_pscch_config_r16 = try internal.decode_SetupRelease(b);
     } else {
         v.sl_pscch_config_r16 = null;
     }
     if (_p_1) {
         b.setPath("SL_ResourcePool_r16.sl-PSSCH-Config-r16");
-        v.sl_pssch_config_r16 = try root.decode_SetupRelease(b);
+        v.sl_pssch_config_r16 = try internal.decode_SetupRelease(b);
     } else {
         v.sl_pssch_config_r16 = null;
     }
     if (_p_2) {
         b.setPath("SL_ResourcePool_r16.sl-PSFCH-Config-r16");
-        v.sl_psfch_config_r16 = try root.decode_SetupRelease(b);
+        v.sl_psfch_config_r16 = try internal.decode_SetupRelease(b);
     } else {
         v.sl_psfch_config_r16 = null;
     }
     if (_p_3) {
         b.setPath("SL_ResourcePool_r16.sl-SyncAllowed-r16");
-        v.sl_sync_allowed_r16 = try root.decode_SL_SyncAllowed_r16(b);
+        v.sl_sync_allowed_r16 = try internal.decode_SL_SyncAllowed_r16(b);
     } else {
         v.sl_sync_allowed_r16 = null;
     }
     if (_p_4) {
         b.setPath("SL_ResourcePool_r16.sl-SubchannelSize-r16");
-        v.sl_subchannel_size_r16 = try b.decodeEnumerated(8);
+        v.sl_subchannel_size_r16 = @enumFromInt(try b.decodeEnumerated(8));
     } else {
         v.sl_subchannel_size_r16 = null;
     }
@@ -421,7 +452,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SL_ResourcePool_r16 {
     }
     if (_p_8) {
         b.setPath("SL_ResourcePool_r16.sl-Additional-MCS-Table-r16");
-        v.sl_additional_mcs_table_r16 = try b.decodeEnumerated(3);
+        v.sl_additional_mcs_table_r16 = @enumFromInt(try b.decodeEnumerated(3));
     } else {
         v.sl_additional_mcs_table_r16 = null;
     }
@@ -433,43 +464,43 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SL_ResourcePool_r16 {
     }
     if (_p_10) {
         b.setPath("SL_ResourcePool_r16.sl-TimeWindowSizeCBR-r16");
-        v.sl_time_window_size_cbr_r16 = try b.decodeEnumerated(2);
+        v.sl_time_window_size_cbr_r16 = @enumFromInt(try b.decodeEnumerated(2));
     } else {
         v.sl_time_window_size_cbr_r16 = null;
     }
     if (_p_11) {
         b.setPath("SL_ResourcePool_r16.sl-TimeWindowSizeCR-r16");
-        v.sl_time_window_size_cr_r16 = try b.decodeEnumerated(2);
+        v.sl_time_window_size_cr_r16 = @enumFromInt(try b.decodeEnumerated(2));
     } else {
         v.sl_time_window_size_cr_r16 = null;
     }
     if (_p_12) {
         b.setPath("SL_ResourcePool_r16.sl-PTRS-Config-r16");
-        v.sl_ptrs_config_r16 = try root.decode_SL_PTRS_Config_r16(b);
+        v.sl_ptrs_config_r16 = try internal.decode_SL_PTRS_Config_r16(b);
     } else {
         v.sl_ptrs_config_r16 = null;
     }
     if (_p_13) {
         b.setPath("SL_ResourcePool_r16.sl-UE-SelectedConfigRP-r16");
-        v.sl_ue_selected_config_rp_r16 = try root.decode_SL_UE_SelectedConfigRP_r16(b);
+        v.sl_ue_selected_config_rp_r16 = try internal.decode_SL_UE_SelectedConfigRP_r16(b);
     } else {
         v.sl_ue_selected_config_rp_r16 = null;
     }
     if (_p_14) {
         b.setPath("SL_ResourcePool_r16.sl-RxParametersNcell-r16");
-        v.sl_rx_parameters_ncell_r16 = try root.decode_SL_ResourcePool_r16_Sl_RxParametersNcell_r16(b);
+        v.sl_rx_parameters_ncell_r16 = try internal.decode_SL_ResourcePool_r16_Sl_RxParametersNcell_r16(b);
     } else {
         v.sl_rx_parameters_ncell_r16 = null;
     }
     if (_p_15) {
         b.setPath("SL_ResourcePool_r16.sl-ZoneConfigMCR-List-r16");
-        v.sl_zone_config_mcr_list_r16 = try runtime.decodeList(b, root.SL_ZoneConfigMCR_r16, 16, 16, false, root.decode_SL_ZoneConfigMCR_r16);
+        v.sl_zone_config_mcr_list_r16 = try runtime.decodeList(b, root.SL_ZoneConfigMCR_r16, 16, 16, false, internal.decode_SL_ZoneConfigMCR_r16);
     } else {
         v.sl_zone_config_mcr_list_r16 = null;
     }
     if (_p_16) {
         b.setPath("SL_ResourcePool_r16.sl-FilterCoefficient-r16");
-        v.sl_filter_coefficient_r16 = try root.decode_FilterCoefficient(b);
+        v.sl_filter_coefficient_r16 = try internal.decode_FilterCoefficient(b);
     } else {
         v.sl_filter_coefficient_r16 = null;
     }
@@ -481,7 +512,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SL_ResourcePool_r16 {
     }
     if (_p_18) {
         b.setPath("SL_ResourcePool_r16.sl-PreemptionEnable-r16");
-        v.sl_preemption_enable_r16 = try b.decodeEnumerated(9);
+        v.sl_preemption_enable_r16 = @enumFromInt(try b.decodeEnumerated(9));
     } else {
         v.sl_preemption_enable_r16 = null;
     }
@@ -499,25 +530,25 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SL_ResourcePool_r16 {
     }
     if (_p_21) {
         b.setPath("SL_ResourcePool_r16.sl-X-Overhead-r16");
-        v.sl_x_overhead_r16 = try b.decodeEnumerated(4);
+        v.sl_x_overhead_r16 = @enumFromInt(try b.decodeEnumerated(4));
     } else {
         v.sl_x_overhead_r16 = null;
     }
     if (_p_22) {
         b.setPath("SL_ResourcePool_r16.sl-PowerControl-r16");
-        v.sl_power_control_r16 = try root.decode_SL_PowerControl_r16(b);
+        v.sl_power_control_r16 = try internal.decode_SL_PowerControl_r16(b);
     } else {
         v.sl_power_control_r16 = null;
     }
     if (_p_23) {
         b.setPath("SL_ResourcePool_r16.sl-TxPercentageList-r16");
-        v.sl_tx_percentage_list_r16 = try root.decode_SL_TxPercentageList_r16(b);
+        v.sl_tx_percentage_list_r16 = try internal.decode_SL_TxPercentageList_r16(b);
     } else {
         v.sl_tx_percentage_list_r16 = null;
     }
     if (_p_24) {
         b.setPath("SL_ResourcePool_r16.sl-MinMaxMCS-List-r16");
-        v.sl_min_max_mcs_list_r16 = try root.decode_SL_MinMaxMCS_List_r16(b);
+        v.sl_min_max_mcs_list_r16 = try internal.decode_SL_MinMaxMCS_List_r16(b);
     } else {
         v.sl_min_max_mcs_list_r16 = null;
     }
@@ -560,13 +591,13 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SL_ResourcePool_r16 {
                     const p_1 = try payload.decodeBoolean();
                     if (p_0) {
                         payload.setPath("SL_ResourcePool_r16.sl-PBPS-CPS-Config-r17");
-                        v.sl_pbps_cps_config_r17 = try root.decode_SetupRelease(payload);
+                        v.sl_pbps_cps_config_r17 = try internal.decode_SetupRelease(payload);
                     } else {
                         v.sl_pbps_cps_config_r17 = null;
                     }
                     if (p_1) {
                         payload.setPath("SL_ResourcePool_r16.sl-InterUE-CoordinationConfig-r17");
-                        v.sl_inter_ue_coordination_config_r17 = try root.decode_SetupRelease(payload);
+                        v.sl_inter_ue_coordination_config_r17 = try internal.decode_SetupRelease(payload);
                     } else {
                         v.sl_inter_ue_coordination_config_r17 = null;
                     }

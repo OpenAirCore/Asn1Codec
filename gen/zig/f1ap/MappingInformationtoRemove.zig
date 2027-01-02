@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // MappingInformationtoRemove is a SEQUENCE OF type
 pub const MappingInformationtoRemove = []root.MappingInformationIndex;
@@ -11,7 +12,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const MappingInformationtoRemove) run
     b.setPath("MappingInformationtoRemove");
     try runtime.encodeList(b, root.MappingInformationIndex, v.*, 1, root.maxnoofMappingEntries, false, struct {
         fn item(enc: *runtime.Encoder, item_val: *const root.MappingInformationIndex) runtime.Error!void {
-            try root.encode_MappingInformationIndex(enc, &item_val.*);
+            try internal.encode_MappingInformationIndex(enc, &item_val.*);
         }
     }.item);
 }
@@ -22,7 +23,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!MappingInformationtoRemove 
     b.setPath("MappingInformationtoRemove");
     return try runtime.decodeList(b, root.MappingInformationIndex, 1, root.maxnoofMappingEntries, false, struct {
         fn item(dec: *runtime.Decoder) runtime.Error!root.MappingInformationIndex {
-            return try root.decode_MappingInformationIndex(dec);
+            return try internal.decode_MappingInformationIndex(dec);
         }
     }.item);
 }

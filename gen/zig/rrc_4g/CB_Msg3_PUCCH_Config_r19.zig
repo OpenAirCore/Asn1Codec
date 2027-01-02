@@ -3,26 +3,46 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
+
+pub const CB_Msg3_PUCCH_Config_r19_Pucch_NumRepetitionCE_Format1_r19 = enum(i64) { n1 = 0, n2 = 1, n4 = 2, n8 = 3, };
 
 // CB_Msg3_PUCCH_Config_r19 is a SEQUENCE type
 pub const CB_Msg3_PUCCH_Config_r19 = struct {
     n1_pucch_an_r19: ?i64 = null,
-    pucch_num_repetition_ce_format1_r19: ?i64 = null,
+    pucch_num_repetition_ce_format1_r19: ?CB_Msg3_PUCCH_Config_r19_Pucch_NumRepetitionCE_Format1_r19 = null,
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
@@ -41,7 +61,8 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const CB_Msg3_PUCCH_Config_r19) runti
         b.setPath("CB_Msg3_PUCCH_Config_r19.pucch-NumRepetitionCE-Format1-r19");
         if (v.pucch_num_repetition_ce_format1_r19) |*val| {
             runtime.ignore(val);
-            try b.encodeEnumerated(@as(i64, val.*), 4);
+            const _enum_int_300: i64 = @intFromEnum(val.*);
+            try b.encodeEnumerated(_enum_int_300, 4);
         }
     }
 }
@@ -61,7 +82,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!CB_Msg3_PUCCH_Config_r19 {
     }
     if (_p_1) {
         b.setPath("CB_Msg3_PUCCH_Config_r19.pucch-NumRepetitionCE-Format1-r19");
-        v.pucch_num_repetition_ce_format1_r19 = try b.decodeEnumerated(4);
+        v.pucch_num_repetition_ce_format1_r19 = @enumFromInt(try b.decodeEnumerated(4));
     } else {
         v.pucch_num_repetition_ce_format1_r19 = null;
     }

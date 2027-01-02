@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // MBS_AssistanceDataList_r14 is a SEQUENCE OF type
 pub const MBS_AssistanceDataList_r14 = []root.MBS_AssistanceDataElement_r14;
@@ -11,7 +12,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const MBS_AssistanceDataList_r14) run
     b.setPath("MBS_AssistanceDataList_r14");
     try runtime.encodeList(b, root.MBS_AssistanceDataElement_r14, v.*, 1, 64, false, struct {
         fn item(enc: *runtime.Encoder, item_val: *const root.MBS_AssistanceDataElement_r14) runtime.Error!void {
-            try root.encode_MBS_AssistanceDataElement_r14(enc, &item_val.*);
+            try internal.encode_MBS_AssistanceDataElement_r14(enc, &item_val.*);
         }
     }.item);
 }
@@ -22,7 +23,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!MBS_AssistanceDataList_r14 
     b.setPath("MBS_AssistanceDataList_r14");
     return try runtime.decodeList(b, root.MBS_AssistanceDataElement_r14, 1, 64, false, struct {
         fn item(dec: *runtime.Decoder) runtime.Error!root.MBS_AssistanceDataElement_r14 {
-            return try root.decode_MBS_AssistanceDataElement_r14(dec);
+            return try internal.decode_MBS_AssistanceDataElement_r14(dec);
         }
     }.item);
 }

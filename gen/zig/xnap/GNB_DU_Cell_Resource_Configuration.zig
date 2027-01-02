@@ -3,13 +3,14 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // GNB_DU_Cell_Resource_Configuration is a SEQUENCE type
 pub const GNB_DU_Cell_Resource_Configuration = struct {
-    subcarrier_spacing: root.SubcarrierSpacing = 0,
+    subcarrier_spacing: root.SubcarrierSpacing = @as(root.SubcarrierSpacing, .k_hz15),
     duf_transmission_periodicity: ?root.DUFTransmissionPeriodicity = null,
     duf_slot_config_list: ?root.DUF_Slot_Config_List = null,
-    hsna_transmission_periodicity: root.HSNATransmissionPeriodicity = 0,
+    hsna_transmission_periodicity: root.HSNATransmissionPeriodicity = @as(root.HSNATransmissionPeriodicity, .ms0p5),
     hnsa_slot_config_list: ?root.HSNASlotConfigList = null,
     r_bset_configuration: ?root.RBsetConfiguration = null,
     freq_domain_hsn_aconfiguration_list: ?root.FreqDomainHSNAconfiguration_List = null,
@@ -19,20 +20,37 @@ pub const GNB_DU_Cell_Resource_Configuration = struct {
     unknown_extension_raw: runtime.BitString = .{},
     pub fn useTypedExtensions(self: *@This()) void { self.unknown_extension_raw = .{}; }
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
@@ -48,56 +66,56 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const GNB_DU_Cell_Resource_Configurat
     try b.encodeBoolean(v.na_cell_resource_configuration_list != null);
     try b.encodeBoolean(v.ie_extensions != null);
     b.setPath("GNB_DU_Cell_Resource_Configuration.subcarrierSpacing");
-    try root.encode_SubcarrierSpacing(b, &v.subcarrier_spacing);
+    try internal.encode_SubcarrierSpacing(b, &v.subcarrier_spacing);
     if (v.duf_transmission_periodicity != null) {
         b.setPath("GNB_DU_Cell_Resource_Configuration.dUFTransmissionPeriodicity");
         if (v.duf_transmission_periodicity) |*val| {
             runtime.ignore(val);
-            try root.encode_DUFTransmissionPeriodicity(b, &val.*);
+            try internal.encode_DUFTransmissionPeriodicity(b, &val.*);
         }
     }
     if (v.duf_slot_config_list != null) {
         b.setPath("GNB_DU_Cell_Resource_Configuration.dUF-Slot-Config-List");
         if (v.duf_slot_config_list) |*val| {
             runtime.ignore(val);
-            try root.encode_DUF_Slot_Config_List(b, &val.*);
+            try internal.encode_DUF_Slot_Config_List(b, &val.*);
         }
     }
     b.setPath("GNB_DU_Cell_Resource_Configuration.hSNATransmissionPeriodicity");
-    try root.encode_HSNATransmissionPeriodicity(b, &v.hsna_transmission_periodicity);
+    try internal.encode_HSNATransmissionPeriodicity(b, &v.hsna_transmission_periodicity);
     if (v.hnsa_slot_config_list != null) {
         b.setPath("GNB_DU_Cell_Resource_Configuration.hNSASlotConfigList");
         if (v.hnsa_slot_config_list) |*val| {
             runtime.ignore(val);
-            try root.encode_HSNASlotConfigList(b, &val.*);
+            try internal.encode_HSNASlotConfigList(b, &val.*);
         }
     }
     if (v.r_bset_configuration != null) {
         b.setPath("GNB_DU_Cell_Resource_Configuration.rBsetConfiguration");
         if (v.r_bset_configuration) |*val| {
             runtime.ignore(val);
-            try root.encode_RBsetConfiguration(b, &val.*);
+            try internal.encode_RBsetConfiguration(b, &val.*);
         }
     }
     if (v.freq_domain_hsn_aconfiguration_list != null) {
         b.setPath("GNB_DU_Cell_Resource_Configuration.freqDomainHSNAconfiguration-List");
         if (v.freq_domain_hsn_aconfiguration_list) |*val| {
             runtime.ignore(val);
-            try root.encode_FreqDomainHSNAconfiguration_List(b, &val.*);
+            try internal.encode_FreqDomainHSNAconfiguration_List(b, &val.*);
         }
     }
     if (v.na_cell_resource_configuration_list != null) {
         b.setPath("GNB_DU_Cell_Resource_Configuration.nACellResourceConfigurationList");
         if (v.na_cell_resource_configuration_list) |*val| {
             runtime.ignore(val);
-            try root.encode_NACellResourceConfigurationList(b, &val.*);
+            try internal.encode_NACellResourceConfigurationList(b, &val.*);
         }
     }
     if (v.ie_extensions != null) {
         b.setPath("GNB_DU_Cell_Resource_Configuration.iE-Extensions");
         if (v.ie_extensions) |*val| {
             runtime.ignore(val);
-            try runtime.encodeList(b, root.GNB_DU_Cell_Resource_Configuration_ExtIEs, val.*, 1, root.maxProtocolExtensions, false, root.encode_GNB_DU_Cell_Resource_Configuration_ExtIEs);
+            try runtime.encodeList(b, root.GNB_DU_Cell_Resource_Configuration_ExtIEs, val.*, 1, root.maxProtocolExtensions, false, internal.encode_GNB_DU_Cell_Resource_Configuration_ExtIEs);
         }
     }
     if (has_extensions) {
@@ -139,48 +157,48 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!GNB_DU_Cell_Resource_Config
     const _p_7 = try b.decodeBoolean();
     const _p_8 = try b.decodeBoolean();
     b.setPath("GNB_DU_Cell_Resource_Configuration.subcarrierSpacing");
-    v.subcarrier_spacing = try root.decode_SubcarrierSpacing(b);
+    v.subcarrier_spacing = try internal.decode_SubcarrierSpacing(b);
     if (_p_1) {
         b.setPath("GNB_DU_Cell_Resource_Configuration.dUFTransmissionPeriodicity");
-        v.duf_transmission_periodicity = try root.decode_DUFTransmissionPeriodicity(b);
+        v.duf_transmission_periodicity = try internal.decode_DUFTransmissionPeriodicity(b);
     } else {
         v.duf_transmission_periodicity = null;
     }
     if (_p_2) {
         b.setPath("GNB_DU_Cell_Resource_Configuration.dUF-Slot-Config-List");
-        v.duf_slot_config_list = try root.decode_DUF_Slot_Config_List(b);
+        v.duf_slot_config_list = try internal.decode_DUF_Slot_Config_List(b);
     } else {
         v.duf_slot_config_list = null;
     }
     b.setPath("GNB_DU_Cell_Resource_Configuration.hSNATransmissionPeriodicity");
-    v.hsna_transmission_periodicity = try root.decode_HSNATransmissionPeriodicity(b);
+    v.hsna_transmission_periodicity = try internal.decode_HSNATransmissionPeriodicity(b);
     if (_p_4) {
         b.setPath("GNB_DU_Cell_Resource_Configuration.hNSASlotConfigList");
-        v.hnsa_slot_config_list = try root.decode_HSNASlotConfigList(b);
+        v.hnsa_slot_config_list = try internal.decode_HSNASlotConfigList(b);
     } else {
         v.hnsa_slot_config_list = null;
     }
     if (_p_5) {
         b.setPath("GNB_DU_Cell_Resource_Configuration.rBsetConfiguration");
-        v.r_bset_configuration = try root.decode_RBsetConfiguration(b);
+        v.r_bset_configuration = try internal.decode_RBsetConfiguration(b);
     } else {
         v.r_bset_configuration = null;
     }
     if (_p_6) {
         b.setPath("GNB_DU_Cell_Resource_Configuration.freqDomainHSNAconfiguration-List");
-        v.freq_domain_hsn_aconfiguration_list = try root.decode_FreqDomainHSNAconfiguration_List(b);
+        v.freq_domain_hsn_aconfiguration_list = try internal.decode_FreqDomainHSNAconfiguration_List(b);
     } else {
         v.freq_domain_hsn_aconfiguration_list = null;
     }
     if (_p_7) {
         b.setPath("GNB_DU_Cell_Resource_Configuration.nACellResourceConfigurationList");
-        v.na_cell_resource_configuration_list = try root.decode_NACellResourceConfigurationList(b);
+        v.na_cell_resource_configuration_list = try internal.decode_NACellResourceConfigurationList(b);
     } else {
         v.na_cell_resource_configuration_list = null;
     }
     if (_p_8) {
         b.setPath("GNB_DU_Cell_Resource_Configuration.iE-Extensions");
-        v.ie_extensions = try runtime.decodeList(b, root.GNB_DU_Cell_Resource_Configuration_ExtIEs, 1, root.maxProtocolExtensions, false, root.decode_GNB_DU_Cell_Resource_Configuration_ExtIEs);
+        v.ie_extensions = try runtime.decodeList(b, root.GNB_DU_Cell_Resource_Configuration_ExtIEs, 1, root.maxProtocolExtensions, false, internal.decode_GNB_DU_Cell_Resource_Configuration_ExtIEs);
     } else {
         v.ie_extensions = null;
     }

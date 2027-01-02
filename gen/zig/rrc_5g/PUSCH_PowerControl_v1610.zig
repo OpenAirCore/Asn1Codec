@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // PUSCH_PowerControl_v1610 is a SEQUENCE type
 pub const PUSCH_PowerControl_v1610 = struct {
@@ -18,20 +19,37 @@ pub const PUSCH_PowerControl_v1610 = struct {
     unknown_extension_raw: runtime.BitString = .{},
     pub fn useTypedExtensions(self: *@This()) void { self.unknown_extension_raw = .{}; }
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
@@ -51,28 +69,28 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const PUSCH_PowerControl_v1610) runti
         b.setPath("PUSCH_PowerControl_v1610.pathlossReferenceRSToAddModListSizeExt-v1610");
         if (v.pathloss_reference_rs_to_add_mod_list_size_ext_v1610) |*val| {
             runtime.ignore(val);
-            try runtime.encodeList(b, root.PUSCH_PathlossReferenceRS_r16, val.*, 1, 60, false, root.encode_PUSCH_PathlossReferenceRS_r16);
+            try runtime.encodeList(b, root.PUSCH_PathlossReferenceRS_r16, val.*, 1, 60, false, internal.encode_PUSCH_PathlossReferenceRS_r16);
         }
     }
     if (v.pathloss_reference_rs_to_release_list_size_ext_v1610 != null) {
         b.setPath("PUSCH_PowerControl_v1610.pathlossReferenceRSToReleaseListSizeExt-v1610");
         if (v.pathloss_reference_rs_to_release_list_size_ext_v1610) |*val| {
             runtime.ignore(val);
-            try runtime.encodeList(b, root.PUSCH_PathlossReferenceRS_Id_v1610, val.*, 1, 60, false, root.encode_PUSCH_PathlossReferenceRS_Id_v1610);
+            try runtime.encodeList(b, root.PUSCH_PathlossReferenceRS_Id_v1610, val.*, 1, 60, false, internal.encode_PUSCH_PathlossReferenceRS_Id_v1610);
         }
     }
     if (v.p0_pusch_set_list_r16 != null) {
         b.setPath("PUSCH_PowerControl_v1610.p0-PUSCH-SetList-r16");
         if (v.p0_pusch_set_list_r16) |*val| {
             runtime.ignore(val);
-            try runtime.encodeList(b, root.P0_PUSCH_Set_r16, val.*, 1, 16, false, root.encode_P0_PUSCH_Set_r16);
+            try runtime.encodeList(b, root.P0_PUSCH_Set_r16, val.*, 1, 16, false, internal.encode_P0_PUSCH_Set_r16);
         }
     }
     if (v.olpc_parameter_set != null) {
         b.setPath("PUSCH_PowerControl_v1610.olpc-ParameterSet");
         if (v.olpc_parameter_set) |*val| {
             runtime.ignore(val);
-            try root.encode_PUSCH_PowerControl_v1610_Olpc_ParameterSet(b, &val.*);
+            try internal.encode_PUSCH_PowerControl_v1610_Olpc_ParameterSet(b, &val.*);
         }
     }
     if (has_extensions) {
@@ -105,28 +123,28 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const PUSCH_PowerControl_v1610) runti
                 group_payload_0.setPath("PUSCH_PowerControl_v1610.sri-PUSCH-MappingToAddModList2-r17");
                 if (v.sri_pusch_mapping_to_add_mod_list2_r17) |*val| {
                     runtime.ignore(val);
-                    try runtime.encodeList(group_payload_0, root.SRI_PUSCH_PowerControl, val.*, 1, 16, false, root.encode_SRI_PUSCH_PowerControl);
+                    try runtime.encodeList(group_payload_0, root.SRI_PUSCH_PowerControl, val.*, 1, 16, false, internal.encode_SRI_PUSCH_PowerControl);
                 }
             }
             if (v.sri_pusch_mapping_to_release_list2_r17 != null) {
                 group_payload_0.setPath("PUSCH_PowerControl_v1610.sri-PUSCH-MappingToReleaseList2-r17");
                 if (v.sri_pusch_mapping_to_release_list2_r17) |*val| {
                     runtime.ignore(val);
-                    try runtime.encodeList(group_payload_0, root.SRI_PUSCH_PowerControlId, val.*, 1, 16, false, root.encode_SRI_PUSCH_PowerControlId);
+                    try runtime.encodeList(group_payload_0, root.SRI_PUSCH_PowerControlId, val.*, 1, 16, false, internal.encode_SRI_PUSCH_PowerControlId);
                 }
             }
             if (v.p0_pusch_set_list2_r17 != null) {
                 group_payload_0.setPath("PUSCH_PowerControl_v1610.p0-PUSCH-SetList2-r17");
                 if (v.p0_pusch_set_list2_r17) |*val| {
                     runtime.ignore(val);
-                    try runtime.encodeList(group_payload_0, root.P0_PUSCH_Set_r16, val.*, 1, 16, false, root.encode_P0_PUSCH_Set_r16);
+                    try runtime.encodeList(group_payload_0, root.P0_PUSCH_Set_r16, val.*, 1, 16, false, internal.encode_P0_PUSCH_Set_r16);
                 }
             }
             if (v.pathloss_reference_rs_to_add_mod_list_ext_v1710 != null) {
                 group_payload_0.setPath("PUSCH_PowerControl_v1610.pathlossReferenceRSToAddModListExt-v1710");
                 if (v.pathloss_reference_rs_to_add_mod_list_ext_v1710) |*val| {
                     runtime.ignore(val);
-                    try runtime.encodeList(group_payload_0, root.PUSCH_PathlossReferenceRS_v1710, val.*, 1, 64, false, root.encode_PUSCH_PathlossReferenceRS_v1710);
+                    try runtime.encodeList(group_payload_0, root.PUSCH_PathlossReferenceRS_v1710, val.*, 1, 64, false, internal.encode_PUSCH_PathlossReferenceRS_v1710);
                 }
             }
             const _group_bytes = group_payload_0.bytes();
@@ -160,25 +178,25 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!PUSCH_PowerControl_v1610 {
     const _p_3 = try b.decodeBoolean();
     if (_p_0) {
         b.setPath("PUSCH_PowerControl_v1610.pathlossReferenceRSToAddModListSizeExt-v1610");
-        v.pathloss_reference_rs_to_add_mod_list_size_ext_v1610 = try runtime.decodeList(b, root.PUSCH_PathlossReferenceRS_r16, 1, 60, false, root.decode_PUSCH_PathlossReferenceRS_r16);
+        v.pathloss_reference_rs_to_add_mod_list_size_ext_v1610 = try runtime.decodeList(b, root.PUSCH_PathlossReferenceRS_r16, 1, 60, false, internal.decode_PUSCH_PathlossReferenceRS_r16);
     } else {
         v.pathloss_reference_rs_to_add_mod_list_size_ext_v1610 = null;
     }
     if (_p_1) {
         b.setPath("PUSCH_PowerControl_v1610.pathlossReferenceRSToReleaseListSizeExt-v1610");
-        v.pathloss_reference_rs_to_release_list_size_ext_v1610 = try runtime.decodeList(b, root.PUSCH_PathlossReferenceRS_Id_v1610, 1, 60, false, root.decode_PUSCH_PathlossReferenceRS_Id_v1610);
+        v.pathloss_reference_rs_to_release_list_size_ext_v1610 = try runtime.decodeList(b, root.PUSCH_PathlossReferenceRS_Id_v1610, 1, 60, false, internal.decode_PUSCH_PathlossReferenceRS_Id_v1610);
     } else {
         v.pathloss_reference_rs_to_release_list_size_ext_v1610 = null;
     }
     if (_p_2) {
         b.setPath("PUSCH_PowerControl_v1610.p0-PUSCH-SetList-r16");
-        v.p0_pusch_set_list_r16 = try runtime.decodeList(b, root.P0_PUSCH_Set_r16, 1, 16, false, root.decode_P0_PUSCH_Set_r16);
+        v.p0_pusch_set_list_r16 = try runtime.decodeList(b, root.P0_PUSCH_Set_r16, 1, 16, false, internal.decode_P0_PUSCH_Set_r16);
     } else {
         v.p0_pusch_set_list_r16 = null;
     }
     if (_p_3) {
         b.setPath("PUSCH_PowerControl_v1610.olpc-ParameterSet");
-        v.olpc_parameter_set = try root.decode_PUSCH_PowerControl_v1610_Olpc_ParameterSet(b);
+        v.olpc_parameter_set = try internal.decode_PUSCH_PowerControl_v1610_Olpc_ParameterSet(b);
     } else {
         v.olpc_parameter_set = null;
     }
@@ -215,25 +233,25 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!PUSCH_PowerControl_v1610 {
                     const p_3 = try payload.decodeBoolean();
                     if (p_0) {
                         payload.setPath("PUSCH_PowerControl_v1610.sri-PUSCH-MappingToAddModList2-r17");
-                        v.sri_pusch_mapping_to_add_mod_list2_r17 = try runtime.decodeList(payload, root.SRI_PUSCH_PowerControl, 1, 16, false, root.decode_SRI_PUSCH_PowerControl);
+                        v.sri_pusch_mapping_to_add_mod_list2_r17 = try runtime.decodeList(payload, root.SRI_PUSCH_PowerControl, 1, 16, false, internal.decode_SRI_PUSCH_PowerControl);
                     } else {
                         v.sri_pusch_mapping_to_add_mod_list2_r17 = null;
                     }
                     if (p_1) {
                         payload.setPath("PUSCH_PowerControl_v1610.sri-PUSCH-MappingToReleaseList2-r17");
-                        v.sri_pusch_mapping_to_release_list2_r17 = try runtime.decodeList(payload, root.SRI_PUSCH_PowerControlId, 1, 16, false, root.decode_SRI_PUSCH_PowerControlId);
+                        v.sri_pusch_mapping_to_release_list2_r17 = try runtime.decodeList(payload, root.SRI_PUSCH_PowerControlId, 1, 16, false, internal.decode_SRI_PUSCH_PowerControlId);
                     } else {
                         v.sri_pusch_mapping_to_release_list2_r17 = null;
                     }
                     if (p_2) {
                         payload.setPath("PUSCH_PowerControl_v1610.p0-PUSCH-SetList2-r17");
-                        v.p0_pusch_set_list2_r17 = try runtime.decodeList(payload, root.P0_PUSCH_Set_r16, 1, 16, false, root.decode_P0_PUSCH_Set_r16);
+                        v.p0_pusch_set_list2_r17 = try runtime.decodeList(payload, root.P0_PUSCH_Set_r16, 1, 16, false, internal.decode_P0_PUSCH_Set_r16);
                     } else {
                         v.p0_pusch_set_list2_r17 = null;
                     }
                     if (p_3) {
                         payload.setPath("PUSCH_PowerControl_v1610.pathlossReferenceRSToAddModListExt-v1710");
-                        v.pathloss_reference_rs_to_add_mod_list_ext_v1710 = try runtime.decodeList(payload, root.PUSCH_PathlossReferenceRS_v1710, 1, 64, false, root.decode_PUSCH_PathlossReferenceRS_v1710);
+                        v.pathloss_reference_rs_to_add_mod_list_ext_v1710 = try runtime.decodeList(payload, root.PUSCH_PathlossReferenceRS_v1710, 1, 64, false, internal.decode_PUSCH_PathlossReferenceRS_v1710);
                     } else {
                         v.pathloss_reference_rs_to_add_mod_list_ext_v1710 = null;
                     }

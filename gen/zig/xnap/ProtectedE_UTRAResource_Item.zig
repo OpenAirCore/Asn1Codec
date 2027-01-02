@@ -3,10 +3,13 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
+
+pub const ProtectedE_UTRAResource_Item_ResourceType = enum(i64) { downlinknon_crs = 0, crs = 1, uplink = 2, _, };
 
 // ProtectedE_UTRAResource_Item is a SEQUENCE type
 pub const ProtectedE_UTRAResource_Item = struct {
-    resource_type: i64 = 0,
+    resource_type: ProtectedE_UTRAResource_Item_ResourceType = @as(ProtectedE_UTRAResource_Item_ResourceType, .downlinknon_crs),
     intra_prb_protected_resource_footprint: runtime.BitString = .{},
     protected_footprint_frequency_pattern: runtime.BitString = .{},
     protected_footprint_time_pattern: root.ProtectedE_UTRAFootprintTimePattern = .{},
@@ -15,20 +18,37 @@ pub const ProtectedE_UTRAResource_Item = struct {
     unknown_extension_raw: runtime.BitString = .{},
     pub fn useTypedExtensions(self: *@This()) void { self.unknown_extension_raw = .{}; }
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
@@ -38,24 +58,25 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const ProtectedE_UTRAResource_Item) r
     try b.encodeBoolean(has_extensions);
     try b.encodeBoolean(v.ie_extensions != null);
     b.setPath("ProtectedE_UTRAResource_Item.resourceType");
-    if (v.resource_type < 3) {
+    const _enum_int_164: i64 = @intFromEnum(v.resource_type);
+    if (_enum_int_164 < 3) {
         try b.encodeBoolean(false);
-        try b.encodeConstrainedInt(@as(i64, v.resource_type), 0, 2);
+        try b.encodeConstrainedInt(_enum_int_164, 0, 2);
     } else {
         try b.encodeBoolean(true);
-        try b.encodeNormallySmallLength(@as(i64, v.resource_type) - 3);
+        try b.encodeNormallySmallLength(_enum_int_164 - 3);
     }
     b.setPath("ProtectedE_UTRAResource_Item.intra-PRBProtectedResourceFootprint");
     try b.encodeExtensibleBitString((v.intra_prb_protected_resource_footprint).data, @intCast((v.intra_prb_protected_resource_footprint).bit_len), 84, 84);
     b.setPath("ProtectedE_UTRAResource_Item.protectedFootprintFrequencyPattern");
     try b.encodeExtensibleBitString((v.protected_footprint_frequency_pattern).data, @intCast((v.protected_footprint_frequency_pattern).bit_len), 6, 110);
     b.setPath("ProtectedE_UTRAResource_Item.protectedFootprintTimePattern");
-    try root.encode_ProtectedE_UTRAFootprintTimePattern(b, &v.protected_footprint_time_pattern);
+    try internal.encode_ProtectedE_UTRAFootprintTimePattern(b, &v.protected_footprint_time_pattern);
     if (v.ie_extensions != null) {
         b.setPath("ProtectedE_UTRAResource_Item.iE-Extensions");
         if (v.ie_extensions) |*val| {
             runtime.ignore(val);
-            try runtime.encodeList(b, root.ProtectedE_UTRAResource_Item_ExtIEs, val.*, 1, root.maxProtocolExtensions, false, root.encode_ProtectedE_UTRAResource_Item_ExtIEs);
+            try runtime.encodeList(b, root.ProtectedE_UTRAResource_Item_ExtIEs, val.*, 1, root.maxProtocolExtensions, false, internal.encode_ProtectedE_UTRAResource_Item_ExtIEs);
         }
     }
     if (has_extensions) {
@@ -91,22 +112,23 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!ProtectedE_UTRAResource_Ite
     const has_extensions = try b.decodeBoolean();
     const _p_4 = try b.decodeBoolean();
     b.setPath("ProtectedE_UTRAResource_Item.resourceType");
-    const _ext_val_81 = try b.decodeBoolean();
-    if (_ext_val_81) {
-        const _ns_val_82 = try b.decodeNormallySmallLength();
-        v.resource_type = 3 + _ns_val_82;
+    const _ext_val_165 = try b.decodeBoolean();
+    if (_ext_val_165) {
+        const _ns_val_166 = try b.decodeNormallySmallLength();
+        const _enum_raw_167 = std.math.add(i64, 3, _ns_val_166) catch return b.fail(error.ConstraintViolation);
+        v.resource_type = @enumFromInt(_enum_raw_167);
     } else {
-        v.resource_type = try b.decodeConstrainedInt(0, 2);
+        v.resource_type = @enumFromInt(try b.decodeConstrainedInt(0, 2));
     }
     b.setPath("ProtectedE_UTRAResource_Item.intra-PRBProtectedResourceFootprint");
     v.intra_prb_protected_resource_footprint = try b.decodeExtensibleBitString(84, 84);
     b.setPath("ProtectedE_UTRAResource_Item.protectedFootprintFrequencyPattern");
     v.protected_footprint_frequency_pattern = try b.decodeExtensibleBitString(6, 110);
     b.setPath("ProtectedE_UTRAResource_Item.protectedFootprintTimePattern");
-    v.protected_footprint_time_pattern = try root.decode_ProtectedE_UTRAFootprintTimePattern(b);
+    v.protected_footprint_time_pattern = try internal.decode_ProtectedE_UTRAFootprintTimePattern(b);
     if (_p_4) {
         b.setPath("ProtectedE_UTRAResource_Item.iE-Extensions");
-        v.ie_extensions = try runtime.decodeList(b, root.ProtectedE_UTRAResource_Item_ExtIEs, 1, root.maxProtocolExtensions, false, root.decode_ProtectedE_UTRAResource_Item_ExtIEs);
+        v.ie_extensions = try runtime.decodeList(b, root.ProtectedE_UTRAResource_Item_ExtIEs, 1, root.maxProtocolExtensions, false, internal.decode_ProtectedE_UTRAResource_Item_ExtIEs);
     } else {
         v.ie_extensions = null;
     }

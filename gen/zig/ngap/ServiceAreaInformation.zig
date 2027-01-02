@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // ServiceAreaInformation is a SEQUENCE OF type
 pub const ServiceAreaInformation = []root.ServiceAreaInformation_Item;
@@ -11,7 +12,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const ServiceAreaInformation) runtime
     b.setPath("ServiceAreaInformation");
     try runtime.encodeList(b, root.ServiceAreaInformation_Item, v.*, 1, root.maxnoofEPLMNsPlusOne, false, struct {
         fn item(enc: *runtime.Encoder, item_val: *const root.ServiceAreaInformation_Item) runtime.Error!void {
-            try root.encode_ServiceAreaInformation_Item(enc, &item_val.*);
+            try internal.encode_ServiceAreaInformation_Item(enc, &item_val.*);
         }
     }.item);
 }
@@ -22,7 +23,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!ServiceAreaInformation {
     b.setPath("ServiceAreaInformation");
     return try runtime.decodeList(b, root.ServiceAreaInformation_Item, 1, root.maxnoofEPLMNsPlusOne, false, struct {
         fn item(dec: *runtime.Decoder) runtime.Error!root.ServiceAreaInformation_Item {
-            return try root.decode_ServiceAreaInformation_Item(dec);
+            return try internal.decode_ServiceAreaInformation_Item(dec);
         }
     }.item);
 }

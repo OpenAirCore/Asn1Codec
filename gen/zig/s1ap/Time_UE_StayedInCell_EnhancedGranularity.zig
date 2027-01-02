@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // Time_UE_StayedInCell_EnhancedGranularity is an INTEGER type
 pub const Time_UE_StayedInCell_EnhancedGranularity = i64;

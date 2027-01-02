@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // TRPInformationTypeResponseList is a SEQUENCE OF type
 pub const TRPInformationTypeResponseList = []root.TRPInformationTypeResponseItem;
@@ -11,7 +12,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const TRPInformationTypeResponseList)
     b.setPath("TRPInformationTypeResponseList");
     try runtime.encodeList(b, root.TRPInformationTypeResponseItem, v.*, 1, root.maxnoTRPInfoTypes, false, struct {
         fn item(enc: *runtime.Encoder, item_val: *const root.TRPInformationTypeResponseItem) runtime.Error!void {
-            try root.encode_TRPInformationTypeResponseItem(enc, &item_val.*);
+            try internal.encode_TRPInformationTypeResponseItem(enc, &item_val.*);
         }
     }.item);
 }
@@ -22,7 +23,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!TRPInformationTypeResponseL
     b.setPath("TRPInformationTypeResponseList");
     return try runtime.decodeList(b, root.TRPInformationTypeResponseItem, 1, root.maxnoTRPInfoTypes, false, struct {
         fn item(dec: *runtime.Decoder) runtime.Error!root.TRPInformationTypeResponseItem {
-            return try root.decode_TRPInformationTypeResponseItem(dec);
+            return try internal.decode_TRPInformationTypeResponseItem(dec);
         }
     }.item);
 }

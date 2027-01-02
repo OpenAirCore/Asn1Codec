@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // NeighCellsPerBandclassListCDMA2000 is a SEQUENCE OF type
 pub const NeighCellsPerBandclassListCDMA2000 = []root.NeighCellsPerBandclassCDMA2000;
@@ -11,7 +12,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const NeighCellsPerBandclassListCDMA2
     b.setPath("NeighCellsPerBandclassListCDMA2000");
     try runtime.encodeList(b, root.NeighCellsPerBandclassCDMA2000, v.*, 1, 16, false, struct {
         fn item(enc: *runtime.Encoder, item_val: *const root.NeighCellsPerBandclassCDMA2000) runtime.Error!void {
-            try root.encode_NeighCellsPerBandclassCDMA2000(enc, &item_val.*);
+            try internal.encode_NeighCellsPerBandclassCDMA2000(enc, &item_val.*);
         }
     }.item);
 }
@@ -22,7 +23,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!NeighCellsPerBandclassListC
     b.setPath("NeighCellsPerBandclassListCDMA2000");
     return try runtime.decodeList(b, root.NeighCellsPerBandclassCDMA2000, 1, 16, false, struct {
         fn item(dec: *runtime.Decoder) runtime.Error!root.NeighCellsPerBandclassCDMA2000 {
-            return try root.decode_NeighCellsPerBandclassCDMA2000(dec);
+            return try internal.decode_NeighCellsPerBandclassCDMA2000(dec);
         }
     }.item);
 }

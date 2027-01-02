@@ -3,29 +3,53 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
+
+pub const MeasParameters_v1430_CeMeasurements_r14 = enum(i64) { supported = 0, };
+pub const MeasParameters_v1430_Ncsg_r14 = enum(i64) { supported = 0, };
+pub const MeasParameters_v1430_ShortMeasurementGap_r14 = enum(i64) { supported = 0, };
+pub const MeasParameters_v1430_PerServingCellMeasurementGap_r14 = enum(i64) { supported = 0, };
+pub const MeasParameters_v1430_NonUniformGap_r14 = enum(i64) { supported = 0, };
 
 // MeasParameters_v1430 is a SEQUENCE type
 pub const MeasParameters_v1430 = struct {
-    ce_measurements_r14: ?i64 = null,
-    ncsg_r14: ?i64 = null,
-    short_measurement_gap_r14: ?i64 = null,
-    per_serving_cell_measurement_gap_r14: ?i64 = null,
-    non_uniform_gap_r14: ?i64 = null,
+    ce_measurements_r14: ?MeasParameters_v1430_CeMeasurements_r14 = null,
+    ncsg_r14: ?MeasParameters_v1430_Ncsg_r14 = null,
+    short_measurement_gap_r14: ?MeasParameters_v1430_ShortMeasurementGap_r14 = null,
+    per_serving_cell_measurement_gap_r14: ?MeasParameters_v1430_PerServingCellMeasurementGap_r14 = null,
+    non_uniform_gap_r14: ?MeasParameters_v1430_NonUniformGap_r14 = null,
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
@@ -40,35 +64,40 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const MeasParameters_v1430) runtime.E
         b.setPath("MeasParameters_v1430.ceMeasurements-r14");
         if (v.ce_measurements_r14) |*val| {
             runtime.ignore(val);
-            try b.encodeEnumerated(@as(i64, val.*), 1);
+            const _enum_int_934: i64 = @intFromEnum(val.*);
+            try b.encodeEnumerated(_enum_int_934, 1);
         }
     }
     if (v.ncsg_r14 != null) {
         b.setPath("MeasParameters_v1430.ncsg-r14");
         if (v.ncsg_r14) |*val| {
             runtime.ignore(val);
-            try b.encodeEnumerated(@as(i64, val.*), 1);
+            const _enum_int_935: i64 = @intFromEnum(val.*);
+            try b.encodeEnumerated(_enum_int_935, 1);
         }
     }
     if (v.short_measurement_gap_r14 != null) {
         b.setPath("MeasParameters_v1430.shortMeasurementGap-r14");
         if (v.short_measurement_gap_r14) |*val| {
             runtime.ignore(val);
-            try b.encodeEnumerated(@as(i64, val.*), 1);
+            const _enum_int_936: i64 = @intFromEnum(val.*);
+            try b.encodeEnumerated(_enum_int_936, 1);
         }
     }
     if (v.per_serving_cell_measurement_gap_r14 != null) {
         b.setPath("MeasParameters_v1430.perServingCellMeasurementGap-r14");
         if (v.per_serving_cell_measurement_gap_r14) |*val| {
             runtime.ignore(val);
-            try b.encodeEnumerated(@as(i64, val.*), 1);
+            const _enum_int_937: i64 = @intFromEnum(val.*);
+            try b.encodeEnumerated(_enum_int_937, 1);
         }
     }
     if (v.non_uniform_gap_r14 != null) {
         b.setPath("MeasParameters_v1430.nonUniformGap-r14");
         if (v.non_uniform_gap_r14) |*val| {
             runtime.ignore(val);
-            try b.encodeEnumerated(@as(i64, val.*), 1);
+            const _enum_int_938: i64 = @intFromEnum(val.*);
+            try b.encodeEnumerated(_enum_int_938, 1);
         }
     }
 }
@@ -85,31 +114,31 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!MeasParameters_v1430 {
     const _p_4 = try b.decodeBoolean();
     if (_p_0) {
         b.setPath("MeasParameters_v1430.ceMeasurements-r14");
-        v.ce_measurements_r14 = try b.decodeEnumerated(1);
+        v.ce_measurements_r14 = @enumFromInt(try b.decodeEnumerated(1));
     } else {
         v.ce_measurements_r14 = null;
     }
     if (_p_1) {
         b.setPath("MeasParameters_v1430.ncsg-r14");
-        v.ncsg_r14 = try b.decodeEnumerated(1);
+        v.ncsg_r14 = @enumFromInt(try b.decodeEnumerated(1));
     } else {
         v.ncsg_r14 = null;
     }
     if (_p_2) {
         b.setPath("MeasParameters_v1430.shortMeasurementGap-r14");
-        v.short_measurement_gap_r14 = try b.decodeEnumerated(1);
+        v.short_measurement_gap_r14 = @enumFromInt(try b.decodeEnumerated(1));
     } else {
         v.short_measurement_gap_r14 = null;
     }
     if (_p_3) {
         b.setPath("MeasParameters_v1430.perServingCellMeasurementGap-r14");
-        v.per_serving_cell_measurement_gap_r14 = try b.decodeEnumerated(1);
+        v.per_serving_cell_measurement_gap_r14 = @enumFromInt(try b.decodeEnumerated(1));
     } else {
         v.per_serving_cell_measurement_gap_r14 = null;
     }
     if (_p_4) {
         b.setPath("MeasParameters_v1430.nonUniformGap-r14");
-        v.non_uniform_gap_r14 = try b.decodeEnumerated(1);
+        v.non_uniform_gap_r14 = @enumFromInt(try b.decodeEnumerated(1));
     } else {
         v.non_uniform_gap_r14 = null;
     }

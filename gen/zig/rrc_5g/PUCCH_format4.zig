@@ -3,28 +3,49 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
+
+pub const PUCCH_format4_Occ_Length = enum(i64) { n2 = 0, n4 = 1, };
+pub const PUCCH_format4_Occ_Index = enum(i64) { n0 = 0, n1 = 1, n2 = 2, n3 = 3, };
 
 // PUCCH_format4 is a SEQUENCE type
 pub const PUCCH_format4 = struct {
     nrof_symbols: i64 = 0,
-    occ_length: i64 = 0,
-    occ_index: i64 = 0,
+    occ_length: PUCCH_format4_Occ_Length = @as(PUCCH_format4_Occ_Length, .n2),
+    occ_index: PUCCH_format4_Occ_Index = @as(PUCCH_format4_Occ_Index, .n0),
     starting_symbol_index: i64 = 0,
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
@@ -33,9 +54,11 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const PUCCH_format4) runtime.Error!vo
     b.setPath("PUCCH_format4.nrofSymbols");
     try b.encodeConstrainedInt(@as(i64, v.nrof_symbols), 4, 14);
     b.setPath("PUCCH_format4.occ-Length");
-    try b.encodeEnumerated(@as(i64, v.occ_length), 2);
+    const _enum_int_476: i64 = @intFromEnum(v.occ_length);
+    try b.encodeEnumerated(_enum_int_476, 2);
     b.setPath("PUCCH_format4.occ-Index");
-    try b.encodeEnumerated(@as(i64, v.occ_index), 4);
+    const _enum_int_477: i64 = @intFromEnum(v.occ_index);
+    try b.encodeEnumerated(_enum_int_477, 4);
     b.setPath("PUCCH_format4.startingSymbolIndex");
     try b.encodeConstrainedInt(@as(i64, v.starting_symbol_index), 0, 10);
 }
@@ -48,9 +71,9 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!PUCCH_format4 {
     b.setPath("PUCCH_format4.nrofSymbols");
     v.nrof_symbols = try b.decodeConstrainedInt(4, 14);
     b.setPath("PUCCH_format4.occ-Length");
-    v.occ_length = try b.decodeEnumerated(2);
+    v.occ_length = @enumFromInt(try b.decodeEnumerated(2));
     b.setPath("PUCCH_format4.occ-Index");
-    v.occ_index = try b.decodeEnumerated(4);
+    v.occ_index = @enumFromInt(try b.decodeEnumerated(4));
     b.setPath("PUCCH_format4.startingSymbolIndex");
     v.starting_symbol_index = try b.decodeConstrainedInt(0, 10);
     return v;

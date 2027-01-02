@@ -3,34 +3,60 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
+
+pub const SON_Parameters_r16_Rach_Report_r16 = enum(i64) { supported = 0, };
+pub const SON_Parameters_r16_RlfReportCHO_r17 = enum(i64) { supported = 0, };
+pub const SON_Parameters_r16_RlfReportDAPS_r17 = enum(i64) { supported = 0, };
+pub const SON_Parameters_r16_Success_HO_Report_r17 = enum(i64) { supported = 0, };
+pub const SON_Parameters_r16_TwoStepRACH_Report_r17 = enum(i64) { supported = 0, };
+pub const SON_Parameters_r16_Pscell_MHI_Report_r17 = enum(i64) { supported = 0, };
+pub const SON_Parameters_r16_OnDemandSI_Report_r17 = enum(i64) { supported = 0, };
 
 // SON_Parameters_r16 is a SEQUENCE type
 pub const SON_Parameters_r16 = struct {
-    rach_report_r16: ?i64 = null,
-    rlf_report_cho_r17: ?i64 = null,
-    rlf_report_daps_r17: ?i64 = null,
-    success_ho_report_r17: ?i64 = null,
-    two_step_rach_report_r17: ?i64 = null,
-    pscell_mhi_report_r17: ?i64 = null,
-    on_demand_si_report_r17: ?i64 = null,
+    rach_report_r16: ?SON_Parameters_r16_Rach_Report_r16 = null,
+    rlf_report_cho_r17: ?SON_Parameters_r16_RlfReportCHO_r17 = null,
+    rlf_report_daps_r17: ?SON_Parameters_r16_RlfReportDAPS_r17 = null,
+    success_ho_report_r17: ?SON_Parameters_r16_Success_HO_Report_r17 = null,
+    two_step_rach_report_r17: ?SON_Parameters_r16_TwoStepRACH_Report_r17 = null,
+    pscell_mhi_report_r17: ?SON_Parameters_r16_Pscell_MHI_Report_r17 = null,
+    on_demand_si_report_r17: ?SON_Parameters_r16_OnDemandSI_Report_r17 = null,
     unknown_extension_payloads: []?[]u8 = &.{},
     unknown_extension_raw: runtime.BitString = .{},
     pub fn useTypedExtensions(self: *@This()) void { self.unknown_extension_raw = .{}; }
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
@@ -49,7 +75,8 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const SON_Parameters_r16) runtime.Err
         b.setPath("SON_Parameters_r16.rach-Report-r16");
         if (v.rach_report_r16) |*val| {
             runtime.ignore(val);
-            try b.encodeEnumerated(@as(i64, val.*), 1);
+            const _enum_int_1625: i64 = @intFromEnum(val.*);
+            try b.encodeEnumerated(_enum_int_1625, 1);
         }
     }
     if (has_extensions) {
@@ -84,42 +111,48 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const SON_Parameters_r16) runtime.Err
                 group_payload_0.setPath("SON_Parameters_r16.rlfReportCHO-r17");
                 if (v.rlf_report_cho_r17) |*val| {
                     runtime.ignore(val);
-                    try group_payload_0.encodeEnumerated(@as(i64, val.*), 1);
+                    const _enum_int_1626: i64 = @intFromEnum(val.*);
+                    try group_payload_0.encodeEnumerated(_enum_int_1626, 1);
                 }
             }
             if (v.rlf_report_daps_r17 != null) {
                 group_payload_0.setPath("SON_Parameters_r16.rlfReportDAPS-r17");
                 if (v.rlf_report_daps_r17) |*val| {
                     runtime.ignore(val);
-                    try group_payload_0.encodeEnumerated(@as(i64, val.*), 1);
+                    const _enum_int_1627: i64 = @intFromEnum(val.*);
+                    try group_payload_0.encodeEnumerated(_enum_int_1627, 1);
                 }
             }
             if (v.success_ho_report_r17 != null) {
                 group_payload_0.setPath("SON_Parameters_r16.success-HO-Report-r17");
                 if (v.success_ho_report_r17) |*val| {
                     runtime.ignore(val);
-                    try group_payload_0.encodeEnumerated(@as(i64, val.*), 1);
+                    const _enum_int_1628: i64 = @intFromEnum(val.*);
+                    try group_payload_0.encodeEnumerated(_enum_int_1628, 1);
                 }
             }
             if (v.two_step_rach_report_r17 != null) {
                 group_payload_0.setPath("SON_Parameters_r16.twoStepRACH-Report-r17");
                 if (v.two_step_rach_report_r17) |*val| {
                     runtime.ignore(val);
-                    try group_payload_0.encodeEnumerated(@as(i64, val.*), 1);
+                    const _enum_int_1629: i64 = @intFromEnum(val.*);
+                    try group_payload_0.encodeEnumerated(_enum_int_1629, 1);
                 }
             }
             if (v.pscell_mhi_report_r17 != null) {
                 group_payload_0.setPath("SON_Parameters_r16.pscell-MHI-Report-r17");
                 if (v.pscell_mhi_report_r17) |*val| {
                     runtime.ignore(val);
-                    try group_payload_0.encodeEnumerated(@as(i64, val.*), 1);
+                    const _enum_int_1630: i64 = @intFromEnum(val.*);
+                    try group_payload_0.encodeEnumerated(_enum_int_1630, 1);
                 }
             }
             if (v.on_demand_si_report_r17 != null) {
                 group_payload_0.setPath("SON_Parameters_r16.onDemandSI-Report-r17");
                 if (v.on_demand_si_report_r17) |*val| {
                     runtime.ignore(val);
-                    try group_payload_0.encodeEnumerated(@as(i64, val.*), 1);
+                    const _enum_int_1631: i64 = @intFromEnum(val.*);
+                    try group_payload_0.encodeEnumerated(_enum_int_1631, 1);
                 }
             }
             const _group_bytes = group_payload_0.bytes();
@@ -150,7 +183,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SON_Parameters_r16 {
     const _p_0 = try b.decodeBoolean();
     if (_p_0) {
         b.setPath("SON_Parameters_r16.rach-Report-r16");
-        v.rach_report_r16 = try b.decodeEnumerated(1);
+        v.rach_report_r16 = @enumFromInt(try b.decodeEnumerated(1));
     } else {
         v.rach_report_r16 = null;
     }
@@ -191,37 +224,37 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SON_Parameters_r16 {
                     const p_5 = try payload.decodeBoolean();
                     if (p_0) {
                         payload.setPath("SON_Parameters_r16.rlfReportCHO-r17");
-                        v.rlf_report_cho_r17 = try payload.decodeEnumerated(1);
+                        v.rlf_report_cho_r17 = @enumFromInt(try payload.decodeEnumerated(1));
                     } else {
                         v.rlf_report_cho_r17 = null;
                     }
                     if (p_1) {
                         payload.setPath("SON_Parameters_r16.rlfReportDAPS-r17");
-                        v.rlf_report_daps_r17 = try payload.decodeEnumerated(1);
+                        v.rlf_report_daps_r17 = @enumFromInt(try payload.decodeEnumerated(1));
                     } else {
                         v.rlf_report_daps_r17 = null;
                     }
                     if (p_2) {
                         payload.setPath("SON_Parameters_r16.success-HO-Report-r17");
-                        v.success_ho_report_r17 = try payload.decodeEnumerated(1);
+                        v.success_ho_report_r17 = @enumFromInt(try payload.decodeEnumerated(1));
                     } else {
                         v.success_ho_report_r17 = null;
                     }
                     if (p_3) {
                         payload.setPath("SON_Parameters_r16.twoStepRACH-Report-r17");
-                        v.two_step_rach_report_r17 = try payload.decodeEnumerated(1);
+                        v.two_step_rach_report_r17 = @enumFromInt(try payload.decodeEnumerated(1));
                     } else {
                         v.two_step_rach_report_r17 = null;
                     }
                     if (p_4) {
                         payload.setPath("SON_Parameters_r16.pscell-MHI-Report-r17");
-                        v.pscell_mhi_report_r17 = try payload.decodeEnumerated(1);
+                        v.pscell_mhi_report_r17 = @enumFromInt(try payload.decodeEnumerated(1));
                     } else {
                         v.pscell_mhi_report_r17 = null;
                     }
                     if (p_5) {
                         payload.setPath("SON_Parameters_r16.onDemandSI-Report-r17");
-                        v.on_demand_si_report_r17 = try payload.decodeEnumerated(1);
+                        v.on_demand_si_report_r17 = @enumFromInt(try payload.decodeEnumerated(1));
                     } else {
                         v.on_demand_si_report_r17 = null;
                     }

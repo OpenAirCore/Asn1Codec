@@ -31,7 +31,10 @@ pub const decodeList = @import("list.zig").decodeList;
 
 pub const Decoded = @import("api.zig").Decoded;
 pub const encodeAlloc = @import("api.zig").encodeAlloc;
+pub const encodeInto = @import("api.zig").encodeInto;
 pub const decodeOwned = @import("api.zig").decodeOwned;
+pub const decodeOwnedWithArena = @import("api.zig").decodeOwnedWithArena;
+pub const decodeInto = @import("api.zig").decodeInto;
 
 test {
     _ = @import("tests.zig");

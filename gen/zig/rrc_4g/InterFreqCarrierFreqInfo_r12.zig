@@ -3,6 +3,9 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
+
+pub const InterFreqCarrierFreqInfo_r12_ReducedMeasPerformance_r12 = enum(i64) { true = 0, };
 
 // InterFreqCarrierFreqInfo_r12 is a SEQUENCE type
 pub const InterFreqCarrierFreqInfo_r12 = struct {
@@ -13,37 +16,54 @@ pub const InterFreqCarrierFreqInfo_r12 = struct {
     t_reselection_eutra_sf_r12: ?root.SpeedStateScaleFactors = null,
     thresh_x_high_r12: root.ReselectionThreshold = 0,
     thresh_x_low_r12: root.ReselectionThreshold = 0,
-    allowed_meas_bandwidth_r12: root.AllowedMeasBandwidth = 0,
+    allowed_meas_bandwidth_r12: root.AllowedMeasBandwidth = @as(root.AllowedMeasBandwidth, .mbw6),
     presence_antenna_port1_r12: root.PresenceAntennaPort1 = false,
     cell_reselection_priority_r12: ?root.CellReselectionPriority = null,
     neigh_cell_config_r12: root.NeighCellConfig = .{},
-    q_offset_freq_r12: root.Q_OffsetRange = @as(root.Q_OffsetRange, 15),
+    q_offset_freq_r12: root.Q_OffsetRange = @as(root.Q_OffsetRange, .db0),
     inter_freq_neigh_cell_list_r12: ?root.InterFreqNeighCellList = null,
     inter_freq_excluded_cell_list_r12: ?root.InterFreqExcludedCellList = null,
     q_qual_min_r12: ?root.Q_QualMin_r9 = null,
     thresh_x_q_r12: ?root.InterFreqCarrierFreqInfo_r12_ThreshX_Q_r12 = null,
     q_qual_min_wb_r12: ?root.Q_QualMin_r9 = null,
     multi_band_info_list_r12: ?root.MultiBandInfoList_r11 = null,
-    reduced_meas_performance_r12: ?i64 = null,
+    reduced_meas_performance_r12: ?InterFreqCarrierFreqInfo_r12_ReducedMeasPerformance_r12 = null,
     q_qual_min_rsrq_on_all_symbols_r12: ?root.Q_QualMin_r9 = null,
     unknown_extension_payloads: []?[]u8 = &.{},
     unknown_extension_raw: runtime.BitString = .{},
     pub fn useTypedExtensions(self: *@This()) void { self.unknown_extension_raw = .{}; }
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
@@ -54,7 +74,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const InterFreqCarrierFreqInfo_r12) r
     try b.encodeBoolean(v.p_max_r12 != null);
     try b.encodeBoolean(v.t_reselection_eutra_sf_r12 != null);
     try b.encodeBoolean(v.cell_reselection_priority_r12 != null);
-    try b.encodeBoolean(v.q_offset_freq_r12 != @as(root.Q_OffsetRange, 15));
+    try b.encodeBoolean(v.q_offset_freq_r12 != @as(root.Q_OffsetRange, .db0));
     try b.encodeBoolean(v.inter_freq_neigh_cell_list_r12 != null);
     try b.encodeBoolean(v.inter_freq_excluded_cell_list_r12 != null);
     try b.encodeBoolean(v.q_qual_min_r12 != null);
@@ -64,100 +84,101 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const InterFreqCarrierFreqInfo_r12) r
     try b.encodeBoolean(v.reduced_meas_performance_r12 != null);
     try b.encodeBoolean(v.q_qual_min_rsrq_on_all_symbols_r12 != null);
     b.setPath("InterFreqCarrierFreqInfo_r12.dl-CarrierFreq-r12");
-    try root.encode_ARFCN_ValueEUTRA_r9(b, &v.dl_carrier_freq_r12);
+    try internal.encode_ARFCN_ValueEUTRA_r9(b, &v.dl_carrier_freq_r12);
     b.setPath("InterFreqCarrierFreqInfo_r12.q-RxLevMin-r12");
-    try root.encode_Q_RxLevMin(b, &v.q_rx_lev_min_r12);
+    try internal.encode_Q_RxLevMin(b, &v.q_rx_lev_min_r12);
     if (v.p_max_r12 != null) {
         b.setPath("InterFreqCarrierFreqInfo_r12.p-Max-r12");
         if (v.p_max_r12) |*val| {
             runtime.ignore(val);
-            try root.encode_P_Max(b, &val.*);
+            try internal.encode_P_Max(b, &val.*);
         }
     }
     b.setPath("InterFreqCarrierFreqInfo_r12.t-ReselectionEUTRA-r12");
-    try root.encode_T_Reselection(b, &v.t_reselection_eutra_r12);
+    try internal.encode_T_Reselection(b, &v.t_reselection_eutra_r12);
     if (v.t_reselection_eutra_sf_r12 != null) {
         b.setPath("InterFreqCarrierFreqInfo_r12.t-ReselectionEUTRA-SF-r12");
         if (v.t_reselection_eutra_sf_r12) |*val| {
             runtime.ignore(val);
-            try root.encode_SpeedStateScaleFactors(b, &val.*);
+            try internal.encode_SpeedStateScaleFactors(b, &val.*);
         }
     }
     b.setPath("InterFreqCarrierFreqInfo_r12.threshX-High-r12");
-    try root.encode_ReselectionThreshold(b, &v.thresh_x_high_r12);
+    try internal.encode_ReselectionThreshold(b, &v.thresh_x_high_r12);
     b.setPath("InterFreqCarrierFreqInfo_r12.threshX-Low-r12");
-    try root.encode_ReselectionThreshold(b, &v.thresh_x_low_r12);
+    try internal.encode_ReselectionThreshold(b, &v.thresh_x_low_r12);
     b.setPath("InterFreqCarrierFreqInfo_r12.allowedMeasBandwidth-r12");
-    try root.encode_AllowedMeasBandwidth(b, &v.allowed_meas_bandwidth_r12);
+    try internal.encode_AllowedMeasBandwidth(b, &v.allowed_meas_bandwidth_r12);
     b.setPath("InterFreqCarrierFreqInfo_r12.presenceAntennaPort1-r12");
-    try root.encode_PresenceAntennaPort1(b, &v.presence_antenna_port1_r12);
+    try internal.encode_PresenceAntennaPort1(b, &v.presence_antenna_port1_r12);
     if (v.cell_reselection_priority_r12 != null) {
         b.setPath("InterFreqCarrierFreqInfo_r12.cellReselectionPriority-r12");
         if (v.cell_reselection_priority_r12) |*val| {
             runtime.ignore(val);
-            try root.encode_CellReselectionPriority(b, &val.*);
+            try internal.encode_CellReselectionPriority(b, &val.*);
         }
     }
     b.setPath("InterFreqCarrierFreqInfo_r12.neighCellConfig-r12");
-    try root.encode_NeighCellConfig(b, &v.neigh_cell_config_r12);
-    if (v.q_offset_freq_r12 != @as(root.Q_OffsetRange, 15)) {
+    try internal.encode_NeighCellConfig(b, &v.neigh_cell_config_r12);
+    if (v.q_offset_freq_r12 != @as(root.Q_OffsetRange, .db0)) {
         b.setPath("InterFreqCarrierFreqInfo_r12.q-OffsetFreq-r12");
-        try root.encode_Q_OffsetRange(b, &v.q_offset_freq_r12);
+        try internal.encode_Q_OffsetRange(b, &v.q_offset_freq_r12);
     }
     if (v.inter_freq_neigh_cell_list_r12 != null) {
         b.setPath("InterFreqCarrierFreqInfo_r12.interFreqNeighCellList-r12");
         if (v.inter_freq_neigh_cell_list_r12) |*val| {
             runtime.ignore(val);
-            try root.encode_InterFreqNeighCellList(b, &val.*);
+            try internal.encode_InterFreqNeighCellList(b, &val.*);
         }
     }
     if (v.inter_freq_excluded_cell_list_r12 != null) {
         b.setPath("InterFreqCarrierFreqInfo_r12.interFreqExcludedCellList-r12");
         if (v.inter_freq_excluded_cell_list_r12) |*val| {
             runtime.ignore(val);
-            try root.encode_InterFreqExcludedCellList(b, &val.*);
+            try internal.encode_InterFreqExcludedCellList(b, &val.*);
         }
     }
     if (v.q_qual_min_r12 != null) {
         b.setPath("InterFreqCarrierFreqInfo_r12.q-QualMin-r12");
         if (v.q_qual_min_r12) |*val| {
             runtime.ignore(val);
-            try root.encode_Q_QualMin_r9(b, &val.*);
+            try internal.encode_Q_QualMin_r9(b, &val.*);
         }
     }
     if (v.thresh_x_q_r12 != null) {
         b.setPath("InterFreqCarrierFreqInfo_r12.threshX-Q-r12");
         if (v.thresh_x_q_r12) |*val| {
             runtime.ignore(val);
-            try root.encode_InterFreqCarrierFreqInfo_r12_ThreshX_Q_r12(b, &val.*);
+            try internal.encode_InterFreqCarrierFreqInfo_r12_ThreshX_Q_r12(b, &val.*);
         }
     }
     if (v.q_qual_min_wb_r12 != null) {
         b.setPath("InterFreqCarrierFreqInfo_r12.q-QualMinWB-r12");
         if (v.q_qual_min_wb_r12) |*val| {
             runtime.ignore(val);
-            try root.encode_Q_QualMin_r9(b, &val.*);
+            try internal.encode_Q_QualMin_r9(b, &val.*);
         }
     }
     if (v.multi_band_info_list_r12 != null) {
         b.setPath("InterFreqCarrierFreqInfo_r12.multiBandInfoList-r12");
         if (v.multi_band_info_list_r12) |*val| {
             runtime.ignore(val);
-            try root.encode_MultiBandInfoList_r11(b, &val.*);
+            try internal.encode_MultiBandInfoList_r11(b, &val.*);
         }
     }
     if (v.reduced_meas_performance_r12 != null) {
         b.setPath("InterFreqCarrierFreqInfo_r12.reducedMeasPerformance-r12");
         if (v.reduced_meas_performance_r12) |*val| {
             runtime.ignore(val);
-            try b.encodeEnumerated(@as(i64, val.*), 1);
+            const _enum_int_244: i64 = @intFromEnum(val.*);
+            try b.encodeEnumerated(_enum_int_244, 1);
         }
     }
     if (v.q_qual_min_rsrq_on_all_symbols_r12 != null) {
         b.setPath("InterFreqCarrierFreqInfo_r12.q-QualMinRSRQ-OnAllSymbols-r12");
         if (v.q_qual_min_rsrq_on_all_symbols_r12) |*val| {
             runtime.ignore(val);
-            try root.encode_Q_QualMin_r9(b, &val.*);
+            try internal.encode_Q_QualMin_r9(b, &val.*);
         }
     }
     if (has_extensions) {
@@ -204,90 +225,90 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!InterFreqCarrierFreqInfo_r1
     const _p_18 = try b.decodeBoolean();
     const _p_19 = try b.decodeBoolean();
     b.setPath("InterFreqCarrierFreqInfo_r12.dl-CarrierFreq-r12");
-    v.dl_carrier_freq_r12 = try root.decode_ARFCN_ValueEUTRA_r9(b);
+    v.dl_carrier_freq_r12 = try internal.decode_ARFCN_ValueEUTRA_r9(b);
     b.setPath("InterFreqCarrierFreqInfo_r12.q-RxLevMin-r12");
-    v.q_rx_lev_min_r12 = try root.decode_Q_RxLevMin(b);
+    v.q_rx_lev_min_r12 = try internal.decode_Q_RxLevMin(b);
     if (_p_2) {
         b.setPath("InterFreqCarrierFreqInfo_r12.p-Max-r12");
-        v.p_max_r12 = try root.decode_P_Max(b);
+        v.p_max_r12 = try internal.decode_P_Max(b);
     } else {
         v.p_max_r12 = null;
     }
     b.setPath("InterFreqCarrierFreqInfo_r12.t-ReselectionEUTRA-r12");
-    v.t_reselection_eutra_r12 = try root.decode_T_Reselection(b);
+    v.t_reselection_eutra_r12 = try internal.decode_T_Reselection(b);
     if (_p_4) {
         b.setPath("InterFreqCarrierFreqInfo_r12.t-ReselectionEUTRA-SF-r12");
-        v.t_reselection_eutra_sf_r12 = try root.decode_SpeedStateScaleFactors(b);
+        v.t_reselection_eutra_sf_r12 = try internal.decode_SpeedStateScaleFactors(b);
     } else {
         v.t_reselection_eutra_sf_r12 = null;
     }
     b.setPath("InterFreqCarrierFreqInfo_r12.threshX-High-r12");
-    v.thresh_x_high_r12 = try root.decode_ReselectionThreshold(b);
+    v.thresh_x_high_r12 = try internal.decode_ReselectionThreshold(b);
     b.setPath("InterFreqCarrierFreqInfo_r12.threshX-Low-r12");
-    v.thresh_x_low_r12 = try root.decode_ReselectionThreshold(b);
+    v.thresh_x_low_r12 = try internal.decode_ReselectionThreshold(b);
     b.setPath("InterFreqCarrierFreqInfo_r12.allowedMeasBandwidth-r12");
-    v.allowed_meas_bandwidth_r12 = try root.decode_AllowedMeasBandwidth(b);
+    v.allowed_meas_bandwidth_r12 = try internal.decode_AllowedMeasBandwidth(b);
     b.setPath("InterFreqCarrierFreqInfo_r12.presenceAntennaPort1-r12");
-    v.presence_antenna_port1_r12 = try root.decode_PresenceAntennaPort1(b);
+    v.presence_antenna_port1_r12 = try internal.decode_PresenceAntennaPort1(b);
     if (_p_9) {
         b.setPath("InterFreqCarrierFreqInfo_r12.cellReselectionPriority-r12");
-        v.cell_reselection_priority_r12 = try root.decode_CellReselectionPriority(b);
+        v.cell_reselection_priority_r12 = try internal.decode_CellReselectionPriority(b);
     } else {
         v.cell_reselection_priority_r12 = null;
     }
     b.setPath("InterFreqCarrierFreqInfo_r12.neighCellConfig-r12");
-    v.neigh_cell_config_r12 = try root.decode_NeighCellConfig(b);
+    v.neigh_cell_config_r12 = try internal.decode_NeighCellConfig(b);
     if (_p_11) {
         b.setPath("InterFreqCarrierFreqInfo_r12.q-OffsetFreq-r12");
-        v.q_offset_freq_r12 = try root.decode_Q_OffsetRange(b);
+        v.q_offset_freq_r12 = try internal.decode_Q_OffsetRange(b);
     } else {
-        v.q_offset_freq_r12 = @as(root.Q_OffsetRange, 15);
+        v.q_offset_freq_r12 = @as(root.Q_OffsetRange, .db0);
     }
     if (_p_12) {
         b.setPath("InterFreqCarrierFreqInfo_r12.interFreqNeighCellList-r12");
-        v.inter_freq_neigh_cell_list_r12 = try root.decode_InterFreqNeighCellList(b);
+        v.inter_freq_neigh_cell_list_r12 = try internal.decode_InterFreqNeighCellList(b);
     } else {
         v.inter_freq_neigh_cell_list_r12 = null;
     }
     if (_p_13) {
         b.setPath("InterFreqCarrierFreqInfo_r12.interFreqExcludedCellList-r12");
-        v.inter_freq_excluded_cell_list_r12 = try root.decode_InterFreqExcludedCellList(b);
+        v.inter_freq_excluded_cell_list_r12 = try internal.decode_InterFreqExcludedCellList(b);
     } else {
         v.inter_freq_excluded_cell_list_r12 = null;
     }
     if (_p_14) {
         b.setPath("InterFreqCarrierFreqInfo_r12.q-QualMin-r12");
-        v.q_qual_min_r12 = try root.decode_Q_QualMin_r9(b);
+        v.q_qual_min_r12 = try internal.decode_Q_QualMin_r9(b);
     } else {
         v.q_qual_min_r12 = null;
     }
     if (_p_15) {
         b.setPath("InterFreqCarrierFreqInfo_r12.threshX-Q-r12");
-        v.thresh_x_q_r12 = try root.decode_InterFreqCarrierFreqInfo_r12_ThreshX_Q_r12(b);
+        v.thresh_x_q_r12 = try internal.decode_InterFreqCarrierFreqInfo_r12_ThreshX_Q_r12(b);
     } else {
         v.thresh_x_q_r12 = null;
     }
     if (_p_16) {
         b.setPath("InterFreqCarrierFreqInfo_r12.q-QualMinWB-r12");
-        v.q_qual_min_wb_r12 = try root.decode_Q_QualMin_r9(b);
+        v.q_qual_min_wb_r12 = try internal.decode_Q_QualMin_r9(b);
     } else {
         v.q_qual_min_wb_r12 = null;
     }
     if (_p_17) {
         b.setPath("InterFreqCarrierFreqInfo_r12.multiBandInfoList-r12");
-        v.multi_band_info_list_r12 = try root.decode_MultiBandInfoList_r11(b);
+        v.multi_band_info_list_r12 = try internal.decode_MultiBandInfoList_r11(b);
     } else {
         v.multi_band_info_list_r12 = null;
     }
     if (_p_18) {
         b.setPath("InterFreqCarrierFreqInfo_r12.reducedMeasPerformance-r12");
-        v.reduced_meas_performance_r12 = try b.decodeEnumerated(1);
+        v.reduced_meas_performance_r12 = @enumFromInt(try b.decodeEnumerated(1));
     } else {
         v.reduced_meas_performance_r12 = null;
     }
     if (_p_19) {
         b.setPath("InterFreqCarrierFreqInfo_r12.q-QualMinRSRQ-OnAllSymbols-r12");
-        v.q_qual_min_rsrq_on_all_symbols_r12 = try root.decode_Q_QualMin_r9(b);
+        v.q_qual_min_rsrq_on_all_symbols_r12 = try internal.decode_Q_QualMin_r9(b);
     } else {
         v.q_qual_min_rsrq_on_all_symbols_r12 = null;
     }

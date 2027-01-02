@@ -3,31 +3,51 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
+
+pub const QCL_Info_Qcl_Type = enum(i64) { type_a = 0, type_b = 1, type_c = 2, type_d = 3, };
 
 // QCL_Info is a SEQUENCE type
 pub const QCL_Info = struct {
     cell: ?root.ServCellIndex = null,
     bwp_id: ?root.BWP_Id = null,
     reference_signal: root.QCL_Info_ReferenceSignal = .{ .none = {} },
-    qcl_type: i64 = 0,
+    qcl_type: QCL_Info_Qcl_Type = @as(QCL_Info_Qcl_Type, .type_a),
     unknown_extension_payloads: []?[]u8 = &.{},
     unknown_extension_raw: runtime.BitString = .{},
     pub fn useTypedExtensions(self: *@This()) void { self.unknown_extension_raw = .{}; }
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
@@ -41,20 +61,21 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const QCL_Info) runtime.Error!void {
         b.setPath("QCL_Info.cell");
         if (v.cell) |*val| {
             runtime.ignore(val);
-            try root.encode_ServCellIndex(b, &val.*);
+            try internal.encode_ServCellIndex(b, &val.*);
         }
     }
     if (v.bwp_id != null) {
         b.setPath("QCL_Info.bwp-Id");
         if (v.bwp_id) |*val| {
             runtime.ignore(val);
-            try root.encode_BWP_Id(b, &val.*);
+            try internal.encode_BWP_Id(b, &val.*);
         }
     }
     b.setPath("QCL_Info.referenceSignal");
-    try root.encode_QCL_Info_ReferenceSignal(b, &v.reference_signal);
+    try internal.encode_QCL_Info_ReferenceSignal(b, &v.reference_signal);
     b.setPath("QCL_Info.qcl-Type");
-    try b.encodeEnumerated(@as(i64, v.qcl_type), 4);
+    const _enum_int_690: i64 = @intFromEnum(v.qcl_type);
+    try b.encodeEnumerated(_enum_int_690, 4);
     if (has_extensions) {
         if (v.unknown_extension_raw.bit_len > 0) {
             try b.writeBitStringRaw(v.unknown_extension_raw);
@@ -90,20 +111,20 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!QCL_Info {
     const _p_1 = try b.decodeBoolean();
     if (_p_0) {
         b.setPath("QCL_Info.cell");
-        v.cell = try root.decode_ServCellIndex(b);
+        v.cell = try internal.decode_ServCellIndex(b);
     } else {
         v.cell = null;
     }
     if (_p_1) {
         b.setPath("QCL_Info.bwp-Id");
-        v.bwp_id = try root.decode_BWP_Id(b);
+        v.bwp_id = try internal.decode_BWP_Id(b);
     } else {
         v.bwp_id = null;
     }
     b.setPath("QCL_Info.referenceSignal");
-    v.reference_signal = try root.decode_QCL_Info_ReferenceSignal(b);
+    v.reference_signal = try internal.decode_QCL_Info_ReferenceSignal(b);
     b.setPath("QCL_Info.qcl-Type");
-    v.qcl_type = try b.decodeEnumerated(4);
+    v.qcl_type = @enumFromInt(try b.decodeEnumerated(4));
     v.unknown_extension_payloads = &.{};
     v.unknown_extension_raw = .{};
     if (has_extensions) {

@@ -3,28 +3,50 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
+
+pub const PURConfigurationRequest_r16_IEs_Pur_ConfigRequest_r16_Pur_SetupRequest_RequestedNumOccasions_r16 = enum(i64) { one = 0, infinite = 1, };
+pub const PURConfigurationRequest_r16_IEs_Pur_ConfigRequest_r16_Pur_SetupRequest_RequestedTBS_r16 = enum(i64) { b328 = 0, b344 = 1, b376 = 2, b392 = 3, b408 = 4, b424 = 5, b440 = 6, b456 = 7, b472 = 8, b488 = 9, b504 = 10, b536 = 11, b568 = 12, b584 = 13, b616 = 14, b648 = 15, b680 = 16, b712 = 17, b744 = 18, b776 = 19, b808 = 20, b840 = 21, b872 = 22, b904 = 23, b936 = 24, b968 = 25, b1000 = 26, b1032 = 27, b1064 = 28, b1096 = 29, b1128 = 30, b1160 = 31, b1192 = 32, b1224 = 33, b1256 = 34, b1288 = 35, b1320 = 36, b1352 = 37, b1384 = 38, b1416 = 39, b1480 = 40, b1544 = 41, b1608 = 42, b1672 = 43, b1736 = 44, b1800 = 45, b1864 = 46, b1928 = 47, b1992 = 48, b2024 = 49, b2088 = 50, b2152 = 51, b2216 = 52, b2280 = 53, b2344 = 54, b2408 = 55, b2472 = 56, b2536 = 57, b2600 = 58, b2664 = 59, b2728 = 60, b2792 = 61, b2856 = 62, b2984 = 63, };
+pub const PURConfigurationRequest_r16_IEs_Pur_ConfigRequest_r16_Pur_SetupRequest_Rrc_ACK_r16 = enum(i64) { true = 0, };
 
 // PURConfigurationRequest_r16_IEs_Pur_ConfigRequest_r16_Pur_SetupRequest is a SEQUENCE type
 pub const PURConfigurationRequest_r16_IEs_Pur_ConfigRequest_r16_Pur_SetupRequest = struct {
-    requested_num_occasions_r16: i64 = 0,
+    requested_num_occasions_r16: PURConfigurationRequest_r16_IEs_Pur_ConfigRequest_r16_Pur_SetupRequest_RequestedNumOccasions_r16 = @as(PURConfigurationRequest_r16_IEs_Pur_ConfigRequest_r16_Pur_SetupRequest_RequestedNumOccasions_r16, .one),
     requested_periodicity_and_offset_r16: ?root.PUR_PeriodicityAndOffset_r16 = null,
-    requested_tbs_r16: i64 = 0,
-    rrc_ack_r16: ?i64 = null,
+    requested_tbs_r16: PURConfigurationRequest_r16_IEs_Pur_ConfigRequest_r16_Pur_SetupRequest_RequestedTBS_r16 = @as(PURConfigurationRequest_r16_IEs_Pur_ConfigRequest_r16_Pur_SetupRequest_RequestedTBS_r16, .b328),
+    rrc_ack_r16: ?PURConfigurationRequest_r16_IEs_Pur_ConfigRequest_r16_Pur_SetupRequest_Rrc_ACK_r16 = null,
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
@@ -33,21 +55,24 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const PURConfigurationRequest_r16_IEs
     try b.encodeBoolean(v.requested_periodicity_and_offset_r16 != null);
     try b.encodeBoolean(v.rrc_ack_r16 != null);
     b.setPath("PURConfigurationRequest_r16_IEs_Pur_ConfigRequest_r16_Pur_SetupRequest.requestedNumOccasions-r16");
-    try b.encodeEnumerated(@as(i64, v.requested_num_occasions_r16), 2);
+    const _enum_int_2021: i64 = @intFromEnum(v.requested_num_occasions_r16);
+    try b.encodeEnumerated(_enum_int_2021, 2);
     if (v.requested_periodicity_and_offset_r16 != null) {
         b.setPath("PURConfigurationRequest_r16_IEs_Pur_ConfigRequest_r16_Pur_SetupRequest.requestedPeriodicityAndOffset-r16");
         if (v.requested_periodicity_and_offset_r16) |*val| {
             runtime.ignore(val);
-            try root.encode_PUR_PeriodicityAndOffset_r16(b, &val.*);
+            try internal.encode_PUR_PeriodicityAndOffset_r16(b, &val.*);
         }
     }
     b.setPath("PURConfigurationRequest_r16_IEs_Pur_ConfigRequest_r16_Pur_SetupRequest.requestedTBS-r16");
-    try b.encodeEnumerated(@as(i64, v.requested_tbs_r16), 64);
+    const _enum_int_2022: i64 = @intFromEnum(v.requested_tbs_r16);
+    try b.encodeEnumerated(_enum_int_2022, 64);
     if (v.rrc_ack_r16 != null) {
         b.setPath("PURConfigurationRequest_r16_IEs_Pur_ConfigRequest_r16_Pur_SetupRequest.rrc-ACK-r16");
         if (v.rrc_ack_r16) |*val| {
             runtime.ignore(val);
-            try b.encodeEnumerated(@as(i64, val.*), 1);
+            const _enum_int_2023: i64 = @intFromEnum(val.*);
+            try b.encodeEnumerated(_enum_int_2023, 1);
         }
     }
 }
@@ -60,18 +85,18 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!PURConfigurationRequest_r16
     const _p_1 = try b.decodeBoolean();
     const _p_3 = try b.decodeBoolean();
     b.setPath("PURConfigurationRequest_r16_IEs_Pur_ConfigRequest_r16_Pur_SetupRequest.requestedNumOccasions-r16");
-    v.requested_num_occasions_r16 = try b.decodeEnumerated(2);
+    v.requested_num_occasions_r16 = @enumFromInt(try b.decodeEnumerated(2));
     if (_p_1) {
         b.setPath("PURConfigurationRequest_r16_IEs_Pur_ConfigRequest_r16_Pur_SetupRequest.requestedPeriodicityAndOffset-r16");
-        v.requested_periodicity_and_offset_r16 = try root.decode_PUR_PeriodicityAndOffset_r16(b);
+        v.requested_periodicity_and_offset_r16 = try internal.decode_PUR_PeriodicityAndOffset_r16(b);
     } else {
         v.requested_periodicity_and_offset_r16 = null;
     }
     b.setPath("PURConfigurationRequest_r16_IEs_Pur_ConfigRequest_r16_Pur_SetupRequest.requestedTBS-r16");
-    v.requested_tbs_r16 = try b.decodeEnumerated(64);
+    v.requested_tbs_r16 = @enumFromInt(try b.decodeEnumerated(64));
     if (_p_3) {
         b.setPath("PURConfigurationRequest_r16_IEs_Pur_ConfigRequest_r16_Pur_SetupRequest.rrc-ACK-r16");
-        v.rrc_ack_r16 = try b.decodeEnumerated(1);
+        v.rrc_ack_r16 = @enumFromInt(try b.decodeEnumerated(1));
     } else {
         v.rrc_ack_r16 = null;
     }

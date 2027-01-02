@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // DAPSResponseInfoList is a SEQUENCE OF type
 pub const DAPSResponseInfoList = []root.DAPSResponseInfoListIEs;
@@ -11,7 +12,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const DAPSResponseInfoList) runtime.E
     b.setPath("DAPSResponseInfoList");
     try runtime.encodeList(b, root.DAPSResponseInfoListIEs, v.*, 1, 256, false, struct {
         fn item(enc: *runtime.Encoder, item_val: *const root.DAPSResponseInfoListIEs) runtime.Error!void {
-            try root.encode_DAPSResponseInfoListIEs(enc, &item_val.*);
+            try internal.encode_DAPSResponseInfoListIEs(enc, &item_val.*);
         }
     }.item);
 }
@@ -22,7 +23,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!DAPSResponseInfoList {
     b.setPath("DAPSResponseInfoList");
     return try runtime.decodeList(b, root.DAPSResponseInfoListIEs, 1, 256, false, struct {
         fn item(dec: *runtime.Decoder) runtime.Error!root.DAPSResponseInfoListIEs {
-            return try root.decode_DAPSResponseInfoListIEs(dec);
+            return try internal.decode_DAPSResponseInfoListIEs(dec);
         }
     }.item);
 }

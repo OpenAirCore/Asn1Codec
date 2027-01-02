@@ -3,27 +3,48 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
+
+pub const Phy_ParametersCommon_Bwp_SwitchingMultiCCs_r16_Type1_r16 = enum(i64) { us100 = 0, us200 = 1, };
+pub const Phy_ParametersCommon_Bwp_SwitchingMultiCCs_r16_Type2_r16 = enum(i64) { us200 = 0, us400 = 1, us800 = 2, us1000 = 3, };
 
 // Phy_ParametersCommon_Bwp_SwitchingMultiCCs_r16 is a CHOICE type
 pub const Phy_ParametersCommon_Bwp_SwitchingMultiCCs_r16 = union(enum) {
     none: void,
-    type1_r16: i64,
-    type2_r16: i64,
+    type1_r16: Phy_ParametersCommon_Bwp_SwitchingMultiCCs_r16_Type1_r16,
+    type2_r16: Phy_ParametersCommon_Bwp_SwitchingMultiCCs_r16_Type2_r16,
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
@@ -43,14 +64,16 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const Phy_ParametersCommon_Bwp_Switch
             runtime.ignore(payload);
             try b.encodeEnumerated(0, 2);
             b.setPath("Phy_ParametersCommon_Bwp_SwitchingMultiCCs_r16.type1-r16");
-            try b.encodeEnumerated(@as(i64, payload), 2);
+            const _enum_int_2272: i64 = @intFromEnum(payload);
+            try b.encodeEnumerated(_enum_int_2272, 2);
             return;
         },
         .type2_r16 => |payload| {
             runtime.ignore(payload);
             try b.encodeEnumerated(1, 2);
             b.setPath("Phy_ParametersCommon_Bwp_SwitchingMultiCCs_r16.type2-r16");
-            try b.encodeEnumerated(@as(i64, payload), 4);
+            const _enum_int_2273: i64 = @intFromEnum(payload);
+            try b.encodeEnumerated(_enum_int_2273, 4);
             return;
         },
     }
@@ -64,14 +87,14 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!Phy_ParametersCommon_Bwp_Sw
     switch (idx) {
         0 => {
             b.setPath("Phy_ParametersCommon_Bwp_SwitchingMultiCCs_r16.type1-r16");
-            var _val: i64 = undefined;
-            _val = try b.decodeEnumerated(2);
+            var _val: Phy_ParametersCommon_Bwp_SwitchingMultiCCs_r16_Type1_r16 = undefined;
+            _val = @enumFromInt(try b.decodeEnumerated(2));
             return .{ .type1_r16 = _val };
         },
         1 => {
             b.setPath("Phy_ParametersCommon_Bwp_SwitchingMultiCCs_r16.type2-r16");
-            var _val: i64 = undefined;
-            _val = try b.decodeEnumerated(4);
+            var _val: Phy_ParametersCommon_Bwp_SwitchingMultiCCs_r16_Type2_r16 = undefined;
+            _val = @enumFromInt(try b.decodeEnumerated(4));
             return .{ .type2_r16 = _val };
         },
         else => return b.fail(error.ConstraintViolation),

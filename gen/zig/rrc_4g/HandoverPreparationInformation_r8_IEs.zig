@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // HandoverPreparationInformation_r8_IEs is a SEQUENCE type
 pub const HandoverPreparationInformation_r8_IEs = struct {
@@ -13,20 +14,37 @@ pub const HandoverPreparationInformation_r8_IEs = struct {
     non_critical_extension: ?root.HandoverPreparationInformation_v920_IEs = null,
     non_critical_extension_trailing_raw: ?runtime.BitString = null,
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
@@ -37,26 +55,26 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const HandoverPreparationInformation_
     try b.encodeBoolean(v.as_context != null);
     try b.encodeBoolean(v.non_critical_extension_trailing_raw != null);
     b.setPath("HandoverPreparationInformation_r8_IEs.ue-RadioAccessCapabilityInfo");
-    try root.encode_UE_CapabilityRAT_ContainerList(b, &v.ue_radio_access_capability_info);
+    try internal.encode_UE_CapabilityRAT_ContainerList(b, &v.ue_radio_access_capability_info);
     if (v.as_config != null) {
         b.setPath("HandoverPreparationInformation_r8_IEs.as-Config");
         if (v.as_config) |*val| {
             runtime.ignore(val);
-            try root.encode_AS_Config(b, &val.*);
+            try internal.encode_AS_Config(b, &val.*);
         }
     }
     if (v.rrm_config != null) {
         b.setPath("HandoverPreparationInformation_r8_IEs.rrm-Config");
         if (v.rrm_config) |*val| {
             runtime.ignore(val);
-            try root.encode_RRM_Config(b, &val.*);
+            try internal.encode_RRM_Config(b, &val.*);
         }
     }
     if (v.as_context != null) {
         b.setPath("HandoverPreparationInformation_r8_IEs.as-Context");
         if (v.as_context) |*val| {
             runtime.ignore(val);
-            try root.encode_AS_Context(b, &val.*);
+            try internal.encode_AS_Context(b, &val.*);
         }
     }
     if (v.non_critical_extension_trailing_raw != null) {
@@ -77,22 +95,22 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!HandoverPreparationInformat
     const _p_3 = try b.decodeBoolean();
     const _p_4 = try b.decodeBoolean();
     b.setPath("HandoverPreparationInformation_r8_IEs.ue-RadioAccessCapabilityInfo");
-    v.ue_radio_access_capability_info = try root.decode_UE_CapabilityRAT_ContainerList(b);
+    v.ue_radio_access_capability_info = try internal.decode_UE_CapabilityRAT_ContainerList(b);
     if (_p_1) {
         b.setPath("HandoverPreparationInformation_r8_IEs.as-Config");
-        v.as_config = try root.decode_AS_Config(b);
+        v.as_config = try internal.decode_AS_Config(b);
     } else {
         v.as_config = null;
     }
     if (_p_2) {
         b.setPath("HandoverPreparationInformation_r8_IEs.rrm-Config");
-        v.rrm_config = try root.decode_RRM_Config(b);
+        v.rrm_config = try internal.decode_RRM_Config(b);
     } else {
         v.rrm_config = null;
     }
     if (_p_3) {
         b.setPath("HandoverPreparationInformation_r8_IEs.as-Context");
-        v.as_context = try root.decode_AS_Context(b);
+        v.as_context = try internal.decode_AS_Context(b);
     } else {
         v.as_context = null;
     }

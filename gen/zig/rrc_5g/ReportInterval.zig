@@ -3,20 +3,54 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // ReportInterval is an ENUMERATED type
-pub const ReportInterval = i64;
+pub const ReportInterval = enum(i64) {
+    ms120 = 0,
+    ms240 = 1,
+    ms480 = 2,
+    ms640 = 3,
+    ms1024 = 4,
+    ms2048 = 5,
+    ms5120 = 6,
+    ms10240 = 7,
+    ms20480 = 8,
+    ms40960 = 9,
+    min1 = 10,
+    min6 = 11,
+    min12 = 12,
+    min30 = 13,
+};
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const ReportInterval) runtime.Error!void {
     b.setPath("ReportInterval");
-    try b.encodeEnumerated(v.*, 14);
+    const _int: i64 = @intFromEnum(v.*);
+    try b.encodeEnumerated(_int, 14);
 }
 
 pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!ReportInterval {
     try b.enter();
     defer b.leave();
     b.setPath("ReportInterval");
-    return try b.decodeEnumerated(14);
+    const _raw = try b.decodeEnumerated(14);
+    return switch (_raw) {
+        0 => .ms120,
+        1 => .ms240,
+        2 => .ms480,
+        3 => .ms640,
+        4 => .ms1024,
+        5 => .ms2048,
+        6 => .ms5120,
+        7 => .ms10240,
+        8 => .ms20480,
+        9 => .ms40960,
+        10 => .min1,
+        11 => .min6,
+        12 => .min12,
+        13 => .min30,
+        else => return b.fail(error.InvalidEnum),
+    };
 }
 
 pub fn validateImpl(v: *const ReportInterval) runtime.Error!void { _ = v; }

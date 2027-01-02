@@ -3,20 +3,42 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // Alpha_r12 is an ENUMERATED type
-pub const Alpha_r12 = i64;
+pub const Alpha_r12 = enum(i64) {
+    al0 = 0,
+    al04 = 1,
+    al05 = 2,
+    al06 = 3,
+    al07 = 4,
+    al08 = 5,
+    al09 = 6,
+    al1 = 7,
+};
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const Alpha_r12) runtime.Error!void {
     b.setPath("Alpha_r12");
-    try b.encodeEnumerated(v.*, 8);
+    const _int: i64 = @intFromEnum(v.*);
+    try b.encodeEnumerated(_int, 8);
 }
 
 pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!Alpha_r12 {
     try b.enter();
     defer b.leave();
     b.setPath("Alpha_r12");
-    return try b.decodeEnumerated(8);
+    const _raw = try b.decodeEnumerated(8);
+    return switch (_raw) {
+        0 => .al0,
+        1 => .al04,
+        2 => .al05,
+        3 => .al06,
+        4 => .al07,
+        5 => .al08,
+        6 => .al09,
+        7 => .al1,
+        else => return b.fail(error.InvalidEnum),
+    };
 }
 
 pub fn validateImpl(v: *const Alpha_r12) runtime.Error!void { _ = v; }

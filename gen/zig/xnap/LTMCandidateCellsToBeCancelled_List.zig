@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // LTMCandidateCellsToBeCancelled_List is a SEQUENCE OF type
 pub const LTMCandidateCellsToBeCancelled_List = []root.LTMCandidateCellsToBeCancelled_Item;
@@ -11,7 +12,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const LTMCandidateCellsToBeCancelled_
     b.setPath("LTMCandidateCellsToBeCancelled_List");
     try runtime.encodeList(b, root.LTMCandidateCellsToBeCancelled_Item, v.*, 1, root.maxnoofLTMCells, false, struct {
         fn item(enc: *runtime.Encoder, item_val: *const root.LTMCandidateCellsToBeCancelled_Item) runtime.Error!void {
-            try root.encode_LTMCandidateCellsToBeCancelled_Item(enc, &item_val.*);
+            try internal.encode_LTMCandidateCellsToBeCancelled_Item(enc, &item_val.*);
         }
     }.item);
 }
@@ -22,7 +23,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!LTMCandidateCellsToBeCancel
     b.setPath("LTMCandidateCellsToBeCancelled_List");
     return try runtime.decodeList(b, root.LTMCandidateCellsToBeCancelled_Item, 1, root.maxnoofLTMCells, false, struct {
         fn item(dec: *runtime.Decoder) runtime.Error!root.LTMCandidateCellsToBeCancelled_Item {
-            return try root.decode_LTMCandidateCellsToBeCancelled_Item(dec);
+            return try internal.decode_LTMCandidateCellsToBeCancelled_Item(dec);
         }
     }.item);
 }

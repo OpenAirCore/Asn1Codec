@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // BH_Routing_Information_Removed_List is a SEQUENCE OF type
 pub const BH_Routing_Information_Removed_List = []root.BH_Routing_Information_Removed_List_ItemIEs;
@@ -11,7 +12,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const BH_Routing_Information_Removed_
     b.setPath("BH_Routing_Information_Removed_List");
     try runtime.encodeList(b, root.BH_Routing_Information_Removed_List_ItemIEs, v.*, 1, root.maxnoofRoutingEntries, false, struct {
         fn item(enc: *runtime.Encoder, item_val: *const root.BH_Routing_Information_Removed_List_ItemIEs) runtime.Error!void {
-            try root.encode_BH_Routing_Information_Removed_List_ItemIEs(enc, &item_val.*);
+            try internal.encode_BH_Routing_Information_Removed_List_ItemIEs(enc, &item_val.*);
         }
     }.item);
 }
@@ -22,7 +23,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!BH_Routing_Information_Remo
     b.setPath("BH_Routing_Information_Removed_List");
     return try runtime.decodeList(b, root.BH_Routing_Information_Removed_List_ItemIEs, 1, root.maxnoofRoutingEntries, false, struct {
         fn item(dec: *runtime.Decoder) runtime.Error!root.BH_Routing_Information_Removed_List_ItemIEs {
-            return try root.decode_BH_Routing_Information_Removed_List_ItemIEs(dec);
+            return try internal.decode_BH_Routing_Information_Removed_List_ItemIEs(dec);
         }
     }.item);
 }

@@ -3,18 +3,27 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // PDCP_SN_Size is an ENUMERATED type
-pub const PDCP_SN_Size = i64;
+pub const PDCP_SN_Size = enum(i64) {
+    s_12 = 0,
+    s_18 = 1,
+    s_7 = 2,
+    s_15 = 3,
+    s_16 = 4,
+    _,
+};
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const PDCP_SN_Size) runtime.Error!void {
     b.setPath("PDCP_SN_Size");
-    if (v.* < 2) {
+    const _int: i64 = @intFromEnum(v.*);
+    if (_int < 2) {
         try b.encodeBoolean(false);
-        try b.encodeConstrainedInt(v.*, 0, 1);
+        try b.encodeConstrainedInt(_int, 0, 1);
     } else {
         try b.encodeBoolean(true);
-        try b.encodeNormallySmallLength(v.* - 2);
+        try b.encodeNormallySmallLength(_int - 2);
     }
 }
 
@@ -25,9 +34,15 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!PDCP_SN_Size {
     const ext = try b.decodeBoolean();
     if (ext) {
         const ns = try b.decodeNormallySmallLength();
-        return 2 + ns;
+        const _raw = std.math.add(i64, 2, ns) catch return b.fail(error.ConstraintViolation);
+        return @enumFromInt(_raw);
     }
-    return try b.decodeConstrainedInt(0, 1);
+    const _raw = try b.decodeConstrainedInt(0, 1);
+    return switch (_raw) {
+        0 => .s_12,
+        1 => .s_18,
+        else => return b.fail(error.InvalidEnum),
+    };
 }
 
 pub fn validateImpl(v: *const PDCP_SN_Size) runtime.Error!void { _ = v; }

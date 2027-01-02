@@ -3,31 +3,57 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
+
+pub const PhyLayerParameters_v1130_Crs_InterfHandl_r11 = enum(i64) { supported = 0, };
+pub const PhyLayerParameters_v1130_EPDCCH_r11 = enum(i64) { supported = 0, };
+pub const PhyLayerParameters_v1130_MultiACK_CSI_Reporting_r11 = enum(i64) { supported = 0, };
+pub const PhyLayerParameters_v1130_Ss_CCH_InterfHandl_r11 = enum(i64) { supported = 0, };
+pub const PhyLayerParameters_v1130_Tdd_SpecialSubframe_r11 = enum(i64) { supported = 0, };
+pub const PhyLayerParameters_v1130_TxDiv_PUCCH1b_ChSelect_r11 = enum(i64) { supported = 0, };
+pub const PhyLayerParameters_v1130_Ul_CoMP_r11 = enum(i64) { supported = 0, };
 
 // PhyLayerParameters_v1130 is a SEQUENCE type
 pub const PhyLayerParameters_v1130 = struct {
-    crs_interf_handl_r11: ?i64 = null,
-    epdcch_r11: ?i64 = null,
-    multi_ack_csi_reporting_r11: ?i64 = null,
-    ss_cch_interf_handl_r11: ?i64 = null,
-    tdd_special_subframe_r11: ?i64 = null,
-    tx_div_pucch1b_ch_select_r11: ?i64 = null,
-    ul_co_mp_r11: ?i64 = null,
+    crs_interf_handl_r11: ?PhyLayerParameters_v1130_Crs_InterfHandl_r11 = null,
+    epdcch_r11: ?PhyLayerParameters_v1130_EPDCCH_r11 = null,
+    multi_ack_csi_reporting_r11: ?PhyLayerParameters_v1130_MultiACK_CSI_Reporting_r11 = null,
+    ss_cch_interf_handl_r11: ?PhyLayerParameters_v1130_Ss_CCH_InterfHandl_r11 = null,
+    tdd_special_subframe_r11: ?PhyLayerParameters_v1130_Tdd_SpecialSubframe_r11 = null,
+    tx_div_pucch1b_ch_select_r11: ?PhyLayerParameters_v1130_TxDiv_PUCCH1b_ChSelect_r11 = null,
+    ul_co_mp_r11: ?PhyLayerParameters_v1130_Ul_CoMP_r11 = null,
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
@@ -44,49 +70,56 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const PhyLayerParameters_v1130) runti
         b.setPath("PhyLayerParameters_v1130.crs-InterfHandl-r11");
         if (v.crs_interf_handl_r11) |*val| {
             runtime.ignore(val);
-            try b.encodeEnumerated(@as(i64, val.*), 1);
+            const _enum_int_759: i64 = @intFromEnum(val.*);
+            try b.encodeEnumerated(_enum_int_759, 1);
         }
     }
     if (v.epdcch_r11 != null) {
         b.setPath("PhyLayerParameters_v1130.ePDCCH-r11");
         if (v.epdcch_r11) |*val| {
             runtime.ignore(val);
-            try b.encodeEnumerated(@as(i64, val.*), 1);
+            const _enum_int_760: i64 = @intFromEnum(val.*);
+            try b.encodeEnumerated(_enum_int_760, 1);
         }
     }
     if (v.multi_ack_csi_reporting_r11 != null) {
         b.setPath("PhyLayerParameters_v1130.multiACK-CSI-Reporting-r11");
         if (v.multi_ack_csi_reporting_r11) |*val| {
             runtime.ignore(val);
-            try b.encodeEnumerated(@as(i64, val.*), 1);
+            const _enum_int_761: i64 = @intFromEnum(val.*);
+            try b.encodeEnumerated(_enum_int_761, 1);
         }
     }
     if (v.ss_cch_interf_handl_r11 != null) {
         b.setPath("PhyLayerParameters_v1130.ss-CCH-InterfHandl-r11");
         if (v.ss_cch_interf_handl_r11) |*val| {
             runtime.ignore(val);
-            try b.encodeEnumerated(@as(i64, val.*), 1);
+            const _enum_int_762: i64 = @intFromEnum(val.*);
+            try b.encodeEnumerated(_enum_int_762, 1);
         }
     }
     if (v.tdd_special_subframe_r11 != null) {
         b.setPath("PhyLayerParameters_v1130.tdd-SpecialSubframe-r11");
         if (v.tdd_special_subframe_r11) |*val| {
             runtime.ignore(val);
-            try b.encodeEnumerated(@as(i64, val.*), 1);
+            const _enum_int_763: i64 = @intFromEnum(val.*);
+            try b.encodeEnumerated(_enum_int_763, 1);
         }
     }
     if (v.tx_div_pucch1b_ch_select_r11 != null) {
         b.setPath("PhyLayerParameters_v1130.txDiv-PUCCH1b-ChSelect-r11");
         if (v.tx_div_pucch1b_ch_select_r11) |*val| {
             runtime.ignore(val);
-            try b.encodeEnumerated(@as(i64, val.*), 1);
+            const _enum_int_764: i64 = @intFromEnum(val.*);
+            try b.encodeEnumerated(_enum_int_764, 1);
         }
     }
     if (v.ul_co_mp_r11 != null) {
         b.setPath("PhyLayerParameters_v1130.ul-CoMP-r11");
         if (v.ul_co_mp_r11) |*val| {
             runtime.ignore(val);
-            try b.encodeEnumerated(@as(i64, val.*), 1);
+            const _enum_int_765: i64 = @intFromEnum(val.*);
+            try b.encodeEnumerated(_enum_int_765, 1);
         }
     }
 }
@@ -105,43 +138,43 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!PhyLayerParameters_v1130 {
     const _p_6 = try b.decodeBoolean();
     if (_p_0) {
         b.setPath("PhyLayerParameters_v1130.crs-InterfHandl-r11");
-        v.crs_interf_handl_r11 = try b.decodeEnumerated(1);
+        v.crs_interf_handl_r11 = @enumFromInt(try b.decodeEnumerated(1));
     } else {
         v.crs_interf_handl_r11 = null;
     }
     if (_p_1) {
         b.setPath("PhyLayerParameters_v1130.ePDCCH-r11");
-        v.epdcch_r11 = try b.decodeEnumerated(1);
+        v.epdcch_r11 = @enumFromInt(try b.decodeEnumerated(1));
     } else {
         v.epdcch_r11 = null;
     }
     if (_p_2) {
         b.setPath("PhyLayerParameters_v1130.multiACK-CSI-Reporting-r11");
-        v.multi_ack_csi_reporting_r11 = try b.decodeEnumerated(1);
+        v.multi_ack_csi_reporting_r11 = @enumFromInt(try b.decodeEnumerated(1));
     } else {
         v.multi_ack_csi_reporting_r11 = null;
     }
     if (_p_3) {
         b.setPath("PhyLayerParameters_v1130.ss-CCH-InterfHandl-r11");
-        v.ss_cch_interf_handl_r11 = try b.decodeEnumerated(1);
+        v.ss_cch_interf_handl_r11 = @enumFromInt(try b.decodeEnumerated(1));
     } else {
         v.ss_cch_interf_handl_r11 = null;
     }
     if (_p_4) {
         b.setPath("PhyLayerParameters_v1130.tdd-SpecialSubframe-r11");
-        v.tdd_special_subframe_r11 = try b.decodeEnumerated(1);
+        v.tdd_special_subframe_r11 = @enumFromInt(try b.decodeEnumerated(1));
     } else {
         v.tdd_special_subframe_r11 = null;
     }
     if (_p_5) {
         b.setPath("PhyLayerParameters_v1130.txDiv-PUCCH1b-ChSelect-r11");
-        v.tx_div_pucch1b_ch_select_r11 = try b.decodeEnumerated(1);
+        v.tx_div_pucch1b_ch_select_r11 = @enumFromInt(try b.decodeEnumerated(1));
     } else {
         v.tx_div_pucch1b_ch_select_r11 = null;
     }
     if (_p_6) {
         b.setPath("PhyLayerParameters_v1130.ul-CoMP-r11");
-        v.ul_co_mp_r11 = try b.decodeEnumerated(1);
+        v.ul_co_mp_r11 = @enumFromInt(try b.decodeEnumerated(1));
     } else {
         v.ul_co_mp_r11 = null;
     }

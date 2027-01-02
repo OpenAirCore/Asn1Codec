@@ -3,10 +3,11 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // LTMPSCellInformation_ChangeRequired is a SEQUENCE type
 pub const LTMPSCellInformation_ChangeRequired = struct {
-    ltm_request_indication: root.LTM_RequestIndication = 0,
+    ltm_request_indication: root.LTM_RequestIndication = @as(root.LTM_RequestIndication, .request),
     multiple_sn_change_required_list: root.MultipleCandidateSNChangeRequired_List = &.{},
     csi_resource_configuration: ?root.CSIResourceConfiguration = null,
     ltm_configuration_id_mapping_list: ?root.LTMConfigurationIDMappingList = null,
@@ -15,20 +16,37 @@ pub const LTMPSCellInformation_ChangeRequired = struct {
     unknown_extension_raw: runtime.BitString = .{},
     pub fn useTypedExtensions(self: *@This()) void { self.unknown_extension_raw = .{}; }
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
@@ -40,28 +58,28 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const LTMPSCellInformation_ChangeRequ
     try b.encodeBoolean(v.ltm_configuration_id_mapping_list != null);
     try b.encodeBoolean(v.ie_extensions != null);
     b.setPath("LTMPSCellInformation_ChangeRequired.lTM-RequestIndication");
-    try root.encode_LTM_RequestIndication(b, &v.ltm_request_indication);
+    try internal.encode_LTM_RequestIndication(b, &v.ltm_request_indication);
     b.setPath("LTMPSCellInformation_ChangeRequired.multipleSNChangeRequired-List");
-    try root.encode_MultipleCandidateSNChangeRequired_List(b, &v.multiple_sn_change_required_list);
+    try internal.encode_MultipleCandidateSNChangeRequired_List(b, &v.multiple_sn_change_required_list);
     if (v.csi_resource_configuration != null) {
         b.setPath("LTMPSCellInformation_ChangeRequired.cSI-ResourceConfiguration");
         if (v.csi_resource_configuration) |*val| {
             runtime.ignore(val);
-            try root.encode_CSIResourceConfiguration(b, &val.*);
+            try internal.encode_CSIResourceConfiguration(b, &val.*);
         }
     }
     if (v.ltm_configuration_id_mapping_list != null) {
         b.setPath("LTMPSCellInformation_ChangeRequired.lTM-ConfigurationIDMappingList");
         if (v.ltm_configuration_id_mapping_list) |*val| {
             runtime.ignore(val);
-            try root.encode_LTMConfigurationIDMappingList(b, &val.*);
+            try internal.encode_LTMConfigurationIDMappingList(b, &val.*);
         }
     }
     if (v.ie_extensions != null) {
         b.setPath("LTMPSCellInformation_ChangeRequired.iE-Extensions");
         if (v.ie_extensions) |*val| {
             runtime.ignore(val);
-            try runtime.encodeList(b, root.LTMPSCellInformation_ChangeRequired_ExtIEs, val.*, 1, root.maxProtocolExtensions, false, root.encode_LTMPSCellInformation_ChangeRequired_ExtIEs);
+            try runtime.encodeList(b, root.LTMPSCellInformation_ChangeRequired_ExtIEs, val.*, 1, root.maxProtocolExtensions, false, internal.encode_LTMPSCellInformation_ChangeRequired_ExtIEs);
         }
     }
     if (has_extensions) {
@@ -99,24 +117,24 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!LTMPSCellInformation_Change
     const _p_3 = try b.decodeBoolean();
     const _p_4 = try b.decodeBoolean();
     b.setPath("LTMPSCellInformation_ChangeRequired.lTM-RequestIndication");
-    v.ltm_request_indication = try root.decode_LTM_RequestIndication(b);
+    v.ltm_request_indication = try internal.decode_LTM_RequestIndication(b);
     b.setPath("LTMPSCellInformation_ChangeRequired.multipleSNChangeRequired-List");
-    v.multiple_sn_change_required_list = try root.decode_MultipleCandidateSNChangeRequired_List(b);
+    v.multiple_sn_change_required_list = try internal.decode_MultipleCandidateSNChangeRequired_List(b);
     if (_p_2) {
         b.setPath("LTMPSCellInformation_ChangeRequired.cSI-ResourceConfiguration");
-        v.csi_resource_configuration = try root.decode_CSIResourceConfiguration(b);
+        v.csi_resource_configuration = try internal.decode_CSIResourceConfiguration(b);
     } else {
         v.csi_resource_configuration = null;
     }
     if (_p_3) {
         b.setPath("LTMPSCellInformation_ChangeRequired.lTM-ConfigurationIDMappingList");
-        v.ltm_configuration_id_mapping_list = try root.decode_LTMConfigurationIDMappingList(b);
+        v.ltm_configuration_id_mapping_list = try internal.decode_LTMConfigurationIDMappingList(b);
     } else {
         v.ltm_configuration_id_mapping_list = null;
     }
     if (_p_4) {
         b.setPath("LTMPSCellInformation_ChangeRequired.iE-Extensions");
-        v.ie_extensions = try runtime.decodeList(b, root.LTMPSCellInformation_ChangeRequired_ExtIEs, 1, root.maxProtocolExtensions, false, root.decode_LTMPSCellInformation_ChangeRequired_ExtIEs);
+        v.ie_extensions = try runtime.decodeList(b, root.LTMPSCellInformation_ChangeRequired_ExtIEs, 1, root.maxProtocolExtensions, false, internal.decode_LTMPSCellInformation_ChangeRequired_ExtIEs);
     } else {
         v.ie_extensions = null;
     }

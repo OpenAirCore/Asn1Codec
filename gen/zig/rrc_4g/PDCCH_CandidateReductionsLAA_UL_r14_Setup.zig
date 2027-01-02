@@ -3,44 +3,62 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // PDCCH_CandidateReductionsLAA_UL_r14_Setup is a SEQUENCE type
 pub const PDCCH_CandidateReductionsLAA_UL_r14_Setup = struct {
-    pdcch_candidate_reduction_al1_r14: root.PDCCH_CandidateReductionValue_r13 = 0,
-    pdcch_candidate_reduction_al2_r14: root.PDCCH_CandidateReductionValue_r13 = 0,
-    pdcch_candidate_reduction_al3_r14: root.PDCCH_CandidateReductionValue_r14 = 0,
-    pdcch_candidate_reduction_al4_r14: root.PDCCH_CandidateReductionValue_r14 = 0,
-    pdcch_candidate_reduction_al5_r14: root.PDCCH_CandidateReductionValue_r14 = 0,
+    pdcch_candidate_reduction_al1_r14: root.PDCCH_CandidateReductionValue_r13 = @as(root.PDCCH_CandidateReductionValue_r13, .n0),
+    pdcch_candidate_reduction_al2_r14: root.PDCCH_CandidateReductionValue_r13 = @as(root.PDCCH_CandidateReductionValue_r13, .n0),
+    pdcch_candidate_reduction_al3_r14: root.PDCCH_CandidateReductionValue_r14 = @as(root.PDCCH_CandidateReductionValue_r14, .n0),
+    pdcch_candidate_reduction_al4_r14: root.PDCCH_CandidateReductionValue_r14 = @as(root.PDCCH_CandidateReductionValue_r14, .n0),
+    pdcch_candidate_reduction_al5_r14: root.PDCCH_CandidateReductionValue_r14 = @as(root.PDCCH_CandidateReductionValue_r14, .n0),
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const PDCCH_CandidateReductionsLAA_UL_r14_Setup) runtime.Error!void {
     b.setPath("PDCCH_CandidateReductionsLAA_UL_r14_Setup");
     b.setPath("PDCCH_CandidateReductionsLAA_UL_r14_Setup.pdcch-candidateReductionAL1-r14");
-    try root.encode_PDCCH_CandidateReductionValue_r13(b, &v.pdcch_candidate_reduction_al1_r14);
+    try internal.encode_PDCCH_CandidateReductionValue_r13(b, &v.pdcch_candidate_reduction_al1_r14);
     b.setPath("PDCCH_CandidateReductionsLAA_UL_r14_Setup.pdcch-candidateReductionAL2-r14");
-    try root.encode_PDCCH_CandidateReductionValue_r13(b, &v.pdcch_candidate_reduction_al2_r14);
+    try internal.encode_PDCCH_CandidateReductionValue_r13(b, &v.pdcch_candidate_reduction_al2_r14);
     b.setPath("PDCCH_CandidateReductionsLAA_UL_r14_Setup.pdcch-candidateReductionAL3-r14");
-    try root.encode_PDCCH_CandidateReductionValue_r14(b, &v.pdcch_candidate_reduction_al3_r14);
+    try internal.encode_PDCCH_CandidateReductionValue_r14(b, &v.pdcch_candidate_reduction_al3_r14);
     b.setPath("PDCCH_CandidateReductionsLAA_UL_r14_Setup.pdcch-candidateReductionAL4-r14");
-    try root.encode_PDCCH_CandidateReductionValue_r14(b, &v.pdcch_candidate_reduction_al4_r14);
+    try internal.encode_PDCCH_CandidateReductionValue_r14(b, &v.pdcch_candidate_reduction_al4_r14);
     b.setPath("PDCCH_CandidateReductionsLAA_UL_r14_Setup.pdcch-candidateReductionAL5-r14");
-    try root.encode_PDCCH_CandidateReductionValue_r14(b, &v.pdcch_candidate_reduction_al5_r14);
+    try internal.encode_PDCCH_CandidateReductionValue_r14(b, &v.pdcch_candidate_reduction_al5_r14);
 }
 
 pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!PDCCH_CandidateReductionsLAA_UL_r14_Setup {
@@ -49,15 +67,15 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!PDCCH_CandidateReductionsLA
     b.setPath("PDCCH_CandidateReductionsLAA_UL_r14_Setup");
     var v: PDCCH_CandidateReductionsLAA_UL_r14_Setup = .{};
     b.setPath("PDCCH_CandidateReductionsLAA_UL_r14_Setup.pdcch-candidateReductionAL1-r14");
-    v.pdcch_candidate_reduction_al1_r14 = try root.decode_PDCCH_CandidateReductionValue_r13(b);
+    v.pdcch_candidate_reduction_al1_r14 = try internal.decode_PDCCH_CandidateReductionValue_r13(b);
     b.setPath("PDCCH_CandidateReductionsLAA_UL_r14_Setup.pdcch-candidateReductionAL2-r14");
-    v.pdcch_candidate_reduction_al2_r14 = try root.decode_PDCCH_CandidateReductionValue_r13(b);
+    v.pdcch_candidate_reduction_al2_r14 = try internal.decode_PDCCH_CandidateReductionValue_r13(b);
     b.setPath("PDCCH_CandidateReductionsLAA_UL_r14_Setup.pdcch-candidateReductionAL3-r14");
-    v.pdcch_candidate_reduction_al3_r14 = try root.decode_PDCCH_CandidateReductionValue_r14(b);
+    v.pdcch_candidate_reduction_al3_r14 = try internal.decode_PDCCH_CandidateReductionValue_r14(b);
     b.setPath("PDCCH_CandidateReductionsLAA_UL_r14_Setup.pdcch-candidateReductionAL4-r14");
-    v.pdcch_candidate_reduction_al4_r14 = try root.decode_PDCCH_CandidateReductionValue_r14(b);
+    v.pdcch_candidate_reduction_al4_r14 = try internal.decode_PDCCH_CandidateReductionValue_r14(b);
     b.setPath("PDCCH_CandidateReductionsLAA_UL_r14_Setup.pdcch-candidateReductionAL5-r14");
-    v.pdcch_candidate_reduction_al5_r14 = try root.decode_PDCCH_CandidateReductionValue_r14(b);
+    v.pdcch_candidate_reduction_al5_r14 = try internal.decode_PDCCH_CandidateReductionValue_r14(b);
     return v;
 }
 

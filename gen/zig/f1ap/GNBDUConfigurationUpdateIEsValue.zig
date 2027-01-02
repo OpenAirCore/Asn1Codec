@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // GNBDUConfigurationUpdateIEsValue is a CHOICE type for GNBDUConfigurationUpdateIEs values
 pub const GNBDUConfigurationUpdateIEsValue = union(enum) {
@@ -23,20 +24,37 @@ pub const GNBDUConfigurationUpdateIEsValue = union(enum) {
     mobile_iab_mt_user_location_information: *root.Mobile_IAB_MTUserLocationInformation,
     future_coverage_modification_notification: *root.Future_Coverage_Modification_Notification,
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
@@ -64,49 +82,49 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const GNBDUConfigurationUpdateIEsValu
     switch (v.*) {
         .none => {},
         .transaction_id => |payload| {
-            try root.encode_TransactionID(b, payload);
+            try internal.encode_TransactionID(b, payload);
         },
         .served_cells_to_add_list => |payload| {
-            try root.encode_Served_Cells_To_Add_List(b, payload);
+            try internal.encode_Served_Cells_To_Add_List(b, payload);
         },
         .served_cells_to_modify_list => |payload| {
-            try root.encode_Served_Cells_To_Modify_List(b, payload);
+            try internal.encode_Served_Cells_To_Modify_List(b, payload);
         },
         .served_cells_to_delete_list => |payload| {
-            try root.encode_Served_Cells_To_Delete_List(b, payload);
+            try internal.encode_Served_Cells_To_Delete_List(b, payload);
         },
         .cells_status_list => |payload| {
-            try root.encode_Cells_Status_List(b, payload);
+            try internal.encode_Cells_Status_List(b, payload);
         },
         .dedicated_si_delivery_needed_ue_list => |payload| {
-            try root.encode_Dedicated_SIDelivery_NeededUE_List(b, payload);
+            try internal.encode_Dedicated_SIDelivery_NeededUE_List(b, payload);
         },
         .gnb_du_id => |payload| {
-            try root.encode_GNB_DU_ID(b, payload);
+            try internal.encode_GNB_DU_ID(b, payload);
         },
         .gnb_du_tnl_association_to_remove_list => |payload| {
-            try root.encode_GNB_DU_TNL_Association_To_Remove_List(b, payload);
+            try internal.encode_GNB_DU_TNL_Association_To_Remove_List(b, payload);
         },
         .transport_layer_address_info => |payload| {
-            try root.encode_Transport_Layer_Address_Info(b, payload);
+            try internal.encode_Transport_Layer_Address_Info(b, payload);
         },
         .coverage_modification_notification => |payload| {
-            try root.encode_Coverage_Modification_Notification(b, payload);
+            try internal.encode_Coverage_Modification_Notification(b, payload);
         },
         .gnb_du_name => |payload| {
-            try root.encode_GNB_DU_Name(b, payload);
+            try internal.encode_GNB_DU_Name(b, payload);
         },
         .extended_gnb_du_name => |payload| {
-            try root.encode_Extended_GNB_DU_Name(b, payload);
+            try internal.encode_Extended_GNB_DU_Name(b, payload);
         },
         .rrc_terminating_iab_donor_related_info => |payload| {
-            try root.encode_RRC_Terminating_IAB_Donor_Related_Info(b, payload);
+            try internal.encode_RRC_Terminating_IAB_Donor_Related_Info(b, payload);
         },
         .mobile_iab_mt_user_location_information => |payload| {
-            try root.encode_Mobile_IAB_MTUserLocationInformation(b, payload);
+            try internal.encode_Mobile_IAB_MTUserLocationInformation(b, payload);
         },
         .future_coverage_modification_notification => |payload| {
-            try root.encode_Future_Coverage_Modification_Notification(b, payload);
+            try internal.encode_Future_Coverage_Modification_Notification(b, payload);
         },
     }
 }
@@ -120,7 +138,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!GNBDUConfigurationUpdateIEs
         0 => {
             if (b.encoding == .aper) b.alignToByte();
             var val_tmp: root.TransactionID = undefined;
-            val_tmp = try root.decode_TransactionID(b);
+            val_tmp = try internal.decode_TransactionID(b);
             const ptr = try b.create(root.TransactionID);
             ptr.* = val_tmp;
             return .{ .transaction_id = ptr };
@@ -128,7 +146,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!GNBDUConfigurationUpdateIEs
         1 => {
             if (b.encoding == .aper) b.alignToByte();
             var val_tmp: root.Served_Cells_To_Add_List = undefined;
-            val_tmp = try root.decode_Served_Cells_To_Add_List(b);
+            val_tmp = try internal.decode_Served_Cells_To_Add_List(b);
             const ptr = try b.create(root.Served_Cells_To_Add_List);
             ptr.* = val_tmp;
             return .{ .served_cells_to_add_list = ptr };
@@ -136,7 +154,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!GNBDUConfigurationUpdateIEs
         2 => {
             if (b.encoding == .aper) b.alignToByte();
             var val_tmp: root.Served_Cells_To_Modify_List = undefined;
-            val_tmp = try root.decode_Served_Cells_To_Modify_List(b);
+            val_tmp = try internal.decode_Served_Cells_To_Modify_List(b);
             const ptr = try b.create(root.Served_Cells_To_Modify_List);
             ptr.* = val_tmp;
             return .{ .served_cells_to_modify_list = ptr };
@@ -144,7 +162,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!GNBDUConfigurationUpdateIEs
         3 => {
             if (b.encoding == .aper) b.alignToByte();
             var val_tmp: root.Served_Cells_To_Delete_List = undefined;
-            val_tmp = try root.decode_Served_Cells_To_Delete_List(b);
+            val_tmp = try internal.decode_Served_Cells_To_Delete_List(b);
             const ptr = try b.create(root.Served_Cells_To_Delete_List);
             ptr.* = val_tmp;
             return .{ .served_cells_to_delete_list = ptr };
@@ -152,7 +170,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!GNBDUConfigurationUpdateIEs
         4 => {
             if (b.encoding == .aper) b.alignToByte();
             var val_tmp: root.Cells_Status_List = undefined;
-            val_tmp = try root.decode_Cells_Status_List(b);
+            val_tmp = try internal.decode_Cells_Status_List(b);
             const ptr = try b.create(root.Cells_Status_List);
             ptr.* = val_tmp;
             return .{ .cells_status_list = ptr };
@@ -160,7 +178,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!GNBDUConfigurationUpdateIEs
         5 => {
             if (b.encoding == .aper) b.alignToByte();
             var val_tmp: root.Dedicated_SIDelivery_NeededUE_List = undefined;
-            val_tmp = try root.decode_Dedicated_SIDelivery_NeededUE_List(b);
+            val_tmp = try internal.decode_Dedicated_SIDelivery_NeededUE_List(b);
             const ptr = try b.create(root.Dedicated_SIDelivery_NeededUE_List);
             ptr.* = val_tmp;
             return .{ .dedicated_si_delivery_needed_ue_list = ptr };
@@ -168,7 +186,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!GNBDUConfigurationUpdateIEs
         6 => {
             if (b.encoding == .aper) b.alignToByte();
             var val_tmp: root.GNB_DU_ID = undefined;
-            val_tmp = try root.decode_GNB_DU_ID(b);
+            val_tmp = try internal.decode_GNB_DU_ID(b);
             const ptr = try b.create(root.GNB_DU_ID);
             ptr.* = val_tmp;
             return .{ .gnb_du_id = ptr };
@@ -176,7 +194,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!GNBDUConfigurationUpdateIEs
         7 => {
             if (b.encoding == .aper) b.alignToByte();
             var val_tmp: root.GNB_DU_TNL_Association_To_Remove_List = undefined;
-            val_tmp = try root.decode_GNB_DU_TNL_Association_To_Remove_List(b);
+            val_tmp = try internal.decode_GNB_DU_TNL_Association_To_Remove_List(b);
             const ptr = try b.create(root.GNB_DU_TNL_Association_To_Remove_List);
             ptr.* = val_tmp;
             return .{ .gnb_du_tnl_association_to_remove_list = ptr };
@@ -184,7 +202,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!GNBDUConfigurationUpdateIEs
         8 => {
             if (b.encoding == .aper) b.alignToByte();
             var val_tmp: root.Transport_Layer_Address_Info = undefined;
-            val_tmp = try root.decode_Transport_Layer_Address_Info(b);
+            val_tmp = try internal.decode_Transport_Layer_Address_Info(b);
             const ptr = try b.create(root.Transport_Layer_Address_Info);
             ptr.* = val_tmp;
             return .{ .transport_layer_address_info = ptr };
@@ -192,7 +210,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!GNBDUConfigurationUpdateIEs
         9 => {
             if (b.encoding == .aper) b.alignToByte();
             var val_tmp: root.Coverage_Modification_Notification = undefined;
-            val_tmp = try root.decode_Coverage_Modification_Notification(b);
+            val_tmp = try internal.decode_Coverage_Modification_Notification(b);
             const ptr = try b.create(root.Coverage_Modification_Notification);
             ptr.* = val_tmp;
             return .{ .coverage_modification_notification = ptr };
@@ -200,7 +218,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!GNBDUConfigurationUpdateIEs
         10 => {
             if (b.encoding == .aper) b.alignToByte();
             var val_tmp: root.GNB_DU_Name = undefined;
-            val_tmp = try root.decode_GNB_DU_Name(b);
+            val_tmp = try internal.decode_GNB_DU_Name(b);
             const ptr = try b.create(root.GNB_DU_Name);
             ptr.* = val_tmp;
             return .{ .gnb_du_name = ptr };
@@ -208,7 +226,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!GNBDUConfigurationUpdateIEs
         11 => {
             if (b.encoding == .aper) b.alignToByte();
             var val_tmp: root.Extended_GNB_DU_Name = undefined;
-            val_tmp = try root.decode_Extended_GNB_DU_Name(b);
+            val_tmp = try internal.decode_Extended_GNB_DU_Name(b);
             const ptr = try b.create(root.Extended_GNB_DU_Name);
             ptr.* = val_tmp;
             return .{ .extended_gnb_du_name = ptr };
@@ -216,7 +234,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!GNBDUConfigurationUpdateIEs
         12 => {
             if (b.encoding == .aper) b.alignToByte();
             var val_tmp: root.RRC_Terminating_IAB_Donor_Related_Info = undefined;
-            val_tmp = try root.decode_RRC_Terminating_IAB_Donor_Related_Info(b);
+            val_tmp = try internal.decode_RRC_Terminating_IAB_Donor_Related_Info(b);
             const ptr = try b.create(root.RRC_Terminating_IAB_Donor_Related_Info);
             ptr.* = val_tmp;
             return .{ .rrc_terminating_iab_donor_related_info = ptr };
@@ -224,7 +242,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!GNBDUConfigurationUpdateIEs
         13 => {
             if (b.encoding == .aper) b.alignToByte();
             var val_tmp: root.Mobile_IAB_MTUserLocationInformation = undefined;
-            val_tmp = try root.decode_Mobile_IAB_MTUserLocationInformation(b);
+            val_tmp = try internal.decode_Mobile_IAB_MTUserLocationInformation(b);
             const ptr = try b.create(root.Mobile_IAB_MTUserLocationInformation);
             ptr.* = val_tmp;
             return .{ .mobile_iab_mt_user_location_information = ptr };
@@ -232,7 +250,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!GNBDUConfigurationUpdateIEs
         14 => {
             if (b.encoding == .aper) b.alignToByte();
             var val_tmp: root.Future_Coverage_Modification_Notification = undefined;
-            val_tmp = try root.decode_Future_Coverage_Modification_Notification(b);
+            val_tmp = try internal.decode_Future_Coverage_Modification_Notification(b);
             const ptr = try b.create(root.Future_Coverage_Modification_Notification);
             ptr.* = val_tmp;
             return .{ .future_coverage_modification_notification = ptr };

@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // PDUSessionResourceModifyRequestTransferIEsValue is a CHOICE type for PDUSessionResourceModifyRequestTransferIEs values
 pub const PDUSessionResourceModifyRequestTransferIEsValue = union(enum) {
@@ -19,20 +20,37 @@ pub const PDUSessionResourceModifyRequestTransferIEsValue = union(enum) {
     mbs_session_setupor_modify_request_list: *root.MBSSessionSetuporModifyRequestList,
     mbs_session_to_release_list: *root.MBSSessionToReleaseList,
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
@@ -56,37 +74,37 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const PDUSessionResourceModifyRequest
     switch (v.*) {
         .none => {},
         .pdu_session_aggregate_maximum_bit_rate => |payload| {
-            try root.encode_PDUSessionAggregateMaximumBitRate(b, payload);
+            try internal.encode_PDUSessionAggregateMaximumBitRate(b, payload);
         },
         .ul_ngu_up_tnl_modify_list => |payload| {
-            try root.encode_UL_NGU_UP_TNLModifyList(b, payload);
+            try internal.encode_UL_NGU_UP_TNLModifyList(b, payload);
         },
         .network_instance => |payload| {
-            try root.encode_NetworkInstance(b, payload);
+            try internal.encode_NetworkInstance(b, payload);
         },
         .qos_flow_add_or_modify_request_list => |payload| {
-            try root.encode_QosFlowAddOrModifyRequestList(b, payload);
+            try internal.encode_QosFlowAddOrModifyRequestList(b, payload);
         },
         .qos_flow_list_with_cause => |payload| {
-            try root.encode_QosFlowListWithCause(b, payload);
+            try internal.encode_QosFlowListWithCause(b, payload);
         },
         .up_transport_layer_information_list => |payload| {
-            try root.encode_UPTransportLayerInformationList(b, payload);
+            try internal.encode_UPTransportLayerInformationList(b, payload);
         },
         .common_network_instance => |payload| {
-            try root.encode_CommonNetworkInstance(b, payload);
+            try internal.encode_CommonNetworkInstance(b, payload);
         },
         .up_transport_layer_information => |payload| {
-            try root.encode_UPTransportLayerInformation(b, payload);
+            try internal.encode_UPTransportLayerInformation(b, payload);
         },
         .security_indication => |payload| {
-            try root.encode_SecurityIndication(b, payload);
+            try internal.encode_SecurityIndication(b, payload);
         },
         .mbs_session_setupor_modify_request_list => |payload| {
-            try root.encode_MBSSessionSetuporModifyRequestList(b, payload);
+            try internal.encode_MBSSessionSetuporModifyRequestList(b, payload);
         },
         .mbs_session_to_release_list => |payload| {
-            try root.encode_MBSSessionToReleaseList(b, payload);
+            try internal.encode_MBSSessionToReleaseList(b, payload);
         },
     }
 }
@@ -100,7 +118,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!PDUSessionResourceModifyReq
         0 => {
             if (b.encoding == .aper) b.alignToByte();
             var val_tmp: root.PDUSessionAggregateMaximumBitRate = undefined;
-            val_tmp = try root.decode_PDUSessionAggregateMaximumBitRate(b);
+            val_tmp = try internal.decode_PDUSessionAggregateMaximumBitRate(b);
             const ptr = try b.create(root.PDUSessionAggregateMaximumBitRate);
             ptr.* = val_tmp;
             return .{ .pdu_session_aggregate_maximum_bit_rate = ptr };
@@ -108,7 +126,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!PDUSessionResourceModifyReq
         1 => {
             if (b.encoding == .aper) b.alignToByte();
             var val_tmp: root.UL_NGU_UP_TNLModifyList = undefined;
-            val_tmp = try root.decode_UL_NGU_UP_TNLModifyList(b);
+            val_tmp = try internal.decode_UL_NGU_UP_TNLModifyList(b);
             const ptr = try b.create(root.UL_NGU_UP_TNLModifyList);
             ptr.* = val_tmp;
             return .{ .ul_ngu_up_tnl_modify_list = ptr };
@@ -116,7 +134,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!PDUSessionResourceModifyReq
         2 => {
             if (b.encoding == .aper) b.alignToByte();
             var val_tmp: root.NetworkInstance = undefined;
-            val_tmp = try root.decode_NetworkInstance(b);
+            val_tmp = try internal.decode_NetworkInstance(b);
             const ptr = try b.create(root.NetworkInstance);
             ptr.* = val_tmp;
             return .{ .network_instance = ptr };
@@ -124,7 +142,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!PDUSessionResourceModifyReq
         3 => {
             if (b.encoding == .aper) b.alignToByte();
             var val_tmp: root.QosFlowAddOrModifyRequestList = undefined;
-            val_tmp = try root.decode_QosFlowAddOrModifyRequestList(b);
+            val_tmp = try internal.decode_QosFlowAddOrModifyRequestList(b);
             const ptr = try b.create(root.QosFlowAddOrModifyRequestList);
             ptr.* = val_tmp;
             return .{ .qos_flow_add_or_modify_request_list = ptr };
@@ -132,7 +150,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!PDUSessionResourceModifyReq
         4 => {
             if (b.encoding == .aper) b.alignToByte();
             var val_tmp: root.QosFlowListWithCause = undefined;
-            val_tmp = try root.decode_QosFlowListWithCause(b);
+            val_tmp = try internal.decode_QosFlowListWithCause(b);
             const ptr = try b.create(root.QosFlowListWithCause);
             ptr.* = val_tmp;
             return .{ .qos_flow_list_with_cause = ptr };
@@ -140,7 +158,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!PDUSessionResourceModifyReq
         5 => {
             if (b.encoding == .aper) b.alignToByte();
             var val_tmp: root.UPTransportLayerInformationList = undefined;
-            val_tmp = try root.decode_UPTransportLayerInformationList(b);
+            val_tmp = try internal.decode_UPTransportLayerInformationList(b);
             const ptr = try b.create(root.UPTransportLayerInformationList);
             ptr.* = val_tmp;
             return .{ .up_transport_layer_information_list = ptr };
@@ -148,7 +166,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!PDUSessionResourceModifyReq
         6 => {
             if (b.encoding == .aper) b.alignToByte();
             var val_tmp: root.CommonNetworkInstance = undefined;
-            val_tmp = try root.decode_CommonNetworkInstance(b);
+            val_tmp = try internal.decode_CommonNetworkInstance(b);
             const ptr = try b.create(root.CommonNetworkInstance);
             ptr.* = val_tmp;
             return .{ .common_network_instance = ptr };
@@ -156,7 +174,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!PDUSessionResourceModifyReq
         7 => {
             if (b.encoding == .aper) b.alignToByte();
             var val_tmp: root.UPTransportLayerInformation = undefined;
-            val_tmp = try root.decode_UPTransportLayerInformation(b);
+            val_tmp = try internal.decode_UPTransportLayerInformation(b);
             const ptr = try b.create(root.UPTransportLayerInformation);
             ptr.* = val_tmp;
             return .{ .up_transport_layer_information = ptr };
@@ -164,7 +182,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!PDUSessionResourceModifyReq
         8 => {
             if (b.encoding == .aper) b.alignToByte();
             var val_tmp: root.SecurityIndication = undefined;
-            val_tmp = try root.decode_SecurityIndication(b);
+            val_tmp = try internal.decode_SecurityIndication(b);
             const ptr = try b.create(root.SecurityIndication);
             ptr.* = val_tmp;
             return .{ .security_indication = ptr };
@@ -172,7 +190,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!PDUSessionResourceModifyReq
         9 => {
             if (b.encoding == .aper) b.alignToByte();
             var val_tmp: root.MBSSessionSetuporModifyRequestList = undefined;
-            val_tmp = try root.decode_MBSSessionSetuporModifyRequestList(b);
+            val_tmp = try internal.decode_MBSSessionSetuporModifyRequestList(b);
             const ptr = try b.create(root.MBSSessionSetuporModifyRequestList);
             ptr.* = val_tmp;
             return .{ .mbs_session_setupor_modify_request_list = ptr };
@@ -180,7 +198,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!PDUSessionResourceModifyReq
         10 => {
             if (b.encoding == .aper) b.alignToByte();
             var val_tmp: root.MBSSessionToReleaseList = undefined;
-            val_tmp = try root.decode_MBSSessionToReleaseList(b);
+            val_tmp = try internal.decode_MBSSessionToReleaseList(b);
             const ptr = try b.create(root.MBSSessionToReleaseList);
             ptr.* = val_tmp;
             return .{ .mbs_session_to_release_list = ptr };

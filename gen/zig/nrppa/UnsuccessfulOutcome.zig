@@ -3,41 +3,59 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // UnsuccessfulOutcome is a SEQUENCE type
 pub const UnsuccessfulOutcome = struct {
     procedure_code: root.ProcedureCode = 0,
-    criticality: root.Criticality = 0,
+    criticality: root.Criticality = @as(root.Criticality, .reject),
     nrppatransaction_id: root.NRPPATransactionID = 0,
     value: root.UnsuccessfulOutcomeValue = .{ .none = {} },
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const UnsuccessfulOutcome) runtime.Error!void {
     b.setPath("UnsuccessfulOutcome");
     b.setPath("UnsuccessfulOutcome.procedureCode");
-    try root.encode_ProcedureCode(b, &v.procedure_code);
+    try internal.encode_ProcedureCode(b, &v.procedure_code);
     b.setPath("UnsuccessfulOutcome.criticality");
-    try root.encode_Criticality(b, &v.criticality);
+    try internal.encode_Criticality(b, &v.criticality);
     b.setPath("UnsuccessfulOutcome.nrppatransactionID");
-    try root.encode_NRPPATransactionID(b, &v.nrppatransaction_id);
+    try internal.encode_NRPPATransactionID(b, &v.nrppatransaction_id);
     b.setPath("UnsuccessfulOutcome.value");
-    try root.encode_UnsuccessfulOutcomeValue(b, &v.value);
+    try internal.encode_UnsuccessfulOutcomeValue(b, &v.value);
 }
 
 pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!UnsuccessfulOutcome {
@@ -46,13 +64,13 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!UnsuccessfulOutcome {
     b.setPath("UnsuccessfulOutcome");
     var v: UnsuccessfulOutcome = .{};
     b.setPath("UnsuccessfulOutcome.procedureCode");
-    v.procedure_code = try root.decode_ProcedureCode(b);
+    v.procedure_code = try internal.decode_ProcedureCode(b);
     b.setPath("UnsuccessfulOutcome.criticality");
-    v.criticality = try root.decode_Criticality(b);
+    v.criticality = try internal.decode_Criticality(b);
     b.setPath("UnsuccessfulOutcome.nrppatransactionID");
-    v.nrppatransaction_id = try root.decode_NRPPATransactionID(b);
+    v.nrppatransaction_id = try internal.decode_NRPPATransactionID(b);
     b.setPath("UnsuccessfulOutcome.value");
-    v.value = try root.decode_UnsuccessfulOutcomeValue(b);
+    v.value = try internal.decode_UnsuccessfulOutcomeValue(b);
     return v;
 }
 

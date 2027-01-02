@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // TargetMBSFN_AreaList_r12 is a SEQUENCE OF type
 pub const TargetMBSFN_AreaList_r12 = []root.TargetMBSFN_Area_r12;
@@ -11,7 +12,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const TargetMBSFN_AreaList_r12) runti
     b.setPath("TargetMBSFN_AreaList_r12");
     try runtime.encodeList(b, root.TargetMBSFN_Area_r12, v.*, 0, 8, false, struct {
         fn item(enc: *runtime.Encoder, item_val: *const root.TargetMBSFN_Area_r12) runtime.Error!void {
-            try root.encode_TargetMBSFN_Area_r12(enc, &item_val.*);
+            try internal.encode_TargetMBSFN_Area_r12(enc, &item_val.*);
         }
     }.item);
 }
@@ -22,7 +23,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!TargetMBSFN_AreaList_r12 {
     b.setPath("TargetMBSFN_AreaList_r12");
     return try runtime.decodeList(b, root.TargetMBSFN_Area_r12, 0, 8, false, struct {
         fn item(dec: *runtime.Decoder) runtime.Error!root.TargetMBSFN_Area_r12 {
-            return try root.decode_TargetMBSFN_Area_r12(dec);
+            return try internal.decode_TargetMBSFN_Area_r12(dec);
         }
     }.item);
 }

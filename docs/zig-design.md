@@ -139,11 +139,13 @@ runtime/zigruntime/
   encoder.zig       # Encoder 与 UPER/APER 编码原语
   decoder.zig       # Decoder 与 UPER/APER 解码原语
   list.zig          # encodeList / decodeList
-  api.zig           # Decoded(T)、encodeAlloc、decodeOwned
+  api.zig           # Decoded(T)、encodeAlloc/encodeInto、decodeOwned/decodeOwnedWithArena/decodeInto
   tests.zig         # 运行时单元测试
 ```
 
-### 4.1 核心 API 草案
+### 4.1 核心 API
+
+运行时类型：
 
 ```zig
 pub const Encoding = enum { uper, aper };
@@ -154,54 +156,54 @@ pub const Limits = struct {
     max_depth: usize = 128,
 };
 
-pub const Diagnostic = struct {
-    // 固定上界缓冲或静态切片，避免错误路径再分配
-    // direction, codec, type_name, field_path, list_index,
-    // ie_id, procedure_code, criticality, bit_pos, remaining_bits, reason
+pub const DecodeOptions = struct {
+    encoding: ?Encoding = null,
+    limits: Limits = .{},
+    validate_after_decode: bool = false, // 解码后自动执行 validate()
+    require_full_input: bool = false,   // 拒绝多余的整字节尾随输入
 };
 
 pub const Error = error{
     OutOfMemory,
     BufferUnderflow,
+    BufferOverflow,
+    TrailingData,
     ConstraintViolation,
     ResourceLimit,
     InvalidChoice,
     InvalidEnum,
     Unsupported,
-    // ...
+};
+
+pub const Diagnostic = struct {
+    // direction, encoding, type_name, path, list_index, ie_id,
+    // criticality, procedure_code, bit_pos, remaining_bits, code
 };
 ```
 
-生成类型提供：
+SEQUENCE / CHOICE / IE 等生成类型提供统一方法：
 
 ```zig
-pub fn encode(self: *const Self, encoder: *runtime.Encoder) runtime.Error!void;
-pub fn decode(decoder: *runtime.Decoder, allocator: std.mem.Allocator) runtime.Error!Self;
+// 低层接口：由调用方准备 Encoder / Decoder
+pub fn encode(self: *const Self, b: *runtime.Encoder) runtime.Error!void;
+pub fn decode(b: *runtime.Decoder) runtime.Error!Self;
 pub fn validate(self: *const Self) runtime.Error!void;
+
+// 高层接口：默认推荐入口
+pub fn encodeAlloc(self: *const Self, allocator, options, diag) runtime.Error![]u8;
+pub fn encodeInto(self: *const Self, out: []u8, options, diag) runtime.Error!usize;
+pub fn decodeOwned(backing_allocator, input, options, diag) runtime.Error!runtime.Decoded(Self);
+pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input, options, diag) runtime.Error!Self;
+pub fn decodeInto(allocator, input, options, diag) runtime.Error!Self;
 ```
 
-包级便捷入口：
-
-```zig
-// 返回由指定 allocator 拥有的编码字节
-pub fn encode(
-    allocator: std.mem.Allocator,
-    value: anytype,
-    options: EncodeOptions,
-    diag: ?*runtime.Diagnostic,
-) runtime.Error![]u8;
-
-// 解码结果内部持有 arena，支持 defer deinit
-pub fn decode(
-    comptime T: type,
-    backing_allocator: std.mem.Allocator,
-    input: []const u8,
-    options: DecodeOptions,
-    diag: ?*runtime.Diagnostic,
-) runtime.Error!Decoded(T);
-```
-
-`Decoded(T)` 包含 `value: T` 与内部 arena，`deinit()` 一次性释放全部字符串、列表、open type 等解码分配；这避免为 9 套规范中的每个类型生成递归 `deinit`，也避免调用方漏释放嵌套切片。低层 `Decoder` 仍保留显式 allocator 参数，供需要自定义内存策略的场景直接使用。
+- `encodeInto` 直接写入调用方缓冲区，不分配输出内存；缓冲区不足返回 `error.BufferOverflow`。
+- `decodeOwned` 返回 `Decoded(T)`，内部 arena 统一持有嵌套分配，`deinit()` 一次释放；`decodeOwnedWithArena` 使用调用方 arena，可在消息间 `arena.reset(.retain_capacity)` 复用。
+- `decodeInto` 使用调用方 allocator 解码，嵌套分配的生命周期由调用方管理（通常传入 arena allocator）。
+- 低层 `Encoder` 提供 `initCapacity`、`initFixed`、`reset`、`ensureCapacity`、`bytes`，供协议栈热路径复用缓冲区。
+- 生成类型还提供 raw/typed 访问器；`set<Field>Raw(data)` / `setContainingRaw(data)` 只修改状态，返回 `void`。
+- ENUMERATED 映射为 `enum(i64)`；可扩展枚举使用带 `_` 的非穷尽枚举保留未知扩展值；匿名内联枚举在所属生成文件中生成局部命名枚举类型。
+- 包级 `root.zig` 只公开类型、常量、`runtime` 与 `codec` 子命名空间；逐类型 `encode_*` / `decode_*` / `validate_*` 函数集中在 `codec`（`_internal.zig`）中，供生成代码与高级调用方使用。
 
 ### 4.2 编码规则与零开销
 

@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // MultipleULAoA_List is a SEQUENCE OF type
 pub const MultipleULAoA_List = []root.MultipleULAoA_Item;
@@ -11,7 +12,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const MultipleULAoA_List) runtime.Err
     b.setPath("MultipleULAoA_List");
     try runtime.encodeList(b, root.MultipleULAoA_Item, v.*, 1, root.maxnoofULAoAs, false, struct {
         fn item(enc: *runtime.Encoder, item_val: *const root.MultipleULAoA_Item) runtime.Error!void {
-            try root.encode_MultipleULAoA_Item(enc, &item_val.*);
+            try internal.encode_MultipleULAoA_Item(enc, &item_val.*);
         }
     }.item);
 }
@@ -22,7 +23,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!MultipleULAoA_List {
     b.setPath("MultipleULAoA_List");
     return try runtime.decodeList(b, root.MultipleULAoA_Item, 1, root.maxnoofULAoAs, false, struct {
         fn item(dec: *runtime.Decoder) runtime.Error!root.MultipleULAoA_Item {
-            return try root.decode_MultipleULAoA_Item(dec);
+            return try internal.decode_MultipleULAoA_Item(dec);
         }
     }.item);
 }

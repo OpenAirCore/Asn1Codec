@@ -3,29 +3,49 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
+
+pub const MBSMulticastConfiguration_notavailable_MBSMulticastConfiguration_notavailable = enum(i64) { not_available = 0, _, };
 
 // MBSMulticastConfiguration_notavailable is a SEQUENCE type
 pub const MBSMulticastConfiguration_notavailable = struct {
-    mbs_multicast_configuration_notavailable: i64 = 0,
+    mbs_multicast_configuration_notavailable: MBSMulticastConfiguration_notavailable_MBSMulticastConfiguration_notavailable = @as(MBSMulticastConfiguration_notavailable_MBSMulticastConfiguration_notavailable, .not_available),
     ie_extensions: ?[]root.MBSMulticastConfiguration_notavailable_ExtIEs = null,
     unknown_extension_payloads: []?[]u8 = &.{},
     unknown_extension_raw: runtime.BitString = .{},
     pub fn useTypedExtensions(self: *@This()) void { self.unknown_extension_raw = .{}; }
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
@@ -35,18 +55,19 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const MBSMulticastConfiguration_notav
     try b.encodeBoolean(has_extensions);
     try b.encodeBoolean(v.ie_extensions != null);
     b.setPath("MBSMulticastConfiguration_notavailable.mBSMulticastConfiguration-notavailable");
-    if (v.mbs_multicast_configuration_notavailable < 1) {
+    const _enum_int_91: i64 = @intFromEnum(v.mbs_multicast_configuration_notavailable);
+    if (_enum_int_91 < 1) {
         try b.encodeBoolean(false);
-        try b.encodeConstrainedInt(@as(i64, v.mbs_multicast_configuration_notavailable), 0, 0);
+        try b.encodeConstrainedInt(_enum_int_91, 0, 0);
     } else {
         try b.encodeBoolean(true);
-        try b.encodeNormallySmallLength(@as(i64, v.mbs_multicast_configuration_notavailable) - 1);
+        try b.encodeNormallySmallLength(_enum_int_91 - 1);
     }
     if (v.ie_extensions != null) {
         b.setPath("MBSMulticastConfiguration_notavailable.iE-Extensions");
         if (v.ie_extensions) |*val| {
             runtime.ignore(val);
-            try runtime.encodeList(b, root.MBSMulticastConfiguration_notavailable_ExtIEs, val.*, 1, root.maxProtocolExtensions, false, root.encode_MBSMulticastConfiguration_notavailable_ExtIEs);
+            try runtime.encodeList(b, root.MBSMulticastConfiguration_notavailable_ExtIEs, val.*, 1, root.maxProtocolExtensions, false, internal.encode_MBSMulticastConfiguration_notavailable_ExtIEs);
         }
     }
     if (has_extensions) {
@@ -82,16 +103,17 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!MBSMulticastConfiguration_n
     const has_extensions = try b.decodeBoolean();
     const _p_1 = try b.decodeBoolean();
     b.setPath("MBSMulticastConfiguration_notavailable.mBSMulticastConfiguration-notavailable");
-    const _ext_val_43 = try b.decodeBoolean();
-    if (_ext_val_43) {
-        const _ns_val_44 = try b.decodeNormallySmallLength();
-        v.mbs_multicast_configuration_notavailable = 1 + _ns_val_44;
+    const _ext_val_92 = try b.decodeBoolean();
+    if (_ext_val_92) {
+        const _ns_val_93 = try b.decodeNormallySmallLength();
+        const _enum_raw_94 = std.math.add(i64, 1, _ns_val_93) catch return b.fail(error.ConstraintViolation);
+        v.mbs_multicast_configuration_notavailable = @enumFromInt(_enum_raw_94);
     } else {
-        v.mbs_multicast_configuration_notavailable = try b.decodeConstrainedInt(0, 0);
+        v.mbs_multicast_configuration_notavailable = @enumFromInt(try b.decodeConstrainedInt(0, 0));
     }
     if (_p_1) {
         b.setPath("MBSMulticastConfiguration_notavailable.iE-Extensions");
-        v.ie_extensions = try runtime.decodeList(b, root.MBSMulticastConfiguration_notavailable_ExtIEs, 1, root.maxProtocolExtensions, false, root.decode_MBSMulticastConfiguration_notavailable_ExtIEs);
+        v.ie_extensions = try runtime.decodeList(b, root.MBSMulticastConfiguration_notavailable_ExtIEs, 1, root.maxProtocolExtensions, false, internal.decode_MBSMulticastConfiguration_notavailable_ExtIEs);
     } else {
         v.ie_extensions = null;
     }

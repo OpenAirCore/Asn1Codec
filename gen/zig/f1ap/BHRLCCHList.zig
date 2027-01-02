@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // BHRLCCHList is a SEQUENCE OF type
 pub const BHRLCCHList = []root.BHRLCCHItem;
@@ -11,7 +12,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const BHRLCCHList) runtime.Error!void
     b.setPath("BHRLCCHList");
     try runtime.encodeList(b, root.BHRLCCHItem, v.*, 1, root.maxnoofBHRLCChannels, false, struct {
         fn item(enc: *runtime.Encoder, item_val: *const root.BHRLCCHItem) runtime.Error!void {
-            try root.encode_BHRLCCHItem(enc, &item_val.*);
+            try internal.encode_BHRLCCHItem(enc, &item_val.*);
         }
     }.item);
 }
@@ -22,7 +23,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!BHRLCCHList {
     b.setPath("BHRLCCHList");
     return try runtime.decodeList(b, root.BHRLCCHItem, 1, root.maxnoofBHRLCChannels, false, struct {
         fn item(dec: *runtime.Decoder) runtime.Error!root.BHRLCCHItem {
-            return try root.decode_BHRLCCHItem(dec);
+            return try internal.decode_BHRLCCHItem(dec);
         }
     }.item);
 }

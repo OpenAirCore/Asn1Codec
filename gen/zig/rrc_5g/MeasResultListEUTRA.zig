@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // MeasResultListEUTRA is a SEQUENCE OF type
 pub const MeasResultListEUTRA = []root.MeasResultEUTRA;
@@ -11,7 +12,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const MeasResultListEUTRA) runtime.Er
     b.setPath("MeasResultListEUTRA");
     try runtime.encodeList(b, root.MeasResultEUTRA, v.*, 1, root.maxCellReport, false, struct {
         fn item(enc: *runtime.Encoder, item_val: *const root.MeasResultEUTRA) runtime.Error!void {
-            try root.encode_MeasResultEUTRA(enc, &item_val.*);
+            try internal.encode_MeasResultEUTRA(enc, &item_val.*);
         }
     }.item);
 }
@@ -22,7 +23,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!MeasResultListEUTRA {
     b.setPath("MeasResultListEUTRA");
     return try runtime.decodeList(b, root.MeasResultEUTRA, 1, root.maxCellReport, false, struct {
         fn item(dec: *runtime.Decoder) runtime.Error!root.MeasResultEUTRA {
-            return try root.decode_MeasResultEUTRA(dec);
+            return try internal.decode_MeasResultEUTRA(dec);
         }
     }.item);
 }

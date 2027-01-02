@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // GNBDUResourceConfigurationIEsValue is a CHOICE type for GNBDUResourceConfigurationIEs values
 pub const GNBDUResourceConfigurationIEsValue = union(enum) {
@@ -13,20 +14,37 @@ pub const GNBDUResourceConfigurationIEsValue = union(enum) {
     neighbour_node_cells_list: *root.Neighbour_Node_Cells_List,
     serving_cells_list: *root.Serving_Cells_List,
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
@@ -44,19 +62,19 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const GNBDUResourceConfigurationIEsVa
     switch (v.*) {
         .none => {},
         .transaction_id => |payload| {
-            try root.encode_TransactionID(b, payload);
+            try internal.encode_TransactionID(b, payload);
         },
         .activated_cells_to_be_updated_list => |payload| {
-            try root.encode_Activated_Cells_to_be_Updated_List(b, payload);
+            try internal.encode_Activated_Cells_to_be_Updated_List(b, payload);
         },
         .child_nodes_list => |payload| {
-            try root.encode_Child_Nodes_List(b, payload);
+            try internal.encode_Child_Nodes_List(b, payload);
         },
         .neighbour_node_cells_list => |payload| {
-            try root.encode_Neighbour_Node_Cells_List(b, payload);
+            try internal.encode_Neighbour_Node_Cells_List(b, payload);
         },
         .serving_cells_list => |payload| {
-            try root.encode_Serving_Cells_List(b, payload);
+            try internal.encode_Serving_Cells_List(b, payload);
         },
     }
 }
@@ -70,7 +88,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!GNBDUResourceConfigurationI
         0 => {
             if (b.encoding == .aper) b.alignToByte();
             var val_tmp: root.TransactionID = undefined;
-            val_tmp = try root.decode_TransactionID(b);
+            val_tmp = try internal.decode_TransactionID(b);
             const ptr = try b.create(root.TransactionID);
             ptr.* = val_tmp;
             return .{ .transaction_id = ptr };
@@ -78,7 +96,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!GNBDUResourceConfigurationI
         1 => {
             if (b.encoding == .aper) b.alignToByte();
             var val_tmp: root.Activated_Cells_to_be_Updated_List = undefined;
-            val_tmp = try root.decode_Activated_Cells_to_be_Updated_List(b);
+            val_tmp = try internal.decode_Activated_Cells_to_be_Updated_List(b);
             const ptr = try b.create(root.Activated_Cells_to_be_Updated_List);
             ptr.* = val_tmp;
             return .{ .activated_cells_to_be_updated_list = ptr };
@@ -86,7 +104,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!GNBDUResourceConfigurationI
         2 => {
             if (b.encoding == .aper) b.alignToByte();
             var val_tmp: root.Child_Nodes_List = undefined;
-            val_tmp = try root.decode_Child_Nodes_List(b);
+            val_tmp = try internal.decode_Child_Nodes_List(b);
             const ptr = try b.create(root.Child_Nodes_List);
             ptr.* = val_tmp;
             return .{ .child_nodes_list = ptr };
@@ -94,7 +112,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!GNBDUResourceConfigurationI
         3 => {
             if (b.encoding == .aper) b.alignToByte();
             var val_tmp: root.Neighbour_Node_Cells_List = undefined;
-            val_tmp = try root.decode_Neighbour_Node_Cells_List(b);
+            val_tmp = try internal.decode_Neighbour_Node_Cells_List(b);
             const ptr = try b.create(root.Neighbour_Node_Cells_List);
             ptr.* = val_tmp;
             return .{ .neighbour_node_cells_list = ptr };
@@ -102,7 +120,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!GNBDUResourceConfigurationI
         4 => {
             if (b.encoding == .aper) b.alignToByte();
             var val_tmp: root.Serving_Cells_List = undefined;
-            val_tmp = try root.decode_Serving_Cells_List(b);
+            val_tmp = try internal.decode_Serving_Cells_List(b);
             const ptr = try b.create(root.Serving_Cells_List);
             ptr.* = val_tmp;
             return .{ .serving_cells_list = ptr };

@@ -3,26 +3,44 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // SL_PagingIdentityRemoteUE_r17 is a SEQUENCE type
 pub const SL_PagingIdentityRemoteUE_r17 = struct {
     ng_5_g_s_tmsi_r17: root.NG_5G_S_TMSI = .{},
     full_i_rnti_r17: ?root.I_RNTI_Value = null,
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
@@ -30,12 +48,12 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const SL_PagingIdentityRemoteUE_r17) 
     b.setPath("SL_PagingIdentityRemoteUE_r17");
     try b.encodeBoolean(v.full_i_rnti_r17 != null);
     b.setPath("SL_PagingIdentityRemoteUE_r17.ng-5G-S-TMSI-r17");
-    try root.encode_NG_5G_S_TMSI(b, &v.ng_5_g_s_tmsi_r17);
+    try internal.encode_NG_5G_S_TMSI(b, &v.ng_5_g_s_tmsi_r17);
     if (v.full_i_rnti_r17 != null) {
         b.setPath("SL_PagingIdentityRemoteUE_r17.fullI-RNTI-r17");
         if (v.full_i_rnti_r17) |*val| {
             runtime.ignore(val);
-            try root.encode_I_RNTI_Value(b, &val.*);
+            try internal.encode_I_RNTI_Value(b, &val.*);
         }
     }
 }
@@ -47,10 +65,10 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SL_PagingIdentityRemoteUE_r
     var v: SL_PagingIdentityRemoteUE_r17 = .{};
     const _p_1 = try b.decodeBoolean();
     b.setPath("SL_PagingIdentityRemoteUE_r17.ng-5G-S-TMSI-r17");
-    v.ng_5_g_s_tmsi_r17 = try root.decode_NG_5G_S_TMSI(b);
+    v.ng_5_g_s_tmsi_r17 = try internal.decode_NG_5G_S_TMSI(b);
     if (_p_1) {
         b.setPath("SL_PagingIdentityRemoteUE_r17.fullI-RNTI-r17");
-        v.full_i_rnti_r17 = try root.decode_I_RNTI_Value(b);
+        v.full_i_rnti_r17 = try internal.decode_I_RNTI_Value(b);
     } else {
         v.full_i_rnti_r17 = null;
     }

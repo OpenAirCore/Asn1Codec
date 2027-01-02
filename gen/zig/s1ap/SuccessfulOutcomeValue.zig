@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // SuccessfulOutcomeValue is a CHOICE type
 pub const SuccessfulOutcomeValue = union(enum) {
@@ -31,20 +32,37 @@ pub const SuccessfulOutcomeValue = union(enum) {
     ue_radio_capability_id_mapping_response: *root.UERadioCapabilityIDMappingResponse,
     s1_removal_response: *root.S1RemovalResponse,
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
@@ -84,73 +102,73 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const SuccessfulOutcomeValue) runtime
     switch (v.*) {
         .none => {},
         .handover_command => |payload| {
-            try root.encode_HandoverCommand(b, payload);
+            try internal.encode_HandoverCommand(b, payload);
         },
         .handover_request_acknowledge => |payload| {
-            try root.encode_HandoverRequestAcknowledge(b, payload);
+            try internal.encode_HandoverRequestAcknowledge(b, payload);
         },
         .path_switch_request_acknowledge => |payload| {
-            try root.encode_PathSwitchRequestAcknowledge(b, payload);
+            try internal.encode_PathSwitchRequestAcknowledge(b, payload);
         },
         .e_rab_setup_response => |payload| {
-            try root.encode_E_RABSetupResponse(b, payload);
+            try internal.encode_E_RABSetupResponse(b, payload);
         },
         .e_rab_modify_response => |payload| {
-            try root.encode_E_RABModifyResponse(b, payload);
+            try internal.encode_E_RABModifyResponse(b, payload);
         },
         .e_rab_release_response => |payload| {
-            try root.encode_E_RABReleaseResponse(b, payload);
+            try internal.encode_E_RABReleaseResponse(b, payload);
         },
         .initial_context_setup_response => |payload| {
-            try root.encode_InitialContextSetupResponse(b, payload);
+            try internal.encode_InitialContextSetupResponse(b, payload);
         },
         .handover_cancel_acknowledge => |payload| {
-            try root.encode_HandoverCancelAcknowledge(b, payload);
+            try internal.encode_HandoverCancelAcknowledge(b, payload);
         },
         .reset_acknowledge => |payload| {
-            try root.encode_ResetAcknowledge(b, payload);
+            try internal.encode_ResetAcknowledge(b, payload);
         },
         .s1_setup_response => |payload| {
-            try root.encode_S1SetupResponse(b, payload);
+            try internal.encode_S1SetupResponse(b, payload);
         },
         .enb_configuration_update_acknowledge => |payload| {
-            try root.encode_ENBConfigurationUpdateAcknowledge(b, payload);
+            try internal.encode_ENBConfigurationUpdateAcknowledge(b, payload);
         },
         .mme_configuration_update_acknowledge => |payload| {
-            try root.encode_MMEConfigurationUpdateAcknowledge(b, payload);
+            try internal.encode_MMEConfigurationUpdateAcknowledge(b, payload);
         },
         .ue_context_modification_response => |payload| {
-            try root.encode_UEContextModificationResponse(b, payload);
+            try internal.encode_UEContextModificationResponse(b, payload);
         },
         .ue_context_release_complete => |payload| {
-            try root.encode_UEContextReleaseComplete(b, payload);
+            try internal.encode_UEContextReleaseComplete(b, payload);
         },
         .write_replace_warning_response => |payload| {
-            try root.encode_WriteReplaceWarningResponse(b, payload);
+            try internal.encode_WriteReplaceWarningResponse(b, payload);
         },
         .kill_response => |payload| {
-            try root.encode_KillResponse(b, payload);
+            try internal.encode_KillResponse(b, payload);
         },
         .ue_radio_capability_match_response => |payload| {
-            try root.encode_UERadioCapabilityMatchResponse(b, payload);
+            try internal.encode_UERadioCapabilityMatchResponse(b, payload);
         },
         .e_rab_modification_confirm => |payload| {
-            try root.encode_E_RABModificationConfirm(b, payload);
+            try internal.encode_E_RABModificationConfirm(b, payload);
         },
         .ue_context_modification_confirm => |payload| {
-            try root.encode_UEContextModificationConfirm(b, payload);
+            try internal.encode_UEContextModificationConfirm(b, payload);
         },
         .ue_context_suspend_response => |payload| {
-            try root.encode_UEContextSuspendResponse(b, payload);
+            try internal.encode_UEContextSuspendResponse(b, payload);
         },
         .ue_context_resume_response => |payload| {
-            try root.encode_UEContextResumeResponse(b, payload);
+            try internal.encode_UEContextResumeResponse(b, payload);
         },
         .ue_radio_capability_id_mapping_response => |payload| {
-            try root.encode_UERadioCapabilityIDMappingResponse(b, payload);
+            try internal.encode_UERadioCapabilityIDMappingResponse(b, payload);
         },
         .s1_removal_response => |payload| {
-            try root.encode_S1RemovalResponse(b, payload);
+            try internal.encode_S1RemovalResponse(b, payload);
         },
     }
 }
@@ -163,161 +181,161 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SuccessfulOutcomeValue {
     switch (idx) {
         0 => {
             var val_tmp: root.HandoverCommand = undefined;
-            val_tmp = try root.decode_HandoverCommand(b);
+            val_tmp = try internal.decode_HandoverCommand(b);
             const ptr = try b.create(root.HandoverCommand);
             ptr.* = val_tmp;
             return .{ .handover_command = ptr };
         },
         1 => {
             var val_tmp: root.HandoverRequestAcknowledge = undefined;
-            val_tmp = try root.decode_HandoverRequestAcknowledge(b);
+            val_tmp = try internal.decode_HandoverRequestAcknowledge(b);
             const ptr = try b.create(root.HandoverRequestAcknowledge);
             ptr.* = val_tmp;
             return .{ .handover_request_acknowledge = ptr };
         },
         2 => {
             var val_tmp: root.PathSwitchRequestAcknowledge = undefined;
-            val_tmp = try root.decode_PathSwitchRequestAcknowledge(b);
+            val_tmp = try internal.decode_PathSwitchRequestAcknowledge(b);
             const ptr = try b.create(root.PathSwitchRequestAcknowledge);
             ptr.* = val_tmp;
             return .{ .path_switch_request_acknowledge = ptr };
         },
         3 => {
             var val_tmp: root.E_RABSetupResponse = undefined;
-            val_tmp = try root.decode_E_RABSetupResponse(b);
+            val_tmp = try internal.decode_E_RABSetupResponse(b);
             const ptr = try b.create(root.E_RABSetupResponse);
             ptr.* = val_tmp;
             return .{ .e_rab_setup_response = ptr };
         },
         4 => {
             var val_tmp: root.E_RABModifyResponse = undefined;
-            val_tmp = try root.decode_E_RABModifyResponse(b);
+            val_tmp = try internal.decode_E_RABModifyResponse(b);
             const ptr = try b.create(root.E_RABModifyResponse);
             ptr.* = val_tmp;
             return .{ .e_rab_modify_response = ptr };
         },
         5 => {
             var val_tmp: root.E_RABReleaseResponse = undefined;
-            val_tmp = try root.decode_E_RABReleaseResponse(b);
+            val_tmp = try internal.decode_E_RABReleaseResponse(b);
             const ptr = try b.create(root.E_RABReleaseResponse);
             ptr.* = val_tmp;
             return .{ .e_rab_release_response = ptr };
         },
         6 => {
             var val_tmp: root.InitialContextSetupResponse = undefined;
-            val_tmp = try root.decode_InitialContextSetupResponse(b);
+            val_tmp = try internal.decode_InitialContextSetupResponse(b);
             const ptr = try b.create(root.InitialContextSetupResponse);
             ptr.* = val_tmp;
             return .{ .initial_context_setup_response = ptr };
         },
         7 => {
             var val_tmp: root.HandoverCancelAcknowledge = undefined;
-            val_tmp = try root.decode_HandoverCancelAcknowledge(b);
+            val_tmp = try internal.decode_HandoverCancelAcknowledge(b);
             const ptr = try b.create(root.HandoverCancelAcknowledge);
             ptr.* = val_tmp;
             return .{ .handover_cancel_acknowledge = ptr };
         },
         8 => {
             var val_tmp: root.ResetAcknowledge = undefined;
-            val_tmp = try root.decode_ResetAcknowledge(b);
+            val_tmp = try internal.decode_ResetAcknowledge(b);
             const ptr = try b.create(root.ResetAcknowledge);
             ptr.* = val_tmp;
             return .{ .reset_acknowledge = ptr };
         },
         9 => {
             var val_tmp: root.S1SetupResponse = undefined;
-            val_tmp = try root.decode_S1SetupResponse(b);
+            val_tmp = try internal.decode_S1SetupResponse(b);
             const ptr = try b.create(root.S1SetupResponse);
             ptr.* = val_tmp;
             return .{ .s1_setup_response = ptr };
         },
         10 => {
             var val_tmp: root.ENBConfigurationUpdateAcknowledge = undefined;
-            val_tmp = try root.decode_ENBConfigurationUpdateAcknowledge(b);
+            val_tmp = try internal.decode_ENBConfigurationUpdateAcknowledge(b);
             const ptr = try b.create(root.ENBConfigurationUpdateAcknowledge);
             ptr.* = val_tmp;
             return .{ .enb_configuration_update_acknowledge = ptr };
         },
         11 => {
             var val_tmp: root.MMEConfigurationUpdateAcknowledge = undefined;
-            val_tmp = try root.decode_MMEConfigurationUpdateAcknowledge(b);
+            val_tmp = try internal.decode_MMEConfigurationUpdateAcknowledge(b);
             const ptr = try b.create(root.MMEConfigurationUpdateAcknowledge);
             ptr.* = val_tmp;
             return .{ .mme_configuration_update_acknowledge = ptr };
         },
         12 => {
             var val_tmp: root.UEContextModificationResponse = undefined;
-            val_tmp = try root.decode_UEContextModificationResponse(b);
+            val_tmp = try internal.decode_UEContextModificationResponse(b);
             const ptr = try b.create(root.UEContextModificationResponse);
             ptr.* = val_tmp;
             return .{ .ue_context_modification_response = ptr };
         },
         13 => {
             var val_tmp: root.UEContextReleaseComplete = undefined;
-            val_tmp = try root.decode_UEContextReleaseComplete(b);
+            val_tmp = try internal.decode_UEContextReleaseComplete(b);
             const ptr = try b.create(root.UEContextReleaseComplete);
             ptr.* = val_tmp;
             return .{ .ue_context_release_complete = ptr };
         },
         14 => {
             var val_tmp: root.WriteReplaceWarningResponse = undefined;
-            val_tmp = try root.decode_WriteReplaceWarningResponse(b);
+            val_tmp = try internal.decode_WriteReplaceWarningResponse(b);
             const ptr = try b.create(root.WriteReplaceWarningResponse);
             ptr.* = val_tmp;
             return .{ .write_replace_warning_response = ptr };
         },
         15 => {
             var val_tmp: root.KillResponse = undefined;
-            val_tmp = try root.decode_KillResponse(b);
+            val_tmp = try internal.decode_KillResponse(b);
             const ptr = try b.create(root.KillResponse);
             ptr.* = val_tmp;
             return .{ .kill_response = ptr };
         },
         16 => {
             var val_tmp: root.UERadioCapabilityMatchResponse = undefined;
-            val_tmp = try root.decode_UERadioCapabilityMatchResponse(b);
+            val_tmp = try internal.decode_UERadioCapabilityMatchResponse(b);
             const ptr = try b.create(root.UERadioCapabilityMatchResponse);
             ptr.* = val_tmp;
             return .{ .ue_radio_capability_match_response = ptr };
         },
         17 => {
             var val_tmp: root.E_RABModificationConfirm = undefined;
-            val_tmp = try root.decode_E_RABModificationConfirm(b);
+            val_tmp = try internal.decode_E_RABModificationConfirm(b);
             const ptr = try b.create(root.E_RABModificationConfirm);
             ptr.* = val_tmp;
             return .{ .e_rab_modification_confirm = ptr };
         },
         18 => {
             var val_tmp: root.UEContextModificationConfirm = undefined;
-            val_tmp = try root.decode_UEContextModificationConfirm(b);
+            val_tmp = try internal.decode_UEContextModificationConfirm(b);
             const ptr = try b.create(root.UEContextModificationConfirm);
             ptr.* = val_tmp;
             return .{ .ue_context_modification_confirm = ptr };
         },
         19 => {
             var val_tmp: root.UEContextSuspendResponse = undefined;
-            val_tmp = try root.decode_UEContextSuspendResponse(b);
+            val_tmp = try internal.decode_UEContextSuspendResponse(b);
             const ptr = try b.create(root.UEContextSuspendResponse);
             ptr.* = val_tmp;
             return .{ .ue_context_suspend_response = ptr };
         },
         20 => {
             var val_tmp: root.UEContextResumeResponse = undefined;
-            val_tmp = try root.decode_UEContextResumeResponse(b);
+            val_tmp = try internal.decode_UEContextResumeResponse(b);
             const ptr = try b.create(root.UEContextResumeResponse);
             ptr.* = val_tmp;
             return .{ .ue_context_resume_response = ptr };
         },
         21 => {
             var val_tmp: root.UERadioCapabilityIDMappingResponse = undefined;
-            val_tmp = try root.decode_UERadioCapabilityIDMappingResponse(b);
+            val_tmp = try internal.decode_UERadioCapabilityIDMappingResponse(b);
             const ptr = try b.create(root.UERadioCapabilityIDMappingResponse);
             ptr.* = val_tmp;
             return .{ .ue_radio_capability_id_mapping_response = ptr };
         },
         22 => {
             var val_tmp: root.S1RemovalResponse = undefined;
-            val_tmp = try root.decode_S1RemovalResponse(b);
+            val_tmp = try internal.decode_S1RemovalResponse(b);
             const ptr = try b.create(root.S1RemovalResponse);
             ptr.* = val_tmp;
             return .{ .s1_removal_response = ptr };

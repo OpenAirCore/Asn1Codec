@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // FreqBandIndicator_UTRA_FDD is an INTEGER type
 pub const FreqBandIndicator_UTRA_FDD = i64;

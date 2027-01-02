@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // SliceMDTList is a SEQUENCE OF type
 pub const SliceMDTList = []root.SliceMDTItem;
@@ -11,7 +12,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const SliceMDTList) runtime.Error!voi
     b.setPath("SliceMDTList");
     try runtime.encodeList(b, root.SliceMDTItem, v.*, 1, root.maxnoofSliceItemsforMDT, false, struct {
         fn item(enc: *runtime.Encoder, item_val: *const root.SliceMDTItem) runtime.Error!void {
-            try root.encode_SliceMDTItem(enc, &item_val.*);
+            try internal.encode_SliceMDTItem(enc, &item_val.*);
         }
     }.item);
 }
@@ -22,7 +23,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SliceMDTList {
     b.setPath("SliceMDTList");
     return try runtime.decodeList(b, root.SliceMDTItem, 1, root.maxnoofSliceItemsforMDT, false, struct {
         fn item(dec: *runtime.Decoder) runtime.Error!root.SliceMDTItem {
-            return try root.decode_SliceMDTItem(dec);
+            return try internal.decode_SliceMDTItem(dec);
         }
     }.item);
 }

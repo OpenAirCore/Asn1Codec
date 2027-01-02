@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // ResourceStatusUpdateIEsValue is a CHOICE type for ResourceStatusUpdateIEs values
 pub const ResourceStatusUpdateIEsValue = union(enum) {
@@ -15,20 +16,37 @@ pub const ResourceStatusUpdateIEsValue = union(enum) {
     cell_measurement_result_list: *root.CellMeasurementResultList,
     node_associated_info_result: *root.NodeAssociatedInfoResult,
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
@@ -48,25 +66,25 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const ResourceStatusUpdateIEsValue) r
     switch (v.*) {
         .none => {},
         .transaction_id => |payload| {
-            try root.encode_TransactionID(b, payload);
+            try internal.encode_TransactionID(b, payload);
         },
         .gnbcu_measurement_id => |payload| {
-            try root.encode_GNBCUMeasurementID(b, payload);
+            try internal.encode_GNBCUMeasurementID(b, payload);
         },
         .gnbdu_measurement_id => |payload| {
-            try root.encode_GNBDUMeasurementID(b, payload);
+            try internal.encode_GNBDUMeasurementID(b, payload);
         },
         .hardware_load_indicator => |payload| {
-            try root.encode_HardwareLoadIndicator(b, payload);
+            try internal.encode_HardwareLoadIndicator(b, payload);
         },
         .tnl_capacity_indicator => |payload| {
-            try root.encode_TNLCapacityIndicator(b, payload);
+            try internal.encode_TNLCapacityIndicator(b, payload);
         },
         .cell_measurement_result_list => |payload| {
-            try root.encode_CellMeasurementResultList(b, payload);
+            try internal.encode_CellMeasurementResultList(b, payload);
         },
         .node_associated_info_result => |payload| {
-            try root.encode_NodeAssociatedInfoResult(b, payload);
+            try internal.encode_NodeAssociatedInfoResult(b, payload);
         },
     }
 }
@@ -80,7 +98,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!ResourceStatusUpdateIEsValu
         0 => {
             if (b.encoding == .aper) b.alignToByte();
             var val_tmp: root.TransactionID = undefined;
-            val_tmp = try root.decode_TransactionID(b);
+            val_tmp = try internal.decode_TransactionID(b);
             const ptr = try b.create(root.TransactionID);
             ptr.* = val_tmp;
             return .{ .transaction_id = ptr };
@@ -88,7 +106,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!ResourceStatusUpdateIEsValu
         1 => {
             if (b.encoding == .aper) b.alignToByte();
             var val_tmp: root.GNBCUMeasurementID = undefined;
-            val_tmp = try root.decode_GNBCUMeasurementID(b);
+            val_tmp = try internal.decode_GNBCUMeasurementID(b);
             const ptr = try b.create(root.GNBCUMeasurementID);
             ptr.* = val_tmp;
             return .{ .gnbcu_measurement_id = ptr };
@@ -96,7 +114,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!ResourceStatusUpdateIEsValu
         2 => {
             if (b.encoding == .aper) b.alignToByte();
             var val_tmp: root.GNBDUMeasurementID = undefined;
-            val_tmp = try root.decode_GNBDUMeasurementID(b);
+            val_tmp = try internal.decode_GNBDUMeasurementID(b);
             const ptr = try b.create(root.GNBDUMeasurementID);
             ptr.* = val_tmp;
             return .{ .gnbdu_measurement_id = ptr };
@@ -104,7 +122,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!ResourceStatusUpdateIEsValu
         3 => {
             if (b.encoding == .aper) b.alignToByte();
             var val_tmp: root.HardwareLoadIndicator = undefined;
-            val_tmp = try root.decode_HardwareLoadIndicator(b);
+            val_tmp = try internal.decode_HardwareLoadIndicator(b);
             const ptr = try b.create(root.HardwareLoadIndicator);
             ptr.* = val_tmp;
             return .{ .hardware_load_indicator = ptr };
@@ -112,7 +130,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!ResourceStatusUpdateIEsValu
         4 => {
             if (b.encoding == .aper) b.alignToByte();
             var val_tmp: root.TNLCapacityIndicator = undefined;
-            val_tmp = try root.decode_TNLCapacityIndicator(b);
+            val_tmp = try internal.decode_TNLCapacityIndicator(b);
             const ptr = try b.create(root.TNLCapacityIndicator);
             ptr.* = val_tmp;
             return .{ .tnl_capacity_indicator = ptr };
@@ -120,7 +138,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!ResourceStatusUpdateIEsValu
         5 => {
             if (b.encoding == .aper) b.alignToByte();
             var val_tmp: root.CellMeasurementResultList = undefined;
-            val_tmp = try root.decode_CellMeasurementResultList(b);
+            val_tmp = try internal.decode_CellMeasurementResultList(b);
             const ptr = try b.create(root.CellMeasurementResultList);
             ptr.* = val_tmp;
             return .{ .cell_measurement_result_list = ptr };
@@ -128,7 +146,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!ResourceStatusUpdateIEsValu
         6 => {
             if (b.encoding == .aper) b.alignToByte();
             var val_tmp: root.NodeAssociatedInfoResult = undefined;
-            val_tmp = try root.decode_NodeAssociatedInfoResult(b);
+            val_tmp = try internal.decode_NodeAssociatedInfoResult(b);
             const ptr = try b.create(root.NodeAssociatedInfoResult);
             ptr.* = val_tmp;
             return .{ .node_associated_info_result = ptr };

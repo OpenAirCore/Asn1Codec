@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // NPRACH_ParametersListTDD_NB_v1550 is a SEQUENCE OF type
 pub const NPRACH_ParametersListTDD_NB_v1550 = []root.NPRACH_ParametersTDD_NB_v1550;
@@ -11,7 +12,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const NPRACH_ParametersListTDD_NB_v15
     b.setPath("NPRACH_ParametersListTDD_NB_v1550");
     try runtime.encodeList(b, root.NPRACH_ParametersTDD_NB_v1550, v.*, 1, 3, false, struct {
         fn item(enc: *runtime.Encoder, item_val: *const root.NPRACH_ParametersTDD_NB_v1550) runtime.Error!void {
-            try root.encode_NPRACH_ParametersTDD_NB_v1550(enc, &item_val.*);
+            try internal.encode_NPRACH_ParametersTDD_NB_v1550(enc, &item_val.*);
         }
     }.item);
 }
@@ -22,7 +23,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!NPRACH_ParametersListTDD_NB
     b.setPath("NPRACH_ParametersListTDD_NB_v1550");
     return try runtime.decodeList(b, root.NPRACH_ParametersTDD_NB_v1550, 1, 3, false, struct {
         fn item(dec: *runtime.Decoder) runtime.Error!root.NPRACH_ParametersTDD_NB_v1550 {
-            return try root.decode_NPRACH_ParametersTDD_NB_v1550(dec);
+            return try internal.decode_NPRACH_ParametersTDD_NB_v1550(dec);
         }
     }.item);
 }

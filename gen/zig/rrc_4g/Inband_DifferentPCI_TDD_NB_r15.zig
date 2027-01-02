@@ -3,39 +3,62 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
+
+pub const Inband_DifferentPCI_TDD_NB_r15_Eutra_NumCRS_Ports_r15 = enum(i64) { same = 0, four = 1, };
+pub const Inband_DifferentPCI_TDD_NB_r15_Sib_InbandLocation_r15 = enum(i64) { lower = 0, higher = 1, };
 
 // Inband_DifferentPCI_TDD_NB_r15 is a SEQUENCE type
 pub const Inband_DifferentPCI_TDD_NB_r15 = struct {
-    eutra_num_crs_ports_r15: i64 = 0,
-    raster_offset_r15: root.ChannelRasterOffset_NB_r13 = 0,
-    sib_inband_location_r15: i64 = 0,
+    eutra_num_crs_ports_r15: Inband_DifferentPCI_TDD_NB_r15_Eutra_NumCRS_Ports_r15 = @as(Inband_DifferentPCI_TDD_NB_r15_Eutra_NumCRS_Ports_r15, .same),
+    raster_offset_r15: root.ChannelRasterOffset_NB_r13 = @as(root.ChannelRasterOffset_NB_r13, .khz_7dot5),
+    sib_inband_location_r15: Inband_DifferentPCI_TDD_NB_r15_Sib_InbandLocation_r15 = @as(Inband_DifferentPCI_TDD_NB_r15_Sib_InbandLocation_r15, .lower),
     spare: runtime.BitString = .{},
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const Inband_DifferentPCI_TDD_NB_r15) runtime.Error!void {
     b.setPath("Inband_DifferentPCI_TDD_NB_r15");
     b.setPath("Inband_DifferentPCI_TDD_NB_r15.eutra-NumCRS-Ports-r15");
-    try b.encodeEnumerated(@as(i64, v.eutra_num_crs_ports_r15), 2);
+    const _enum_int_1313: i64 = @intFromEnum(v.eutra_num_crs_ports_r15);
+    try b.encodeEnumerated(_enum_int_1313, 2);
     b.setPath("Inband_DifferentPCI_TDD_NB_r15.rasterOffset-r15");
-    try root.encode_ChannelRasterOffset_NB_r13(b, &v.raster_offset_r15);
+    try internal.encode_ChannelRasterOffset_NB_r13(b, &v.raster_offset_r15);
     b.setPath("Inband_DifferentPCI_TDD_NB_r15.sib-InbandLocation-r15");
-    try b.encodeEnumerated(@as(i64, v.sib_inband_location_r15), 2);
+    const _enum_int_1314: i64 = @intFromEnum(v.sib_inband_location_r15);
+    try b.encodeEnumerated(_enum_int_1314, 2);
     b.setPath("Inband_DifferentPCI_TDD_NB_r15.spare");
     try b.encodeBitString((v.spare).data, 2, 2, 2);
 }
@@ -46,11 +69,11 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!Inband_DifferentPCI_TDD_NB_
     b.setPath("Inband_DifferentPCI_TDD_NB_r15");
     var v: Inband_DifferentPCI_TDD_NB_r15 = .{};
     b.setPath("Inband_DifferentPCI_TDD_NB_r15.eutra-NumCRS-Ports-r15");
-    v.eutra_num_crs_ports_r15 = try b.decodeEnumerated(2);
+    v.eutra_num_crs_ports_r15 = @enumFromInt(try b.decodeEnumerated(2));
     b.setPath("Inband_DifferentPCI_TDD_NB_r15.rasterOffset-r15");
-    v.raster_offset_r15 = try root.decode_ChannelRasterOffset_NB_r13(b);
+    v.raster_offset_r15 = try internal.decode_ChannelRasterOffset_NB_r13(b);
     b.setPath("Inband_DifferentPCI_TDD_NB_r15.sib-InbandLocation-r15");
-    v.sib_inband_location_r15 = try b.decodeEnumerated(2);
+    v.sib_inband_location_r15 = @enumFromInt(try b.decodeEnumerated(2));
     b.setPath("Inband_DifferentPCI_TDD_NB_r15.spare");
     v.spare = try b.decodeBitString(2, 2);
     return v;

@@ -3,27 +3,48 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
+
+pub const MeasAndMobParametersCommon_ConcurrentMeasGap_r17_ConcurrentPerUE_OnlyMeasGap_r17 = enum(i64) { supported = 0, };
+pub const MeasAndMobParametersCommon_ConcurrentMeasGap_r17_ConcurrentPerUE_PerFRCombMeasGap_r17 = enum(i64) { supported = 0, };
 
 // MeasAndMobParametersCommon_ConcurrentMeasGap_r17 is a CHOICE type
 pub const MeasAndMobParametersCommon_ConcurrentMeasGap_r17 = union(enum) {
     none: void,
-    concurrent_per_ue_only_meas_gap_r17: i64,
-    concurrent_per_ue_per_fr_comb_meas_gap_r17: i64,
+    concurrent_per_ue_only_meas_gap_r17: MeasAndMobParametersCommon_ConcurrentMeasGap_r17_ConcurrentPerUE_OnlyMeasGap_r17,
+    concurrent_per_ue_per_fr_comb_meas_gap_r17: MeasAndMobParametersCommon_ConcurrentMeasGap_r17_ConcurrentPerUE_PerFRCombMeasGap_r17,
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
@@ -43,14 +64,16 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const MeasAndMobParametersCommon_Conc
             runtime.ignore(payload);
             try b.encodeEnumerated(0, 2);
             b.setPath("MeasAndMobParametersCommon_ConcurrentMeasGap_r17.concurrentPerUE-OnlyMeasGap-r17");
-            try b.encodeEnumerated(@as(i64, payload), 1);
+            const _enum_int_2167: i64 = @intFromEnum(payload);
+            try b.encodeEnumerated(_enum_int_2167, 1);
             return;
         },
         .concurrent_per_ue_per_fr_comb_meas_gap_r17 => |payload| {
             runtime.ignore(payload);
             try b.encodeEnumerated(1, 2);
             b.setPath("MeasAndMobParametersCommon_ConcurrentMeasGap_r17.concurrentPerUE-PerFRCombMeasGap-r17");
-            try b.encodeEnumerated(@as(i64, payload), 1);
+            const _enum_int_2168: i64 = @intFromEnum(payload);
+            try b.encodeEnumerated(_enum_int_2168, 1);
             return;
         },
     }
@@ -64,14 +87,14 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!MeasAndMobParametersCommon_
     switch (idx) {
         0 => {
             b.setPath("MeasAndMobParametersCommon_ConcurrentMeasGap_r17.concurrentPerUE-OnlyMeasGap-r17");
-            var _val: i64 = undefined;
-            _val = try b.decodeEnumerated(1);
+            var _val: MeasAndMobParametersCommon_ConcurrentMeasGap_r17_ConcurrentPerUE_OnlyMeasGap_r17 = undefined;
+            _val = @enumFromInt(try b.decodeEnumerated(1));
             return .{ .concurrent_per_ue_only_meas_gap_r17 = _val };
         },
         1 => {
             b.setPath("MeasAndMobParametersCommon_ConcurrentMeasGap_r17.concurrentPerUE-PerFRCombMeasGap-r17");
-            var _val: i64 = undefined;
-            _val = try b.decodeEnumerated(1);
+            var _val: MeasAndMobParametersCommon_ConcurrentMeasGap_r17_ConcurrentPerUE_PerFRCombMeasGap_r17 = undefined;
+            _val = @enumFromInt(try b.decodeEnumerated(1));
             return .{ .concurrent_per_ue_per_fr_comb_meas_gap_r17 = _val };
         },
         else => return b.fail(error.ConstraintViolation),

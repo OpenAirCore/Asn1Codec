@@ -3,10 +3,13 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
+
+pub const MasterInformationBlock_Dl_Bandwidth = enum(i64) { n6 = 0, n15 = 1, n25 = 2, n50 = 3, n75 = 4, n100 = 5, };
 
 // MasterInformationBlock is a SEQUENCE type
 pub const MasterInformationBlock = struct {
-    dl_bandwidth: i64 = 0,
+    dl_bandwidth: MasterInformationBlock_Dl_Bandwidth = @as(MasterInformationBlock_Dl_Bandwidth, .n6),
     phich_config: root.PHICH_Config = .{},
     system_frame_number: runtime.BitString = .{},
     scheduling_info_sib1_br_r13: i64 = 0,
@@ -14,29 +17,47 @@ pub const MasterInformationBlock = struct {
     part_earfcn_r17: root.MasterInformationBlock_PartEARFCN_r17 = .{ .none = {} },
     spare: runtime.BitString = .{},
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const MasterInformationBlock) runtime.Error!void {
     b.setPath("MasterInformationBlock");
     b.setPath("MasterInformationBlock.dl-Bandwidth");
-    try b.encodeEnumerated(@as(i64, v.dl_bandwidth), 6);
+    const _enum_int_18: i64 = @intFromEnum(v.dl_bandwidth);
+    try b.encodeEnumerated(_enum_int_18, 6);
     b.setPath("MasterInformationBlock.phich-Config");
-    try root.encode_PHICH_Config(b, &v.phich_config);
+    try internal.encode_PHICH_Config(b, &v.phich_config);
     b.setPath("MasterInformationBlock.systemFrameNumber");
     try b.encodeBitString((v.system_frame_number).data, 8, 8, 8);
     b.setPath("MasterInformationBlock.schedulingInfoSIB1-BR-r13");
@@ -44,7 +65,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const MasterInformationBlock) runtime
     b.setPath("MasterInformationBlock.systemInfoUnchanged-BR-r15");
     try b.encodeBoolean(v.system_info_unchanged_br_r15);
     b.setPath("MasterInformationBlock.partEARFCN-r17");
-    try root.encode_MasterInformationBlock_PartEARFCN_r17(b, &v.part_earfcn_r17);
+    try internal.encode_MasterInformationBlock_PartEARFCN_r17(b, &v.part_earfcn_r17);
     b.setPath("MasterInformationBlock.spare");
     try b.encodeBitString((v.spare).data, 1, 1, 1);
 }
@@ -55,9 +76,9 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!MasterInformationBlock {
     b.setPath("MasterInformationBlock");
     var v: MasterInformationBlock = .{};
     b.setPath("MasterInformationBlock.dl-Bandwidth");
-    v.dl_bandwidth = try b.decodeEnumerated(6);
+    v.dl_bandwidth = @enumFromInt(try b.decodeEnumerated(6));
     b.setPath("MasterInformationBlock.phich-Config");
-    v.phich_config = try root.decode_PHICH_Config(b);
+    v.phich_config = try internal.decode_PHICH_Config(b);
     b.setPath("MasterInformationBlock.systemFrameNumber");
     v.system_frame_number = try b.decodeBitString(8, 8);
     b.setPath("MasterInformationBlock.schedulingInfoSIB1-BR-r13");
@@ -65,7 +86,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!MasterInformationBlock {
     b.setPath("MasterInformationBlock.systemInfoUnchanged-BR-r15");
     v.system_info_unchanged_br_r15 = try b.decodeBoolean();
     b.setPath("MasterInformationBlock.partEARFCN-r17");
-    v.part_earfcn_r17 = try root.decode_MasterInformationBlock_PartEARFCN_r17(b);
+    v.part_earfcn_r17 = try internal.decode_MasterInformationBlock_PartEARFCN_r17(b);
     b.setPath("MasterInformationBlock.spare");
     v.spare = try b.decodeBitString(1, 1);
     return v;

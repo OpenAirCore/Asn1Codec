@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // CellIDBroadcastNR is a SEQUENCE OF type
 pub const CellIDBroadcastNR = []root.CellIDBroadcastNR_Item;
@@ -11,7 +12,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const CellIDBroadcastNR) runtime.Erro
     b.setPath("CellIDBroadcastNR");
     try runtime.encodeList(b, root.CellIDBroadcastNR_Item, v.*, 1, root.maxnoofCellIDforWarning, false, struct {
         fn item(enc: *runtime.Encoder, item_val: *const root.CellIDBroadcastNR_Item) runtime.Error!void {
-            try root.encode_CellIDBroadcastNR_Item(enc, &item_val.*);
+            try internal.encode_CellIDBroadcastNR_Item(enc, &item_val.*);
         }
     }.item);
 }
@@ -22,7 +23,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!CellIDBroadcastNR {
     b.setPath("CellIDBroadcastNR");
     return try runtime.decodeList(b, root.CellIDBroadcastNR_Item, 1, root.maxnoofCellIDforWarning, false, struct {
         fn item(dec: *runtime.Decoder) runtime.Error!root.CellIDBroadcastNR_Item {
-            return try root.decode_CellIDBroadcastNR_Item(dec);
+            return try internal.decode_CellIDBroadcastNR_Item(dec);
         }
     }.item);
 }

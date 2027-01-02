@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // PLMN_IdentityInfoNR_r15 is a SEQUENCE type
 pub const PLMN_IdentityInfoNR_r15 = struct {
@@ -11,20 +12,37 @@ pub const PLMN_IdentityInfoNR_r15 = struct {
     ran_area_code_r15: ?root.RAN_AreaCode_r15 = null,
     cell_identity_r15: root.CellIdentityNR_r15 = .{},
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
@@ -33,23 +51,23 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const PLMN_IdentityInfoNR_r15) runtim
     try b.encodeBoolean(v.tracking_area_code_r15 != null);
     try b.encodeBoolean(v.ran_area_code_r15 != null);
     b.setPath("PLMN_IdentityInfoNR_r15.plmn-IdentityList-r15");
-    try root.encode_PLMN_IdentityListNR_r15(b, &v.plmn_identity_list_r15);
+    try internal.encode_PLMN_IdentityListNR_r15(b, &v.plmn_identity_list_r15);
     if (v.tracking_area_code_r15 != null) {
         b.setPath("PLMN_IdentityInfoNR_r15.trackingAreaCode-r15");
         if (v.tracking_area_code_r15) |*val| {
             runtime.ignore(val);
-            try root.encode_TrackingAreaCodeNR_r15(b, &val.*);
+            try internal.encode_TrackingAreaCodeNR_r15(b, &val.*);
         }
     }
     if (v.ran_area_code_r15 != null) {
         b.setPath("PLMN_IdentityInfoNR_r15.ran-AreaCode-r15");
         if (v.ran_area_code_r15) |*val| {
             runtime.ignore(val);
-            try root.encode_RAN_AreaCode_r15(b, &val.*);
+            try internal.encode_RAN_AreaCode_r15(b, &val.*);
         }
     }
     b.setPath("PLMN_IdentityInfoNR_r15.cellIdentity-r15");
-    try root.encode_CellIdentityNR_r15(b, &v.cell_identity_r15);
+    try internal.encode_CellIdentityNR_r15(b, &v.cell_identity_r15);
 }
 
 pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!PLMN_IdentityInfoNR_r15 {
@@ -60,21 +78,21 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!PLMN_IdentityInfoNR_r15 {
     const _p_1 = try b.decodeBoolean();
     const _p_2 = try b.decodeBoolean();
     b.setPath("PLMN_IdentityInfoNR_r15.plmn-IdentityList-r15");
-    v.plmn_identity_list_r15 = try root.decode_PLMN_IdentityListNR_r15(b);
+    v.plmn_identity_list_r15 = try internal.decode_PLMN_IdentityListNR_r15(b);
     if (_p_1) {
         b.setPath("PLMN_IdentityInfoNR_r15.trackingAreaCode-r15");
-        v.tracking_area_code_r15 = try root.decode_TrackingAreaCodeNR_r15(b);
+        v.tracking_area_code_r15 = try internal.decode_TrackingAreaCodeNR_r15(b);
     } else {
         v.tracking_area_code_r15 = null;
     }
     if (_p_2) {
         b.setPath("PLMN_IdentityInfoNR_r15.ran-AreaCode-r15");
-        v.ran_area_code_r15 = try root.decode_RAN_AreaCode_r15(b);
+        v.ran_area_code_r15 = try internal.decode_RAN_AreaCode_r15(b);
     } else {
         v.ran_area_code_r15 = null;
     }
     b.setPath("PLMN_IdentityInfoNR_r15.cellIdentity-r15");
-    v.cell_identity_r15 = try root.decode_CellIdentityNR_r15(b);
+    v.cell_identity_r15 = try internal.decode_CellIdentityNR_r15(b);
     return v;
 }
 

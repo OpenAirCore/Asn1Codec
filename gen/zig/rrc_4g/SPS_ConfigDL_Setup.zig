@@ -3,10 +3,13 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
+
+pub const SPS_ConfigDL_Setup_SemiPersistSchedIntervalDL = enum(i64) { sf10 = 0, sf20 = 1, sf32 = 2, sf40 = 3, sf64 = 4, sf80 = 5, sf128 = 6, sf160 = 7, sf320 = 8, sf640 = 9, spare6 = 10, spare5 = 11, spare4 = 12, spare3 = 13, spare2 = 14, spare1 = 15, };
 
 // SPS_ConfigDL_Setup is a SEQUENCE type
 pub const SPS_ConfigDL_Setup = struct {
-    semi_persist_sched_interval_dl: i64 = 0,
+    semi_persist_sched_interval_dl: SPS_ConfigDL_Setup_SemiPersistSchedIntervalDL = @as(SPS_ConfigDL_Setup_SemiPersistSchedIntervalDL, .sf10),
     number_of_conf_sps_processes: i64 = 0,
     n1_pucch_an_persistent_list: root.N1PUCCH_AN_PersistentList = &.{},
     two_antenna_port_activated_r10: ?root.SPS_ConfigDL_Setup_TwoAntennaPortActivated_r10 = null,
@@ -14,20 +17,37 @@ pub const SPS_ConfigDL_Setup = struct {
     unknown_extension_raw: runtime.BitString = .{},
     pub fn useTypedExtensions(self: *@This()) void { self.unknown_extension_raw = .{}; }
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
@@ -37,11 +57,12 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const SPS_ConfigDL_Setup) runtime.Err
     if (!has_extensions) has_extensions = v.two_antenna_port_activated_r10 != null;
     try b.encodeBoolean(has_extensions);
     b.setPath("SPS_ConfigDL_Setup.semiPersistSchedIntervalDL");
-    try b.encodeEnumerated(@as(i64, v.semi_persist_sched_interval_dl), 16);
+    const _enum_int_1790: i64 = @intFromEnum(v.semi_persist_sched_interval_dl);
+    try b.encodeEnumerated(_enum_int_1790, 16);
     b.setPath("SPS_ConfigDL_Setup.numberOfConfSPS-Processes");
     try b.encodeConstrainedInt(@as(i64, v.number_of_conf_sps_processes), 1, 8);
     b.setPath("SPS_ConfigDL_Setup.n1PUCCH-AN-PersistentList");
-    try root.encode_N1PUCCH_AN_PersistentList(b, &v.n1_pucch_an_persistent_list);
+    try internal.encode_N1PUCCH_AN_PersistentList(b, &v.n1_pucch_an_persistent_list);
     if (has_extensions) {
         var ext_count: usize = 1;
         if (v.unknown_extension_payloads.len > ext_count) ext_count = v.unknown_extension_payloads.len;
@@ -69,7 +90,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const SPS_ConfigDL_Setup) runtime.Err
                 group_payload_0.setPath("SPS_ConfigDL_Setup.twoAntennaPortActivated-r10");
                 if (v.two_antenna_port_activated_r10) |*val| {
                     runtime.ignore(val);
-                    try root.encode_SPS_ConfigDL_Setup_TwoAntennaPortActivated_r10(group_payload_0, &val.*);
+                    try internal.encode_SPS_ConfigDL_Setup_TwoAntennaPortActivated_r10(group_payload_0, &val.*);
                 }
             }
             const _group_bytes = group_payload_0.bytes();
@@ -98,11 +119,11 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SPS_ConfigDL_Setup {
     var v: SPS_ConfigDL_Setup = .{};
     const has_extensions = try b.decodeBoolean();
     b.setPath("SPS_ConfigDL_Setup.semiPersistSchedIntervalDL");
-    v.semi_persist_sched_interval_dl = try b.decodeEnumerated(16);
+    v.semi_persist_sched_interval_dl = @enumFromInt(try b.decodeEnumerated(16));
     b.setPath("SPS_ConfigDL_Setup.numberOfConfSPS-Processes");
     v.number_of_conf_sps_processes = try b.decodeConstrainedInt(1, 8);
     b.setPath("SPS_ConfigDL_Setup.n1PUCCH-AN-PersistentList");
-    v.n1_pucch_an_persistent_list = try root.decode_N1PUCCH_AN_PersistentList(b);
+    v.n1_pucch_an_persistent_list = try internal.decode_N1PUCCH_AN_PersistentList(b);
     v.unknown_extension_payloads = &.{};
     v.unknown_extension_raw = .{};
     v.two_antenna_port_activated_r10 = null;
@@ -130,7 +151,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SPS_ConfigDL_Setup {
                     const p_0 = try payload.decodeBoolean();
                     if (p_0) {
                         payload.setPath("SPS_ConfigDL_Setup.twoAntennaPortActivated-r10");
-                        v.two_antenna_port_activated_r10 = try root.decode_SPS_ConfigDL_Setup_TwoAntennaPortActivated_r10(payload);
+                        v.two_antenna_port_activated_r10 = try internal.decode_SPS_ConfigDL_Setup_TwoAntennaPortActivated_r10(payload);
                     } else {
                         v.two_antenna_port_activated_r10 = null;
                     }

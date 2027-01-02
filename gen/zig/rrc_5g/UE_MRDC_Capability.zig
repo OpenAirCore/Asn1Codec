@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // UE_MRDC_Capability is a SEQUENCE type
 pub const UE_MRDC_Capability = struct {
@@ -21,27 +22,44 @@ pub const UE_MRDC_Capability = struct {
     late_non_critical_extension_raw_decode_error: ?runtime.Error = null,
     non_critical_extension: ?root.UE_MRDC_Capability_v1560 = null,
     non_critical_extension_trailing_raw: ?runtime.BitString = null,
-    pub fn setLateNonCriticalExtensionRaw(self: *@This(), data: []const u8) runtime.Error!void { self.late_non_critical_extension_raw = data; self.late_non_critical_extension = null; }
+    pub fn setLateNonCriticalExtensionRaw(self: *@This(), data: []const u8) void { self.late_non_critical_extension_raw = data; self.late_non_critical_extension = null; }
     pub fn getLateNonCriticalExtensionRaw(self: *const @This()) ?[]const u8 { return self.late_non_critical_extension_raw; }
     pub fn useLateNonCriticalExtensionTyped(self: *@This()) void { self.late_non_critical_extension_raw = null; self.late_non_critical_extension_raw_decode_error = null; }
     pub fn LateNonCriticalExtensionDecodeError(self: *const @This()) ?runtime.Error { return self.late_non_critical_extension_raw_decode_error; }
-    pub fn setContainingRaw(self: *@This(), data: []const u8) runtime.Error!void { return self.setLateNonCriticalExtensionRaw(data); }
+    pub fn setContainingRaw(self: *@This(), data: []const u8) void { self.setLateNonCriticalExtensionRaw(data); }
     pub fn getContainingRaw(self: *const @This()) ?[]const u8 { return self.getLateNonCriticalExtensionRaw(); }
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
@@ -62,65 +80,65 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const UE_MRDC_Capability) runtime.Err
         b.setPath("UE_MRDC_Capability.measAndMobParametersMRDC");
         if (v.meas_and_mob_parameters_mrdc) |*val| {
             runtime.ignore(val);
-            try root.encode_MeasAndMobParametersMRDC(b, &val.*);
+            try internal.encode_MeasAndMobParametersMRDC(b, &val.*);
         }
     }
     if (v.phy_parameters_mrdc_v1530 != null) {
         b.setPath("UE_MRDC_Capability.phy-ParametersMRDC-v1530");
         if (v.phy_parameters_mrdc_v1530) |*val| {
             runtime.ignore(val);
-            try root.encode_Phy_ParametersMRDC(b, &val.*);
+            try internal.encode_Phy_ParametersMRDC(b, &val.*);
         }
     }
     b.setPath("UE_MRDC_Capability.rf-ParametersMRDC");
-    try root.encode_RF_ParametersMRDC(b, &v.rf_parameters_mrdc);
+    try internal.encode_RF_ParametersMRDC(b, &v.rf_parameters_mrdc);
     if (v.general_parameters_mrdc != null) {
         b.setPath("UE_MRDC_Capability.generalParametersMRDC");
         if (v.general_parameters_mrdc) |*val| {
             runtime.ignore(val);
-            try root.encode_GeneralParametersMRDC_XDD_Diff(b, &val.*);
+            try internal.encode_GeneralParametersMRDC_XDD_Diff(b, &val.*);
         }
     }
     if (v.fdd_add_ue_mrdc_capabilities != null) {
         b.setPath("UE_MRDC_Capability.fdd-Add-UE-MRDC-Capabilities");
         if (v.fdd_add_ue_mrdc_capabilities) |*val| {
             runtime.ignore(val);
-            try root.encode_UE_MRDC_CapabilityAddXDD_Mode(b, &val.*);
+            try internal.encode_UE_MRDC_CapabilityAddXDD_Mode(b, &val.*);
         }
     }
     if (v.tdd_add_ue_mrdc_capabilities != null) {
         b.setPath("UE_MRDC_Capability.tdd-Add-UE-MRDC-Capabilities");
         if (v.tdd_add_ue_mrdc_capabilities) |*val| {
             runtime.ignore(val);
-            try root.encode_UE_MRDC_CapabilityAddXDD_Mode(b, &val.*);
+            try internal.encode_UE_MRDC_CapabilityAddXDD_Mode(b, &val.*);
         }
     }
     if (v.fr1_add_ue_mrdc_capabilities != null) {
         b.setPath("UE_MRDC_Capability.fr1-Add-UE-MRDC-Capabilities");
         if (v.fr1_add_ue_mrdc_capabilities) |*val| {
             runtime.ignore(val);
-            try root.encode_UE_MRDC_CapabilityAddFRX_Mode(b, &val.*);
+            try internal.encode_UE_MRDC_CapabilityAddFRX_Mode(b, &val.*);
         }
     }
     if (v.fr2_add_ue_mrdc_capabilities != null) {
         b.setPath("UE_MRDC_Capability.fr2-Add-UE-MRDC-Capabilities");
         if (v.fr2_add_ue_mrdc_capabilities) |*val| {
             runtime.ignore(val);
-            try root.encode_UE_MRDC_CapabilityAddFRX_Mode(b, &val.*);
+            try internal.encode_UE_MRDC_CapabilityAddFRX_Mode(b, &val.*);
         }
     }
     if (v.feature_set_combinations != null) {
         b.setPath("UE_MRDC_Capability.featureSetCombinations");
         if (v.feature_set_combinations) |*val| {
             runtime.ignore(val);
-            try runtime.encodeList(b, root.FeatureSetCombination, val.*, 1, root.maxFeatureSetCombinations, false, root.encode_FeatureSetCombination);
+            try runtime.encodeList(b, root.FeatureSetCombination, val.*, 1, root.maxFeatureSetCombinations, false, internal.encode_FeatureSetCombination);
         }
     }
     if (v.pdcp_parameters_mrdc_v1530 != null) {
         b.setPath("UE_MRDC_Capability.pdcp-ParametersMRDC-v1530");
         if (v.pdcp_parameters_mrdc_v1530) |*val| {
             runtime.ignore(val);
-            try root.encode_PDCP_ParametersMRDC(b, &val.*);
+            try internal.encode_PDCP_ParametersMRDC(b, &val.*);
         }
     }
     if ((v.late_non_critical_extension != null or v.late_non_critical_extension_raw != null)) {
@@ -130,7 +148,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const UE_MRDC_Capability) runtime.Err
         } else if (v.late_non_critical_extension) |typed_val| {
             var child_late_non_critical_extension = b.newChild();
             defer child_late_non_critical_extension.deinit();
-            try root.encode_UE_MRDC_Capability_v15g0(&child_late_non_critical_extension, typed_val);
+            try internal.encode_UE_MRDC_Capability_v15g0(&child_late_non_critical_extension, typed_val);
             try b.encodeOctetString(child_late_non_critical_extension.bytes(), 0, -1);
         } else {
             return b.fail(error.ConstraintViolation);
@@ -162,57 +180,57 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!UE_MRDC_Capability {
     const _p_11 = try b.decodeBoolean();
     if (_p_0) {
         b.setPath("UE_MRDC_Capability.measAndMobParametersMRDC");
-        v.meas_and_mob_parameters_mrdc = try root.decode_MeasAndMobParametersMRDC(b);
+        v.meas_and_mob_parameters_mrdc = try internal.decode_MeasAndMobParametersMRDC(b);
     } else {
         v.meas_and_mob_parameters_mrdc = null;
     }
     if (_p_1) {
         b.setPath("UE_MRDC_Capability.phy-ParametersMRDC-v1530");
-        v.phy_parameters_mrdc_v1530 = try root.decode_Phy_ParametersMRDC(b);
+        v.phy_parameters_mrdc_v1530 = try internal.decode_Phy_ParametersMRDC(b);
     } else {
         v.phy_parameters_mrdc_v1530 = null;
     }
     b.setPath("UE_MRDC_Capability.rf-ParametersMRDC");
-    v.rf_parameters_mrdc = try root.decode_RF_ParametersMRDC(b);
+    v.rf_parameters_mrdc = try internal.decode_RF_ParametersMRDC(b);
     if (_p_3) {
         b.setPath("UE_MRDC_Capability.generalParametersMRDC");
-        v.general_parameters_mrdc = try root.decode_GeneralParametersMRDC_XDD_Diff(b);
+        v.general_parameters_mrdc = try internal.decode_GeneralParametersMRDC_XDD_Diff(b);
     } else {
         v.general_parameters_mrdc = null;
     }
     if (_p_4) {
         b.setPath("UE_MRDC_Capability.fdd-Add-UE-MRDC-Capabilities");
-        v.fdd_add_ue_mrdc_capabilities = try root.decode_UE_MRDC_CapabilityAddXDD_Mode(b);
+        v.fdd_add_ue_mrdc_capabilities = try internal.decode_UE_MRDC_CapabilityAddXDD_Mode(b);
     } else {
         v.fdd_add_ue_mrdc_capabilities = null;
     }
     if (_p_5) {
         b.setPath("UE_MRDC_Capability.tdd-Add-UE-MRDC-Capabilities");
-        v.tdd_add_ue_mrdc_capabilities = try root.decode_UE_MRDC_CapabilityAddXDD_Mode(b);
+        v.tdd_add_ue_mrdc_capabilities = try internal.decode_UE_MRDC_CapabilityAddXDD_Mode(b);
     } else {
         v.tdd_add_ue_mrdc_capabilities = null;
     }
     if (_p_6) {
         b.setPath("UE_MRDC_Capability.fr1-Add-UE-MRDC-Capabilities");
-        v.fr1_add_ue_mrdc_capabilities = try root.decode_UE_MRDC_CapabilityAddFRX_Mode(b);
+        v.fr1_add_ue_mrdc_capabilities = try internal.decode_UE_MRDC_CapabilityAddFRX_Mode(b);
     } else {
         v.fr1_add_ue_mrdc_capabilities = null;
     }
     if (_p_7) {
         b.setPath("UE_MRDC_Capability.fr2-Add-UE-MRDC-Capabilities");
-        v.fr2_add_ue_mrdc_capabilities = try root.decode_UE_MRDC_CapabilityAddFRX_Mode(b);
+        v.fr2_add_ue_mrdc_capabilities = try internal.decode_UE_MRDC_CapabilityAddFRX_Mode(b);
     } else {
         v.fr2_add_ue_mrdc_capabilities = null;
     }
     if (_p_8) {
         b.setPath("UE_MRDC_Capability.featureSetCombinations");
-        v.feature_set_combinations = try runtime.decodeList(b, root.FeatureSetCombination, 1, root.maxFeatureSetCombinations, false, root.decode_FeatureSetCombination);
+        v.feature_set_combinations = try runtime.decodeList(b, root.FeatureSetCombination, 1, root.maxFeatureSetCombinations, false, internal.decode_FeatureSetCombination);
     } else {
         v.feature_set_combinations = null;
     }
     if (_p_9) {
         b.setPath("UE_MRDC_Capability.pdcp-ParametersMRDC-v1530");
-        v.pdcp_parameters_mrdc_v1530 = try root.decode_PDCP_ParametersMRDC(b);
+        v.pdcp_parameters_mrdc_v1530 = try internal.decode_PDCP_ParametersMRDC(b);
     } else {
         v.pdcp_parameters_mrdc_v1530 = null;
     }
@@ -222,7 +240,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!UE_MRDC_Capability {
         v.late_non_critical_extension_raw = data_late_non_critical_extension;
         v.late_non_critical_extension_raw_decode_error = null;
         var payload_late_non_critical_extension = b.childNoDiag(data_late_non_critical_extension);
-        const ptr_late_non_critical_extension_val = root.decode_UE_MRDC_Capability_v15g0(&payload_late_non_critical_extension) catch |err| blk: {
+        const ptr_late_non_critical_extension_val = internal.decode_UE_MRDC_Capability_v15g0(&payload_late_non_critical_extension) catch |err| blk: {
                 v.late_non_critical_extension_raw_decode_error = err;
                 v.late_non_critical_extension = null;
             break :blk null;

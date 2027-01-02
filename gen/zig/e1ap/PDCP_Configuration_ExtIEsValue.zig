@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // PDCP_Configuration_ExtIEsValue is a CHOICE type for PDCP_Configuration_ExtIEs values
 pub const PDCP_Configuration_ExtIEsValue = union(enum) {
@@ -16,20 +17,37 @@ pub const PDCP_Configuration_ExtIEsValue = union(enum) {
     pdcpsn_gap_report: *root.PDCPSNGapReport,
     remaining_time_based_r_lc_threshold: *root.Remaining_time_based_rLC_threshold,
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
@@ -50,28 +68,28 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const PDCP_Configuration_ExtIEsValue)
     switch (v.*) {
         .none => {},
         .pdcp_status_report_indication => |payload| {
-            try root.encode_PDCP_StatusReportIndication(b, payload);
+            try internal.encode_PDCP_StatusReportIndication(b, payload);
         },
         .additional_pdc_pduplication_information => |payload| {
-            try root.encode_AdditionalPDCPduplicationInformation(b, payload);
+            try internal.encode_AdditionalPDCPduplicationInformation(b, payload);
         },
         .ehc_parameters => |payload| {
-            try root.encode_EHC_Parameters(b, payload);
+            try internal.encode_EHC_Parameters(b, payload);
         },
         .udc_parameters => |payload| {
-            try root.encode_UDC_Parameters(b, payload);
+            try internal.encode_UDC_Parameters(b, payload);
         },
         .discard_timer_extended => |payload| {
-            try root.encode_DiscardTimerExtended(b, payload);
+            try internal.encode_DiscardTimerExtended(b, payload);
         },
         .ps_ibased_discard_timer => |payload| {
-            try root.encode_PSIbasedDiscardTimer(b, payload);
+            try internal.encode_PSIbasedDiscardTimer(b, payload);
         },
         .pdcpsn_gap_report => |payload| {
-            try root.encode_PDCPSNGapReport(b, payload);
+            try internal.encode_PDCPSNGapReport(b, payload);
         },
         .remaining_time_based_r_lc_threshold => |payload| {
-            try root.encode_Remaining_time_based_rLC_threshold(b, payload);
+            try internal.encode_Remaining_time_based_rLC_threshold(b, payload);
         },
     }
 }
@@ -85,7 +103,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!PDCP_Configuration_ExtIEsVa
         0 => {
             if (b.encoding == .aper) b.alignToByte();
             var val_tmp: root.PDCP_StatusReportIndication = undefined;
-            val_tmp = try root.decode_PDCP_StatusReportIndication(b);
+            val_tmp = try internal.decode_PDCP_StatusReportIndication(b);
             const ptr = try b.create(root.PDCP_StatusReportIndication);
             ptr.* = val_tmp;
             return .{ .pdcp_status_report_indication = ptr };
@@ -93,7 +111,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!PDCP_Configuration_ExtIEsVa
         1 => {
             if (b.encoding == .aper) b.alignToByte();
             var val_tmp: root.AdditionalPDCPduplicationInformation = undefined;
-            val_tmp = try root.decode_AdditionalPDCPduplicationInformation(b);
+            val_tmp = try internal.decode_AdditionalPDCPduplicationInformation(b);
             const ptr = try b.create(root.AdditionalPDCPduplicationInformation);
             ptr.* = val_tmp;
             return .{ .additional_pdc_pduplication_information = ptr };
@@ -101,7 +119,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!PDCP_Configuration_ExtIEsVa
         2 => {
             if (b.encoding == .aper) b.alignToByte();
             var val_tmp: root.EHC_Parameters = undefined;
-            val_tmp = try root.decode_EHC_Parameters(b);
+            val_tmp = try internal.decode_EHC_Parameters(b);
             const ptr = try b.create(root.EHC_Parameters);
             ptr.* = val_tmp;
             return .{ .ehc_parameters = ptr };
@@ -109,7 +127,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!PDCP_Configuration_ExtIEsVa
         3 => {
             if (b.encoding == .aper) b.alignToByte();
             var val_tmp: root.UDC_Parameters = undefined;
-            val_tmp = try root.decode_UDC_Parameters(b);
+            val_tmp = try internal.decode_UDC_Parameters(b);
             const ptr = try b.create(root.UDC_Parameters);
             ptr.* = val_tmp;
             return .{ .udc_parameters = ptr };
@@ -117,7 +135,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!PDCP_Configuration_ExtIEsVa
         4 => {
             if (b.encoding == .aper) b.alignToByte();
             var val_tmp: root.DiscardTimerExtended = undefined;
-            val_tmp = try root.decode_DiscardTimerExtended(b);
+            val_tmp = try internal.decode_DiscardTimerExtended(b);
             const ptr = try b.create(root.DiscardTimerExtended);
             ptr.* = val_tmp;
             return .{ .discard_timer_extended = ptr };
@@ -125,7 +143,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!PDCP_Configuration_ExtIEsVa
         5 => {
             if (b.encoding == .aper) b.alignToByte();
             var val_tmp: root.PSIbasedDiscardTimer = undefined;
-            val_tmp = try root.decode_PSIbasedDiscardTimer(b);
+            val_tmp = try internal.decode_PSIbasedDiscardTimer(b);
             const ptr = try b.create(root.PSIbasedDiscardTimer);
             ptr.* = val_tmp;
             return .{ .ps_ibased_discard_timer = ptr };
@@ -133,7 +151,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!PDCP_Configuration_ExtIEsVa
         6 => {
             if (b.encoding == .aper) b.alignToByte();
             var val_tmp: root.PDCPSNGapReport = undefined;
-            val_tmp = try root.decode_PDCPSNGapReport(b);
+            val_tmp = try internal.decode_PDCPSNGapReport(b);
             const ptr = try b.create(root.PDCPSNGapReport);
             ptr.* = val_tmp;
             return .{ .pdcpsn_gap_report = ptr };
@@ -141,7 +159,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!PDCP_Configuration_ExtIEsVa
         7 => {
             if (b.encoding == .aper) b.alignToByte();
             var val_tmp: root.Remaining_time_based_rLC_threshold = undefined;
-            val_tmp = try root.decode_Remaining_time_based_rLC_threshold(b);
+            val_tmp = try internal.decode_Remaining_time_based_rLC_threshold(b);
             const ptr = try b.create(root.Remaining_time_based_rLC_threshold);
             ptr.* = val_tmp;
             return .{ .remaining_time_based_r_lc_threshold = ptr };

@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // AdditionalDRBSetupInfoList is a SEQUENCE OF type
 pub const AdditionalDRBSetupInfoList = []root.AdditionalDRBsToBeSetupInfo_Item;
@@ -11,7 +12,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const AdditionalDRBSetupInfoList) run
     b.setPath("AdditionalDRBSetupInfoList");
     try runtime.encodeList(b, root.AdditionalDRBsToBeSetupInfo_Item, v.*, 1, root.maxnoofDRBs, false, struct {
         fn item(enc: *runtime.Encoder, item_val: *const root.AdditionalDRBsToBeSetupInfo_Item) runtime.Error!void {
-            try root.encode_AdditionalDRBsToBeSetupInfo_Item(enc, &item_val.*);
+            try internal.encode_AdditionalDRBsToBeSetupInfo_Item(enc, &item_val.*);
         }
     }.item);
 }
@@ -22,7 +23,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!AdditionalDRBSetupInfoList 
     b.setPath("AdditionalDRBSetupInfoList");
     return try runtime.decodeList(b, root.AdditionalDRBsToBeSetupInfo_Item, 1, root.maxnoofDRBs, false, struct {
         fn item(dec: *runtime.Decoder) runtime.Error!root.AdditionalDRBsToBeSetupInfo_Item {
-            return try root.decode_AdditionalDRBsToBeSetupInfo_Item(dec);
+            return try internal.decode_AdditionalDRBsToBeSetupInfo_Item(dec);
         }
     }.item);
 }

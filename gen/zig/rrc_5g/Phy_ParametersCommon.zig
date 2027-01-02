@@ -3,123 +3,228 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
+
+pub const Phy_ParametersCommon_Csi_RS_CFRA_ForHO = enum(i64) { supported = 0, };
+pub const Phy_ParametersCommon_DynamicPRB_BundlingDL = enum(i64) { supported = 0, };
+pub const Phy_ParametersCommon_Sp_CSI_ReportPUCCH = enum(i64) { supported = 0, };
+pub const Phy_ParametersCommon_Sp_CSI_ReportPUSCH = enum(i64) { supported = 0, };
+pub const Phy_ParametersCommon_Nzp_CSI_RS_IntefMgmt = enum(i64) { supported = 0, };
+pub const Phy_ParametersCommon_Type2_SP_CSI_Feedback_LongPUCCH = enum(i64) { supported = 0, };
+pub const Phy_ParametersCommon_PrecoderGranularityCORESET = enum(i64) { supported = 0, };
+pub const Phy_ParametersCommon_DynamicHARQ_ACK_Codebook = enum(i64) { supported = 0, };
+pub const Phy_ParametersCommon_SemiStaticHARQ_ACK_Codebook = enum(i64) { supported = 0, };
+pub const Phy_ParametersCommon_SpatialBundlingHARQ_ACK = enum(i64) { supported = 0, };
+pub const Phy_ParametersCommon_DynamicBetaOffsetInd_HARQ_ACK_CSI = enum(i64) { supported = 0, };
+pub const Phy_ParametersCommon_Pucch_Repetition_F1_3_4 = enum(i64) { supported = 0, };
+pub const Phy_ParametersCommon_Ra_Type0_PUSCH = enum(i64) { supported = 0, };
+pub const Phy_ParametersCommon_DynamicSwitchRA_Type0_1_PDSCH = enum(i64) { supported = 0, };
+pub const Phy_ParametersCommon_DynamicSwitchRA_Type0_1_PUSCH = enum(i64) { supported = 0, };
+pub const Phy_ParametersCommon_Pdsch_MappingTypeA = enum(i64) { supported = 0, };
+pub const Phy_ParametersCommon_Pdsch_MappingTypeB = enum(i64) { supported = 0, };
+pub const Phy_ParametersCommon_InterleavingVRB_ToPRB_PDSCH = enum(i64) { supported = 0, };
+pub const Phy_ParametersCommon_InterSlotFreqHopping_PUSCH = enum(i64) { supported = 0, };
+pub const Phy_ParametersCommon_Type1_PUSCH_RepetitionMultiSlots = enum(i64) { supported = 0, };
+pub const Phy_ParametersCommon_Type2_PUSCH_RepetitionMultiSlots = enum(i64) { supported = 0, };
+pub const Phy_ParametersCommon_Pusch_RepetitionMultiSlots = enum(i64) { supported = 0, };
+pub const Phy_ParametersCommon_Pdsch_RepetitionMultiSlots = enum(i64) { supported = 0, };
+pub const Phy_ParametersCommon_DownlinkSPS = enum(i64) { supported = 0, };
+pub const Phy_ParametersCommon_ConfiguredUL_GrantType1 = enum(i64) { supported = 0, };
+pub const Phy_ParametersCommon_ConfiguredUL_GrantType2 = enum(i64) { supported = 0, };
+pub const Phy_ParametersCommon_Pre_EmptIndication_DL = enum(i64) { supported = 0, };
+pub const Phy_ParametersCommon_Cbg_TransIndication_DL = enum(i64) { supported = 0, };
+pub const Phy_ParametersCommon_Cbg_TransIndication_UL = enum(i64) { supported = 0, };
+pub const Phy_ParametersCommon_Cbg_FlushIndication_DL = enum(i64) { supported = 0, };
+pub const Phy_ParametersCommon_DynamicHARQ_ACK_CodeB_CBG_Retx_DL = enum(i64) { supported = 0, };
+pub const Phy_ParametersCommon_RateMatchingResrcSetSemi_Static = enum(i64) { supported = 0, };
+pub const Phy_ParametersCommon_RateMatchingResrcSetDynamic = enum(i64) { supported = 0, };
+pub const Phy_ParametersCommon_Bwp_SwitchingDelay = enum(i64) { type1 = 0, type2 = 1, };
+pub const Phy_ParametersCommon_Dummy = enum(i64) { supported = 0, };
+pub const Phy_ParametersCommon_MaxNumberSearchSpaces = enum(i64) { n10 = 0, };
+pub const Phy_ParametersCommon_RateMatchingCtrlResrcSetDynamic = enum(i64) { supported = 0, };
+pub const Phy_ParametersCommon_MaxLayersMIMO_Indication = enum(i64) { supported = 0, };
+pub const Phy_ParametersCommon_TwoStepRACH_r16 = enum(i64) { supported = 0, };
+pub const Phy_ParametersCommon_Dci_Format1_2And0_2_r16 = enum(i64) { supported = 0, };
+pub const Phy_ParametersCommon_MonitoringDCI_SameSearchSpace_r16 = enum(i64) { supported = 0, };
+pub const Phy_ParametersCommon_Type2_CG_ReleaseDCI_0_1_r16 = enum(i64) { supported = 0, };
+pub const Phy_ParametersCommon_Type2_CG_ReleaseDCI_0_2_r16 = enum(i64) { supported = 0, };
+pub const Phy_ParametersCommon_Sps_ReleaseDCI_1_1_r16 = enum(i64) { supported = 0, };
+pub const Phy_ParametersCommon_Sps_ReleaseDCI_1_2_r16 = enum(i64) { supported = 0, };
+pub const Phy_ParametersCommon_Csi_TriggerStateNon_ActiveBWP_r16 = enum(i64) { supported = 0, };
+pub const Phy_ParametersCommon_SeparateSMTC_InterIAB_Support_r16 = enum(i64) { supported = 0, };
+pub const Phy_ParametersCommon_SeparateRACH_IAB_Support_r16 = enum(i64) { supported = 0, };
+pub const Phy_ParametersCommon_Ul_flexibleDL_SlotFormatSemiStatic_IAB_r16 = enum(i64) { supported = 0, };
+pub const Phy_ParametersCommon_Ul_flexibleDL_SlotFormatDynamics_IAB_r16 = enum(i64) { supported = 0, };
+pub const Phy_ParametersCommon_Dft_S_OFDM_WaveformUL_IAB_r16 = enum(i64) { supported = 0, };
+pub const Phy_ParametersCommon_Dci_25_AI_RNTI_Support_IAB_r16 = enum(i64) { supported = 0, };
+pub const Phy_ParametersCommon_T_DeltaReceptionSupport_IAB_r16 = enum(i64) { supported = 0, };
+pub const Phy_ParametersCommon_GuardSymbolReportReception_IAB_r16 = enum(i64) { supported = 0, };
+pub const Phy_ParametersCommon_HarqACK_CB_SpatialBundlingPUCCH_Group_r16 = enum(i64) { supported = 0, };
+pub const Phy_ParametersCommon_MaxNumberSRS_PosPathLossEstimateAllServingCells_r16 = enum(i64) { n1 = 0, n4 = 1, n8 = 2, n16 = 3, };
+pub const Phy_ParametersCommon_ExtendedCG_Periodicities_r16 = enum(i64) { supported = 0, };
+pub const Phy_ParametersCommon_ExtendedSPS_Periodicities_r16 = enum(i64) { supported = 0, };
+pub const Phy_ParametersCommon_Dci_DL_PriorityIndicator_r16 = enum(i64) { supported = 0, };
+pub const Phy_ParametersCommon_Dci_UL_PriorityIndicator_r16 = enum(i64) { supported = 0, };
+pub const Phy_ParametersCommon_MaxNumberPathlossRS_Update_r16 = enum(i64) { n4 = 0, n8 = 1, n16 = 2, n32 = 3, n64 = 4, };
+pub const Phy_ParametersCommon_Type2_HARQ_ACK_Codebook_r16 = enum(i64) { supported = 0, };
+pub const Phy_ParametersCommon_HarqACK_jointMultiDCI_MultiTRP_r16 = enum(i64) { supported = 0, };
+pub const Phy_ParametersCommon_TargetSMTC_SCG_r16 = enum(i64) { supported = 0, };
+pub const Phy_ParametersCommon_SupportRepetitionZeroOffsetRV_r16 = enum(i64) { supported = 0, };
+pub const Phy_ParametersCommon_Cbg_TransInOrderPUSCH_UL_r16 = enum(i64) { supported = 0, };
+pub const Phy_ParametersCommon_SupportRetx_Diff_CoresetPool_Multi_DCI_TRP_r16 = enum(i64) { not_supported = 0, };
+pub const Phy_ParametersCommon_Pdcch_MonitoringAnyOccasionsWithSpanGapCrossCarrierSch_r16 = enum(i64) { mode2 = 0, mode3 = 1, };
+pub const Phy_ParametersCommon_NewBeamIdentifications2PortCSI_RS_r16 = enum(i64) { supported = 0, };
+pub const Phy_ParametersCommon_PathlossEstimation2PortCSI_RS_r16 = enum(i64) { supported = 0, };
+pub const Phy_ParametersCommon_Mux_HARQ_ACK_withoutPUCCH_onPUSCH_r16 = enum(i64) { supported = 0, };
+pub const Phy_ParametersCommon_GuardSymbolReportReception_IAB_r17 = enum(i64) { supported = 0, };
+pub const Phy_ParametersCommon_Restricted_IAB_DU_BeamReception_r17 = enum(i64) { supported = 0, };
+pub const Phy_ParametersCommon_Recommended_IAB_MT_BeamTransmission_r17 = enum(i64) { supported = 0, };
+pub const Phy_ParametersCommon_Case6_TimingAlignmentReception_IAB_r17 = enum(i64) { supported = 0, };
+pub const Phy_ParametersCommon_Case7_TimingAlignmentReception_IAB_r17 = enum(i64) { supported = 0, };
+pub const Phy_ParametersCommon_Dl_tx_PowerAdjustment_IAB_r17 = enum(i64) { supported = 0, };
+pub const Phy_ParametersCommon_Desired_ul_tx_PowerAdjustment_r17 = enum(i64) { supported = 0, };
+pub const Phy_ParametersCommon_Fdm_SoftResourceAvailability_DynamicIndication_r17 = enum(i64) { supported = 0, };
+pub const Phy_ParametersCommon_Updated_T_DeltaRangeRecption_r17 = enum(i64) { supported = 0, };
+pub const Phy_ParametersCommon_SlotBasedDynamicPUCCH_Rep_r17 = enum(i64) { supported = 0, };
+pub const Phy_ParametersCommon_MTRP_PDCCH_singleSpan_r17 = enum(i64) { supported = 0, };
+pub const Phy_ParametersCommon_SupportedActivatedPRS_ProcessingWindow_r17 = enum(i64) { n2 = 0, n3 = 1, n4 = 2, };
+pub const Phy_ParametersCommon_Cg_TimeDomainAllocationExtension_r17 = enum(i64) { supported = 0, };
+pub const Phy_ParametersCommon_Ta_BasedPDC_TN_NonSharedSpectrumChAccess_r17 = enum(i64) { supported = 0, };
+pub const Phy_ParametersCommon_DirectionalCollisionDC_IAB_r17 = enum(i64) { supported = 0, };
 
 // Phy_ParametersCommon is a SEQUENCE type
 pub const Phy_ParametersCommon = struct {
-    csi_rs_cfra_for_ho: ?i64 = null,
-    dynamic_prb_bundling_dl: ?i64 = null,
-    sp_csi_report_pucch: ?i64 = null,
-    sp_csi_report_pusch: ?i64 = null,
-    nzp_csi_rs_intef_mgmt: ?i64 = null,
-    type2_sp_csi_feedback_long_pucch: ?i64 = null,
-    precoder_granularity_coreset: ?i64 = null,
-    dynamic_harq_ack_codebook: ?i64 = null,
-    semi_static_harq_ack_codebook: ?i64 = null,
-    spatial_bundling_harq_ack: ?i64 = null,
-    dynamic_beta_offset_ind_harq_ack_csi: ?i64 = null,
-    pucch_repetition_f1_3_4: ?i64 = null,
-    ra_type0_pusch: ?i64 = null,
-    dynamic_switch_ra_type0_1_pdsch: ?i64 = null,
-    dynamic_switch_ra_type0_1_pusch: ?i64 = null,
-    pdsch_mapping_type_a: ?i64 = null,
-    pdsch_mapping_type_b: ?i64 = null,
-    interleaving_vrb_to_prb_pdsch: ?i64 = null,
-    inter_slot_freq_hopping_pusch: ?i64 = null,
-    type1_pusch_repetition_multi_slots: ?i64 = null,
-    type2_pusch_repetition_multi_slots: ?i64 = null,
-    pusch_repetition_multi_slots: ?i64 = null,
-    pdsch_repetition_multi_slots: ?i64 = null,
-    downlink_sps: ?i64 = null,
-    configured_ul_grant_type1: ?i64 = null,
-    configured_ul_grant_type2: ?i64 = null,
-    pre_empt_indication_dl: ?i64 = null,
-    cbg_trans_indication_dl: ?i64 = null,
-    cbg_trans_indication_ul: ?i64 = null,
-    cbg_flush_indication_dl: ?i64 = null,
-    dynamic_harq_ack_code_b_cbg_retx_dl: ?i64 = null,
-    rate_matching_resrc_set_semi_static: ?i64 = null,
-    rate_matching_resrc_set_dynamic: ?i64 = null,
-    bwp_switching_delay: ?i64 = null,
-    dummy: ?i64 = null,
-    max_number_search_spaces: ?i64 = null,
-    rate_matching_ctrl_resrc_set_dynamic: ?i64 = null,
-    max_layers_mimo_indication: ?i64 = null,
+    csi_rs_cfra_for_ho: ?Phy_ParametersCommon_Csi_RS_CFRA_ForHO = null,
+    dynamic_prb_bundling_dl: ?Phy_ParametersCommon_DynamicPRB_BundlingDL = null,
+    sp_csi_report_pucch: ?Phy_ParametersCommon_Sp_CSI_ReportPUCCH = null,
+    sp_csi_report_pusch: ?Phy_ParametersCommon_Sp_CSI_ReportPUSCH = null,
+    nzp_csi_rs_intef_mgmt: ?Phy_ParametersCommon_Nzp_CSI_RS_IntefMgmt = null,
+    type2_sp_csi_feedback_long_pucch: ?Phy_ParametersCommon_Type2_SP_CSI_Feedback_LongPUCCH = null,
+    precoder_granularity_coreset: ?Phy_ParametersCommon_PrecoderGranularityCORESET = null,
+    dynamic_harq_ack_codebook: ?Phy_ParametersCommon_DynamicHARQ_ACK_Codebook = null,
+    semi_static_harq_ack_codebook: ?Phy_ParametersCommon_SemiStaticHARQ_ACK_Codebook = null,
+    spatial_bundling_harq_ack: ?Phy_ParametersCommon_SpatialBundlingHARQ_ACK = null,
+    dynamic_beta_offset_ind_harq_ack_csi: ?Phy_ParametersCommon_DynamicBetaOffsetInd_HARQ_ACK_CSI = null,
+    pucch_repetition_f1_3_4: ?Phy_ParametersCommon_Pucch_Repetition_F1_3_4 = null,
+    ra_type0_pusch: ?Phy_ParametersCommon_Ra_Type0_PUSCH = null,
+    dynamic_switch_ra_type0_1_pdsch: ?Phy_ParametersCommon_DynamicSwitchRA_Type0_1_PDSCH = null,
+    dynamic_switch_ra_type0_1_pusch: ?Phy_ParametersCommon_DynamicSwitchRA_Type0_1_PUSCH = null,
+    pdsch_mapping_type_a: ?Phy_ParametersCommon_Pdsch_MappingTypeA = null,
+    pdsch_mapping_type_b: ?Phy_ParametersCommon_Pdsch_MappingTypeB = null,
+    interleaving_vrb_to_prb_pdsch: ?Phy_ParametersCommon_InterleavingVRB_ToPRB_PDSCH = null,
+    inter_slot_freq_hopping_pusch: ?Phy_ParametersCommon_InterSlotFreqHopping_PUSCH = null,
+    type1_pusch_repetition_multi_slots: ?Phy_ParametersCommon_Type1_PUSCH_RepetitionMultiSlots = null,
+    type2_pusch_repetition_multi_slots: ?Phy_ParametersCommon_Type2_PUSCH_RepetitionMultiSlots = null,
+    pusch_repetition_multi_slots: ?Phy_ParametersCommon_Pusch_RepetitionMultiSlots = null,
+    pdsch_repetition_multi_slots: ?Phy_ParametersCommon_Pdsch_RepetitionMultiSlots = null,
+    downlink_sps: ?Phy_ParametersCommon_DownlinkSPS = null,
+    configured_ul_grant_type1: ?Phy_ParametersCommon_ConfiguredUL_GrantType1 = null,
+    configured_ul_grant_type2: ?Phy_ParametersCommon_ConfiguredUL_GrantType2 = null,
+    pre_empt_indication_dl: ?Phy_ParametersCommon_Pre_EmptIndication_DL = null,
+    cbg_trans_indication_dl: ?Phy_ParametersCommon_Cbg_TransIndication_DL = null,
+    cbg_trans_indication_ul: ?Phy_ParametersCommon_Cbg_TransIndication_UL = null,
+    cbg_flush_indication_dl: ?Phy_ParametersCommon_Cbg_FlushIndication_DL = null,
+    dynamic_harq_ack_code_b_cbg_retx_dl: ?Phy_ParametersCommon_DynamicHARQ_ACK_CodeB_CBG_Retx_DL = null,
+    rate_matching_resrc_set_semi_static: ?Phy_ParametersCommon_RateMatchingResrcSetSemi_Static = null,
+    rate_matching_resrc_set_dynamic: ?Phy_ParametersCommon_RateMatchingResrcSetDynamic = null,
+    bwp_switching_delay: ?Phy_ParametersCommon_Bwp_SwitchingDelay = null,
+    dummy: ?Phy_ParametersCommon_Dummy = null,
+    max_number_search_spaces: ?Phy_ParametersCommon_MaxNumberSearchSpaces = null,
+    rate_matching_ctrl_resrc_set_dynamic: ?Phy_ParametersCommon_RateMatchingCtrlResrcSetDynamic = null,
+    max_layers_mimo_indication: ?Phy_ParametersCommon_MaxLayersMIMO_Indication = null,
     sp_cell_placement: ?root.CarrierAggregationVariant = null,
-    two_step_rach_r16: ?i64 = null,
-    dci_format1_2_and0_2_r16: ?i64 = null,
-    monitoring_dci_same_search_space_r16: ?i64 = null,
-    type2_cg_release_dci_0_1_r16: ?i64 = null,
-    type2_cg_release_dci_0_2_r16: ?i64 = null,
-    sps_release_dci_1_1_r16: ?i64 = null,
-    sps_release_dci_1_2_r16: ?i64 = null,
-    csi_trigger_state_non_active_bwp_r16: ?i64 = null,
-    separate_smtc_inter_iab_support_r16: ?i64 = null,
-    separate_rach_iab_support_r16: ?i64 = null,
-    ul_flexible_dl_slot_format_semi_static_iab_r16: ?i64 = null,
-    ul_flexible_dl_slot_format_dynamics_iab_r16: ?i64 = null,
-    dft_s_ofdm_waveform_ul_iab_r16: ?i64 = null,
-    dci_25_ai_rnti_support_iab_r16: ?i64 = null,
-    t_delta_reception_support_iab_r16: ?i64 = null,
-    guard_symbol_report_reception_iab_r16: ?i64 = null,
-    harq_ack_cb_spatial_bundling_pucch_group_r16: ?i64 = null,
+    two_step_rach_r16: ?Phy_ParametersCommon_TwoStepRACH_r16 = null,
+    dci_format1_2_and0_2_r16: ?Phy_ParametersCommon_Dci_Format1_2And0_2_r16 = null,
+    monitoring_dci_same_search_space_r16: ?Phy_ParametersCommon_MonitoringDCI_SameSearchSpace_r16 = null,
+    type2_cg_release_dci_0_1_r16: ?Phy_ParametersCommon_Type2_CG_ReleaseDCI_0_1_r16 = null,
+    type2_cg_release_dci_0_2_r16: ?Phy_ParametersCommon_Type2_CG_ReleaseDCI_0_2_r16 = null,
+    sps_release_dci_1_1_r16: ?Phy_ParametersCommon_Sps_ReleaseDCI_1_1_r16 = null,
+    sps_release_dci_1_2_r16: ?Phy_ParametersCommon_Sps_ReleaseDCI_1_2_r16 = null,
+    csi_trigger_state_non_active_bwp_r16: ?Phy_ParametersCommon_Csi_TriggerStateNon_ActiveBWP_r16 = null,
+    separate_smtc_inter_iab_support_r16: ?Phy_ParametersCommon_SeparateSMTC_InterIAB_Support_r16 = null,
+    separate_rach_iab_support_r16: ?Phy_ParametersCommon_SeparateRACH_IAB_Support_r16 = null,
+    ul_flexible_dl_slot_format_semi_static_iab_r16: ?Phy_ParametersCommon_Ul_flexibleDL_SlotFormatSemiStatic_IAB_r16 = null,
+    ul_flexible_dl_slot_format_dynamics_iab_r16: ?Phy_ParametersCommon_Ul_flexibleDL_SlotFormatDynamics_IAB_r16 = null,
+    dft_s_ofdm_waveform_ul_iab_r16: ?Phy_ParametersCommon_Dft_S_OFDM_WaveformUL_IAB_r16 = null,
+    dci_25_ai_rnti_support_iab_r16: ?Phy_ParametersCommon_Dci_25_AI_RNTI_Support_IAB_r16 = null,
+    t_delta_reception_support_iab_r16: ?Phy_ParametersCommon_T_DeltaReceptionSupport_IAB_r16 = null,
+    guard_symbol_report_reception_iab_r16: ?Phy_ParametersCommon_GuardSymbolReportReception_IAB_r16 = null,
+    harq_ack_cb_spatial_bundling_pucch_group_r16: ?Phy_ParametersCommon_HarqACK_CB_SpatialBundlingPUCCH_Group_r16 = null,
     cross_slot_scheduling_r16: ?root.Phy_ParametersCommon_CrossSlotScheduling_r16 = null,
-    max_number_srs_pos_path_loss_estimate_all_serving_cells_r16: ?i64 = null,
-    extended_cg_periodicities_r16: ?i64 = null,
-    extended_sps_periodicities_r16: ?i64 = null,
+    max_number_srs_pos_path_loss_estimate_all_serving_cells_r16: ?Phy_ParametersCommon_MaxNumberSRS_PosPathLossEstimateAllServingCells_r16 = null,
+    extended_cg_periodicities_r16: ?Phy_ParametersCommon_ExtendedCG_Periodicities_r16 = null,
+    extended_sps_periodicities_r16: ?Phy_ParametersCommon_ExtendedSPS_Periodicities_r16 = null,
     codebook_variants_list_r16: ?root.CodebookVariantsList_r16 = null,
     pusch_repetition_type_a_r16: ?root.Phy_ParametersCommon_Pusch_RepetitionTypeA_r16 = null,
-    dci_dl_priority_indicator_r16: ?i64 = null,
-    dci_ul_priority_indicator_r16: ?i64 = null,
-    max_number_pathloss_rs_update_r16: ?i64 = null,
-    type2_harq_ack_codebook_r16: ?i64 = null,
+    dci_dl_priority_indicator_r16: ?Phy_ParametersCommon_Dci_DL_PriorityIndicator_r16 = null,
+    dci_ul_priority_indicator_r16: ?Phy_ParametersCommon_Dci_UL_PriorityIndicator_r16 = null,
+    max_number_pathloss_rs_update_r16: ?Phy_ParametersCommon_MaxNumberPathlossRS_Update_r16 = null,
+    type2_harq_ack_codebook_r16: ?Phy_ParametersCommon_Type2_HARQ_ACK_Codebook_r16 = null,
     max_total_resources_for_across_freq_ranges_r16: ?root.Phy_ParametersCommon_MaxTotalResourcesForAcrossFreqRanges_r16 = null,
     harq_ack_separate_multi_dci_multi_trp_r16: ?root.Phy_ParametersCommon_HarqACK_separateMultiDCI_MultiTRP_r16 = null,
-    harq_ack_joint_multi_dci_multi_trp_r16: ?i64 = null,
+    harq_ack_joint_multi_dci_multi_trp_r16: ?Phy_ParametersCommon_HarqACK_jointMultiDCI_MultiTRP_r16 = null,
     bwp_switching_multi_c_cs_r16: ?root.Phy_ParametersCommon_Bwp_SwitchingMultiCCs_r16 = null,
-    target_smtc_scg_r16: ?i64 = null,
-    support_repetition_zero_offset_rv_r16: ?i64 = null,
-    cbg_trans_in_order_pusch_ul_r16: ?i64 = null,
+    target_smtc_scg_r16: ?Phy_ParametersCommon_TargetSMTC_SCG_r16 = null,
+    support_repetition_zero_offset_rv_r16: ?Phy_ParametersCommon_SupportRepetitionZeroOffsetRV_r16 = null,
+    cbg_trans_in_order_pusch_ul_r16: ?Phy_ParametersCommon_Cbg_TransInOrderPUSCH_UL_r16 = null,
     bwp_switching_multi_dormancy_c_cs_r16: ?root.Phy_ParametersCommon_Bwp_SwitchingMultiDormancyCCs_r16 = null,
-    support_retx_diff_coreset_pool_multi_dci_trp_r16: ?i64 = null,
-    pdcch_monitoring_any_occasions_with_span_gap_cross_carrier_sch_r16: ?i64 = null,
-    new_beam_identifications2_port_csi_rs_r16: ?i64 = null,
-    pathloss_estimation2_port_csi_rs_r16: ?i64 = null,
-    mux_harq_ack_without_pucch_on_pusch_r16: ?i64 = null,
-    guard_symbol_report_reception_iab_r17: ?i64 = null,
-    restricted_iab_du_beam_reception_r17: ?i64 = null,
-    recommended_iab_mt_beam_transmission_r17: ?i64 = null,
-    case6_timing_alignment_reception_iab_r17: ?i64 = null,
-    case7_timing_alignment_reception_iab_r17: ?i64 = null,
-    dl_tx_power_adjustment_iab_r17: ?i64 = null,
-    desired_ul_tx_power_adjustment_r17: ?i64 = null,
-    fdm_soft_resource_availability_dynamic_indication_r17: ?i64 = null,
-    updated_t_delta_range_recption_r17: ?i64 = null,
-    slot_based_dynamic_pucch_rep_r17: ?i64 = null,
+    support_retx_diff_coreset_pool_multi_dci_trp_r16: ?Phy_ParametersCommon_SupportRetx_Diff_CoresetPool_Multi_DCI_TRP_r16 = null,
+    pdcch_monitoring_any_occasions_with_span_gap_cross_carrier_sch_r16: ?Phy_ParametersCommon_Pdcch_MonitoringAnyOccasionsWithSpanGapCrossCarrierSch_r16 = null,
+    new_beam_identifications2_port_csi_rs_r16: ?Phy_ParametersCommon_NewBeamIdentifications2PortCSI_RS_r16 = null,
+    pathloss_estimation2_port_csi_rs_r16: ?Phy_ParametersCommon_PathlossEstimation2PortCSI_RS_r16 = null,
+    mux_harq_ack_without_pucch_on_pusch_r16: ?Phy_ParametersCommon_Mux_HARQ_ACK_withoutPUCCH_onPUSCH_r16 = null,
+    guard_symbol_report_reception_iab_r17: ?Phy_ParametersCommon_GuardSymbolReportReception_IAB_r17 = null,
+    restricted_iab_du_beam_reception_r17: ?Phy_ParametersCommon_Restricted_IAB_DU_BeamReception_r17 = null,
+    recommended_iab_mt_beam_transmission_r17: ?Phy_ParametersCommon_Recommended_IAB_MT_BeamTransmission_r17 = null,
+    case6_timing_alignment_reception_iab_r17: ?Phy_ParametersCommon_Case6_TimingAlignmentReception_IAB_r17 = null,
+    case7_timing_alignment_reception_iab_r17: ?Phy_ParametersCommon_Case7_TimingAlignmentReception_IAB_r17 = null,
+    dl_tx_power_adjustment_iab_r17: ?Phy_ParametersCommon_Dl_tx_PowerAdjustment_IAB_r17 = null,
+    desired_ul_tx_power_adjustment_r17: ?Phy_ParametersCommon_Desired_ul_tx_PowerAdjustment_r17 = null,
+    fdm_soft_resource_availability_dynamic_indication_r17: ?Phy_ParametersCommon_Fdm_SoftResourceAvailability_DynamicIndication_r17 = null,
+    updated_t_delta_range_recption_r17: ?Phy_ParametersCommon_Updated_T_DeltaRangeRecption_r17 = null,
+    slot_based_dynamic_pucch_rep_r17: ?Phy_ParametersCommon_SlotBasedDynamicPUCCH_Rep_r17 = null,
     sps_harq_ack_deferral_r17: ?root.Phy_ParametersCommon_Sps_HARQ_ACK_Deferral_r17 = null,
     unified_joint_tci_common_update_r17: ?i64 = null,
-    mtrp_pdcch_single_span_r17: ?i64 = null,
-    supported_activated_prs_processing_window_r17: ?i64 = null,
-    cg_time_domain_allocation_extension_r17: ?i64 = null,
-    ta_based_pdc_tn_non_shared_spectrum_ch_access_r17: ?i64 = null,
-    directional_collision_dc_iab_r17: ?i64 = null,
+    mtrp_pdcch_single_span_r17: ?Phy_ParametersCommon_MTRP_PDCCH_singleSpan_r17 = null,
+    supported_activated_prs_processing_window_r17: ?Phy_ParametersCommon_SupportedActivatedPRS_ProcessingWindow_r17 = null,
+    cg_time_domain_allocation_extension_r17: ?Phy_ParametersCommon_Cg_TimeDomainAllocationExtension_r17 = null,
+    ta_based_pdc_tn_non_shared_spectrum_ch_access_r17: ?Phy_ParametersCommon_Ta_BasedPDC_TN_NonSharedSpectrumChAccess_r17 = null,
+    directional_collision_dc_iab_r17: ?Phy_ParametersCommon_DirectionalCollisionDC_IAB_r17 = null,
     unknown_extension_payloads: []?[]u8 = &.{},
     unknown_extension_raw: runtime.BitString = .{},
     pub fn useTypedExtensions(self: *@This()) void { self.unknown_extension_raw = .{}; }
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
@@ -227,238 +332,272 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const Phy_ParametersCommon) runtime.E
         b.setPath("Phy_ParametersCommon.csi-RS-CFRA-ForHO");
         if (v.csi_rs_cfra_for_ho) |*val| {
             runtime.ignore(val);
-            try b.encodeEnumerated(@as(i64, val.*), 1);
+            const _enum_int_1276: i64 = @intFromEnum(val.*);
+            try b.encodeEnumerated(_enum_int_1276, 1);
         }
     }
     if (v.dynamic_prb_bundling_dl != null) {
         b.setPath("Phy_ParametersCommon.dynamicPRB-BundlingDL");
         if (v.dynamic_prb_bundling_dl) |*val| {
             runtime.ignore(val);
-            try b.encodeEnumerated(@as(i64, val.*), 1);
+            const _enum_int_1277: i64 = @intFromEnum(val.*);
+            try b.encodeEnumerated(_enum_int_1277, 1);
         }
     }
     if (v.sp_csi_report_pucch != null) {
         b.setPath("Phy_ParametersCommon.sp-CSI-ReportPUCCH");
         if (v.sp_csi_report_pucch) |*val| {
             runtime.ignore(val);
-            try b.encodeEnumerated(@as(i64, val.*), 1);
+            const _enum_int_1278: i64 = @intFromEnum(val.*);
+            try b.encodeEnumerated(_enum_int_1278, 1);
         }
     }
     if (v.sp_csi_report_pusch != null) {
         b.setPath("Phy_ParametersCommon.sp-CSI-ReportPUSCH");
         if (v.sp_csi_report_pusch) |*val| {
             runtime.ignore(val);
-            try b.encodeEnumerated(@as(i64, val.*), 1);
+            const _enum_int_1279: i64 = @intFromEnum(val.*);
+            try b.encodeEnumerated(_enum_int_1279, 1);
         }
     }
     if (v.nzp_csi_rs_intef_mgmt != null) {
         b.setPath("Phy_ParametersCommon.nzp-CSI-RS-IntefMgmt");
         if (v.nzp_csi_rs_intef_mgmt) |*val| {
             runtime.ignore(val);
-            try b.encodeEnumerated(@as(i64, val.*), 1);
+            const _enum_int_1280: i64 = @intFromEnum(val.*);
+            try b.encodeEnumerated(_enum_int_1280, 1);
         }
     }
     if (v.type2_sp_csi_feedback_long_pucch != null) {
         b.setPath("Phy_ParametersCommon.type2-SP-CSI-Feedback-LongPUCCH");
         if (v.type2_sp_csi_feedback_long_pucch) |*val| {
             runtime.ignore(val);
-            try b.encodeEnumerated(@as(i64, val.*), 1);
+            const _enum_int_1281: i64 = @intFromEnum(val.*);
+            try b.encodeEnumerated(_enum_int_1281, 1);
         }
     }
     if (v.precoder_granularity_coreset != null) {
         b.setPath("Phy_ParametersCommon.precoderGranularityCORESET");
         if (v.precoder_granularity_coreset) |*val| {
             runtime.ignore(val);
-            try b.encodeEnumerated(@as(i64, val.*), 1);
+            const _enum_int_1282: i64 = @intFromEnum(val.*);
+            try b.encodeEnumerated(_enum_int_1282, 1);
         }
     }
     if (v.dynamic_harq_ack_codebook != null) {
         b.setPath("Phy_ParametersCommon.dynamicHARQ-ACK-Codebook");
         if (v.dynamic_harq_ack_codebook) |*val| {
             runtime.ignore(val);
-            try b.encodeEnumerated(@as(i64, val.*), 1);
+            const _enum_int_1283: i64 = @intFromEnum(val.*);
+            try b.encodeEnumerated(_enum_int_1283, 1);
         }
     }
     if (v.semi_static_harq_ack_codebook != null) {
         b.setPath("Phy_ParametersCommon.semiStaticHARQ-ACK-Codebook");
         if (v.semi_static_harq_ack_codebook) |*val| {
             runtime.ignore(val);
-            try b.encodeEnumerated(@as(i64, val.*), 1);
+            const _enum_int_1284: i64 = @intFromEnum(val.*);
+            try b.encodeEnumerated(_enum_int_1284, 1);
         }
     }
     if (v.spatial_bundling_harq_ack != null) {
         b.setPath("Phy_ParametersCommon.spatialBundlingHARQ-ACK");
         if (v.spatial_bundling_harq_ack) |*val| {
             runtime.ignore(val);
-            try b.encodeEnumerated(@as(i64, val.*), 1);
+            const _enum_int_1285: i64 = @intFromEnum(val.*);
+            try b.encodeEnumerated(_enum_int_1285, 1);
         }
     }
     if (v.dynamic_beta_offset_ind_harq_ack_csi != null) {
         b.setPath("Phy_ParametersCommon.dynamicBetaOffsetInd-HARQ-ACK-CSI");
         if (v.dynamic_beta_offset_ind_harq_ack_csi) |*val| {
             runtime.ignore(val);
-            try b.encodeEnumerated(@as(i64, val.*), 1);
+            const _enum_int_1286: i64 = @intFromEnum(val.*);
+            try b.encodeEnumerated(_enum_int_1286, 1);
         }
     }
     if (v.pucch_repetition_f1_3_4 != null) {
         b.setPath("Phy_ParametersCommon.pucch-Repetition-F1-3-4");
         if (v.pucch_repetition_f1_3_4) |*val| {
             runtime.ignore(val);
-            try b.encodeEnumerated(@as(i64, val.*), 1);
+            const _enum_int_1287: i64 = @intFromEnum(val.*);
+            try b.encodeEnumerated(_enum_int_1287, 1);
         }
     }
     if (v.ra_type0_pusch != null) {
         b.setPath("Phy_ParametersCommon.ra-Type0-PUSCH");
         if (v.ra_type0_pusch) |*val| {
             runtime.ignore(val);
-            try b.encodeEnumerated(@as(i64, val.*), 1);
+            const _enum_int_1288: i64 = @intFromEnum(val.*);
+            try b.encodeEnumerated(_enum_int_1288, 1);
         }
     }
     if (v.dynamic_switch_ra_type0_1_pdsch != null) {
         b.setPath("Phy_ParametersCommon.dynamicSwitchRA-Type0-1-PDSCH");
         if (v.dynamic_switch_ra_type0_1_pdsch) |*val| {
             runtime.ignore(val);
-            try b.encodeEnumerated(@as(i64, val.*), 1);
+            const _enum_int_1289: i64 = @intFromEnum(val.*);
+            try b.encodeEnumerated(_enum_int_1289, 1);
         }
     }
     if (v.dynamic_switch_ra_type0_1_pusch != null) {
         b.setPath("Phy_ParametersCommon.dynamicSwitchRA-Type0-1-PUSCH");
         if (v.dynamic_switch_ra_type0_1_pusch) |*val| {
             runtime.ignore(val);
-            try b.encodeEnumerated(@as(i64, val.*), 1);
+            const _enum_int_1290: i64 = @intFromEnum(val.*);
+            try b.encodeEnumerated(_enum_int_1290, 1);
         }
     }
     if (v.pdsch_mapping_type_a != null) {
         b.setPath("Phy_ParametersCommon.pdsch-MappingTypeA");
         if (v.pdsch_mapping_type_a) |*val| {
             runtime.ignore(val);
-            try b.encodeEnumerated(@as(i64, val.*), 1);
+            const _enum_int_1291: i64 = @intFromEnum(val.*);
+            try b.encodeEnumerated(_enum_int_1291, 1);
         }
     }
     if (v.pdsch_mapping_type_b != null) {
         b.setPath("Phy_ParametersCommon.pdsch-MappingTypeB");
         if (v.pdsch_mapping_type_b) |*val| {
             runtime.ignore(val);
-            try b.encodeEnumerated(@as(i64, val.*), 1);
+            const _enum_int_1292: i64 = @intFromEnum(val.*);
+            try b.encodeEnumerated(_enum_int_1292, 1);
         }
     }
     if (v.interleaving_vrb_to_prb_pdsch != null) {
         b.setPath("Phy_ParametersCommon.interleavingVRB-ToPRB-PDSCH");
         if (v.interleaving_vrb_to_prb_pdsch) |*val| {
             runtime.ignore(val);
-            try b.encodeEnumerated(@as(i64, val.*), 1);
+            const _enum_int_1293: i64 = @intFromEnum(val.*);
+            try b.encodeEnumerated(_enum_int_1293, 1);
         }
     }
     if (v.inter_slot_freq_hopping_pusch != null) {
         b.setPath("Phy_ParametersCommon.interSlotFreqHopping-PUSCH");
         if (v.inter_slot_freq_hopping_pusch) |*val| {
             runtime.ignore(val);
-            try b.encodeEnumerated(@as(i64, val.*), 1);
+            const _enum_int_1294: i64 = @intFromEnum(val.*);
+            try b.encodeEnumerated(_enum_int_1294, 1);
         }
     }
     if (v.type1_pusch_repetition_multi_slots != null) {
         b.setPath("Phy_ParametersCommon.type1-PUSCH-RepetitionMultiSlots");
         if (v.type1_pusch_repetition_multi_slots) |*val| {
             runtime.ignore(val);
-            try b.encodeEnumerated(@as(i64, val.*), 1);
+            const _enum_int_1295: i64 = @intFromEnum(val.*);
+            try b.encodeEnumerated(_enum_int_1295, 1);
         }
     }
     if (v.type2_pusch_repetition_multi_slots != null) {
         b.setPath("Phy_ParametersCommon.type2-PUSCH-RepetitionMultiSlots");
         if (v.type2_pusch_repetition_multi_slots) |*val| {
             runtime.ignore(val);
-            try b.encodeEnumerated(@as(i64, val.*), 1);
+            const _enum_int_1296: i64 = @intFromEnum(val.*);
+            try b.encodeEnumerated(_enum_int_1296, 1);
         }
     }
     if (v.pusch_repetition_multi_slots != null) {
         b.setPath("Phy_ParametersCommon.pusch-RepetitionMultiSlots");
         if (v.pusch_repetition_multi_slots) |*val| {
             runtime.ignore(val);
-            try b.encodeEnumerated(@as(i64, val.*), 1);
+            const _enum_int_1297: i64 = @intFromEnum(val.*);
+            try b.encodeEnumerated(_enum_int_1297, 1);
         }
     }
     if (v.pdsch_repetition_multi_slots != null) {
         b.setPath("Phy_ParametersCommon.pdsch-RepetitionMultiSlots");
         if (v.pdsch_repetition_multi_slots) |*val| {
             runtime.ignore(val);
-            try b.encodeEnumerated(@as(i64, val.*), 1);
+            const _enum_int_1298: i64 = @intFromEnum(val.*);
+            try b.encodeEnumerated(_enum_int_1298, 1);
         }
     }
     if (v.downlink_sps != null) {
         b.setPath("Phy_ParametersCommon.downlinkSPS");
         if (v.downlink_sps) |*val| {
             runtime.ignore(val);
-            try b.encodeEnumerated(@as(i64, val.*), 1);
+            const _enum_int_1299: i64 = @intFromEnum(val.*);
+            try b.encodeEnumerated(_enum_int_1299, 1);
         }
     }
     if (v.configured_ul_grant_type1 != null) {
         b.setPath("Phy_ParametersCommon.configuredUL-GrantType1");
         if (v.configured_ul_grant_type1) |*val| {
             runtime.ignore(val);
-            try b.encodeEnumerated(@as(i64, val.*), 1);
+            const _enum_int_1300: i64 = @intFromEnum(val.*);
+            try b.encodeEnumerated(_enum_int_1300, 1);
         }
     }
     if (v.configured_ul_grant_type2 != null) {
         b.setPath("Phy_ParametersCommon.configuredUL-GrantType2");
         if (v.configured_ul_grant_type2) |*val| {
             runtime.ignore(val);
-            try b.encodeEnumerated(@as(i64, val.*), 1);
+            const _enum_int_1301: i64 = @intFromEnum(val.*);
+            try b.encodeEnumerated(_enum_int_1301, 1);
         }
     }
     if (v.pre_empt_indication_dl != null) {
         b.setPath("Phy_ParametersCommon.pre-EmptIndication-DL");
         if (v.pre_empt_indication_dl) |*val| {
             runtime.ignore(val);
-            try b.encodeEnumerated(@as(i64, val.*), 1);
+            const _enum_int_1302: i64 = @intFromEnum(val.*);
+            try b.encodeEnumerated(_enum_int_1302, 1);
         }
     }
     if (v.cbg_trans_indication_dl != null) {
         b.setPath("Phy_ParametersCommon.cbg-TransIndication-DL");
         if (v.cbg_trans_indication_dl) |*val| {
             runtime.ignore(val);
-            try b.encodeEnumerated(@as(i64, val.*), 1);
+            const _enum_int_1303: i64 = @intFromEnum(val.*);
+            try b.encodeEnumerated(_enum_int_1303, 1);
         }
     }
     if (v.cbg_trans_indication_ul != null) {
         b.setPath("Phy_ParametersCommon.cbg-TransIndication-UL");
         if (v.cbg_trans_indication_ul) |*val| {
             runtime.ignore(val);
-            try b.encodeEnumerated(@as(i64, val.*), 1);
+            const _enum_int_1304: i64 = @intFromEnum(val.*);
+            try b.encodeEnumerated(_enum_int_1304, 1);
         }
     }
     if (v.cbg_flush_indication_dl != null) {
         b.setPath("Phy_ParametersCommon.cbg-FlushIndication-DL");
         if (v.cbg_flush_indication_dl) |*val| {
             runtime.ignore(val);
-            try b.encodeEnumerated(@as(i64, val.*), 1);
+            const _enum_int_1305: i64 = @intFromEnum(val.*);
+            try b.encodeEnumerated(_enum_int_1305, 1);
         }
     }
     if (v.dynamic_harq_ack_code_b_cbg_retx_dl != null) {
         b.setPath("Phy_ParametersCommon.dynamicHARQ-ACK-CodeB-CBG-Retx-DL");
         if (v.dynamic_harq_ack_code_b_cbg_retx_dl) |*val| {
             runtime.ignore(val);
-            try b.encodeEnumerated(@as(i64, val.*), 1);
+            const _enum_int_1306: i64 = @intFromEnum(val.*);
+            try b.encodeEnumerated(_enum_int_1306, 1);
         }
     }
     if (v.rate_matching_resrc_set_semi_static != null) {
         b.setPath("Phy_ParametersCommon.rateMatchingResrcSetSemi-Static");
         if (v.rate_matching_resrc_set_semi_static) |*val| {
             runtime.ignore(val);
-            try b.encodeEnumerated(@as(i64, val.*), 1);
+            const _enum_int_1307: i64 = @intFromEnum(val.*);
+            try b.encodeEnumerated(_enum_int_1307, 1);
         }
     }
     if (v.rate_matching_resrc_set_dynamic != null) {
         b.setPath("Phy_ParametersCommon.rateMatchingResrcSetDynamic");
         if (v.rate_matching_resrc_set_dynamic) |*val| {
             runtime.ignore(val);
-            try b.encodeEnumerated(@as(i64, val.*), 1);
+            const _enum_int_1308: i64 = @intFromEnum(val.*);
+            try b.encodeEnumerated(_enum_int_1308, 1);
         }
     }
     if (v.bwp_switching_delay != null) {
         b.setPath("Phy_ParametersCommon.bwp-SwitchingDelay");
         if (v.bwp_switching_delay) |*val| {
             runtime.ignore(val);
-            try b.encodeEnumerated(@as(i64, val.*), 2);
+            const _enum_int_1309: i64 = @intFromEnum(val.*);
+            try b.encodeEnumerated(_enum_int_1309, 2);
         }
     }
     if (has_extensions) {
@@ -488,7 +627,8 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const Phy_ParametersCommon) runtime.E
                 group_payload_0.setPath("Phy_ParametersCommon.dummy");
                 if (v.dummy) |*val| {
                     runtime.ignore(val);
-                    try group_payload_0.encodeEnumerated(@as(i64, val.*), 1);
+                    const _enum_int_1310: i64 = @intFromEnum(val.*);
+                    try group_payload_0.encodeEnumerated(_enum_int_1310, 1);
                 }
             }
             const _group_bytes = group_payload_0.bytes();
@@ -511,21 +651,24 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const Phy_ParametersCommon) runtime.E
                 group_payload_1.setPath("Phy_ParametersCommon.maxNumberSearchSpaces");
                 if (v.max_number_search_spaces) |*val| {
                     runtime.ignore(val);
-                    try group_payload_1.encodeEnumerated(@as(i64, val.*), 1);
+                    const _enum_int_1311: i64 = @intFromEnum(val.*);
+                    try group_payload_1.encodeEnumerated(_enum_int_1311, 1);
                 }
             }
             if (v.rate_matching_ctrl_resrc_set_dynamic != null) {
                 group_payload_1.setPath("Phy_ParametersCommon.rateMatchingCtrlResrcSetDynamic");
                 if (v.rate_matching_ctrl_resrc_set_dynamic) |*val| {
                     runtime.ignore(val);
-                    try group_payload_1.encodeEnumerated(@as(i64, val.*), 1);
+                    const _enum_int_1312: i64 = @intFromEnum(val.*);
+                    try group_payload_1.encodeEnumerated(_enum_int_1312, 1);
                 }
             }
             if (v.max_layers_mimo_indication != null) {
                 group_payload_1.setPath("Phy_ParametersCommon.maxLayersMIMO-Indication");
                 if (v.max_layers_mimo_indication) |*val| {
                     runtime.ignore(val);
-                    try group_payload_1.encodeEnumerated(@as(i64, val.*), 1);
+                    const _enum_int_1313: i64 = @intFromEnum(val.*);
+                    try group_payload_1.encodeEnumerated(_enum_int_1313, 1);
                 }
             }
             const _group_bytes = group_payload_1.bytes();
@@ -546,7 +689,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const Phy_ParametersCommon) runtime.E
                 group_payload_2.setPath("Phy_ParametersCommon.spCellPlacement");
                 if (v.sp_cell_placement) |*val| {
                     runtime.ignore(val);
-                    try root.encode_CarrierAggregationVariant(group_payload_2, &val.*);
+                    try internal.encode_CarrierAggregationVariant(group_payload_2, &val.*);
                 }
             }
             const _group_bytes = group_payload_2.bytes();
@@ -597,217 +740,242 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const Phy_ParametersCommon) runtime.E
                 group_payload_3.setPath("Phy_ParametersCommon.twoStepRACH-r16");
                 if (v.two_step_rach_r16) |*val| {
                     runtime.ignore(val);
-                    try group_payload_3.encodeEnumerated(@as(i64, val.*), 1);
+                    const _enum_int_1314: i64 = @intFromEnum(val.*);
+                    try group_payload_3.encodeEnumerated(_enum_int_1314, 1);
                 }
             }
             if (v.dci_format1_2_and0_2_r16 != null) {
                 group_payload_3.setPath("Phy_ParametersCommon.dci-Format1-2And0-2-r16");
                 if (v.dci_format1_2_and0_2_r16) |*val| {
                     runtime.ignore(val);
-                    try group_payload_3.encodeEnumerated(@as(i64, val.*), 1);
+                    const _enum_int_1315: i64 = @intFromEnum(val.*);
+                    try group_payload_3.encodeEnumerated(_enum_int_1315, 1);
                 }
             }
             if (v.monitoring_dci_same_search_space_r16 != null) {
                 group_payload_3.setPath("Phy_ParametersCommon.monitoringDCI-SameSearchSpace-r16");
                 if (v.monitoring_dci_same_search_space_r16) |*val| {
                     runtime.ignore(val);
-                    try group_payload_3.encodeEnumerated(@as(i64, val.*), 1);
+                    const _enum_int_1316: i64 = @intFromEnum(val.*);
+                    try group_payload_3.encodeEnumerated(_enum_int_1316, 1);
                 }
             }
             if (v.type2_cg_release_dci_0_1_r16 != null) {
                 group_payload_3.setPath("Phy_ParametersCommon.type2-CG-ReleaseDCI-0-1-r16");
                 if (v.type2_cg_release_dci_0_1_r16) |*val| {
                     runtime.ignore(val);
-                    try group_payload_3.encodeEnumerated(@as(i64, val.*), 1);
+                    const _enum_int_1317: i64 = @intFromEnum(val.*);
+                    try group_payload_3.encodeEnumerated(_enum_int_1317, 1);
                 }
             }
             if (v.type2_cg_release_dci_0_2_r16 != null) {
                 group_payload_3.setPath("Phy_ParametersCommon.type2-CG-ReleaseDCI-0-2-r16");
                 if (v.type2_cg_release_dci_0_2_r16) |*val| {
                     runtime.ignore(val);
-                    try group_payload_3.encodeEnumerated(@as(i64, val.*), 1);
+                    const _enum_int_1318: i64 = @intFromEnum(val.*);
+                    try group_payload_3.encodeEnumerated(_enum_int_1318, 1);
                 }
             }
             if (v.sps_release_dci_1_1_r16 != null) {
                 group_payload_3.setPath("Phy_ParametersCommon.sps-ReleaseDCI-1-1-r16");
                 if (v.sps_release_dci_1_1_r16) |*val| {
                     runtime.ignore(val);
-                    try group_payload_3.encodeEnumerated(@as(i64, val.*), 1);
+                    const _enum_int_1319: i64 = @intFromEnum(val.*);
+                    try group_payload_3.encodeEnumerated(_enum_int_1319, 1);
                 }
             }
             if (v.sps_release_dci_1_2_r16 != null) {
                 group_payload_3.setPath("Phy_ParametersCommon.sps-ReleaseDCI-1-2-r16");
                 if (v.sps_release_dci_1_2_r16) |*val| {
                     runtime.ignore(val);
-                    try group_payload_3.encodeEnumerated(@as(i64, val.*), 1);
+                    const _enum_int_1320: i64 = @intFromEnum(val.*);
+                    try group_payload_3.encodeEnumerated(_enum_int_1320, 1);
                 }
             }
             if (v.csi_trigger_state_non_active_bwp_r16 != null) {
                 group_payload_3.setPath("Phy_ParametersCommon.csi-TriggerStateNon-ActiveBWP-r16");
                 if (v.csi_trigger_state_non_active_bwp_r16) |*val| {
                     runtime.ignore(val);
-                    try group_payload_3.encodeEnumerated(@as(i64, val.*), 1);
+                    const _enum_int_1321: i64 = @intFromEnum(val.*);
+                    try group_payload_3.encodeEnumerated(_enum_int_1321, 1);
                 }
             }
             if (v.separate_smtc_inter_iab_support_r16 != null) {
                 group_payload_3.setPath("Phy_ParametersCommon.separateSMTC-InterIAB-Support-r16");
                 if (v.separate_smtc_inter_iab_support_r16) |*val| {
                     runtime.ignore(val);
-                    try group_payload_3.encodeEnumerated(@as(i64, val.*), 1);
+                    const _enum_int_1322: i64 = @intFromEnum(val.*);
+                    try group_payload_3.encodeEnumerated(_enum_int_1322, 1);
                 }
             }
             if (v.separate_rach_iab_support_r16 != null) {
                 group_payload_3.setPath("Phy_ParametersCommon.separateRACH-IAB-Support-r16");
                 if (v.separate_rach_iab_support_r16) |*val| {
                     runtime.ignore(val);
-                    try group_payload_3.encodeEnumerated(@as(i64, val.*), 1);
+                    const _enum_int_1323: i64 = @intFromEnum(val.*);
+                    try group_payload_3.encodeEnumerated(_enum_int_1323, 1);
                 }
             }
             if (v.ul_flexible_dl_slot_format_semi_static_iab_r16 != null) {
                 group_payload_3.setPath("Phy_ParametersCommon.ul-flexibleDL-SlotFormatSemiStatic-IAB-r16");
                 if (v.ul_flexible_dl_slot_format_semi_static_iab_r16) |*val| {
                     runtime.ignore(val);
-                    try group_payload_3.encodeEnumerated(@as(i64, val.*), 1);
+                    const _enum_int_1324: i64 = @intFromEnum(val.*);
+                    try group_payload_3.encodeEnumerated(_enum_int_1324, 1);
                 }
             }
             if (v.ul_flexible_dl_slot_format_dynamics_iab_r16 != null) {
                 group_payload_3.setPath("Phy_ParametersCommon.ul-flexibleDL-SlotFormatDynamics-IAB-r16");
                 if (v.ul_flexible_dl_slot_format_dynamics_iab_r16) |*val| {
                     runtime.ignore(val);
-                    try group_payload_3.encodeEnumerated(@as(i64, val.*), 1);
+                    const _enum_int_1325: i64 = @intFromEnum(val.*);
+                    try group_payload_3.encodeEnumerated(_enum_int_1325, 1);
                 }
             }
             if (v.dft_s_ofdm_waveform_ul_iab_r16 != null) {
                 group_payload_3.setPath("Phy_ParametersCommon.dft-S-OFDM-WaveformUL-IAB-r16");
                 if (v.dft_s_ofdm_waveform_ul_iab_r16) |*val| {
                     runtime.ignore(val);
-                    try group_payload_3.encodeEnumerated(@as(i64, val.*), 1);
+                    const _enum_int_1326: i64 = @intFromEnum(val.*);
+                    try group_payload_3.encodeEnumerated(_enum_int_1326, 1);
                 }
             }
             if (v.dci_25_ai_rnti_support_iab_r16 != null) {
                 group_payload_3.setPath("Phy_ParametersCommon.dci-25-AI-RNTI-Support-IAB-r16");
                 if (v.dci_25_ai_rnti_support_iab_r16) |*val| {
                     runtime.ignore(val);
-                    try group_payload_3.encodeEnumerated(@as(i64, val.*), 1);
+                    const _enum_int_1327: i64 = @intFromEnum(val.*);
+                    try group_payload_3.encodeEnumerated(_enum_int_1327, 1);
                 }
             }
             if (v.t_delta_reception_support_iab_r16 != null) {
                 group_payload_3.setPath("Phy_ParametersCommon.t-DeltaReceptionSupport-IAB-r16");
                 if (v.t_delta_reception_support_iab_r16) |*val| {
                     runtime.ignore(val);
-                    try group_payload_3.encodeEnumerated(@as(i64, val.*), 1);
+                    const _enum_int_1328: i64 = @intFromEnum(val.*);
+                    try group_payload_3.encodeEnumerated(_enum_int_1328, 1);
                 }
             }
             if (v.guard_symbol_report_reception_iab_r16 != null) {
                 group_payload_3.setPath("Phy_ParametersCommon.guardSymbolReportReception-IAB-r16");
                 if (v.guard_symbol_report_reception_iab_r16) |*val| {
                     runtime.ignore(val);
-                    try group_payload_3.encodeEnumerated(@as(i64, val.*), 1);
+                    const _enum_int_1329: i64 = @intFromEnum(val.*);
+                    try group_payload_3.encodeEnumerated(_enum_int_1329, 1);
                 }
             }
             if (v.harq_ack_cb_spatial_bundling_pucch_group_r16 != null) {
                 group_payload_3.setPath("Phy_ParametersCommon.harqACK-CB-SpatialBundlingPUCCH-Group-r16");
                 if (v.harq_ack_cb_spatial_bundling_pucch_group_r16) |*val| {
                     runtime.ignore(val);
-                    try group_payload_3.encodeEnumerated(@as(i64, val.*), 1);
+                    const _enum_int_1330: i64 = @intFromEnum(val.*);
+                    try group_payload_3.encodeEnumerated(_enum_int_1330, 1);
                 }
             }
             if (v.cross_slot_scheduling_r16 != null) {
                 group_payload_3.setPath("Phy_ParametersCommon.crossSlotScheduling-r16");
                 if (v.cross_slot_scheduling_r16) |*val| {
                     runtime.ignore(val);
-                    try root.encode_Phy_ParametersCommon_CrossSlotScheduling_r16(group_payload_3, &val.*);
+                    try internal.encode_Phy_ParametersCommon_CrossSlotScheduling_r16(group_payload_3, &val.*);
                 }
             }
             if (v.max_number_srs_pos_path_loss_estimate_all_serving_cells_r16 != null) {
                 group_payload_3.setPath("Phy_ParametersCommon.maxNumberSRS-PosPathLossEstimateAllServingCells-r16");
                 if (v.max_number_srs_pos_path_loss_estimate_all_serving_cells_r16) |*val| {
                     runtime.ignore(val);
-                    try group_payload_3.encodeEnumerated(@as(i64, val.*), 4);
+                    const _enum_int_1331: i64 = @intFromEnum(val.*);
+                    try group_payload_3.encodeEnumerated(_enum_int_1331, 4);
                 }
             }
             if (v.extended_cg_periodicities_r16 != null) {
                 group_payload_3.setPath("Phy_ParametersCommon.extendedCG-Periodicities-r16");
                 if (v.extended_cg_periodicities_r16) |*val| {
                     runtime.ignore(val);
-                    try group_payload_3.encodeEnumerated(@as(i64, val.*), 1);
+                    const _enum_int_1332: i64 = @intFromEnum(val.*);
+                    try group_payload_3.encodeEnumerated(_enum_int_1332, 1);
                 }
             }
             if (v.extended_sps_periodicities_r16 != null) {
                 group_payload_3.setPath("Phy_ParametersCommon.extendedSPS-Periodicities-r16");
                 if (v.extended_sps_periodicities_r16) |*val| {
                     runtime.ignore(val);
-                    try group_payload_3.encodeEnumerated(@as(i64, val.*), 1);
+                    const _enum_int_1333: i64 = @intFromEnum(val.*);
+                    try group_payload_3.encodeEnumerated(_enum_int_1333, 1);
                 }
             }
             if (v.codebook_variants_list_r16 != null) {
                 group_payload_3.setPath("Phy_ParametersCommon.codebookVariantsList-r16");
                 if (v.codebook_variants_list_r16) |*val| {
                     runtime.ignore(val);
-                    try root.encode_CodebookVariantsList_r16(group_payload_3, &val.*);
+                    try internal.encode_CodebookVariantsList_r16(group_payload_3, &val.*);
                 }
             }
             if (v.pusch_repetition_type_a_r16 != null) {
                 group_payload_3.setPath("Phy_ParametersCommon.pusch-RepetitionTypeA-r16");
                 if (v.pusch_repetition_type_a_r16) |*val| {
                     runtime.ignore(val);
-                    try root.encode_Phy_ParametersCommon_Pusch_RepetitionTypeA_r16(group_payload_3, &val.*);
+                    try internal.encode_Phy_ParametersCommon_Pusch_RepetitionTypeA_r16(group_payload_3, &val.*);
                 }
             }
             if (v.dci_dl_priority_indicator_r16 != null) {
                 group_payload_3.setPath("Phy_ParametersCommon.dci-DL-PriorityIndicator-r16");
                 if (v.dci_dl_priority_indicator_r16) |*val| {
                     runtime.ignore(val);
-                    try group_payload_3.encodeEnumerated(@as(i64, val.*), 1);
+                    const _enum_int_1334: i64 = @intFromEnum(val.*);
+                    try group_payload_3.encodeEnumerated(_enum_int_1334, 1);
                 }
             }
             if (v.dci_ul_priority_indicator_r16 != null) {
                 group_payload_3.setPath("Phy_ParametersCommon.dci-UL-PriorityIndicator-r16");
                 if (v.dci_ul_priority_indicator_r16) |*val| {
                     runtime.ignore(val);
-                    try group_payload_3.encodeEnumerated(@as(i64, val.*), 1);
+                    const _enum_int_1335: i64 = @intFromEnum(val.*);
+                    try group_payload_3.encodeEnumerated(_enum_int_1335, 1);
                 }
             }
             if (v.max_number_pathloss_rs_update_r16 != null) {
                 group_payload_3.setPath("Phy_ParametersCommon.maxNumberPathlossRS-Update-r16");
                 if (v.max_number_pathloss_rs_update_r16) |*val| {
                     runtime.ignore(val);
-                    try group_payload_3.encodeEnumerated(@as(i64, val.*), 5);
+                    const _enum_int_1336: i64 = @intFromEnum(val.*);
+                    try group_payload_3.encodeEnumerated(_enum_int_1336, 5);
                 }
             }
             if (v.type2_harq_ack_codebook_r16 != null) {
                 group_payload_3.setPath("Phy_ParametersCommon.type2-HARQ-ACK-Codebook-r16");
                 if (v.type2_harq_ack_codebook_r16) |*val| {
                     runtime.ignore(val);
-                    try group_payload_3.encodeEnumerated(@as(i64, val.*), 1);
+                    const _enum_int_1337: i64 = @intFromEnum(val.*);
+                    try group_payload_3.encodeEnumerated(_enum_int_1337, 1);
                 }
             }
             if (v.max_total_resources_for_across_freq_ranges_r16 != null) {
                 group_payload_3.setPath("Phy_ParametersCommon.maxTotalResourcesForAcrossFreqRanges-r16");
                 if (v.max_total_resources_for_across_freq_ranges_r16) |*val| {
                     runtime.ignore(val);
-                    try root.encode_Phy_ParametersCommon_MaxTotalResourcesForAcrossFreqRanges_r16(group_payload_3, &val.*);
+                    try internal.encode_Phy_ParametersCommon_MaxTotalResourcesForAcrossFreqRanges_r16(group_payload_3, &val.*);
                 }
             }
             if (v.harq_ack_separate_multi_dci_multi_trp_r16 != null) {
                 group_payload_3.setPath("Phy_ParametersCommon.harqACK-separateMultiDCI-MultiTRP-r16");
                 if (v.harq_ack_separate_multi_dci_multi_trp_r16) |*val| {
                     runtime.ignore(val);
-                    try root.encode_Phy_ParametersCommon_HarqACK_separateMultiDCI_MultiTRP_r16(group_payload_3, &val.*);
+                    try internal.encode_Phy_ParametersCommon_HarqACK_separateMultiDCI_MultiTRP_r16(group_payload_3, &val.*);
                 }
             }
             if (v.harq_ack_joint_multi_dci_multi_trp_r16 != null) {
                 group_payload_3.setPath("Phy_ParametersCommon.harqACK-jointMultiDCI-MultiTRP-r16");
                 if (v.harq_ack_joint_multi_dci_multi_trp_r16) |*val| {
                     runtime.ignore(val);
-                    try group_payload_3.encodeEnumerated(@as(i64, val.*), 1);
+                    const _enum_int_1338: i64 = @intFromEnum(val.*);
+                    try group_payload_3.encodeEnumerated(_enum_int_1338, 1);
                 }
             }
             if (v.bwp_switching_multi_c_cs_r16 != null) {
                 group_payload_3.setPath("Phy_ParametersCommon.bwp-SwitchingMultiCCs-r16");
                 if (v.bwp_switching_multi_c_cs_r16) |*val| {
                     runtime.ignore(val);
-                    try root.encode_Phy_ParametersCommon_Bwp_SwitchingMultiCCs_r16(group_payload_3, &val.*);
+                    try internal.encode_Phy_ParametersCommon_Bwp_SwitchingMultiCCs_r16(group_payload_3, &val.*);
                 }
             }
             const _group_bytes = group_payload_3.bytes();
@@ -830,21 +998,24 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const Phy_ParametersCommon) runtime.E
                 group_payload_4.setPath("Phy_ParametersCommon.targetSMTC-SCG-r16");
                 if (v.target_smtc_scg_r16) |*val| {
                     runtime.ignore(val);
-                    try group_payload_4.encodeEnumerated(@as(i64, val.*), 1);
+                    const _enum_int_1339: i64 = @intFromEnum(val.*);
+                    try group_payload_4.encodeEnumerated(_enum_int_1339, 1);
                 }
             }
             if (v.support_repetition_zero_offset_rv_r16 != null) {
                 group_payload_4.setPath("Phy_ParametersCommon.supportRepetitionZeroOffsetRV-r16");
                 if (v.support_repetition_zero_offset_rv_r16) |*val| {
                     runtime.ignore(val);
-                    try group_payload_4.encodeEnumerated(@as(i64, val.*), 1);
+                    const _enum_int_1340: i64 = @intFromEnum(val.*);
+                    try group_payload_4.encodeEnumerated(_enum_int_1340, 1);
                 }
             }
             if (v.cbg_trans_in_order_pusch_ul_r16 != null) {
                 group_payload_4.setPath("Phy_ParametersCommon.cbg-TransInOrderPUSCH-UL-r16");
                 if (v.cbg_trans_in_order_pusch_ul_r16) |*val| {
                     runtime.ignore(val);
-                    try group_payload_4.encodeEnumerated(@as(i64, val.*), 1);
+                    const _enum_int_1341: i64 = @intFromEnum(val.*);
+                    try group_payload_4.encodeEnumerated(_enum_int_1341, 1);
                 }
             }
             const _group_bytes = group_payload_4.bytes();
@@ -867,21 +1038,23 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const Phy_ParametersCommon) runtime.E
                 group_payload_5.setPath("Phy_ParametersCommon.bwp-SwitchingMultiDormancyCCs-r16");
                 if (v.bwp_switching_multi_dormancy_c_cs_r16) |*val| {
                     runtime.ignore(val);
-                    try root.encode_Phy_ParametersCommon_Bwp_SwitchingMultiDormancyCCs_r16(group_payload_5, &val.*);
+                    try internal.encode_Phy_ParametersCommon_Bwp_SwitchingMultiDormancyCCs_r16(group_payload_5, &val.*);
                 }
             }
             if (v.support_retx_diff_coreset_pool_multi_dci_trp_r16 != null) {
                 group_payload_5.setPath("Phy_ParametersCommon.supportRetx-Diff-CoresetPool-Multi-DCI-TRP-r16");
                 if (v.support_retx_diff_coreset_pool_multi_dci_trp_r16) |*val| {
                     runtime.ignore(val);
-                    try group_payload_5.encodeEnumerated(@as(i64, val.*), 1);
+                    const _enum_int_1342: i64 = @intFromEnum(val.*);
+                    try group_payload_5.encodeEnumerated(_enum_int_1342, 1);
                 }
             }
             if (v.pdcch_monitoring_any_occasions_with_span_gap_cross_carrier_sch_r16 != null) {
                 group_payload_5.setPath("Phy_ParametersCommon.pdcch-MonitoringAnyOccasionsWithSpanGapCrossCarrierSch-r16");
                 if (v.pdcch_monitoring_any_occasions_with_span_gap_cross_carrier_sch_r16) |*val| {
                     runtime.ignore(val);
-                    try group_payload_5.encodeEnumerated(@as(i64, val.*), 2);
+                    const _enum_int_1343: i64 = @intFromEnum(val.*);
+                    try group_payload_5.encodeEnumerated(_enum_int_1343, 2);
                 }
             }
             const _group_bytes = group_payload_5.bytes();
@@ -903,14 +1076,16 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const Phy_ParametersCommon) runtime.E
                 group_payload_6.setPath("Phy_ParametersCommon.newBeamIdentifications2PortCSI-RS-r16");
                 if (v.new_beam_identifications2_port_csi_rs_r16) |*val| {
                     runtime.ignore(val);
-                    try group_payload_6.encodeEnumerated(@as(i64, val.*), 1);
+                    const _enum_int_1344: i64 = @intFromEnum(val.*);
+                    try group_payload_6.encodeEnumerated(_enum_int_1344, 1);
                 }
             }
             if (v.pathloss_estimation2_port_csi_rs_r16 != null) {
                 group_payload_6.setPath("Phy_ParametersCommon.pathlossEstimation2PortCSI-RS-r16");
                 if (v.pathloss_estimation2_port_csi_rs_r16) |*val| {
                     runtime.ignore(val);
-                    try group_payload_6.encodeEnumerated(@as(i64, val.*), 1);
+                    const _enum_int_1345: i64 = @intFromEnum(val.*);
+                    try group_payload_6.encodeEnumerated(_enum_int_1345, 1);
                 }
             }
             const _group_bytes = group_payload_6.bytes();
@@ -931,7 +1106,8 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const Phy_ParametersCommon) runtime.E
                 group_payload_7.setPath("Phy_ParametersCommon.mux-HARQ-ACK-withoutPUCCH-onPUSCH-r16");
                 if (v.mux_harq_ack_without_pucch_on_pusch_r16) |*val| {
                     runtime.ignore(val);
-                    try group_payload_7.encodeEnumerated(@as(i64, val.*), 1);
+                    const _enum_int_1346: i64 = @intFromEnum(val.*);
+                    try group_payload_7.encodeEnumerated(_enum_int_1346, 1);
                 }
             }
             const _group_bytes = group_payload_7.bytes();
@@ -966,77 +1142,87 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const Phy_ParametersCommon) runtime.E
                 group_payload_8.setPath("Phy_ParametersCommon.guardSymbolReportReception-IAB-r17");
                 if (v.guard_symbol_report_reception_iab_r17) |*val| {
                     runtime.ignore(val);
-                    try group_payload_8.encodeEnumerated(@as(i64, val.*), 1);
+                    const _enum_int_1347: i64 = @intFromEnum(val.*);
+                    try group_payload_8.encodeEnumerated(_enum_int_1347, 1);
                 }
             }
             if (v.restricted_iab_du_beam_reception_r17 != null) {
                 group_payload_8.setPath("Phy_ParametersCommon.restricted-IAB-DU-BeamReception-r17");
                 if (v.restricted_iab_du_beam_reception_r17) |*val| {
                     runtime.ignore(val);
-                    try group_payload_8.encodeEnumerated(@as(i64, val.*), 1);
+                    const _enum_int_1348: i64 = @intFromEnum(val.*);
+                    try group_payload_8.encodeEnumerated(_enum_int_1348, 1);
                 }
             }
             if (v.recommended_iab_mt_beam_transmission_r17 != null) {
                 group_payload_8.setPath("Phy_ParametersCommon.recommended-IAB-MT-BeamTransmission-r17");
                 if (v.recommended_iab_mt_beam_transmission_r17) |*val| {
                     runtime.ignore(val);
-                    try group_payload_8.encodeEnumerated(@as(i64, val.*), 1);
+                    const _enum_int_1349: i64 = @intFromEnum(val.*);
+                    try group_payload_8.encodeEnumerated(_enum_int_1349, 1);
                 }
             }
             if (v.case6_timing_alignment_reception_iab_r17 != null) {
                 group_payload_8.setPath("Phy_ParametersCommon.case6-TimingAlignmentReception-IAB-r17");
                 if (v.case6_timing_alignment_reception_iab_r17) |*val| {
                     runtime.ignore(val);
-                    try group_payload_8.encodeEnumerated(@as(i64, val.*), 1);
+                    const _enum_int_1350: i64 = @intFromEnum(val.*);
+                    try group_payload_8.encodeEnumerated(_enum_int_1350, 1);
                 }
             }
             if (v.case7_timing_alignment_reception_iab_r17 != null) {
                 group_payload_8.setPath("Phy_ParametersCommon.case7-TimingAlignmentReception-IAB-r17");
                 if (v.case7_timing_alignment_reception_iab_r17) |*val| {
                     runtime.ignore(val);
-                    try group_payload_8.encodeEnumerated(@as(i64, val.*), 1);
+                    const _enum_int_1351: i64 = @intFromEnum(val.*);
+                    try group_payload_8.encodeEnumerated(_enum_int_1351, 1);
                 }
             }
             if (v.dl_tx_power_adjustment_iab_r17 != null) {
                 group_payload_8.setPath("Phy_ParametersCommon.dl-tx-PowerAdjustment-IAB-r17");
                 if (v.dl_tx_power_adjustment_iab_r17) |*val| {
                     runtime.ignore(val);
-                    try group_payload_8.encodeEnumerated(@as(i64, val.*), 1);
+                    const _enum_int_1352: i64 = @intFromEnum(val.*);
+                    try group_payload_8.encodeEnumerated(_enum_int_1352, 1);
                 }
             }
             if (v.desired_ul_tx_power_adjustment_r17 != null) {
                 group_payload_8.setPath("Phy_ParametersCommon.desired-ul-tx-PowerAdjustment-r17");
                 if (v.desired_ul_tx_power_adjustment_r17) |*val| {
                     runtime.ignore(val);
-                    try group_payload_8.encodeEnumerated(@as(i64, val.*), 1);
+                    const _enum_int_1353: i64 = @intFromEnum(val.*);
+                    try group_payload_8.encodeEnumerated(_enum_int_1353, 1);
                 }
             }
             if (v.fdm_soft_resource_availability_dynamic_indication_r17 != null) {
                 group_payload_8.setPath("Phy_ParametersCommon.fdm-SoftResourceAvailability-DynamicIndication-r17");
                 if (v.fdm_soft_resource_availability_dynamic_indication_r17) |*val| {
                     runtime.ignore(val);
-                    try group_payload_8.encodeEnumerated(@as(i64, val.*), 1);
+                    const _enum_int_1354: i64 = @intFromEnum(val.*);
+                    try group_payload_8.encodeEnumerated(_enum_int_1354, 1);
                 }
             }
             if (v.updated_t_delta_range_recption_r17 != null) {
                 group_payload_8.setPath("Phy_ParametersCommon.updated-T-DeltaRangeRecption-r17");
                 if (v.updated_t_delta_range_recption_r17) |*val| {
                     runtime.ignore(val);
-                    try group_payload_8.encodeEnumerated(@as(i64, val.*), 1);
+                    const _enum_int_1355: i64 = @intFromEnum(val.*);
+                    try group_payload_8.encodeEnumerated(_enum_int_1355, 1);
                 }
             }
             if (v.slot_based_dynamic_pucch_rep_r17 != null) {
                 group_payload_8.setPath("Phy_ParametersCommon.slotBasedDynamicPUCCH-Rep-r17");
                 if (v.slot_based_dynamic_pucch_rep_r17) |*val| {
                     runtime.ignore(val);
-                    try group_payload_8.encodeEnumerated(@as(i64, val.*), 1);
+                    const _enum_int_1356: i64 = @intFromEnum(val.*);
+                    try group_payload_8.encodeEnumerated(_enum_int_1356, 1);
                 }
             }
             if (v.sps_harq_ack_deferral_r17 != null) {
                 group_payload_8.setPath("Phy_ParametersCommon.sps-HARQ-ACK-Deferral-r17");
                 if (v.sps_harq_ack_deferral_r17) |*val| {
                     runtime.ignore(val);
-                    try root.encode_Phy_ParametersCommon_Sps_HARQ_ACK_Deferral_r17(group_payload_8, &val.*);
+                    try internal.encode_Phy_ParametersCommon_Sps_HARQ_ACK_Deferral_r17(group_payload_8, &val.*);
                 }
             }
             if (v.unified_joint_tci_common_update_r17 != null) {
@@ -1050,21 +1236,24 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const Phy_ParametersCommon) runtime.E
                 group_payload_8.setPath("Phy_ParametersCommon.mTRP-PDCCH-singleSpan-r17");
                 if (v.mtrp_pdcch_single_span_r17) |*val| {
                     runtime.ignore(val);
-                    try group_payload_8.encodeEnumerated(@as(i64, val.*), 1);
+                    const _enum_int_1357: i64 = @intFromEnum(val.*);
+                    try group_payload_8.encodeEnumerated(_enum_int_1357, 1);
                 }
             }
             if (v.supported_activated_prs_processing_window_r17 != null) {
                 group_payload_8.setPath("Phy_ParametersCommon.supportedActivatedPRS-ProcessingWindow-r17");
                 if (v.supported_activated_prs_processing_window_r17) |*val| {
                     runtime.ignore(val);
-                    try group_payload_8.encodeEnumerated(@as(i64, val.*), 3);
+                    const _enum_int_1358: i64 = @intFromEnum(val.*);
+                    try group_payload_8.encodeEnumerated(_enum_int_1358, 3);
                 }
             }
             if (v.cg_time_domain_allocation_extension_r17 != null) {
                 group_payload_8.setPath("Phy_ParametersCommon.cg-TimeDomainAllocationExtension-r17");
                 if (v.cg_time_domain_allocation_extension_r17) |*val| {
                     runtime.ignore(val);
-                    try group_payload_8.encodeEnumerated(@as(i64, val.*), 1);
+                    const _enum_int_1359: i64 = @intFromEnum(val.*);
+                    try group_payload_8.encodeEnumerated(_enum_int_1359, 1);
                 }
             }
             const _group_bytes = group_payload_8.bytes();
@@ -1086,14 +1275,16 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const Phy_ParametersCommon) runtime.E
                 group_payload_9.setPath("Phy_ParametersCommon.ta-BasedPDC-TN-NonSharedSpectrumChAccess-r17");
                 if (v.ta_based_pdc_tn_non_shared_spectrum_ch_access_r17) |*val| {
                     runtime.ignore(val);
-                    try group_payload_9.encodeEnumerated(@as(i64, val.*), 1);
+                    const _enum_int_1360: i64 = @intFromEnum(val.*);
+                    try group_payload_9.encodeEnumerated(_enum_int_1360, 1);
                 }
             }
             if (v.directional_collision_dc_iab_r17 != null) {
                 group_payload_9.setPath("Phy_ParametersCommon.directionalCollisionDC-IAB-r17");
                 if (v.directional_collision_dc_iab_r17) |*val| {
                     runtime.ignore(val);
-                    try group_payload_9.encodeEnumerated(@as(i64, val.*), 1);
+                    const _enum_int_1361: i64 = @intFromEnum(val.*);
+                    try group_payload_9.encodeEnumerated(_enum_int_1361, 1);
                 }
             }
             const _group_bytes = group_payload_9.bytes();
@@ -1157,205 +1348,205 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!Phy_ParametersCommon {
     const _p_33 = try b.decodeBoolean();
     if (_p_0) {
         b.setPath("Phy_ParametersCommon.csi-RS-CFRA-ForHO");
-        v.csi_rs_cfra_for_ho = try b.decodeEnumerated(1);
+        v.csi_rs_cfra_for_ho = @enumFromInt(try b.decodeEnumerated(1));
     } else {
         v.csi_rs_cfra_for_ho = null;
     }
     if (_p_1) {
         b.setPath("Phy_ParametersCommon.dynamicPRB-BundlingDL");
-        v.dynamic_prb_bundling_dl = try b.decodeEnumerated(1);
+        v.dynamic_prb_bundling_dl = @enumFromInt(try b.decodeEnumerated(1));
     } else {
         v.dynamic_prb_bundling_dl = null;
     }
     if (_p_2) {
         b.setPath("Phy_ParametersCommon.sp-CSI-ReportPUCCH");
-        v.sp_csi_report_pucch = try b.decodeEnumerated(1);
+        v.sp_csi_report_pucch = @enumFromInt(try b.decodeEnumerated(1));
     } else {
         v.sp_csi_report_pucch = null;
     }
     if (_p_3) {
         b.setPath("Phy_ParametersCommon.sp-CSI-ReportPUSCH");
-        v.sp_csi_report_pusch = try b.decodeEnumerated(1);
+        v.sp_csi_report_pusch = @enumFromInt(try b.decodeEnumerated(1));
     } else {
         v.sp_csi_report_pusch = null;
     }
     if (_p_4) {
         b.setPath("Phy_ParametersCommon.nzp-CSI-RS-IntefMgmt");
-        v.nzp_csi_rs_intef_mgmt = try b.decodeEnumerated(1);
+        v.nzp_csi_rs_intef_mgmt = @enumFromInt(try b.decodeEnumerated(1));
     } else {
         v.nzp_csi_rs_intef_mgmt = null;
     }
     if (_p_5) {
         b.setPath("Phy_ParametersCommon.type2-SP-CSI-Feedback-LongPUCCH");
-        v.type2_sp_csi_feedback_long_pucch = try b.decodeEnumerated(1);
+        v.type2_sp_csi_feedback_long_pucch = @enumFromInt(try b.decodeEnumerated(1));
     } else {
         v.type2_sp_csi_feedback_long_pucch = null;
     }
     if (_p_6) {
         b.setPath("Phy_ParametersCommon.precoderGranularityCORESET");
-        v.precoder_granularity_coreset = try b.decodeEnumerated(1);
+        v.precoder_granularity_coreset = @enumFromInt(try b.decodeEnumerated(1));
     } else {
         v.precoder_granularity_coreset = null;
     }
     if (_p_7) {
         b.setPath("Phy_ParametersCommon.dynamicHARQ-ACK-Codebook");
-        v.dynamic_harq_ack_codebook = try b.decodeEnumerated(1);
+        v.dynamic_harq_ack_codebook = @enumFromInt(try b.decodeEnumerated(1));
     } else {
         v.dynamic_harq_ack_codebook = null;
     }
     if (_p_8) {
         b.setPath("Phy_ParametersCommon.semiStaticHARQ-ACK-Codebook");
-        v.semi_static_harq_ack_codebook = try b.decodeEnumerated(1);
+        v.semi_static_harq_ack_codebook = @enumFromInt(try b.decodeEnumerated(1));
     } else {
         v.semi_static_harq_ack_codebook = null;
     }
     if (_p_9) {
         b.setPath("Phy_ParametersCommon.spatialBundlingHARQ-ACK");
-        v.spatial_bundling_harq_ack = try b.decodeEnumerated(1);
+        v.spatial_bundling_harq_ack = @enumFromInt(try b.decodeEnumerated(1));
     } else {
         v.spatial_bundling_harq_ack = null;
     }
     if (_p_10) {
         b.setPath("Phy_ParametersCommon.dynamicBetaOffsetInd-HARQ-ACK-CSI");
-        v.dynamic_beta_offset_ind_harq_ack_csi = try b.decodeEnumerated(1);
+        v.dynamic_beta_offset_ind_harq_ack_csi = @enumFromInt(try b.decodeEnumerated(1));
     } else {
         v.dynamic_beta_offset_ind_harq_ack_csi = null;
     }
     if (_p_11) {
         b.setPath("Phy_ParametersCommon.pucch-Repetition-F1-3-4");
-        v.pucch_repetition_f1_3_4 = try b.decodeEnumerated(1);
+        v.pucch_repetition_f1_3_4 = @enumFromInt(try b.decodeEnumerated(1));
     } else {
         v.pucch_repetition_f1_3_4 = null;
     }
     if (_p_12) {
         b.setPath("Phy_ParametersCommon.ra-Type0-PUSCH");
-        v.ra_type0_pusch = try b.decodeEnumerated(1);
+        v.ra_type0_pusch = @enumFromInt(try b.decodeEnumerated(1));
     } else {
         v.ra_type0_pusch = null;
     }
     if (_p_13) {
         b.setPath("Phy_ParametersCommon.dynamicSwitchRA-Type0-1-PDSCH");
-        v.dynamic_switch_ra_type0_1_pdsch = try b.decodeEnumerated(1);
+        v.dynamic_switch_ra_type0_1_pdsch = @enumFromInt(try b.decodeEnumerated(1));
     } else {
         v.dynamic_switch_ra_type0_1_pdsch = null;
     }
     if (_p_14) {
         b.setPath("Phy_ParametersCommon.dynamicSwitchRA-Type0-1-PUSCH");
-        v.dynamic_switch_ra_type0_1_pusch = try b.decodeEnumerated(1);
+        v.dynamic_switch_ra_type0_1_pusch = @enumFromInt(try b.decodeEnumerated(1));
     } else {
         v.dynamic_switch_ra_type0_1_pusch = null;
     }
     if (_p_15) {
         b.setPath("Phy_ParametersCommon.pdsch-MappingTypeA");
-        v.pdsch_mapping_type_a = try b.decodeEnumerated(1);
+        v.pdsch_mapping_type_a = @enumFromInt(try b.decodeEnumerated(1));
     } else {
         v.pdsch_mapping_type_a = null;
     }
     if (_p_16) {
         b.setPath("Phy_ParametersCommon.pdsch-MappingTypeB");
-        v.pdsch_mapping_type_b = try b.decodeEnumerated(1);
+        v.pdsch_mapping_type_b = @enumFromInt(try b.decodeEnumerated(1));
     } else {
         v.pdsch_mapping_type_b = null;
     }
     if (_p_17) {
         b.setPath("Phy_ParametersCommon.interleavingVRB-ToPRB-PDSCH");
-        v.interleaving_vrb_to_prb_pdsch = try b.decodeEnumerated(1);
+        v.interleaving_vrb_to_prb_pdsch = @enumFromInt(try b.decodeEnumerated(1));
     } else {
         v.interleaving_vrb_to_prb_pdsch = null;
     }
     if (_p_18) {
         b.setPath("Phy_ParametersCommon.interSlotFreqHopping-PUSCH");
-        v.inter_slot_freq_hopping_pusch = try b.decodeEnumerated(1);
+        v.inter_slot_freq_hopping_pusch = @enumFromInt(try b.decodeEnumerated(1));
     } else {
         v.inter_slot_freq_hopping_pusch = null;
     }
     if (_p_19) {
         b.setPath("Phy_ParametersCommon.type1-PUSCH-RepetitionMultiSlots");
-        v.type1_pusch_repetition_multi_slots = try b.decodeEnumerated(1);
+        v.type1_pusch_repetition_multi_slots = @enumFromInt(try b.decodeEnumerated(1));
     } else {
         v.type1_pusch_repetition_multi_slots = null;
     }
     if (_p_20) {
         b.setPath("Phy_ParametersCommon.type2-PUSCH-RepetitionMultiSlots");
-        v.type2_pusch_repetition_multi_slots = try b.decodeEnumerated(1);
+        v.type2_pusch_repetition_multi_slots = @enumFromInt(try b.decodeEnumerated(1));
     } else {
         v.type2_pusch_repetition_multi_slots = null;
     }
     if (_p_21) {
         b.setPath("Phy_ParametersCommon.pusch-RepetitionMultiSlots");
-        v.pusch_repetition_multi_slots = try b.decodeEnumerated(1);
+        v.pusch_repetition_multi_slots = @enumFromInt(try b.decodeEnumerated(1));
     } else {
         v.pusch_repetition_multi_slots = null;
     }
     if (_p_22) {
         b.setPath("Phy_ParametersCommon.pdsch-RepetitionMultiSlots");
-        v.pdsch_repetition_multi_slots = try b.decodeEnumerated(1);
+        v.pdsch_repetition_multi_slots = @enumFromInt(try b.decodeEnumerated(1));
     } else {
         v.pdsch_repetition_multi_slots = null;
     }
     if (_p_23) {
         b.setPath("Phy_ParametersCommon.downlinkSPS");
-        v.downlink_sps = try b.decodeEnumerated(1);
+        v.downlink_sps = @enumFromInt(try b.decodeEnumerated(1));
     } else {
         v.downlink_sps = null;
     }
     if (_p_24) {
         b.setPath("Phy_ParametersCommon.configuredUL-GrantType1");
-        v.configured_ul_grant_type1 = try b.decodeEnumerated(1);
+        v.configured_ul_grant_type1 = @enumFromInt(try b.decodeEnumerated(1));
     } else {
         v.configured_ul_grant_type1 = null;
     }
     if (_p_25) {
         b.setPath("Phy_ParametersCommon.configuredUL-GrantType2");
-        v.configured_ul_grant_type2 = try b.decodeEnumerated(1);
+        v.configured_ul_grant_type2 = @enumFromInt(try b.decodeEnumerated(1));
     } else {
         v.configured_ul_grant_type2 = null;
     }
     if (_p_26) {
         b.setPath("Phy_ParametersCommon.pre-EmptIndication-DL");
-        v.pre_empt_indication_dl = try b.decodeEnumerated(1);
+        v.pre_empt_indication_dl = @enumFromInt(try b.decodeEnumerated(1));
     } else {
         v.pre_empt_indication_dl = null;
     }
     if (_p_27) {
         b.setPath("Phy_ParametersCommon.cbg-TransIndication-DL");
-        v.cbg_trans_indication_dl = try b.decodeEnumerated(1);
+        v.cbg_trans_indication_dl = @enumFromInt(try b.decodeEnumerated(1));
     } else {
         v.cbg_trans_indication_dl = null;
     }
     if (_p_28) {
         b.setPath("Phy_ParametersCommon.cbg-TransIndication-UL");
-        v.cbg_trans_indication_ul = try b.decodeEnumerated(1);
+        v.cbg_trans_indication_ul = @enumFromInt(try b.decodeEnumerated(1));
     } else {
         v.cbg_trans_indication_ul = null;
     }
     if (_p_29) {
         b.setPath("Phy_ParametersCommon.cbg-FlushIndication-DL");
-        v.cbg_flush_indication_dl = try b.decodeEnumerated(1);
+        v.cbg_flush_indication_dl = @enumFromInt(try b.decodeEnumerated(1));
     } else {
         v.cbg_flush_indication_dl = null;
     }
     if (_p_30) {
         b.setPath("Phy_ParametersCommon.dynamicHARQ-ACK-CodeB-CBG-Retx-DL");
-        v.dynamic_harq_ack_code_b_cbg_retx_dl = try b.decodeEnumerated(1);
+        v.dynamic_harq_ack_code_b_cbg_retx_dl = @enumFromInt(try b.decodeEnumerated(1));
     } else {
         v.dynamic_harq_ack_code_b_cbg_retx_dl = null;
     }
     if (_p_31) {
         b.setPath("Phy_ParametersCommon.rateMatchingResrcSetSemi-Static");
-        v.rate_matching_resrc_set_semi_static = try b.decodeEnumerated(1);
+        v.rate_matching_resrc_set_semi_static = @enumFromInt(try b.decodeEnumerated(1));
     } else {
         v.rate_matching_resrc_set_semi_static = null;
     }
     if (_p_32) {
         b.setPath("Phy_ParametersCommon.rateMatchingResrcSetDynamic");
-        v.rate_matching_resrc_set_dynamic = try b.decodeEnumerated(1);
+        v.rate_matching_resrc_set_dynamic = @enumFromInt(try b.decodeEnumerated(1));
     } else {
         v.rate_matching_resrc_set_dynamic = null;
     }
     if (_p_33) {
         b.setPath("Phy_ParametersCommon.bwp-SwitchingDelay");
-        v.bwp_switching_delay = try b.decodeEnumerated(2);
+        v.bwp_switching_delay = @enumFromInt(try b.decodeEnumerated(2));
     } else {
         v.bwp_switching_delay = null;
     }
@@ -1447,7 +1638,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!Phy_ParametersCommon {
                     const p_0 = try payload.decodeBoolean();
                     if (p_0) {
                         payload.setPath("Phy_ParametersCommon.dummy");
-                        v.dummy = try payload.decodeEnumerated(1);
+                        v.dummy = @enumFromInt(try payload.decodeEnumerated(1));
                     } else {
                         v.dummy = null;
                     }
@@ -1458,19 +1649,19 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!Phy_ParametersCommon {
                     const p_2 = try payload.decodeBoolean();
                     if (p_0) {
                         payload.setPath("Phy_ParametersCommon.maxNumberSearchSpaces");
-                        v.max_number_search_spaces = try payload.decodeEnumerated(1);
+                        v.max_number_search_spaces = @enumFromInt(try payload.decodeEnumerated(1));
                     } else {
                         v.max_number_search_spaces = null;
                     }
                     if (p_1) {
                         payload.setPath("Phy_ParametersCommon.rateMatchingCtrlResrcSetDynamic");
-                        v.rate_matching_ctrl_resrc_set_dynamic = try payload.decodeEnumerated(1);
+                        v.rate_matching_ctrl_resrc_set_dynamic = @enumFromInt(try payload.decodeEnumerated(1));
                     } else {
                         v.rate_matching_ctrl_resrc_set_dynamic = null;
                     }
                     if (p_2) {
                         payload.setPath("Phy_ParametersCommon.maxLayersMIMO-Indication");
-                        v.max_layers_mimo_indication = try payload.decodeEnumerated(1);
+                        v.max_layers_mimo_indication = @enumFromInt(try payload.decodeEnumerated(1));
                     } else {
                         v.max_layers_mimo_indication = null;
                     }
@@ -1479,7 +1670,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!Phy_ParametersCommon {
                     const p_0 = try payload.decodeBoolean();
                     if (p_0) {
                         payload.setPath("Phy_ParametersCommon.spCellPlacement");
-                        v.sp_cell_placement = try root.decode_CarrierAggregationVariant(payload);
+                        v.sp_cell_placement = try internal.decode_CarrierAggregationVariant(payload);
                     } else {
                         v.sp_cell_placement = null;
                     }
@@ -1518,187 +1709,187 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!Phy_ParametersCommon {
                     const p_30 = try payload.decodeBoolean();
                     if (p_0) {
                         payload.setPath("Phy_ParametersCommon.twoStepRACH-r16");
-                        v.two_step_rach_r16 = try payload.decodeEnumerated(1);
+                        v.two_step_rach_r16 = @enumFromInt(try payload.decodeEnumerated(1));
                     } else {
                         v.two_step_rach_r16 = null;
                     }
                     if (p_1) {
                         payload.setPath("Phy_ParametersCommon.dci-Format1-2And0-2-r16");
-                        v.dci_format1_2_and0_2_r16 = try payload.decodeEnumerated(1);
+                        v.dci_format1_2_and0_2_r16 = @enumFromInt(try payload.decodeEnumerated(1));
                     } else {
                         v.dci_format1_2_and0_2_r16 = null;
                     }
                     if (p_2) {
                         payload.setPath("Phy_ParametersCommon.monitoringDCI-SameSearchSpace-r16");
-                        v.monitoring_dci_same_search_space_r16 = try payload.decodeEnumerated(1);
+                        v.monitoring_dci_same_search_space_r16 = @enumFromInt(try payload.decodeEnumerated(1));
                     } else {
                         v.monitoring_dci_same_search_space_r16 = null;
                     }
                     if (p_3) {
                         payload.setPath("Phy_ParametersCommon.type2-CG-ReleaseDCI-0-1-r16");
-                        v.type2_cg_release_dci_0_1_r16 = try payload.decodeEnumerated(1);
+                        v.type2_cg_release_dci_0_1_r16 = @enumFromInt(try payload.decodeEnumerated(1));
                     } else {
                         v.type2_cg_release_dci_0_1_r16 = null;
                     }
                     if (p_4) {
                         payload.setPath("Phy_ParametersCommon.type2-CG-ReleaseDCI-0-2-r16");
-                        v.type2_cg_release_dci_0_2_r16 = try payload.decodeEnumerated(1);
+                        v.type2_cg_release_dci_0_2_r16 = @enumFromInt(try payload.decodeEnumerated(1));
                     } else {
                         v.type2_cg_release_dci_0_2_r16 = null;
                     }
                     if (p_5) {
                         payload.setPath("Phy_ParametersCommon.sps-ReleaseDCI-1-1-r16");
-                        v.sps_release_dci_1_1_r16 = try payload.decodeEnumerated(1);
+                        v.sps_release_dci_1_1_r16 = @enumFromInt(try payload.decodeEnumerated(1));
                     } else {
                         v.sps_release_dci_1_1_r16 = null;
                     }
                     if (p_6) {
                         payload.setPath("Phy_ParametersCommon.sps-ReleaseDCI-1-2-r16");
-                        v.sps_release_dci_1_2_r16 = try payload.decodeEnumerated(1);
+                        v.sps_release_dci_1_2_r16 = @enumFromInt(try payload.decodeEnumerated(1));
                     } else {
                         v.sps_release_dci_1_2_r16 = null;
                     }
                     if (p_7) {
                         payload.setPath("Phy_ParametersCommon.csi-TriggerStateNon-ActiveBWP-r16");
-                        v.csi_trigger_state_non_active_bwp_r16 = try payload.decodeEnumerated(1);
+                        v.csi_trigger_state_non_active_bwp_r16 = @enumFromInt(try payload.decodeEnumerated(1));
                     } else {
                         v.csi_trigger_state_non_active_bwp_r16 = null;
                     }
                     if (p_8) {
                         payload.setPath("Phy_ParametersCommon.separateSMTC-InterIAB-Support-r16");
-                        v.separate_smtc_inter_iab_support_r16 = try payload.decodeEnumerated(1);
+                        v.separate_smtc_inter_iab_support_r16 = @enumFromInt(try payload.decodeEnumerated(1));
                     } else {
                         v.separate_smtc_inter_iab_support_r16 = null;
                     }
                     if (p_9) {
                         payload.setPath("Phy_ParametersCommon.separateRACH-IAB-Support-r16");
-                        v.separate_rach_iab_support_r16 = try payload.decodeEnumerated(1);
+                        v.separate_rach_iab_support_r16 = @enumFromInt(try payload.decodeEnumerated(1));
                     } else {
                         v.separate_rach_iab_support_r16 = null;
                     }
                     if (p_10) {
                         payload.setPath("Phy_ParametersCommon.ul-flexibleDL-SlotFormatSemiStatic-IAB-r16");
-                        v.ul_flexible_dl_slot_format_semi_static_iab_r16 = try payload.decodeEnumerated(1);
+                        v.ul_flexible_dl_slot_format_semi_static_iab_r16 = @enumFromInt(try payload.decodeEnumerated(1));
                     } else {
                         v.ul_flexible_dl_slot_format_semi_static_iab_r16 = null;
                     }
                     if (p_11) {
                         payload.setPath("Phy_ParametersCommon.ul-flexibleDL-SlotFormatDynamics-IAB-r16");
-                        v.ul_flexible_dl_slot_format_dynamics_iab_r16 = try payload.decodeEnumerated(1);
+                        v.ul_flexible_dl_slot_format_dynamics_iab_r16 = @enumFromInt(try payload.decodeEnumerated(1));
                     } else {
                         v.ul_flexible_dl_slot_format_dynamics_iab_r16 = null;
                     }
                     if (p_12) {
                         payload.setPath("Phy_ParametersCommon.dft-S-OFDM-WaveformUL-IAB-r16");
-                        v.dft_s_ofdm_waveform_ul_iab_r16 = try payload.decodeEnumerated(1);
+                        v.dft_s_ofdm_waveform_ul_iab_r16 = @enumFromInt(try payload.decodeEnumerated(1));
                     } else {
                         v.dft_s_ofdm_waveform_ul_iab_r16 = null;
                     }
                     if (p_13) {
                         payload.setPath("Phy_ParametersCommon.dci-25-AI-RNTI-Support-IAB-r16");
-                        v.dci_25_ai_rnti_support_iab_r16 = try payload.decodeEnumerated(1);
+                        v.dci_25_ai_rnti_support_iab_r16 = @enumFromInt(try payload.decodeEnumerated(1));
                     } else {
                         v.dci_25_ai_rnti_support_iab_r16 = null;
                     }
                     if (p_14) {
                         payload.setPath("Phy_ParametersCommon.t-DeltaReceptionSupport-IAB-r16");
-                        v.t_delta_reception_support_iab_r16 = try payload.decodeEnumerated(1);
+                        v.t_delta_reception_support_iab_r16 = @enumFromInt(try payload.decodeEnumerated(1));
                     } else {
                         v.t_delta_reception_support_iab_r16 = null;
                     }
                     if (p_15) {
                         payload.setPath("Phy_ParametersCommon.guardSymbolReportReception-IAB-r16");
-                        v.guard_symbol_report_reception_iab_r16 = try payload.decodeEnumerated(1);
+                        v.guard_symbol_report_reception_iab_r16 = @enumFromInt(try payload.decodeEnumerated(1));
                     } else {
                         v.guard_symbol_report_reception_iab_r16 = null;
                     }
                     if (p_16) {
                         payload.setPath("Phy_ParametersCommon.harqACK-CB-SpatialBundlingPUCCH-Group-r16");
-                        v.harq_ack_cb_spatial_bundling_pucch_group_r16 = try payload.decodeEnumerated(1);
+                        v.harq_ack_cb_spatial_bundling_pucch_group_r16 = @enumFromInt(try payload.decodeEnumerated(1));
                     } else {
                         v.harq_ack_cb_spatial_bundling_pucch_group_r16 = null;
                     }
                     if (p_17) {
                         payload.setPath("Phy_ParametersCommon.crossSlotScheduling-r16");
-                        v.cross_slot_scheduling_r16 = try root.decode_Phy_ParametersCommon_CrossSlotScheduling_r16(payload);
+                        v.cross_slot_scheduling_r16 = try internal.decode_Phy_ParametersCommon_CrossSlotScheduling_r16(payload);
                     } else {
                         v.cross_slot_scheduling_r16 = null;
                     }
                     if (p_18) {
                         payload.setPath("Phy_ParametersCommon.maxNumberSRS-PosPathLossEstimateAllServingCells-r16");
-                        v.max_number_srs_pos_path_loss_estimate_all_serving_cells_r16 = try payload.decodeEnumerated(4);
+                        v.max_number_srs_pos_path_loss_estimate_all_serving_cells_r16 = @enumFromInt(try payload.decodeEnumerated(4));
                     } else {
                         v.max_number_srs_pos_path_loss_estimate_all_serving_cells_r16 = null;
                     }
                     if (p_19) {
                         payload.setPath("Phy_ParametersCommon.extendedCG-Periodicities-r16");
-                        v.extended_cg_periodicities_r16 = try payload.decodeEnumerated(1);
+                        v.extended_cg_periodicities_r16 = @enumFromInt(try payload.decodeEnumerated(1));
                     } else {
                         v.extended_cg_periodicities_r16 = null;
                     }
                     if (p_20) {
                         payload.setPath("Phy_ParametersCommon.extendedSPS-Periodicities-r16");
-                        v.extended_sps_periodicities_r16 = try payload.decodeEnumerated(1);
+                        v.extended_sps_periodicities_r16 = @enumFromInt(try payload.decodeEnumerated(1));
                     } else {
                         v.extended_sps_periodicities_r16 = null;
                     }
                     if (p_21) {
                         payload.setPath("Phy_ParametersCommon.codebookVariantsList-r16");
-                        v.codebook_variants_list_r16 = try root.decode_CodebookVariantsList_r16(payload);
+                        v.codebook_variants_list_r16 = try internal.decode_CodebookVariantsList_r16(payload);
                     } else {
                         v.codebook_variants_list_r16 = null;
                     }
                     if (p_22) {
                         payload.setPath("Phy_ParametersCommon.pusch-RepetitionTypeA-r16");
-                        v.pusch_repetition_type_a_r16 = try root.decode_Phy_ParametersCommon_Pusch_RepetitionTypeA_r16(payload);
+                        v.pusch_repetition_type_a_r16 = try internal.decode_Phy_ParametersCommon_Pusch_RepetitionTypeA_r16(payload);
                     } else {
                         v.pusch_repetition_type_a_r16 = null;
                     }
                     if (p_23) {
                         payload.setPath("Phy_ParametersCommon.dci-DL-PriorityIndicator-r16");
-                        v.dci_dl_priority_indicator_r16 = try payload.decodeEnumerated(1);
+                        v.dci_dl_priority_indicator_r16 = @enumFromInt(try payload.decodeEnumerated(1));
                     } else {
                         v.dci_dl_priority_indicator_r16 = null;
                     }
                     if (p_24) {
                         payload.setPath("Phy_ParametersCommon.dci-UL-PriorityIndicator-r16");
-                        v.dci_ul_priority_indicator_r16 = try payload.decodeEnumerated(1);
+                        v.dci_ul_priority_indicator_r16 = @enumFromInt(try payload.decodeEnumerated(1));
                     } else {
                         v.dci_ul_priority_indicator_r16 = null;
                     }
                     if (p_25) {
                         payload.setPath("Phy_ParametersCommon.maxNumberPathlossRS-Update-r16");
-                        v.max_number_pathloss_rs_update_r16 = try payload.decodeEnumerated(5);
+                        v.max_number_pathloss_rs_update_r16 = @enumFromInt(try payload.decodeEnumerated(5));
                     } else {
                         v.max_number_pathloss_rs_update_r16 = null;
                     }
                     if (p_26) {
                         payload.setPath("Phy_ParametersCommon.type2-HARQ-ACK-Codebook-r16");
-                        v.type2_harq_ack_codebook_r16 = try payload.decodeEnumerated(1);
+                        v.type2_harq_ack_codebook_r16 = @enumFromInt(try payload.decodeEnumerated(1));
                     } else {
                         v.type2_harq_ack_codebook_r16 = null;
                     }
                     if (p_27) {
                         payload.setPath("Phy_ParametersCommon.maxTotalResourcesForAcrossFreqRanges-r16");
-                        v.max_total_resources_for_across_freq_ranges_r16 = try root.decode_Phy_ParametersCommon_MaxTotalResourcesForAcrossFreqRanges_r16(payload);
+                        v.max_total_resources_for_across_freq_ranges_r16 = try internal.decode_Phy_ParametersCommon_MaxTotalResourcesForAcrossFreqRanges_r16(payload);
                     } else {
                         v.max_total_resources_for_across_freq_ranges_r16 = null;
                     }
                     if (p_28) {
                         payload.setPath("Phy_ParametersCommon.harqACK-separateMultiDCI-MultiTRP-r16");
-                        v.harq_ack_separate_multi_dci_multi_trp_r16 = try root.decode_Phy_ParametersCommon_HarqACK_separateMultiDCI_MultiTRP_r16(payload);
+                        v.harq_ack_separate_multi_dci_multi_trp_r16 = try internal.decode_Phy_ParametersCommon_HarqACK_separateMultiDCI_MultiTRP_r16(payload);
                     } else {
                         v.harq_ack_separate_multi_dci_multi_trp_r16 = null;
                     }
                     if (p_29) {
                         payload.setPath("Phy_ParametersCommon.harqACK-jointMultiDCI-MultiTRP-r16");
-                        v.harq_ack_joint_multi_dci_multi_trp_r16 = try payload.decodeEnumerated(1);
+                        v.harq_ack_joint_multi_dci_multi_trp_r16 = @enumFromInt(try payload.decodeEnumerated(1));
                     } else {
                         v.harq_ack_joint_multi_dci_multi_trp_r16 = null;
                     }
                     if (p_30) {
                         payload.setPath("Phy_ParametersCommon.bwp-SwitchingMultiCCs-r16");
-                        v.bwp_switching_multi_c_cs_r16 = try root.decode_Phy_ParametersCommon_Bwp_SwitchingMultiCCs_r16(payload);
+                        v.bwp_switching_multi_c_cs_r16 = try internal.decode_Phy_ParametersCommon_Bwp_SwitchingMultiCCs_r16(payload);
                     } else {
                         v.bwp_switching_multi_c_cs_r16 = null;
                     }
@@ -1709,19 +1900,19 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!Phy_ParametersCommon {
                     const p_2 = try payload.decodeBoolean();
                     if (p_0) {
                         payload.setPath("Phy_ParametersCommon.targetSMTC-SCG-r16");
-                        v.target_smtc_scg_r16 = try payload.decodeEnumerated(1);
+                        v.target_smtc_scg_r16 = @enumFromInt(try payload.decodeEnumerated(1));
                     } else {
                         v.target_smtc_scg_r16 = null;
                     }
                     if (p_1) {
                         payload.setPath("Phy_ParametersCommon.supportRepetitionZeroOffsetRV-r16");
-                        v.support_repetition_zero_offset_rv_r16 = try payload.decodeEnumerated(1);
+                        v.support_repetition_zero_offset_rv_r16 = @enumFromInt(try payload.decodeEnumerated(1));
                     } else {
                         v.support_repetition_zero_offset_rv_r16 = null;
                     }
                     if (p_2) {
                         payload.setPath("Phy_ParametersCommon.cbg-TransInOrderPUSCH-UL-r16");
-                        v.cbg_trans_in_order_pusch_ul_r16 = try payload.decodeEnumerated(1);
+                        v.cbg_trans_in_order_pusch_ul_r16 = @enumFromInt(try payload.decodeEnumerated(1));
                     } else {
                         v.cbg_trans_in_order_pusch_ul_r16 = null;
                     }
@@ -1732,19 +1923,19 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!Phy_ParametersCommon {
                     const p_2 = try payload.decodeBoolean();
                     if (p_0) {
                         payload.setPath("Phy_ParametersCommon.bwp-SwitchingMultiDormancyCCs-r16");
-                        v.bwp_switching_multi_dormancy_c_cs_r16 = try root.decode_Phy_ParametersCommon_Bwp_SwitchingMultiDormancyCCs_r16(payload);
+                        v.bwp_switching_multi_dormancy_c_cs_r16 = try internal.decode_Phy_ParametersCommon_Bwp_SwitchingMultiDormancyCCs_r16(payload);
                     } else {
                         v.bwp_switching_multi_dormancy_c_cs_r16 = null;
                     }
                     if (p_1) {
                         payload.setPath("Phy_ParametersCommon.supportRetx-Diff-CoresetPool-Multi-DCI-TRP-r16");
-                        v.support_retx_diff_coreset_pool_multi_dci_trp_r16 = try payload.decodeEnumerated(1);
+                        v.support_retx_diff_coreset_pool_multi_dci_trp_r16 = @enumFromInt(try payload.decodeEnumerated(1));
                     } else {
                         v.support_retx_diff_coreset_pool_multi_dci_trp_r16 = null;
                     }
                     if (p_2) {
                         payload.setPath("Phy_ParametersCommon.pdcch-MonitoringAnyOccasionsWithSpanGapCrossCarrierSch-r16");
-                        v.pdcch_monitoring_any_occasions_with_span_gap_cross_carrier_sch_r16 = try payload.decodeEnumerated(2);
+                        v.pdcch_monitoring_any_occasions_with_span_gap_cross_carrier_sch_r16 = @enumFromInt(try payload.decodeEnumerated(2));
                     } else {
                         v.pdcch_monitoring_any_occasions_with_span_gap_cross_carrier_sch_r16 = null;
                     }
@@ -1754,13 +1945,13 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!Phy_ParametersCommon {
                     const p_1 = try payload.decodeBoolean();
                     if (p_0) {
                         payload.setPath("Phy_ParametersCommon.newBeamIdentifications2PortCSI-RS-r16");
-                        v.new_beam_identifications2_port_csi_rs_r16 = try payload.decodeEnumerated(1);
+                        v.new_beam_identifications2_port_csi_rs_r16 = @enumFromInt(try payload.decodeEnumerated(1));
                     } else {
                         v.new_beam_identifications2_port_csi_rs_r16 = null;
                     }
                     if (p_1) {
                         payload.setPath("Phy_ParametersCommon.pathlossEstimation2PortCSI-RS-r16");
-                        v.pathloss_estimation2_port_csi_rs_r16 = try payload.decodeEnumerated(1);
+                        v.pathloss_estimation2_port_csi_rs_r16 = @enumFromInt(try payload.decodeEnumerated(1));
                     } else {
                         v.pathloss_estimation2_port_csi_rs_r16 = null;
                     }
@@ -1769,7 +1960,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!Phy_ParametersCommon {
                     const p_0 = try payload.decodeBoolean();
                     if (p_0) {
                         payload.setPath("Phy_ParametersCommon.mux-HARQ-ACK-withoutPUCCH-onPUSCH-r16");
-                        v.mux_harq_ack_without_pucch_on_pusch_r16 = try payload.decodeEnumerated(1);
+                        v.mux_harq_ack_without_pucch_on_pusch_r16 = @enumFromInt(try payload.decodeEnumerated(1));
                     } else {
                         v.mux_harq_ack_without_pucch_on_pusch_r16 = null;
                     }
@@ -1792,67 +1983,67 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!Phy_ParametersCommon {
                     const p_14 = try payload.decodeBoolean();
                     if (p_0) {
                         payload.setPath("Phy_ParametersCommon.guardSymbolReportReception-IAB-r17");
-                        v.guard_symbol_report_reception_iab_r17 = try payload.decodeEnumerated(1);
+                        v.guard_symbol_report_reception_iab_r17 = @enumFromInt(try payload.decodeEnumerated(1));
                     } else {
                         v.guard_symbol_report_reception_iab_r17 = null;
                     }
                     if (p_1) {
                         payload.setPath("Phy_ParametersCommon.restricted-IAB-DU-BeamReception-r17");
-                        v.restricted_iab_du_beam_reception_r17 = try payload.decodeEnumerated(1);
+                        v.restricted_iab_du_beam_reception_r17 = @enumFromInt(try payload.decodeEnumerated(1));
                     } else {
                         v.restricted_iab_du_beam_reception_r17 = null;
                     }
                     if (p_2) {
                         payload.setPath("Phy_ParametersCommon.recommended-IAB-MT-BeamTransmission-r17");
-                        v.recommended_iab_mt_beam_transmission_r17 = try payload.decodeEnumerated(1);
+                        v.recommended_iab_mt_beam_transmission_r17 = @enumFromInt(try payload.decodeEnumerated(1));
                     } else {
                         v.recommended_iab_mt_beam_transmission_r17 = null;
                     }
                     if (p_3) {
                         payload.setPath("Phy_ParametersCommon.case6-TimingAlignmentReception-IAB-r17");
-                        v.case6_timing_alignment_reception_iab_r17 = try payload.decodeEnumerated(1);
+                        v.case6_timing_alignment_reception_iab_r17 = @enumFromInt(try payload.decodeEnumerated(1));
                     } else {
                         v.case6_timing_alignment_reception_iab_r17 = null;
                     }
                     if (p_4) {
                         payload.setPath("Phy_ParametersCommon.case7-TimingAlignmentReception-IAB-r17");
-                        v.case7_timing_alignment_reception_iab_r17 = try payload.decodeEnumerated(1);
+                        v.case7_timing_alignment_reception_iab_r17 = @enumFromInt(try payload.decodeEnumerated(1));
                     } else {
                         v.case7_timing_alignment_reception_iab_r17 = null;
                     }
                     if (p_5) {
                         payload.setPath("Phy_ParametersCommon.dl-tx-PowerAdjustment-IAB-r17");
-                        v.dl_tx_power_adjustment_iab_r17 = try payload.decodeEnumerated(1);
+                        v.dl_tx_power_adjustment_iab_r17 = @enumFromInt(try payload.decodeEnumerated(1));
                     } else {
                         v.dl_tx_power_adjustment_iab_r17 = null;
                     }
                     if (p_6) {
                         payload.setPath("Phy_ParametersCommon.desired-ul-tx-PowerAdjustment-r17");
-                        v.desired_ul_tx_power_adjustment_r17 = try payload.decodeEnumerated(1);
+                        v.desired_ul_tx_power_adjustment_r17 = @enumFromInt(try payload.decodeEnumerated(1));
                     } else {
                         v.desired_ul_tx_power_adjustment_r17 = null;
                     }
                     if (p_7) {
                         payload.setPath("Phy_ParametersCommon.fdm-SoftResourceAvailability-DynamicIndication-r17");
-                        v.fdm_soft_resource_availability_dynamic_indication_r17 = try payload.decodeEnumerated(1);
+                        v.fdm_soft_resource_availability_dynamic_indication_r17 = @enumFromInt(try payload.decodeEnumerated(1));
                     } else {
                         v.fdm_soft_resource_availability_dynamic_indication_r17 = null;
                     }
                     if (p_8) {
                         payload.setPath("Phy_ParametersCommon.updated-T-DeltaRangeRecption-r17");
-                        v.updated_t_delta_range_recption_r17 = try payload.decodeEnumerated(1);
+                        v.updated_t_delta_range_recption_r17 = @enumFromInt(try payload.decodeEnumerated(1));
                     } else {
                         v.updated_t_delta_range_recption_r17 = null;
                     }
                     if (p_9) {
                         payload.setPath("Phy_ParametersCommon.slotBasedDynamicPUCCH-Rep-r17");
-                        v.slot_based_dynamic_pucch_rep_r17 = try payload.decodeEnumerated(1);
+                        v.slot_based_dynamic_pucch_rep_r17 = @enumFromInt(try payload.decodeEnumerated(1));
                     } else {
                         v.slot_based_dynamic_pucch_rep_r17 = null;
                     }
                     if (p_10) {
                         payload.setPath("Phy_ParametersCommon.sps-HARQ-ACK-Deferral-r17");
-                        v.sps_harq_ack_deferral_r17 = try root.decode_Phy_ParametersCommon_Sps_HARQ_ACK_Deferral_r17(payload);
+                        v.sps_harq_ack_deferral_r17 = try internal.decode_Phy_ParametersCommon_Sps_HARQ_ACK_Deferral_r17(payload);
                     } else {
                         v.sps_harq_ack_deferral_r17 = null;
                     }
@@ -1864,19 +2055,19 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!Phy_ParametersCommon {
                     }
                     if (p_12) {
                         payload.setPath("Phy_ParametersCommon.mTRP-PDCCH-singleSpan-r17");
-                        v.mtrp_pdcch_single_span_r17 = try payload.decodeEnumerated(1);
+                        v.mtrp_pdcch_single_span_r17 = @enumFromInt(try payload.decodeEnumerated(1));
                     } else {
                         v.mtrp_pdcch_single_span_r17 = null;
                     }
                     if (p_13) {
                         payload.setPath("Phy_ParametersCommon.supportedActivatedPRS-ProcessingWindow-r17");
-                        v.supported_activated_prs_processing_window_r17 = try payload.decodeEnumerated(3);
+                        v.supported_activated_prs_processing_window_r17 = @enumFromInt(try payload.decodeEnumerated(3));
                     } else {
                         v.supported_activated_prs_processing_window_r17 = null;
                     }
                     if (p_14) {
                         payload.setPath("Phy_ParametersCommon.cg-TimeDomainAllocationExtension-r17");
-                        v.cg_time_domain_allocation_extension_r17 = try payload.decodeEnumerated(1);
+                        v.cg_time_domain_allocation_extension_r17 = @enumFromInt(try payload.decodeEnumerated(1));
                     } else {
                         v.cg_time_domain_allocation_extension_r17 = null;
                     }
@@ -1886,13 +2077,13 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!Phy_ParametersCommon {
                     const p_1 = try payload.decodeBoolean();
                     if (p_0) {
                         payload.setPath("Phy_ParametersCommon.ta-BasedPDC-TN-NonSharedSpectrumChAccess-r17");
-                        v.ta_based_pdc_tn_non_shared_spectrum_ch_access_r17 = try payload.decodeEnumerated(1);
+                        v.ta_based_pdc_tn_non_shared_spectrum_ch_access_r17 = @enumFromInt(try payload.decodeEnumerated(1));
                     } else {
                         v.ta_based_pdc_tn_non_shared_spectrum_ch_access_r17 = null;
                     }
                     if (p_1) {
                         payload.setPath("Phy_ParametersCommon.directionalCollisionDC-IAB-r17");
-                        v.directional_collision_dc_iab_r17 = try payload.decodeEnumerated(1);
+                        v.directional_collision_dc_iab_r17 = @enumFromInt(try payload.decodeEnumerated(1));
                     } else {
                         v.directional_collision_dc_iab_r17 = null;
                     }

@@ -3,18 +3,38 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // SupportedBandUTRA_TDD384 is an ENUMERATED type
-pub const SupportedBandUTRA_TDD384 = i64;
+pub const SupportedBandUTRA_TDD384 = enum(i64) {
+    a = 0,
+    b = 1,
+    c = 2,
+    d = 3,
+    e = 4,
+    f = 5,
+    g = 6,
+    h = 7,
+    i = 8,
+    j = 9,
+    k = 10,
+    l = 11,
+    m = 12,
+    n = 13,
+    o = 14,
+    p = 15,
+    _,
+};
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const SupportedBandUTRA_TDD384) runtime.Error!void {
     b.setPath("SupportedBandUTRA_TDD384");
-    if (v.* < 16) {
+    const _int: i64 = @intFromEnum(v.*);
+    if (_int < 16) {
         try b.encodeBoolean(false);
-        try b.encodeConstrainedInt(v.*, 0, 15);
+        try b.encodeConstrainedInt(_int, 0, 15);
     } else {
         try b.encodeBoolean(true);
-        try b.encodeNormallySmallLength(v.* - 16);
+        try b.encodeNormallySmallLength(_int - 16);
     }
 }
 
@@ -25,9 +45,29 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SupportedBandUTRA_TDD384 {
     const ext = try b.decodeBoolean();
     if (ext) {
         const ns = try b.decodeNormallySmallLength();
-        return 16 + ns;
+        const _raw = std.math.add(i64, 16, ns) catch return b.fail(error.ConstraintViolation);
+        return @enumFromInt(_raw);
     }
-    return try b.decodeConstrainedInt(0, 15);
+    const _raw = try b.decodeConstrainedInt(0, 15);
+    return switch (_raw) {
+        0 => .a,
+        1 => .b,
+        2 => .c,
+        3 => .d,
+        4 => .e,
+        5 => .f,
+        6 => .g,
+        7 => .h,
+        8 => .i,
+        9 => .j,
+        10 => .k,
+        11 => .l,
+        12 => .m,
+        13 => .n,
+        14 => .o,
+        15 => .p,
+        else => return b.fail(error.InvalidEnum),
+    };
 }
 
 pub fn validateImpl(v: *const SupportedBandUTRA_TDD384) runtime.Error!void { _ = v; }

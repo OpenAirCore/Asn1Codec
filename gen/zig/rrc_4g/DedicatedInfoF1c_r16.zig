@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // DedicatedInfoF1c_r16 is an OCTET STRING type
 pub const DedicatedInfoF1c_r16 = []u8;

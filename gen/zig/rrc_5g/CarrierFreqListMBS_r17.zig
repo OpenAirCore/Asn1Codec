@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // CarrierFreqListMBS_r17 is a SEQUENCE OF type
 pub const CarrierFreqListMBS_r17 = []root.ARFCN_ValueNR;
@@ -11,7 +12,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const CarrierFreqListMBS_r17) runtime
     b.setPath("CarrierFreqListMBS_r17");
     try runtime.encodeList(b, root.ARFCN_ValueNR, v.*, 1, 16, false, struct {
         fn item(enc: *runtime.Encoder, item_val: *const root.ARFCN_ValueNR) runtime.Error!void {
-            try root.encode_ARFCN_ValueNR(enc, &item_val.*);
+            try internal.encode_ARFCN_ValueNR(enc, &item_val.*);
         }
     }.item);
 }
@@ -22,7 +23,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!CarrierFreqListMBS_r17 {
     b.setPath("CarrierFreqListMBS_r17");
     return try runtime.decodeList(b, root.ARFCN_ValueNR, 1, 16, false, struct {
         fn item(dec: *runtime.Decoder) runtime.Error!root.ARFCN_ValueNR {
-            return try root.decode_ARFCN_ValueNR(dec);
+            return try internal.decode_ARFCN_ValueNR(dec);
         }
     }.item);
 }

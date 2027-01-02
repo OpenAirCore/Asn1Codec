@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // LTMgNB_DU_IDs_PreambleIndexList is a SEQUENCE OF type
 pub const LTMgNB_DU_IDs_PreambleIndexList = []root.LTMgNB_DU_IDs_PreambleIndex_Item;
@@ -11,7 +12,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const LTMgNB_DU_IDs_PreambleIndexList
     b.setPath("LTMgNB_DU_IDs_PreambleIndexList");
     try runtime.encodeList(b, root.LTMgNB_DU_IDs_PreambleIndex_Item, v.*, 1, 8, false, struct {
         fn item(enc: *runtime.Encoder, item_val: *const root.LTMgNB_DU_IDs_PreambleIndex_Item) runtime.Error!void {
-            try root.encode_LTMgNB_DU_IDs_PreambleIndex_Item(enc, &item_val.*);
+            try internal.encode_LTMgNB_DU_IDs_PreambleIndex_Item(enc, &item_val.*);
         }
     }.item);
 }
@@ -22,7 +23,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!LTMgNB_DU_IDs_PreambleIndex
     b.setPath("LTMgNB_DU_IDs_PreambleIndexList");
     return try runtime.decodeList(b, root.LTMgNB_DU_IDs_PreambleIndex_Item, 1, 8, false, struct {
         fn item(dec: *runtime.Decoder) runtime.Error!root.LTMgNB_DU_IDs_PreambleIndex_Item {
-            return try root.decode_LTMgNB_DU_IDs_PreambleIndex_Item(dec);
+            return try internal.decode_LTMgNB_DU_IDs_PreambleIndex_Item(dec);
         }
     }.item);
 }

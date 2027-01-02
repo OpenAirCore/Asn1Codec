@@ -3,18 +3,41 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // ExcessPacketDelayThresholdValue is an ENUMERATED type
-pub const ExcessPacketDelayThresholdValue = i64;
+pub const ExcessPacketDelayThresholdValue = enum(i64) {
+    ms0dot25 = 0,
+    ms0dot5 = 1,
+    ms1 = 2,
+    ms2 = 3,
+    ms4 = 4,
+    ms5 = 5,
+    ms10 = 6,
+    ms20 = 7,
+    ms30 = 8,
+    ms40 = 9,
+    ms50 = 10,
+    ms60 = 11,
+    ms70 = 12,
+    ms80 = 13,
+    ms90 = 14,
+    ms100 = 15,
+    ms150 = 16,
+    ms300 = 17,
+    ms500 = 18,
+    _,
+};
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const ExcessPacketDelayThresholdValue) runtime.Error!void {
     b.setPath("ExcessPacketDelayThresholdValue");
-    if (v.* < 19) {
+    const _int: i64 = @intFromEnum(v.*);
+    if (_int < 19) {
         try b.encodeBoolean(false);
-        try b.encodeConstrainedInt(v.*, 0, 18);
+        try b.encodeConstrainedInt(_int, 0, 18);
     } else {
         try b.encodeBoolean(true);
-        try b.encodeNormallySmallLength(v.* - 19);
+        try b.encodeNormallySmallLength(_int - 19);
     }
 }
 
@@ -25,9 +48,32 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!ExcessPacketDelayThresholdV
     const ext = try b.decodeBoolean();
     if (ext) {
         const ns = try b.decodeNormallySmallLength();
-        return 19 + ns;
+        const _raw = std.math.add(i64, 19, ns) catch return b.fail(error.ConstraintViolation);
+        return @enumFromInt(_raw);
     }
-    return try b.decodeConstrainedInt(0, 18);
+    const _raw = try b.decodeConstrainedInt(0, 18);
+    return switch (_raw) {
+        0 => .ms0dot25,
+        1 => .ms0dot5,
+        2 => .ms1,
+        3 => .ms2,
+        4 => .ms4,
+        5 => .ms5,
+        6 => .ms10,
+        7 => .ms20,
+        8 => .ms30,
+        9 => .ms40,
+        10 => .ms50,
+        11 => .ms60,
+        12 => .ms70,
+        13 => .ms80,
+        14 => .ms90,
+        15 => .ms100,
+        16 => .ms150,
+        17 => .ms300,
+        18 => .ms500,
+        else => return b.fail(error.InvalidEnum),
+    };
 }
 
 pub fn validateImpl(v: *const ExcessPacketDelayThresholdValue) runtime.Error!void { _ = v; }

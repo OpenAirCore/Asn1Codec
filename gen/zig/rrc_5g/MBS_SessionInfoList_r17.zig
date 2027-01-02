@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // MBS_SessionInfoList_r17 is a SEQUENCE OF type
 pub const MBS_SessionInfoList_r17 = []root.MBS_SessionInfo_r17;
@@ -11,7 +12,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const MBS_SessionInfoList_r17) runtim
     b.setPath("MBS_SessionInfoList_r17");
     try runtime.encodeList(b, root.MBS_SessionInfo_r17, v.*, 1, 1024, false, struct {
         fn item(enc: *runtime.Encoder, item_val: *const root.MBS_SessionInfo_r17) runtime.Error!void {
-            try root.encode_MBS_SessionInfo_r17(enc, &item_val.*);
+            try internal.encode_MBS_SessionInfo_r17(enc, &item_val.*);
         }
     }.item);
 }
@@ -22,7 +23,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!MBS_SessionInfoList_r17 {
     b.setPath("MBS_SessionInfoList_r17");
     return try runtime.decodeList(b, root.MBS_SessionInfo_r17, 1, 1024, false, struct {
         fn item(dec: *runtime.Decoder) runtime.Error!root.MBS_SessionInfo_r17 {
-            return try root.decode_MBS_SessionInfo_r17(dec);
+            return try internal.decode_MBS_SessionInfo_r17(dec);
         }
     }.item);
 }

@@ -3,18 +3,31 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // Range is an ENUMERATED type
-pub const Range = i64;
+pub const Range = enum(i64) {
+    m50 = 0,
+    m80 = 1,
+    m180 = 2,
+    m200 = 3,
+    m350 = 4,
+    m400 = 5,
+    m500 = 6,
+    m700 = 7,
+    m1000 = 8,
+    _,
+};
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const Range) runtime.Error!void {
     b.setPath("Range");
-    if (v.* < 9) {
+    const _int: i64 = @intFromEnum(v.*);
+    if (_int < 9) {
         try b.encodeBoolean(false);
-        try b.encodeConstrainedInt(v.*, 0, 8);
+        try b.encodeConstrainedInt(_int, 0, 8);
     } else {
         try b.encodeBoolean(true);
-        try b.encodeNormallySmallLength(v.* - 9);
+        try b.encodeNormallySmallLength(_int - 9);
     }
 }
 
@@ -25,9 +38,22 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!Range {
     const ext = try b.decodeBoolean();
     if (ext) {
         const ns = try b.decodeNormallySmallLength();
-        return 9 + ns;
+        const _raw = std.math.add(i64, 9, ns) catch return b.fail(error.ConstraintViolation);
+        return @enumFromInt(_raw);
     }
-    return try b.decodeConstrainedInt(0, 8);
+    const _raw = try b.decodeConstrainedInt(0, 8);
+    return switch (_raw) {
+        0 => .m50,
+        1 => .m80,
+        2 => .m180,
+        3 => .m200,
+        4 => .m350,
+        5 => .m400,
+        6 => .m500,
+        7 => .m700,
+        8 => .m1000,
+        else => return b.fail(error.InvalidEnum),
+    };
 }
 
 pub fn validateImpl(v: *const Range) runtime.Error!void { _ = v; }

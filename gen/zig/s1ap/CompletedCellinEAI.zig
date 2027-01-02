@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // CompletedCellinEAI is a SEQUENCE OF type
 pub const CompletedCellinEAI = []root.CompletedCellinEAI_Item;
@@ -11,7 +12,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const CompletedCellinEAI) runtime.Err
     b.setPath("CompletedCellinEAI");
     try runtime.encodeList(b, root.CompletedCellinEAI_Item, v.*, 1, root.maxnoofCellinEAI, false, struct {
         fn item(enc: *runtime.Encoder, item_val: *const root.CompletedCellinEAI_Item) runtime.Error!void {
-            try root.encode_CompletedCellinEAI_Item(enc, &item_val.*);
+            try internal.encode_CompletedCellinEAI_Item(enc, &item_val.*);
         }
     }.item);
 }
@@ -22,7 +23,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!CompletedCellinEAI {
     b.setPath("CompletedCellinEAI");
     return try runtime.decodeList(b, root.CompletedCellinEAI_Item, 1, root.maxnoofCellinEAI, false, struct {
         fn item(dec: *runtime.Decoder) runtime.Error!root.CompletedCellinEAI_Item {
-            return try root.decode_CompletedCellinEAI_Item(dec);
+            return try internal.decode_CompletedCellinEAI_Item(dec);
         }
     }.item);
 }

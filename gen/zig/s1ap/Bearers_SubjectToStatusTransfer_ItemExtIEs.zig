@@ -3,36 +3,54 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // Bearers_SubjectToStatusTransfer_ItemExtIEs is an IE type of CLASS S1AP_PROTOCOL_EXTENSION
 pub const Bearers_SubjectToStatusTransfer_ItemExtIEs = struct {
     id: root.ProtocolExtensionID = 0,
-    criticality: root.Criticality = 0,
+    criticality: root.Criticality = @as(root.Criticality, .reject),
     extension: root.Bearers_SubjectToStatusTransfer_ItemExtIEsValue = .{ .none = {} },
     unknown_value: ?[]u8 = null,
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const Bearers_SubjectToStatusTransfer_ItemExtIEs) runtime.Error!void {
     b.setPath("Bearers_SubjectToStatusTransfer_ItemExtIEs");
-    b.setIeContext(@as(i64, v.id), @as(i64, v.criticality));
-    try root.encode_ProtocolExtensionID(b, &v.id);
-    try root.encode_Criticality(b, &v.criticality);
+    b.setIeContext(@as(i64, v.id), @as(i64, @intFromEnum(v.criticality)));
+    try internal.encode_ProtocolExtensionID(b, &v.id);
+    try internal.encode_Criticality(b, &v.criticality);
     if (v.unknown_value) |data| {
         try b.encodeOctetString(data, 0, -1);
         return;
@@ -44,7 +62,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const Bearers_SubjectToStatusTransfer
             var child_storage = b.newChild();
             defer child_storage.deinit();
             const child = &child_storage;
-            try root.encode_COUNTValueExtended(child, payload);
+            try internal.encode_COUNTValueExtended(child, payload);
             if (b.encoding == .aper) b.alignToByte();
             try b.encodeOctetString(child.bytes(), 0, -1);
         },
@@ -53,7 +71,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const Bearers_SubjectToStatusTransfer
             var child_storage = b.newChild();
             defer child_storage.deinit();
             const child = &child_storage;
-            try root.encode_ReceiveStatusOfULPDCPSDUsExtended(child, payload);
+            try internal.encode_ReceiveStatusOfULPDCPSDUsExtended(child, payload);
             if (b.encoding == .aper) b.alignToByte();
             try b.encodeOctetString(child.bytes(), 0, -1);
         },
@@ -62,7 +80,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const Bearers_SubjectToStatusTransfer
             var child_storage = b.newChild();
             defer child_storage.deinit();
             const child = &child_storage;
-            try root.encode_COUNTvaluePDCP_SNlength18(child, payload);
+            try internal.encode_COUNTvaluePDCP_SNlength18(child, payload);
             if (b.encoding == .aper) b.alignToByte();
             try b.encodeOctetString(child.bytes(), 0, -1);
         },
@@ -71,7 +89,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const Bearers_SubjectToStatusTransfer
             var child_storage = b.newChild();
             defer child_storage.deinit();
             const child = &child_storage;
-            try root.encode_ReceiveStatusOfULPDCPSDUsPDCP_SNlength18(child, payload);
+            try internal.encode_ReceiveStatusOfULPDCPSDUsPDCP_SNlength18(child, payload);
             if (b.encoding == .aper) b.alignToByte();
             try b.encodeOctetString(child.bytes(), 0, -1);
         },
@@ -83,10 +101,10 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!Bearers_SubjectToStatusTran
     defer b.leave();
     b.setPath("Bearers_SubjectToStatusTransfer_ItemExtIEs");
     var v: Bearers_SubjectToStatusTransfer_ItemExtIEs = .{};
-    v.id = try root.decode_ProtocolExtensionID(b);
-    v.criticality = try root.decode_Criticality(b);
-    b.setIeContext(@as(i64, v.id), @as(i64, v.criticality));
-    switch (@as(i64, v.id)) {
+    v.id = try internal.decode_ProtocolExtensionID(b);
+    v.criticality = try internal.decode_Criticality(b);
+    b.setIeContext(@as(i64, v.id), @as(i64, @intFromEnum(v.criticality)));
+    switch (v.id) {
         root.ProtocolIEID_id_ULCOUNTValueExtended => {
             b.setPath("Bearers_SubjectToStatusTransfer_ItemExtIEs.extension.COUNTValueExtended");
             if (b.encoding == .aper) b.alignToByte();
@@ -94,7 +112,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!Bearers_SubjectToStatusTran
             var child_storage = b.child(data);
             const child = &child_storage;
             var val_tmp: root.COUNTValueExtended = undefined;
-            val_tmp = try root.decode_COUNTValueExtended(child);
+            val_tmp = try internal.decode_COUNTValueExtended(child);
             const ptr = try b.create(root.COUNTValueExtended);
             ptr.* = val_tmp;
             v.extension = .{ .count_value_extended = ptr };
@@ -106,7 +124,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!Bearers_SubjectToStatusTran
             var child_storage = b.child(data);
             const child = &child_storage;
             var val_tmp: root.COUNTValueExtended = undefined;
-            val_tmp = try root.decode_COUNTValueExtended(child);
+            val_tmp = try internal.decode_COUNTValueExtended(child);
             const ptr = try b.create(root.COUNTValueExtended);
             ptr.* = val_tmp;
             v.extension = .{ .count_value_extended = ptr };
@@ -118,7 +136,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!Bearers_SubjectToStatusTran
             var child_storage = b.child(data);
             const child = &child_storage;
             var val_tmp: root.ReceiveStatusOfULPDCPSDUsExtended = undefined;
-            val_tmp = try root.decode_ReceiveStatusOfULPDCPSDUsExtended(child);
+            val_tmp = try internal.decode_ReceiveStatusOfULPDCPSDUsExtended(child);
             const ptr = try b.create(root.ReceiveStatusOfULPDCPSDUsExtended);
             ptr.* = val_tmp;
             v.extension = .{ .receive_status_of_ulpdcpsd_us_extended = ptr };
@@ -130,7 +148,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!Bearers_SubjectToStatusTran
             var child_storage = b.child(data);
             const child = &child_storage;
             var val_tmp: root.COUNTvaluePDCP_SNlength18 = undefined;
-            val_tmp = try root.decode_COUNTvaluePDCP_SNlength18(child);
+            val_tmp = try internal.decode_COUNTvaluePDCP_SNlength18(child);
             const ptr = try b.create(root.COUNTvaluePDCP_SNlength18);
             ptr.* = val_tmp;
             v.extension = .{ .coun_tvalue_pdcp_s_nlength18 = ptr };
@@ -142,7 +160,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!Bearers_SubjectToStatusTran
             var child_storage = b.child(data);
             const child = &child_storage;
             var val_tmp: root.COUNTvaluePDCP_SNlength18 = undefined;
-            val_tmp = try root.decode_COUNTvaluePDCP_SNlength18(child);
+            val_tmp = try internal.decode_COUNTvaluePDCP_SNlength18(child);
             const ptr = try b.create(root.COUNTvaluePDCP_SNlength18);
             ptr.* = val_tmp;
             v.extension = .{ .coun_tvalue_pdcp_s_nlength18 = ptr };
@@ -154,7 +172,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!Bearers_SubjectToStatusTran
             var child_storage = b.child(data);
             const child = &child_storage;
             var val_tmp: root.ReceiveStatusOfULPDCPSDUsPDCP_SNlength18 = undefined;
-            val_tmp = try root.decode_ReceiveStatusOfULPDCPSDUsPDCP_SNlength18(child);
+            val_tmp = try internal.decode_ReceiveStatusOfULPDCPSDUsPDCP_SNlength18(child);
             const ptr = try b.create(root.ReceiveStatusOfULPDCPSDUsPDCP_SNlength18);
             ptr.* = val_tmp;
             v.extension = .{ .receive_status_of_ulpdcpsd_us_pdcp_s_nlength18 = ptr };
@@ -167,65 +185,65 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!Bearers_SubjectToStatusTran
 }
 
 pub fn validateImpl(v: *const Bearers_SubjectToStatusTransfer_ItemExtIEs) runtime.Error!void {
-    switch (@as(i64, v.id)) {
+    switch (v.id) {
         root.ProtocolIEID_id_ULCOUNTValueExtended => {
             switch (v.extension) {
                 .count_value_extended => |payload| {
-                    root.validate_COUNTValueExtended(payload) catch return error.ConstraintViolation;
+                    internal.validate_COUNTValueExtended(payload) catch return error.ConstraintViolation;
                 },
                 else => return error.ConstraintViolation,
             }
-            if (@as(i64, v.criticality) != root.CriticalityIgnore) return error.ConstraintViolation;
+            if (v.criticality != root.CriticalityIgnore) return error.ConstraintViolation;
             return;
         },
         root.ProtocolIEID_id_DLCOUNTValueExtended => {
             switch (v.extension) {
                 .count_value_extended => |payload| {
-                    root.validate_COUNTValueExtended(payload) catch return error.ConstraintViolation;
+                    internal.validate_COUNTValueExtended(payload) catch return error.ConstraintViolation;
                 },
                 else => return error.ConstraintViolation,
             }
-            if (@as(i64, v.criticality) != root.CriticalityIgnore) return error.ConstraintViolation;
+            if (v.criticality != root.CriticalityIgnore) return error.ConstraintViolation;
             return;
         },
         root.ProtocolIEID_id_ReceiveStatusOfULPDCPSDUsExtended => {
             switch (v.extension) {
                 .receive_status_of_ulpdcpsd_us_extended => |payload| {
-                    root.validate_ReceiveStatusOfULPDCPSDUsExtended(payload) catch return error.ConstraintViolation;
+                    internal.validate_ReceiveStatusOfULPDCPSDUsExtended(payload) catch return error.ConstraintViolation;
                 },
                 else => return error.ConstraintViolation,
             }
-            if (@as(i64, v.criticality) != root.CriticalityIgnore) return error.ConstraintViolation;
+            if (v.criticality != root.CriticalityIgnore) return error.ConstraintViolation;
             return;
         },
         root.ProtocolIEID_id_ULCOUNTValuePDCP_SNlength18 => {
             switch (v.extension) {
                 .coun_tvalue_pdcp_s_nlength18 => |payload| {
-                    root.validate_COUNTvaluePDCP_SNlength18(payload) catch return error.ConstraintViolation;
+                    internal.validate_COUNTvaluePDCP_SNlength18(payload) catch return error.ConstraintViolation;
                 },
                 else => return error.ConstraintViolation,
             }
-            if (@as(i64, v.criticality) != root.CriticalityIgnore) return error.ConstraintViolation;
+            if (v.criticality != root.CriticalityIgnore) return error.ConstraintViolation;
             return;
         },
         root.ProtocolIEID_id_DLCOUNTValuePDCP_SNlength18 => {
             switch (v.extension) {
                 .coun_tvalue_pdcp_s_nlength18 => |payload| {
-                    root.validate_COUNTvaluePDCP_SNlength18(payload) catch return error.ConstraintViolation;
+                    internal.validate_COUNTvaluePDCP_SNlength18(payload) catch return error.ConstraintViolation;
                 },
                 else => return error.ConstraintViolation,
             }
-            if (@as(i64, v.criticality) != root.CriticalityIgnore) return error.ConstraintViolation;
+            if (v.criticality != root.CriticalityIgnore) return error.ConstraintViolation;
             return;
         },
         root.ProtocolIEID_id_ReceiveStatusOfULPDCPSDUsPDCP_SNlength18 => {
             switch (v.extension) {
                 .receive_status_of_ulpdcpsd_us_pdcp_s_nlength18 => |payload| {
-                    root.validate_ReceiveStatusOfULPDCPSDUsPDCP_SNlength18(payload) catch return error.ConstraintViolation;
+                    internal.validate_ReceiveStatusOfULPDCPSDUsPDCP_SNlength18(payload) catch return error.ConstraintViolation;
                 },
                 else => return error.ConstraintViolation,
             }
-            if (@as(i64, v.criticality) != root.CriticalityIgnore) return error.ConstraintViolation;
+            if (v.criticality != root.CriticalityIgnore) return error.ConstraintViolation;
             return;
         },
         else => {

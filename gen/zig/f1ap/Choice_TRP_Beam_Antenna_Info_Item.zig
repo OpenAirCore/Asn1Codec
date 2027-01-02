@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // Choice_TRP_Beam_Antenna_Info_Item is a CHOICE type
 pub const Choice_TRP_Beam_Antenna_Info_Item = union(enum) {
@@ -12,20 +13,37 @@ pub const Choice_TRP_Beam_Antenna_Info_Item = union(enum) {
     no_change: void,
     choice_extension: []root.Choice_TRP_Beam_Info_Item_ExtIEs,
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
@@ -47,14 +65,14 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const Choice_TRP_Beam_Antenna_Info_It
             runtime.ignore(payload);
             try b.encodeEnumerated(0, 4);
             b.setPath("Choice_TRP_Beam_Antenna_Info_Item.reference");
-            try root.encode_TRPID(b, &payload.*);
+            try internal.encode_TRPID(b, &payload.*);
             return;
         },
         .explicit => |payload| {
             runtime.ignore(payload);
             try b.encodeEnumerated(1, 4);
             b.setPath("Choice_TRP_Beam_Antenna_Info_Item.explicit");
-            try root.encode_TRP_BeamAntennaExplicitInformation(b, &payload.*);
+            try internal.encode_TRP_BeamAntennaExplicitInformation(b, &payload.*);
             return;
         },
         .no_change => {
@@ -67,7 +85,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const Choice_TRP_Beam_Antenna_Info_It
             runtime.ignore(payload);
             try b.encodeEnumerated(3, 4);
             b.setPath("Choice_TRP_Beam_Antenna_Info_Item.choice-extension");
-            try runtime.encodeList(b, root.Choice_TRP_Beam_Info_Item_ExtIEs, payload, 0, -1, false, root.encode_Choice_TRP_Beam_Info_Item_ExtIEs);
+            try runtime.encodeList(b, root.Choice_TRP_Beam_Info_Item_ExtIEs, payload, 0, -1, false, internal.encode_Choice_TRP_Beam_Info_Item_ExtIEs);
             return;
         },
     }
@@ -82,7 +100,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!Choice_TRP_Beam_Antenna_Inf
         0 => {
             b.setPath("Choice_TRP_Beam_Antenna_Info_Item.reference");
             var _val: root.TRPID = undefined;
-            _val = try root.decode_TRPID(b);
+            _val = try internal.decode_TRPID(b);
             const _ptr = try b.create(root.TRPID);
             _ptr.* = _val;
             return .{ .reference = _ptr };
@@ -90,7 +108,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!Choice_TRP_Beam_Antenna_Inf
         1 => {
             b.setPath("Choice_TRP_Beam_Antenna_Info_Item.explicit");
             var _val: root.TRP_BeamAntennaExplicitInformation = undefined;
-            _val = try root.decode_TRP_BeamAntennaExplicitInformation(b);
+            _val = try internal.decode_TRP_BeamAntennaExplicitInformation(b);
             const _ptr = try b.create(root.TRP_BeamAntennaExplicitInformation);
             _ptr.* = _val;
             return .{ .explicit = _ptr };
@@ -103,7 +121,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!Choice_TRP_Beam_Antenna_Inf
         3 => {
             b.setPath("Choice_TRP_Beam_Antenna_Info_Item.choice-extension");
             var _val: []root.Choice_TRP_Beam_Info_Item_ExtIEs = undefined;
-            _val = try runtime.decodeList(b, root.Choice_TRP_Beam_Info_Item_ExtIEs, 0, -1, false, root.decode_Choice_TRP_Beam_Info_Item_ExtIEs);
+            _val = try runtime.decodeList(b, root.Choice_TRP_Beam_Info_Item_ExtIEs, 0, -1, false, internal.decode_Choice_TRP_Beam_Info_Item_ExtIEs);
             return .{ .choice_extension = _val };
         },
         else => return b.fail(error.ConstraintViolation),

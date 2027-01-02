@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // UERadioCapabilityForPagingOfNB_IoT is an OCTET STRING type
 pub const UERadioCapabilityForPagingOfNB_IoT = []u8;

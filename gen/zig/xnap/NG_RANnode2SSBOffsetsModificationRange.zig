@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // NG_RANnode2SSBOffsetsModificationRange is a SEQUENCE OF type
 pub const NG_RANnode2SSBOffsetsModificationRange = []root.SSBOffsetModificationRange;
@@ -11,7 +12,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const NG_RANnode2SSBOffsetsModificati
     b.setPath("NG_RANnode2SSBOffsetsModificationRange");
     try runtime.encodeList(b, root.SSBOffsetModificationRange, v.*, 1, root.maxnoofSSBAreas, false, struct {
         fn item(enc: *runtime.Encoder, item_val: *const root.SSBOffsetModificationRange) runtime.Error!void {
-            try root.encode_SSBOffsetModificationRange(enc, &item_val.*);
+            try internal.encode_SSBOffsetModificationRange(enc, &item_val.*);
         }
     }.item);
 }
@@ -22,7 +23,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!NG_RANnode2SSBOffsetsModifi
     b.setPath("NG_RANnode2SSBOffsetsModificationRange");
     return try runtime.decodeList(b, root.SSBOffsetModificationRange, 1, root.maxnoofSSBAreas, false, struct {
         fn item(dec: *runtime.Decoder) runtime.Error!root.SSBOffsetModificationRange {
-            return try root.decode_SSBOffsetModificationRange(dec);
+            return try internal.decode_SSBOffsetModificationRange(dec);
         }
     }.item);
 }

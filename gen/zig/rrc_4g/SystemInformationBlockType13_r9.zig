@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // SystemInformationBlockType13_r9 is a SEQUENCE type
 pub const SystemInformationBlockType13_r9 = struct {
@@ -16,20 +17,37 @@ pub const SystemInformationBlockType13_r9 = struct {
     unknown_extension_raw: runtime.BitString = .{},
     pub fn useTypedExtensions(self: *@This()) void { self.unknown_extension_raw = .{}; }
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
@@ -42,9 +60,9 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const SystemInformationBlockType13_r9
     try b.encodeBoolean(has_extensions);
     try b.encodeBoolean(v.late_non_critical_extension != null);
     b.setPath("SystemInformationBlockType13_r9.mbsfn-AreaInfoList-r9");
-    try root.encode_MBSFN_AreaInfoList_r9(b, &v.mbsfn_area_info_list_r9);
+    try internal.encode_MBSFN_AreaInfoList_r9(b, &v.mbsfn_area_info_list_r9);
     b.setPath("SystemInformationBlockType13_r9.notificationConfig-r9");
-    try root.encode_MBMS_NotificationConfig_r9(b, &v.notification_config_r9);
+    try internal.encode_MBMS_NotificationConfig_r9(b, &v.notification_config_r9);
     if (v.late_non_critical_extension != null) {
         b.setPath("SystemInformationBlockType13_r9.lateNonCriticalExtension");
         if (v.late_non_critical_extension) |*val| {
@@ -79,7 +97,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const SystemInformationBlockType13_r9
                 group_payload_0.setPath("SystemInformationBlockType13_r9.notificationConfig-v1430");
                 if (v.notification_config_v1430) |*val| {
                     runtime.ignore(val);
-                    try root.encode_MBMS_NotificationConfig_v1430(group_payload_0, &val.*);
+                    try internal.encode_MBMS_NotificationConfig_v1430(group_payload_0, &val.*);
                 }
             }
             const _group_bytes = group_payload_0.bytes();
@@ -100,7 +118,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const SystemInformationBlockType13_r9
                 group_payload_1.setPath("SystemInformationBlockType13_r9.mbsfn-AreaInfoList-r16");
                 if (v.mbsfn_area_info_list_r16) |*val| {
                     runtime.ignore(val);
-                    try root.encode_MBSFN_AreaInfoList_r16(group_payload_1, &val.*);
+                    try internal.encode_MBSFN_AreaInfoList_r16(group_payload_1, &val.*);
                 }
             }
             const _group_bytes = group_payload_1.bytes();
@@ -121,7 +139,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const SystemInformationBlockType13_r9
                 group_payload_2.setPath("SystemInformationBlockType13_r9.mbsfn-AreaInfoList-r17");
                 if (v.mbsfn_area_info_list_r17) |*val| {
                     runtime.ignore(val);
-                    try root.encode_MBSFN_AreaInfoList_r17(group_payload_2, &val.*);
+                    try internal.encode_MBSFN_AreaInfoList_r17(group_payload_2, &val.*);
                 }
             }
             const _group_bytes = group_payload_2.bytes();
@@ -151,9 +169,9 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SystemInformationBlockType1
     const has_extensions = try b.decodeBoolean();
     const _p_2 = try b.decodeBoolean();
     b.setPath("SystemInformationBlockType13_r9.mbsfn-AreaInfoList-r9");
-    v.mbsfn_area_info_list_r9 = try root.decode_MBSFN_AreaInfoList_r9(b);
+    v.mbsfn_area_info_list_r9 = try internal.decode_MBSFN_AreaInfoList_r9(b);
     b.setPath("SystemInformationBlockType13_r9.notificationConfig-r9");
-    v.notification_config_r9 = try root.decode_MBMS_NotificationConfig_r9(b);
+    v.notification_config_r9 = try internal.decode_MBMS_NotificationConfig_r9(b);
     if (_p_2) {
         b.setPath("SystemInformationBlockType13_r9.lateNonCriticalExtension");
         v.late_non_critical_extension = try b.decodeOctetString(0, -1);
@@ -189,7 +207,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SystemInformationBlockType1
                     const p_0 = try payload.decodeBoolean();
                     if (p_0) {
                         payload.setPath("SystemInformationBlockType13_r9.notificationConfig-v1430");
-                        v.notification_config_v1430 = try root.decode_MBMS_NotificationConfig_v1430(payload);
+                        v.notification_config_v1430 = try internal.decode_MBMS_NotificationConfig_v1430(payload);
                     } else {
                         v.notification_config_v1430 = null;
                     }
@@ -198,7 +216,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SystemInformationBlockType1
                     const p_0 = try payload.decodeBoolean();
                     if (p_0) {
                         payload.setPath("SystemInformationBlockType13_r9.mbsfn-AreaInfoList-r16");
-                        v.mbsfn_area_info_list_r16 = try root.decode_MBSFN_AreaInfoList_r16(payload);
+                        v.mbsfn_area_info_list_r16 = try internal.decode_MBSFN_AreaInfoList_r16(payload);
                     } else {
                         v.mbsfn_area_info_list_r16 = null;
                     }
@@ -207,7 +225,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SystemInformationBlockType1
                     const p_0 = try payload.decodeBoolean();
                     if (p_0) {
                         payload.setPath("SystemInformationBlockType13_r9.mbsfn-AreaInfoList-r17");
-                        v.mbsfn_area_info_list_r17 = try root.decode_MBSFN_AreaInfoList_r17(payload);
+                        v.mbsfn_area_info_list_r17 = try internal.decode_MBSFN_AreaInfoList_r17(payload);
                     } else {
                         v.mbsfn_area_info_list_r17 = null;
                     }

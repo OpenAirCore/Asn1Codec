@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // SCG_ConfigPartSCG_r12 is a SEQUENCE type
 pub const SCG_ConfigPartSCG_r12 = struct {
@@ -24,20 +25,37 @@ pub const SCG_ConfigPartSCG_r12 = struct {
     unknown_extension_raw: runtime.BitString = .{},
     pub fn useTypedExtensions(self: *@This()) void { self.unknown_extension_raw = .{}; }
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
@@ -63,35 +81,35 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const SCG_ConfigPartSCG_r12) runtime.
         b.setPath("SCG_ConfigPartSCG_r12.radioResourceConfigDedicatedSCG-r12");
         if (v.radio_resource_config_dedicated_scg_r12) |*val| {
             runtime.ignore(val);
-            try root.encode_RadioResourceConfigDedicatedSCG_r12(b, &val.*);
+            try internal.encode_RadioResourceConfigDedicatedSCG_r12(b, &val.*);
         }
     }
     if (v.s_cell_to_release_list_scg_r12 != null) {
         b.setPath("SCG_ConfigPartSCG_r12.sCellToReleaseListSCG-r12");
         if (v.s_cell_to_release_list_scg_r12) |*val| {
             runtime.ignore(val);
-            try root.encode_SCellToReleaseList_r10(b, &val.*);
+            try internal.encode_SCellToReleaseList_r10(b, &val.*);
         }
     }
     if (v.ps_cell_to_add_mod_r12 != null) {
         b.setPath("SCG_ConfigPartSCG_r12.pSCellToAddMod-r12");
         if (v.ps_cell_to_add_mod_r12) |*val| {
             runtime.ignore(val);
-            try root.encode_PSCellToAddMod_r12(b, &val.*);
+            try internal.encode_PSCellToAddMod_r12(b, &val.*);
         }
     }
     if (v.s_cell_to_add_mod_list_scg_r12 != null) {
         b.setPath("SCG_ConfigPartSCG_r12.sCellToAddModListSCG-r12");
         if (v.s_cell_to_add_mod_list_scg_r12) |*val| {
             runtime.ignore(val);
-            try root.encode_SCellToAddModList_r10(b, &val.*);
+            try internal.encode_SCellToAddModList_r10(b, &val.*);
         }
     }
     if (v.mobility_control_info_scg_r12 != null) {
         b.setPath("SCG_ConfigPartSCG_r12.mobilityControlInfoSCG-r12");
         if (v.mobility_control_info_scg_r12) |*val| {
             runtime.ignore(val);
-            try root.encode_MobilityControlInfoSCG_r12(b, &val.*);
+            try internal.encode_MobilityControlInfoSCG_r12(b, &val.*);
         }
     }
     if (has_extensions) {
@@ -122,14 +140,14 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const SCG_ConfigPartSCG_r12) runtime.
                 group_payload_0.setPath("SCG_ConfigPartSCG_r12.sCellToReleaseListSCG-Ext-r13");
                 if (v.s_cell_to_release_list_scg_ext_r13) |*val| {
                     runtime.ignore(val);
-                    try root.encode_SCellToReleaseListExt_r13(group_payload_0, &val.*);
+                    try internal.encode_SCellToReleaseListExt_r13(group_payload_0, &val.*);
                 }
             }
             if (v.s_cell_to_add_mod_list_scg_ext_r13 != null) {
                 group_payload_0.setPath("SCG_ConfigPartSCG_r12.sCellToAddModListSCG-Ext-r13");
                 if (v.s_cell_to_add_mod_list_scg_ext_r13) |*val| {
                     runtime.ignore(val);
-                    try root.encode_SCellToAddModListExt_r13(group_payload_0, &val.*);
+                    try internal.encode_SCellToAddModListExt_r13(group_payload_0, &val.*);
                 }
             }
             const _group_bytes = group_payload_0.bytes();
@@ -150,7 +168,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const SCG_ConfigPartSCG_r12) runtime.
                 group_payload_1.setPath("SCG_ConfigPartSCG_r12.sCellToAddModListSCG-Ext-v1370");
                 if (v.s_cell_to_add_mod_list_scg_ext_v1370) |*val| {
                     runtime.ignore(val);
-                    try root.encode_SCellToAddModListExt_v1370(group_payload_1, &val.*);
+                    try internal.encode_SCellToAddModListExt_v1370(group_payload_1, &val.*);
                 }
             }
             const _group_bytes = group_payload_1.bytes();
@@ -171,7 +189,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const SCG_ConfigPartSCG_r12) runtime.
                 group_payload_2.setPath("SCG_ConfigPartSCG_r12.pSCellToAddMod-v1440");
                 if (v.ps_cell_to_add_mod_v1440) |*val| {
                     runtime.ignore(val);
-                    try root.encode_PSCellToAddMod_v1440(group_payload_2, &val.*);
+                    try internal.encode_PSCellToAddMod_v1440(group_payload_2, &val.*);
                 }
             }
             const _group_bytes = group_payload_2.bytes();
@@ -193,14 +211,14 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const SCG_ConfigPartSCG_r12) runtime.
                 group_payload_3.setPath("SCG_ConfigPartSCG_r12.sCellGroupToReleaseListSCG-r15");
                 if (v.s_cell_group_to_release_list_scg_r15) |*val| {
                     runtime.ignore(val);
-                    try root.encode_SCellGroupToReleaseList_r15(group_payload_3, &val.*);
+                    try internal.encode_SCellGroupToReleaseList_r15(group_payload_3, &val.*);
                 }
             }
             if (v.s_cell_group_to_add_mod_list_scg_r15 != null) {
                 group_payload_3.setPath("SCG_ConfigPartSCG_r12.sCellGroupToAddModListSCG-r15");
                 if (v.s_cell_group_to_add_mod_list_scg_r15) |*val| {
                     runtime.ignore(val);
-                    try root.encode_SCellGroupToAddModList_r15(group_payload_3, &val.*);
+                    try internal.encode_SCellGroupToAddModList_r15(group_payload_3, &val.*);
                 }
             }
             const _group_bytes = group_payload_3.bytes();
@@ -222,14 +240,14 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const SCG_ConfigPartSCG_r12) runtime.
                 group_payload_4.setPath("SCG_ConfigPartSCG_r12.measConfigSN-r15");
                 if (v.meas_config_sn_r15) |*val| {
                     runtime.ignore(val);
-                    try root.encode_MeasConfig(group_payload_4, &val.*);
+                    try internal.encode_MeasConfig(group_payload_4, &val.*);
                 }
             }
             if (v.tdm_pattern_config_ne_dc_r15 != null) {
                 group_payload_4.setPath("SCG_ConfigPartSCG_r12.tdm-PatternConfigNE-DC-r15");
                 if (v.tdm_pattern_config_ne_dc_r15) |*val| {
                     runtime.ignore(val);
-                    try root.encode_TDM_PatternConfig_r15(group_payload_4, &val.*);
+                    try internal.encode_TDM_PatternConfig_r15(group_payload_4, &val.*);
                 }
             }
             const _group_bytes = group_payload_4.bytes();
@@ -250,7 +268,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const SCG_ConfigPartSCG_r12) runtime.
                 group_payload_5.setPath("SCG_ConfigPartSCG_r12.p-MaxEUTRA-r15");
                 if (v.p_max_eutra_r15) |*val| {
                     runtime.ignore(val);
-                    try root.encode_P_Max(group_payload_5, &val.*);
+                    try internal.encode_P_Max(group_payload_5, &val.*);
                 }
             }
             const _group_bytes = group_payload_5.bytes();
@@ -285,31 +303,31 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SCG_ConfigPartSCG_r12 {
     const _p_4 = try b.decodeBoolean();
     if (_p_0) {
         b.setPath("SCG_ConfigPartSCG_r12.radioResourceConfigDedicatedSCG-r12");
-        v.radio_resource_config_dedicated_scg_r12 = try root.decode_RadioResourceConfigDedicatedSCG_r12(b);
+        v.radio_resource_config_dedicated_scg_r12 = try internal.decode_RadioResourceConfigDedicatedSCG_r12(b);
     } else {
         v.radio_resource_config_dedicated_scg_r12 = null;
     }
     if (_p_1) {
         b.setPath("SCG_ConfigPartSCG_r12.sCellToReleaseListSCG-r12");
-        v.s_cell_to_release_list_scg_r12 = try root.decode_SCellToReleaseList_r10(b);
+        v.s_cell_to_release_list_scg_r12 = try internal.decode_SCellToReleaseList_r10(b);
     } else {
         v.s_cell_to_release_list_scg_r12 = null;
     }
     if (_p_2) {
         b.setPath("SCG_ConfigPartSCG_r12.pSCellToAddMod-r12");
-        v.ps_cell_to_add_mod_r12 = try root.decode_PSCellToAddMod_r12(b);
+        v.ps_cell_to_add_mod_r12 = try internal.decode_PSCellToAddMod_r12(b);
     } else {
         v.ps_cell_to_add_mod_r12 = null;
     }
     if (_p_3) {
         b.setPath("SCG_ConfigPartSCG_r12.sCellToAddModListSCG-r12");
-        v.s_cell_to_add_mod_list_scg_r12 = try root.decode_SCellToAddModList_r10(b);
+        v.s_cell_to_add_mod_list_scg_r12 = try internal.decode_SCellToAddModList_r10(b);
     } else {
         v.s_cell_to_add_mod_list_scg_r12 = null;
     }
     if (_p_4) {
         b.setPath("SCG_ConfigPartSCG_r12.mobilityControlInfoSCG-r12");
-        v.mobility_control_info_scg_r12 = try root.decode_MobilityControlInfoSCG_r12(b);
+        v.mobility_control_info_scg_r12 = try internal.decode_MobilityControlInfoSCG_r12(b);
     } else {
         v.mobility_control_info_scg_r12 = null;
     }
@@ -349,13 +367,13 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SCG_ConfigPartSCG_r12 {
                     const p_1 = try payload.decodeBoolean();
                     if (p_0) {
                         payload.setPath("SCG_ConfigPartSCG_r12.sCellToReleaseListSCG-Ext-r13");
-                        v.s_cell_to_release_list_scg_ext_r13 = try root.decode_SCellToReleaseListExt_r13(payload);
+                        v.s_cell_to_release_list_scg_ext_r13 = try internal.decode_SCellToReleaseListExt_r13(payload);
                     } else {
                         v.s_cell_to_release_list_scg_ext_r13 = null;
                     }
                     if (p_1) {
                         payload.setPath("SCG_ConfigPartSCG_r12.sCellToAddModListSCG-Ext-r13");
-                        v.s_cell_to_add_mod_list_scg_ext_r13 = try root.decode_SCellToAddModListExt_r13(payload);
+                        v.s_cell_to_add_mod_list_scg_ext_r13 = try internal.decode_SCellToAddModListExt_r13(payload);
                     } else {
                         v.s_cell_to_add_mod_list_scg_ext_r13 = null;
                     }
@@ -364,7 +382,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SCG_ConfigPartSCG_r12 {
                     const p_0 = try payload.decodeBoolean();
                     if (p_0) {
                         payload.setPath("SCG_ConfigPartSCG_r12.sCellToAddModListSCG-Ext-v1370");
-                        v.s_cell_to_add_mod_list_scg_ext_v1370 = try root.decode_SCellToAddModListExt_v1370(payload);
+                        v.s_cell_to_add_mod_list_scg_ext_v1370 = try internal.decode_SCellToAddModListExt_v1370(payload);
                     } else {
                         v.s_cell_to_add_mod_list_scg_ext_v1370 = null;
                     }
@@ -373,7 +391,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SCG_ConfigPartSCG_r12 {
                     const p_0 = try payload.decodeBoolean();
                     if (p_0) {
                         payload.setPath("SCG_ConfigPartSCG_r12.pSCellToAddMod-v1440");
-                        v.ps_cell_to_add_mod_v1440 = try root.decode_PSCellToAddMod_v1440(payload);
+                        v.ps_cell_to_add_mod_v1440 = try internal.decode_PSCellToAddMod_v1440(payload);
                     } else {
                         v.ps_cell_to_add_mod_v1440 = null;
                     }
@@ -383,13 +401,13 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SCG_ConfigPartSCG_r12 {
                     const p_1 = try payload.decodeBoolean();
                     if (p_0) {
                         payload.setPath("SCG_ConfigPartSCG_r12.sCellGroupToReleaseListSCG-r15");
-                        v.s_cell_group_to_release_list_scg_r15 = try root.decode_SCellGroupToReleaseList_r15(payload);
+                        v.s_cell_group_to_release_list_scg_r15 = try internal.decode_SCellGroupToReleaseList_r15(payload);
                     } else {
                         v.s_cell_group_to_release_list_scg_r15 = null;
                     }
                     if (p_1) {
                         payload.setPath("SCG_ConfigPartSCG_r12.sCellGroupToAddModListSCG-r15");
-                        v.s_cell_group_to_add_mod_list_scg_r15 = try root.decode_SCellGroupToAddModList_r15(payload);
+                        v.s_cell_group_to_add_mod_list_scg_r15 = try internal.decode_SCellGroupToAddModList_r15(payload);
                     } else {
                         v.s_cell_group_to_add_mod_list_scg_r15 = null;
                     }
@@ -399,13 +417,13 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SCG_ConfigPartSCG_r12 {
                     const p_1 = try payload.decodeBoolean();
                     if (p_0) {
                         payload.setPath("SCG_ConfigPartSCG_r12.measConfigSN-r15");
-                        v.meas_config_sn_r15 = try root.decode_MeasConfig(payload);
+                        v.meas_config_sn_r15 = try internal.decode_MeasConfig(payload);
                     } else {
                         v.meas_config_sn_r15 = null;
                     }
                     if (p_1) {
                         payload.setPath("SCG_ConfigPartSCG_r12.tdm-PatternConfigNE-DC-r15");
-                        v.tdm_pattern_config_ne_dc_r15 = try root.decode_TDM_PatternConfig_r15(payload);
+                        v.tdm_pattern_config_ne_dc_r15 = try internal.decode_TDM_PatternConfig_r15(payload);
                     } else {
                         v.tdm_pattern_config_ne_dc_r15 = null;
                     }
@@ -414,7 +432,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SCG_ConfigPartSCG_r12 {
                     const p_0 = try payload.decodeBoolean();
                     if (p_0) {
                         payload.setPath("SCG_ConfigPartSCG_r12.p-MaxEUTRA-r15");
-                        v.p_max_eutra_r15 = try root.decode_P_Max(payload);
+                        v.p_max_eutra_r15 = try internal.decode_P_Max(payload);
                     } else {
                         v.p_max_eutra_r15 = null;
                     }

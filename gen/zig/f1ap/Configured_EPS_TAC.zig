@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // Configured_EPS_TAC is an OCTET STRING type
 pub const Configured_EPS_TAC = []u8;

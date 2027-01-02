@@ -3,35 +3,57 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
+
+pub const PRS_Info_Prs_Bandwidth = enum(i64) { n6 = 0, n15 = 1, n25 = 2, n50 = 3, n75 = 4, n100 = 5, _, };
+pub const PRS_Info_NumDL_Frames = enum(i64) { sf_1 = 0, sf_2 = 1, sf_4 = 2, sf_6 = 3, sf_add_v1420 = 4, _, };
+pub const PRS_Info_PrsOccGroupLen_r14 = enum(i64) { g2 = 0, g4 = 1, g8 = 2, g16 = 3, g32 = 4, g64 = 5, g128 = 6, _, };
 
 // PRS_Info is a SEQUENCE type
 pub const PRS_Info = struct {
-    prs_bandwidth: i64 = 0,
+    prs_bandwidth: PRS_Info_Prs_Bandwidth = @as(PRS_Info_Prs_Bandwidth, .n6),
     prs_configuration_index: i64 = 0,
-    num_dl_frames: i64 = 0,
+    num_dl_frames: PRS_Info_NumDL_Frames = @as(PRS_Info_NumDL_Frames, .sf_1),
     prs_muting_info_r9: ?root.PRS_Info_Prs_MutingInfo_r9 = null,
     prs_id_r14: ?i64 = null,
     add_num_dl_frames_r14: ?i64 = null,
-    prs_occ_group_len_r14: ?i64 = null,
+    prs_occ_group_len_r14: ?PRS_Info_PrsOccGroupLen_r14 = null,
     prs_hopping_info_r14: ?root.PRS_Info_PrsHoppingInfo_r14 = null,
     unknown_extension_payloads: []?[]u8 = &.{},
     unknown_extension_raw: runtime.BitString = .{},
     pub fn useTypedExtensions(self: *@This()) void { self.unknown_extension_raw = .{}; }
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
@@ -45,22 +67,24 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const PRS_Info) runtime.Error!void {
     if (!has_extensions) has_extensions = v.prs_hopping_info_r14 != null;
     try b.encodeBoolean(has_extensions);
     b.setPath("PRS_Info.prs-Bandwidth");
-    if (v.prs_bandwidth < 6) {
+    const _enum_int_346: i64 = @intFromEnum(v.prs_bandwidth);
+    if (_enum_int_346 < 6) {
         try b.encodeBoolean(false);
-        try b.encodeConstrainedInt(@as(i64, v.prs_bandwidth), 0, 5);
+        try b.encodeConstrainedInt(_enum_int_346, 0, 5);
     } else {
         try b.encodeBoolean(true);
-        try b.encodeNormallySmallLength(@as(i64, v.prs_bandwidth) - 6);
+        try b.encodeNormallySmallLength(_enum_int_346 - 6);
     }
     b.setPath("PRS_Info.prs-ConfigurationIndex");
     try b.encodeConstrainedInt(@as(i64, v.prs_configuration_index), 0, 4095);
     b.setPath("PRS_Info.numDL-Frames");
-    if (v.num_dl_frames < 4) {
+    const _enum_int_347: i64 = @intFromEnum(v.num_dl_frames);
+    if (_enum_int_347 < 4) {
         try b.encodeBoolean(false);
-        try b.encodeConstrainedInt(@as(i64, v.num_dl_frames), 0, 3);
+        try b.encodeConstrainedInt(_enum_int_347, 0, 3);
     } else {
         try b.encodeBoolean(true);
-        try b.encodeNormallySmallLength(@as(i64, v.num_dl_frames) - 4);
+        try b.encodeNormallySmallLength(_enum_int_347 - 4);
     }
     if (has_extensions) {
         var ext_count: usize = 2;
@@ -87,7 +111,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const PRS_Info) runtime.Error!void {
             group_payload_0.setPath("PRS_Info.prs-MutingInfo-r9");
             if (v.prs_muting_info_r9) |*val| {
                 runtime.ignore(val);
-                try root.encode_PRS_Info_Prs_MutingInfo_r9(group_payload_0, &val.*);
+                try internal.encode_PRS_Info_Prs_MutingInfo_r9(group_payload_0, &val.*);
             }
             const _group_bytes = group_payload_0.bytes();
             if (ext_owned[0]) { if (ext_payloads[0]) |old| b.allocator.free(old); }
@@ -124,12 +148,13 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const PRS_Info) runtime.Error!void {
                 group_payload_1.setPath("PRS_Info.prsOccGroupLen-r14");
                 if (v.prs_occ_group_len_r14) |*val| {
                     runtime.ignore(val);
-                    if (val.* < 7) {
+                    const _enum_int_348: i64 = @intFromEnum(val.*);
+                    if (_enum_int_348 < 7) {
                         try group_payload_1.encodeBoolean(false);
-                        try group_payload_1.encodeConstrainedInt(@as(i64, val.*), 0, 6);
+                        try group_payload_1.encodeConstrainedInt(_enum_int_348, 0, 6);
                     } else {
                         try group_payload_1.encodeBoolean(true);
-                        try group_payload_1.encodeNormallySmallLength(@as(i64, val.*) - 7);
+                        try group_payload_1.encodeNormallySmallLength(_enum_int_348 - 7);
                     }
                 }
             }
@@ -137,7 +162,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const PRS_Info) runtime.Error!void {
                 group_payload_1.setPath("PRS_Info.prsHoppingInfo-r14");
                 if (v.prs_hopping_info_r14) |*val| {
                     runtime.ignore(val);
-                    try root.encode_PRS_Info_PrsHoppingInfo_r14(group_payload_1, &val.*);
+                    try internal.encode_PRS_Info_PrsHoppingInfo_r14(group_payload_1, &val.*);
                 }
             }
             const _group_bytes = group_payload_1.bytes();
@@ -166,22 +191,24 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!PRS_Info {
     var v: PRS_Info = .{};
     const has_extensions = try b.decodeBoolean();
     b.setPath("PRS_Info.prs-Bandwidth");
-    const _ext_val_81 = try b.decodeBoolean();
-    if (_ext_val_81) {
-        const _ns_val_82 = try b.decodeNormallySmallLength();
-        v.prs_bandwidth = 6 + _ns_val_82;
+    const _ext_val_349 = try b.decodeBoolean();
+    if (_ext_val_349) {
+        const _ns_val_350 = try b.decodeNormallySmallLength();
+        const _enum_raw_351 = std.math.add(i64, 6, _ns_val_350) catch return b.fail(error.ConstraintViolation);
+        v.prs_bandwidth = @enumFromInt(_enum_raw_351);
     } else {
-        v.prs_bandwidth = try b.decodeConstrainedInt(0, 5);
+        v.prs_bandwidth = @enumFromInt(try b.decodeConstrainedInt(0, 5));
     }
     b.setPath("PRS_Info.prs-ConfigurationIndex");
     v.prs_configuration_index = try b.decodeConstrainedInt(0, 4095);
     b.setPath("PRS_Info.numDL-Frames");
-    const _ext_val_83 = try b.decodeBoolean();
-    if (_ext_val_83) {
-        const _ns_val_84 = try b.decodeNormallySmallLength();
-        v.num_dl_frames = 4 + _ns_val_84;
+    const _ext_val_352 = try b.decodeBoolean();
+    if (_ext_val_352) {
+        const _ns_val_353 = try b.decodeNormallySmallLength();
+        const _enum_raw_354 = std.math.add(i64, 4, _ns_val_353) catch return b.fail(error.ConstraintViolation);
+        v.num_dl_frames = @enumFromInt(_enum_raw_354);
     } else {
-        v.num_dl_frames = try b.decodeConstrainedInt(0, 3);
+        v.num_dl_frames = @enumFromInt(try b.decodeConstrainedInt(0, 3));
     }
     v.unknown_extension_payloads = &.{};
     v.unknown_extension_raw = .{};
@@ -212,7 +239,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!PRS_Info {
             switch (_i) {
                 0 => {
                     payload.setPath("PRS_Info.prs-MutingInfo-r9");
-                    v.prs_muting_info_r9 = try root.decode_PRS_Info_Prs_MutingInfo_r9(payload);
+                    v.prs_muting_info_r9 = try internal.decode_PRS_Info_Prs_MutingInfo_r9(payload);
                 },
                 1 => {
                     const p_0 = try payload.decodeBoolean();
@@ -233,19 +260,20 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!PRS_Info {
                     }
                     if (p_2) {
                         payload.setPath("PRS_Info.prsOccGroupLen-r14");
-                        const _ext_val_85 = try payload.decodeBoolean();
-                        if (_ext_val_85) {
-                            const _ns_val_86 = try payload.decodeNormallySmallLength();
-                            v.prs_occ_group_len_r14 = 7 + _ns_val_86;
+                        const _ext_val_355 = try payload.decodeBoolean();
+                        if (_ext_val_355) {
+                            const _ns_val_356 = try payload.decodeNormallySmallLength();
+                            const _enum_raw_357 = std.math.add(i64, 7, _ns_val_356) catch return payload.fail(error.ConstraintViolation);
+                            v.prs_occ_group_len_r14 = @enumFromInt(_enum_raw_357);
                         } else {
-                            v.prs_occ_group_len_r14 = try payload.decodeConstrainedInt(0, 6);
+                            v.prs_occ_group_len_r14 = @enumFromInt(try payload.decodeConstrainedInt(0, 6));
                         }
                     } else {
                         v.prs_occ_group_len_r14 = null;
                     }
                     if (p_3) {
                         payload.setPath("PRS_Info.prsHoppingInfo-r14");
-                        v.prs_hopping_info_r14 = try root.decode_PRS_Info_PrsHoppingInfo_r14(payload);
+                        v.prs_hopping_info_r14 = try internal.decode_PRS_Info_PrsHoppingInfo_r14(payload);
                     } else {
                         v.prs_hopping_info_r14 = null;
                     }

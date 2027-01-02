@@ -3,35 +3,53 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // UnsuccessfulOutcome is a SEQUENCE type
 pub const UnsuccessfulOutcome = struct {
     procedure_code: root.ProcedureCode = 0,
-    criticality: root.Criticality = 0,
+    criticality: root.Criticality = @as(root.Criticality, .reject),
     value: root.UnsuccessfulOutcomeValue = .{ .none = {} },
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const UnsuccessfulOutcome) runtime.Error!void {
     b.setPath("UnsuccessfulOutcome");
-    b.setProcedureContext(@as(i64, v.procedure_code), @as(i64, v.criticality));
-    try root.encode_ProcedureCode(b, &v.procedure_code);
-    try root.encode_Criticality(b, &v.criticality);
+    b.setProcedureContext(@as(i64, v.procedure_code), @as(i64, @intFromEnum(v.criticality)));
+    try internal.encode_ProcedureCode(b, &v.procedure_code);
+    try internal.encode_Criticality(b, &v.criticality);
     if (b.encoding == .aper) b.alignToByte();
     var payload = b.newChild();
     defer payload.deinit();
@@ -40,7 +58,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const UnsuccessfulOutcome) runtime.Er
             b.setPath("UnsuccessfulOutcome.Value.ENBConfigurationUpdateFailure");
             switch (v.value) {
                 .enb_configuration_update_failure => |payload_val| {
-                    try root.encode_ENBConfigurationUpdateFailure(&payload, payload_val);
+                    try internal.encode_ENBConfigurationUpdateFailure(&payload, payload_val);
                 },
                 else => return b.fail(error.ConstraintViolation),
             }
@@ -49,7 +67,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const UnsuccessfulOutcome) runtime.Er
             b.setPath("UnsuccessfulOutcome.Value.HandoverPreparationFailure");
             switch (v.value) {
                 .handover_preparation_failure => |payload_val| {
-                    try root.encode_HandoverPreparationFailure(&payload, payload_val);
+                    try internal.encode_HandoverPreparationFailure(&payload, payload_val);
                 },
                 else => return b.fail(error.ConstraintViolation),
             }
@@ -58,7 +76,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const UnsuccessfulOutcome) runtime.Er
             b.setPath("UnsuccessfulOutcome.Value.HandoverFailure");
             switch (v.value) {
                 .handover_failure => |payload_val| {
-                    try root.encode_HandoverFailure(&payload, payload_val);
+                    try internal.encode_HandoverFailure(&payload, payload_val);
                 },
                 else => return b.fail(error.ConstraintViolation),
             }
@@ -67,7 +85,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const UnsuccessfulOutcome) runtime.Er
             b.setPath("UnsuccessfulOutcome.Value.InitialContextSetupFailure");
             switch (v.value) {
                 .initial_context_setup_failure => |payload_val| {
-                    try root.encode_InitialContextSetupFailure(&payload, payload_val);
+                    try internal.encode_InitialContextSetupFailure(&payload, payload_val);
                 },
                 else => return b.fail(error.ConstraintViolation),
             }
@@ -76,7 +94,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const UnsuccessfulOutcome) runtime.Er
             b.setPath("UnsuccessfulOutcome.Value.MMEConfigurationUpdateFailure");
             switch (v.value) {
                 .mme_configuration_update_failure => |payload_val| {
-                    try root.encode_MMEConfigurationUpdateFailure(&payload, payload_val);
+                    try internal.encode_MMEConfigurationUpdateFailure(&payload, payload_val);
                 },
                 else => return b.fail(error.ConstraintViolation),
             }
@@ -85,7 +103,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const UnsuccessfulOutcome) runtime.Er
             b.setPath("UnsuccessfulOutcome.Value.PathSwitchRequestFailure");
             switch (v.value) {
                 .path_switch_request_failure => |payload_val| {
-                    try root.encode_PathSwitchRequestFailure(&payload, payload_val);
+                    try internal.encode_PathSwitchRequestFailure(&payload, payload_val);
                 },
                 else => return b.fail(error.ConstraintViolation),
             }
@@ -94,7 +112,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const UnsuccessfulOutcome) runtime.Er
             b.setPath("UnsuccessfulOutcome.Value.S1RemovalFailure");
             switch (v.value) {
                 .s1_removal_failure => |payload_val| {
-                    try root.encode_S1RemovalFailure(&payload, payload_val);
+                    try internal.encode_S1RemovalFailure(&payload, payload_val);
                 },
                 else => return b.fail(error.ConstraintViolation),
             }
@@ -103,7 +121,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const UnsuccessfulOutcome) runtime.Er
             b.setPath("UnsuccessfulOutcome.Value.S1SetupFailure");
             switch (v.value) {
                 .s1_setup_failure => |payload_val| {
-                    try root.encode_S1SetupFailure(&payload, payload_val);
+                    try internal.encode_S1SetupFailure(&payload, payload_val);
                 },
                 else => return b.fail(error.ConstraintViolation),
             }
@@ -112,7 +130,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const UnsuccessfulOutcome) runtime.Er
             b.setPath("UnsuccessfulOutcome.Value.UEContextModificationFailure");
             switch (v.value) {
                 .ue_context_modification_failure => |payload_val| {
-                    try root.encode_UEContextModificationFailure(&payload, payload_val);
+                    try internal.encode_UEContextModificationFailure(&payload, payload_val);
                 },
                 else => return b.fail(error.ConstraintViolation),
             }
@@ -121,7 +139,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const UnsuccessfulOutcome) runtime.Er
             b.setPath("UnsuccessfulOutcome.Value.UEContextResumeFailure");
             switch (v.value) {
                 .ue_context_resume_failure => |payload_val| {
-                    try root.encode_UEContextResumeFailure(&payload, payload_val);
+                    try internal.encode_UEContextResumeFailure(&payload, payload_val);
                 },
                 else => return b.fail(error.ConstraintViolation),
             }
@@ -136,99 +154,99 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!UnsuccessfulOutcome {
     defer b.leave();
     b.setPath("UnsuccessfulOutcome");
     var v: UnsuccessfulOutcome = .{};
-    v.procedure_code = try root.decode_ProcedureCode(b);
-    v.criticality = try root.decode_Criticality(b);
-    b.setProcedureContext(@as(i64, v.procedure_code), @as(i64, v.criticality));
+    v.procedure_code = try internal.decode_ProcedureCode(b);
+    v.criticality = try internal.decode_Criticality(b);
+    b.setProcedureContext(@as(i64, v.procedure_code), @as(i64, @intFromEnum(v.criticality)));
     if (b.encoding == .aper) b.alignToByte();
     const data = try b.decodeOctetString(0, -1);
     var payload = b.child(data);
     switch (@as(i64, v.procedure_code)) {
         root.ProcedureCode_id_ENBConfigurationUpdate => {
-            if (@as(i64, v.criticality) != root.CriticalityReject) return b.fail(error.ConstraintViolation);
+            if (v.criticality != root.CriticalityReject) return b.fail(error.ConstraintViolation);
             b.setPath("UnsuccessfulOutcome.Value.ENBConfigurationUpdateFailure");
             var val_tmp: root.ENBConfigurationUpdateFailure = undefined;
-            val_tmp = try root.decode_ENBConfigurationUpdateFailure(&payload);
+            val_tmp = try internal.decode_ENBConfigurationUpdateFailure(&payload);
             const ptr = try b.create(root.ENBConfigurationUpdateFailure);
             ptr.* = val_tmp;
             v.value = .{ .enb_configuration_update_failure = ptr };
         },
         root.ProcedureCode_id_HandoverPreparation => {
-            if (@as(i64, v.criticality) != root.CriticalityReject) return b.fail(error.ConstraintViolation);
+            if (v.criticality != root.CriticalityReject) return b.fail(error.ConstraintViolation);
             b.setPath("UnsuccessfulOutcome.Value.HandoverPreparationFailure");
             var val_tmp: root.HandoverPreparationFailure = undefined;
-            val_tmp = try root.decode_HandoverPreparationFailure(&payload);
+            val_tmp = try internal.decode_HandoverPreparationFailure(&payload);
             const ptr = try b.create(root.HandoverPreparationFailure);
             ptr.* = val_tmp;
             v.value = .{ .handover_preparation_failure = ptr };
         },
         root.ProcedureCode_id_HandoverResourceAllocation => {
-            if (@as(i64, v.criticality) != root.CriticalityReject) return b.fail(error.ConstraintViolation);
+            if (v.criticality != root.CriticalityReject) return b.fail(error.ConstraintViolation);
             b.setPath("UnsuccessfulOutcome.Value.HandoverFailure");
             var val_tmp: root.HandoverFailure = undefined;
-            val_tmp = try root.decode_HandoverFailure(&payload);
+            val_tmp = try internal.decode_HandoverFailure(&payload);
             const ptr = try b.create(root.HandoverFailure);
             ptr.* = val_tmp;
             v.value = .{ .handover_failure = ptr };
         },
         root.ProcedureCode_id_InitialContextSetup => {
-            if (@as(i64, v.criticality) != root.CriticalityReject) return b.fail(error.ConstraintViolation);
+            if (v.criticality != root.CriticalityReject) return b.fail(error.ConstraintViolation);
             b.setPath("UnsuccessfulOutcome.Value.InitialContextSetupFailure");
             var val_tmp: root.InitialContextSetupFailure = undefined;
-            val_tmp = try root.decode_InitialContextSetupFailure(&payload);
+            val_tmp = try internal.decode_InitialContextSetupFailure(&payload);
             const ptr = try b.create(root.InitialContextSetupFailure);
             ptr.* = val_tmp;
             v.value = .{ .initial_context_setup_failure = ptr };
         },
         root.ProcedureCode_id_MMEConfigurationUpdate => {
-            if (@as(i64, v.criticality) != root.CriticalityReject) return b.fail(error.ConstraintViolation);
+            if (v.criticality != root.CriticalityReject) return b.fail(error.ConstraintViolation);
             b.setPath("UnsuccessfulOutcome.Value.MMEConfigurationUpdateFailure");
             var val_tmp: root.MMEConfigurationUpdateFailure = undefined;
-            val_tmp = try root.decode_MMEConfigurationUpdateFailure(&payload);
+            val_tmp = try internal.decode_MMEConfigurationUpdateFailure(&payload);
             const ptr = try b.create(root.MMEConfigurationUpdateFailure);
             ptr.* = val_tmp;
             v.value = .{ .mme_configuration_update_failure = ptr };
         },
         root.ProcedureCode_id_PathSwitchRequest => {
-            if (@as(i64, v.criticality) != root.CriticalityReject) return b.fail(error.ConstraintViolation);
+            if (v.criticality != root.CriticalityReject) return b.fail(error.ConstraintViolation);
             b.setPath("UnsuccessfulOutcome.Value.PathSwitchRequestFailure");
             var val_tmp: root.PathSwitchRequestFailure = undefined;
-            val_tmp = try root.decode_PathSwitchRequestFailure(&payload);
+            val_tmp = try internal.decode_PathSwitchRequestFailure(&payload);
             const ptr = try b.create(root.PathSwitchRequestFailure);
             ptr.* = val_tmp;
             v.value = .{ .path_switch_request_failure = ptr };
         },
         root.ProcedureCode_id_S1Removal => {
-            if (@as(i64, v.criticality) != root.CriticalityReject) return b.fail(error.ConstraintViolation);
+            if (v.criticality != root.CriticalityReject) return b.fail(error.ConstraintViolation);
             b.setPath("UnsuccessfulOutcome.Value.S1RemovalFailure");
             var val_tmp: root.S1RemovalFailure = undefined;
-            val_tmp = try root.decode_S1RemovalFailure(&payload);
+            val_tmp = try internal.decode_S1RemovalFailure(&payload);
             const ptr = try b.create(root.S1RemovalFailure);
             ptr.* = val_tmp;
             v.value = .{ .s1_removal_failure = ptr };
         },
         root.ProcedureCode_id_S1Setup => {
-            if (@as(i64, v.criticality) != root.CriticalityReject) return b.fail(error.ConstraintViolation);
+            if (v.criticality != root.CriticalityReject) return b.fail(error.ConstraintViolation);
             b.setPath("UnsuccessfulOutcome.Value.S1SetupFailure");
             var val_tmp: root.S1SetupFailure = undefined;
-            val_tmp = try root.decode_S1SetupFailure(&payload);
+            val_tmp = try internal.decode_S1SetupFailure(&payload);
             const ptr = try b.create(root.S1SetupFailure);
             ptr.* = val_tmp;
             v.value = .{ .s1_setup_failure = ptr };
         },
         root.ProcedureCode_id_UEContextModification => {
-            if (@as(i64, v.criticality) != root.CriticalityReject) return b.fail(error.ConstraintViolation);
+            if (v.criticality != root.CriticalityReject) return b.fail(error.ConstraintViolation);
             b.setPath("UnsuccessfulOutcome.Value.UEContextModificationFailure");
             var val_tmp: root.UEContextModificationFailure = undefined;
-            val_tmp = try root.decode_UEContextModificationFailure(&payload);
+            val_tmp = try internal.decode_UEContextModificationFailure(&payload);
             const ptr = try b.create(root.UEContextModificationFailure);
             ptr.* = val_tmp;
             v.value = .{ .ue_context_modification_failure = ptr };
         },
         root.ProcedureCode_id_UEContextResume => {
-            if (@as(i64, v.criticality) != root.CriticalityReject) return b.fail(error.ConstraintViolation);
+            if (v.criticality != root.CriticalityReject) return b.fail(error.ConstraintViolation);
             b.setPath("UnsuccessfulOutcome.Value.UEContextResumeFailure");
             var val_tmp: root.UEContextResumeFailure = undefined;
-            val_tmp = try root.decode_UEContextResumeFailure(&payload);
+            val_tmp = try internal.decode_UEContextResumeFailure(&payload);
             const ptr = try b.create(root.UEContextResumeFailure);
             ptr.* = val_tmp;
             v.value = .{ .ue_context_resume_failure = ptr };

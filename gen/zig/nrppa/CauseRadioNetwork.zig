@@ -3,18 +3,27 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // CauseRadioNetwork is an ENUMERATED type
-pub const CauseRadioNetwork = i64;
+pub const CauseRadioNetwork = enum(i64) {
+    unspecified = 0,
+    requested_item_not_supported = 1,
+    requested_item_temporarily_not_available = 2,
+    serving_ng_ran_node_changed = 3,
+    requested_item_not_supported_on_time = 4,
+    _,
+};
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const CauseRadioNetwork) runtime.Error!void {
     b.setPath("CauseRadioNetwork");
-    if (v.* < 3) {
+    const _int: i64 = @intFromEnum(v.*);
+    if (_int < 3) {
         try b.encodeBoolean(false);
-        try b.encodeConstrainedInt(v.*, 0, 2);
+        try b.encodeConstrainedInt(_int, 0, 2);
     } else {
         try b.encodeBoolean(true);
-        try b.encodeNormallySmallLength(v.* - 3);
+        try b.encodeNormallySmallLength(_int - 3);
     }
 }
 
@@ -25,9 +34,16 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!CauseRadioNetwork {
     const ext = try b.decodeBoolean();
     if (ext) {
         const ns = try b.decodeNormallySmallLength();
-        return 3 + ns;
+        const _raw = std.math.add(i64, 3, ns) catch return b.fail(error.ConstraintViolation);
+        return @enumFromInt(_raw);
     }
-    return try b.decodeConstrainedInt(0, 2);
+    const _raw = try b.decodeConstrainedInt(0, 2);
+    return switch (_raw) {
+        0 => .unspecified,
+        1 => .requested_item_not_supported,
+        2 => .requested_item_temporarily_not_available,
+        else => return b.fail(error.InvalidEnum),
+    };
 }
 
 pub fn validateImpl(v: *const CauseRadioNetwork) runtime.Error!void { _ = v; }

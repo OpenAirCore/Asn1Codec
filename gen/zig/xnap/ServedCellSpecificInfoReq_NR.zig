@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // ServedCellSpecificInfoReq_NR is a SEQUENCE OF type
 pub const ServedCellSpecificInfoReq_NR = []root.ServedCellSpecificInfoReq_NR_Item;
@@ -11,7 +12,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const ServedCellSpecificInfoReq_NR) r
     b.setPath("ServedCellSpecificInfoReq_NR");
     try runtime.encodeList(b, root.ServedCellSpecificInfoReq_NR_Item, v.*, 1, 16384, false, struct {
         fn item(enc: *runtime.Encoder, item_val: *const root.ServedCellSpecificInfoReq_NR_Item) runtime.Error!void {
-            try root.encode_ServedCellSpecificInfoReq_NR_Item(enc, &item_val.*);
+            try internal.encode_ServedCellSpecificInfoReq_NR_Item(enc, &item_val.*);
         }
     }.item);
 }
@@ -22,7 +23,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!ServedCellSpecificInfoReq_N
     b.setPath("ServedCellSpecificInfoReq_NR");
     return try runtime.decodeList(b, root.ServedCellSpecificInfoReq_NR_Item, 1, 16384, false, struct {
         fn item(dec: *runtime.Decoder) runtime.Error!root.ServedCellSpecificInfoReq_NR_Item {
-            return try root.decode_ServedCellSpecificInfoReq_NR_Item(dec);
+            return try internal.decode_ServedCellSpecificInfoReq_NR_Item(dec);
         }
     }.item);
 }

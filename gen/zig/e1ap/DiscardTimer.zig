@@ -3,20 +3,58 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // DiscardTimer is an ENUMERATED type
-pub const DiscardTimer = i64;
+pub const DiscardTimer = enum(i64) {
+    ms10 = 0,
+    ms20 = 1,
+    ms30 = 2,
+    ms40 = 3,
+    ms50 = 4,
+    ms60 = 5,
+    ms75 = 6,
+    ms100 = 7,
+    ms150 = 8,
+    ms200 = 9,
+    ms250 = 10,
+    ms300 = 11,
+    ms500 = 12,
+    ms750 = 13,
+    ms1500 = 14,
+    infinity = 15,
+};
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const DiscardTimer) runtime.Error!void {
     b.setPath("DiscardTimer");
-    try b.encodeEnumerated(v.*, 16);
+    const _int: i64 = @intFromEnum(v.*);
+    try b.encodeEnumerated(_int, 16);
 }
 
 pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!DiscardTimer {
     try b.enter();
     defer b.leave();
     b.setPath("DiscardTimer");
-    return try b.decodeEnumerated(16);
+    const _raw = try b.decodeEnumerated(16);
+    return switch (_raw) {
+        0 => .ms10,
+        1 => .ms20,
+        2 => .ms30,
+        3 => .ms40,
+        4 => .ms50,
+        5 => .ms60,
+        6 => .ms75,
+        7 => .ms100,
+        8 => .ms150,
+        9 => .ms200,
+        10 => .ms250,
+        11 => .ms300,
+        12 => .ms500,
+        13 => .ms750,
+        14 => .ms1500,
+        15 => .infinity,
+        else => return b.fail(error.InvalidEnum),
+    };
 }
 
 pub fn validateImpl(v: *const DiscardTimer) runtime.Error!void { _ = v; }

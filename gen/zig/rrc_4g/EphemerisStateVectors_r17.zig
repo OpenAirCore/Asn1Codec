@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // EphemerisStateVectors_r17 is a SEQUENCE type
 pub const EphemerisStateVectors_r17 = struct {
@@ -13,37 +14,54 @@ pub const EphemerisStateVectors_r17 = struct {
     velocity_vy_r17: root.VelocityStateVector_r17 = 0,
     velocity_vz_r17: root.VelocityStateVector_r17 = 0,
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const EphemerisStateVectors_r17) runtime.Error!void {
     b.setPath("EphemerisStateVectors_r17");
     b.setPath("EphemerisStateVectors_r17.positionX-r17");
-    try root.encode_PositionStateVector_r17(b, &v.position_x_r17);
+    try internal.encode_PositionStateVector_r17(b, &v.position_x_r17);
     b.setPath("EphemerisStateVectors_r17.positionY-r17");
-    try root.encode_PositionStateVector_r17(b, &v.position_y_r17);
+    try internal.encode_PositionStateVector_r17(b, &v.position_y_r17);
     b.setPath("EphemerisStateVectors_r17.positionZ-r17");
-    try root.encode_PositionStateVector_r17(b, &v.position_z_r17);
+    try internal.encode_PositionStateVector_r17(b, &v.position_z_r17);
     b.setPath("EphemerisStateVectors_r17.velocityVX-r17");
-    try root.encode_VelocityStateVector_r17(b, &v.velocity_vx_r17);
+    try internal.encode_VelocityStateVector_r17(b, &v.velocity_vx_r17);
     b.setPath("EphemerisStateVectors_r17.velocityVY-r17");
-    try root.encode_VelocityStateVector_r17(b, &v.velocity_vy_r17);
+    try internal.encode_VelocityStateVector_r17(b, &v.velocity_vy_r17);
     b.setPath("EphemerisStateVectors_r17.velocityVZ-r17");
-    try root.encode_VelocityStateVector_r17(b, &v.velocity_vz_r17);
+    try internal.encode_VelocityStateVector_r17(b, &v.velocity_vz_r17);
 }
 
 pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!EphemerisStateVectors_r17 {
@@ -52,17 +70,17 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!EphemerisStateVectors_r17 {
     b.setPath("EphemerisStateVectors_r17");
     var v: EphemerisStateVectors_r17 = .{};
     b.setPath("EphemerisStateVectors_r17.positionX-r17");
-    v.position_x_r17 = try root.decode_PositionStateVector_r17(b);
+    v.position_x_r17 = try internal.decode_PositionStateVector_r17(b);
     b.setPath("EphemerisStateVectors_r17.positionY-r17");
-    v.position_y_r17 = try root.decode_PositionStateVector_r17(b);
+    v.position_y_r17 = try internal.decode_PositionStateVector_r17(b);
     b.setPath("EphemerisStateVectors_r17.positionZ-r17");
-    v.position_z_r17 = try root.decode_PositionStateVector_r17(b);
+    v.position_z_r17 = try internal.decode_PositionStateVector_r17(b);
     b.setPath("EphemerisStateVectors_r17.velocityVX-r17");
-    v.velocity_vx_r17 = try root.decode_VelocityStateVector_r17(b);
+    v.velocity_vx_r17 = try internal.decode_VelocityStateVector_r17(b);
     b.setPath("EphemerisStateVectors_r17.velocityVY-r17");
-    v.velocity_vy_r17 = try root.decode_VelocityStateVector_r17(b);
+    v.velocity_vy_r17 = try internal.decode_VelocityStateVector_r17(b);
     b.setPath("EphemerisStateVectors_r17.velocityVZ-r17");
-    v.velocity_vz_r17 = try root.decode_VelocityStateVector_r17(b);
+    v.velocity_vz_r17 = try internal.decode_VelocityStateVector_r17(b);
     return v;
 }
 

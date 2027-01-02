@@ -3,12 +3,15 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
+
+pub const E_UTRAPRACHConfiguration_HighSpeedFlag = enum(i64) { true = 0, false = 1, _, };
 
 // E_UTRAPRACHConfiguration is a SEQUENCE type
 pub const E_UTRAPRACHConfiguration = struct {
     root_sequence_index: i64 = 0,
     zero_correlation_index: i64 = 0,
-    high_speed_flag: i64 = 0,
+    high_speed_flag: E_UTRAPRACHConfiguration_HighSpeedFlag = @as(E_UTRAPRACHConfiguration_HighSpeedFlag, .true),
     prach_freq_offset: i64 = 0,
     prach_config_index: ?i64 = null,
     ie_extensions: ?[]root.E_UTRAPRACHConfiguration_ExtIEs = null,
@@ -16,20 +19,37 @@ pub const E_UTRAPRACHConfiguration = struct {
     unknown_extension_raw: runtime.BitString = .{},
     pub fn useTypedExtensions(self: *@This()) void { self.unknown_extension_raw = .{}; }
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
@@ -44,12 +64,13 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const E_UTRAPRACHConfiguration) runti
     b.setPath("E_UTRAPRACHConfiguration.zeroCorrelationIndex");
     try b.encodeConstrainedInt(@as(i64, v.zero_correlation_index), 0, 15);
     b.setPath("E_UTRAPRACHConfiguration.highSpeedFlag");
-    if (v.high_speed_flag < 2) {
+    const _enum_int_83: i64 = @intFromEnum(v.high_speed_flag);
+    if (_enum_int_83 < 2) {
         try b.encodeBoolean(false);
-        try b.encodeConstrainedInt(@as(i64, v.high_speed_flag), 0, 1);
+        try b.encodeConstrainedInt(_enum_int_83, 0, 1);
     } else {
         try b.encodeBoolean(true);
-        try b.encodeNormallySmallLength(@as(i64, v.high_speed_flag) - 2);
+        try b.encodeNormallySmallLength(_enum_int_83 - 2);
     }
     b.setPath("E_UTRAPRACHConfiguration.prach-FreqOffset");
     try b.encodeConstrainedInt(@as(i64, v.prach_freq_offset), 0, 94);
@@ -64,7 +85,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const E_UTRAPRACHConfiguration) runti
         b.setPath("E_UTRAPRACHConfiguration.iE-Extensions");
         if (v.ie_extensions) |*val| {
             runtime.ignore(val);
-            try runtime.encodeList(b, root.E_UTRAPRACHConfiguration_ExtIEs, val.*, 1, root.maxProtocolExtensions, false, root.encode_E_UTRAPRACHConfiguration_ExtIEs);
+            try runtime.encodeList(b, root.E_UTRAPRACHConfiguration_ExtIEs, val.*, 1, root.maxProtocolExtensions, false, internal.encode_E_UTRAPRACHConfiguration_ExtIEs);
         }
     }
     if (has_extensions) {
@@ -105,12 +126,13 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!E_UTRAPRACHConfiguration {
     b.setPath("E_UTRAPRACHConfiguration.zeroCorrelationIndex");
     v.zero_correlation_index = try b.decodeConstrainedInt(0, 15);
     b.setPath("E_UTRAPRACHConfiguration.highSpeedFlag");
-    const _ext_val_41 = try b.decodeBoolean();
-    if (_ext_val_41) {
-        const _ns_val_42 = try b.decodeNormallySmallLength();
-        v.high_speed_flag = 2 + _ns_val_42;
+    const _ext_val_84 = try b.decodeBoolean();
+    if (_ext_val_84) {
+        const _ns_val_85 = try b.decodeNormallySmallLength();
+        const _enum_raw_86 = std.math.add(i64, 2, _ns_val_85) catch return b.fail(error.ConstraintViolation);
+        v.high_speed_flag = @enumFromInt(_enum_raw_86);
     } else {
-        v.high_speed_flag = try b.decodeConstrainedInt(0, 1);
+        v.high_speed_flag = @enumFromInt(try b.decodeConstrainedInt(0, 1));
     }
     b.setPath("E_UTRAPRACHConfiguration.prach-FreqOffset");
     v.prach_freq_offset = try b.decodeConstrainedInt(0, 94);
@@ -122,7 +144,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!E_UTRAPRACHConfiguration {
     }
     if (_p_5) {
         b.setPath("E_UTRAPRACHConfiguration.iE-Extensions");
-        v.ie_extensions = try runtime.decodeList(b, root.E_UTRAPRACHConfiguration_ExtIEs, 1, root.maxProtocolExtensions, false, root.decode_E_UTRAPRACHConfiguration_ExtIEs);
+        v.ie_extensions = try runtime.decodeList(b, root.E_UTRAPRACHConfiguration_ExtIEs, 1, root.maxProtocolExtensions, false, internal.decode_E_UTRAPRACHConfiguration_ExtIEs);
     } else {
         v.ie_extensions = null;
     }

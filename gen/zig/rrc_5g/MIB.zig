@@ -3,32 +3,55 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
+
+pub const MIB_SubCarrierSpacingCommon = enum(i64) { scs15or60 = 0, scs30or120 = 1, };
+pub const MIB_Dmrs_TypeA_Position = enum(i64) { pos2 = 0, pos3 = 1, };
+pub const MIB_CellBarred = enum(i64) { barred = 0, not_barred = 1, };
+pub const MIB_IntraFreqReselection = enum(i64) { allowed = 0, not_allowed = 1, };
 
 // MIB is a SEQUENCE type
 pub const MIB = struct {
     system_frame_number: runtime.BitString = .{},
-    sub_carrier_spacing_common: i64 = 0,
+    sub_carrier_spacing_common: MIB_SubCarrierSpacingCommon = @as(MIB_SubCarrierSpacingCommon, .scs15or60),
     ssb_subcarrier_offset: i64 = 0,
-    dmrs_type_a_position: i64 = 0,
+    dmrs_type_a_position: MIB_Dmrs_TypeA_Position = @as(MIB_Dmrs_TypeA_Position, .pos2),
     pdcch_config_sib1: root.PDCCH_ConfigSIB1 = .{},
-    cell_barred: i64 = 0,
-    intra_freq_reselection: i64 = 0,
+    cell_barred: MIB_CellBarred = @as(MIB_CellBarred, .barred),
+    intra_freq_reselection: MIB_IntraFreqReselection = @as(MIB_IntraFreqReselection, .allowed),
     spare: runtime.BitString = .{},
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
@@ -37,17 +60,21 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const MIB) runtime.Error!void {
     b.setPath("MIB.systemFrameNumber");
     try b.encodeBitString((v.system_frame_number).data, 6, 6, 6);
     b.setPath("MIB.subCarrierSpacingCommon");
-    try b.encodeEnumerated(@as(i64, v.sub_carrier_spacing_common), 2);
+    const _enum_int_19: i64 = @intFromEnum(v.sub_carrier_spacing_common);
+    try b.encodeEnumerated(_enum_int_19, 2);
     b.setPath("MIB.ssb-SubcarrierOffset");
     try b.encodeConstrainedInt(@as(i64, v.ssb_subcarrier_offset), 0, 15);
     b.setPath("MIB.dmrs-TypeA-Position");
-    try b.encodeEnumerated(@as(i64, v.dmrs_type_a_position), 2);
+    const _enum_int_20: i64 = @intFromEnum(v.dmrs_type_a_position);
+    try b.encodeEnumerated(_enum_int_20, 2);
     b.setPath("MIB.pdcch-ConfigSIB1");
-    try root.encode_PDCCH_ConfigSIB1(b, &v.pdcch_config_sib1);
+    try internal.encode_PDCCH_ConfigSIB1(b, &v.pdcch_config_sib1);
     b.setPath("MIB.cellBarred");
-    try b.encodeEnumerated(@as(i64, v.cell_barred), 2);
+    const _enum_int_21: i64 = @intFromEnum(v.cell_barred);
+    try b.encodeEnumerated(_enum_int_21, 2);
     b.setPath("MIB.intraFreqReselection");
-    try b.encodeEnumerated(@as(i64, v.intra_freq_reselection), 2);
+    const _enum_int_22: i64 = @intFromEnum(v.intra_freq_reselection);
+    try b.encodeEnumerated(_enum_int_22, 2);
     b.setPath("MIB.spare");
     try b.encodeBitString((v.spare).data, 1, 1, 1);
 }
@@ -60,17 +87,17 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!MIB {
     b.setPath("MIB.systemFrameNumber");
     v.system_frame_number = try b.decodeBitString(6, 6);
     b.setPath("MIB.subCarrierSpacingCommon");
-    v.sub_carrier_spacing_common = try b.decodeEnumerated(2);
+    v.sub_carrier_spacing_common = @enumFromInt(try b.decodeEnumerated(2));
     b.setPath("MIB.ssb-SubcarrierOffset");
     v.ssb_subcarrier_offset = try b.decodeConstrainedInt(0, 15);
     b.setPath("MIB.dmrs-TypeA-Position");
-    v.dmrs_type_a_position = try b.decodeEnumerated(2);
+    v.dmrs_type_a_position = @enumFromInt(try b.decodeEnumerated(2));
     b.setPath("MIB.pdcch-ConfigSIB1");
-    v.pdcch_config_sib1 = try root.decode_PDCCH_ConfigSIB1(b);
+    v.pdcch_config_sib1 = try internal.decode_PDCCH_ConfigSIB1(b);
     b.setPath("MIB.cellBarred");
-    v.cell_barred = try b.decodeEnumerated(2);
+    v.cell_barred = @enumFromInt(try b.decodeEnumerated(2));
     b.setPath("MIB.intraFreqReselection");
-    v.intra_freq_reselection = try b.decodeEnumerated(2);
+    v.intra_freq_reselection = @enumFromInt(try b.decodeEnumerated(2));
     b.setPath("MIB.spare");
     v.spare = try b.decodeBitString(1, 1);
     return v;

@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // ReportConfigToRemoveList is a SEQUENCE OF type
 pub const ReportConfigToRemoveList = []root.ReportConfigId;
@@ -11,7 +12,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const ReportConfigToRemoveList) runti
     b.setPath("ReportConfigToRemoveList");
     try runtime.encodeList(b, root.ReportConfigId, v.*, 1, root.maxReportConfigId, false, struct {
         fn item(enc: *runtime.Encoder, item_val: *const root.ReportConfigId) runtime.Error!void {
-            try root.encode_ReportConfigId(enc, &item_val.*);
+            try internal.encode_ReportConfigId(enc, &item_val.*);
         }
     }.item);
 }
@@ -22,7 +23,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!ReportConfigToRemoveList {
     b.setPath("ReportConfigToRemoveList");
     return try runtime.decodeList(b, root.ReportConfigId, 1, root.maxReportConfigId, false, struct {
         fn item(dec: *runtime.Decoder) runtime.Error!root.ReportConfigId {
-            return try root.decode_ReportConfigId(dec);
+            return try internal.decode_ReportConfigId(dec);
         }
     }.item);
 }

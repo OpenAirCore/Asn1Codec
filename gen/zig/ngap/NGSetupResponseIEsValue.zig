@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // NGSetupResponseIEsValue is a CHOICE type for NGSetupResponseIEs values
 pub const NGSetupResponseIEsValue = union(enum) {
@@ -16,20 +17,37 @@ pub const NGSetupResponseIEsValue = union(enum) {
     iab_supported: *root.IAB_Supported,
     extended_amf_name: *root.Extended_AMFName,
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
@@ -50,28 +68,28 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const NGSetupResponseIEsValue) runtim
     switch (v.*) {
         .none => {},
         .amf_name => |payload| {
-            try root.encode_AMFName(b, payload);
+            try internal.encode_AMFName(b, payload);
         },
         .served_guami_list => |payload| {
-            try root.encode_ServedGUAMIList(b, payload);
+            try internal.encode_ServedGUAMIList(b, payload);
         },
         .relative_amf_capacity => |payload| {
-            try root.encode_RelativeAMFCapacity(b, payload);
+            try internal.encode_RelativeAMFCapacity(b, payload);
         },
         .plmn_support_list => |payload| {
-            try root.encode_PLMNSupportList(b, payload);
+            try internal.encode_PLMNSupportList(b, payload);
         },
         .criticality_diagnostics => |payload| {
-            try root.encode_CriticalityDiagnostics(b, payload);
+            try internal.encode_CriticalityDiagnostics(b, payload);
         },
         .ue_retention_information => |payload| {
-            try root.encode_UERetentionInformation(b, payload);
+            try internal.encode_UERetentionInformation(b, payload);
         },
         .iab_supported => |payload| {
-            try root.encode_IAB_Supported(b, payload);
+            try internal.encode_IAB_Supported(b, payload);
         },
         .extended_amf_name => |payload| {
-            try root.encode_Extended_AMFName(b, payload);
+            try internal.encode_Extended_AMFName(b, payload);
         },
     }
 }
@@ -85,7 +103,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!NGSetupResponseIEsValue {
         0 => {
             if (b.encoding == .aper) b.alignToByte();
             var val_tmp: root.AMFName = undefined;
-            val_tmp = try root.decode_AMFName(b);
+            val_tmp = try internal.decode_AMFName(b);
             const ptr = try b.create(root.AMFName);
             ptr.* = val_tmp;
             return .{ .amf_name = ptr };
@@ -93,7 +111,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!NGSetupResponseIEsValue {
         1 => {
             if (b.encoding == .aper) b.alignToByte();
             var val_tmp: root.ServedGUAMIList = undefined;
-            val_tmp = try root.decode_ServedGUAMIList(b);
+            val_tmp = try internal.decode_ServedGUAMIList(b);
             const ptr = try b.create(root.ServedGUAMIList);
             ptr.* = val_tmp;
             return .{ .served_guami_list = ptr };
@@ -101,7 +119,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!NGSetupResponseIEsValue {
         2 => {
             if (b.encoding == .aper) b.alignToByte();
             var val_tmp: root.RelativeAMFCapacity = undefined;
-            val_tmp = try root.decode_RelativeAMFCapacity(b);
+            val_tmp = try internal.decode_RelativeAMFCapacity(b);
             const ptr = try b.create(root.RelativeAMFCapacity);
             ptr.* = val_tmp;
             return .{ .relative_amf_capacity = ptr };
@@ -109,7 +127,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!NGSetupResponseIEsValue {
         3 => {
             if (b.encoding == .aper) b.alignToByte();
             var val_tmp: root.PLMNSupportList = undefined;
-            val_tmp = try root.decode_PLMNSupportList(b);
+            val_tmp = try internal.decode_PLMNSupportList(b);
             const ptr = try b.create(root.PLMNSupportList);
             ptr.* = val_tmp;
             return .{ .plmn_support_list = ptr };
@@ -117,7 +135,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!NGSetupResponseIEsValue {
         4 => {
             if (b.encoding == .aper) b.alignToByte();
             var val_tmp: root.CriticalityDiagnostics = undefined;
-            val_tmp = try root.decode_CriticalityDiagnostics(b);
+            val_tmp = try internal.decode_CriticalityDiagnostics(b);
             const ptr = try b.create(root.CriticalityDiagnostics);
             ptr.* = val_tmp;
             return .{ .criticality_diagnostics = ptr };
@@ -125,7 +143,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!NGSetupResponseIEsValue {
         5 => {
             if (b.encoding == .aper) b.alignToByte();
             var val_tmp: root.UERetentionInformation = undefined;
-            val_tmp = try root.decode_UERetentionInformation(b);
+            val_tmp = try internal.decode_UERetentionInformation(b);
             const ptr = try b.create(root.UERetentionInformation);
             ptr.* = val_tmp;
             return .{ .ue_retention_information = ptr };
@@ -133,7 +151,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!NGSetupResponseIEsValue {
         6 => {
             if (b.encoding == .aper) b.alignToByte();
             var val_tmp: root.IAB_Supported = undefined;
-            val_tmp = try root.decode_IAB_Supported(b);
+            val_tmp = try internal.decode_IAB_Supported(b);
             const ptr = try b.create(root.IAB_Supported);
             ptr.* = val_tmp;
             return .{ .iab_supported = ptr };
@@ -141,7 +159,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!NGSetupResponseIEsValue {
         7 => {
             if (b.encoding == .aper) b.alignToByte();
             var val_tmp: root.Extended_AMFName = undefined;
-            val_tmp = try root.decode_Extended_AMFName(b);
+            val_tmp = try internal.decode_Extended_AMFName(b);
             const ptr = try b.create(root.Extended_AMFName);
             ptr.* = val_tmp;
             return .{ .extended_amf_name = ptr };

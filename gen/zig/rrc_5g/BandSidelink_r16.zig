@@ -3,6 +3,21 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
+
+pub const BandSidelink_r16_Sl_Tx_256QAM_r16 = enum(i64) { supported = 0, };
+pub const BandSidelink_r16_LowSE_64QAM_MCS_TableSidelink_r16 = enum(i64) { supported = 0, };
+pub const BandSidelink_r16_Enb_sync_Sidelink_r16 = enum(i64) { supported = 0, };
+pub const BandSidelink_r16_FewerSymbolSlotSidelink_r16 = enum(i64) { supported = 0, };
+pub const BandSidelink_r16_Sl_openLoopPC_RSRP_ReportSidelink_r16 = enum(i64) { supported = 0, };
+pub const BandSidelink_r16_Sl_Rx_256QAM_r16 = enum(i64) { supported = 0, };
+pub const BandSidelink_r16_Ue_PowerClassSidelink_r16 = enum(i64) { pc2 = 0, pc3 = 1, spare6 = 2, spare5 = 3, spare4 = 4, spare3 = 5, spare2 = 6, spare1 = 7, };
+pub const BandSidelink_r16_Enb_sync_Sidelink_v1710 = enum(i64) { supported = 0, };
+pub const BandSidelink_r16_Rx_IUC_Scheme1_PreferredMode2Sidelink_r17 = enum(i64) { supported = 0, };
+pub const BandSidelink_r16_Rx_IUC_Scheme1_NonPreferredMode2Sidelink_r17 = enum(i64) { supported = 0, };
+pub const BandSidelink_r16_Rx_IUC_Scheme2_Mode2Sidelink_r17 = enum(i64) { n5 = 0, n15 = 1, n25 = 2, n32 = 3, n35 = 4, n45 = 5, n50 = 6, n64 = 7, };
+pub const BandSidelink_r16_Rx_IUC_Scheme1_SCI_r17 = enum(i64) { supported = 0, };
+pub const BandSidelink_r16_Rx_IUC_Scheme1_SCI_ExplicitReq_r17 = enum(i64) { supported = 0, };
 
 // BandSidelink_r16 is a SEQUENCE type
 pub const BandSidelink_r16 = struct {
@@ -10,42 +25,59 @@ pub const BandSidelink_r16 = struct {
     sl_reception_r16: ?root.BandSidelink_r16_Sl_Reception_r16 = null,
     sl_transmission_mode1_r16: ?root.BandSidelink_r16_Sl_TransmissionMode1_r16 = null,
     sync_sidelink_r16: ?root.BandSidelink_r16_Sync_Sidelink_r16 = null,
-    sl_tx_256_qam_r16: ?i64 = null,
+    sl_tx_256_qam_r16: ?BandSidelink_r16_Sl_Tx_256QAM_r16 = null,
     psfch_format_zero_sidelink_r16: ?root.BandSidelink_r16_Psfch_FormatZeroSidelink_r16 = null,
-    low_se_64_qam_mcs_table_sidelink_r16: ?i64 = null,
-    enb_sync_sidelink_r16: ?i64 = null,
+    low_se_64_qam_mcs_table_sidelink_r16: ?BandSidelink_r16_LowSE_64QAM_MCS_TableSidelink_r16 = null,
+    enb_sync_sidelink_r16: ?BandSidelink_r16_Enb_sync_Sidelink_r16 = null,
     sl_transmission_mode2_r16: ?root.BandSidelink_r16_Sl_TransmissionMode2_r16 = null,
     congestion_control_sidelink_r16: ?root.BandSidelink_r16_CongestionControlSidelink_r16 = null,
-    fewer_symbol_slot_sidelink_r16: ?i64 = null,
-    sl_open_loop_pc_rsrp_report_sidelink_r16: ?i64 = null,
-    sl_rx_256_qam_r16: ?i64 = null,
-    ue_power_class_sidelink_r16: ?i64 = null,
+    fewer_symbol_slot_sidelink_r16: ?BandSidelink_r16_FewerSymbolSlotSidelink_r16 = null,
+    sl_open_loop_pc_rsrp_report_sidelink_r16: ?BandSidelink_r16_Sl_openLoopPC_RSRP_ReportSidelink_r16 = null,
+    sl_rx_256_qam_r16: ?BandSidelink_r16_Sl_Rx_256QAM_r16 = null,
+    ue_power_class_sidelink_r16: ?BandSidelink_r16_Ue_PowerClassSidelink_r16 = null,
     sl_transmission_mode2_random_resource_selection_r17: ?root.BandSidelink_r16_Sl_TransmissionMode2_RandomResourceSelection_r17 = null,
     sync_sidelink_v1710: ?root.BandSidelink_r16_Sync_Sidelink_v1710 = null,
-    enb_sync_sidelink_v1710: ?i64 = null,
-    rx_iuc_scheme1_preferred_mode2_sidelink_r17: ?i64 = null,
-    rx_iuc_scheme1_non_preferred_mode2_sidelink_r17: ?i64 = null,
-    rx_iuc_scheme2_mode2_sidelink_r17: ?i64 = null,
-    rx_iuc_scheme1_sci_r17: ?i64 = null,
-    rx_iuc_scheme1_sci_explicit_req_r17: ?i64 = null,
+    enb_sync_sidelink_v1710: ?BandSidelink_r16_Enb_sync_Sidelink_v1710 = null,
+    rx_iuc_scheme1_preferred_mode2_sidelink_r17: ?BandSidelink_r16_Rx_IUC_Scheme1_PreferredMode2Sidelink_r17 = null,
+    rx_iuc_scheme1_non_preferred_mode2_sidelink_r17: ?BandSidelink_r16_Rx_IUC_Scheme1_NonPreferredMode2Sidelink_r17 = null,
+    rx_iuc_scheme2_mode2_sidelink_r17: ?BandSidelink_r16_Rx_IUC_Scheme2_Mode2Sidelink_r17 = null,
+    rx_iuc_scheme1_sci_r17: ?BandSidelink_r16_Rx_IUC_Scheme1_SCI_r17 = null,
+    rx_iuc_scheme1_sci_explicit_req_r17: ?BandSidelink_r16_Rx_IUC_Scheme1_SCI_ExplicitReq_r17 = null,
     unknown_extension_payloads: []?[]u8 = &.{},
     unknown_extension_raw: runtime.BitString = .{},
     pub fn useTypedExtensions(self: *@This()) void { self.unknown_extension_raw = .{}; }
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
@@ -75,54 +107,57 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const BandSidelink_r16) runtime.Error
     try b.encodeBoolean(v.low_se_64_qam_mcs_table_sidelink_r16 != null);
     try b.encodeBoolean(v.enb_sync_sidelink_r16 != null);
     b.setPath("BandSidelink_r16.freqBandSidelink-r16");
-    try root.encode_FreqBandIndicatorNR(b, &v.freq_band_sidelink_r16);
+    try internal.encode_FreqBandIndicatorNR(b, &v.freq_band_sidelink_r16);
     if (v.sl_reception_r16 != null) {
         b.setPath("BandSidelink_r16.sl-Reception-r16");
         if (v.sl_reception_r16) |*val| {
             runtime.ignore(val);
-            try root.encode_BandSidelink_r16_Sl_Reception_r16(b, &val.*);
+            try internal.encode_BandSidelink_r16_Sl_Reception_r16(b, &val.*);
         }
     }
     if (v.sl_transmission_mode1_r16 != null) {
         b.setPath("BandSidelink_r16.sl-TransmissionMode1-r16");
         if (v.sl_transmission_mode1_r16) |*val| {
             runtime.ignore(val);
-            try root.encode_BandSidelink_r16_Sl_TransmissionMode1_r16(b, &val.*);
+            try internal.encode_BandSidelink_r16_Sl_TransmissionMode1_r16(b, &val.*);
         }
     }
     if (v.sync_sidelink_r16 != null) {
         b.setPath("BandSidelink_r16.sync-Sidelink-r16");
         if (v.sync_sidelink_r16) |*val| {
             runtime.ignore(val);
-            try root.encode_BandSidelink_r16_Sync_Sidelink_r16(b, &val.*);
+            try internal.encode_BandSidelink_r16_Sync_Sidelink_r16(b, &val.*);
         }
     }
     if (v.sl_tx_256_qam_r16 != null) {
         b.setPath("BandSidelink_r16.sl-Tx-256QAM-r16");
         if (v.sl_tx_256_qam_r16) |*val| {
             runtime.ignore(val);
-            try b.encodeEnumerated(@as(i64, val.*), 1);
+            const _enum_int_1609: i64 = @intFromEnum(val.*);
+            try b.encodeEnumerated(_enum_int_1609, 1);
         }
     }
     if (v.psfch_format_zero_sidelink_r16 != null) {
         b.setPath("BandSidelink_r16.psfch-FormatZeroSidelink-r16");
         if (v.psfch_format_zero_sidelink_r16) |*val| {
             runtime.ignore(val);
-            try root.encode_BandSidelink_r16_Psfch_FormatZeroSidelink_r16(b, &val.*);
+            try internal.encode_BandSidelink_r16_Psfch_FormatZeroSidelink_r16(b, &val.*);
         }
     }
     if (v.low_se_64_qam_mcs_table_sidelink_r16 != null) {
         b.setPath("BandSidelink_r16.lowSE-64QAM-MCS-TableSidelink-r16");
         if (v.low_se_64_qam_mcs_table_sidelink_r16) |*val| {
             runtime.ignore(val);
-            try b.encodeEnumerated(@as(i64, val.*), 1);
+            const _enum_int_1610: i64 = @intFromEnum(val.*);
+            try b.encodeEnumerated(_enum_int_1610, 1);
         }
     }
     if (v.enb_sync_sidelink_r16 != null) {
         b.setPath("BandSidelink_r16.enb-sync-Sidelink-r16");
         if (v.enb_sync_sidelink_r16) |*val| {
             runtime.ignore(val);
-            try b.encodeEnumerated(@as(i64, val.*), 1);
+            const _enum_int_1611: i64 = @intFromEnum(val.*);
+            try b.encodeEnumerated(_enum_int_1611, 1);
         }
     }
     if (has_extensions) {
@@ -156,35 +191,38 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const BandSidelink_r16) runtime.Error
                 group_payload_0.setPath("BandSidelink_r16.sl-TransmissionMode2-r16");
                 if (v.sl_transmission_mode2_r16) |*val| {
                     runtime.ignore(val);
-                    try root.encode_BandSidelink_r16_Sl_TransmissionMode2_r16(group_payload_0, &val.*);
+                    try internal.encode_BandSidelink_r16_Sl_TransmissionMode2_r16(group_payload_0, &val.*);
                 }
             }
             if (v.congestion_control_sidelink_r16 != null) {
                 group_payload_0.setPath("BandSidelink_r16.congestionControlSidelink-r16");
                 if (v.congestion_control_sidelink_r16) |*val| {
                     runtime.ignore(val);
-                    try root.encode_BandSidelink_r16_CongestionControlSidelink_r16(group_payload_0, &val.*);
+                    try internal.encode_BandSidelink_r16_CongestionControlSidelink_r16(group_payload_0, &val.*);
                 }
             }
             if (v.fewer_symbol_slot_sidelink_r16 != null) {
                 group_payload_0.setPath("BandSidelink_r16.fewerSymbolSlotSidelink-r16");
                 if (v.fewer_symbol_slot_sidelink_r16) |*val| {
                     runtime.ignore(val);
-                    try group_payload_0.encodeEnumerated(@as(i64, val.*), 1);
+                    const _enum_int_1612: i64 = @intFromEnum(val.*);
+                    try group_payload_0.encodeEnumerated(_enum_int_1612, 1);
                 }
             }
             if (v.sl_open_loop_pc_rsrp_report_sidelink_r16 != null) {
                 group_payload_0.setPath("BandSidelink_r16.sl-openLoopPC-RSRP-ReportSidelink-r16");
                 if (v.sl_open_loop_pc_rsrp_report_sidelink_r16) |*val| {
                     runtime.ignore(val);
-                    try group_payload_0.encodeEnumerated(@as(i64, val.*), 1);
+                    const _enum_int_1613: i64 = @intFromEnum(val.*);
+                    try group_payload_0.encodeEnumerated(_enum_int_1613, 1);
                 }
             }
             if (v.sl_rx_256_qam_r16 != null) {
                 group_payload_0.setPath("BandSidelink_r16.sl-Rx-256QAM-r16");
                 if (v.sl_rx_256_qam_r16) |*val| {
                     runtime.ignore(val);
-                    try group_payload_0.encodeEnumerated(@as(i64, val.*), 1);
+                    const _enum_int_1614: i64 = @intFromEnum(val.*);
+                    try group_payload_0.encodeEnumerated(_enum_int_1614, 1);
                 }
             }
             const _group_bytes = group_payload_0.bytes();
@@ -205,7 +243,8 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const BandSidelink_r16) runtime.Error
                 group_payload_1.setPath("BandSidelink_r16.ue-PowerClassSidelink-r16");
                 if (v.ue_power_class_sidelink_r16) |*val| {
                     runtime.ignore(val);
-                    try group_payload_1.encodeEnumerated(@as(i64, val.*), 8);
+                    const _enum_int_1615: i64 = @intFromEnum(val.*);
+                    try group_payload_1.encodeEnumerated(_enum_int_1615, 8);
                 }
             }
             const _group_bytes = group_payload_1.bytes();
@@ -233,56 +272,62 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const BandSidelink_r16) runtime.Error
                 group_payload_2.setPath("BandSidelink_r16.sl-TransmissionMode2-RandomResourceSelection-r17");
                 if (v.sl_transmission_mode2_random_resource_selection_r17) |*val| {
                     runtime.ignore(val);
-                    try root.encode_BandSidelink_r16_Sl_TransmissionMode2_RandomResourceSelection_r17(group_payload_2, &val.*);
+                    try internal.encode_BandSidelink_r16_Sl_TransmissionMode2_RandomResourceSelection_r17(group_payload_2, &val.*);
                 }
             }
             if (v.sync_sidelink_v1710 != null) {
                 group_payload_2.setPath("BandSidelink_r16.sync-Sidelink-v1710");
                 if (v.sync_sidelink_v1710) |*val| {
                     runtime.ignore(val);
-                    try root.encode_BandSidelink_r16_Sync_Sidelink_v1710(group_payload_2, &val.*);
+                    try internal.encode_BandSidelink_r16_Sync_Sidelink_v1710(group_payload_2, &val.*);
                 }
             }
             if (v.enb_sync_sidelink_v1710 != null) {
                 group_payload_2.setPath("BandSidelink_r16.enb-sync-Sidelink-v1710");
                 if (v.enb_sync_sidelink_v1710) |*val| {
                     runtime.ignore(val);
-                    try group_payload_2.encodeEnumerated(@as(i64, val.*), 1);
+                    const _enum_int_1616: i64 = @intFromEnum(val.*);
+                    try group_payload_2.encodeEnumerated(_enum_int_1616, 1);
                 }
             }
             if (v.rx_iuc_scheme1_preferred_mode2_sidelink_r17 != null) {
                 group_payload_2.setPath("BandSidelink_r16.rx-IUC-Scheme1-PreferredMode2Sidelink-r17");
                 if (v.rx_iuc_scheme1_preferred_mode2_sidelink_r17) |*val| {
                     runtime.ignore(val);
-                    try group_payload_2.encodeEnumerated(@as(i64, val.*), 1);
+                    const _enum_int_1617: i64 = @intFromEnum(val.*);
+                    try group_payload_2.encodeEnumerated(_enum_int_1617, 1);
                 }
             }
             if (v.rx_iuc_scheme1_non_preferred_mode2_sidelink_r17 != null) {
                 group_payload_2.setPath("BandSidelink_r16.rx-IUC-Scheme1-NonPreferredMode2Sidelink-r17");
                 if (v.rx_iuc_scheme1_non_preferred_mode2_sidelink_r17) |*val| {
                     runtime.ignore(val);
-                    try group_payload_2.encodeEnumerated(@as(i64, val.*), 1);
+                    const _enum_int_1618: i64 = @intFromEnum(val.*);
+                    try group_payload_2.encodeEnumerated(_enum_int_1618, 1);
                 }
             }
             if (v.rx_iuc_scheme2_mode2_sidelink_r17 != null) {
                 group_payload_2.setPath("BandSidelink_r16.rx-IUC-Scheme2-Mode2Sidelink-r17");
                 if (v.rx_iuc_scheme2_mode2_sidelink_r17) |*val| {
                     runtime.ignore(val);
-                    try group_payload_2.encodeEnumerated(@as(i64, val.*), 8);
+                    const _enum_int_1619: i64 = @intFromEnum(val.*);
+                    try group_payload_2.encodeEnumerated(_enum_int_1619, 8);
                 }
             }
             if (v.rx_iuc_scheme1_sci_r17 != null) {
                 group_payload_2.setPath("BandSidelink_r16.rx-IUC-Scheme1-SCI-r17");
                 if (v.rx_iuc_scheme1_sci_r17) |*val| {
                     runtime.ignore(val);
-                    try group_payload_2.encodeEnumerated(@as(i64, val.*), 1);
+                    const _enum_int_1620: i64 = @intFromEnum(val.*);
+                    try group_payload_2.encodeEnumerated(_enum_int_1620, 1);
                 }
             }
             if (v.rx_iuc_scheme1_sci_explicit_req_r17 != null) {
                 group_payload_2.setPath("BandSidelink_r16.rx-IUC-Scheme1-SCI-ExplicitReq-r17");
                 if (v.rx_iuc_scheme1_sci_explicit_req_r17) |*val| {
                     runtime.ignore(val);
-                    try group_payload_2.encodeEnumerated(@as(i64, val.*), 1);
+                    const _enum_int_1621: i64 = @intFromEnum(val.*);
+                    try group_payload_2.encodeEnumerated(_enum_int_1621, 1);
                 }
             }
             const _group_bytes = group_payload_2.bytes();
@@ -318,46 +363,46 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!BandSidelink_r16 {
     const _p_6 = try b.decodeBoolean();
     const _p_7 = try b.decodeBoolean();
     b.setPath("BandSidelink_r16.freqBandSidelink-r16");
-    v.freq_band_sidelink_r16 = try root.decode_FreqBandIndicatorNR(b);
+    v.freq_band_sidelink_r16 = try internal.decode_FreqBandIndicatorNR(b);
     if (_p_1) {
         b.setPath("BandSidelink_r16.sl-Reception-r16");
-        v.sl_reception_r16 = try root.decode_BandSidelink_r16_Sl_Reception_r16(b);
+        v.sl_reception_r16 = try internal.decode_BandSidelink_r16_Sl_Reception_r16(b);
     } else {
         v.sl_reception_r16 = null;
     }
     if (_p_2) {
         b.setPath("BandSidelink_r16.sl-TransmissionMode1-r16");
-        v.sl_transmission_mode1_r16 = try root.decode_BandSidelink_r16_Sl_TransmissionMode1_r16(b);
+        v.sl_transmission_mode1_r16 = try internal.decode_BandSidelink_r16_Sl_TransmissionMode1_r16(b);
     } else {
         v.sl_transmission_mode1_r16 = null;
     }
     if (_p_3) {
         b.setPath("BandSidelink_r16.sync-Sidelink-r16");
-        v.sync_sidelink_r16 = try root.decode_BandSidelink_r16_Sync_Sidelink_r16(b);
+        v.sync_sidelink_r16 = try internal.decode_BandSidelink_r16_Sync_Sidelink_r16(b);
     } else {
         v.sync_sidelink_r16 = null;
     }
     if (_p_4) {
         b.setPath("BandSidelink_r16.sl-Tx-256QAM-r16");
-        v.sl_tx_256_qam_r16 = try b.decodeEnumerated(1);
+        v.sl_tx_256_qam_r16 = @enumFromInt(try b.decodeEnumerated(1));
     } else {
         v.sl_tx_256_qam_r16 = null;
     }
     if (_p_5) {
         b.setPath("BandSidelink_r16.psfch-FormatZeroSidelink-r16");
-        v.psfch_format_zero_sidelink_r16 = try root.decode_BandSidelink_r16_Psfch_FormatZeroSidelink_r16(b);
+        v.psfch_format_zero_sidelink_r16 = try internal.decode_BandSidelink_r16_Psfch_FormatZeroSidelink_r16(b);
     } else {
         v.psfch_format_zero_sidelink_r16 = null;
     }
     if (_p_6) {
         b.setPath("BandSidelink_r16.lowSE-64QAM-MCS-TableSidelink-r16");
-        v.low_se_64_qam_mcs_table_sidelink_r16 = try b.decodeEnumerated(1);
+        v.low_se_64_qam_mcs_table_sidelink_r16 = @enumFromInt(try b.decodeEnumerated(1));
     } else {
         v.low_se_64_qam_mcs_table_sidelink_r16 = null;
     }
     if (_p_7) {
         b.setPath("BandSidelink_r16.enb-sync-Sidelink-r16");
-        v.enb_sync_sidelink_r16 = try b.decodeEnumerated(1);
+        v.enb_sync_sidelink_r16 = @enumFromInt(try b.decodeEnumerated(1));
     } else {
         v.enb_sync_sidelink_r16 = null;
     }
@@ -405,31 +450,31 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!BandSidelink_r16 {
                     const p_4 = try payload.decodeBoolean();
                     if (p_0) {
                         payload.setPath("BandSidelink_r16.sl-TransmissionMode2-r16");
-                        v.sl_transmission_mode2_r16 = try root.decode_BandSidelink_r16_Sl_TransmissionMode2_r16(payload);
+                        v.sl_transmission_mode2_r16 = try internal.decode_BandSidelink_r16_Sl_TransmissionMode2_r16(payload);
                     } else {
                         v.sl_transmission_mode2_r16 = null;
                     }
                     if (p_1) {
                         payload.setPath("BandSidelink_r16.congestionControlSidelink-r16");
-                        v.congestion_control_sidelink_r16 = try root.decode_BandSidelink_r16_CongestionControlSidelink_r16(payload);
+                        v.congestion_control_sidelink_r16 = try internal.decode_BandSidelink_r16_CongestionControlSidelink_r16(payload);
                     } else {
                         v.congestion_control_sidelink_r16 = null;
                     }
                     if (p_2) {
                         payload.setPath("BandSidelink_r16.fewerSymbolSlotSidelink-r16");
-                        v.fewer_symbol_slot_sidelink_r16 = try payload.decodeEnumerated(1);
+                        v.fewer_symbol_slot_sidelink_r16 = @enumFromInt(try payload.decodeEnumerated(1));
                     } else {
                         v.fewer_symbol_slot_sidelink_r16 = null;
                     }
                     if (p_3) {
                         payload.setPath("BandSidelink_r16.sl-openLoopPC-RSRP-ReportSidelink-r16");
-                        v.sl_open_loop_pc_rsrp_report_sidelink_r16 = try payload.decodeEnumerated(1);
+                        v.sl_open_loop_pc_rsrp_report_sidelink_r16 = @enumFromInt(try payload.decodeEnumerated(1));
                     } else {
                         v.sl_open_loop_pc_rsrp_report_sidelink_r16 = null;
                     }
                     if (p_4) {
                         payload.setPath("BandSidelink_r16.sl-Rx-256QAM-r16");
-                        v.sl_rx_256_qam_r16 = try payload.decodeEnumerated(1);
+                        v.sl_rx_256_qam_r16 = @enumFromInt(try payload.decodeEnumerated(1));
                     } else {
                         v.sl_rx_256_qam_r16 = null;
                     }
@@ -438,7 +483,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!BandSidelink_r16 {
                     const p_0 = try payload.decodeBoolean();
                     if (p_0) {
                         payload.setPath("BandSidelink_r16.ue-PowerClassSidelink-r16");
-                        v.ue_power_class_sidelink_r16 = try payload.decodeEnumerated(8);
+                        v.ue_power_class_sidelink_r16 = @enumFromInt(try payload.decodeEnumerated(8));
                     } else {
                         v.ue_power_class_sidelink_r16 = null;
                     }
@@ -454,49 +499,49 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!BandSidelink_r16 {
                     const p_7 = try payload.decodeBoolean();
                     if (p_0) {
                         payload.setPath("BandSidelink_r16.sl-TransmissionMode2-RandomResourceSelection-r17");
-                        v.sl_transmission_mode2_random_resource_selection_r17 = try root.decode_BandSidelink_r16_Sl_TransmissionMode2_RandomResourceSelection_r17(payload);
+                        v.sl_transmission_mode2_random_resource_selection_r17 = try internal.decode_BandSidelink_r16_Sl_TransmissionMode2_RandomResourceSelection_r17(payload);
                     } else {
                         v.sl_transmission_mode2_random_resource_selection_r17 = null;
                     }
                     if (p_1) {
                         payload.setPath("BandSidelink_r16.sync-Sidelink-v1710");
-                        v.sync_sidelink_v1710 = try root.decode_BandSidelink_r16_Sync_Sidelink_v1710(payload);
+                        v.sync_sidelink_v1710 = try internal.decode_BandSidelink_r16_Sync_Sidelink_v1710(payload);
                     } else {
                         v.sync_sidelink_v1710 = null;
                     }
                     if (p_2) {
                         payload.setPath("BandSidelink_r16.enb-sync-Sidelink-v1710");
-                        v.enb_sync_sidelink_v1710 = try payload.decodeEnumerated(1);
+                        v.enb_sync_sidelink_v1710 = @enumFromInt(try payload.decodeEnumerated(1));
                     } else {
                         v.enb_sync_sidelink_v1710 = null;
                     }
                     if (p_3) {
                         payload.setPath("BandSidelink_r16.rx-IUC-Scheme1-PreferredMode2Sidelink-r17");
-                        v.rx_iuc_scheme1_preferred_mode2_sidelink_r17 = try payload.decodeEnumerated(1);
+                        v.rx_iuc_scheme1_preferred_mode2_sidelink_r17 = @enumFromInt(try payload.decodeEnumerated(1));
                     } else {
                         v.rx_iuc_scheme1_preferred_mode2_sidelink_r17 = null;
                     }
                     if (p_4) {
                         payload.setPath("BandSidelink_r16.rx-IUC-Scheme1-NonPreferredMode2Sidelink-r17");
-                        v.rx_iuc_scheme1_non_preferred_mode2_sidelink_r17 = try payload.decodeEnumerated(1);
+                        v.rx_iuc_scheme1_non_preferred_mode2_sidelink_r17 = @enumFromInt(try payload.decodeEnumerated(1));
                     } else {
                         v.rx_iuc_scheme1_non_preferred_mode2_sidelink_r17 = null;
                     }
                     if (p_5) {
                         payload.setPath("BandSidelink_r16.rx-IUC-Scheme2-Mode2Sidelink-r17");
-                        v.rx_iuc_scheme2_mode2_sidelink_r17 = try payload.decodeEnumerated(8);
+                        v.rx_iuc_scheme2_mode2_sidelink_r17 = @enumFromInt(try payload.decodeEnumerated(8));
                     } else {
                         v.rx_iuc_scheme2_mode2_sidelink_r17 = null;
                     }
                     if (p_6) {
                         payload.setPath("BandSidelink_r16.rx-IUC-Scheme1-SCI-r17");
-                        v.rx_iuc_scheme1_sci_r17 = try payload.decodeEnumerated(1);
+                        v.rx_iuc_scheme1_sci_r17 = @enumFromInt(try payload.decodeEnumerated(1));
                     } else {
                         v.rx_iuc_scheme1_sci_r17 = null;
                     }
                     if (p_7) {
                         payload.setPath("BandSidelink_r16.rx-IUC-Scheme1-SCI-ExplicitReq-r17");
-                        v.rx_iuc_scheme1_sci_explicit_req_r17 = try payload.decodeEnumerated(1);
+                        v.rx_iuc_scheme1_sci_explicit_req_r17 = @enumFromInt(try payload.decodeEnumerated(1));
                     } else {
                         v.rx_iuc_scheme1_sci_explicit_req_r17 = null;
                     }

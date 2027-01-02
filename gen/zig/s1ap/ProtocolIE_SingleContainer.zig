@@ -3,22 +3,23 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // ProtocolIE_SingleContainer is a reference to ProtocolIE_Field
 pub const ProtocolIE_SingleContainer = root.ProtocolIE_Field;
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const ProtocolIE_SingleContainer) runtime.Error!void {
     b.setPath("ProtocolIE_SingleContainer");
-    return root.encode_ProtocolIE_Field(b, v);
+    return internal.encode_ProtocolIE_Field(b, v);
 }
 
 pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!ProtocolIE_SingleContainer {
     try b.enter();
     defer b.leave();
     b.setPath("ProtocolIE_SingleContainer");
-    return root.decode_ProtocolIE_Field(b);
+    return internal.decode_ProtocolIE_Field(b);
 }
 
 pub fn validateImpl(v: *const ProtocolIE_SingleContainer) runtime.Error!void {
-    return root.validate_ProtocolIE_Field(v);
+    return internal.validate_ProtocolIE_Field(v);
 }

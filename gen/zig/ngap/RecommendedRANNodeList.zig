@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // RecommendedRANNodeList is a SEQUENCE OF type
 pub const RecommendedRANNodeList = []root.RecommendedRANNodeItem;
@@ -11,7 +12,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const RecommendedRANNodeList) runtime
     b.setPath("RecommendedRANNodeList");
     try runtime.encodeList(b, root.RecommendedRANNodeItem, v.*, 1, root.maxnoofRecommendedRANNodes, false, struct {
         fn item(enc: *runtime.Encoder, item_val: *const root.RecommendedRANNodeItem) runtime.Error!void {
-            try root.encode_RecommendedRANNodeItem(enc, &item_val.*);
+            try internal.encode_RecommendedRANNodeItem(enc, &item_val.*);
         }
     }.item);
 }
@@ -22,7 +23,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!RecommendedRANNodeList {
     b.setPath("RecommendedRANNodeList");
     return try runtime.decodeList(b, root.RecommendedRANNodeItem, 1, root.maxnoofRecommendedRANNodes, false, struct {
         fn item(dec: *runtime.Decoder) runtime.Error!root.RecommendedRANNodeItem {
-            return try root.decode_RecommendedRANNodeItem(dec);
+            return try internal.decode_RecommendedRANNodeItem(dec);
         }
     }.item);
 }

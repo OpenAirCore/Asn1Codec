@@ -3,18 +3,67 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // CauseRadioNetwork is an ENUMERATED type
-pub const CauseRadioNetwork = i64;
+pub const CauseRadioNetwork = enum(i64) {
+    unspecified = 0,
+    tx2relocoverall_expiry = 1,
+    successful_handover = 2,
+    release_due_to_eutran_generated_reason = 3,
+    handover_cancelled = 4,
+    partial_handover = 5,
+    ho_failure_in_target_epc_e_nb_or_target_system = 6,
+    ho_target_not_allowed = 7,
+    ts1relocoverall_expiry = 8,
+    ts1relocprep_expiry = 9,
+    cell_not_available = 10,
+    unknown_target_id = 11,
+    no_radio_resources_available_in_target_cell = 12,
+    unknown_mme_ue_s1ap_id = 13,
+    unknown_enb_ue_s1ap_id = 14,
+    unknown_pair_ue_s1ap_id = 15,
+    handover_desirable_for_radio_reason = 16,
+    time_critical_handover = 17,
+    resource_optimisation_handover = 18,
+    reduce_load_in_serving_cell = 19,
+    user_inactivity = 20,
+    radio_connection_with_ue_lost = 21,
+    load_balancing_tau_required = 22,
+    cs_fallback_triggered = 23,
+    ue_not_available_for_ps_service = 24,
+    radio_resources_not_available = 25,
+    failure_in_radio_interface_procedure = 26,
+    invalid_qos_combination = 27,
+    interrat_redirection = 28,
+    interaction_with_other_procedure = 29,
+    unknown_e_rab_id = 30,
+    multiple_e_rab_id_instances = 31,
+    encryption_and_or_integrity_protection_algorithms_not_supported = 32,
+    s1_intra_system_handover_triggered = 33,
+    s1_inter_system_handover_triggered = 34,
+    x2_handover_triggered = 35,
+    redirection_towards_1x_rtt = 36,
+    not_supported_qci_value = 37,
+    invalid_csg_id = 38,
+    release_due_to_pre_emption = 39,
+    n26_interface_not_available = 40,
+    insufficient_ue_capabilities = 41,
+    maximum_bearer_pre_emption_rate_exceeded = 42,
+    up_integrity_protection_not_possible = 43,
+    release_due_to_discontinuous_coverage = 44,
+    _,
+};
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const CauseRadioNetwork) runtime.Error!void {
     b.setPath("CauseRadioNetwork");
-    if (v.* < 36) {
+    const _int: i64 = @intFromEnum(v.*);
+    if (_int < 36) {
         try b.encodeBoolean(false);
-        try b.encodeConstrainedInt(v.*, 0, 35);
+        try b.encodeConstrainedInt(_int, 0, 35);
     } else {
         try b.encodeBoolean(true);
-        try b.encodeNormallySmallLength(v.* - 36);
+        try b.encodeNormallySmallLength(_int - 36);
     }
 }
 
@@ -25,9 +74,49 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!CauseRadioNetwork {
     const ext = try b.decodeBoolean();
     if (ext) {
         const ns = try b.decodeNormallySmallLength();
-        return 36 + ns;
+        const _raw = std.math.add(i64, 36, ns) catch return b.fail(error.ConstraintViolation);
+        return @enumFromInt(_raw);
     }
-    return try b.decodeConstrainedInt(0, 35);
+    const _raw = try b.decodeConstrainedInt(0, 35);
+    return switch (_raw) {
+        0 => .unspecified,
+        1 => .tx2relocoverall_expiry,
+        2 => .successful_handover,
+        3 => .release_due_to_eutran_generated_reason,
+        4 => .handover_cancelled,
+        5 => .partial_handover,
+        6 => .ho_failure_in_target_epc_e_nb_or_target_system,
+        7 => .ho_target_not_allowed,
+        8 => .ts1relocoverall_expiry,
+        9 => .ts1relocprep_expiry,
+        10 => .cell_not_available,
+        11 => .unknown_target_id,
+        12 => .no_radio_resources_available_in_target_cell,
+        13 => .unknown_mme_ue_s1ap_id,
+        14 => .unknown_enb_ue_s1ap_id,
+        15 => .unknown_pair_ue_s1ap_id,
+        16 => .handover_desirable_for_radio_reason,
+        17 => .time_critical_handover,
+        18 => .resource_optimisation_handover,
+        19 => .reduce_load_in_serving_cell,
+        20 => .user_inactivity,
+        21 => .radio_connection_with_ue_lost,
+        22 => .load_balancing_tau_required,
+        23 => .cs_fallback_triggered,
+        24 => .ue_not_available_for_ps_service,
+        25 => .radio_resources_not_available,
+        26 => .failure_in_radio_interface_procedure,
+        27 => .invalid_qos_combination,
+        28 => .interrat_redirection,
+        29 => .interaction_with_other_procedure,
+        30 => .unknown_e_rab_id,
+        31 => .multiple_e_rab_id_instances,
+        32 => .encryption_and_or_integrity_protection_algorithms_not_supported,
+        33 => .s1_intra_system_handover_triggered,
+        34 => .s1_inter_system_handover_triggered,
+        35 => .x2_handover_triggered,
+        else => return b.fail(error.InvalidEnum),
+    };
 }
 
 pub fn validateImpl(v: *const CauseRadioNetwork) runtime.Error!void { _ = v; }

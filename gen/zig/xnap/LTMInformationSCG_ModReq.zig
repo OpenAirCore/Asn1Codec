@@ -3,29 +3,49 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
+
+pub const LTMInformationSCG_ModReq_LTMReconfig = enum(i64) { intra_mn_ltm = 0, _, };
 
 // LTMInformationSCG_ModReq is a SEQUENCE type
 pub const LTMInformationSCG_ModReq = struct {
-    ltm_reconfig: i64 = 0,
+    ltm_reconfig: LTMInformationSCG_ModReq_LTMReconfig = @as(LTMInformationSCG_ModReq_LTMReconfig, .intra_mn_ltm),
     ie_extensions: ?[]root.LTMInformationSCG_ModReq_ExtIEs = null,
     unknown_extension_payloads: []?[]u8 = &.{},
     unknown_extension_raw: runtime.BitString = .{},
     pub fn useTypedExtensions(self: *@This()) void { self.unknown_extension_raw = .{}; }
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
@@ -35,18 +55,19 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const LTMInformationSCG_ModReq) runti
     try b.encodeBoolean(has_extensions);
     try b.encodeBoolean(v.ie_extensions != null);
     b.setPath("LTMInformationSCG_ModReq.lTMReconfig");
-    if (v.ltm_reconfig < 1) {
+    const _enum_int_99: i64 = @intFromEnum(v.ltm_reconfig);
+    if (_enum_int_99 < 1) {
         try b.encodeBoolean(false);
-        try b.encodeConstrainedInt(@as(i64, v.ltm_reconfig), 0, 0);
+        try b.encodeConstrainedInt(_enum_int_99, 0, 0);
     } else {
         try b.encodeBoolean(true);
-        try b.encodeNormallySmallLength(@as(i64, v.ltm_reconfig) - 1);
+        try b.encodeNormallySmallLength(_enum_int_99 - 1);
     }
     if (v.ie_extensions != null) {
         b.setPath("LTMInformationSCG_ModReq.iE-Extensions");
         if (v.ie_extensions) |*val| {
             runtime.ignore(val);
-            try runtime.encodeList(b, root.LTMInformationSCG_ModReq_ExtIEs, val.*, 1, root.maxProtocolExtensions, false, root.encode_LTMInformationSCG_ModReq_ExtIEs);
+            try runtime.encodeList(b, root.LTMInformationSCG_ModReq_ExtIEs, val.*, 1, root.maxProtocolExtensions, false, internal.encode_LTMInformationSCG_ModReq_ExtIEs);
         }
     }
     if (has_extensions) {
@@ -82,16 +103,17 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!LTMInformationSCG_ModReq {
     const has_extensions = try b.decodeBoolean();
     const _p_1 = try b.decodeBoolean();
     b.setPath("LTMInformationSCG_ModReq.lTMReconfig");
-    const _ext_val_49 = try b.decodeBoolean();
-    if (_ext_val_49) {
-        const _ns_val_50 = try b.decodeNormallySmallLength();
-        v.ltm_reconfig = 1 + _ns_val_50;
+    const _ext_val_100 = try b.decodeBoolean();
+    if (_ext_val_100) {
+        const _ns_val_101 = try b.decodeNormallySmallLength();
+        const _enum_raw_102 = std.math.add(i64, 1, _ns_val_101) catch return b.fail(error.ConstraintViolation);
+        v.ltm_reconfig = @enumFromInt(_enum_raw_102);
     } else {
-        v.ltm_reconfig = try b.decodeConstrainedInt(0, 0);
+        v.ltm_reconfig = @enumFromInt(try b.decodeConstrainedInt(0, 0));
     }
     if (_p_1) {
         b.setPath("LTMInformationSCG_ModReq.iE-Extensions");
-        v.ie_extensions = try runtime.decodeList(b, root.LTMInformationSCG_ModReq_ExtIEs, 1, root.maxProtocolExtensions, false, root.decode_LTMInformationSCG_ModReq_ExtIEs);
+        v.ie_extensions = try runtime.decodeList(b, root.LTMInformationSCG_ModReq_ExtIEs, 1, root.maxProtocolExtensions, false, internal.decode_LTMInformationSCG_ModReq_ExtIEs);
     } else {
         v.ie_extensions = null;
     }

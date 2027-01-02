@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // AggregatedPosSRSResourceID_Item_ExtIEsValue is a CHOICE type for AggregatedPosSRSResourceID_Item_ExtIEs values
 pub const AggregatedPosSRSResourceID_Item_ExtIEsValue = union(enum) {
@@ -11,20 +12,37 @@ pub const AggregatedPosSRSResourceID_Item_ExtIEsValue = union(enum) {
     scs_specific_carrier: *root.SCS_SpecificCarrier,
     nr_pci: *root.NR_PCI,
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
@@ -40,13 +58,13 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const AggregatedPosSRSResourceID_Item
     switch (v.*) {
         .none => {},
         .point_a => |payload| {
-            try root.encode_PointA(b, payload);
+            try internal.encode_PointA(b, payload);
         },
         .scs_specific_carrier => |payload| {
-            try root.encode_SCS_SpecificCarrier(b, payload);
+            try internal.encode_SCS_SpecificCarrier(b, payload);
         },
         .nr_pci => |payload| {
-            try root.encode_NR_PCI(b, payload);
+            try internal.encode_NR_PCI(b, payload);
         },
     }
 }
@@ -60,7 +78,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!AggregatedPosSRSResourceID_
         0 => {
             if (b.encoding == .aper) b.alignToByte();
             var val_tmp: root.PointA = undefined;
-            val_tmp = try root.decode_PointA(b);
+            val_tmp = try internal.decode_PointA(b);
             const ptr = try b.create(root.PointA);
             ptr.* = val_tmp;
             return .{ .point_a = ptr };
@@ -68,7 +86,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!AggregatedPosSRSResourceID_
         1 => {
             if (b.encoding == .aper) b.alignToByte();
             var val_tmp: root.SCS_SpecificCarrier = undefined;
-            val_tmp = try root.decode_SCS_SpecificCarrier(b);
+            val_tmp = try internal.decode_SCS_SpecificCarrier(b);
             const ptr = try b.create(root.SCS_SpecificCarrier);
             ptr.* = val_tmp;
             return .{ .scs_specific_carrier = ptr };
@@ -76,7 +94,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!AggregatedPosSRSResourceID_
         2 => {
             if (b.encoding == .aper) b.alignToByte();
             var val_tmp: root.NR_PCI = undefined;
-            val_tmp = try root.decode_NR_PCI(b);
+            val_tmp = try internal.decode_NR_PCI(b);
             const ptr = try b.create(root.NR_PCI);
             ptr.* = val_tmp;
             return .{ .nr_pci = ptr };

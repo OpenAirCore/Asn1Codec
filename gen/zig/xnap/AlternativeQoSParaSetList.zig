@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // AlternativeQoSParaSetList is a SEQUENCE OF type
 pub const AlternativeQoSParaSetList = []root.AlternativeQoSParaSetItem;
@@ -11,7 +12,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const AlternativeQoSParaSetList) runt
     b.setPath("AlternativeQoSParaSetList");
     try runtime.encodeList(b, root.AlternativeQoSParaSetItem, v.*, 1, root.maxnoofQoSParaSets, false, struct {
         fn item(enc: *runtime.Encoder, item_val: *const root.AlternativeQoSParaSetItem) runtime.Error!void {
-            try root.encode_AlternativeQoSParaSetItem(enc, &item_val.*);
+            try internal.encode_AlternativeQoSParaSetItem(enc, &item_val.*);
         }
     }.item);
 }
@@ -22,7 +23,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!AlternativeQoSParaSetList {
     b.setPath("AlternativeQoSParaSetList");
     return try runtime.decodeList(b, root.AlternativeQoSParaSetItem, 1, root.maxnoofQoSParaSets, false, struct {
         fn item(dec: *runtime.Decoder) runtime.Error!root.AlternativeQoSParaSetItem {
-            return try root.decode_AlternativeQoSParaSetItem(dec);
+            return try internal.decode_AlternativeQoSParaSetItem(dec);
         }
     }.item);
 }

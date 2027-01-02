@@ -3,18 +3,54 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // BandclassCDMA2000 is an ENUMERATED type
-pub const BandclassCDMA2000 = i64;
+pub const BandclassCDMA2000 = enum(i64) {
+    bc0 = 0,
+    bc1 = 1,
+    bc2 = 2,
+    bc3 = 3,
+    bc4 = 4,
+    bc5 = 5,
+    bc6 = 6,
+    bc7 = 7,
+    bc8 = 8,
+    bc9 = 9,
+    bc10 = 10,
+    bc11 = 11,
+    bc12 = 12,
+    bc13 = 13,
+    bc14 = 14,
+    bc15 = 15,
+    bc16 = 16,
+    bc17 = 17,
+    bc18_v9a0 = 18,
+    bc19_v9a0 = 19,
+    bc20_v9a0 = 20,
+    bc21_v9a0 = 21,
+    spare10 = 22,
+    spare9 = 23,
+    spare8 = 24,
+    spare7 = 25,
+    spare6 = 26,
+    spare5 = 27,
+    spare4 = 28,
+    spare3 = 29,
+    spare2 = 30,
+    spare1 = 31,
+    _,
+};
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const BandclassCDMA2000) runtime.Error!void {
     b.setPath("BandclassCDMA2000");
-    if (v.* < 32) {
+    const _int: i64 = @intFromEnum(v.*);
+    if (_int < 32) {
         try b.encodeBoolean(false);
-        try b.encodeConstrainedInt(v.*, 0, 31);
+        try b.encodeConstrainedInt(_int, 0, 31);
     } else {
         try b.encodeBoolean(true);
-        try b.encodeNormallySmallLength(v.* - 32);
+        try b.encodeNormallySmallLength(_int - 32);
     }
 }
 
@@ -25,9 +61,45 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!BandclassCDMA2000 {
     const ext = try b.decodeBoolean();
     if (ext) {
         const ns = try b.decodeNormallySmallLength();
-        return 32 + ns;
+        const _raw = std.math.add(i64, 32, ns) catch return b.fail(error.ConstraintViolation);
+        return @enumFromInt(_raw);
     }
-    return try b.decodeConstrainedInt(0, 31);
+    const _raw = try b.decodeConstrainedInt(0, 31);
+    return switch (_raw) {
+        0 => .bc0,
+        1 => .bc1,
+        2 => .bc2,
+        3 => .bc3,
+        4 => .bc4,
+        5 => .bc5,
+        6 => .bc6,
+        7 => .bc7,
+        8 => .bc8,
+        9 => .bc9,
+        10 => .bc10,
+        11 => .bc11,
+        12 => .bc12,
+        13 => .bc13,
+        14 => .bc14,
+        15 => .bc15,
+        16 => .bc16,
+        17 => .bc17,
+        18 => .bc18_v9a0,
+        19 => .bc19_v9a0,
+        20 => .bc20_v9a0,
+        21 => .bc21_v9a0,
+        22 => .spare10,
+        23 => .spare9,
+        24 => .spare8,
+        25 => .spare7,
+        26 => .spare6,
+        27 => .spare5,
+        28 => .spare4,
+        29 => .spare3,
+        30 => .spare2,
+        31 => .spare1,
+        else => return b.fail(error.InvalidEnum),
+    };
 }
 
 pub fn validateImpl(v: *const BandclassCDMA2000) runtime.Error!void { _ = v; }

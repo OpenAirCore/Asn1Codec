@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // BluetoothMeasConfigNameList is a SEQUENCE OF type
 pub const BluetoothMeasConfigNameList = []root.BluetoothName;
@@ -11,7 +12,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const BluetoothMeasConfigNameList) ru
     b.setPath("BluetoothMeasConfigNameList");
     try runtime.encodeList(b, root.BluetoothName, v.*, 1, root.maxnoofBluetoothName, false, struct {
         fn item(enc: *runtime.Encoder, item_val: *const root.BluetoothName) runtime.Error!void {
-            try root.encode_BluetoothName(enc, &item_val.*);
+            try internal.encode_BluetoothName(enc, &item_val.*);
         }
     }.item);
 }
@@ -22,7 +23,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!BluetoothMeasConfigNameList
     b.setPath("BluetoothMeasConfigNameList");
     return try runtime.decodeList(b, root.BluetoothName, 1, root.maxnoofBluetoothName, false, struct {
         fn item(dec: *runtime.Decoder) runtime.Error!root.BluetoothName {
-            return try root.decode_BluetoothName(dec);
+            return try internal.decode_BluetoothName(dec);
         }
     }.item);
 }

@@ -3,28 +3,46 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // CondReconfigurationTriggerEUTRA_r16_CondEventId_r16_CondEventD2_r18 is a SEQUENCE type
 pub const CondReconfigurationTriggerEUTRA_r16_CondEventId_r16_CondEventD2_r18 = struct {
     distance_thresh_from_reference1_r18: i64 = 0,
     distance_thresh_from_reference2_r18: i64 = 0,
     hysteresis_location_r18: root.HysteresisLocation_r18 = 0,
-    time_to_trigger_r18: root.TimeToTrigger = 0,
+    time_to_trigger_r18: root.TimeToTrigger = @as(root.TimeToTrigger, .ms0),
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
@@ -35,9 +53,9 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const CondReconfigurationTriggerEUTRA
     b.setPath("CondReconfigurationTriggerEUTRA_r16_CondEventId_r16_CondEventD2_r18.distanceThreshFromReference2-r18");
     try b.encodeConstrainedInt(@as(i64, v.distance_thresh_from_reference2_r18), 0, 65535);
     b.setPath("CondReconfigurationTriggerEUTRA_r16_CondEventId_r16_CondEventD2_r18.hysteresisLocation-r18");
-    try root.encode_HysteresisLocation_r18(b, &v.hysteresis_location_r18);
+    try internal.encode_HysteresisLocation_r18(b, &v.hysteresis_location_r18);
     b.setPath("CondReconfigurationTriggerEUTRA_r16_CondEventId_r16_CondEventD2_r18.timeToTrigger-r18");
-    try root.encode_TimeToTrigger(b, &v.time_to_trigger_r18);
+    try internal.encode_TimeToTrigger(b, &v.time_to_trigger_r18);
 }
 
 pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!CondReconfigurationTriggerEUTRA_r16_CondEventId_r16_CondEventD2_r18 {
@@ -50,9 +68,9 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!CondReconfigurationTriggerE
     b.setPath("CondReconfigurationTriggerEUTRA_r16_CondEventId_r16_CondEventD2_r18.distanceThreshFromReference2-r18");
     v.distance_thresh_from_reference2_r18 = try b.decodeConstrainedInt(0, 65535);
     b.setPath("CondReconfigurationTriggerEUTRA_r16_CondEventId_r16_CondEventD2_r18.hysteresisLocation-r18");
-    v.hysteresis_location_r18 = try root.decode_HysteresisLocation_r18(b);
+    v.hysteresis_location_r18 = try internal.decode_HysteresisLocation_r18(b);
     b.setPath("CondReconfigurationTriggerEUTRA_r16_CondEventId_r16_CondEventD2_r18.timeToTrigger-r18");
-    v.time_to_trigger_r18 = try root.decode_TimeToTrigger(b);
+    v.time_to_trigger_r18 = try internal.decode_TimeToTrigger(b);
     return v;
 }
 

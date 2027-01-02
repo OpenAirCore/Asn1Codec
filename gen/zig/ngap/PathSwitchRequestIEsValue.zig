@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // PathSwitchRequestIEsValue is a CHOICE type for PathSwitchRequestIEs values
 pub const PathSwitchRequestIEsValue = union(enum) {
@@ -16,20 +17,37 @@ pub const PathSwitchRequestIEsValue = union(enum) {
     rrc_establishment_cause: *root.RRCEstablishmentCause,
     red_cap_indication: *root.RedCapIndication,
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
@@ -50,28 +68,28 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const PathSwitchRequestIEsValue) runt
     switch (v.*) {
         .none => {},
         .ran_ue_ngap_id => |payload| {
-            try root.encode_RAN_UE_NGAP_ID(b, payload);
+            try internal.encode_RAN_UE_NGAP_ID(b, payload);
         },
         .amf_ue_ngap_id => |payload| {
-            try root.encode_AMF_UE_NGAP_ID(b, payload);
+            try internal.encode_AMF_UE_NGAP_ID(b, payload);
         },
         .user_location_information => |payload| {
-            try root.encode_UserLocationInformation(b, payload);
+            try internal.encode_UserLocationInformation(b, payload);
         },
         .ue_security_capabilities => |payload| {
-            try root.encode_UESecurityCapabilities(b, payload);
+            try internal.encode_UESecurityCapabilities(b, payload);
         },
         .pdu_session_resource_to_be_switched_dl_list => |payload| {
-            try root.encode_PDUSessionResourceToBeSwitchedDLList(b, payload);
+            try internal.encode_PDUSessionResourceToBeSwitchedDLList(b, payload);
         },
         .pdu_session_resource_failed_to_setup_list_ps_req => |payload| {
-            try root.encode_PDUSessionResourceFailedToSetupListPSReq(b, payload);
+            try internal.encode_PDUSessionResourceFailedToSetupListPSReq(b, payload);
         },
         .rrc_establishment_cause => |payload| {
-            try root.encode_RRCEstablishmentCause(b, payload);
+            try internal.encode_RRCEstablishmentCause(b, payload);
         },
         .red_cap_indication => |payload| {
-            try root.encode_RedCapIndication(b, payload);
+            try internal.encode_RedCapIndication(b, payload);
         },
     }
 }
@@ -85,7 +103,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!PathSwitchRequestIEsValue {
         0 => {
             if (b.encoding == .aper) b.alignToByte();
             var val_tmp: root.RAN_UE_NGAP_ID = undefined;
-            val_tmp = try root.decode_RAN_UE_NGAP_ID(b);
+            val_tmp = try internal.decode_RAN_UE_NGAP_ID(b);
             const ptr = try b.create(root.RAN_UE_NGAP_ID);
             ptr.* = val_tmp;
             return .{ .ran_ue_ngap_id = ptr };
@@ -93,7 +111,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!PathSwitchRequestIEsValue {
         1 => {
             if (b.encoding == .aper) b.alignToByte();
             var val_tmp: root.AMF_UE_NGAP_ID = undefined;
-            val_tmp = try root.decode_AMF_UE_NGAP_ID(b);
+            val_tmp = try internal.decode_AMF_UE_NGAP_ID(b);
             const ptr = try b.create(root.AMF_UE_NGAP_ID);
             ptr.* = val_tmp;
             return .{ .amf_ue_ngap_id = ptr };
@@ -101,7 +119,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!PathSwitchRequestIEsValue {
         2 => {
             if (b.encoding == .aper) b.alignToByte();
             var val_tmp: root.UserLocationInformation = undefined;
-            val_tmp = try root.decode_UserLocationInformation(b);
+            val_tmp = try internal.decode_UserLocationInformation(b);
             const ptr = try b.create(root.UserLocationInformation);
             ptr.* = val_tmp;
             return .{ .user_location_information = ptr };
@@ -109,7 +127,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!PathSwitchRequestIEsValue {
         3 => {
             if (b.encoding == .aper) b.alignToByte();
             var val_tmp: root.UESecurityCapabilities = undefined;
-            val_tmp = try root.decode_UESecurityCapabilities(b);
+            val_tmp = try internal.decode_UESecurityCapabilities(b);
             const ptr = try b.create(root.UESecurityCapabilities);
             ptr.* = val_tmp;
             return .{ .ue_security_capabilities = ptr };
@@ -117,7 +135,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!PathSwitchRequestIEsValue {
         4 => {
             if (b.encoding == .aper) b.alignToByte();
             var val_tmp: root.PDUSessionResourceToBeSwitchedDLList = undefined;
-            val_tmp = try root.decode_PDUSessionResourceToBeSwitchedDLList(b);
+            val_tmp = try internal.decode_PDUSessionResourceToBeSwitchedDLList(b);
             const ptr = try b.create(root.PDUSessionResourceToBeSwitchedDLList);
             ptr.* = val_tmp;
             return .{ .pdu_session_resource_to_be_switched_dl_list = ptr };
@@ -125,7 +143,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!PathSwitchRequestIEsValue {
         5 => {
             if (b.encoding == .aper) b.alignToByte();
             var val_tmp: root.PDUSessionResourceFailedToSetupListPSReq = undefined;
-            val_tmp = try root.decode_PDUSessionResourceFailedToSetupListPSReq(b);
+            val_tmp = try internal.decode_PDUSessionResourceFailedToSetupListPSReq(b);
             const ptr = try b.create(root.PDUSessionResourceFailedToSetupListPSReq);
             ptr.* = val_tmp;
             return .{ .pdu_session_resource_failed_to_setup_list_ps_req = ptr };
@@ -133,7 +151,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!PathSwitchRequestIEsValue {
         6 => {
             if (b.encoding == .aper) b.alignToByte();
             var val_tmp: root.RRCEstablishmentCause = undefined;
-            val_tmp = try root.decode_RRCEstablishmentCause(b);
+            val_tmp = try internal.decode_RRCEstablishmentCause(b);
             const ptr = try b.create(root.RRCEstablishmentCause);
             ptr.* = val_tmp;
             return .{ .rrc_establishment_cause = ptr };
@@ -141,7 +159,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!PathSwitchRequestIEsValue {
         7 => {
             if (b.encoding == .aper) b.alignToByte();
             var val_tmp: root.RedCapIndication = undefined;
-            val_tmp = try root.decode_RedCapIndication(b);
+            val_tmp = try internal.decode_RedCapIndication(b);
             const ptr = try b.create(root.RedCapIndication);
             ptr.* = val_tmp;
             return .{ .red_cap_indication = ptr };

@@ -3,18 +3,23 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // TP_Type_EUTRA is an ENUMERATED type
-pub const TP_Type_EUTRA = i64;
+pub const TP_Type_EUTRA = enum(i64) {
+    prs_only_tp = 0,
+    _,
+};
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const TP_Type_EUTRA) runtime.Error!void {
     b.setPath("TP_Type_EUTRA");
-    if (v.* < 1) {
+    const _int: i64 = @intFromEnum(v.*);
+    if (_int < 1) {
         try b.encodeBoolean(false);
-        try b.encodeConstrainedInt(v.*, 0, 0);
+        try b.encodeConstrainedInt(_int, 0, 0);
     } else {
         try b.encodeBoolean(true);
-        try b.encodeNormallySmallLength(v.* - 1);
+        try b.encodeNormallySmallLength(_int - 1);
     }
 }
 
@@ -25,9 +30,14 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!TP_Type_EUTRA {
     const ext = try b.decodeBoolean();
     if (ext) {
         const ns = try b.decodeNormallySmallLength();
-        return 1 + ns;
+        const _raw = std.math.add(i64, 1, ns) catch return b.fail(error.ConstraintViolation);
+        return @enumFromInt(_raw);
     }
-    return try b.decodeConstrainedInt(0, 0);
+    const _raw = try b.decodeConstrainedInt(0, 0);
+    return switch (_raw) {
+        0 => .prs_only_tp,
+        else => return b.fail(error.InvalidEnum),
+    };
 }
 
 pub fn validateImpl(v: *const TP_Type_EUTRA) runtime.Error!void { _ = v; }

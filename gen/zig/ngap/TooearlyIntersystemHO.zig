@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // TooearlyIntersystemHO is a SEQUENCE type
 pub const TooearlyIntersystemHO = struct {
@@ -14,20 +15,37 @@ pub const TooearlyIntersystemHO = struct {
     unknown_extension_raw: runtime.BitString = .{},
     pub fn useTypedExtensions(self: *@This()) void { self.unknown_extension_raw = .{}; }
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
@@ -38,21 +56,21 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const TooearlyIntersystemHO) runtime.
     try b.encodeBoolean(v.uerlf_report_container != null);
     try b.encodeBoolean(v.ie_extensions != null);
     b.setPath("TooearlyIntersystemHO.sourcecellID");
-    try root.encode_EUTRA_CGI(b, &v.sourcecell_id);
+    try internal.encode_EUTRA_CGI(b, &v.sourcecell_id);
     b.setPath("TooearlyIntersystemHO.failurecellID");
-    try root.encode_NGRAN_CGI(b, &v.failurecell_id);
+    try internal.encode_NGRAN_CGI(b, &v.failurecell_id);
     if (v.uerlf_report_container != null) {
         b.setPath("TooearlyIntersystemHO.uERLFReportContainer");
         if (v.uerlf_report_container) |*val| {
             runtime.ignore(val);
-            try root.encode_UERLFReportContainer(b, &val.*);
+            try internal.encode_UERLFReportContainer(b, &val.*);
         }
     }
     if (v.ie_extensions != null) {
         b.setPath("TooearlyIntersystemHO.iE-Extensions");
         if (v.ie_extensions) |*val| {
             runtime.ignore(val);
-            try runtime.encodeList(b, root.TooearlyIntersystemHO_ExtIEs, val.*, 1, root.maxProtocolExtensions, false, root.encode_TooearlyIntersystemHO_ExtIEs);
+            try runtime.encodeList(b, root.TooearlyIntersystemHO_ExtIEs, val.*, 1, root.maxProtocolExtensions, false, internal.encode_TooearlyIntersystemHO_ExtIEs);
         }
     }
     if (has_extensions) {
@@ -89,18 +107,18 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!TooearlyIntersystemHO {
     const _p_2 = try b.decodeBoolean();
     const _p_3 = try b.decodeBoolean();
     b.setPath("TooearlyIntersystemHO.sourcecellID");
-    v.sourcecell_id = try root.decode_EUTRA_CGI(b);
+    v.sourcecell_id = try internal.decode_EUTRA_CGI(b);
     b.setPath("TooearlyIntersystemHO.failurecellID");
-    v.failurecell_id = try root.decode_NGRAN_CGI(b);
+    v.failurecell_id = try internal.decode_NGRAN_CGI(b);
     if (_p_2) {
         b.setPath("TooearlyIntersystemHO.uERLFReportContainer");
-        v.uerlf_report_container = try root.decode_UERLFReportContainer(b);
+        v.uerlf_report_container = try internal.decode_UERLFReportContainer(b);
     } else {
         v.uerlf_report_container = null;
     }
     if (_p_3) {
         b.setPath("TooearlyIntersystemHO.iE-Extensions");
-        v.ie_extensions = try runtime.decodeList(b, root.TooearlyIntersystemHO_ExtIEs, 1, root.maxProtocolExtensions, false, root.decode_TooearlyIntersystemHO_ExtIEs);
+        v.ie_extensions = try runtime.decodeList(b, root.TooearlyIntersystemHO_ExtIEs, 1, root.maxProtocolExtensions, false, internal.decode_TooearlyIntersystemHO_ExtIEs);
     } else {
         v.ie_extensions = null;
     }

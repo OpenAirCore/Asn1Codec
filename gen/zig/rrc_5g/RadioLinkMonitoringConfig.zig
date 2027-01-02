@@ -3,32 +3,53 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
+
+pub const RadioLinkMonitoringConfig_BeamFailureInstanceMaxCount = enum(i64) { n1 = 0, n2 = 1, n3 = 2, n4 = 3, n5 = 4, n6 = 5, n8 = 6, n10 = 7, };
+pub const RadioLinkMonitoringConfig_BeamFailureDetectionTimer = enum(i64) { pbfd1 = 0, pbfd2 = 1, pbfd3 = 2, pbfd4 = 3, pbfd5 = 4, pbfd6 = 5, pbfd8 = 6, pbfd10 = 7, };
 
 // RadioLinkMonitoringConfig is a SEQUENCE type
 pub const RadioLinkMonitoringConfig = struct {
     failure_detection_resources_to_add_mod_list: ?[]root.RadioLinkMonitoringRS = null,
     failure_detection_resources_to_release_list: ?[]root.RadioLinkMonitoringRS_Id = null,
-    beam_failure_instance_max_count: ?i64 = null,
-    beam_failure_detection_timer: ?i64 = null,
+    beam_failure_instance_max_count: ?RadioLinkMonitoringConfig_BeamFailureInstanceMaxCount = null,
+    beam_failure_detection_timer: ?RadioLinkMonitoringConfig_BeamFailureDetectionTimer = null,
     beamfailure_r17: ?root.BeamFailureDetection_r17 = null,
     unknown_extension_payloads: []?[]u8 = &.{},
     unknown_extension_raw: runtime.BitString = .{},
     pub fn useTypedExtensions(self: *@This()) void { self.unknown_extension_raw = .{}; }
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
@@ -45,28 +66,30 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const RadioLinkMonitoringConfig) runt
         b.setPath("RadioLinkMonitoringConfig.failureDetectionResourcesToAddModList");
         if (v.failure_detection_resources_to_add_mod_list) |*val| {
             runtime.ignore(val);
-            try runtime.encodeList(b, root.RadioLinkMonitoringRS, val.*, 1, root.maxNrofFailureDetectionResources, false, root.encode_RadioLinkMonitoringRS);
+            try runtime.encodeList(b, root.RadioLinkMonitoringRS, val.*, 1, root.maxNrofFailureDetectionResources, false, internal.encode_RadioLinkMonitoringRS);
         }
     }
     if (v.failure_detection_resources_to_release_list != null) {
         b.setPath("RadioLinkMonitoringConfig.failureDetectionResourcesToReleaseList");
         if (v.failure_detection_resources_to_release_list) |*val| {
             runtime.ignore(val);
-            try runtime.encodeList(b, root.RadioLinkMonitoringRS_Id, val.*, 1, root.maxNrofFailureDetectionResources, false, root.encode_RadioLinkMonitoringRS_Id);
+            try runtime.encodeList(b, root.RadioLinkMonitoringRS_Id, val.*, 1, root.maxNrofFailureDetectionResources, false, internal.encode_RadioLinkMonitoringRS_Id);
         }
     }
     if (v.beam_failure_instance_max_count != null) {
         b.setPath("RadioLinkMonitoringConfig.beamFailureInstanceMaxCount");
         if (v.beam_failure_instance_max_count) |*val| {
             runtime.ignore(val);
-            try b.encodeEnumerated(@as(i64, val.*), 8);
+            const _enum_int_562: i64 = @intFromEnum(val.*);
+            try b.encodeEnumerated(_enum_int_562, 8);
         }
     }
     if (v.beam_failure_detection_timer != null) {
         b.setPath("RadioLinkMonitoringConfig.beamFailureDetectionTimer");
         if (v.beam_failure_detection_timer) |*val| {
             runtime.ignore(val);
-            try b.encodeEnumerated(@as(i64, val.*), 8);
+            const _enum_int_563: i64 = @intFromEnum(val.*);
+            try b.encodeEnumerated(_enum_int_563, 8);
         }
     }
     if (has_extensions) {
@@ -96,7 +119,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const RadioLinkMonitoringConfig) runt
                 group_payload_0.setPath("RadioLinkMonitoringConfig.beamfailure-r17");
                 if (v.beamfailure_r17) |*val| {
                     runtime.ignore(val);
-                    try root.encode_BeamFailureDetection_r17(group_payload_0, &val.*);
+                    try internal.encode_BeamFailureDetection_r17(group_payload_0, &val.*);
                 }
             }
             const _group_bytes = group_payload_0.bytes();
@@ -130,25 +153,25 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!RadioLinkMonitoringConfig {
     const _p_3 = try b.decodeBoolean();
     if (_p_0) {
         b.setPath("RadioLinkMonitoringConfig.failureDetectionResourcesToAddModList");
-        v.failure_detection_resources_to_add_mod_list = try runtime.decodeList(b, root.RadioLinkMonitoringRS, 1, root.maxNrofFailureDetectionResources, false, root.decode_RadioLinkMonitoringRS);
+        v.failure_detection_resources_to_add_mod_list = try runtime.decodeList(b, root.RadioLinkMonitoringRS, 1, root.maxNrofFailureDetectionResources, false, internal.decode_RadioLinkMonitoringRS);
     } else {
         v.failure_detection_resources_to_add_mod_list = null;
     }
     if (_p_1) {
         b.setPath("RadioLinkMonitoringConfig.failureDetectionResourcesToReleaseList");
-        v.failure_detection_resources_to_release_list = try runtime.decodeList(b, root.RadioLinkMonitoringRS_Id, 1, root.maxNrofFailureDetectionResources, false, root.decode_RadioLinkMonitoringRS_Id);
+        v.failure_detection_resources_to_release_list = try runtime.decodeList(b, root.RadioLinkMonitoringRS_Id, 1, root.maxNrofFailureDetectionResources, false, internal.decode_RadioLinkMonitoringRS_Id);
     } else {
         v.failure_detection_resources_to_release_list = null;
     }
     if (_p_2) {
         b.setPath("RadioLinkMonitoringConfig.beamFailureInstanceMaxCount");
-        v.beam_failure_instance_max_count = try b.decodeEnumerated(8);
+        v.beam_failure_instance_max_count = @enumFromInt(try b.decodeEnumerated(8));
     } else {
         v.beam_failure_instance_max_count = null;
     }
     if (_p_3) {
         b.setPath("RadioLinkMonitoringConfig.beamFailureDetectionTimer");
-        v.beam_failure_detection_timer = try b.decodeEnumerated(8);
+        v.beam_failure_detection_timer = @enumFromInt(try b.decodeEnumerated(8));
     } else {
         v.beam_failure_detection_timer = null;
     }
@@ -179,7 +202,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!RadioLinkMonitoringConfig {
                     const p_0 = try payload.decodeBoolean();
                     if (p_0) {
                         payload.setPath("RadioLinkMonitoringConfig.beamfailure-r17");
-                        v.beamfailure_r17 = try root.decode_BeamFailureDetection_r17(payload);
+                        v.beamfailure_r17 = try internal.decode_BeamFailureDetection_r17(payload);
                     } else {
                         v.beamfailure_r17 = null;
                     }

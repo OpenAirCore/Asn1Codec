@@ -3,28 +3,49 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
+
+pub const CSI_RS_ConfigNonPrecoded_v1430_CodebookConfigN1_v1430 = enum(i64) { n5 = 0, n6 = 1, n7 = 2, n10 = 3, n12 = 4, n14 = 5, n16 = 6, };
+pub const CSI_RS_ConfigNonPrecoded_v1430_CodebookConfigN2_v1430 = enum(i64) { n5 = 0, n6 = 1, n7 = 2, };
 
 // CSI_RS_ConfigNonPrecoded_v1430 is a SEQUENCE type
 pub const CSI_RS_ConfigNonPrecoded_v1430 = struct {
     csi_rs_config_nzp_emimo_v1430: ?root.CSI_RS_ConfigNZP_EMIMO_v1430 = null,
-    codebook_config_n1_v1430: i64 = 0,
-    codebook_config_n2_v1430: i64 = 0,
+    codebook_config_n1_v1430: CSI_RS_ConfigNonPrecoded_v1430_CodebookConfigN1_v1430 = @as(CSI_RS_ConfigNonPrecoded_v1430_CodebookConfigN1_v1430, .n5),
+    codebook_config_n2_v1430: CSI_RS_ConfigNonPrecoded_v1430_CodebookConfigN2_v1430 = @as(CSI_RS_ConfigNonPrecoded_v1430_CodebookConfigN2_v1430, .n5),
     nzp_resource_config_tm9_original_v1430: root.CSI_RS_Config_NZP_v1430 = .{},
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
@@ -35,15 +56,17 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const CSI_RS_ConfigNonPrecoded_v1430)
         b.setPath("CSI_RS_ConfigNonPrecoded_v1430.csi-RS-ConfigNZP-EMIMO-v1430");
         if (v.csi_rs_config_nzp_emimo_v1430) |*val| {
             runtime.ignore(val);
-            try root.encode_CSI_RS_ConfigNZP_EMIMO_v1430(b, &val.*);
+            try internal.encode_CSI_RS_ConfigNZP_EMIMO_v1430(b, &val.*);
         }
     }
     b.setPath("CSI_RS_ConfigNonPrecoded_v1430.codebookConfigN1-v1430");
-    try b.encodeEnumerated(@as(i64, v.codebook_config_n1_v1430), 7);
+    const _enum_int_328: i64 = @intFromEnum(v.codebook_config_n1_v1430);
+    try b.encodeEnumerated(_enum_int_328, 7);
     b.setPath("CSI_RS_ConfigNonPrecoded_v1430.codebookConfigN2-v1430");
-    try b.encodeEnumerated(@as(i64, v.codebook_config_n2_v1430), 3);
+    const _enum_int_329: i64 = @intFromEnum(v.codebook_config_n2_v1430);
+    try b.encodeEnumerated(_enum_int_329, 3);
     b.setPath("CSI_RS_ConfigNonPrecoded_v1430.nzp-ResourceConfigTM9-Original-v1430");
-    try root.encode_CSI_RS_Config_NZP_v1430(b, &v.nzp_resource_config_tm9_original_v1430);
+    try internal.encode_CSI_RS_Config_NZP_v1430(b, &v.nzp_resource_config_tm9_original_v1430);
 }
 
 pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!CSI_RS_ConfigNonPrecoded_v1430 {
@@ -54,16 +77,16 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!CSI_RS_ConfigNonPrecoded_v1
     const _p_0 = try b.decodeBoolean();
     if (_p_0) {
         b.setPath("CSI_RS_ConfigNonPrecoded_v1430.csi-RS-ConfigNZP-EMIMO-v1430");
-        v.csi_rs_config_nzp_emimo_v1430 = try root.decode_CSI_RS_ConfigNZP_EMIMO_v1430(b);
+        v.csi_rs_config_nzp_emimo_v1430 = try internal.decode_CSI_RS_ConfigNZP_EMIMO_v1430(b);
     } else {
         v.csi_rs_config_nzp_emimo_v1430 = null;
     }
     b.setPath("CSI_RS_ConfigNonPrecoded_v1430.codebookConfigN1-v1430");
-    v.codebook_config_n1_v1430 = try b.decodeEnumerated(7);
+    v.codebook_config_n1_v1430 = @enumFromInt(try b.decodeEnumerated(7));
     b.setPath("CSI_RS_ConfigNonPrecoded_v1430.codebookConfigN2-v1430");
-    v.codebook_config_n2_v1430 = try b.decodeEnumerated(3);
+    v.codebook_config_n2_v1430 = @enumFromInt(try b.decodeEnumerated(3));
     b.setPath("CSI_RS_ConfigNonPrecoded_v1430.nzp-ResourceConfigTM9-Original-v1430");
-    v.nzp_resource_config_tm9_original_v1430 = try root.decode_CSI_RS_Config_NZP_v1430(b);
+    v.nzp_resource_config_tm9_original_v1430 = try internal.decode_CSI_RS_Config_NZP_v1430(b);
     return v;
 }
 

@@ -3,32 +3,56 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
+
+pub const PRS_BWA_ThreeContiguousIntrabandInMG_r18_MaximumOfThreeAggregatedDL_PRS_Bandwidth_FR1_r18 = enum(i64) { mhz15 = 0, mhz20 = 1, mhz30 = 2, mhz40 = 3, mhz50 = 4, mhz60 = 5, mhz80 = 6, mhz100 = 7, mhz120 = 8, mhz140 = 9, mhz150 = 10, mhz180 = 11, mhz200 = 12, mhz240 = 13, mhz300 = 14, };
+pub const PRS_BWA_ThreeContiguousIntrabandInMG_r18_MaximumOfThreeAggregatedDL_PRS_Bandwidth_FR2_r18 = enum(i64) { mhz150 = 0, mhz200 = 1, mhz300 = 2, mhz400 = 3, mhz600 = 4, mhz800 = 5, mhz1000 = 6, mhz1200 = 7, };
+pub const PRS_BWA_ThreeContiguousIntrabandInMG_r18_MaximumOfDL_PRS_BandwidthPerPFL_FR1_r18 = enum(i64) { mhz5 = 0, mhz10 = 1, mhz20 = 2, mhz40 = 3, mhz50 = 4, mhz80 = 5, mhz100 = 6, };
+pub const PRS_BWA_ThreeContiguousIntrabandInMG_r18_MaximumOfDL_PRS_BandwidthPerPFL_FR2_r18 = enum(i64) { mhz50 = 0, mhz100 = 1, mhz200 = 2, mhz400 = 3, };
+pub const PRS_BWA_ThreeContiguousIntrabandInMG_r18_Dl_PRS_BufferTypeOfBWA_r18 = enum(i64) { type1 = 0, type2 = 1, };
 
 // PRS_BWA_ThreeContiguousIntrabandInMG_r18 is a SEQUENCE type
 pub const PRS_BWA_ThreeContiguousIntrabandInMG_r18 = struct {
-    maximum_of_three_aggregated_dl_prs_bandwidth_fr1_r18: ?i64 = null,
-    maximum_of_three_aggregated_dl_prs_bandwidth_fr2_r18: ?i64 = null,
-    maximum_of_dl_prs_bandwidth_per_pfl_fr1_r18: ?i64 = null,
-    maximum_of_dl_prs_bandwidth_per_pfl_fr2_r18: ?i64 = null,
-    dl_prs_buffer_type_of_bwa_r18: i64 = 0,
+    maximum_of_three_aggregated_dl_prs_bandwidth_fr1_r18: ?PRS_BWA_ThreeContiguousIntrabandInMG_r18_MaximumOfThreeAggregatedDL_PRS_Bandwidth_FR1_r18 = null,
+    maximum_of_three_aggregated_dl_prs_bandwidth_fr2_r18: ?PRS_BWA_ThreeContiguousIntrabandInMG_r18_MaximumOfThreeAggregatedDL_PRS_Bandwidth_FR2_r18 = null,
+    maximum_of_dl_prs_bandwidth_per_pfl_fr1_r18: ?PRS_BWA_ThreeContiguousIntrabandInMG_r18_MaximumOfDL_PRS_BandwidthPerPFL_FR1_r18 = null,
+    maximum_of_dl_prs_bandwidth_per_pfl_fr2_r18: ?PRS_BWA_ThreeContiguousIntrabandInMG_r18_MaximumOfDL_PRS_BandwidthPerPFL_FR2_r18 = null,
+    dl_prs_buffer_type_of_bwa_r18: PRS_BWA_ThreeContiguousIntrabandInMG_r18_Dl_PRS_BufferTypeOfBWA_r18 = @as(PRS_BWA_ThreeContiguousIntrabandInMG_r18_Dl_PRS_BufferTypeOfBWA_r18, .type1),
     prs_duration_of_three_prs_bwa_processing_r18: ?root.PRS_BWA_ThreeContiguousIntrabandInMG_r18_Prs_durationOfThreePRS_BWA_Processing_r18 = null,
     max_num_of_aggregated_dl_prs_resource_per_slot_fr1_r18: root.PRS_BWA_ThreeContiguousIntrabandInMG_r18_MaxNumOfAggregatedDL_PRS_ResourcePerSlot_FR1_r18 = .{},
     max_num_of_aggregated_dl_prs_resource_per_slot_fr2_r18: root.PRS_BWA_ThreeContiguousIntrabandInMG_r18_MaxNumOfAggregatedDL_PRS_ResourcePerSlot_FR2_r18 = .{},
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
@@ -43,43 +67,48 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const PRS_BWA_ThreeContiguousIntraban
         b.setPath("PRS_BWA_ThreeContiguousIntrabandInMG_r18.maximumOfThreeAggregatedDL-PRS-Bandwidth-FR1-r18");
         if (v.maximum_of_three_aggregated_dl_prs_bandwidth_fr1_r18) |*val| {
             runtime.ignore(val);
-            try b.encodeEnumerated(@as(i64, val.*), 15);
+            const _enum_int_123: i64 = @intFromEnum(val.*);
+            try b.encodeEnumerated(_enum_int_123, 15);
         }
     }
     if (v.maximum_of_three_aggregated_dl_prs_bandwidth_fr2_r18 != null) {
         b.setPath("PRS_BWA_ThreeContiguousIntrabandInMG_r18.maximumOfThreeAggregatedDL-PRS-Bandwidth-FR2-r18");
         if (v.maximum_of_three_aggregated_dl_prs_bandwidth_fr2_r18) |*val| {
             runtime.ignore(val);
-            try b.encodeEnumerated(@as(i64, val.*), 8);
+            const _enum_int_124: i64 = @intFromEnum(val.*);
+            try b.encodeEnumerated(_enum_int_124, 8);
         }
     }
     if (v.maximum_of_dl_prs_bandwidth_per_pfl_fr1_r18 != null) {
         b.setPath("PRS_BWA_ThreeContiguousIntrabandInMG_r18.maximumOfDL-PRS-BandwidthPerPFL-FR1-r18");
         if (v.maximum_of_dl_prs_bandwidth_per_pfl_fr1_r18) |*val| {
             runtime.ignore(val);
-            try b.encodeEnumerated(@as(i64, val.*), 7);
+            const _enum_int_125: i64 = @intFromEnum(val.*);
+            try b.encodeEnumerated(_enum_int_125, 7);
         }
     }
     if (v.maximum_of_dl_prs_bandwidth_per_pfl_fr2_r18 != null) {
         b.setPath("PRS_BWA_ThreeContiguousIntrabandInMG_r18.maximumOfDL-PRS-BandwidthPerPFL-FR2-r18");
         if (v.maximum_of_dl_prs_bandwidth_per_pfl_fr2_r18) |*val| {
             runtime.ignore(val);
-            try b.encodeEnumerated(@as(i64, val.*), 4);
+            const _enum_int_126: i64 = @intFromEnum(val.*);
+            try b.encodeEnumerated(_enum_int_126, 4);
         }
     }
     b.setPath("PRS_BWA_ThreeContiguousIntrabandInMG_r18.dl-PRS-BufferTypeOfBWA-r18");
-    try b.encodeEnumerated(@as(i64, v.dl_prs_buffer_type_of_bwa_r18), 2);
+    const _enum_int_127: i64 = @intFromEnum(v.dl_prs_buffer_type_of_bwa_r18);
+    try b.encodeEnumerated(_enum_int_127, 2);
     if (v.prs_duration_of_three_prs_bwa_processing_r18 != null) {
         b.setPath("PRS_BWA_ThreeContiguousIntrabandInMG_r18.prs-durationOfThreePRS-BWA-Processing-r18");
         if (v.prs_duration_of_three_prs_bwa_processing_r18) |*val| {
             runtime.ignore(val);
-            try root.encode_PRS_BWA_ThreeContiguousIntrabandInMG_r18_Prs_durationOfThreePRS_BWA_Processing_r18(b, &val.*);
+            try internal.encode_PRS_BWA_ThreeContiguousIntrabandInMG_r18_Prs_durationOfThreePRS_BWA_Processing_r18(b, &val.*);
         }
     }
     b.setPath("PRS_BWA_ThreeContiguousIntrabandInMG_r18.maxNumOfAggregatedDL-PRS-ResourcePerSlot-FR1-r18");
-    try root.encode_PRS_BWA_ThreeContiguousIntrabandInMG_r18_MaxNumOfAggregatedDL_PRS_ResourcePerSlot_FR1_r18(b, &v.max_num_of_aggregated_dl_prs_resource_per_slot_fr1_r18);
+    try internal.encode_PRS_BWA_ThreeContiguousIntrabandInMG_r18_MaxNumOfAggregatedDL_PRS_ResourcePerSlot_FR1_r18(b, &v.max_num_of_aggregated_dl_prs_resource_per_slot_fr1_r18);
     b.setPath("PRS_BWA_ThreeContiguousIntrabandInMG_r18.maxNumOfAggregatedDL-PRS-ResourcePerSlot-FR2-r18");
-    try root.encode_PRS_BWA_ThreeContiguousIntrabandInMG_r18_MaxNumOfAggregatedDL_PRS_ResourcePerSlot_FR2_r18(b, &v.max_num_of_aggregated_dl_prs_resource_per_slot_fr2_r18);
+    try internal.encode_PRS_BWA_ThreeContiguousIntrabandInMG_r18_MaxNumOfAggregatedDL_PRS_ResourcePerSlot_FR2_r18(b, &v.max_num_of_aggregated_dl_prs_resource_per_slot_fr2_r18);
 }
 
 pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!PRS_BWA_ThreeContiguousIntrabandInMG_r18 {
@@ -94,40 +123,40 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!PRS_BWA_ThreeContiguousIntr
     const _p_5 = try b.decodeBoolean();
     if (_p_0) {
         b.setPath("PRS_BWA_ThreeContiguousIntrabandInMG_r18.maximumOfThreeAggregatedDL-PRS-Bandwidth-FR1-r18");
-        v.maximum_of_three_aggregated_dl_prs_bandwidth_fr1_r18 = try b.decodeEnumerated(15);
+        v.maximum_of_three_aggregated_dl_prs_bandwidth_fr1_r18 = @enumFromInt(try b.decodeEnumerated(15));
     } else {
         v.maximum_of_three_aggregated_dl_prs_bandwidth_fr1_r18 = null;
     }
     if (_p_1) {
         b.setPath("PRS_BWA_ThreeContiguousIntrabandInMG_r18.maximumOfThreeAggregatedDL-PRS-Bandwidth-FR2-r18");
-        v.maximum_of_three_aggregated_dl_prs_bandwidth_fr2_r18 = try b.decodeEnumerated(8);
+        v.maximum_of_three_aggregated_dl_prs_bandwidth_fr2_r18 = @enumFromInt(try b.decodeEnumerated(8));
     } else {
         v.maximum_of_three_aggregated_dl_prs_bandwidth_fr2_r18 = null;
     }
     if (_p_2) {
         b.setPath("PRS_BWA_ThreeContiguousIntrabandInMG_r18.maximumOfDL-PRS-BandwidthPerPFL-FR1-r18");
-        v.maximum_of_dl_prs_bandwidth_per_pfl_fr1_r18 = try b.decodeEnumerated(7);
+        v.maximum_of_dl_prs_bandwidth_per_pfl_fr1_r18 = @enumFromInt(try b.decodeEnumerated(7));
     } else {
         v.maximum_of_dl_prs_bandwidth_per_pfl_fr1_r18 = null;
     }
     if (_p_3) {
         b.setPath("PRS_BWA_ThreeContiguousIntrabandInMG_r18.maximumOfDL-PRS-BandwidthPerPFL-FR2-r18");
-        v.maximum_of_dl_prs_bandwidth_per_pfl_fr2_r18 = try b.decodeEnumerated(4);
+        v.maximum_of_dl_prs_bandwidth_per_pfl_fr2_r18 = @enumFromInt(try b.decodeEnumerated(4));
     } else {
         v.maximum_of_dl_prs_bandwidth_per_pfl_fr2_r18 = null;
     }
     b.setPath("PRS_BWA_ThreeContiguousIntrabandInMG_r18.dl-PRS-BufferTypeOfBWA-r18");
-    v.dl_prs_buffer_type_of_bwa_r18 = try b.decodeEnumerated(2);
+    v.dl_prs_buffer_type_of_bwa_r18 = @enumFromInt(try b.decodeEnumerated(2));
     if (_p_5) {
         b.setPath("PRS_BWA_ThreeContiguousIntrabandInMG_r18.prs-durationOfThreePRS-BWA-Processing-r18");
-        v.prs_duration_of_three_prs_bwa_processing_r18 = try root.decode_PRS_BWA_ThreeContiguousIntrabandInMG_r18_Prs_durationOfThreePRS_BWA_Processing_r18(b);
+        v.prs_duration_of_three_prs_bwa_processing_r18 = try internal.decode_PRS_BWA_ThreeContiguousIntrabandInMG_r18_Prs_durationOfThreePRS_BWA_Processing_r18(b);
     } else {
         v.prs_duration_of_three_prs_bwa_processing_r18 = null;
     }
     b.setPath("PRS_BWA_ThreeContiguousIntrabandInMG_r18.maxNumOfAggregatedDL-PRS-ResourcePerSlot-FR1-r18");
-    v.max_num_of_aggregated_dl_prs_resource_per_slot_fr1_r18 = try root.decode_PRS_BWA_ThreeContiguousIntrabandInMG_r18_MaxNumOfAggregatedDL_PRS_ResourcePerSlot_FR1_r18(b);
+    v.max_num_of_aggregated_dl_prs_resource_per_slot_fr1_r18 = try internal.decode_PRS_BWA_ThreeContiguousIntrabandInMG_r18_MaxNumOfAggregatedDL_PRS_ResourcePerSlot_FR1_r18(b);
     b.setPath("PRS_BWA_ThreeContiguousIntrabandInMG_r18.maxNumOfAggregatedDL-PRS-ResourcePerSlot-FR2-r18");
-    v.max_num_of_aggregated_dl_prs_resource_per_slot_fr2_r18 = try root.decode_PRS_BWA_ThreeContiguousIntrabandInMG_r18_MaxNumOfAggregatedDL_PRS_ResourcePerSlot_FR2_r18(b);
+    v.max_num_of_aggregated_dl_prs_resource_per_slot_fr2_r18 = try internal.decode_PRS_BWA_ThreeContiguousIntrabandInMG_r18_MaxNumOfAggregatedDL_PRS_ResourcePerSlot_FR2_r18(b);
     return v;
 }
 

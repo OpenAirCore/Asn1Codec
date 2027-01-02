@@ -3,20 +3,30 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // SegmentationInfo_r14 is an ENUMERATED type
-pub const SegmentationInfo_r14 = i64;
+pub const SegmentationInfo_r14 = enum(i64) {
+    no_more_messages = 0,
+    more_messages_on_the_way = 1,
+};
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const SegmentationInfo_r14) runtime.Error!void {
     b.setPath("SegmentationInfo_r14");
-    try b.encodeEnumerated(v.*, 2);
+    const _int: i64 = @intFromEnum(v.*);
+    try b.encodeEnumerated(_int, 2);
 }
 
 pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SegmentationInfo_r14 {
     try b.enter();
     defer b.leave();
     b.setPath("SegmentationInfo_r14");
-    return try b.decodeEnumerated(2);
+    const _raw = try b.decodeEnumerated(2);
+    return switch (_raw) {
+        0 => .no_more_messages,
+        1 => .more_messages_on_the_way,
+        else => return b.fail(error.InvalidEnum),
+    };
 }
 
 pub fn validateImpl(v: *const SegmentationInfo_r14) runtime.Error!void { _ = v; }

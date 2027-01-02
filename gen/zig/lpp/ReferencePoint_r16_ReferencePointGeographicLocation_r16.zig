@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // ReferencePoint_r16_ReferencePointGeographicLocation_r16 is a CHOICE type
 pub const ReferencePoint_r16_ReferencePointGeographicLocation_r16UnknownExtension = struct {
@@ -17,20 +18,37 @@ pub const ReferencePoint_r16_ReferencePointGeographicLocation_r16 = union(enum) 
     local_origin_v1800: *root.LocalOrigin_r18,
     unknown_extension: ReferencePoint_r16_ReferencePointGeographicLocation_r16UnknownExtension,
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
@@ -59,7 +77,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const ReferencePoint_r16_ReferencePoi
             try b.encodeBoolean(false);
             try b.encodeEnumerated(0, 2);
             b.setPath("ReferencePoint_r16_ReferencePointGeographicLocation_r16.location3D-r16");
-            try root.encode_EllipsoidPointWithAltitudeAndUncertaintyEllipsoid(b, &payload.*);
+            try internal.encode_EllipsoidPointWithAltitudeAndUncertaintyEllipsoid(b, &payload.*);
             return;
         },
         .ha_location3_d_r16 => |payload| {
@@ -67,7 +85,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const ReferencePoint_r16_ReferencePoi
             try b.encodeBoolean(false);
             try b.encodeEnumerated(1, 2);
             b.setPath("ReferencePoint_r16_ReferencePointGeographicLocation_r16.ha-location3D-r16");
-            try root.encode_HighAccuracyEllipsoidPointWithAltitudeAndUncertaintyEllipsoid_r15(b, &payload.*);
+            try internal.encode_HighAccuracyEllipsoidPointWithAltitudeAndUncertaintyEllipsoid_r15(b, &payload.*);
             return;
         },
         .local_origin_v1800 => |payload| {
@@ -78,7 +96,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const ReferencePoint_r16_ReferencePoi
             var child_storage = b.newChild();
             defer child_storage.deinit();
             const child = &child_storage;
-            try root.encode_LocalOrigin_r18(child, &payload.*);
+            try internal.encode_LocalOrigin_r18(child, &payload.*);
             try b.encodeOctetString(child.bytes(), 0, -1);
             return;
         },
@@ -102,7 +120,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!ReferencePoint_r16_Referenc
             0 => {
                 b.setPath("ReferencePoint_r16_ReferencePointGeographicLocation_r16.localOrigin-v1800");
                 var _val: root.LocalOrigin_r18 = undefined;
-                _val = try root.decode_LocalOrigin_r18(payload);
+                _val = try internal.decode_LocalOrigin_r18(payload);
                 const _ptr = try payload.create(root.LocalOrigin_r18);
                 _ptr.* = _val;
                 return .{ .local_origin_v1800 = _ptr };
@@ -115,7 +133,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!ReferencePoint_r16_Referenc
         0 => {
             b.setPath("ReferencePoint_r16_ReferencePointGeographicLocation_r16.location3D-r16");
             var _val: root.EllipsoidPointWithAltitudeAndUncertaintyEllipsoid = undefined;
-            _val = try root.decode_EllipsoidPointWithAltitudeAndUncertaintyEllipsoid(b);
+            _val = try internal.decode_EllipsoidPointWithAltitudeAndUncertaintyEllipsoid(b);
             const _ptr = try b.create(root.EllipsoidPointWithAltitudeAndUncertaintyEllipsoid);
             _ptr.* = _val;
             return .{ .location3_d_r16 = _ptr };
@@ -123,7 +141,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!ReferencePoint_r16_Referenc
         1 => {
             b.setPath("ReferencePoint_r16_ReferencePointGeographicLocation_r16.ha-location3D-r16");
             var _val: root.HighAccuracyEllipsoidPointWithAltitudeAndUncertaintyEllipsoid_r15 = undefined;
-            _val = try root.decode_HighAccuracyEllipsoidPointWithAltitudeAndUncertaintyEllipsoid_r15(b);
+            _val = try internal.decode_HighAccuracyEllipsoidPointWithAltitudeAndUncertaintyEllipsoid_r15(b);
             const _ptr = try b.create(root.HighAccuracyEllipsoidPointWithAltitudeAndUncertaintyEllipsoid_r15);
             _ptr.* = _val;
             return .{ .ha_location3_d_r16 = _ptr };

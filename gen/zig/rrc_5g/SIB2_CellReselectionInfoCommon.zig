@@ -3,32 +3,52 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
+
+pub const SIB2_CellReselectionInfoCommon_Q_Hyst = enum(i64) { db0 = 0, db1 = 1, db2 = 2, db3 = 3, db4 = 4, db5 = 5, db6 = 6, db8 = 7, db10 = 8, db12 = 9, db14 = 10, db16 = 11, db18 = 12, db20 = 13, db22 = 14, db24 = 15, };
 
 // SIB2_CellReselectionInfoCommon is a SEQUENCE type
 pub const SIB2_CellReselectionInfoCommon = struct {
     nrof_ss_blocks_to_average: ?i64 = null,
     abs_thresh_ss_blocks_consolidation: ?root.ThresholdNR = null,
     range_to_best_cell: ?root.RangeToBestCell = null,
-    q_hyst: i64 = 0,
+    q_hyst: SIB2_CellReselectionInfoCommon_Q_Hyst = @as(SIB2_CellReselectionInfoCommon_Q_Hyst, .db0),
     speed_state_reselection_pars: ?root.SIB2_CellReselectionInfoCommon_SpeedStateReselectionPars = null,
     unknown_extension_payloads: []?[]u8 = &.{},
     unknown_extension_raw: runtime.BitString = .{},
     pub fn useTypedExtensions(self: *@This()) void { self.unknown_extension_raw = .{}; }
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
@@ -51,23 +71,24 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const SIB2_CellReselectionInfoCommon)
         b.setPath("SIB2_CellReselectionInfoCommon.absThreshSS-BlocksConsolidation");
         if (v.abs_thresh_ss_blocks_consolidation) |*val| {
             runtime.ignore(val);
-            try root.encode_ThresholdNR(b, &val.*);
+            try internal.encode_ThresholdNR(b, &val.*);
         }
     }
     if (v.range_to_best_cell != null) {
         b.setPath("SIB2_CellReselectionInfoCommon.rangeToBestCell");
         if (v.range_to_best_cell) |*val| {
             runtime.ignore(val);
-            try root.encode_RangeToBestCell(b, &val.*);
+            try internal.encode_RangeToBestCell(b, &val.*);
         }
     }
     b.setPath("SIB2_CellReselectionInfoCommon.q-Hyst");
-    try b.encodeEnumerated(@as(i64, v.q_hyst), 16);
+    const _enum_int_1969: i64 = @intFromEnum(v.q_hyst);
+    try b.encodeEnumerated(_enum_int_1969, 16);
     if (v.speed_state_reselection_pars != null) {
         b.setPath("SIB2_CellReselectionInfoCommon.speedStateReselectionPars");
         if (v.speed_state_reselection_pars) |*val| {
             runtime.ignore(val);
-            try root.encode_SIB2_CellReselectionInfoCommon_SpeedStateReselectionPars(b, &val.*);
+            try internal.encode_SIB2_CellReselectionInfoCommon_SpeedStateReselectionPars(b, &val.*);
         }
     }
     if (has_extensions) {
@@ -113,21 +134,21 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SIB2_CellReselectionInfoCom
     }
     if (_p_1) {
         b.setPath("SIB2_CellReselectionInfoCommon.absThreshSS-BlocksConsolidation");
-        v.abs_thresh_ss_blocks_consolidation = try root.decode_ThresholdNR(b);
+        v.abs_thresh_ss_blocks_consolidation = try internal.decode_ThresholdNR(b);
     } else {
         v.abs_thresh_ss_blocks_consolidation = null;
     }
     if (_p_2) {
         b.setPath("SIB2_CellReselectionInfoCommon.rangeToBestCell");
-        v.range_to_best_cell = try root.decode_RangeToBestCell(b);
+        v.range_to_best_cell = try internal.decode_RangeToBestCell(b);
     } else {
         v.range_to_best_cell = null;
     }
     b.setPath("SIB2_CellReselectionInfoCommon.q-Hyst");
-    v.q_hyst = try b.decodeEnumerated(16);
+    v.q_hyst = @enumFromInt(try b.decodeEnumerated(16));
     if (_p_4) {
         b.setPath("SIB2_CellReselectionInfoCommon.speedStateReselectionPars");
-        v.speed_state_reselection_pars = try root.decode_SIB2_CellReselectionInfoCommon_SpeedStateReselectionPars(b);
+        v.speed_state_reselection_pars = try internal.decode_SIB2_CellReselectionInfoCommon_SpeedStateReselectionPars(b);
     } else {
         v.speed_state_reselection_pars = null;
     }

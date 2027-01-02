@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // MeasuredResultsValue_ExtIEsValue is a CHOICE type for MeasuredResultsValue_ExtIEs values
 pub const MeasuredResultsValue_ExtIEsValue = union(enum) {
@@ -13,20 +14,37 @@ pub const MeasuredResultsValue_ExtIEsValue = union(enum) {
     ul_rscp: *root.UL_RSCP,
     ul_srs_tdct: *root.UL_SRS_TDCT,
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
@@ -44,19 +62,19 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const MeasuredResultsValue_ExtIEsValu
     switch (v.*) {
         .none => {},
         .zo_a_information => |payload| {
-            try root.encode_ZoAInformation(b, payload);
+            try internal.encode_ZoAInformation(b, payload);
         },
         .multiple_ul_ao_a => |payload| {
-            try root.encode_MultipleULAoA(b, payload);
+            try internal.encode_MultipleULAoA(b, payload);
         },
         .ul_srs_rsrpp => |payload| {
-            try root.encode_UL_SRS_RSRPP(b, payload);
+            try internal.encode_UL_SRS_RSRPP(b, payload);
         },
         .ul_rscp => |payload| {
-            try root.encode_UL_RSCP(b, payload);
+            try internal.encode_UL_RSCP(b, payload);
         },
         .ul_srs_tdct => |payload| {
-            try root.encode_UL_SRS_TDCT(b, payload);
+            try internal.encode_UL_SRS_TDCT(b, payload);
         },
     }
 }
@@ -70,7 +88,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!MeasuredResultsValue_ExtIEs
         0 => {
             if (b.encoding == .aper) b.alignToByte();
             var val_tmp: root.ZoAInformation = undefined;
-            val_tmp = try root.decode_ZoAInformation(b);
+            val_tmp = try internal.decode_ZoAInformation(b);
             const ptr = try b.create(root.ZoAInformation);
             ptr.* = val_tmp;
             return .{ .zo_a_information = ptr };
@@ -78,7 +96,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!MeasuredResultsValue_ExtIEs
         1 => {
             if (b.encoding == .aper) b.alignToByte();
             var val_tmp: root.MultipleULAoA = undefined;
-            val_tmp = try root.decode_MultipleULAoA(b);
+            val_tmp = try internal.decode_MultipleULAoA(b);
             const ptr = try b.create(root.MultipleULAoA);
             ptr.* = val_tmp;
             return .{ .multiple_ul_ao_a = ptr };
@@ -86,7 +104,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!MeasuredResultsValue_ExtIEs
         2 => {
             if (b.encoding == .aper) b.alignToByte();
             var val_tmp: root.UL_SRS_RSRPP = undefined;
-            val_tmp = try root.decode_UL_SRS_RSRPP(b);
+            val_tmp = try internal.decode_UL_SRS_RSRPP(b);
             const ptr = try b.create(root.UL_SRS_RSRPP);
             ptr.* = val_tmp;
             return .{ .ul_srs_rsrpp = ptr };
@@ -94,7 +112,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!MeasuredResultsValue_ExtIEs
         3 => {
             if (b.encoding == .aper) b.alignToByte();
             var val_tmp: root.UL_RSCP = undefined;
-            val_tmp = try root.decode_UL_RSCP(b);
+            val_tmp = try internal.decode_UL_RSCP(b);
             const ptr = try b.create(root.UL_RSCP);
             ptr.* = val_tmp;
             return .{ .ul_rscp = ptr };
@@ -102,7 +120,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!MeasuredResultsValue_ExtIEs
         4 => {
             if (b.encoding == .aper) b.alignToByte();
             var val_tmp: root.UL_SRS_TDCT = undefined;
-            val_tmp = try root.decode_UL_SRS_TDCT(b);
+            val_tmp = try internal.decode_UL_SRS_TDCT(b);
             const ptr = try b.create(root.UL_SRS_TDCT);
             ptr.* = val_tmp;
             return .{ .ul_srs_tdct = ptr };

@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // FreqDomainSlotHSNAconfiguration_List_Item is a SEQUENCE type
 pub const FreqDomainSlotHSNAconfiguration_List_Item = struct {
@@ -15,20 +16,37 @@ pub const FreqDomainSlotHSNAconfiguration_List_Item = struct {
     unknown_extension_raw: runtime.BitString = .{},
     pub fn useTypedExtensions(self: *@This()) void { self.unknown_extension_raw = .{}; }
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
@@ -46,28 +64,28 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const FreqDomainSlotHSNAconfiguration
         b.setPath("FreqDomainSlotHSNAconfiguration_List_Item.hSNADownlink");
         if (v.hsna_downlink) |*val| {
             runtime.ignore(val);
-            try root.encode_HSNADownlink(b, &val.*);
+            try internal.encode_HSNADownlink(b, &val.*);
         }
     }
     if (v.hsna_uplink != null) {
         b.setPath("FreqDomainSlotHSNAconfiguration_List_Item.hSNAUplink");
         if (v.hsna_uplink) |*val| {
             runtime.ignore(val);
-            try root.encode_HSNAUplink(b, &val.*);
+            try internal.encode_HSNAUplink(b, &val.*);
         }
     }
     if (v.hsna_flexible != null) {
         b.setPath("FreqDomainSlotHSNAconfiguration_List_Item.hSNAFlexible");
         if (v.hsna_flexible) |*val| {
             runtime.ignore(val);
-            try root.encode_HSNAFlexible(b, &val.*);
+            try internal.encode_HSNAFlexible(b, &val.*);
         }
     }
     if (v.ie_extensions != null) {
         b.setPath("FreqDomainSlotHSNAconfiguration_List_Item.iE-Extensions");
         if (v.ie_extensions) |*val| {
             runtime.ignore(val);
-            try runtime.encodeList(b, root.FreqDomainSlotHSNAconfiguration_List_Item_ExtIEs, val.*, 1, root.maxProtocolExtensions, false, root.encode_FreqDomainSlotHSNAconfiguration_List_Item_ExtIEs);
+            try runtime.encodeList(b, root.FreqDomainSlotHSNAconfiguration_List_Item_ExtIEs, val.*, 1, root.maxProtocolExtensions, false, internal.encode_FreqDomainSlotHSNAconfiguration_List_Item_ExtIEs);
         }
     }
     if (has_extensions) {
@@ -109,25 +127,25 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!FreqDomainSlotHSNAconfigura
     v.slot_index = try b.decodeConstrainedInt(1, root.maxnoofHSNASlots);
     if (_p_1) {
         b.setPath("FreqDomainSlotHSNAconfiguration_List_Item.hSNADownlink");
-        v.hsna_downlink = try root.decode_HSNADownlink(b);
+        v.hsna_downlink = try internal.decode_HSNADownlink(b);
     } else {
         v.hsna_downlink = null;
     }
     if (_p_2) {
         b.setPath("FreqDomainSlotHSNAconfiguration_List_Item.hSNAUplink");
-        v.hsna_uplink = try root.decode_HSNAUplink(b);
+        v.hsna_uplink = try internal.decode_HSNAUplink(b);
     } else {
         v.hsna_uplink = null;
     }
     if (_p_3) {
         b.setPath("FreqDomainSlotHSNAconfiguration_List_Item.hSNAFlexible");
-        v.hsna_flexible = try root.decode_HSNAFlexible(b);
+        v.hsna_flexible = try internal.decode_HSNAFlexible(b);
     } else {
         v.hsna_flexible = null;
     }
     if (_p_4) {
         b.setPath("FreqDomainSlotHSNAconfiguration_List_Item.iE-Extensions");
-        v.ie_extensions = try runtime.decodeList(b, root.FreqDomainSlotHSNAconfiguration_List_Item_ExtIEs, 1, root.maxProtocolExtensions, false, root.decode_FreqDomainSlotHSNAconfiguration_List_Item_ExtIEs);
+        v.ie_extensions = try runtime.decodeList(b, root.FreqDomainSlotHSNAconfiguration_List_Item_ExtIEs, 1, root.maxProtocolExtensions, false, internal.decode_FreqDomainSlotHSNAconfiguration_List_Item_ExtIEs);
     } else {
         v.ie_extensions = null;
     }

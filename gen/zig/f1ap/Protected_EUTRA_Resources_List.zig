@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // Protected_EUTRA_Resources_List is a SEQUENCE OF type
 pub const Protected_EUTRA_Resources_List = []root.Protected_EUTRA_Resources_ItemIEs;
@@ -11,7 +12,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const Protected_EUTRA_Resources_List)
     b.setPath("Protected_EUTRA_Resources_List");
     try runtime.encodeList(b, root.Protected_EUTRA_Resources_ItemIEs, v.*, 1, root.maxCellineNB, false, struct {
         fn item(enc: *runtime.Encoder, item_val: *const root.Protected_EUTRA_Resources_ItemIEs) runtime.Error!void {
-            try root.encode_Protected_EUTRA_Resources_ItemIEs(enc, &item_val.*);
+            try internal.encode_Protected_EUTRA_Resources_ItemIEs(enc, &item_val.*);
         }
     }.item);
 }
@@ -22,7 +23,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!Protected_EUTRA_Resources_L
     b.setPath("Protected_EUTRA_Resources_List");
     return try runtime.decodeList(b, root.Protected_EUTRA_Resources_ItemIEs, 1, root.maxCellineNB, false, struct {
         fn item(dec: *runtime.Decoder) runtime.Error!root.Protected_EUTRA_Resources_ItemIEs {
-            return try root.decode_Protected_EUTRA_Resources_ItemIEs(dec);
+            return try internal.decode_Protected_EUTRA_Resources_ItemIEs(dec);
         }
     }.item);
 }

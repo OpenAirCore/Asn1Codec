@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // NR_DL_PRS_AggregationInfo_r18 is a SEQUENCE OF type
 pub const NR_DL_PRS_AggregationInfo_r18 = []root.NR_linkedDL_PRS_ResourceSetID_PRS_AggregationList_r18;
@@ -11,7 +12,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const NR_DL_PRS_AggregationInfo_r18) 
     b.setPath("NR_DL_PRS_AggregationInfo_r18");
     try runtime.encodeList(b, root.NR_linkedDL_PRS_ResourceSetID_PRS_AggregationList_r18, v.*, 1, 256, false, struct {
         fn item(enc: *runtime.Encoder, item_val: *const root.NR_linkedDL_PRS_ResourceSetID_PRS_AggregationList_r18) runtime.Error!void {
-            try root.encode_NR_linkedDL_PRS_ResourceSetID_PRS_AggregationList_r18(enc, &item_val.*);
+            try internal.encode_NR_linkedDL_PRS_ResourceSetID_PRS_AggregationList_r18(enc, &item_val.*);
         }
     }.item);
 }
@@ -22,7 +23,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!NR_DL_PRS_AggregationInfo_r
     b.setPath("NR_DL_PRS_AggregationInfo_r18");
     return try runtime.decodeList(b, root.NR_linkedDL_PRS_ResourceSetID_PRS_AggregationList_r18, 1, 256, false, struct {
         fn item(dec: *runtime.Decoder) runtime.Error!root.NR_linkedDL_PRS_ResourceSetID_PRS_AggregationList_r18 {
-            return try root.decode_NR_linkedDL_PRS_ResourceSetID_PRS_AggregationList_r18(dec);
+            return try internal.decode_NR_linkedDL_PRS_ResourceSetID_PRS_AggregationList_r18(dec);
         }
     }.item);
 }

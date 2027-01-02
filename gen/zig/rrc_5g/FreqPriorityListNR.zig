@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // FreqPriorityListNR is a SEQUENCE OF type
 pub const FreqPriorityListNR = []root.FreqPriorityNR;
@@ -11,7 +12,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const FreqPriorityListNR) runtime.Err
     b.setPath("FreqPriorityListNR");
     try runtime.encodeList(b, root.FreqPriorityNR, v.*, 1, root.maxFreq, false, struct {
         fn item(enc: *runtime.Encoder, item_val: *const root.FreqPriorityNR) runtime.Error!void {
-            try root.encode_FreqPriorityNR(enc, &item_val.*);
+            try internal.encode_FreqPriorityNR(enc, &item_val.*);
         }
     }.item);
 }
@@ -22,7 +23,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!FreqPriorityListNR {
     b.setPath("FreqPriorityListNR");
     return try runtime.decodeList(b, root.FreqPriorityNR, 1, root.maxFreq, false, struct {
         fn item(dec: *runtime.Decoder) runtime.Error!root.FreqPriorityNR {
-            return try root.decode_FreqPriorityNR(dec);
+            return try internal.decode_FreqPriorityNR(dec);
         }
     }.item);
 }

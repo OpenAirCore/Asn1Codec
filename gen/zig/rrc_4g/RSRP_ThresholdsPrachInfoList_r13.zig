@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // RSRP_ThresholdsPrachInfoList_r13 is a SEQUENCE OF type
 pub const RSRP_ThresholdsPrachInfoList_r13 = []root.RSRP_Range;
@@ -11,7 +12,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const RSRP_ThresholdsPrachInfoList_r1
     b.setPath("RSRP_ThresholdsPrachInfoList_r13");
     try runtime.encodeList(b, root.RSRP_Range, v.*, 1, 3, false, struct {
         fn item(enc: *runtime.Encoder, item_val: *const root.RSRP_Range) runtime.Error!void {
-            try root.encode_RSRP_Range(enc, &item_val.*);
+            try internal.encode_RSRP_Range(enc, &item_val.*);
         }
     }.item);
 }
@@ -22,7 +23,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!RSRP_ThresholdsPrachInfoLis
     b.setPath("RSRP_ThresholdsPrachInfoList_r13");
     return try runtime.decodeList(b, root.RSRP_Range, 1, 3, false, struct {
         fn item(dec: *runtime.Decoder) runtime.Error!root.RSRP_Range {
-            return try root.decode_RSRP_Range(dec);
+            return try internal.decode_RSRP_Range(dec);
         }
     }.item);
 }

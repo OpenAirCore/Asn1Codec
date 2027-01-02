@@ -3,20 +3,42 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // PollPDU is an ENUMERATED type
-pub const PollPDU = i64;
+pub const PollPDU = enum(i64) {
+    p4 = 0,
+    p8 = 1,
+    p16 = 2,
+    p32 = 3,
+    p64 = 4,
+    p128 = 5,
+    p256 = 6,
+    p_infinity = 7,
+};
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const PollPDU) runtime.Error!void {
     b.setPath("PollPDU");
-    try b.encodeEnumerated(v.*, 8);
+    const _int: i64 = @intFromEnum(v.*);
+    try b.encodeEnumerated(_int, 8);
 }
 
 pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!PollPDU {
     try b.enter();
     defer b.leave();
     b.setPath("PollPDU");
-    return try b.decodeEnumerated(8);
+    const _raw = try b.decodeEnumerated(8);
+    return switch (_raw) {
+        0 => .p4,
+        1 => .p8,
+        2 => .p16,
+        3 => .p32,
+        4 => .p64,
+        5 => .p128,
+        6 => .p256,
+        7 => .p_infinity,
+        else => return b.fail(error.InvalidEnum),
+    };
 }
 
 pub fn validateImpl(v: *const PollPDU) runtime.Error!void { _ = v; }

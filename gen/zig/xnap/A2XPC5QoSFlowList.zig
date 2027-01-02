@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // A2XPC5QoSFlowList is a SEQUENCE OF type
 pub const A2XPC5QoSFlowList = []root.A2XPC5QoSFlowItem;
@@ -11,7 +12,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const A2XPC5QoSFlowList) runtime.Erro
     b.setPath("A2XPC5QoSFlowList");
     try runtime.encodeList(b, root.A2XPC5QoSFlowItem, v.*, 1, root.maxnoofPC5QoSFlows, false, struct {
         fn item(enc: *runtime.Encoder, item_val: *const root.A2XPC5QoSFlowItem) runtime.Error!void {
-            try root.encode_A2XPC5QoSFlowItem(enc, &item_val.*);
+            try internal.encode_A2XPC5QoSFlowItem(enc, &item_val.*);
         }
     }.item);
 }
@@ -22,7 +23,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!A2XPC5QoSFlowList {
     b.setPath("A2XPC5QoSFlowList");
     return try runtime.decodeList(b, root.A2XPC5QoSFlowItem, 1, root.maxnoofPC5QoSFlows, false, struct {
         fn item(dec: *runtime.Decoder) runtime.Error!root.A2XPC5QoSFlowItem {
-            return try root.decode_A2XPC5QoSFlowItem(dec);
+            return try internal.decode_A2XPC5QoSFlowItem(dec);
         }
     }.item);
 }

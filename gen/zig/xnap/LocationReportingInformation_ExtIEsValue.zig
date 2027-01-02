@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // LocationReportingInformation_ExtIEsValue is a CHOICE type for LocationReportingInformation_ExtIEs values
 pub const LocationReportingInformation_ExtIEsValue = union(enum) {
@@ -10,20 +11,37 @@ pub const LocationReportingInformation_ExtIEsValue = union(enum) {
     addition_location_information: *root.AdditionLocationInformation,
     aerial_ue_flight_information_reporting_control_list: *root.AerialUEFlightInformationReportingControl_List,
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
@@ -38,10 +56,10 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const LocationReportingInformation_Ex
     switch (v.*) {
         .none => {},
         .addition_location_information => |payload| {
-            try root.encode_AdditionLocationInformation(b, payload);
+            try internal.encode_AdditionLocationInformation(b, payload);
         },
         .aerial_ue_flight_information_reporting_control_list => |payload| {
-            try root.encode_AerialUEFlightInformationReportingControl_List(b, payload);
+            try internal.encode_AerialUEFlightInformationReportingControl_List(b, payload);
         },
     }
 }
@@ -55,7 +73,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!LocationReportingInformatio
         0 => {
             if (b.encoding == .aper) b.alignToByte();
             var val_tmp: root.AdditionLocationInformation = undefined;
-            val_tmp = try root.decode_AdditionLocationInformation(b);
+            val_tmp = try internal.decode_AdditionLocationInformation(b);
             const ptr = try b.create(root.AdditionLocationInformation);
             ptr.* = val_tmp;
             return .{ .addition_location_information = ptr };
@@ -63,7 +81,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!LocationReportingInformatio
         1 => {
             if (b.encoding == .aper) b.alignToByte();
             var val_tmp: root.AerialUEFlightInformationReportingControl_List = undefined;
-            val_tmp = try root.decode_AerialUEFlightInformationReportingControl_List(b);
+            val_tmp = try internal.decode_AerialUEFlightInformationReportingControl_List(b);
             const ptr = try b.create(root.AerialUEFlightInformationReportingControl_List);
             ptr.* = val_tmp;
             return .{ .aerial_ue_flight_information_reporting_control_list = ptr };

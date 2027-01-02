@@ -3,31 +3,53 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
+
+pub const BeamMeasurementsReportQuantity_RSRP = enum(i64) { true = 0, false = 1, _, };
+pub const BeamMeasurementsReportQuantity_RSRQ = enum(i64) { true = 0, false = 1, _, };
+pub const BeamMeasurementsReportQuantity_SINR = enum(i64) { true = 0, false = 1, _, };
 
 // BeamMeasurementsReportQuantity is a SEQUENCE type
 pub const BeamMeasurementsReportQuantity = struct {
-    rsrp: i64 = 0,
-    rsrq: i64 = 0,
-    sinr: i64 = 0,
+    rsrp: BeamMeasurementsReportQuantity_RSRP = @as(BeamMeasurementsReportQuantity_RSRP, .true),
+    rsrq: BeamMeasurementsReportQuantity_RSRQ = @as(BeamMeasurementsReportQuantity_RSRQ, .true),
+    sinr: BeamMeasurementsReportQuantity_SINR = @as(BeamMeasurementsReportQuantity_SINR, .true),
     ie_extensions: ?[]root.BeamMeasurementsReportQuantity_ExtIEs = null,
     unknown_extension_payloads: []?[]u8 = &.{},
     unknown_extension_raw: runtime.BitString = .{},
     pub fn useTypedExtensions(self: *@This()) void { self.unknown_extension_raw = .{}; }
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
@@ -37,34 +59,37 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const BeamMeasurementsReportQuantity)
     try b.encodeBoolean(has_extensions);
     try b.encodeBoolean(v.ie_extensions != null);
     b.setPath("BeamMeasurementsReportQuantity.rSRP");
-    if (v.rsrp < 1) {
+    const _enum_int_25: i64 = @intFromEnum(v.rsrp);
+    if (_enum_int_25 < 1) {
         try b.encodeBoolean(false);
-        try b.encodeConstrainedInt(@as(i64, v.rsrp), 0, 0);
+        try b.encodeConstrainedInt(_enum_int_25, 0, 0);
     } else {
         try b.encodeBoolean(true);
-        try b.encodeNormallySmallLength(@as(i64, v.rsrp) - 1);
+        try b.encodeNormallySmallLength(_enum_int_25 - 1);
     }
     b.setPath("BeamMeasurementsReportQuantity.rSRQ");
-    if (v.rsrq < 1) {
+    const _enum_int_26: i64 = @intFromEnum(v.rsrq);
+    if (_enum_int_26 < 1) {
         try b.encodeBoolean(false);
-        try b.encodeConstrainedInt(@as(i64, v.rsrq), 0, 0);
+        try b.encodeConstrainedInt(_enum_int_26, 0, 0);
     } else {
         try b.encodeBoolean(true);
-        try b.encodeNormallySmallLength(@as(i64, v.rsrq) - 1);
+        try b.encodeNormallySmallLength(_enum_int_26 - 1);
     }
     b.setPath("BeamMeasurementsReportQuantity.sINR");
-    if (v.sinr < 1) {
+    const _enum_int_27: i64 = @intFromEnum(v.sinr);
+    if (_enum_int_27 < 1) {
         try b.encodeBoolean(false);
-        try b.encodeConstrainedInt(@as(i64, v.sinr), 0, 0);
+        try b.encodeConstrainedInt(_enum_int_27, 0, 0);
     } else {
         try b.encodeBoolean(true);
-        try b.encodeNormallySmallLength(@as(i64, v.sinr) - 1);
+        try b.encodeNormallySmallLength(_enum_int_27 - 1);
     }
     if (v.ie_extensions != null) {
         b.setPath("BeamMeasurementsReportQuantity.iE-Extensions");
         if (v.ie_extensions) |*val| {
             runtime.ignore(val);
-            try runtime.encodeList(b, root.BeamMeasurementsReportQuantity_ExtIEs, val.*, 1, root.maxProtocolExtensions, false, root.encode_BeamMeasurementsReportQuantity_ExtIEs);
+            try runtime.encodeList(b, root.BeamMeasurementsReportQuantity_ExtIEs, val.*, 1, root.maxProtocolExtensions, false, internal.encode_BeamMeasurementsReportQuantity_ExtIEs);
         }
     }
     if (has_extensions) {
@@ -100,32 +125,35 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!BeamMeasurementsReportQuant
     const has_extensions = try b.decodeBoolean();
     const _p_3 = try b.decodeBoolean();
     b.setPath("BeamMeasurementsReportQuantity.rSRP");
-    const _ext_val_13 = try b.decodeBoolean();
-    if (_ext_val_13) {
-        const _ns_val_14 = try b.decodeNormallySmallLength();
-        v.rsrp = 1 + _ns_val_14;
+    const _ext_val_28 = try b.decodeBoolean();
+    if (_ext_val_28) {
+        const _ns_val_29 = try b.decodeNormallySmallLength();
+        const _enum_raw_30 = std.math.add(i64, 1, _ns_val_29) catch return b.fail(error.ConstraintViolation);
+        v.rsrp = @enumFromInt(_enum_raw_30);
     } else {
-        v.rsrp = try b.decodeConstrainedInt(0, 0);
+        v.rsrp = @enumFromInt(try b.decodeConstrainedInt(0, 0));
     }
     b.setPath("BeamMeasurementsReportQuantity.rSRQ");
-    const _ext_val_15 = try b.decodeBoolean();
-    if (_ext_val_15) {
-        const _ns_val_16 = try b.decodeNormallySmallLength();
-        v.rsrq = 1 + _ns_val_16;
+    const _ext_val_31 = try b.decodeBoolean();
+    if (_ext_val_31) {
+        const _ns_val_32 = try b.decodeNormallySmallLength();
+        const _enum_raw_33 = std.math.add(i64, 1, _ns_val_32) catch return b.fail(error.ConstraintViolation);
+        v.rsrq = @enumFromInt(_enum_raw_33);
     } else {
-        v.rsrq = try b.decodeConstrainedInt(0, 0);
+        v.rsrq = @enumFromInt(try b.decodeConstrainedInt(0, 0));
     }
     b.setPath("BeamMeasurementsReportQuantity.sINR");
-    const _ext_val_17 = try b.decodeBoolean();
-    if (_ext_val_17) {
-        const _ns_val_18 = try b.decodeNormallySmallLength();
-        v.sinr = 1 + _ns_val_18;
+    const _ext_val_34 = try b.decodeBoolean();
+    if (_ext_val_34) {
+        const _ns_val_35 = try b.decodeNormallySmallLength();
+        const _enum_raw_36 = std.math.add(i64, 1, _ns_val_35) catch return b.fail(error.ConstraintViolation);
+        v.sinr = @enumFromInt(_enum_raw_36);
     } else {
-        v.sinr = try b.decodeConstrainedInt(0, 0);
+        v.sinr = @enumFromInt(try b.decodeConstrainedInt(0, 0));
     }
     if (_p_3) {
         b.setPath("BeamMeasurementsReportQuantity.iE-Extensions");
-        v.ie_extensions = try runtime.decodeList(b, root.BeamMeasurementsReportQuantity_ExtIEs, 1, root.maxProtocolExtensions, false, root.decode_BeamMeasurementsReportQuantity_ExtIEs);
+        v.ie_extensions = try runtime.decodeList(b, root.BeamMeasurementsReportQuantity_ExtIEs, 1, root.maxProtocolExtensions, false, internal.decode_BeamMeasurementsReportQuantity_ExtIEs);
     } else {
         v.ie_extensions = null;
     }

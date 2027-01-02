@@ -3,20 +3,42 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // NumberOfMsg3_Repetitions_r17 is an ENUMERATED type
-pub const NumberOfMsg3_Repetitions_r17 = i64;
+pub const NumberOfMsg3_Repetitions_r17 = enum(i64) {
+    n1 = 0,
+    n2 = 1,
+    n3 = 2,
+    n4 = 3,
+    n7 = 4,
+    n8 = 5,
+    n12 = 6,
+    n16 = 7,
+};
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const NumberOfMsg3_Repetitions_r17) runtime.Error!void {
     b.setPath("NumberOfMsg3_Repetitions_r17");
-    try b.encodeEnumerated(v.*, 8);
+    const _int: i64 = @intFromEnum(v.*);
+    try b.encodeEnumerated(_int, 8);
 }
 
 pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!NumberOfMsg3_Repetitions_r17 {
     try b.enter();
     defer b.leave();
     b.setPath("NumberOfMsg3_Repetitions_r17");
-    return try b.decodeEnumerated(8);
+    const _raw = try b.decodeEnumerated(8);
+    return switch (_raw) {
+        0 => .n1,
+        1 => .n2,
+        2 => .n3,
+        3 => .n4,
+        4 => .n7,
+        5 => .n8,
+        6 => .n12,
+        7 => .n16,
+        else => return b.fail(error.InvalidEnum),
+    };
 }
 
 pub fn validateImpl(v: *const NumberOfMsg3_Repetitions_r17) runtime.Error!void { _ = v; }

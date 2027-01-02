@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // TAICancelledEUTRA is a SEQUENCE OF type
 pub const TAICancelledEUTRA = []root.TAICancelledEUTRA_Item;
@@ -11,7 +12,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const TAICancelledEUTRA) runtime.Erro
     b.setPath("TAICancelledEUTRA");
     try runtime.encodeList(b, root.TAICancelledEUTRA_Item, v.*, 1, root.maxnoofTAIforWarning, false, struct {
         fn item(enc: *runtime.Encoder, item_val: *const root.TAICancelledEUTRA_Item) runtime.Error!void {
-            try root.encode_TAICancelledEUTRA_Item(enc, &item_val.*);
+            try internal.encode_TAICancelledEUTRA_Item(enc, &item_val.*);
         }
     }.item);
 }
@@ -22,7 +23,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!TAICancelledEUTRA {
     b.setPath("TAICancelledEUTRA");
     return try runtime.decodeList(b, root.TAICancelledEUTRA_Item, 1, root.maxnoofTAIforWarning, false, struct {
         fn item(dec: *runtime.Decoder) runtime.Error!root.TAICancelledEUTRA_Item {
-            return try root.decode_TAICancelledEUTRA_Item(dec);
+            return try internal.decode_TAICancelledEUTRA_Item(dec);
         }
     }.item);
 }

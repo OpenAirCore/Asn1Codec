@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // DownlinkConfigCommonSIB is a SEQUENCE type
 pub const DownlinkConfigCommonSIB = struct {
@@ -16,20 +17,37 @@ pub const DownlinkConfigCommonSIB = struct {
     unknown_extension_raw: runtime.BitString = .{},
     pub fn useTypedExtensions(self: *@This()) void { self.unknown_extension_raw = .{}; }
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
@@ -40,13 +58,13 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const DownlinkConfigCommonSIB) runtim
     if (!has_extensions) has_extensions = v.initial_downlink_bwp_red_cap_r17 != null;
     try b.encodeBoolean(has_extensions);
     b.setPath("DownlinkConfigCommonSIB.frequencyInfoDL");
-    try root.encode_FrequencyInfoDL_SIB(b, &v.frequency_info_dl);
+    try internal.encode_FrequencyInfoDL_SIB(b, &v.frequency_info_dl);
     b.setPath("DownlinkConfigCommonSIB.initialDownlinkBWP");
-    try root.encode_BWP_DownlinkCommon(b, &v.initial_downlink_bwp);
+    try internal.encode_BWP_DownlinkCommon(b, &v.initial_downlink_bwp);
     b.setPath("DownlinkConfigCommonSIB.bcch-Config");
-    try root.encode_BCCH_Config(b, &v.bcch_config);
+    try internal.encode_BCCH_Config(b, &v.bcch_config);
     b.setPath("DownlinkConfigCommonSIB.pcch-Config");
-    try root.encode_PCCH_Config(b, &v.pcch_config);
+    try internal.encode_PCCH_Config(b, &v.pcch_config);
     if (has_extensions) {
         var ext_count: usize = 1;
         if (v.unknown_extension_payloads.len > ext_count) ext_count = v.unknown_extension_payloads.len;
@@ -75,14 +93,14 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const DownlinkConfigCommonSIB) runtim
                 group_payload_0.setPath("DownlinkConfigCommonSIB.pei-Config-r17");
                 if (v.pei_config_r17) |*val| {
                     runtime.ignore(val);
-                    try root.encode_PEI_Config_r17(group_payload_0, &val.*);
+                    try internal.encode_PEI_Config_r17(group_payload_0, &val.*);
                 }
             }
             if (v.initial_downlink_bwp_red_cap_r17 != null) {
                 group_payload_0.setPath("DownlinkConfigCommonSIB.initialDownlinkBWP-RedCap-r17");
                 if (v.initial_downlink_bwp_red_cap_r17) |*val| {
                     runtime.ignore(val);
-                    try root.encode_BWP_DownlinkCommon(group_payload_0, &val.*);
+                    try internal.encode_BWP_DownlinkCommon(group_payload_0, &val.*);
                 }
             }
             const _group_bytes = group_payload_0.bytes();
@@ -111,13 +129,13 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!DownlinkConfigCommonSIB {
     var v: DownlinkConfigCommonSIB = .{};
     const has_extensions = try b.decodeBoolean();
     b.setPath("DownlinkConfigCommonSIB.frequencyInfoDL");
-    v.frequency_info_dl = try root.decode_FrequencyInfoDL_SIB(b);
+    v.frequency_info_dl = try internal.decode_FrequencyInfoDL_SIB(b);
     b.setPath("DownlinkConfigCommonSIB.initialDownlinkBWP");
-    v.initial_downlink_bwp = try root.decode_BWP_DownlinkCommon(b);
+    v.initial_downlink_bwp = try internal.decode_BWP_DownlinkCommon(b);
     b.setPath("DownlinkConfigCommonSIB.bcch-Config");
-    v.bcch_config = try root.decode_BCCH_Config(b);
+    v.bcch_config = try internal.decode_BCCH_Config(b);
     b.setPath("DownlinkConfigCommonSIB.pcch-Config");
-    v.pcch_config = try root.decode_PCCH_Config(b);
+    v.pcch_config = try internal.decode_PCCH_Config(b);
     v.unknown_extension_payloads = &.{};
     v.unknown_extension_raw = .{};
     v.pei_config_r17 = null;
@@ -147,13 +165,13 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!DownlinkConfigCommonSIB {
                     const p_1 = try payload.decodeBoolean();
                     if (p_0) {
                         payload.setPath("DownlinkConfigCommonSIB.pei-Config-r17");
-                        v.pei_config_r17 = try root.decode_PEI_Config_r17(payload);
+                        v.pei_config_r17 = try internal.decode_PEI_Config_r17(payload);
                     } else {
                         v.pei_config_r17 = null;
                     }
                     if (p_1) {
                         payload.setPath("DownlinkConfigCommonSIB.initialDownlinkBWP-RedCap-r17");
-                        v.initial_downlink_bwp_red_cap_r17 = try root.decode_BWP_DownlinkCommon(payload);
+                        v.initial_downlink_bwp_red_cap_r17 = try internal.decode_BWP_DownlinkCommon(payload);
                     } else {
                         v.initial_downlink_bwp_red_cap_r17 = null;
                     }

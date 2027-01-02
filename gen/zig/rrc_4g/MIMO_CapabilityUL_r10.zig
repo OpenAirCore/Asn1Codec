@@ -3,20 +3,30 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // MIMO_CapabilityUL_r10 is an ENUMERATED type
-pub const MIMO_CapabilityUL_r10 = i64;
+pub const MIMO_CapabilityUL_r10 = enum(i64) {
+    two_layers = 0,
+    four_layers = 1,
+};
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const MIMO_CapabilityUL_r10) runtime.Error!void {
     b.setPath("MIMO_CapabilityUL_r10");
-    try b.encodeEnumerated(v.*, 2);
+    const _int: i64 = @intFromEnum(v.*);
+    try b.encodeEnumerated(_int, 2);
 }
 
 pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!MIMO_CapabilityUL_r10 {
     try b.enter();
     defer b.leave();
     b.setPath("MIMO_CapabilityUL_r10");
-    return try b.decodeEnumerated(2);
+    const _raw = try b.decodeEnumerated(2);
+    return switch (_raw) {
+        0 => .two_layers,
+        1 => .four_layers,
+        else => return b.fail(error.InvalidEnum),
+    };
 }
 
 pub fn validateImpl(v: *const MIMO_CapabilityUL_r10) runtime.Error!void { _ = v; }

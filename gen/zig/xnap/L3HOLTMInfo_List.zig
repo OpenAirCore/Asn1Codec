@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // L3HOLTMInfo_List is a SEQUENCE OF type
 pub const L3HOLTMInfo_List = []root.L3HOLTMInfo_Item;
@@ -11,7 +12,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const L3HOLTMInfo_List) runtime.Error
     b.setPath("L3HOLTMInfo_List");
     try runtime.encodeList(b, root.L3HOLTMInfo_Item, v.*, 1, root.maxnoofLTMCells, false, struct {
         fn item(enc: *runtime.Encoder, item_val: *const root.L3HOLTMInfo_Item) runtime.Error!void {
-            try root.encode_L3HOLTMInfo_Item(enc, &item_val.*);
+            try internal.encode_L3HOLTMInfo_Item(enc, &item_val.*);
         }
     }.item);
 }
@@ -22,7 +23,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!L3HOLTMInfo_List {
     b.setPath("L3HOLTMInfo_List");
     return try runtime.decodeList(b, root.L3HOLTMInfo_Item, 1, root.maxnoofLTMCells, false, struct {
         fn item(dec: *runtime.Decoder) runtime.Error!root.L3HOLTMInfo_Item {
-            return try root.decode_L3HOLTMInfo_Item(dec);
+            return try internal.decode_L3HOLTMInfo_Item(dec);
         }
     }.item);
 }

@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // PDUSessionResourceReleasedItemNot is a SEQUENCE type
 pub const PDUSessionResourceReleasedItemNot = struct {
@@ -13,28 +14,45 @@ pub const PDUSessionResourceReleasedItemNot = struct {
     ie_extensions: ?[]root.PDUSessionResourceReleasedItemNot_ExtIEs = null,
     unknown_extension_payloads: []?[]u8 = &.{},
     unknown_extension_raw: runtime.BitString = .{},
-    pub fn setPDUSessionResourceNotifyReleasedTransferRaw(self: *@This(), data: []const u8) runtime.Error!void { self.pdu_session_resource_notify_released_transfer_raw = data; self.pdu_session_resource_notify_released_transfer = null; }
+    pub fn setPDUSessionResourceNotifyReleasedTransferRaw(self: *@This(), data: []const u8) void { self.pdu_session_resource_notify_released_transfer_raw = data; self.pdu_session_resource_notify_released_transfer = null; }
     pub fn getPDUSessionResourceNotifyReleasedTransferRaw(self: *const @This()) ?[]const u8 { return self.pdu_session_resource_notify_released_transfer_raw; }
     pub fn usePDUSessionResourceNotifyReleasedTransferTyped(self: *@This()) void { self.pdu_session_resource_notify_released_transfer_raw = null; self.pdu_session_resource_notify_released_transfer_raw_decode_error = null; }
     pub fn PDUSessionResourceNotifyReleasedTransferDecodeError(self: *const @This()) ?runtime.Error { return self.pdu_session_resource_notify_released_transfer_raw_decode_error; }
-    pub fn setContainingRaw(self: *@This(), data: []const u8) runtime.Error!void { return self.setPDUSessionResourceNotifyReleasedTransferRaw(data); }
+    pub fn setContainingRaw(self: *@This(), data: []const u8) void { self.setPDUSessionResourceNotifyReleasedTransferRaw(data); }
     pub fn getContainingRaw(self: *const @This()) ?[]const u8 { return self.getPDUSessionResourceNotifyReleasedTransferRaw(); }
     pub fn useTypedExtensions(self: *@This()) void { self.unknown_extension_raw = .{}; }
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
@@ -44,14 +62,14 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const PDUSessionResourceReleasedItemN
     try b.encodeBoolean(has_extensions);
     try b.encodeBoolean(v.ie_extensions != null);
     b.setPath("PDUSessionResourceReleasedItemNot.pDUSessionID");
-    try root.encode_PDUSessionID(b, &v.pdu_session_id);
+    try internal.encode_PDUSessionID(b, &v.pdu_session_id);
     b.setPath("PDUSessionResourceReleasedItemNot.pDUSessionResourceNotifyReleasedTransfer");
     if (v.pdu_session_resource_notify_released_transfer == null and v.pdu_session_resource_notify_released_transfer_raw != null) {
         try b.encodeOctetString(v.pdu_session_resource_notify_released_transfer_raw.?, 0, -1);
     } else if (v.pdu_session_resource_notify_released_transfer) |typed_val| {
         var child_pdu_session_resource_notify_released_transfer = b.newChild();
         defer child_pdu_session_resource_notify_released_transfer.deinit();
-        try root.encode_PDUSessionResourceNotifyReleasedTransfer(&child_pdu_session_resource_notify_released_transfer, typed_val);
+        try internal.encode_PDUSessionResourceNotifyReleasedTransfer(&child_pdu_session_resource_notify_released_transfer, typed_val);
         try b.encodeOctetString(child_pdu_session_resource_notify_released_transfer.bytes(), 0, -1);
     } else {
         return b.fail(error.ConstraintViolation);
@@ -60,7 +78,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const PDUSessionResourceReleasedItemN
         b.setPath("PDUSessionResourceReleasedItemNot.iE-Extensions");
         if (v.ie_extensions) |*val| {
             runtime.ignore(val);
-            try runtime.encodeList(b, root.PDUSessionResourceReleasedItemNot_ExtIEs, val.*, 1, root.maxProtocolExtensions, false, root.encode_PDUSessionResourceReleasedItemNot_ExtIEs);
+            try runtime.encodeList(b, root.PDUSessionResourceReleasedItemNot_ExtIEs, val.*, 1, root.maxProtocolExtensions, false, internal.encode_PDUSessionResourceReleasedItemNot_ExtIEs);
         }
     }
     if (has_extensions) {
@@ -96,14 +114,14 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!PDUSessionResourceReleasedI
     const has_extensions = try b.decodeBoolean();
     const _p_2 = try b.decodeBoolean();
     b.setPath("PDUSessionResourceReleasedItemNot.pDUSessionID");
-    v.pdu_session_id = try root.decode_PDUSessionID(b);
+    v.pdu_session_id = try internal.decode_PDUSessionID(b);
     b.setPath("PDUSessionResourceReleasedItemNot.pDUSessionResourceNotifyReleasedTransfer");
     b.setPath("PDUSessionResourceReleasedItemNot.pDUSessionResourceNotifyReleasedTransfer");
     const data_pdu_session_resource_notify_released_transfer = try b.decodeOctetString(0, -1);
     v.pdu_session_resource_notify_released_transfer_raw = data_pdu_session_resource_notify_released_transfer;
     v.pdu_session_resource_notify_released_transfer_raw_decode_error = null;
     var payload_pdu_session_resource_notify_released_transfer = b.childNoDiag(data_pdu_session_resource_notify_released_transfer);
-    const ptr_pdu_session_resource_notify_released_transfer_val = root.decode_PDUSessionResourceNotifyReleasedTransfer(&payload_pdu_session_resource_notify_released_transfer) catch |err| blk: {
+    const ptr_pdu_session_resource_notify_released_transfer_val = internal.decode_PDUSessionResourceNotifyReleasedTransfer(&payload_pdu_session_resource_notify_released_transfer) catch |err| blk: {
             v.pdu_session_resource_notify_released_transfer_raw_decode_error = err;
             v.pdu_session_resource_notify_released_transfer = null;
         break :blk null;
@@ -117,7 +135,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!PDUSessionResourceReleasedI
     }
     if (_p_2) {
         b.setPath("PDUSessionResourceReleasedItemNot.iE-Extensions");
-        v.ie_extensions = try runtime.decodeList(b, root.PDUSessionResourceReleasedItemNot_ExtIEs, 1, root.maxProtocolExtensions, false, root.decode_PDUSessionResourceReleasedItemNot_ExtIEs);
+        v.ie_extensions = try runtime.decodeList(b, root.PDUSessionResourceReleasedItemNot_ExtIEs, 1, root.maxProtocolExtensions, false, internal.decode_PDUSessionResourceReleasedItemNot_ExtIEs);
     } else {
         v.ie_extensions = null;
     }

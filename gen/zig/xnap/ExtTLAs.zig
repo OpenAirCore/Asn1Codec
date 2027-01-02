@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // ExtTLAs is a SEQUENCE OF type
 pub const ExtTLAs = []root.ExtTLA_Item;
@@ -11,7 +12,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const ExtTLAs) runtime.Error!void {
     b.setPath("ExtTLAs");
     try runtime.encodeList(b, root.ExtTLA_Item, v.*, 1, root.maxnoofExtTLAs, false, struct {
         fn item(enc: *runtime.Encoder, item_val: *const root.ExtTLA_Item) runtime.Error!void {
-            try root.encode_ExtTLA_Item(enc, &item_val.*);
+            try internal.encode_ExtTLA_Item(enc, &item_val.*);
         }
     }.item);
 }
@@ -22,7 +23,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!ExtTLAs {
     b.setPath("ExtTLAs");
     return try runtime.decodeList(b, root.ExtTLA_Item, 1, root.maxnoofExtTLAs, false, struct {
         fn item(dec: *runtime.Decoder) runtime.Error!root.ExtTLA_Item {
-            return try root.decode_ExtTLA_Item(dec);
+            return try internal.decode_ExtTLA_Item(dec);
         }
     }.item);
 }

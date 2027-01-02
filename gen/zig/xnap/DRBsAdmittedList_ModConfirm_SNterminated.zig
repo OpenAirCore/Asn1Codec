@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // DRBsAdmittedList_ModConfirm_SNterminated is a SEQUENCE OF type
 pub const DRBsAdmittedList_ModConfirm_SNterminated = []root.DRBsAdmittedList_ModConfirm_SNterminated_Item;
@@ -11,7 +12,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const DRBsAdmittedList_ModConfirm_SNt
     b.setPath("DRBsAdmittedList_ModConfirm_SNterminated");
     try runtime.encodeList(b, root.DRBsAdmittedList_ModConfirm_SNterminated_Item, v.*, 1, root.maxnoofDRBs, false, struct {
         fn item(enc: *runtime.Encoder, item_val: *const root.DRBsAdmittedList_ModConfirm_SNterminated_Item) runtime.Error!void {
-            try root.encode_DRBsAdmittedList_ModConfirm_SNterminated_Item(enc, &item_val.*);
+            try internal.encode_DRBsAdmittedList_ModConfirm_SNterminated_Item(enc, &item_val.*);
         }
     }.item);
 }
@@ -22,7 +23,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!DRBsAdmittedList_ModConfirm
     b.setPath("DRBsAdmittedList_ModConfirm_SNterminated");
     return try runtime.decodeList(b, root.DRBsAdmittedList_ModConfirm_SNterminated_Item, 1, root.maxnoofDRBs, false, struct {
         fn item(dec: *runtime.Decoder) runtime.Error!root.DRBsAdmittedList_ModConfirm_SNterminated_Item {
-            return try root.decode_DRBsAdmittedList_ModConfirm_SNterminated_Item(dec);
+            return try internal.decode_DRBsAdmittedList_ModConfirm_SNterminated_Item(dec);
         }
     }.item);
 }

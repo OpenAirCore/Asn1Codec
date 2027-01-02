@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // NetworkTime_CellID_EUTRA is a SEQUENCE type
 pub const NetworkTime_CellID_EUTRA = struct {
@@ -14,20 +15,37 @@ pub const NetworkTime_CellID_EUTRA = struct {
     unknown_extension_raw: runtime.BitString = .{},
     pub fn useTypedExtensions(self: *@This()) void { self.unknown_extension_raw = .{}; }
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
@@ -43,11 +61,11 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const NetworkTime_CellID_EUTRA) runti
         b.setPath("NetworkTime_CellID_EUTRA.cellGlobalIdEUTRA");
         if (v.cell_global_id_eutra) |*val| {
             runtime.ignore(val);
-            try root.encode_CellGlobalIdEUTRA_AndUTRA(b, &val.*);
+            try internal.encode_CellGlobalIdEUTRA_AndUTRA(b, &val.*);
         }
     }
     b.setPath("NetworkTime_CellID_EUTRA.earfcn");
-    try root.encode_ARFCN_ValueEUTRA(b, &v.earfcn);
+    try internal.encode_ARFCN_ValueEUTRA(b, &v.earfcn);
     if (has_extensions) {
         var ext_count: usize = 1;
         if (v.unknown_extension_payloads.len > ext_count) ext_count = v.unknown_extension_payloads.len;
@@ -75,7 +93,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const NetworkTime_CellID_EUTRA) runti
                 group_payload_0.setPath("NetworkTime_CellID_EUTRA.earfcn-v9a0");
                 if (v.earfcn_v9a0) |*val| {
                     runtime.ignore(val);
-                    try root.encode_ARFCN_ValueEUTRA_v9a0(group_payload_0, &val.*);
+                    try internal.encode_ARFCN_ValueEUTRA_v9a0(group_payload_0, &val.*);
                 }
             }
             const _group_bytes = group_payload_0.bytes();
@@ -108,12 +126,12 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!NetworkTime_CellID_EUTRA {
     v.phys_cell_id = try b.decodeConstrainedInt(0, 503);
     if (_p_1) {
         b.setPath("NetworkTime_CellID_EUTRA.cellGlobalIdEUTRA");
-        v.cell_global_id_eutra = try root.decode_CellGlobalIdEUTRA_AndUTRA(b);
+        v.cell_global_id_eutra = try internal.decode_CellGlobalIdEUTRA_AndUTRA(b);
     } else {
         v.cell_global_id_eutra = null;
     }
     b.setPath("NetworkTime_CellID_EUTRA.earfcn");
-    v.earfcn = try root.decode_ARFCN_ValueEUTRA(b);
+    v.earfcn = try internal.decode_ARFCN_ValueEUTRA(b);
     v.unknown_extension_payloads = &.{};
     v.unknown_extension_raw = .{};
     v.earfcn_v9a0 = null;
@@ -141,7 +159,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!NetworkTime_CellID_EUTRA {
                     const p_0 = try payload.decodeBoolean();
                     if (p_0) {
                         payload.setPath("NetworkTime_CellID_EUTRA.earfcn-v9a0");
-                        v.earfcn_v9a0 = try root.decode_ARFCN_ValueEUTRA_v9a0(payload);
+                        v.earfcn_v9a0 = try internal.decode_ARFCN_ValueEUTRA_v9a0(payload);
                     } else {
                         v.earfcn_v9a0 = null;
                     }

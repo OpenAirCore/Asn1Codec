@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // UserLocationInformation is a CHOICE type
 pub const UserLocationInformation = union(enum) {
@@ -12,20 +13,37 @@ pub const UserLocationInformation = union(enum) {
     user_location_information_n3_iwf: *root.UserLocationInformationN3IWF,
     choice_extensions: []root.UserLocationInformation_ExtIEs,
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
@@ -47,28 +65,28 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const UserLocationInformation) runtim
             runtime.ignore(payload);
             try b.encodeEnumerated(0, 4);
             b.setPath("UserLocationInformation.userLocationInformationEUTRA");
-            try root.encode_UserLocationInformationEUTRA(b, &payload.*);
+            try internal.encode_UserLocationInformationEUTRA(b, &payload.*);
             return;
         },
         .user_location_information_nr => |payload| {
             runtime.ignore(payload);
             try b.encodeEnumerated(1, 4);
             b.setPath("UserLocationInformation.userLocationInformationNR");
-            try root.encode_UserLocationInformationNR(b, &payload.*);
+            try internal.encode_UserLocationInformationNR(b, &payload.*);
             return;
         },
         .user_location_information_n3_iwf => |payload| {
             runtime.ignore(payload);
             try b.encodeEnumerated(2, 4);
             b.setPath("UserLocationInformation.userLocationInformationN3IWF");
-            try root.encode_UserLocationInformationN3IWF(b, &payload.*);
+            try internal.encode_UserLocationInformationN3IWF(b, &payload.*);
             return;
         },
         .choice_extensions => |payload| {
             runtime.ignore(payload);
             try b.encodeEnumerated(3, 4);
             b.setPath("UserLocationInformation.choice-Extensions");
-            try runtime.encodeList(b, root.UserLocationInformation_ExtIEs, payload, 0, -1, false, root.encode_UserLocationInformation_ExtIEs);
+            try runtime.encodeList(b, root.UserLocationInformation_ExtIEs, payload, 0, -1, false, internal.encode_UserLocationInformation_ExtIEs);
             return;
         },
     }
@@ -83,7 +101,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!UserLocationInformation {
         0 => {
             b.setPath("UserLocationInformation.userLocationInformationEUTRA");
             var _val: root.UserLocationInformationEUTRA = undefined;
-            _val = try root.decode_UserLocationInformationEUTRA(b);
+            _val = try internal.decode_UserLocationInformationEUTRA(b);
             const _ptr = try b.create(root.UserLocationInformationEUTRA);
             _ptr.* = _val;
             return .{ .user_location_information_eutra = _ptr };
@@ -91,7 +109,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!UserLocationInformation {
         1 => {
             b.setPath("UserLocationInformation.userLocationInformationNR");
             var _val: root.UserLocationInformationNR = undefined;
-            _val = try root.decode_UserLocationInformationNR(b);
+            _val = try internal.decode_UserLocationInformationNR(b);
             const _ptr = try b.create(root.UserLocationInformationNR);
             _ptr.* = _val;
             return .{ .user_location_information_nr = _ptr };
@@ -99,7 +117,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!UserLocationInformation {
         2 => {
             b.setPath("UserLocationInformation.userLocationInformationN3IWF");
             var _val: root.UserLocationInformationN3IWF = undefined;
-            _val = try root.decode_UserLocationInformationN3IWF(b);
+            _val = try internal.decode_UserLocationInformationN3IWF(b);
             const _ptr = try b.create(root.UserLocationInformationN3IWF);
             _ptr.* = _val;
             return .{ .user_location_information_n3_iwf = _ptr };
@@ -107,7 +125,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!UserLocationInformation {
         3 => {
             b.setPath("UserLocationInformation.choice-Extensions");
             var _val: []root.UserLocationInformation_ExtIEs = undefined;
-            _val = try runtime.decodeList(b, root.UserLocationInformation_ExtIEs, 0, -1, false, root.decode_UserLocationInformation_ExtIEs);
+            _val = try runtime.decodeList(b, root.UserLocationInformation_ExtIEs, 0, -1, false, internal.decode_UserLocationInformation_ExtIEs);
             return .{ .choice_extensions = _val };
         },
         else => return b.fail(error.ConstraintViolation),

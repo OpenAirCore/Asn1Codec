@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // NGRAN_CellReportList is a SEQUENCE OF type
 pub const NGRAN_CellReportList = []root.NGRAN_CellReportItem;
@@ -11,7 +12,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const NGRAN_CellReportList) runtime.E
     b.setPath("NGRAN_CellReportList");
     try runtime.encodeList(b, root.NGRAN_CellReportItem, v.*, 1, root.maxnoofReportedCells, false, struct {
         fn item(enc: *runtime.Encoder, item_val: *const root.NGRAN_CellReportItem) runtime.Error!void {
-            try root.encode_NGRAN_CellReportItem(enc, &item_val.*);
+            try internal.encode_NGRAN_CellReportItem(enc, &item_val.*);
         }
     }.item);
 }
@@ -22,7 +23,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!NGRAN_CellReportList {
     b.setPath("NGRAN_CellReportList");
     return try runtime.decodeList(b, root.NGRAN_CellReportItem, 1, root.maxnoofReportedCells, false, struct {
         fn item(dec: *runtime.Decoder) runtime.Error!root.NGRAN_CellReportItem {
-            return try root.decode_NGRAN_CellReportItem(dec);
+            return try internal.decode_NGRAN_CellReportItem(dec);
         }
     }.item);
 }

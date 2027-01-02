@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // DUtoCUTAInformation_List is a SEQUENCE OF type
 pub const DUtoCUTAInformation_List = []root.DUtoCUTAInformation_Item;
@@ -11,7 +12,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const DUtoCUTAInformation_List) runti
     b.setPath("DUtoCUTAInformation_List");
     try runtime.encodeList(b, root.DUtoCUTAInformation_Item, v.*, 1, root.maxnoofTAList, false, struct {
         fn item(enc: *runtime.Encoder, item_val: *const root.DUtoCUTAInformation_Item) runtime.Error!void {
-            try root.encode_DUtoCUTAInformation_Item(enc, &item_val.*);
+            try internal.encode_DUtoCUTAInformation_Item(enc, &item_val.*);
         }
     }.item);
 }
@@ -22,7 +23,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!DUtoCUTAInformation_List {
     b.setPath("DUtoCUTAInformation_List");
     return try runtime.decodeList(b, root.DUtoCUTAInformation_Item, 1, root.maxnoofTAList, false, struct {
         fn item(dec: *runtime.Decoder) runtime.Error!root.DUtoCUTAInformation_Item {
-            return try root.decode_DUtoCUTAInformation_Item(dec);
+            return try internal.decode_DUtoCUTAInformation_Item(dec);
         }
     }.item);
 }

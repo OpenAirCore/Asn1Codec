@@ -3,21 +3,33 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
+
+pub const FeatureSetDownlink_ScalingFactor = enum(i64) { f0p4 = 0, f0p75 = 1, f0p8 = 2, };
+pub const FeatureSetDownlink_Dummy8 = enum(i64) { supported = 0, };
+pub const FeatureSetDownlink_ScellWithoutSSB = enum(i64) { supported = 0, };
+pub const FeatureSetDownlink_Csi_RS_MeasSCellWithoutSSB = enum(i64) { supported = 0, };
+pub const FeatureSetDownlink_Dummy1 = enum(i64) { supported = 0, };
+pub const FeatureSetDownlink_Type1_3_CSS = enum(i64) { supported = 0, };
+pub const FeatureSetDownlink_Pdcch_MonitoringAnyOccasions = enum(i64) { without_dci_gap = 0, with_dci_gap = 1, };
+pub const FeatureSetDownlink_Dummy2 = enum(i64) { supported = 0, };
+pub const FeatureSetDownlink_Ue_SpecificUL_DL_Assignment = enum(i64) { supported = 0, };
+pub const FeatureSetDownlink_SearchSpaceSharingCA_DL = enum(i64) { supported = 0, };
 
 // FeatureSetDownlink is a SEQUENCE type
 pub const FeatureSetDownlink = struct {
     feature_set_list_per_downlink_cc: []root.FeatureSetDownlinkPerCC_Id = &.{},
     intra_band_freq_separation_dl: ?root.FreqSeparationClass = null,
-    scaling_factor: ?i64 = null,
-    dummy8: ?i64 = null,
-    scell_without_ssb: ?i64 = null,
-    csi_rs_meas_s_cell_without_ssb: ?i64 = null,
-    dummy1: ?i64 = null,
-    type1_3_css: ?i64 = null,
-    pdcch_monitoring_any_occasions: ?i64 = null,
-    dummy2: ?i64 = null,
-    ue_specific_ul_dl_assignment: ?i64 = null,
-    search_space_sharing_ca_dl: ?i64 = null,
+    scaling_factor: ?FeatureSetDownlink_ScalingFactor = null,
+    dummy8: ?FeatureSetDownlink_Dummy8 = null,
+    scell_without_ssb: ?FeatureSetDownlink_ScellWithoutSSB = null,
+    csi_rs_meas_s_cell_without_ssb: ?FeatureSetDownlink_Csi_RS_MeasSCellWithoutSSB = null,
+    dummy1: ?FeatureSetDownlink_Dummy1 = null,
+    type1_3_css: ?FeatureSetDownlink_Type1_3_CSS = null,
+    pdcch_monitoring_any_occasions: ?FeatureSetDownlink_Pdcch_MonitoringAnyOccasions = null,
+    dummy2: ?FeatureSetDownlink_Dummy2 = null,
+    ue_specific_ul_dl_assignment: ?FeatureSetDownlink_Ue_SpecificUL_DL_Assignment = null,
+    search_space_sharing_ca_dl: ?FeatureSetDownlink_SearchSpaceSharingCA_DL = null,
     time_duration_for_qcl: ?root.FeatureSetDownlink_TimeDurationForQCL = null,
     pdsch_processing_type1_different_tb_per_slot: ?root.FeatureSetDownlink_Pdsch_ProcessingType1_DifferentTB_PerSlot = null,
     dummy3: ?root.DummyA = null,
@@ -26,20 +38,37 @@ pub const FeatureSetDownlink = struct {
     dummy6: ?[]root.DummyD = null,
     dummy7: ?[]root.DummyE = null,
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
@@ -64,131 +93,141 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const FeatureSetDownlink) runtime.Err
     try b.encodeBoolean(v.dummy6 != null);
     try b.encodeBoolean(v.dummy7 != null);
     b.setPath("FeatureSetDownlink.featureSetListPerDownlinkCC");
-    try runtime.encodeList(b, root.FeatureSetDownlinkPerCC_Id, v.feature_set_list_per_downlink_cc, 1, root.maxNrofServingCells, false, root.encode_FeatureSetDownlinkPerCC_Id);
+    try runtime.encodeList(b, root.FeatureSetDownlinkPerCC_Id, v.feature_set_list_per_downlink_cc, 1, root.maxNrofServingCells, false, internal.encode_FeatureSetDownlinkPerCC_Id);
     if (v.intra_band_freq_separation_dl != null) {
         b.setPath("FeatureSetDownlink.intraBandFreqSeparationDL");
         if (v.intra_band_freq_separation_dl) |*val| {
             runtime.ignore(val);
-            try root.encode_FreqSeparationClass(b, &val.*);
+            try internal.encode_FreqSeparationClass(b, &val.*);
         }
     }
     if (v.scaling_factor != null) {
         b.setPath("FeatureSetDownlink.scalingFactor");
         if (v.scaling_factor) |*val| {
             runtime.ignore(val);
-            try b.encodeEnumerated(@as(i64, val.*), 3);
+            const _enum_int_817: i64 = @intFromEnum(val.*);
+            try b.encodeEnumerated(_enum_int_817, 3);
         }
     }
     if (v.dummy8 != null) {
         b.setPath("FeatureSetDownlink.dummy8");
         if (v.dummy8) |*val| {
             runtime.ignore(val);
-            try b.encodeEnumerated(@as(i64, val.*), 1);
+            const _enum_int_818: i64 = @intFromEnum(val.*);
+            try b.encodeEnumerated(_enum_int_818, 1);
         }
     }
     if (v.scell_without_ssb != null) {
         b.setPath("FeatureSetDownlink.scellWithoutSSB");
         if (v.scell_without_ssb) |*val| {
             runtime.ignore(val);
-            try b.encodeEnumerated(@as(i64, val.*), 1);
+            const _enum_int_819: i64 = @intFromEnum(val.*);
+            try b.encodeEnumerated(_enum_int_819, 1);
         }
     }
     if (v.csi_rs_meas_s_cell_without_ssb != null) {
         b.setPath("FeatureSetDownlink.csi-RS-MeasSCellWithoutSSB");
         if (v.csi_rs_meas_s_cell_without_ssb) |*val| {
             runtime.ignore(val);
-            try b.encodeEnumerated(@as(i64, val.*), 1);
+            const _enum_int_820: i64 = @intFromEnum(val.*);
+            try b.encodeEnumerated(_enum_int_820, 1);
         }
     }
     if (v.dummy1 != null) {
         b.setPath("FeatureSetDownlink.dummy1");
         if (v.dummy1) |*val| {
             runtime.ignore(val);
-            try b.encodeEnumerated(@as(i64, val.*), 1);
+            const _enum_int_821: i64 = @intFromEnum(val.*);
+            try b.encodeEnumerated(_enum_int_821, 1);
         }
     }
     if (v.type1_3_css != null) {
         b.setPath("FeatureSetDownlink.type1-3-CSS");
         if (v.type1_3_css) |*val| {
             runtime.ignore(val);
-            try b.encodeEnumerated(@as(i64, val.*), 1);
+            const _enum_int_822: i64 = @intFromEnum(val.*);
+            try b.encodeEnumerated(_enum_int_822, 1);
         }
     }
     if (v.pdcch_monitoring_any_occasions != null) {
         b.setPath("FeatureSetDownlink.pdcch-MonitoringAnyOccasions");
         if (v.pdcch_monitoring_any_occasions) |*val| {
             runtime.ignore(val);
-            try b.encodeEnumerated(@as(i64, val.*), 2);
+            const _enum_int_823: i64 = @intFromEnum(val.*);
+            try b.encodeEnumerated(_enum_int_823, 2);
         }
     }
     if (v.dummy2 != null) {
         b.setPath("FeatureSetDownlink.dummy2");
         if (v.dummy2) |*val| {
             runtime.ignore(val);
-            try b.encodeEnumerated(@as(i64, val.*), 1);
+            const _enum_int_824: i64 = @intFromEnum(val.*);
+            try b.encodeEnumerated(_enum_int_824, 1);
         }
     }
     if (v.ue_specific_ul_dl_assignment != null) {
         b.setPath("FeatureSetDownlink.ue-SpecificUL-DL-Assignment");
         if (v.ue_specific_ul_dl_assignment) |*val| {
             runtime.ignore(val);
-            try b.encodeEnumerated(@as(i64, val.*), 1);
+            const _enum_int_825: i64 = @intFromEnum(val.*);
+            try b.encodeEnumerated(_enum_int_825, 1);
         }
     }
     if (v.search_space_sharing_ca_dl != null) {
         b.setPath("FeatureSetDownlink.searchSpaceSharingCA-DL");
         if (v.search_space_sharing_ca_dl) |*val| {
             runtime.ignore(val);
-            try b.encodeEnumerated(@as(i64, val.*), 1);
+            const _enum_int_826: i64 = @intFromEnum(val.*);
+            try b.encodeEnumerated(_enum_int_826, 1);
         }
     }
     if (v.time_duration_for_qcl != null) {
         b.setPath("FeatureSetDownlink.timeDurationForQCL");
         if (v.time_duration_for_qcl) |*val| {
             runtime.ignore(val);
-            try root.encode_FeatureSetDownlink_TimeDurationForQCL(b, &val.*);
+            try internal.encode_FeatureSetDownlink_TimeDurationForQCL(b, &val.*);
         }
     }
     if (v.pdsch_processing_type1_different_tb_per_slot != null) {
         b.setPath("FeatureSetDownlink.pdsch-ProcessingType1-DifferentTB-PerSlot");
         if (v.pdsch_processing_type1_different_tb_per_slot) |*val| {
             runtime.ignore(val);
-            try root.encode_FeatureSetDownlink_Pdsch_ProcessingType1_DifferentTB_PerSlot(b, &val.*);
+            try internal.encode_FeatureSetDownlink_Pdsch_ProcessingType1_DifferentTB_PerSlot(b, &val.*);
         }
     }
     if (v.dummy3 != null) {
         b.setPath("FeatureSetDownlink.dummy3");
         if (v.dummy3) |*val| {
             runtime.ignore(val);
-            try root.encode_DummyA(b, &val.*);
+            try internal.encode_DummyA(b, &val.*);
         }
     }
     if (v.dummy4 != null) {
         b.setPath("FeatureSetDownlink.dummy4");
         if (v.dummy4) |*val| {
             runtime.ignore(val);
-            try runtime.encodeList(b, root.DummyB, val.*, 1, root.maxNrofCodebooks, false, root.encode_DummyB);
+            try runtime.encodeList(b, root.DummyB, val.*, 1, root.maxNrofCodebooks, false, internal.encode_DummyB);
         }
     }
     if (v.dummy5 != null) {
         b.setPath("FeatureSetDownlink.dummy5");
         if (v.dummy5) |*val| {
             runtime.ignore(val);
-            try runtime.encodeList(b, root.DummyC, val.*, 1, root.maxNrofCodebooks, false, root.encode_DummyC);
+            try runtime.encodeList(b, root.DummyC, val.*, 1, root.maxNrofCodebooks, false, internal.encode_DummyC);
         }
     }
     if (v.dummy6 != null) {
         b.setPath("FeatureSetDownlink.dummy6");
         if (v.dummy6) |*val| {
             runtime.ignore(val);
-            try runtime.encodeList(b, root.DummyD, val.*, 1, root.maxNrofCodebooks, false, root.encode_DummyD);
+            try runtime.encodeList(b, root.DummyD, val.*, 1, root.maxNrofCodebooks, false, internal.encode_DummyD);
         }
     }
     if (v.dummy7 != null) {
         b.setPath("FeatureSetDownlink.dummy7");
         if (v.dummy7) |*val| {
             runtime.ignore(val);
-            try runtime.encodeList(b, root.DummyE, val.*, 1, root.maxNrofCodebooks, false, root.encode_DummyE);
+            try runtime.encodeList(b, root.DummyE, val.*, 1, root.maxNrofCodebooks, false, internal.encode_DummyE);
         }
     }
 }
@@ -217,112 +256,112 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!FeatureSetDownlink {
     const _p_17 = try b.decodeBoolean();
     const _p_18 = try b.decodeBoolean();
     b.setPath("FeatureSetDownlink.featureSetListPerDownlinkCC");
-    v.feature_set_list_per_downlink_cc = try runtime.decodeList(b, root.FeatureSetDownlinkPerCC_Id, 1, root.maxNrofServingCells, false, root.decode_FeatureSetDownlinkPerCC_Id);
+    v.feature_set_list_per_downlink_cc = try runtime.decodeList(b, root.FeatureSetDownlinkPerCC_Id, 1, root.maxNrofServingCells, false, internal.decode_FeatureSetDownlinkPerCC_Id);
     if (_p_1) {
         b.setPath("FeatureSetDownlink.intraBandFreqSeparationDL");
-        v.intra_band_freq_separation_dl = try root.decode_FreqSeparationClass(b);
+        v.intra_band_freq_separation_dl = try internal.decode_FreqSeparationClass(b);
     } else {
         v.intra_band_freq_separation_dl = null;
     }
     if (_p_2) {
         b.setPath("FeatureSetDownlink.scalingFactor");
-        v.scaling_factor = try b.decodeEnumerated(3);
+        v.scaling_factor = @enumFromInt(try b.decodeEnumerated(3));
     } else {
         v.scaling_factor = null;
     }
     if (_p_3) {
         b.setPath("FeatureSetDownlink.dummy8");
-        v.dummy8 = try b.decodeEnumerated(1);
+        v.dummy8 = @enumFromInt(try b.decodeEnumerated(1));
     } else {
         v.dummy8 = null;
     }
     if (_p_4) {
         b.setPath("FeatureSetDownlink.scellWithoutSSB");
-        v.scell_without_ssb = try b.decodeEnumerated(1);
+        v.scell_without_ssb = @enumFromInt(try b.decodeEnumerated(1));
     } else {
         v.scell_without_ssb = null;
     }
     if (_p_5) {
         b.setPath("FeatureSetDownlink.csi-RS-MeasSCellWithoutSSB");
-        v.csi_rs_meas_s_cell_without_ssb = try b.decodeEnumerated(1);
+        v.csi_rs_meas_s_cell_without_ssb = @enumFromInt(try b.decodeEnumerated(1));
     } else {
         v.csi_rs_meas_s_cell_without_ssb = null;
     }
     if (_p_6) {
         b.setPath("FeatureSetDownlink.dummy1");
-        v.dummy1 = try b.decodeEnumerated(1);
+        v.dummy1 = @enumFromInt(try b.decodeEnumerated(1));
     } else {
         v.dummy1 = null;
     }
     if (_p_7) {
         b.setPath("FeatureSetDownlink.type1-3-CSS");
-        v.type1_3_css = try b.decodeEnumerated(1);
+        v.type1_3_css = @enumFromInt(try b.decodeEnumerated(1));
     } else {
         v.type1_3_css = null;
     }
     if (_p_8) {
         b.setPath("FeatureSetDownlink.pdcch-MonitoringAnyOccasions");
-        v.pdcch_monitoring_any_occasions = try b.decodeEnumerated(2);
+        v.pdcch_monitoring_any_occasions = @enumFromInt(try b.decodeEnumerated(2));
     } else {
         v.pdcch_monitoring_any_occasions = null;
     }
     if (_p_9) {
         b.setPath("FeatureSetDownlink.dummy2");
-        v.dummy2 = try b.decodeEnumerated(1);
+        v.dummy2 = @enumFromInt(try b.decodeEnumerated(1));
     } else {
         v.dummy2 = null;
     }
     if (_p_10) {
         b.setPath("FeatureSetDownlink.ue-SpecificUL-DL-Assignment");
-        v.ue_specific_ul_dl_assignment = try b.decodeEnumerated(1);
+        v.ue_specific_ul_dl_assignment = @enumFromInt(try b.decodeEnumerated(1));
     } else {
         v.ue_specific_ul_dl_assignment = null;
     }
     if (_p_11) {
         b.setPath("FeatureSetDownlink.searchSpaceSharingCA-DL");
-        v.search_space_sharing_ca_dl = try b.decodeEnumerated(1);
+        v.search_space_sharing_ca_dl = @enumFromInt(try b.decodeEnumerated(1));
     } else {
         v.search_space_sharing_ca_dl = null;
     }
     if (_p_12) {
         b.setPath("FeatureSetDownlink.timeDurationForQCL");
-        v.time_duration_for_qcl = try root.decode_FeatureSetDownlink_TimeDurationForQCL(b);
+        v.time_duration_for_qcl = try internal.decode_FeatureSetDownlink_TimeDurationForQCL(b);
     } else {
         v.time_duration_for_qcl = null;
     }
     if (_p_13) {
         b.setPath("FeatureSetDownlink.pdsch-ProcessingType1-DifferentTB-PerSlot");
-        v.pdsch_processing_type1_different_tb_per_slot = try root.decode_FeatureSetDownlink_Pdsch_ProcessingType1_DifferentTB_PerSlot(b);
+        v.pdsch_processing_type1_different_tb_per_slot = try internal.decode_FeatureSetDownlink_Pdsch_ProcessingType1_DifferentTB_PerSlot(b);
     } else {
         v.pdsch_processing_type1_different_tb_per_slot = null;
     }
     if (_p_14) {
         b.setPath("FeatureSetDownlink.dummy3");
-        v.dummy3 = try root.decode_DummyA(b);
+        v.dummy3 = try internal.decode_DummyA(b);
     } else {
         v.dummy3 = null;
     }
     if (_p_15) {
         b.setPath("FeatureSetDownlink.dummy4");
-        v.dummy4 = try runtime.decodeList(b, root.DummyB, 1, root.maxNrofCodebooks, false, root.decode_DummyB);
+        v.dummy4 = try runtime.decodeList(b, root.DummyB, 1, root.maxNrofCodebooks, false, internal.decode_DummyB);
     } else {
         v.dummy4 = null;
     }
     if (_p_16) {
         b.setPath("FeatureSetDownlink.dummy5");
-        v.dummy5 = try runtime.decodeList(b, root.DummyC, 1, root.maxNrofCodebooks, false, root.decode_DummyC);
+        v.dummy5 = try runtime.decodeList(b, root.DummyC, 1, root.maxNrofCodebooks, false, internal.decode_DummyC);
     } else {
         v.dummy5 = null;
     }
     if (_p_17) {
         b.setPath("FeatureSetDownlink.dummy6");
-        v.dummy6 = try runtime.decodeList(b, root.DummyD, 1, root.maxNrofCodebooks, false, root.decode_DummyD);
+        v.dummy6 = try runtime.decodeList(b, root.DummyD, 1, root.maxNrofCodebooks, false, internal.decode_DummyD);
     } else {
         v.dummy6 = null;
     }
     if (_p_18) {
         b.setPath("FeatureSetDownlink.dummy7");
-        v.dummy7 = try runtime.decodeList(b, root.DummyE, 1, root.maxNrofCodebooks, false, root.decode_DummyE);
+        v.dummy7 = try runtime.decodeList(b, root.DummyE, 1, root.maxNrofCodebooks, false, internal.decode_DummyE);
     } else {
         v.dummy7 = null;
     }

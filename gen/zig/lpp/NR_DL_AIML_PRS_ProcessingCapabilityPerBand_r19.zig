@@ -3,41 +3,66 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
+
+pub const NR_DL_AIML_PRS_ProcessingCapabilityPerBand_r19_Prs_ProcessingWindowType1A_r19 = enum(i64) { option1 = 0, option2 = 1, option3 = 2, };
+pub const NR_DL_AIML_PRS_ProcessingCapabilityPerBand_r19_Prs_ProcessingWindowType1B_r19 = enum(i64) { option1 = 0, option2 = 1, option3 = 2, };
+pub const NR_DL_AIML_PRS_ProcessingCapabilityPerBand_r19_Prs_ProcessingWindowType2_r19 = enum(i64) { option1 = 0, option2 = 1, option3 = 2, };
+pub const NR_DL_AIML_PRS_ProcessingCapabilityPerBand_r19_SupportOfPRS_BWA_WithTwoPFL_Combination_r19 = enum(i64) { supported = 0, };
+pub const NR_DL_AIML_PRS_ProcessingCapabilityPerBand_r19_SupportedDL_PRS_ProcessingSamples_r19 = enum(i64) { supported = 0, };
+pub const NR_DL_AIML_PRS_ProcessingCapabilityPerBand_r19_SupportedLowerRxBeamSweepingFactor_FR2_r19 = enum(i64) { n1 = 0, n2 = 1, n4 = 2, n6 = 3, };
 
 // NR_DL_AIML_PRS_ProcessingCapabilityPerBand_r19 is a SEQUENCE type
 pub const NR_DL_AIML_PRS_ProcessingCapabilityPerBand_r19 = struct {
     freq_band_indicator_nr_r19: root.FreqBandIndicatorNR_r16 = 0,
     nr_dl_aiml_prs_processing_capability_r19: root.NR_DL_AIML_PRS_ProcessingCapabilityElement_r19 = .{},
-    prs_processing_window_type1_a_r19: ?i64 = null,
-    prs_processing_window_type1_b_r19: ?i64 = null,
-    prs_processing_window_type2_r19: ?i64 = null,
+    prs_processing_window_type1_a_r19: ?NR_DL_AIML_PRS_ProcessingCapabilityPerBand_r19_Prs_ProcessingWindowType1A_r19 = null,
+    prs_processing_window_type1_b_r19: ?NR_DL_AIML_PRS_ProcessingCapabilityPerBand_r19_Prs_ProcessingWindowType1B_r19 = null,
+    prs_processing_window_type2_r19: ?NR_DL_AIML_PRS_ProcessingCapabilityPerBand_r19_Prs_ProcessingWindowType2_r19 = null,
     prs_processing_capability_outside_m_gin_ppw_r19: ?[]root.PRS_ProcessingCapabilityOutsideMGinPPWperType_r19 = null,
     prs_bwa_two_contiguous_intraband_in_mg_rrc_connected_r19: ?root.PRS_BWA_TwoContiguousIntrabandInMG_r19 = null,
     prs_bwa_three_contiguous_intraband_in_mg_rrc_connected_r19: ?root.PRS_BWA_ThreeContiguousIntrabandInMG_r19 = null,
-    support_of_prs_bwa_with_two_pfl_combination_r19: ?i64 = null,
+    support_of_prs_bwa_with_two_pfl_combination_r19: ?NR_DL_AIML_PRS_ProcessingCapabilityPerBand_r19_SupportOfPRS_BWA_WithTwoPFL_Combination_r19 = null,
     nr_dl_aiml_prs_processing_capability_rrc_inactive_r19: ?root.NR_DL_AIML_PRS_ProcessingCapability_RRC_Inactive_r19 = null,
     prs_bwa_two_contiguous_intraband_rrc_idle_and_inactive_r19: ?root.PRS_BWA_TwoContiguousIntrabandInMG_r19 = null,
     prs_bwa_three_contiguous_intraband_rrc_idle_and_inactive_r19: ?root.PRS_BWA_ThreeContiguousIntrabandInMG_r19 = null,
-    supported_dl_prs_processing_samples_r19: ?i64 = null,
-    supported_lower_rx_beam_sweeping_factor_fr2_r19: ?i64 = null,
+    supported_dl_prs_processing_samples_r19: ?NR_DL_AIML_PRS_ProcessingCapabilityPerBand_r19_SupportedDL_PRS_ProcessingSamples_r19 = null,
+    supported_lower_rx_beam_sweeping_factor_fr2_r19: ?NR_DL_AIML_PRS_ProcessingCapabilityPerBand_r19_SupportedLowerRxBeamSweepingFactor_FR2_r19 = null,
     unknown_extension_payloads: []?[]u8 = &.{},
     unknown_extension_raw: runtime.BitString = .{},
     pub fn useTypedExtensions(self: *@This()) void { self.unknown_extension_raw = .{}; }
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
@@ -58,77 +83,81 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const NR_DL_AIML_PRS_ProcessingCapabi
     try b.encodeBoolean(v.prs_bwa_two_contiguous_intraband_rrc_idle_and_inactive_r19 != null);
     try b.encodeBoolean(v.prs_bwa_three_contiguous_intraband_rrc_idle_and_inactive_r19 != null);
     b.setPath("NR_DL_AIML_PRS_ProcessingCapabilityPerBand_r19.freqBandIndicatorNR-r19");
-    try root.encode_FreqBandIndicatorNR_r16(b, &v.freq_band_indicator_nr_r19);
+    try internal.encode_FreqBandIndicatorNR_r16(b, &v.freq_band_indicator_nr_r19);
     b.setPath("NR_DL_AIML_PRS_ProcessingCapabilityPerBand_r19.nr-dl-aiml-prs-ProcessingCapability-r19");
-    try root.encode_NR_DL_AIML_PRS_ProcessingCapabilityElement_r19(b, &v.nr_dl_aiml_prs_processing_capability_r19);
+    try internal.encode_NR_DL_AIML_PRS_ProcessingCapabilityElement_r19(b, &v.nr_dl_aiml_prs_processing_capability_r19);
     if (v.prs_processing_window_type1_a_r19 != null) {
         b.setPath("NR_DL_AIML_PRS_ProcessingCapabilityPerBand_r19.prs-ProcessingWindowType1A-r19");
         if (v.prs_processing_window_type1_a_r19) |*val| {
             runtime.ignore(val);
-            try b.encodeEnumerated(@as(i64, val.*), 3);
+            const _enum_int_751: i64 = @intFromEnum(val.*);
+            try b.encodeEnumerated(_enum_int_751, 3);
         }
     }
     if (v.prs_processing_window_type1_b_r19 != null) {
         b.setPath("NR_DL_AIML_PRS_ProcessingCapabilityPerBand_r19.prs-ProcessingWindowType1B-r19");
         if (v.prs_processing_window_type1_b_r19) |*val| {
             runtime.ignore(val);
-            try b.encodeEnumerated(@as(i64, val.*), 3);
+            const _enum_int_752: i64 = @intFromEnum(val.*);
+            try b.encodeEnumerated(_enum_int_752, 3);
         }
     }
     if (v.prs_processing_window_type2_r19 != null) {
         b.setPath("NR_DL_AIML_PRS_ProcessingCapabilityPerBand_r19.prs-ProcessingWindowType2-r19");
         if (v.prs_processing_window_type2_r19) |*val| {
             runtime.ignore(val);
-            try b.encodeEnumerated(@as(i64, val.*), 3);
+            const _enum_int_753: i64 = @intFromEnum(val.*);
+            try b.encodeEnumerated(_enum_int_753, 3);
         }
     }
     if (v.prs_processing_capability_outside_m_gin_ppw_r19 != null) {
         b.setPath("NR_DL_AIML_PRS_ProcessingCapabilityPerBand_r19.prs-ProcessingCapabilityOutsideMGinPPW-r19");
         if (v.prs_processing_capability_outside_m_gin_ppw_r19) |*val| {
             runtime.ignore(val);
-            try runtime.encodeList(b, root.PRS_ProcessingCapabilityOutsideMGinPPWperType_r19, val.*, 1, 3, false, root.encode_PRS_ProcessingCapabilityOutsideMGinPPWperType_r19);
+            try runtime.encodeList(b, root.PRS_ProcessingCapabilityOutsideMGinPPWperType_r19, val.*, 1, 3, false, internal.encode_PRS_ProcessingCapabilityOutsideMGinPPWperType_r19);
         }
     }
     if (v.prs_bwa_two_contiguous_intraband_in_mg_rrc_connected_r19 != null) {
         b.setPath("NR_DL_AIML_PRS_ProcessingCapabilityPerBand_r19.prs-BWA-TwoContiguousIntrabandInMG-RRC-Connected-r19");
         if (v.prs_bwa_two_contiguous_intraband_in_mg_rrc_connected_r19) |*val| {
             runtime.ignore(val);
-            try root.encode_PRS_BWA_TwoContiguousIntrabandInMG_r19(b, &val.*);
+            try internal.encode_PRS_BWA_TwoContiguousIntrabandInMG_r19(b, &val.*);
         }
     }
     if (v.prs_bwa_three_contiguous_intraband_in_mg_rrc_connected_r19 != null) {
         b.setPath("NR_DL_AIML_PRS_ProcessingCapabilityPerBand_r19.prs-BWA-ThreeContiguousIntrabandInMG-RRC-Connected-r19");
         if (v.prs_bwa_three_contiguous_intraband_in_mg_rrc_connected_r19) |*val| {
             runtime.ignore(val);
-            try root.encode_PRS_BWA_ThreeContiguousIntrabandInMG_r19(b, &val.*);
+            try internal.encode_PRS_BWA_ThreeContiguousIntrabandInMG_r19(b, &val.*);
         }
     }
     if (v.support_of_prs_bwa_with_two_pfl_combination_r19 != null) {
         b.setPath("NR_DL_AIML_PRS_ProcessingCapabilityPerBand_r19.supportOfPRS-BWA-WithTwoPFL-Combination-r19");
         if (v.support_of_prs_bwa_with_two_pfl_combination_r19) |*val| {
             runtime.ignore(val);
-            try b.encodeEnumerated(@as(i64, val.*), 1);
+            const _enum_int_754: i64 = @intFromEnum(val.*);
+            try b.encodeEnumerated(_enum_int_754, 1);
         }
     }
     if (v.nr_dl_aiml_prs_processing_capability_rrc_inactive_r19 != null) {
         b.setPath("NR_DL_AIML_PRS_ProcessingCapabilityPerBand_r19.nr-dl-aiml-prs-ProcessingCapability-RRC-Inactive-r19");
         if (v.nr_dl_aiml_prs_processing_capability_rrc_inactive_r19) |*val| {
             runtime.ignore(val);
-            try root.encode_NR_DL_AIML_PRS_ProcessingCapability_RRC_Inactive_r19(b, &val.*);
+            try internal.encode_NR_DL_AIML_PRS_ProcessingCapability_RRC_Inactive_r19(b, &val.*);
         }
     }
     if (v.prs_bwa_two_contiguous_intraband_rrc_idle_and_inactive_r19 != null) {
         b.setPath("NR_DL_AIML_PRS_ProcessingCapabilityPerBand_r19.prs-BWA-TwoContiguousIntraband-RRC-IdleAndInactive-r19");
         if (v.prs_bwa_two_contiguous_intraband_rrc_idle_and_inactive_r19) |*val| {
             runtime.ignore(val);
-            try root.encode_PRS_BWA_TwoContiguousIntrabandInMG_r19(b, &val.*);
+            try internal.encode_PRS_BWA_TwoContiguousIntrabandInMG_r19(b, &val.*);
         }
     }
     if (v.prs_bwa_three_contiguous_intraband_rrc_idle_and_inactive_r19 != null) {
         b.setPath("NR_DL_AIML_PRS_ProcessingCapabilityPerBand_r19.prs-BWA-ThreeContiguousIntraband-RRC-IdleAndInactive-r19");
         if (v.prs_bwa_three_contiguous_intraband_rrc_idle_and_inactive_r19) |*val| {
             runtime.ignore(val);
-            try root.encode_PRS_BWA_ThreeContiguousIntrabandInMG_r19(b, &val.*);
+            try internal.encode_PRS_BWA_ThreeContiguousIntrabandInMG_r19(b, &val.*);
         }
     }
     if (has_extensions) {
@@ -159,14 +188,16 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const NR_DL_AIML_PRS_ProcessingCapabi
                 group_payload_0.setPath("NR_DL_AIML_PRS_ProcessingCapabilityPerBand_r19.supportedDL-PRS-ProcessingSamples-r19");
                 if (v.supported_dl_prs_processing_samples_r19) |*val| {
                     runtime.ignore(val);
-                    try group_payload_0.encodeEnumerated(@as(i64, val.*), 1);
+                    const _enum_int_755: i64 = @intFromEnum(val.*);
+                    try group_payload_0.encodeEnumerated(_enum_int_755, 1);
                 }
             }
             if (v.supported_lower_rx_beam_sweeping_factor_fr2_r19 != null) {
                 group_payload_0.setPath("NR_DL_AIML_PRS_ProcessingCapabilityPerBand_r19.supportedLowerRxBeamSweepingFactor-FR2-r19");
                 if (v.supported_lower_rx_beam_sweeping_factor_fr2_r19) |*val| {
                     runtime.ignore(val);
-                    try group_payload_0.encodeEnumerated(@as(i64, val.*), 4);
+                    const _enum_int_756: i64 = @intFromEnum(val.*);
+                    try group_payload_0.encodeEnumerated(_enum_int_756, 4);
                 }
             }
             const _group_bytes = group_payload_0.bytes();
@@ -205,66 +236,66 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!NR_DL_AIML_PRS_ProcessingCa
     const _p_10 = try b.decodeBoolean();
     const _p_11 = try b.decodeBoolean();
     b.setPath("NR_DL_AIML_PRS_ProcessingCapabilityPerBand_r19.freqBandIndicatorNR-r19");
-    v.freq_band_indicator_nr_r19 = try root.decode_FreqBandIndicatorNR_r16(b);
+    v.freq_band_indicator_nr_r19 = try internal.decode_FreqBandIndicatorNR_r16(b);
     b.setPath("NR_DL_AIML_PRS_ProcessingCapabilityPerBand_r19.nr-dl-aiml-prs-ProcessingCapability-r19");
-    v.nr_dl_aiml_prs_processing_capability_r19 = try root.decode_NR_DL_AIML_PRS_ProcessingCapabilityElement_r19(b);
+    v.nr_dl_aiml_prs_processing_capability_r19 = try internal.decode_NR_DL_AIML_PRS_ProcessingCapabilityElement_r19(b);
     if (_p_2) {
         b.setPath("NR_DL_AIML_PRS_ProcessingCapabilityPerBand_r19.prs-ProcessingWindowType1A-r19");
-        v.prs_processing_window_type1_a_r19 = try b.decodeEnumerated(3);
+        v.prs_processing_window_type1_a_r19 = @enumFromInt(try b.decodeEnumerated(3));
     } else {
         v.prs_processing_window_type1_a_r19 = null;
     }
     if (_p_3) {
         b.setPath("NR_DL_AIML_PRS_ProcessingCapabilityPerBand_r19.prs-ProcessingWindowType1B-r19");
-        v.prs_processing_window_type1_b_r19 = try b.decodeEnumerated(3);
+        v.prs_processing_window_type1_b_r19 = @enumFromInt(try b.decodeEnumerated(3));
     } else {
         v.prs_processing_window_type1_b_r19 = null;
     }
     if (_p_4) {
         b.setPath("NR_DL_AIML_PRS_ProcessingCapabilityPerBand_r19.prs-ProcessingWindowType2-r19");
-        v.prs_processing_window_type2_r19 = try b.decodeEnumerated(3);
+        v.prs_processing_window_type2_r19 = @enumFromInt(try b.decodeEnumerated(3));
     } else {
         v.prs_processing_window_type2_r19 = null;
     }
     if (_p_5) {
         b.setPath("NR_DL_AIML_PRS_ProcessingCapabilityPerBand_r19.prs-ProcessingCapabilityOutsideMGinPPW-r19");
-        v.prs_processing_capability_outside_m_gin_ppw_r19 = try runtime.decodeList(b, root.PRS_ProcessingCapabilityOutsideMGinPPWperType_r19, 1, 3, false, root.decode_PRS_ProcessingCapabilityOutsideMGinPPWperType_r19);
+        v.prs_processing_capability_outside_m_gin_ppw_r19 = try runtime.decodeList(b, root.PRS_ProcessingCapabilityOutsideMGinPPWperType_r19, 1, 3, false, internal.decode_PRS_ProcessingCapabilityOutsideMGinPPWperType_r19);
     } else {
         v.prs_processing_capability_outside_m_gin_ppw_r19 = null;
     }
     if (_p_6) {
         b.setPath("NR_DL_AIML_PRS_ProcessingCapabilityPerBand_r19.prs-BWA-TwoContiguousIntrabandInMG-RRC-Connected-r19");
-        v.prs_bwa_two_contiguous_intraband_in_mg_rrc_connected_r19 = try root.decode_PRS_BWA_TwoContiguousIntrabandInMG_r19(b);
+        v.prs_bwa_two_contiguous_intraband_in_mg_rrc_connected_r19 = try internal.decode_PRS_BWA_TwoContiguousIntrabandInMG_r19(b);
     } else {
         v.prs_bwa_two_contiguous_intraband_in_mg_rrc_connected_r19 = null;
     }
     if (_p_7) {
         b.setPath("NR_DL_AIML_PRS_ProcessingCapabilityPerBand_r19.prs-BWA-ThreeContiguousIntrabandInMG-RRC-Connected-r19");
-        v.prs_bwa_three_contiguous_intraband_in_mg_rrc_connected_r19 = try root.decode_PRS_BWA_ThreeContiguousIntrabandInMG_r19(b);
+        v.prs_bwa_three_contiguous_intraband_in_mg_rrc_connected_r19 = try internal.decode_PRS_BWA_ThreeContiguousIntrabandInMG_r19(b);
     } else {
         v.prs_bwa_three_contiguous_intraband_in_mg_rrc_connected_r19 = null;
     }
     if (_p_8) {
         b.setPath("NR_DL_AIML_PRS_ProcessingCapabilityPerBand_r19.supportOfPRS-BWA-WithTwoPFL-Combination-r19");
-        v.support_of_prs_bwa_with_two_pfl_combination_r19 = try b.decodeEnumerated(1);
+        v.support_of_prs_bwa_with_two_pfl_combination_r19 = @enumFromInt(try b.decodeEnumerated(1));
     } else {
         v.support_of_prs_bwa_with_two_pfl_combination_r19 = null;
     }
     if (_p_9) {
         b.setPath("NR_DL_AIML_PRS_ProcessingCapabilityPerBand_r19.nr-dl-aiml-prs-ProcessingCapability-RRC-Inactive-r19");
-        v.nr_dl_aiml_prs_processing_capability_rrc_inactive_r19 = try root.decode_NR_DL_AIML_PRS_ProcessingCapability_RRC_Inactive_r19(b);
+        v.nr_dl_aiml_prs_processing_capability_rrc_inactive_r19 = try internal.decode_NR_DL_AIML_PRS_ProcessingCapability_RRC_Inactive_r19(b);
     } else {
         v.nr_dl_aiml_prs_processing_capability_rrc_inactive_r19 = null;
     }
     if (_p_10) {
         b.setPath("NR_DL_AIML_PRS_ProcessingCapabilityPerBand_r19.prs-BWA-TwoContiguousIntraband-RRC-IdleAndInactive-r19");
-        v.prs_bwa_two_contiguous_intraband_rrc_idle_and_inactive_r19 = try root.decode_PRS_BWA_TwoContiguousIntrabandInMG_r19(b);
+        v.prs_bwa_two_contiguous_intraband_rrc_idle_and_inactive_r19 = try internal.decode_PRS_BWA_TwoContiguousIntrabandInMG_r19(b);
     } else {
         v.prs_bwa_two_contiguous_intraband_rrc_idle_and_inactive_r19 = null;
     }
     if (_p_11) {
         b.setPath("NR_DL_AIML_PRS_ProcessingCapabilityPerBand_r19.prs-BWA-ThreeContiguousIntraband-RRC-IdleAndInactive-r19");
-        v.prs_bwa_three_contiguous_intraband_rrc_idle_and_inactive_r19 = try root.decode_PRS_BWA_ThreeContiguousIntrabandInMG_r19(b);
+        v.prs_bwa_three_contiguous_intraband_rrc_idle_and_inactive_r19 = try internal.decode_PRS_BWA_ThreeContiguousIntrabandInMG_r19(b);
     } else {
         v.prs_bwa_three_contiguous_intraband_rrc_idle_and_inactive_r19 = null;
     }
@@ -297,13 +328,13 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!NR_DL_AIML_PRS_ProcessingCa
                     const p_1 = try payload.decodeBoolean();
                     if (p_0) {
                         payload.setPath("NR_DL_AIML_PRS_ProcessingCapabilityPerBand_r19.supportedDL-PRS-ProcessingSamples-r19");
-                        v.supported_dl_prs_processing_samples_r19 = try payload.decodeEnumerated(1);
+                        v.supported_dl_prs_processing_samples_r19 = @enumFromInt(try payload.decodeEnumerated(1));
                     } else {
                         v.supported_dl_prs_processing_samples_r19 = null;
                     }
                     if (p_1) {
                         payload.setPath("NR_DL_AIML_PRS_ProcessingCapabilityPerBand_r19.supportedLowerRxBeamSweepingFactor-FR2-r19");
-                        v.supported_lower_rx_beam_sweeping_factor_fr2_r19 = try payload.decodeEnumerated(4);
+                        v.supported_lower_rx_beam_sweeping_factor_fr2_r19 = @enumFromInt(try payload.decodeEnumerated(4));
                     } else {
                         v.supported_lower_rx_beam_sweeping_factor_fr2_r19 = null;
                     }

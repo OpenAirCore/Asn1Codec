@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // UTRA_EcN0 is an INTEGER type
 pub const UTRA_EcN0 = i64;

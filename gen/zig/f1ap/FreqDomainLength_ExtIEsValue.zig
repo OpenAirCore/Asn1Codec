@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // FreqDomainLength_ExtIEsValue is a CHOICE type for FreqDomainLength_ExtIEs values
 pub const FreqDomainLength_ExtIEsValue = union(enum) {
@@ -10,20 +11,37 @@ pub const FreqDomainLength_ExtIEsValue = union(enum) {
     l571_info: *root.L571Info,
     l1151_info: *root.L1151Info,
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
@@ -38,10 +56,10 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const FreqDomainLength_ExtIEsValue) r
     switch (v.*) {
         .none => {},
         .l571_info => |payload| {
-            try root.encode_L571Info(b, payload);
+            try internal.encode_L571Info(b, payload);
         },
         .l1151_info => |payload| {
-            try root.encode_L1151Info(b, payload);
+            try internal.encode_L1151Info(b, payload);
         },
     }
 }
@@ -55,7 +73,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!FreqDomainLength_ExtIEsValu
         0 => {
             if (b.encoding == .aper) b.alignToByte();
             var val_tmp: root.L571Info = undefined;
-            val_tmp = try root.decode_L571Info(b);
+            val_tmp = try internal.decode_L571Info(b);
             const ptr = try b.create(root.L571Info);
             ptr.* = val_tmp;
             return .{ .l571_info = ptr };
@@ -63,7 +81,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!FreqDomainLength_ExtIEsValu
         1 => {
             if (b.encoding == .aper) b.alignToByte();
             var val_tmp: root.L1151Info = undefined;
-            val_tmp = try root.decode_L1151Info(b);
+            val_tmp = try internal.decode_L1151Info(b);
             const ptr = try b.create(root.L1151Info);
             ptr.* = val_tmp;
             return .{ .l1151_info = ptr };

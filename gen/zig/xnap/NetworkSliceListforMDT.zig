@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // NetworkSliceListforMDT is a SEQUENCE OF type
 pub const NetworkSliceListforMDT = []root.NetworkSliceItemforMDT;
@@ -11,7 +12,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const NetworkSliceListforMDT) runtime
     b.setPath("NetworkSliceListforMDT");
     try runtime.encodeList(b, root.NetworkSliceItemforMDT, v.*, 1, root.maxnoofMDTPLMNs, false, struct {
         fn item(enc: *runtime.Encoder, item_val: *const root.NetworkSliceItemforMDT) runtime.Error!void {
-            try root.encode_NetworkSliceItemforMDT(enc, &item_val.*);
+            try internal.encode_NetworkSliceItemforMDT(enc, &item_val.*);
         }
     }.item);
 }
@@ -22,7 +23,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!NetworkSliceListforMDT {
     b.setPath("NetworkSliceListforMDT");
     return try runtime.decodeList(b, root.NetworkSliceItemforMDT, 1, root.maxnoofMDTPLMNs, false, struct {
         fn item(dec: *runtime.Decoder) runtime.Error!root.NetworkSliceItemforMDT {
-            return try root.decode_NetworkSliceItemforMDT(dec);
+            return try internal.decode_NetworkSliceItemforMDT(dec);
         }
     }.item);
 }

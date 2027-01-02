@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // BandCombinationListSidelinkNR_r16 is a SEQUENCE OF type
 pub const BandCombinationListSidelinkNR_r16 = []root.BandCombinationParametersSidelinkNR_r16;
@@ -11,7 +12,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const BandCombinationListSidelinkNR_r
     b.setPath("BandCombinationListSidelinkNR_r16");
     try runtime.encodeList(b, root.BandCombinationParametersSidelinkNR_r16, v.*, 1, root.maxBandComb, false, struct {
         fn item(enc: *runtime.Encoder, item_val: *const root.BandCombinationParametersSidelinkNR_r16) runtime.Error!void {
-            try root.encode_BandCombinationParametersSidelinkNR_r16(enc, &item_val.*);
+            try internal.encode_BandCombinationParametersSidelinkNR_r16(enc, &item_val.*);
         }
     }.item);
 }
@@ -22,7 +23,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!BandCombinationListSidelink
     b.setPath("BandCombinationListSidelinkNR_r16");
     return try runtime.decodeList(b, root.BandCombinationParametersSidelinkNR_r16, 1, root.maxBandComb, false, struct {
         fn item(dec: *runtime.Decoder) runtime.Error!root.BandCombinationParametersSidelinkNR_r16 {
-            return try root.decode_BandCombinationParametersSidelinkNR_r16(dec);
+            return try internal.decode_BandCombinationParametersSidelinkNR_r16(dec);
         }
     }.item);
 }

@@ -3,18 +3,36 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // EUTRAPaging_eDRX_Cycle is an ENUMERATED type
-pub const EUTRAPaging_eDRX_Cycle = i64;
+pub const EUTRAPaging_eDRX_Cycle = enum(i64) {
+    hfhalf = 0,
+    hf1 = 1,
+    hf2 = 2,
+    hf4 = 3,
+    hf6 = 4,
+    hf8 = 5,
+    hf10 = 6,
+    hf12 = 7,
+    hf14 = 8,
+    hf16 = 9,
+    hf32 = 10,
+    hf64 = 11,
+    hf128 = 12,
+    hf256 = 13,
+    _,
+};
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const EUTRAPaging_eDRX_Cycle) runtime.Error!void {
     b.setPath("EUTRAPaging_eDRX_Cycle");
-    if (v.* < 14) {
+    const _int: i64 = @intFromEnum(v.*);
+    if (_int < 14) {
         try b.encodeBoolean(false);
-        try b.encodeConstrainedInt(v.*, 0, 13);
+        try b.encodeConstrainedInt(_int, 0, 13);
     } else {
         try b.encodeBoolean(true);
-        try b.encodeNormallySmallLength(v.* - 14);
+        try b.encodeNormallySmallLength(_int - 14);
     }
 }
 
@@ -25,9 +43,27 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!EUTRAPaging_eDRX_Cycle {
     const ext = try b.decodeBoolean();
     if (ext) {
         const ns = try b.decodeNormallySmallLength();
-        return 14 + ns;
+        const _raw = std.math.add(i64, 14, ns) catch return b.fail(error.ConstraintViolation);
+        return @enumFromInt(_raw);
     }
-    return try b.decodeConstrainedInt(0, 13);
+    const _raw = try b.decodeConstrainedInt(0, 13);
+    return switch (_raw) {
+        0 => .hfhalf,
+        1 => .hf1,
+        2 => .hf2,
+        3 => .hf4,
+        4 => .hf6,
+        5 => .hf8,
+        6 => .hf10,
+        7 => .hf12,
+        8 => .hf14,
+        9 => .hf16,
+        10 => .hf32,
+        11 => .hf64,
+        12 => .hf128,
+        13 => .hf256,
+        else => return b.fail(error.InvalidEnum),
+    };
 }
 
 pub fn validateImpl(v: *const EUTRAPaging_eDRX_Cycle) runtime.Error!void { _ = v; }

@@ -3,29 +3,50 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
+
+pub const PowSav_ParametersFRX_Diff_r16_MaxBW_Preference_r16 = enum(i64) { supported = 0, };
+pub const PowSav_ParametersFRX_Diff_r16_MaxMIMO_LayerPreference_r16 = enum(i64) { supported = 0, };
 
 // PowSav_ParametersFRX_Diff_r16 is a SEQUENCE type
 pub const PowSav_ParametersFRX_Diff_r16 = struct {
-    max_bw_preference_r16: ?i64 = null,
-    max_mimo_layer_preference_r16: ?i64 = null,
+    max_bw_preference_r16: ?PowSav_ParametersFRX_Diff_r16_MaxBW_Preference_r16 = null,
+    max_mimo_layer_preference_r16: ?PowSav_ParametersFRX_Diff_r16_MaxMIMO_LayerPreference_r16 = null,
     unknown_extension_payloads: []?[]u8 = &.{},
     unknown_extension_raw: runtime.BitString = .{},
     pub fn useTypedExtensions(self: *@This()) void { self.unknown_extension_raw = .{}; }
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
@@ -39,14 +60,16 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const PowSav_ParametersFRX_Diff_r16) 
         b.setPath("PowSav_ParametersFRX_Diff_r16.maxBW-Preference-r16");
         if (v.max_bw_preference_r16) |*val| {
             runtime.ignore(val);
-            try b.encodeEnumerated(@as(i64, val.*), 1);
+            const _enum_int_1473: i64 = @intFromEnum(val.*);
+            try b.encodeEnumerated(_enum_int_1473, 1);
         }
     }
     if (v.max_mimo_layer_preference_r16 != null) {
         b.setPath("PowSav_ParametersFRX_Diff_r16.maxMIMO-LayerPreference-r16");
         if (v.max_mimo_layer_preference_r16) |*val| {
             runtime.ignore(val);
-            try b.encodeEnumerated(@as(i64, val.*), 1);
+            const _enum_int_1474: i64 = @intFromEnum(val.*);
+            try b.encodeEnumerated(_enum_int_1474, 1);
         }
     }
     if (has_extensions) {
@@ -84,13 +107,13 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!PowSav_ParametersFRX_Diff_r
     const _p_1 = try b.decodeBoolean();
     if (_p_0) {
         b.setPath("PowSav_ParametersFRX_Diff_r16.maxBW-Preference-r16");
-        v.max_bw_preference_r16 = try b.decodeEnumerated(1);
+        v.max_bw_preference_r16 = @enumFromInt(try b.decodeEnumerated(1));
     } else {
         v.max_bw_preference_r16 = null;
     }
     if (_p_1) {
         b.setPath("PowSav_ParametersFRX_Diff_r16.maxMIMO-LayerPreference-r16");
-        v.max_mimo_layer_preference_r16 = try b.decodeEnumerated(1);
+        v.max_mimo_layer_preference_r16 = @enumFromInt(try b.decodeEnumerated(1));
     } else {
         v.max_mimo_layer_preference_r16 = null;
     }

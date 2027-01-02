@@ -3,32 +3,53 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
+
+pub const GNSS_TargetDeviceErrorCauses_Cause = enum(i64) { undefined = 0, there_were_not_enough_satellites_received = 1, assistance_data_missing = 2, not_all_requested_measurements_possible = 3, _, };
+pub const GNSS_TargetDeviceErrorCauses_RemoteUE_Indication_r18 = enum(i64) { true = 0, };
 
 // GNSS_TargetDeviceErrorCauses is a SEQUENCE type
 pub const GNSS_TargetDeviceErrorCauses = struct {
-    cause: i64 = 0,
+    cause: GNSS_TargetDeviceErrorCauses_Cause = @as(GNSS_TargetDeviceErrorCauses_Cause, .undefined),
     fine_time_assistance_measurements_not_possible: ?void = null,
     adr_measurements_not_possible: ?void = null,
     multi_frequency_measurements_not_possible: ?void = null,
-    remote_ue_indication_r18: ?i64 = null,
+    remote_ue_indication_r18: ?GNSS_TargetDeviceErrorCauses_RemoteUE_Indication_r18 = null,
     unknown_extension_payloads: []?[]u8 = &.{},
     unknown_extension_raw: runtime.BitString = .{},
     pub fn useTypedExtensions(self: *@This()) void { self.unknown_extension_raw = .{}; }
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
@@ -41,12 +62,13 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const GNSS_TargetDeviceErrorCauses) r
     try b.encodeBoolean(v.adr_measurements_not_possible != null);
     try b.encodeBoolean(v.multi_frequency_measurements_not_possible != null);
     b.setPath("GNSS_TargetDeviceErrorCauses.cause");
-    if (v.cause < 4) {
+    const _enum_int_488: i64 = @intFromEnum(v.cause);
+    if (_enum_int_488 < 4) {
         try b.encodeBoolean(false);
-        try b.encodeConstrainedInt(@as(i64, v.cause), 0, 3);
+        try b.encodeConstrainedInt(_enum_int_488, 0, 3);
     } else {
         try b.encodeBoolean(true);
-        try b.encodeNormallySmallLength(@as(i64, v.cause) - 4);
+        try b.encodeNormallySmallLength(_enum_int_488 - 4);
     }
     if (v.fine_time_assistance_measurements_not_possible != null) {
         b.setPath("GNSS_TargetDeviceErrorCauses.fineTimeAssistanceMeasurementsNotPossible");
@@ -96,7 +118,8 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const GNSS_TargetDeviceErrorCauses) r
                 group_payload_0.setPath("GNSS_TargetDeviceErrorCauses.remoteUE-Indication-r18");
                 if (v.remote_ue_indication_r18) |*val| {
                     runtime.ignore(val);
-                    try group_payload_0.encodeEnumerated(@as(i64, val.*), 1);
+                    const _enum_int_489: i64 = @intFromEnum(val.*);
+                    try group_payload_0.encodeEnumerated(_enum_int_489, 1);
                 }
             }
             const _group_bytes = group_payload_0.bytes();
@@ -128,12 +151,13 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!GNSS_TargetDeviceErrorCause
     const _p_2 = try b.decodeBoolean();
     const _p_3 = try b.decodeBoolean();
     b.setPath("GNSS_TargetDeviceErrorCauses.cause");
-    const _ext_val_127 = try b.decodeBoolean();
-    if (_ext_val_127) {
-        const _ns_val_128 = try b.decodeNormallySmallLength();
-        v.cause = 4 + _ns_val_128;
+    const _ext_val_490 = try b.decodeBoolean();
+    if (_ext_val_490) {
+        const _ns_val_491 = try b.decodeNormallySmallLength();
+        const _enum_raw_492 = std.math.add(i64, 4, _ns_val_491) catch return b.fail(error.ConstraintViolation);
+        v.cause = @enumFromInt(_enum_raw_492);
     } else {
-        v.cause = try b.decodeConstrainedInt(0, 3);
+        v.cause = @enumFromInt(try b.decodeConstrainedInt(0, 3));
     }
     if (_p_1) {
         b.setPath("GNSS_TargetDeviceErrorCauses.fineTimeAssistanceMeasurementsNotPossible");
@@ -183,7 +207,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!GNSS_TargetDeviceErrorCause
                     const p_0 = try payload.decodeBoolean();
                     if (p_0) {
                         payload.setPath("GNSS_TargetDeviceErrorCauses.remoteUE-Indication-r18");
-                        v.remote_ue_indication_r18 = try payload.decodeEnumerated(1);
+                        v.remote_ue_indication_r18 = @enumFromInt(try payload.decodeEnumerated(1));
                     } else {
                         v.remote_ue_indication_r18 = null;
                     }

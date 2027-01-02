@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // RelativeTime1900 is a BIT STRING type
 pub const RelativeTime1900 = runtime.BitString;

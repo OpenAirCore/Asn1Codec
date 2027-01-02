@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // SuccessfulOutcomeValue is a CHOICE type
 pub const SuccessfulOutcomeValue = union(enum) {
@@ -37,20 +38,37 @@ pub const SuccessfulOutcomeValue = union(enum) {
     ue_radio_capability_id_mapping_response: *root.UERadioCapabilityIDMappingResponse,
     write_replace_warning_response: *root.WriteReplaceWarningResponse,
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
@@ -96,91 +114,91 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const SuccessfulOutcomeValue) runtime
     switch (v.*) {
         .none => {},
         .amf_configuration_update_acknowledge => |payload| {
-            try root.encode_AMFConfigurationUpdateAcknowledge(b, payload);
+            try internal.encode_AMFConfigurationUpdateAcknowledge(b, payload);
         },
         .broadcast_session_modification_response => |payload| {
-            try root.encode_BroadcastSessionModificationResponse(b, payload);
+            try internal.encode_BroadcastSessionModificationResponse(b, payload);
         },
         .broadcast_session_release_response => |payload| {
-            try root.encode_BroadcastSessionReleaseResponse(b, payload);
+            try internal.encode_BroadcastSessionReleaseResponse(b, payload);
         },
         .broadcast_session_setup_response => |payload| {
-            try root.encode_BroadcastSessionSetupResponse(b, payload);
+            try internal.encode_BroadcastSessionSetupResponse(b, payload);
         },
         .distribution_setup_response => |payload| {
-            try root.encode_DistributionSetupResponse(b, payload);
+            try internal.encode_DistributionSetupResponse(b, payload);
         },
         .distribution_release_response => |payload| {
-            try root.encode_DistributionReleaseResponse(b, payload);
+            try internal.encode_DistributionReleaseResponse(b, payload);
         },
         .handover_cancel_acknowledge => |payload| {
-            try root.encode_HandoverCancelAcknowledge(b, payload);
+            try internal.encode_HandoverCancelAcknowledge(b, payload);
         },
         .handover_command => |payload| {
-            try root.encode_HandoverCommand(b, payload);
+            try internal.encode_HandoverCommand(b, payload);
         },
         .handover_request_acknowledge => |payload| {
-            try root.encode_HandoverRequestAcknowledge(b, payload);
+            try internal.encode_HandoverRequestAcknowledge(b, payload);
         },
         .initial_context_setup_response => |payload| {
-            try root.encode_InitialContextSetupResponse(b, payload);
+            try internal.encode_InitialContextSetupResponse(b, payload);
         },
         .multicast_session_activation_response => |payload| {
-            try root.encode_MulticastSessionActivationResponse(b, payload);
+            try internal.encode_MulticastSessionActivationResponse(b, payload);
         },
         .multicast_session_deactivation_response => |payload| {
-            try root.encode_MulticastSessionDeactivationResponse(b, payload);
+            try internal.encode_MulticastSessionDeactivationResponse(b, payload);
         },
         .multicast_session_update_response => |payload| {
-            try root.encode_MulticastSessionUpdateResponse(b, payload);
+            try internal.encode_MulticastSessionUpdateResponse(b, payload);
         },
         .ng_reset_acknowledge => |payload| {
-            try root.encode_NGResetAcknowledge(b, payload);
+            try internal.encode_NGResetAcknowledge(b, payload);
         },
         .ng_setup_response => |payload| {
-            try root.encode_NGSetupResponse(b, payload);
+            try internal.encode_NGSetupResponse(b, payload);
         },
         .path_switch_request_acknowledge => |payload| {
-            try root.encode_PathSwitchRequestAcknowledge(b, payload);
+            try internal.encode_PathSwitchRequestAcknowledge(b, payload);
         },
         .pdu_session_resource_modify_response => |payload| {
-            try root.encode_PDUSessionResourceModifyResponse(b, payload);
+            try internal.encode_PDUSessionResourceModifyResponse(b, payload);
         },
         .pdu_session_resource_modify_confirm => |payload| {
-            try root.encode_PDUSessionResourceModifyConfirm(b, payload);
+            try internal.encode_PDUSessionResourceModifyConfirm(b, payload);
         },
         .pdu_session_resource_release_response => |payload| {
-            try root.encode_PDUSessionResourceReleaseResponse(b, payload);
+            try internal.encode_PDUSessionResourceReleaseResponse(b, payload);
         },
         .pdu_session_resource_setup_response => |payload| {
-            try root.encode_PDUSessionResourceSetupResponse(b, payload);
+            try internal.encode_PDUSessionResourceSetupResponse(b, payload);
         },
         .pws_cancel_response => |payload| {
-            try root.encode_PWSCancelResponse(b, payload);
+            try internal.encode_PWSCancelResponse(b, payload);
         },
         .ran_configuration_update_acknowledge => |payload| {
-            try root.encode_RANConfigurationUpdateAcknowledge(b, payload);
+            try internal.encode_RANConfigurationUpdateAcknowledge(b, payload);
         },
         .ue_context_modification_response => |payload| {
-            try root.encode_UEContextModificationResponse(b, payload);
+            try internal.encode_UEContextModificationResponse(b, payload);
         },
         .ue_context_release_complete => |payload| {
-            try root.encode_UEContextReleaseComplete(b, payload);
+            try internal.encode_UEContextReleaseComplete(b, payload);
         },
         .ue_context_resume_response => |payload| {
-            try root.encode_UEContextResumeResponse(b, payload);
+            try internal.encode_UEContextResumeResponse(b, payload);
         },
         .ue_context_suspend_response => |payload| {
-            try root.encode_UEContextSuspendResponse(b, payload);
+            try internal.encode_UEContextSuspendResponse(b, payload);
         },
         .ue_radio_capability_check_response => |payload| {
-            try root.encode_UERadioCapabilityCheckResponse(b, payload);
+            try internal.encode_UERadioCapabilityCheckResponse(b, payload);
         },
         .ue_radio_capability_id_mapping_response => |payload| {
-            try root.encode_UERadioCapabilityIDMappingResponse(b, payload);
+            try internal.encode_UERadioCapabilityIDMappingResponse(b, payload);
         },
         .write_replace_warning_response => |payload| {
-            try root.encode_WriteReplaceWarningResponse(b, payload);
+            try internal.encode_WriteReplaceWarningResponse(b, payload);
         },
     }
 }
@@ -193,203 +211,203 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SuccessfulOutcomeValue {
     switch (idx) {
         0 => {
             var val_tmp: root.AMFConfigurationUpdateAcknowledge = undefined;
-            val_tmp = try root.decode_AMFConfigurationUpdateAcknowledge(b);
+            val_tmp = try internal.decode_AMFConfigurationUpdateAcknowledge(b);
             const ptr = try b.create(root.AMFConfigurationUpdateAcknowledge);
             ptr.* = val_tmp;
             return .{ .amf_configuration_update_acknowledge = ptr };
         },
         1 => {
             var val_tmp: root.BroadcastSessionModificationResponse = undefined;
-            val_tmp = try root.decode_BroadcastSessionModificationResponse(b);
+            val_tmp = try internal.decode_BroadcastSessionModificationResponse(b);
             const ptr = try b.create(root.BroadcastSessionModificationResponse);
             ptr.* = val_tmp;
             return .{ .broadcast_session_modification_response = ptr };
         },
         2 => {
             var val_tmp: root.BroadcastSessionReleaseResponse = undefined;
-            val_tmp = try root.decode_BroadcastSessionReleaseResponse(b);
+            val_tmp = try internal.decode_BroadcastSessionReleaseResponse(b);
             const ptr = try b.create(root.BroadcastSessionReleaseResponse);
             ptr.* = val_tmp;
             return .{ .broadcast_session_release_response = ptr };
         },
         3 => {
             var val_tmp: root.BroadcastSessionSetupResponse = undefined;
-            val_tmp = try root.decode_BroadcastSessionSetupResponse(b);
+            val_tmp = try internal.decode_BroadcastSessionSetupResponse(b);
             const ptr = try b.create(root.BroadcastSessionSetupResponse);
             ptr.* = val_tmp;
             return .{ .broadcast_session_setup_response = ptr };
         },
         4 => {
             var val_tmp: root.DistributionSetupResponse = undefined;
-            val_tmp = try root.decode_DistributionSetupResponse(b);
+            val_tmp = try internal.decode_DistributionSetupResponse(b);
             const ptr = try b.create(root.DistributionSetupResponse);
             ptr.* = val_tmp;
             return .{ .distribution_setup_response = ptr };
         },
         5 => {
             var val_tmp: root.DistributionReleaseResponse = undefined;
-            val_tmp = try root.decode_DistributionReleaseResponse(b);
+            val_tmp = try internal.decode_DistributionReleaseResponse(b);
             const ptr = try b.create(root.DistributionReleaseResponse);
             ptr.* = val_tmp;
             return .{ .distribution_release_response = ptr };
         },
         6 => {
             var val_tmp: root.HandoverCancelAcknowledge = undefined;
-            val_tmp = try root.decode_HandoverCancelAcknowledge(b);
+            val_tmp = try internal.decode_HandoverCancelAcknowledge(b);
             const ptr = try b.create(root.HandoverCancelAcknowledge);
             ptr.* = val_tmp;
             return .{ .handover_cancel_acknowledge = ptr };
         },
         7 => {
             var val_tmp: root.HandoverCommand = undefined;
-            val_tmp = try root.decode_HandoverCommand(b);
+            val_tmp = try internal.decode_HandoverCommand(b);
             const ptr = try b.create(root.HandoverCommand);
             ptr.* = val_tmp;
             return .{ .handover_command = ptr };
         },
         8 => {
             var val_tmp: root.HandoverRequestAcknowledge = undefined;
-            val_tmp = try root.decode_HandoverRequestAcknowledge(b);
+            val_tmp = try internal.decode_HandoverRequestAcknowledge(b);
             const ptr = try b.create(root.HandoverRequestAcknowledge);
             ptr.* = val_tmp;
             return .{ .handover_request_acknowledge = ptr };
         },
         9 => {
             var val_tmp: root.InitialContextSetupResponse = undefined;
-            val_tmp = try root.decode_InitialContextSetupResponse(b);
+            val_tmp = try internal.decode_InitialContextSetupResponse(b);
             const ptr = try b.create(root.InitialContextSetupResponse);
             ptr.* = val_tmp;
             return .{ .initial_context_setup_response = ptr };
         },
         10 => {
             var val_tmp: root.MulticastSessionActivationResponse = undefined;
-            val_tmp = try root.decode_MulticastSessionActivationResponse(b);
+            val_tmp = try internal.decode_MulticastSessionActivationResponse(b);
             const ptr = try b.create(root.MulticastSessionActivationResponse);
             ptr.* = val_tmp;
             return .{ .multicast_session_activation_response = ptr };
         },
         11 => {
             var val_tmp: root.MulticastSessionDeactivationResponse = undefined;
-            val_tmp = try root.decode_MulticastSessionDeactivationResponse(b);
+            val_tmp = try internal.decode_MulticastSessionDeactivationResponse(b);
             const ptr = try b.create(root.MulticastSessionDeactivationResponse);
             ptr.* = val_tmp;
             return .{ .multicast_session_deactivation_response = ptr };
         },
         12 => {
             var val_tmp: root.MulticastSessionUpdateResponse = undefined;
-            val_tmp = try root.decode_MulticastSessionUpdateResponse(b);
+            val_tmp = try internal.decode_MulticastSessionUpdateResponse(b);
             const ptr = try b.create(root.MulticastSessionUpdateResponse);
             ptr.* = val_tmp;
             return .{ .multicast_session_update_response = ptr };
         },
         13 => {
             var val_tmp: root.NGResetAcknowledge = undefined;
-            val_tmp = try root.decode_NGResetAcknowledge(b);
+            val_tmp = try internal.decode_NGResetAcknowledge(b);
             const ptr = try b.create(root.NGResetAcknowledge);
             ptr.* = val_tmp;
             return .{ .ng_reset_acknowledge = ptr };
         },
         14 => {
             var val_tmp: root.NGSetupResponse = undefined;
-            val_tmp = try root.decode_NGSetupResponse(b);
+            val_tmp = try internal.decode_NGSetupResponse(b);
             const ptr = try b.create(root.NGSetupResponse);
             ptr.* = val_tmp;
             return .{ .ng_setup_response = ptr };
         },
         15 => {
             var val_tmp: root.PathSwitchRequestAcknowledge = undefined;
-            val_tmp = try root.decode_PathSwitchRequestAcknowledge(b);
+            val_tmp = try internal.decode_PathSwitchRequestAcknowledge(b);
             const ptr = try b.create(root.PathSwitchRequestAcknowledge);
             ptr.* = val_tmp;
             return .{ .path_switch_request_acknowledge = ptr };
         },
         16 => {
             var val_tmp: root.PDUSessionResourceModifyResponse = undefined;
-            val_tmp = try root.decode_PDUSessionResourceModifyResponse(b);
+            val_tmp = try internal.decode_PDUSessionResourceModifyResponse(b);
             const ptr = try b.create(root.PDUSessionResourceModifyResponse);
             ptr.* = val_tmp;
             return .{ .pdu_session_resource_modify_response = ptr };
         },
         17 => {
             var val_tmp: root.PDUSessionResourceModifyConfirm = undefined;
-            val_tmp = try root.decode_PDUSessionResourceModifyConfirm(b);
+            val_tmp = try internal.decode_PDUSessionResourceModifyConfirm(b);
             const ptr = try b.create(root.PDUSessionResourceModifyConfirm);
             ptr.* = val_tmp;
             return .{ .pdu_session_resource_modify_confirm = ptr };
         },
         18 => {
             var val_tmp: root.PDUSessionResourceReleaseResponse = undefined;
-            val_tmp = try root.decode_PDUSessionResourceReleaseResponse(b);
+            val_tmp = try internal.decode_PDUSessionResourceReleaseResponse(b);
             const ptr = try b.create(root.PDUSessionResourceReleaseResponse);
             ptr.* = val_tmp;
             return .{ .pdu_session_resource_release_response = ptr };
         },
         19 => {
             var val_tmp: root.PDUSessionResourceSetupResponse = undefined;
-            val_tmp = try root.decode_PDUSessionResourceSetupResponse(b);
+            val_tmp = try internal.decode_PDUSessionResourceSetupResponse(b);
             const ptr = try b.create(root.PDUSessionResourceSetupResponse);
             ptr.* = val_tmp;
             return .{ .pdu_session_resource_setup_response = ptr };
         },
         20 => {
             var val_tmp: root.PWSCancelResponse = undefined;
-            val_tmp = try root.decode_PWSCancelResponse(b);
+            val_tmp = try internal.decode_PWSCancelResponse(b);
             const ptr = try b.create(root.PWSCancelResponse);
             ptr.* = val_tmp;
             return .{ .pws_cancel_response = ptr };
         },
         21 => {
             var val_tmp: root.RANConfigurationUpdateAcknowledge = undefined;
-            val_tmp = try root.decode_RANConfigurationUpdateAcknowledge(b);
+            val_tmp = try internal.decode_RANConfigurationUpdateAcknowledge(b);
             const ptr = try b.create(root.RANConfigurationUpdateAcknowledge);
             ptr.* = val_tmp;
             return .{ .ran_configuration_update_acknowledge = ptr };
         },
         22 => {
             var val_tmp: root.UEContextModificationResponse = undefined;
-            val_tmp = try root.decode_UEContextModificationResponse(b);
+            val_tmp = try internal.decode_UEContextModificationResponse(b);
             const ptr = try b.create(root.UEContextModificationResponse);
             ptr.* = val_tmp;
             return .{ .ue_context_modification_response = ptr };
         },
         23 => {
             var val_tmp: root.UEContextReleaseComplete = undefined;
-            val_tmp = try root.decode_UEContextReleaseComplete(b);
+            val_tmp = try internal.decode_UEContextReleaseComplete(b);
             const ptr = try b.create(root.UEContextReleaseComplete);
             ptr.* = val_tmp;
             return .{ .ue_context_release_complete = ptr };
         },
         24 => {
             var val_tmp: root.UEContextResumeResponse = undefined;
-            val_tmp = try root.decode_UEContextResumeResponse(b);
+            val_tmp = try internal.decode_UEContextResumeResponse(b);
             const ptr = try b.create(root.UEContextResumeResponse);
             ptr.* = val_tmp;
             return .{ .ue_context_resume_response = ptr };
         },
         25 => {
             var val_tmp: root.UEContextSuspendResponse = undefined;
-            val_tmp = try root.decode_UEContextSuspendResponse(b);
+            val_tmp = try internal.decode_UEContextSuspendResponse(b);
             const ptr = try b.create(root.UEContextSuspendResponse);
             ptr.* = val_tmp;
             return .{ .ue_context_suspend_response = ptr };
         },
         26 => {
             var val_tmp: root.UERadioCapabilityCheckResponse = undefined;
-            val_tmp = try root.decode_UERadioCapabilityCheckResponse(b);
+            val_tmp = try internal.decode_UERadioCapabilityCheckResponse(b);
             const ptr = try b.create(root.UERadioCapabilityCheckResponse);
             ptr.* = val_tmp;
             return .{ .ue_radio_capability_check_response = ptr };
         },
         27 => {
             var val_tmp: root.UERadioCapabilityIDMappingResponse = undefined;
-            val_tmp = try root.decode_UERadioCapabilityIDMappingResponse(b);
+            val_tmp = try internal.decode_UERadioCapabilityIDMappingResponse(b);
             const ptr = try b.create(root.UERadioCapabilityIDMappingResponse);
             ptr.* = val_tmp;
             return .{ .ue_radio_capability_id_mapping_response = ptr };
         },
         28 => {
             var val_tmp: root.WriteReplaceWarningResponse = undefined;
-            val_tmp = try root.decode_WriteReplaceWarningResponse(b);
+            val_tmp = try internal.decode_WriteReplaceWarningResponse(b);
             const ptr = try b.create(root.WriteReplaceWarningResponse);
             ptr.* = val_tmp;
             return .{ .write_replace_warning_response = ptr };

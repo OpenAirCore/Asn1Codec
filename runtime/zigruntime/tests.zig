@@ -184,16 +184,80 @@ test "encodeAlloc and decodeOwned arena" {
         fn decode(d: *rt.Decoder) rt.Error!Value {
             return .{ .x = try d.decodeConstrainedInt(0, 10) };
         }
+        fn validate(v: *const Value) rt.Error!void {
+            _ = v;
+        }
     };
     var diag: rt.Diagnostic = .{};
     const v = Value{ .x = 7 };
     const bytes = try rt.encodeAlloc(Value, std.testing.allocator, .uper, &v, .{}, &diag, Fns.encode);
     defer std.testing.allocator.free(bytes);
-    var decoded = try rt.decodeOwned(Value, std.testing.allocator, .uper, bytes, .{}, &diag, Fns.decode);
+    var decoded = try rt.decodeOwned(Value, std.testing.allocator, .uper, bytes, .{}, &diag, Fns.decode, Fns.validate);
     defer decoded.deinit();
     try std.testing.expectEqual(@as(i64, 7), decoded.value.x);
     try std.testing.expectError(error.ConstraintViolation, rt.encodeAlloc(Value, std.testing.allocator, .uper, &Value{ .x = 99 }, .{}, &diag, Fns.encode));
     try std.testing.expect(diag.captured);
+}
+
+test "encodeInto initCapacity reset and buffer overflow" {
+    const Value = struct { x: i64 = 0 };
+    const Fns = struct {
+        fn encode(e: *rt.Encoder, v: *const Value) rt.Error!void {
+            try e.encodeConstrainedInt(v.x, 0, 10);
+        }
+        fn decode(d: *rt.Decoder) rt.Error!Value {
+            return .{ .x = try d.decodeConstrainedInt(0, 10) };
+        }
+        fn validate(v: *const Value) rt.Error!void {
+            _ = v;
+        }
+    };
+    var diag: rt.Diagnostic = .{};
+    const v = Value{ .x = 7 };
+    var buf: [4]u8 = undefined;
+    const n = try rt.encodeInto(Value, .uper, &v, &buf, .{}, &diag, Fns.encode);
+    try std.testing.expectEqual(@as(usize, 1), n);
+    try std.testing.expectEqual(@as(u8, 0x70), buf[0]);
+    try std.testing.expectError(error.BufferOverflow, rt.encodeInto(Value, .uper, &Value{ .x = 7 }, buf[0..0], .{}, &diag, Fns.encode));
+
+    var enc = rt.Encoder.initCapacity(std.testing.allocator, .uper, 64, &diag);
+    defer enc.deinit();
+    try Fns.encode(&enc, &v);
+    try std.testing.expectEqualSlices(u8, buf[0..1], enc.bytes());
+    enc.reset();
+    try Fns.encode(&enc, &Value{ .x = 3 });
+    try std.testing.expectEqual(@as(u8, 0x30), enc.bytes()[0]);
+    try enc.ensureCapacity(32);
+}
+
+test "decodeOwnedWithArena decodeInto and strict options" {
+    const Value = struct { x: i64 = 0 };
+    const Fns = struct {
+        fn encode(e: *rt.Encoder, v: *const Value) rt.Error!void {
+            try e.encodeConstrainedInt(v.x, 0, 10);
+        }
+        fn decode(d: *rt.Decoder) rt.Error!Value {
+            return .{ .x = try d.decodeConstrainedInt(0, 10) };
+        }
+        fn validate(v: *const Value) rt.Error!void {
+            if (v.x > 5) return error.ConstraintViolation;
+        }
+    };
+    var diag: rt.Diagnostic = .{};
+    const bytes = try rt.encodeAlloc(Value, std.testing.allocator, .uper, &Value{ .x = 7 }, .{}, &diag, Fns.encode);
+    defer std.testing.allocator.free(bytes);
+
+    var arena = std.heap.ArenaAllocator.init(std.testing.allocator);
+    defer arena.deinit();
+    const direct = try rt.decodeOwnedWithArena(Value, &arena, .uper, bytes, .{}, &diag, Fns.decode, Fns.validate);
+    try std.testing.expectEqual(@as(i64, 7), direct.x);
+    _ = arena.reset(.retain_capacity);
+    const via_into = try rt.decodeInto(Value, arena.allocator(), .uper, bytes, .{}, &diag, Fns.decode, Fns.validate);
+    try std.testing.expectEqual(@as(i64, 7), via_into.x);
+
+    try std.testing.expectError(error.ConstraintViolation, rt.decodeOwnedWithArena(Value, &arena, .uper, bytes, .{ .validate_after_decode = true }, &diag, Fns.decode, Fns.validate));
+    var trailing = [_]u8{ bytes[0], 0 };
+    try std.testing.expectError(error.TrailingData, rt.decodeOwnedWithArena(Value, &arena, .uper, &trailing, .{ .require_full_input = true }, &diag, Fns.decode, Fns.validate));
 }
 
 test "bit writer and reader basics" {

@@ -3,30 +3,51 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
+
+pub const SL_CommTxPoolSensingConfig_r14_ProbResourceKeep_r14 = enum(i64) { v0 = 0, v0dot2 = 1, v0dot4 = 2, v0dot6 = 3, v0dot8 = 4, spare3 = 5, spare2 = 6, spare1 = 7, };
+pub const SL_CommTxPoolSensingConfig_r14_Sl_ReselectAfter_r14 = enum(i64) { n1 = 0, n2 = 1, n3 = 2, n4 = 3, n5 = 4, n6 = 5, n7 = 6, n8 = 7, n9 = 8, spare7 = 9, spare6 = 10, spare5 = 11, spare4 = 12, spare3 = 13, spare2 = 14, spare1 = 15, };
 
 // SL_CommTxPoolSensingConfig_r14 is a SEQUENCE type
 pub const SL_CommTxPoolSensingConfig_r14 = struct {
     pssch_tx_config_list_r14: root.SL_PSSCH_TxConfigList_r14 = &.{},
     thres_pssch_rsrp_list_r14: root.SL_ThresPSSCH_RSRP_List_r14 = &.{},
     restrict_resource_reservation_period_r14: ?root.SL_RestrictResourceReservationPeriodList_r14 = null,
-    prob_resource_keep_r14: i64 = 0,
+    prob_resource_keep_r14: SL_CommTxPoolSensingConfig_r14_ProbResourceKeep_r14 = @as(SL_CommTxPoolSensingConfig_r14_ProbResourceKeep_r14, .v0),
     p2x_sensing_config_r14: ?root.SL_CommTxPoolSensingConfig_r14_P2x_SensingConfig_r14 = null,
-    sl_reselect_after_r14: ?i64 = null,
+    sl_reselect_after_r14: ?SL_CommTxPoolSensingConfig_r14_Sl_ReselectAfter_r14 = null,
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
@@ -36,30 +57,32 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const SL_CommTxPoolSensingConfig_r14)
     try b.encodeBoolean(v.p2x_sensing_config_r14 != null);
     try b.encodeBoolean(v.sl_reselect_after_r14 != null);
     b.setPath("SL_CommTxPoolSensingConfig_r14.pssch-TxConfigList-r14");
-    try root.encode_SL_PSSCH_TxConfigList_r14(b, &v.pssch_tx_config_list_r14);
+    try internal.encode_SL_PSSCH_TxConfigList_r14(b, &v.pssch_tx_config_list_r14);
     b.setPath("SL_CommTxPoolSensingConfig_r14.thresPSSCH-RSRP-List-r14");
-    try root.encode_SL_ThresPSSCH_RSRP_List_r14(b, &v.thres_pssch_rsrp_list_r14);
+    try internal.encode_SL_ThresPSSCH_RSRP_List_r14(b, &v.thres_pssch_rsrp_list_r14);
     if (v.restrict_resource_reservation_period_r14 != null) {
         b.setPath("SL_CommTxPoolSensingConfig_r14.restrictResourceReservationPeriod-r14");
         if (v.restrict_resource_reservation_period_r14) |*val| {
             runtime.ignore(val);
-            try root.encode_SL_RestrictResourceReservationPeriodList_r14(b, &val.*);
+            try internal.encode_SL_RestrictResourceReservationPeriodList_r14(b, &val.*);
         }
     }
     b.setPath("SL_CommTxPoolSensingConfig_r14.probResourceKeep-r14");
-    try b.encodeEnumerated(@as(i64, v.prob_resource_keep_r14), 8);
+    const _enum_int_1284: i64 = @intFromEnum(v.prob_resource_keep_r14);
+    try b.encodeEnumerated(_enum_int_1284, 8);
     if (v.p2x_sensing_config_r14 != null) {
         b.setPath("SL_CommTxPoolSensingConfig_r14.p2x-SensingConfig-r14");
         if (v.p2x_sensing_config_r14) |*val| {
             runtime.ignore(val);
-            try root.encode_SL_CommTxPoolSensingConfig_r14_P2x_SensingConfig_r14(b, &val.*);
+            try internal.encode_SL_CommTxPoolSensingConfig_r14_P2x_SensingConfig_r14(b, &val.*);
         }
     }
     if (v.sl_reselect_after_r14 != null) {
         b.setPath("SL_CommTxPoolSensingConfig_r14.sl-ReselectAfter-r14");
         if (v.sl_reselect_after_r14) |*val| {
             runtime.ignore(val);
-            try b.encodeEnumerated(@as(i64, val.*), 16);
+            const _enum_int_1285: i64 = @intFromEnum(val.*);
+            try b.encodeEnumerated(_enum_int_1285, 16);
         }
     }
 }
@@ -73,26 +96,26 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SL_CommTxPoolSensingConfig_
     const _p_4 = try b.decodeBoolean();
     const _p_5 = try b.decodeBoolean();
     b.setPath("SL_CommTxPoolSensingConfig_r14.pssch-TxConfigList-r14");
-    v.pssch_tx_config_list_r14 = try root.decode_SL_PSSCH_TxConfigList_r14(b);
+    v.pssch_tx_config_list_r14 = try internal.decode_SL_PSSCH_TxConfigList_r14(b);
     b.setPath("SL_CommTxPoolSensingConfig_r14.thresPSSCH-RSRP-List-r14");
-    v.thres_pssch_rsrp_list_r14 = try root.decode_SL_ThresPSSCH_RSRP_List_r14(b);
+    v.thres_pssch_rsrp_list_r14 = try internal.decode_SL_ThresPSSCH_RSRP_List_r14(b);
     if (_p_2) {
         b.setPath("SL_CommTxPoolSensingConfig_r14.restrictResourceReservationPeriod-r14");
-        v.restrict_resource_reservation_period_r14 = try root.decode_SL_RestrictResourceReservationPeriodList_r14(b);
+        v.restrict_resource_reservation_period_r14 = try internal.decode_SL_RestrictResourceReservationPeriodList_r14(b);
     } else {
         v.restrict_resource_reservation_period_r14 = null;
     }
     b.setPath("SL_CommTxPoolSensingConfig_r14.probResourceKeep-r14");
-    v.prob_resource_keep_r14 = try b.decodeEnumerated(8);
+    v.prob_resource_keep_r14 = @enumFromInt(try b.decodeEnumerated(8));
     if (_p_4) {
         b.setPath("SL_CommTxPoolSensingConfig_r14.p2x-SensingConfig-r14");
-        v.p2x_sensing_config_r14 = try root.decode_SL_CommTxPoolSensingConfig_r14_P2x_SensingConfig_r14(b);
+        v.p2x_sensing_config_r14 = try internal.decode_SL_CommTxPoolSensingConfig_r14_P2x_SensingConfig_r14(b);
     } else {
         v.p2x_sensing_config_r14 = null;
     }
     if (_p_5) {
         b.setPath("SL_CommTxPoolSensingConfig_r14.sl-ReselectAfter-r14");
-        v.sl_reselect_after_r14 = try b.decodeEnumerated(16);
+        v.sl_reselect_after_r14 = @enumFromInt(try b.decodeEnumerated(16));
     } else {
         v.sl_reselect_after_r14 = null;
     }

@@ -3,18 +3,28 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // RAT_Information is an ENUMERATED type
-pub const RAT_Information = i64;
+pub const RAT_Information = enum(i64) {
+    unlicensed = 0,
+    nb_io_t = 1,
+    nr_leo = 2,
+    nr_meo = 3,
+    nr_geo = 4,
+    nr_othersat = 5,
+    _,
+};
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const RAT_Information) runtime.Error!void {
     b.setPath("RAT_Information");
-    if (v.* < 2) {
+    const _int: i64 = @intFromEnum(v.*);
+    if (_int < 2) {
         try b.encodeBoolean(false);
-        try b.encodeConstrainedInt(v.*, 0, 1);
+        try b.encodeConstrainedInt(_int, 0, 1);
     } else {
         try b.encodeBoolean(true);
-        try b.encodeNormallySmallLength(v.* - 2);
+        try b.encodeNormallySmallLength(_int - 2);
     }
 }
 
@@ -25,9 +35,15 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!RAT_Information {
     const ext = try b.decodeBoolean();
     if (ext) {
         const ns = try b.decodeNormallySmallLength();
-        return 2 + ns;
+        const _raw = std.math.add(i64, 2, ns) catch return b.fail(error.ConstraintViolation);
+        return @enumFromInt(_raw);
     }
-    return try b.decodeConstrainedInt(0, 1);
+    const _raw = try b.decodeConstrainedInt(0, 1);
+    return switch (_raw) {
+        0 => .unlicensed,
+        1 => .nb_io_t,
+        else => return b.fail(error.InvalidEnum),
+    };
 }
 
 pub fn validateImpl(v: *const RAT_Information) runtime.Error!void { _ = v; }

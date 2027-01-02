@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // NZP_CSI_RS_Resource_List is a SEQUENCE OF type
 pub const NZP_CSI_RS_Resource_List = []root.NZP_CSI_RS_Resource_Item;
@@ -11,7 +12,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const NZP_CSI_RS_Resource_List) runti
     b.setPath("NZP_CSI_RS_Resource_List");
     try runtime.encodeList(b, root.NZP_CSI_RS_Resource_Item, v.*, 1, 64, false, struct {
         fn item(enc: *runtime.Encoder, item_val: *const root.NZP_CSI_RS_Resource_Item) runtime.Error!void {
-            try root.encode_NZP_CSI_RS_Resource_Item(enc, &item_val.*);
+            try internal.encode_NZP_CSI_RS_Resource_Item(enc, &item_val.*);
         }
     }.item);
 }
@@ -22,7 +23,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!NZP_CSI_RS_Resource_List {
     b.setPath("NZP_CSI_RS_Resource_List");
     return try runtime.decodeList(b, root.NZP_CSI_RS_Resource_Item, 1, 64, false, struct {
         fn item(dec: *runtime.Decoder) runtime.Error!root.NZP_CSI_RS_Resource_Item {
-            return try root.decode_NZP_CSI_RS_Resource_Item(dec);
+            return try internal.decode_NZP_CSI_RS_Resource_Item(dec);
         }
     }.item);
 }

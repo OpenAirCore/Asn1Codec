@@ -3,6 +3,9 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
+
+pub const SL_ConfiguredGrantConfig_r16_Rrc_ConfiguredSidelinkGrant_r16_Sl_TimeReferenceSFN_Type1_r16 = enum(i64) { sfn512 = 0, };
 
 // SL_ConfiguredGrantConfig_r16_Rrc_ConfiguredSidelinkGrant_r16 is a SEQUENCE type
 pub const SL_ConfiguredGrantConfig_r16_Rrc_ConfiguredSidelinkGrant_r16 = struct {
@@ -13,22 +16,39 @@ pub const SL_ConfiguredGrantConfig_r16_Rrc_ConfiguredSidelinkGrant_r16 = struct 
     sl_n1_pucch_an_r16: ?root.PUCCH_ResourceId = null,
     sl_psfch_to_pucch_cg_type1_r16: ?i64 = null,
     sl_resource_pool_id_r16: ?root.SL_ResourcePoolID_r16 = null,
-    sl_time_reference_sfn_type1_r16: ?i64 = null,
+    sl_time_reference_sfn_type1_r16: ?SL_ConfiguredGrantConfig_r16_Rrc_ConfiguredSidelinkGrant_r16_Sl_TimeReferenceSFN_Type1_r16 = null,
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
@@ -74,7 +94,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const SL_ConfiguredGrantConfig_r16_Rr
         b.setPath("SL_ConfiguredGrantConfig_r16_Rrc_ConfiguredSidelinkGrant_r16.sl-N1PUCCH-AN-r16");
         if (v.sl_n1_pucch_an_r16) |*val| {
             runtime.ignore(val);
-            try root.encode_PUCCH_ResourceId(b, &val.*);
+            try internal.encode_PUCCH_ResourceId(b, &val.*);
         }
     }
     if (v.sl_psfch_to_pucch_cg_type1_r16 != null) {
@@ -88,14 +108,15 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const SL_ConfiguredGrantConfig_r16_Rr
         b.setPath("SL_ConfiguredGrantConfig_r16_Rrc_ConfiguredSidelinkGrant_r16.sl-ResourcePoolID-r16");
         if (v.sl_resource_pool_id_r16) |*val| {
             runtime.ignore(val);
-            try root.encode_SL_ResourcePoolID_r16(b, &val.*);
+            try internal.encode_SL_ResourcePoolID_r16(b, &val.*);
         }
     }
     if (v.sl_time_reference_sfn_type1_r16 != null) {
         b.setPath("SL_ConfiguredGrantConfig_r16_Rrc_ConfiguredSidelinkGrant_r16.sl-TimeReferenceSFN-Type1-r16");
         if (v.sl_time_reference_sfn_type1_r16) |*val| {
             runtime.ignore(val);
-            try b.encodeEnumerated(@as(i64, val.*), 1);
+            const _enum_int_2341: i64 = @intFromEnum(val.*);
+            try b.encodeEnumerated(_enum_int_2341, 1);
         }
     }
 }
@@ -139,7 +160,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SL_ConfiguredGrantConfig_r1
     }
     if (_p_4) {
         b.setPath("SL_ConfiguredGrantConfig_r16_Rrc_ConfiguredSidelinkGrant_r16.sl-N1PUCCH-AN-r16");
-        v.sl_n1_pucch_an_r16 = try root.decode_PUCCH_ResourceId(b);
+        v.sl_n1_pucch_an_r16 = try internal.decode_PUCCH_ResourceId(b);
     } else {
         v.sl_n1_pucch_an_r16 = null;
     }
@@ -151,13 +172,13 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SL_ConfiguredGrantConfig_r1
     }
     if (_p_6) {
         b.setPath("SL_ConfiguredGrantConfig_r16_Rrc_ConfiguredSidelinkGrant_r16.sl-ResourcePoolID-r16");
-        v.sl_resource_pool_id_r16 = try root.decode_SL_ResourcePoolID_r16(b);
+        v.sl_resource_pool_id_r16 = try internal.decode_SL_ResourcePoolID_r16(b);
     } else {
         v.sl_resource_pool_id_r16 = null;
     }
     if (_p_7) {
         b.setPath("SL_ConfiguredGrantConfig_r16_Rrc_ConfiguredSidelinkGrant_r16.sl-TimeReferenceSFN-Type1-r16");
-        v.sl_time_reference_sfn_type1_r16 = try b.decodeEnumerated(1);
+        v.sl_time_reference_sfn_type1_r16 = @enumFromInt(try b.decodeEnumerated(1));
     } else {
         v.sl_time_reference_sfn_type1_r16 = null;
     }

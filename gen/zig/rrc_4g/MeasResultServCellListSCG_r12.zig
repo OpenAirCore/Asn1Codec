@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // MeasResultServCellListSCG_r12 is a SEQUENCE OF type
 pub const MeasResultServCellListSCG_r12 = []root.MeasResultServCellSCG_r12;
@@ -11,7 +12,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const MeasResultServCellListSCG_r12) 
     b.setPath("MeasResultServCellListSCG_r12");
     try runtime.encodeList(b, root.MeasResultServCellSCG_r12, v.*, 1, 5, false, struct {
         fn item(enc: *runtime.Encoder, item_val: *const root.MeasResultServCellSCG_r12) runtime.Error!void {
-            try root.encode_MeasResultServCellSCG_r12(enc, &item_val.*);
+            try internal.encode_MeasResultServCellSCG_r12(enc, &item_val.*);
         }
     }.item);
 }
@@ -22,7 +23,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!MeasResultServCellListSCG_r
     b.setPath("MeasResultServCellListSCG_r12");
     return try runtime.decodeList(b, root.MeasResultServCellSCG_r12, 1, 5, false, struct {
         fn item(dec: *runtime.Decoder) runtime.Error!root.MeasResultServCellSCG_r12 {
-            return try root.decode_MeasResultServCellSCG_r12(dec);
+            return try internal.decode_MeasResultServCellSCG_r12(dec);
         }
     }.item);
 }

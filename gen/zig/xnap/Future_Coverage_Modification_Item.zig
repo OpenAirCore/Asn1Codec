@@ -3,33 +3,51 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // Future_Coverage_Modification_Item is a SEQUENCE type
 pub const Future_Coverage_Modification_Item = struct {
     nr_cgi: root.NR_CGI = .{},
     future_cell_coverage_state: i64 = 0,
     future_ssb_coverage_modification_list: ?root.Future_SSB_Coverage_Modification_List = null,
-    predicted_coverage_modification_cause: root.Predicted_CoverageModificationCause = 0,
+    predicted_coverage_modification_cause: root.Predicted_CoverageModificationCause = @as(root.Predicted_CoverageModificationCause, .coverage),
     time_for_future_coverage_state: ?i64 = null,
     ie_extension: ?[]root.Future_Coverage_Modification_Item_ExtIEs = null,
     unknown_extension_payloads: []?[]u8 = &.{},
     unknown_extension_raw: runtime.BitString = .{},
     pub fn useTypedExtensions(self: *@This()) void { self.unknown_extension_raw = .{}; }
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
@@ -41,18 +59,18 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const Future_Coverage_Modification_It
     try b.encodeBoolean(v.time_for_future_coverage_state != null);
     try b.encodeBoolean(v.ie_extension != null);
     b.setPath("Future_Coverage_Modification_Item.nR-CGI");
-    try root.encode_NR_CGI(b, &v.nr_cgi);
+    try internal.encode_NR_CGI(b, &v.nr_cgi);
     b.setPath("Future_Coverage_Modification_Item.future-cellCoverageState");
     try b.encodeExtensibleInt(@as(i64, v.future_cell_coverage_state), 0, 63);
     if (v.future_ssb_coverage_modification_list != null) {
         b.setPath("Future_Coverage_Modification_Item.future-SSB-Coverage-Modification-List");
         if (v.future_ssb_coverage_modification_list) |*val| {
             runtime.ignore(val);
-            try root.encode_Future_SSB_Coverage_Modification_List(b, &val.*);
+            try internal.encode_Future_SSB_Coverage_Modification_List(b, &val.*);
         }
     }
     b.setPath("Future_Coverage_Modification_Item.predicted-Coverage-Modification-Cause");
-    try root.encode_Predicted_CoverageModificationCause(b, &v.predicted_coverage_modification_cause);
+    try internal.encode_Predicted_CoverageModificationCause(b, &v.predicted_coverage_modification_cause);
     if (v.time_for_future_coverage_state != null) {
         b.setPath("Future_Coverage_Modification_Item.timeForFutureCoverageState");
         if (v.time_for_future_coverage_state) |*val| {
@@ -64,7 +82,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const Future_Coverage_Modification_It
         b.setPath("Future_Coverage_Modification_Item.iE-Extension");
         if (v.ie_extension) |*val| {
             runtime.ignore(val);
-            try runtime.encodeList(b, root.Future_Coverage_Modification_Item_ExtIEs, val.*, 1, root.maxProtocolExtensions, false, root.encode_Future_Coverage_Modification_Item_ExtIEs);
+            try runtime.encodeList(b, root.Future_Coverage_Modification_Item_ExtIEs, val.*, 1, root.maxProtocolExtensions, false, internal.encode_Future_Coverage_Modification_Item_ExtIEs);
         }
     }
     if (has_extensions) {
@@ -102,17 +120,17 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!Future_Coverage_Modificatio
     const _p_4 = try b.decodeBoolean();
     const _p_5 = try b.decodeBoolean();
     b.setPath("Future_Coverage_Modification_Item.nR-CGI");
-    v.nr_cgi = try root.decode_NR_CGI(b);
+    v.nr_cgi = try internal.decode_NR_CGI(b);
     b.setPath("Future_Coverage_Modification_Item.future-cellCoverageState");
     v.future_cell_coverage_state = try b.decodeExtensibleInt(0, 63);
     if (_p_2) {
         b.setPath("Future_Coverage_Modification_Item.future-SSB-Coverage-Modification-List");
-        v.future_ssb_coverage_modification_list = try root.decode_Future_SSB_Coverage_Modification_List(b);
+        v.future_ssb_coverage_modification_list = try internal.decode_Future_SSB_Coverage_Modification_List(b);
     } else {
         v.future_ssb_coverage_modification_list = null;
     }
     b.setPath("Future_Coverage_Modification_Item.predicted-Coverage-Modification-Cause");
-    v.predicted_coverage_modification_cause = try root.decode_Predicted_CoverageModificationCause(b);
+    v.predicted_coverage_modification_cause = try internal.decode_Predicted_CoverageModificationCause(b);
     if (_p_4) {
         b.setPath("Future_Coverage_Modification_Item.timeForFutureCoverageState");
         v.time_for_future_coverage_state = try b.decodeExtensibleInt(1, 60);
@@ -121,7 +139,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!Future_Coverage_Modificatio
     }
     if (_p_5) {
         b.setPath("Future_Coverage_Modification_Item.iE-Extension");
-        v.ie_extension = try runtime.decodeList(b, root.Future_Coverage_Modification_Item_ExtIEs, 1, root.maxProtocolExtensions, false, root.decode_Future_Coverage_Modification_Item_ExtIEs);
+        v.ie_extension = try runtime.decodeList(b, root.Future_Coverage_Modification_Item_ExtIEs, 1, root.maxProtocolExtensions, false, internal.decode_Future_Coverage_Modification_Item_ExtIEs);
     } else {
         v.ie_extension = null;
     }

@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // AMF_TNLAssociationToRemoveList is a SEQUENCE OF type
 pub const AMF_TNLAssociationToRemoveList = []root.AMF_TNLAssociationToRemoveItem;
@@ -11,7 +12,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const AMF_TNLAssociationToRemoveList)
     b.setPath("AMF_TNLAssociationToRemoveList");
     try runtime.encodeList(b, root.AMF_TNLAssociationToRemoveItem, v.*, 1, root.maxnoofTNLAssociations, false, struct {
         fn item(enc: *runtime.Encoder, item_val: *const root.AMF_TNLAssociationToRemoveItem) runtime.Error!void {
-            try root.encode_AMF_TNLAssociationToRemoveItem(enc, &item_val.*);
+            try internal.encode_AMF_TNLAssociationToRemoveItem(enc, &item_val.*);
         }
     }.item);
 }
@@ -22,7 +23,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!AMF_TNLAssociationToRemoveL
     b.setPath("AMF_TNLAssociationToRemoveList");
     return try runtime.decodeList(b, root.AMF_TNLAssociationToRemoveItem, 1, root.maxnoofTNLAssociations, false, struct {
         fn item(dec: *runtime.Decoder) runtime.Error!root.AMF_TNLAssociationToRemoveItem {
-            return try root.decode_AMF_TNLAssociationToRemoveItem(dec);
+            return try internal.decode_AMF_TNLAssociationToRemoveItem(dec);
         }
     }.item);
 }

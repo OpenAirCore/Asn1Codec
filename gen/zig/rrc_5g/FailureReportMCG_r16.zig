@@ -3,10 +3,13 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
+
+pub const FailureReportMCG_r16_FailureType_r16 = enum(i64) { t310_expiry = 0, random_access_problem = 1, rlc_max_num_retx = 2, t312_expiry_r16 = 3, lbt_failure_r16 = 4, beam_failure_recovery_failure_r16 = 5, bh_rlf_r16 = 6, spare1 = 7, };
 
 // FailureReportMCG_r16 is a SEQUENCE type
 pub const FailureReportMCG_r16 = struct {
-    failure_type_r16: ?i64 = null,
+    failure_type_r16: ?FailureReportMCG_r16_FailureType_r16 = null,
     meas_result_freq_list_r16: ?root.MeasResultList2NR = null,
     meas_result_freq_list_eutra_r16: ?root.MeasResultList2EUTRA = null,
     meas_result_scg_r16: ?*root.MeasResultSCG_Failure = null,
@@ -16,28 +19,45 @@ pub const FailureReportMCG_r16 = struct {
     meas_result_freq_list_utra_fdd_r16: ?root.MeasResultList2UTRA = null,
     unknown_extension_payloads: []?[]u8 = &.{},
     unknown_extension_raw: runtime.BitString = .{},
-    pub fn setMeasResultSCG_r16Raw(self: *@This(), data: []const u8) runtime.Error!void { self.meas_result_scg_r16_raw = data; self.meas_result_scg_r16 = null; }
+    pub fn setMeasResultSCG_r16Raw(self: *@This(), data: []const u8) void { self.meas_result_scg_r16_raw = data; self.meas_result_scg_r16 = null; }
     pub fn getMeasResultSCG_r16Raw(self: *const @This()) ?[]const u8 { return self.meas_result_scg_r16_raw; }
     pub fn useMeasResultSCG_r16Typed(self: *@This()) void { self.meas_result_scg_r16_raw = null; self.meas_result_scg_r16_raw_decode_error = null; }
     pub fn MeasResultSCG_r16DecodeError(self: *const @This()) ?runtime.Error { return self.meas_result_scg_r16_raw_decode_error; }
-    pub fn setContainingRaw(self: *@This(), data: []const u8) runtime.Error!void { return self.setMeasResultSCG_r16Raw(data); }
+    pub fn setContainingRaw(self: *@This(), data: []const u8) void { self.setMeasResultSCG_r16Raw(data); }
     pub fn getContainingRaw(self: *const @This()) ?[]const u8 { return self.getMeasResultSCG_r16Raw(); }
     pub fn useTypedExtensions(self: *@This()) void { self.unknown_extension_raw = .{}; }
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
@@ -55,21 +75,22 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const FailureReportMCG_r16) runtime.E
         b.setPath("FailureReportMCG_r16.failureType-r16");
         if (v.failure_type_r16) |*val| {
             runtime.ignore(val);
-            try b.encodeEnumerated(@as(i64, val.*), 8);
+            const _enum_int_17: i64 = @intFromEnum(val.*);
+            try b.encodeEnumerated(_enum_int_17, 8);
         }
     }
     if (v.meas_result_freq_list_r16 != null) {
         b.setPath("FailureReportMCG_r16.measResultFreqList-r16");
         if (v.meas_result_freq_list_r16) |*val| {
             runtime.ignore(val);
-            try root.encode_MeasResultList2NR(b, &val.*);
+            try internal.encode_MeasResultList2NR(b, &val.*);
         }
     }
     if (v.meas_result_freq_list_eutra_r16 != null) {
         b.setPath("FailureReportMCG_r16.measResultFreqListEUTRA-r16");
         if (v.meas_result_freq_list_eutra_r16) |*val| {
             runtime.ignore(val);
-            try root.encode_MeasResultList2EUTRA(b, &val.*);
+            try internal.encode_MeasResultList2EUTRA(b, &val.*);
         }
     }
     if ((v.meas_result_scg_r16 != null or v.meas_result_scg_r16_raw != null)) {
@@ -79,7 +100,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const FailureReportMCG_r16) runtime.E
         } else if (v.meas_result_scg_r16) |typed_val| {
             var child_meas_result_scg_r16 = b.newChild();
             defer child_meas_result_scg_r16.deinit();
-            try root.encode_MeasResultSCG_Failure(&child_meas_result_scg_r16, typed_val);
+            try internal.encode_MeasResultSCG_Failure(&child_meas_result_scg_r16, typed_val);
             try b.encodeOctetString(child_meas_result_scg_r16.bytes(), 0, -1);
         } else {
             return b.fail(error.ConstraintViolation);
@@ -96,7 +117,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const FailureReportMCG_r16) runtime.E
         b.setPath("FailureReportMCG_r16.measResultFreqListUTRA-FDD-r16");
         if (v.meas_result_freq_list_utra_fdd_r16) |*val| {
             runtime.ignore(val);
-            try root.encode_MeasResultList2UTRA(b, &val.*);
+            try internal.encode_MeasResultList2UTRA(b, &val.*);
         }
     }
     if (has_extensions) {
@@ -138,19 +159,19 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!FailureReportMCG_r16 {
     const _p_5 = try b.decodeBoolean();
     if (_p_0) {
         b.setPath("FailureReportMCG_r16.failureType-r16");
-        v.failure_type_r16 = try b.decodeEnumerated(8);
+        v.failure_type_r16 = @enumFromInt(try b.decodeEnumerated(8));
     } else {
         v.failure_type_r16 = null;
     }
     if (_p_1) {
         b.setPath("FailureReportMCG_r16.measResultFreqList-r16");
-        v.meas_result_freq_list_r16 = try root.decode_MeasResultList2NR(b);
+        v.meas_result_freq_list_r16 = try internal.decode_MeasResultList2NR(b);
     } else {
         v.meas_result_freq_list_r16 = null;
     }
     if (_p_2) {
         b.setPath("FailureReportMCG_r16.measResultFreqListEUTRA-r16");
-        v.meas_result_freq_list_eutra_r16 = try root.decode_MeasResultList2EUTRA(b);
+        v.meas_result_freq_list_eutra_r16 = try internal.decode_MeasResultList2EUTRA(b);
     } else {
         v.meas_result_freq_list_eutra_r16 = null;
     }
@@ -160,7 +181,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!FailureReportMCG_r16 {
         v.meas_result_scg_r16_raw = data_meas_result_scg_r16;
         v.meas_result_scg_r16_raw_decode_error = null;
         var payload_meas_result_scg_r16 = b.childNoDiag(data_meas_result_scg_r16);
-        const ptr_meas_result_scg_r16_val = root.decode_MeasResultSCG_Failure(&payload_meas_result_scg_r16) catch |err| blk: {
+        const ptr_meas_result_scg_r16_val = internal.decode_MeasResultSCG_Failure(&payload_meas_result_scg_r16) catch |err| blk: {
                 v.meas_result_scg_r16_raw_decode_error = err;
                 v.meas_result_scg_r16 = null;
             break :blk null;
@@ -185,7 +206,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!FailureReportMCG_r16 {
     }
     if (_p_5) {
         b.setPath("FailureReportMCG_r16.measResultFreqListUTRA-FDD-r16");
-        v.meas_result_freq_list_utra_fdd_r16 = try root.decode_MeasResultList2UTRA(b);
+        v.meas_result_freq_list_utra_fdd_r16 = try internal.decode_MeasResultList2UTRA(b);
     } else {
         v.meas_result_freq_list_utra_fdd_r16 = null;
     }

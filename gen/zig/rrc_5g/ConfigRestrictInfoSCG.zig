@@ -3,6 +3,10 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
+
+pub const ConfigRestrictInfoSCG_Nrdc_PC_mode_FR1_r16 = enum(i64) { semi_static_mode1 = 0, semi_static_mode2 = 1, dynamic = 2, };
+pub const ConfigRestrictInfoSCG_Nrdc_PC_mode_FR2_r16 = enum(i64) { semi_static_mode1 = 0, semi_static_mode2 = 1, dynamic = 2, };
 
 // ConfigRestrictInfoSCG is a SEQUENCE type
 pub const ConfigRestrictInfoSCG = struct {
@@ -18,8 +22,8 @@ pub const ConfigRestrictInfoSCG = struct {
     max_inter_freq_meas_identities_scg: ?i64 = null,
     p_max_nr_fr1_mcg_r16: ?root.P_Max = null,
     power_coordination_fr2_r16: ?root.ConfigRestrictInfoSCG_PowerCoordination_FR2_r16 = null,
-    nrdc_pc_mode_fr1_r16: ?i64 = null,
-    nrdc_pc_mode_fr2_r16: ?i64 = null,
+    nrdc_pc_mode_fr1_r16: ?ConfigRestrictInfoSCG_Nrdc_PC_mode_FR1_r16 = null,
+    nrdc_pc_mode_fr2_r16: ?ConfigRestrictInfoSCG_Nrdc_PC_mode_FR2_r16 = null,
     max_meas_srs_resource_scg_r16: ?i64 = null,
     max_meas_cli_resource_scg_r16: ?i64 = null,
     max_number_ehc_contexts_sn_r16: ?i64 = null,
@@ -32,20 +36,37 @@ pub const ConfigRestrictInfoSCG = struct {
     unknown_extension_raw: runtime.BitString = .{},
     pub fn useTypedExtensions(self: *@This()) void { self.unknown_extension_raw = .{}; }
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
@@ -79,21 +100,21 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const ConfigRestrictInfoSCG) runtime.
         b.setPath("ConfigRestrictInfoSCG.allowedBC-ListMRDC");
         if (v.allowed_bc_list_mrdc) |*val| {
             runtime.ignore(val);
-            try root.encode_BandCombinationInfoList(b, &val.*);
+            try internal.encode_BandCombinationInfoList(b, &val.*);
         }
     }
     if (v.power_coordination_fr1 != null) {
         b.setPath("ConfigRestrictInfoSCG.powerCoordination-FR1");
         if (v.power_coordination_fr1) |*val| {
             runtime.ignore(val);
-            try root.encode_ConfigRestrictInfoSCG_PowerCoordination_FR1(b, &val.*);
+            try internal.encode_ConfigRestrictInfoSCG_PowerCoordination_FR1(b, &val.*);
         }
     }
     if (v.serv_cell_index_range_scg != null) {
         b.setPath("ConfigRestrictInfoSCG.servCellIndexRangeSCG");
         if (v.serv_cell_index_range_scg) |*val| {
             runtime.ignore(val);
-            try root.encode_ConfigRestrictInfoSCG_ServCellIndexRangeSCG(b, &val.*);
+            try internal.encode_ConfigRestrictInfoSCG_ServCellIndexRangeSCG(b, &val.*);
         }
     }
     if (v.max_meas_freqs_scg != null) {
@@ -139,7 +160,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const ConfigRestrictInfoSCG) runtime.
                 group_payload_0.setPath("ConfigRestrictInfoSCG.selectedBandEntriesMNList");
                 if (v.selected_band_entries_mn_list) |*val| {
                     runtime.ignore(val);
-                    try runtime.encodeList(group_payload_0, root.SelectedBandEntriesMN, val.*, 1, root.maxBandComb, false, root.encode_SelectedBandEntriesMN);
+                    try runtime.encodeList(group_payload_0, root.SelectedBandEntriesMN, val.*, 1, root.maxBandComb, false, internal.encode_SelectedBandEntriesMN);
                 }
             }
             if (v.pdcch_blind_detection_scg != null) {
@@ -211,28 +232,30 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const ConfigRestrictInfoSCG) runtime.
                 group_payload_2.setPath("ConfigRestrictInfoSCG.p-maxNR-FR1-MCG-r16");
                 if (v.p_max_nr_fr1_mcg_r16) |*val| {
                     runtime.ignore(val);
-                    try root.encode_P_Max(group_payload_2, &val.*);
+                    try internal.encode_P_Max(group_payload_2, &val.*);
                 }
             }
             if (v.power_coordination_fr2_r16 != null) {
                 group_payload_2.setPath("ConfigRestrictInfoSCG.powerCoordination-FR2-r16");
                 if (v.power_coordination_fr2_r16) |*val| {
                     runtime.ignore(val);
-                    try root.encode_ConfigRestrictInfoSCG_PowerCoordination_FR2_r16(group_payload_2, &val.*);
+                    try internal.encode_ConfigRestrictInfoSCG_PowerCoordination_FR2_r16(group_payload_2, &val.*);
                 }
             }
             if (v.nrdc_pc_mode_fr1_r16 != null) {
                 group_payload_2.setPath("ConfigRestrictInfoSCG.nrdc-PC-mode-FR1-r16");
                 if (v.nrdc_pc_mode_fr1_r16) |*val| {
                     runtime.ignore(val);
-                    try group_payload_2.encodeEnumerated(@as(i64, val.*), 3);
+                    const _enum_int_1928: i64 = @intFromEnum(val.*);
+                    try group_payload_2.encodeEnumerated(_enum_int_1928, 3);
                 }
             }
             if (v.nrdc_pc_mode_fr2_r16 != null) {
                 group_payload_2.setPath("ConfigRestrictInfoSCG.nrdc-PC-mode-FR2-r16");
                 if (v.nrdc_pc_mode_fr2_r16) |*val| {
                     runtime.ignore(val);
-                    try group_payload_2.encodeEnumerated(@as(i64, val.*), 3);
+                    const _enum_int_1929: i64 = @intFromEnum(val.*);
+                    try group_payload_2.encodeEnumerated(_enum_int_1929, 3);
                 }
             }
             if (v.max_meas_srs_resource_scg_r16 != null) {
@@ -260,14 +283,14 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const ConfigRestrictInfoSCG) runtime.
                 group_payload_2.setPath("ConfigRestrictInfoSCG.allowedReducedConfigForOverheating-r16");
                 if (v.allowed_reduced_config_for_overheating_r16) |*val| {
                     runtime.ignore(val);
-                    try root.encode_OverheatingAssistance(group_payload_2, &val.*);
+                    try internal.encode_OverheatingAssistance(group_payload_2, &val.*);
                 }
             }
             if (v.max_toffset_r16 != null) {
                 group_payload_2.setPath("ConfigRestrictInfoSCG.maxToffset-r16");
                 if (v.max_toffset_r16) |*val| {
                     runtime.ignore(val);
-                    try root.encode_T_Offset_r16(group_payload_2, &val.*);
+                    try internal.encode_T_Offset_r16(group_payload_2, &val.*);
                 }
             }
             const _group_bytes = group_payload_2.bytes();
@@ -290,7 +313,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const ConfigRestrictInfoSCG) runtime.
                 group_payload_3.setPath("ConfigRestrictInfoSCG.allowedReducedConfigForOverheating-r17");
                 if (v.allowed_reduced_config_for_overheating_r17) |*val| {
                     runtime.ignore(val);
-                    try root.encode_OverheatingAssistance_r17(group_payload_3, &val.*);
+                    try internal.encode_OverheatingAssistance_r17(group_payload_3, &val.*);
                 }
             }
             if (v.max_number_udc_drb_r17 != null) {
@@ -339,19 +362,19 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!ConfigRestrictInfoSCG {
     const _p_4 = try b.decodeBoolean();
     if (_p_0) {
         b.setPath("ConfigRestrictInfoSCG.allowedBC-ListMRDC");
-        v.allowed_bc_list_mrdc = try root.decode_BandCombinationInfoList(b);
+        v.allowed_bc_list_mrdc = try internal.decode_BandCombinationInfoList(b);
     } else {
         v.allowed_bc_list_mrdc = null;
     }
     if (_p_1) {
         b.setPath("ConfigRestrictInfoSCG.powerCoordination-FR1");
-        v.power_coordination_fr1 = try root.decode_ConfigRestrictInfoSCG_PowerCoordination_FR1(b);
+        v.power_coordination_fr1 = try internal.decode_ConfigRestrictInfoSCG_PowerCoordination_FR1(b);
     } else {
         v.power_coordination_fr1 = null;
     }
     if (_p_2) {
         b.setPath("ConfigRestrictInfoSCG.servCellIndexRangeSCG");
-        v.serv_cell_index_range_scg = try root.decode_ConfigRestrictInfoSCG_ServCellIndexRangeSCG(b);
+        v.serv_cell_index_range_scg = try internal.decode_ConfigRestrictInfoSCG_ServCellIndexRangeSCG(b);
     } else {
         v.serv_cell_index_range_scg = null;
     }
@@ -412,7 +435,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!ConfigRestrictInfoSCG {
                     const p_2 = try payload.decodeBoolean();
                     if (p_0) {
                         payload.setPath("ConfigRestrictInfoSCG.selectedBandEntriesMNList");
-                        v.selected_band_entries_mn_list = try runtime.decodeList(payload, root.SelectedBandEntriesMN, 1, root.maxBandComb, false, root.decode_SelectedBandEntriesMN);
+                        v.selected_band_entries_mn_list = try runtime.decodeList(payload, root.SelectedBandEntriesMN, 1, root.maxBandComb, false, internal.decode_SelectedBandEntriesMN);
                     } else {
                         v.selected_band_entries_mn_list = null;
                     }
@@ -457,25 +480,25 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!ConfigRestrictInfoSCG {
                     const p_8 = try payload.decodeBoolean();
                     if (p_0) {
                         payload.setPath("ConfigRestrictInfoSCG.p-maxNR-FR1-MCG-r16");
-                        v.p_max_nr_fr1_mcg_r16 = try root.decode_P_Max(payload);
+                        v.p_max_nr_fr1_mcg_r16 = try internal.decode_P_Max(payload);
                     } else {
                         v.p_max_nr_fr1_mcg_r16 = null;
                     }
                     if (p_1) {
                         payload.setPath("ConfigRestrictInfoSCG.powerCoordination-FR2-r16");
-                        v.power_coordination_fr2_r16 = try root.decode_ConfigRestrictInfoSCG_PowerCoordination_FR2_r16(payload);
+                        v.power_coordination_fr2_r16 = try internal.decode_ConfigRestrictInfoSCG_PowerCoordination_FR2_r16(payload);
                     } else {
                         v.power_coordination_fr2_r16 = null;
                     }
                     if (p_2) {
                         payload.setPath("ConfigRestrictInfoSCG.nrdc-PC-mode-FR1-r16");
-                        v.nrdc_pc_mode_fr1_r16 = try payload.decodeEnumerated(3);
+                        v.nrdc_pc_mode_fr1_r16 = @enumFromInt(try payload.decodeEnumerated(3));
                     } else {
                         v.nrdc_pc_mode_fr1_r16 = null;
                     }
                     if (p_3) {
                         payload.setPath("ConfigRestrictInfoSCG.nrdc-PC-mode-FR2-r16");
-                        v.nrdc_pc_mode_fr2_r16 = try payload.decodeEnumerated(3);
+                        v.nrdc_pc_mode_fr2_r16 = @enumFromInt(try payload.decodeEnumerated(3));
                     } else {
                         v.nrdc_pc_mode_fr2_r16 = null;
                     }
@@ -499,13 +522,13 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!ConfigRestrictInfoSCG {
                     }
                     if (p_7) {
                         payload.setPath("ConfigRestrictInfoSCG.allowedReducedConfigForOverheating-r16");
-                        v.allowed_reduced_config_for_overheating_r16 = try root.decode_OverheatingAssistance(payload);
+                        v.allowed_reduced_config_for_overheating_r16 = try internal.decode_OverheatingAssistance(payload);
                     } else {
                         v.allowed_reduced_config_for_overheating_r16 = null;
                     }
                     if (p_8) {
                         payload.setPath("ConfigRestrictInfoSCG.maxToffset-r16");
-                        v.max_toffset_r16 = try root.decode_T_Offset_r16(payload);
+                        v.max_toffset_r16 = try internal.decode_T_Offset_r16(payload);
                     } else {
                         v.max_toffset_r16 = null;
                     }
@@ -516,7 +539,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!ConfigRestrictInfoSCG {
                     const p_2 = try payload.decodeBoolean();
                     if (p_0) {
                         payload.setPath("ConfigRestrictInfoSCG.allowedReducedConfigForOverheating-r17");
-                        v.allowed_reduced_config_for_overheating_r17 = try root.decode_OverheatingAssistance_r17(payload);
+                        v.allowed_reduced_config_for_overheating_r17 = try internal.decode_OverheatingAssistance_r17(payload);
                     } else {
                         v.allowed_reduced_config_for_overheating_r17 = null;
                     }

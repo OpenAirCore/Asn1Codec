@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // GNSS_RTK_Residuals_r15 is a SEQUENCE type
 pub const GNSS_RTK_Residuals_r15 = struct {
@@ -16,20 +17,37 @@ pub const GNSS_RTK_Residuals_r15 = struct {
     unknown_extension_raw: runtime.BitString = .{},
     pub fn useTypedExtensions(self: *@This()) void { self.unknown_extension_raw = .{}; }
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
@@ -40,27 +58,27 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const GNSS_RTK_Residuals_r15) runtime
     try b.encodeBoolean(v.l1_r15 != null);
     try b.encodeBoolean(v.l2_r15 != null);
     b.setPath("GNSS_RTK_Residuals_r15.epochTime-r15");
-    try root.encode_GNSS_SystemTime(b, &v.epoch_time_r15);
+    try internal.encode_GNSS_SystemTime(b, &v.epoch_time_r15);
     b.setPath("GNSS_RTK_Residuals_r15.referenceStationID-r15");
-    try root.encode_GNSS_ReferenceStationID_r15(b, &v.reference_station_id_r15);
+    try internal.encode_GNSS_ReferenceStationID_r15(b, &v.reference_station_id_r15);
     b.setPath("GNSS_RTK_Residuals_r15.n-Refs-r15");
     try b.encodeConstrainedInt(@as(i64, v.n_refs_r15), 0, 127);
     if (v.l1_r15 != null) {
         b.setPath("GNSS_RTK_Residuals_r15.l1-r15");
         if (v.l1_r15) |*val| {
             runtime.ignore(val);
-            try root.encode_GNSS_FrequencyID_r15(b, &val.*);
+            try internal.encode_GNSS_FrequencyID_r15(b, &val.*);
         }
     }
     if (v.l2_r15 != null) {
         b.setPath("GNSS_RTK_Residuals_r15.l2-r15");
         if (v.l2_r15) |*val| {
             runtime.ignore(val);
-            try root.encode_GNSS_FrequencyID_r15(b, &val.*);
+            try internal.encode_GNSS_FrequencyID_r15(b, &val.*);
         }
     }
     b.setPath("GNSS_RTK_Residuals_r15.rtk-residuals-list-r15");
-    try root.encode_RTK_Residuals_List_r15(b, &v.rtk_residuals_list_r15);
+    try internal.encode_RTK_Residuals_List_r15(b, &v.rtk_residuals_list_r15);
     if (has_extensions) {
         if (v.unknown_extension_raw.bit_len > 0) {
             try b.writeBitStringRaw(v.unknown_extension_raw);
@@ -95,25 +113,25 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!GNSS_RTK_Residuals_r15 {
     const _p_3 = try b.decodeBoolean();
     const _p_4 = try b.decodeBoolean();
     b.setPath("GNSS_RTK_Residuals_r15.epochTime-r15");
-    v.epoch_time_r15 = try root.decode_GNSS_SystemTime(b);
+    v.epoch_time_r15 = try internal.decode_GNSS_SystemTime(b);
     b.setPath("GNSS_RTK_Residuals_r15.referenceStationID-r15");
-    v.reference_station_id_r15 = try root.decode_GNSS_ReferenceStationID_r15(b);
+    v.reference_station_id_r15 = try internal.decode_GNSS_ReferenceStationID_r15(b);
     b.setPath("GNSS_RTK_Residuals_r15.n-Refs-r15");
     v.n_refs_r15 = try b.decodeConstrainedInt(0, 127);
     if (_p_3) {
         b.setPath("GNSS_RTK_Residuals_r15.l1-r15");
-        v.l1_r15 = try root.decode_GNSS_FrequencyID_r15(b);
+        v.l1_r15 = try internal.decode_GNSS_FrequencyID_r15(b);
     } else {
         v.l1_r15 = null;
     }
     if (_p_4) {
         b.setPath("GNSS_RTK_Residuals_r15.l2-r15");
-        v.l2_r15 = try root.decode_GNSS_FrequencyID_r15(b);
+        v.l2_r15 = try internal.decode_GNSS_FrequencyID_r15(b);
     } else {
         v.l2_r15 = null;
     }
     b.setPath("GNSS_RTK_Residuals_r15.rtk-residuals-list-r15");
-    v.rtk_residuals_list_r15 = try root.decode_RTK_Residuals_List_r15(b);
+    v.rtk_residuals_list_r15 = try internal.decode_RTK_Residuals_List_r15(b);
     v.unknown_extension_payloads = &.{};
     v.unknown_extension_raw = .{};
     if (has_extensions) {

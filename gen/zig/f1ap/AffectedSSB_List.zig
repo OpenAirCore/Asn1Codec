@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // AffectedSSB_List is a SEQUENCE OF type
 pub const AffectedSSB_List = []root.AffectedSSB_Item;
@@ -11,7 +12,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const AffectedSSB_List) runtime.Error
     b.setPath("AffectedSSB_List");
     try runtime.encodeList(b, root.AffectedSSB_Item, v.*, 1, root.maxnoofSSBAreas, false, struct {
         fn item(enc: *runtime.Encoder, item_val: *const root.AffectedSSB_Item) runtime.Error!void {
-            try root.encode_AffectedSSB_Item(enc, &item_val.*);
+            try internal.encode_AffectedSSB_Item(enc, &item_val.*);
         }
     }.item);
 }
@@ -22,7 +23,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!AffectedSSB_List {
     b.setPath("AffectedSSB_List");
     return try runtime.decodeList(b, root.AffectedSSB_Item, 1, root.maxnoofSSBAreas, false, struct {
         fn item(dec: *runtime.Decoder) runtime.Error!root.AffectedSSB_Item {
-            return try root.decode_AffectedSSB_Item(dec);
+            return try internal.decode_AffectedSSB_Item(dec);
         }
     }.item);
 }

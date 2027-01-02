@@ -3,50 +3,77 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
+
+pub const SRS_Resources_MaxNumberAperiodicSRS_PerBWP = enum(i64) { n1 = 0, n2 = 1, n4 = 2, n8 = 3, n16 = 4, };
+pub const SRS_Resources_MaxNumberPeriodicSRS_PerBWP = enum(i64) { n1 = 0, n2 = 1, n4 = 2, n8 = 3, n16 = 4, };
+pub const SRS_Resources_MaxNumberSemiPersistentSRS_PerBWP = enum(i64) { n1 = 0, n2 = 1, n4 = 2, n8 = 3, n16 = 4, };
+pub const SRS_Resources_MaxNumberSRS_Ports_PerResource = enum(i64) { n1 = 0, n2 = 1, n4 = 2, };
 
 // SRS_Resources is a SEQUENCE type
 pub const SRS_Resources = struct {
-    max_number_aperiodic_srs_per_bwp: i64 = 0,
+    max_number_aperiodic_srs_per_bwp: SRS_Resources_MaxNumberAperiodicSRS_PerBWP = @as(SRS_Resources_MaxNumberAperiodicSRS_PerBWP, .n1),
     max_number_aperiodic_srs_per_bwp_per_slot: i64 = 0,
-    max_number_periodic_srs_per_bwp: i64 = 0,
+    max_number_periodic_srs_per_bwp: SRS_Resources_MaxNumberPeriodicSRS_PerBWP = @as(SRS_Resources_MaxNumberPeriodicSRS_PerBWP, .n1),
     max_number_periodic_srs_per_bwp_per_slot: i64 = 0,
-    max_number_semi_persistent_srs_per_bwp: i64 = 0,
+    max_number_semi_persistent_srs_per_bwp: SRS_Resources_MaxNumberSemiPersistentSRS_PerBWP = @as(SRS_Resources_MaxNumberSemiPersistentSRS_PerBWP, .n1),
     max_number_semi_persistent_srs_per_bwp_per_slot: i64 = 0,
-    max_number_srs_ports_per_resource: i64 = 0,
+    max_number_srs_ports_per_resource: SRS_Resources_MaxNumberSRS_Ports_PerResource = @as(SRS_Resources_MaxNumberSRS_Ports_PerResource, .n1),
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const SRS_Resources) runtime.Error!void {
     b.setPath("SRS_Resources");
     b.setPath("SRS_Resources.maxNumberAperiodicSRS-PerBWP");
-    try b.encodeEnumerated(@as(i64, v.max_number_aperiodic_srs_per_bwp), 5);
+    const _enum_int_942: i64 = @intFromEnum(v.max_number_aperiodic_srs_per_bwp);
+    try b.encodeEnumerated(_enum_int_942, 5);
     b.setPath("SRS_Resources.maxNumberAperiodicSRS-PerBWP-PerSlot");
     try b.encodeConstrainedInt(@as(i64, v.max_number_aperiodic_srs_per_bwp_per_slot), 1, 6);
     b.setPath("SRS_Resources.maxNumberPeriodicSRS-PerBWP");
-    try b.encodeEnumerated(@as(i64, v.max_number_periodic_srs_per_bwp), 5);
+    const _enum_int_943: i64 = @intFromEnum(v.max_number_periodic_srs_per_bwp);
+    try b.encodeEnumerated(_enum_int_943, 5);
     b.setPath("SRS_Resources.maxNumberPeriodicSRS-PerBWP-PerSlot");
     try b.encodeConstrainedInt(@as(i64, v.max_number_periodic_srs_per_bwp_per_slot), 1, 6);
     b.setPath("SRS_Resources.maxNumberSemiPersistentSRS-PerBWP");
-    try b.encodeEnumerated(@as(i64, v.max_number_semi_persistent_srs_per_bwp), 5);
+    const _enum_int_944: i64 = @intFromEnum(v.max_number_semi_persistent_srs_per_bwp);
+    try b.encodeEnumerated(_enum_int_944, 5);
     b.setPath("SRS_Resources.maxNumberSemiPersistentSRS-PerBWP-PerSlot");
     try b.encodeConstrainedInt(@as(i64, v.max_number_semi_persistent_srs_per_bwp_per_slot), 1, 6);
     b.setPath("SRS_Resources.maxNumberSRS-Ports-PerResource");
-    try b.encodeEnumerated(@as(i64, v.max_number_srs_ports_per_resource), 3);
+    const _enum_int_945: i64 = @intFromEnum(v.max_number_srs_ports_per_resource);
+    try b.encodeEnumerated(_enum_int_945, 3);
 }
 
 pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SRS_Resources {
@@ -55,19 +82,19 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SRS_Resources {
     b.setPath("SRS_Resources");
     var v: SRS_Resources = .{};
     b.setPath("SRS_Resources.maxNumberAperiodicSRS-PerBWP");
-    v.max_number_aperiodic_srs_per_bwp = try b.decodeEnumerated(5);
+    v.max_number_aperiodic_srs_per_bwp = @enumFromInt(try b.decodeEnumerated(5));
     b.setPath("SRS_Resources.maxNumberAperiodicSRS-PerBWP-PerSlot");
     v.max_number_aperiodic_srs_per_bwp_per_slot = try b.decodeConstrainedInt(1, 6);
     b.setPath("SRS_Resources.maxNumberPeriodicSRS-PerBWP");
-    v.max_number_periodic_srs_per_bwp = try b.decodeEnumerated(5);
+    v.max_number_periodic_srs_per_bwp = @enumFromInt(try b.decodeEnumerated(5));
     b.setPath("SRS_Resources.maxNumberPeriodicSRS-PerBWP-PerSlot");
     v.max_number_periodic_srs_per_bwp_per_slot = try b.decodeConstrainedInt(1, 6);
     b.setPath("SRS_Resources.maxNumberSemiPersistentSRS-PerBWP");
-    v.max_number_semi_persistent_srs_per_bwp = try b.decodeEnumerated(5);
+    v.max_number_semi_persistent_srs_per_bwp = @enumFromInt(try b.decodeEnumerated(5));
     b.setPath("SRS_Resources.maxNumberSemiPersistentSRS-PerBWP-PerSlot");
     v.max_number_semi_persistent_srs_per_bwp_per_slot = try b.decodeConstrainedInt(1, 6);
     b.setPath("SRS_Resources.maxNumberSRS-Ports-PerResource");
-    v.max_number_srs_ports_per_resource = try b.decodeEnumerated(3);
+    v.max_number_srs_ports_per_resource = @enumFromInt(try b.decodeEnumerated(3));
     return v;
 }
 

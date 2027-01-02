@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // SK_COUNTER is an INTEGER type
 pub const SK_COUNTER = i64;

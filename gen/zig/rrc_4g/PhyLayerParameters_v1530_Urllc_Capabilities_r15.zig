@@ -3,44 +3,77 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
+
+pub const PhyLayerParameters_v1530_Urllc_Capabilities_r15_Pdsch_RepSubframe_r15 = enum(i64) { supported = 0, };
+pub const PhyLayerParameters_v1530_Urllc_Capabilities_r15_Pdsch_RepSlot_r15 = enum(i64) { supported = 0, };
+pub const PhyLayerParameters_v1530_Urllc_Capabilities_r15_Pdsch_RepSubslot_r15 = enum(i64) { supported = 0, };
+pub const PhyLayerParameters_v1530_Urllc_Capabilities_r15_Pusch_SPS_SlotRepPCell_r15 = enum(i64) { supported = 0, };
+pub const PhyLayerParameters_v1530_Urllc_Capabilities_r15_Pusch_SPS_SlotRepPSCell_r15 = enum(i64) { supported = 0, };
+pub const PhyLayerParameters_v1530_Urllc_Capabilities_r15_Pusch_SPS_SlotRepSCell_r15 = enum(i64) { supported = 0, };
+pub const PhyLayerParameters_v1530_Urllc_Capabilities_r15_Pusch_SPS_SubframeRepPCell_r15 = enum(i64) { supported = 0, };
+pub const PhyLayerParameters_v1530_Urllc_Capabilities_r15_Pusch_SPS_SubframeRepPSCell_r15 = enum(i64) { supported = 0, };
+pub const PhyLayerParameters_v1530_Urllc_Capabilities_r15_Pusch_SPS_SubframeRepSCell_r15 = enum(i64) { supported = 0, };
+pub const PhyLayerParameters_v1530_Urllc_Capabilities_r15_Pusch_SPS_SubslotRepPCell_r15 = enum(i64) { supported = 0, };
+pub const PhyLayerParameters_v1530_Urllc_Capabilities_r15_Pusch_SPS_SubslotRepPSCell_r15 = enum(i64) { supported = 0, };
+pub const PhyLayerParameters_v1530_Urllc_Capabilities_r15_Pusch_SPS_SubslotRepSCell_r15 = enum(i64) { supported = 0, };
+pub const PhyLayerParameters_v1530_Urllc_Capabilities_r15_SemiStaticCFI_r15 = enum(i64) { supported = 0, };
+pub const PhyLayerParameters_v1530_Urllc_Capabilities_r15_SemiStaticCFI_Pattern_r15 = enum(i64) { supported = 0, };
 
 // PhyLayerParameters_v1530_Urllc_Capabilities_r15 is a SEQUENCE type
 pub const PhyLayerParameters_v1530_Urllc_Capabilities_r15 = struct {
-    pdsch_rep_subframe_r15: ?i64 = null,
-    pdsch_rep_slot_r15: ?i64 = null,
-    pdsch_rep_subslot_r15: ?i64 = null,
+    pdsch_rep_subframe_r15: ?PhyLayerParameters_v1530_Urllc_Capabilities_r15_Pdsch_RepSubframe_r15 = null,
+    pdsch_rep_slot_r15: ?PhyLayerParameters_v1530_Urllc_Capabilities_r15_Pdsch_RepSlot_r15 = null,
+    pdsch_rep_subslot_r15: ?PhyLayerParameters_v1530_Urllc_Capabilities_r15_Pdsch_RepSubslot_r15 = null,
     pusch_sps_multi_config_subframe_r15: ?i64 = null,
     pusch_sps_max_config_subframe_r15: ?i64 = null,
     pusch_sps_multi_config_slot_r15: ?i64 = null,
     pusch_sps_max_config_slot_r15: ?i64 = null,
     pusch_sps_multi_config_subslot_r15: ?i64 = null,
     pusch_sps_max_config_subslot_r15: ?i64 = null,
-    pusch_sps_slot_rep_p_cell_r15: ?i64 = null,
-    pusch_sps_slot_rep_ps_cell_r15: ?i64 = null,
-    pusch_sps_slot_rep_s_cell_r15: ?i64 = null,
-    pusch_sps_subframe_rep_p_cell_r15: ?i64 = null,
-    pusch_sps_subframe_rep_ps_cell_r15: ?i64 = null,
-    pusch_sps_subframe_rep_s_cell_r15: ?i64 = null,
-    pusch_sps_subslot_rep_p_cell_r15: ?i64 = null,
-    pusch_sps_subslot_rep_ps_cell_r15: ?i64 = null,
-    pusch_sps_subslot_rep_s_cell_r15: ?i64 = null,
-    semi_static_cfi_r15: ?i64 = null,
-    semi_static_cfi_pattern_r15: ?i64 = null,
+    pusch_sps_slot_rep_p_cell_r15: ?PhyLayerParameters_v1530_Urllc_Capabilities_r15_Pusch_SPS_SlotRepPCell_r15 = null,
+    pusch_sps_slot_rep_ps_cell_r15: ?PhyLayerParameters_v1530_Urllc_Capabilities_r15_Pusch_SPS_SlotRepPSCell_r15 = null,
+    pusch_sps_slot_rep_s_cell_r15: ?PhyLayerParameters_v1530_Urllc_Capabilities_r15_Pusch_SPS_SlotRepSCell_r15 = null,
+    pusch_sps_subframe_rep_p_cell_r15: ?PhyLayerParameters_v1530_Urllc_Capabilities_r15_Pusch_SPS_SubframeRepPCell_r15 = null,
+    pusch_sps_subframe_rep_ps_cell_r15: ?PhyLayerParameters_v1530_Urllc_Capabilities_r15_Pusch_SPS_SubframeRepPSCell_r15 = null,
+    pusch_sps_subframe_rep_s_cell_r15: ?PhyLayerParameters_v1530_Urllc_Capabilities_r15_Pusch_SPS_SubframeRepSCell_r15 = null,
+    pusch_sps_subslot_rep_p_cell_r15: ?PhyLayerParameters_v1530_Urllc_Capabilities_r15_Pusch_SPS_SubslotRepPCell_r15 = null,
+    pusch_sps_subslot_rep_ps_cell_r15: ?PhyLayerParameters_v1530_Urllc_Capabilities_r15_Pusch_SPS_SubslotRepPSCell_r15 = null,
+    pusch_sps_subslot_rep_s_cell_r15: ?PhyLayerParameters_v1530_Urllc_Capabilities_r15_Pusch_SPS_SubslotRepSCell_r15 = null,
+    semi_static_cfi_r15: ?PhyLayerParameters_v1530_Urllc_Capabilities_r15_SemiStaticCFI_r15 = null,
+    semi_static_cfi_pattern_r15: ?PhyLayerParameters_v1530_Urllc_Capabilities_r15_SemiStaticCFI_Pattern_r15 = null,
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
@@ -70,21 +103,24 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const PhyLayerParameters_v1530_Urllc_
         b.setPath("PhyLayerParameters_v1530_Urllc_Capabilities_r15.pdsch-RepSubframe-r15");
         if (v.pdsch_rep_subframe_r15) |*val| {
             runtime.ignore(val);
-            try b.encodeEnumerated(@as(i64, val.*), 1);
+            const _enum_int_1867: i64 = @intFromEnum(val.*);
+            try b.encodeEnumerated(_enum_int_1867, 1);
         }
     }
     if (v.pdsch_rep_slot_r15 != null) {
         b.setPath("PhyLayerParameters_v1530_Urllc_Capabilities_r15.pdsch-RepSlot-r15");
         if (v.pdsch_rep_slot_r15) |*val| {
             runtime.ignore(val);
-            try b.encodeEnumerated(@as(i64, val.*), 1);
+            const _enum_int_1868: i64 = @intFromEnum(val.*);
+            try b.encodeEnumerated(_enum_int_1868, 1);
         }
     }
     if (v.pdsch_rep_subslot_r15 != null) {
         b.setPath("PhyLayerParameters_v1530_Urllc_Capabilities_r15.pdsch-RepSubslot-r15");
         if (v.pdsch_rep_subslot_r15) |*val| {
             runtime.ignore(val);
-            try b.encodeEnumerated(@as(i64, val.*), 1);
+            const _enum_int_1869: i64 = @intFromEnum(val.*);
+            try b.encodeEnumerated(_enum_int_1869, 1);
         }
     }
     if (v.pusch_sps_multi_config_subframe_r15 != null) {
@@ -133,77 +169,88 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const PhyLayerParameters_v1530_Urllc_
         b.setPath("PhyLayerParameters_v1530_Urllc_Capabilities_r15.pusch-SPS-SlotRepPCell-r15");
         if (v.pusch_sps_slot_rep_p_cell_r15) |*val| {
             runtime.ignore(val);
-            try b.encodeEnumerated(@as(i64, val.*), 1);
+            const _enum_int_1870: i64 = @intFromEnum(val.*);
+            try b.encodeEnumerated(_enum_int_1870, 1);
         }
     }
     if (v.pusch_sps_slot_rep_ps_cell_r15 != null) {
         b.setPath("PhyLayerParameters_v1530_Urllc_Capabilities_r15.pusch-SPS-SlotRepPSCell-r15");
         if (v.pusch_sps_slot_rep_ps_cell_r15) |*val| {
             runtime.ignore(val);
-            try b.encodeEnumerated(@as(i64, val.*), 1);
+            const _enum_int_1871: i64 = @intFromEnum(val.*);
+            try b.encodeEnumerated(_enum_int_1871, 1);
         }
     }
     if (v.pusch_sps_slot_rep_s_cell_r15 != null) {
         b.setPath("PhyLayerParameters_v1530_Urllc_Capabilities_r15.pusch-SPS-SlotRepSCell-r15");
         if (v.pusch_sps_slot_rep_s_cell_r15) |*val| {
             runtime.ignore(val);
-            try b.encodeEnumerated(@as(i64, val.*), 1);
+            const _enum_int_1872: i64 = @intFromEnum(val.*);
+            try b.encodeEnumerated(_enum_int_1872, 1);
         }
     }
     if (v.pusch_sps_subframe_rep_p_cell_r15 != null) {
         b.setPath("PhyLayerParameters_v1530_Urllc_Capabilities_r15.pusch-SPS-SubframeRepPCell-r15");
         if (v.pusch_sps_subframe_rep_p_cell_r15) |*val| {
             runtime.ignore(val);
-            try b.encodeEnumerated(@as(i64, val.*), 1);
+            const _enum_int_1873: i64 = @intFromEnum(val.*);
+            try b.encodeEnumerated(_enum_int_1873, 1);
         }
     }
     if (v.pusch_sps_subframe_rep_ps_cell_r15 != null) {
         b.setPath("PhyLayerParameters_v1530_Urllc_Capabilities_r15.pusch-SPS-SubframeRepPSCell-r15");
         if (v.pusch_sps_subframe_rep_ps_cell_r15) |*val| {
             runtime.ignore(val);
-            try b.encodeEnumerated(@as(i64, val.*), 1);
+            const _enum_int_1874: i64 = @intFromEnum(val.*);
+            try b.encodeEnumerated(_enum_int_1874, 1);
         }
     }
     if (v.pusch_sps_subframe_rep_s_cell_r15 != null) {
         b.setPath("PhyLayerParameters_v1530_Urllc_Capabilities_r15.pusch-SPS-SubframeRepSCell-r15");
         if (v.pusch_sps_subframe_rep_s_cell_r15) |*val| {
             runtime.ignore(val);
-            try b.encodeEnumerated(@as(i64, val.*), 1);
+            const _enum_int_1875: i64 = @intFromEnum(val.*);
+            try b.encodeEnumerated(_enum_int_1875, 1);
         }
     }
     if (v.pusch_sps_subslot_rep_p_cell_r15 != null) {
         b.setPath("PhyLayerParameters_v1530_Urllc_Capabilities_r15.pusch-SPS-SubslotRepPCell-r15");
         if (v.pusch_sps_subslot_rep_p_cell_r15) |*val| {
             runtime.ignore(val);
-            try b.encodeEnumerated(@as(i64, val.*), 1);
+            const _enum_int_1876: i64 = @intFromEnum(val.*);
+            try b.encodeEnumerated(_enum_int_1876, 1);
         }
     }
     if (v.pusch_sps_subslot_rep_ps_cell_r15 != null) {
         b.setPath("PhyLayerParameters_v1530_Urllc_Capabilities_r15.pusch-SPS-SubslotRepPSCell-r15");
         if (v.pusch_sps_subslot_rep_ps_cell_r15) |*val| {
             runtime.ignore(val);
-            try b.encodeEnumerated(@as(i64, val.*), 1);
+            const _enum_int_1877: i64 = @intFromEnum(val.*);
+            try b.encodeEnumerated(_enum_int_1877, 1);
         }
     }
     if (v.pusch_sps_subslot_rep_s_cell_r15 != null) {
         b.setPath("PhyLayerParameters_v1530_Urllc_Capabilities_r15.pusch-SPS-SubslotRepSCell-r15");
         if (v.pusch_sps_subslot_rep_s_cell_r15) |*val| {
             runtime.ignore(val);
-            try b.encodeEnumerated(@as(i64, val.*), 1);
+            const _enum_int_1878: i64 = @intFromEnum(val.*);
+            try b.encodeEnumerated(_enum_int_1878, 1);
         }
     }
     if (v.semi_static_cfi_r15 != null) {
         b.setPath("PhyLayerParameters_v1530_Urllc_Capabilities_r15.semiStaticCFI-r15");
         if (v.semi_static_cfi_r15) |*val| {
             runtime.ignore(val);
-            try b.encodeEnumerated(@as(i64, val.*), 1);
+            const _enum_int_1879: i64 = @intFromEnum(val.*);
+            try b.encodeEnumerated(_enum_int_1879, 1);
         }
     }
     if (v.semi_static_cfi_pattern_r15 != null) {
         b.setPath("PhyLayerParameters_v1530_Urllc_Capabilities_r15.semiStaticCFI-Pattern-r15");
         if (v.semi_static_cfi_pattern_r15) |*val| {
             runtime.ignore(val);
-            try b.encodeEnumerated(@as(i64, val.*), 1);
+            const _enum_int_1880: i64 = @intFromEnum(val.*);
+            try b.encodeEnumerated(_enum_int_1880, 1);
         }
     }
 }
@@ -235,19 +282,19 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!PhyLayerParameters_v1530_Ur
     const _p_19 = try b.decodeBoolean();
     if (_p_0) {
         b.setPath("PhyLayerParameters_v1530_Urllc_Capabilities_r15.pdsch-RepSubframe-r15");
-        v.pdsch_rep_subframe_r15 = try b.decodeEnumerated(1);
+        v.pdsch_rep_subframe_r15 = @enumFromInt(try b.decodeEnumerated(1));
     } else {
         v.pdsch_rep_subframe_r15 = null;
     }
     if (_p_1) {
         b.setPath("PhyLayerParameters_v1530_Urllc_Capabilities_r15.pdsch-RepSlot-r15");
-        v.pdsch_rep_slot_r15 = try b.decodeEnumerated(1);
+        v.pdsch_rep_slot_r15 = @enumFromInt(try b.decodeEnumerated(1));
     } else {
         v.pdsch_rep_slot_r15 = null;
     }
     if (_p_2) {
         b.setPath("PhyLayerParameters_v1530_Urllc_Capabilities_r15.pdsch-RepSubslot-r15");
-        v.pdsch_rep_subslot_r15 = try b.decodeEnumerated(1);
+        v.pdsch_rep_subslot_r15 = @enumFromInt(try b.decodeEnumerated(1));
     } else {
         v.pdsch_rep_subslot_r15 = null;
     }
@@ -289,67 +336,67 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!PhyLayerParameters_v1530_Ur
     }
     if (_p_9) {
         b.setPath("PhyLayerParameters_v1530_Urllc_Capabilities_r15.pusch-SPS-SlotRepPCell-r15");
-        v.pusch_sps_slot_rep_p_cell_r15 = try b.decodeEnumerated(1);
+        v.pusch_sps_slot_rep_p_cell_r15 = @enumFromInt(try b.decodeEnumerated(1));
     } else {
         v.pusch_sps_slot_rep_p_cell_r15 = null;
     }
     if (_p_10) {
         b.setPath("PhyLayerParameters_v1530_Urllc_Capabilities_r15.pusch-SPS-SlotRepPSCell-r15");
-        v.pusch_sps_slot_rep_ps_cell_r15 = try b.decodeEnumerated(1);
+        v.pusch_sps_slot_rep_ps_cell_r15 = @enumFromInt(try b.decodeEnumerated(1));
     } else {
         v.pusch_sps_slot_rep_ps_cell_r15 = null;
     }
     if (_p_11) {
         b.setPath("PhyLayerParameters_v1530_Urllc_Capabilities_r15.pusch-SPS-SlotRepSCell-r15");
-        v.pusch_sps_slot_rep_s_cell_r15 = try b.decodeEnumerated(1);
+        v.pusch_sps_slot_rep_s_cell_r15 = @enumFromInt(try b.decodeEnumerated(1));
     } else {
         v.pusch_sps_slot_rep_s_cell_r15 = null;
     }
     if (_p_12) {
         b.setPath("PhyLayerParameters_v1530_Urllc_Capabilities_r15.pusch-SPS-SubframeRepPCell-r15");
-        v.pusch_sps_subframe_rep_p_cell_r15 = try b.decodeEnumerated(1);
+        v.pusch_sps_subframe_rep_p_cell_r15 = @enumFromInt(try b.decodeEnumerated(1));
     } else {
         v.pusch_sps_subframe_rep_p_cell_r15 = null;
     }
     if (_p_13) {
         b.setPath("PhyLayerParameters_v1530_Urllc_Capabilities_r15.pusch-SPS-SubframeRepPSCell-r15");
-        v.pusch_sps_subframe_rep_ps_cell_r15 = try b.decodeEnumerated(1);
+        v.pusch_sps_subframe_rep_ps_cell_r15 = @enumFromInt(try b.decodeEnumerated(1));
     } else {
         v.pusch_sps_subframe_rep_ps_cell_r15 = null;
     }
     if (_p_14) {
         b.setPath("PhyLayerParameters_v1530_Urllc_Capabilities_r15.pusch-SPS-SubframeRepSCell-r15");
-        v.pusch_sps_subframe_rep_s_cell_r15 = try b.decodeEnumerated(1);
+        v.pusch_sps_subframe_rep_s_cell_r15 = @enumFromInt(try b.decodeEnumerated(1));
     } else {
         v.pusch_sps_subframe_rep_s_cell_r15 = null;
     }
     if (_p_15) {
         b.setPath("PhyLayerParameters_v1530_Urllc_Capabilities_r15.pusch-SPS-SubslotRepPCell-r15");
-        v.pusch_sps_subslot_rep_p_cell_r15 = try b.decodeEnumerated(1);
+        v.pusch_sps_subslot_rep_p_cell_r15 = @enumFromInt(try b.decodeEnumerated(1));
     } else {
         v.pusch_sps_subslot_rep_p_cell_r15 = null;
     }
     if (_p_16) {
         b.setPath("PhyLayerParameters_v1530_Urllc_Capabilities_r15.pusch-SPS-SubslotRepPSCell-r15");
-        v.pusch_sps_subslot_rep_ps_cell_r15 = try b.decodeEnumerated(1);
+        v.pusch_sps_subslot_rep_ps_cell_r15 = @enumFromInt(try b.decodeEnumerated(1));
     } else {
         v.pusch_sps_subslot_rep_ps_cell_r15 = null;
     }
     if (_p_17) {
         b.setPath("PhyLayerParameters_v1530_Urllc_Capabilities_r15.pusch-SPS-SubslotRepSCell-r15");
-        v.pusch_sps_subslot_rep_s_cell_r15 = try b.decodeEnumerated(1);
+        v.pusch_sps_subslot_rep_s_cell_r15 = @enumFromInt(try b.decodeEnumerated(1));
     } else {
         v.pusch_sps_subslot_rep_s_cell_r15 = null;
     }
     if (_p_18) {
         b.setPath("PhyLayerParameters_v1530_Urllc_Capabilities_r15.semiStaticCFI-r15");
-        v.semi_static_cfi_r15 = try b.decodeEnumerated(1);
+        v.semi_static_cfi_r15 = @enumFromInt(try b.decodeEnumerated(1));
     } else {
         v.semi_static_cfi_r15 = null;
     }
     if (_p_19) {
         b.setPath("PhyLayerParameters_v1530_Urllc_Capabilities_r15.semiStaticCFI-Pattern-r15");
-        v.semi_static_cfi_pattern_r15 = try b.decodeEnumerated(1);
+        v.semi_static_cfi_pattern_r15 = @enumFromInt(try b.decodeEnumerated(1));
     } else {
         v.semi_static_cfi_pattern_r15 = null;
     }

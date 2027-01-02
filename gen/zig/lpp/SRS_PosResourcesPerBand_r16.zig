@@ -3,35 +3,59 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
+
+pub const SRS_PosResourcesPerBand_r16_MaxNumberSRS_PosResourceSetsPerBWP_r16 = enum(i64) { n1 = 0, n2 = 1, n4 = 2, n8 = 3, n12 = 4, n16 = 5, };
+pub const SRS_PosResourcesPerBand_r16_MaxNumberSRS_PosResourcesPerBWP_r16 = enum(i64) { n1 = 0, n2 = 1, n4 = 2, n8 = 3, n16 = 4, n32 = 5, n64 = 6, };
+pub const SRS_PosResourcesPerBand_r16_MaxNumberPeriodicSRS_PosResourcesPerBWP_r16 = enum(i64) { n1 = 0, n2 = 1, n4 = 2, n8 = 3, n16 = 4, n32 = 5, n64 = 6, };
+pub const SRS_PosResourcesPerBand_r16_MaxNumberAP_SRS_PosResourcesPerBWP_r16 = enum(i64) { n1 = 0, n2 = 1, n4 = 2, n8 = 3, n16 = 4, n32 = 5, n64 = 6, };
+pub const SRS_PosResourcesPerBand_r16_MaxNumberSP_SRS_PosResourcesPerBWP_r16 = enum(i64) { n1 = 0, n2 = 1, n4 = 2, n8 = 3, n16 = 4, n32 = 5, n64 = 6, };
 
 // SRS_PosResourcesPerBand_r16 is a SEQUENCE type
 pub const SRS_PosResourcesPerBand_r16 = struct {
     freq_band_indicator_nr_r16: root.FreqBandIndicatorNR_r16 = 0,
-    max_number_srs_pos_resource_sets_per_bwp_r16: i64 = 0,
-    max_number_srs_pos_resources_per_bwp_r16: i64 = 0,
-    max_number_periodic_srs_pos_resources_per_bwp_r16: i64 = 0,
-    max_number_ap_srs_pos_resources_per_bwp_r16: ?i64 = null,
-    max_number_sp_srs_pos_resources_per_bwp_r16: ?i64 = null,
+    max_number_srs_pos_resource_sets_per_bwp_r16: SRS_PosResourcesPerBand_r16_MaxNumberSRS_PosResourceSetsPerBWP_r16 = @as(SRS_PosResourcesPerBand_r16_MaxNumberSRS_PosResourceSetsPerBWP_r16, .n1),
+    max_number_srs_pos_resources_per_bwp_r16: SRS_PosResourcesPerBand_r16_MaxNumberSRS_PosResourcesPerBWP_r16 = @as(SRS_PosResourcesPerBand_r16_MaxNumberSRS_PosResourcesPerBWP_r16, .n1),
+    max_number_periodic_srs_pos_resources_per_bwp_r16: SRS_PosResourcesPerBand_r16_MaxNumberPeriodicSRS_PosResourcesPerBWP_r16 = @as(SRS_PosResourcesPerBand_r16_MaxNumberPeriodicSRS_PosResourcesPerBWP_r16, .n1),
+    max_number_ap_srs_pos_resources_per_bwp_r16: ?SRS_PosResourcesPerBand_r16_MaxNumberAP_SRS_PosResourcesPerBWP_r16 = null,
+    max_number_sp_srs_pos_resources_per_bwp_r16: ?SRS_PosResourcesPerBand_r16_MaxNumberSP_SRS_PosResourcesPerBWP_r16 = null,
     pos_srs_bwa_rrc_connected_r18: ?root.PosSRS_BWA_RRC_Connected_r18 = null,
     pos_srs_bwa_independent_ca_rrc_connected_r18: ?root.PosSRS_BWA_IndependentCA_RRC_Connected_r18 = null,
     unknown_extension_payloads: []?[]u8 = &.{},
     unknown_extension_raw: runtime.BitString = .{},
     pub fn useTypedExtensions(self: *@This()) void { self.unknown_extension_raw = .{}; }
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
@@ -44,25 +68,30 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const SRS_PosResourcesPerBand_r16) ru
     try b.encodeBoolean(v.max_number_ap_srs_pos_resources_per_bwp_r16 != null);
     try b.encodeBoolean(v.max_number_sp_srs_pos_resources_per_bwp_r16 != null);
     b.setPath("SRS_PosResourcesPerBand_r16.freqBandIndicatorNR-r16");
-    try root.encode_FreqBandIndicatorNR_r16(b, &v.freq_band_indicator_nr_r16);
+    try internal.encode_FreqBandIndicatorNR_r16(b, &v.freq_band_indicator_nr_r16);
     b.setPath("SRS_PosResourcesPerBand_r16.maxNumberSRS-PosResourceSetsPerBWP-r16");
-    try b.encodeEnumerated(@as(i64, v.max_number_srs_pos_resource_sets_per_bwp_r16), 6);
+    const _enum_int_212: i64 = @intFromEnum(v.max_number_srs_pos_resource_sets_per_bwp_r16);
+    try b.encodeEnumerated(_enum_int_212, 6);
     b.setPath("SRS_PosResourcesPerBand_r16.maxNumberSRS-PosResourcesPerBWP-r16");
-    try b.encodeEnumerated(@as(i64, v.max_number_srs_pos_resources_per_bwp_r16), 7);
+    const _enum_int_213: i64 = @intFromEnum(v.max_number_srs_pos_resources_per_bwp_r16);
+    try b.encodeEnumerated(_enum_int_213, 7);
     b.setPath("SRS_PosResourcesPerBand_r16.maxNumberPeriodicSRS-PosResourcesPerBWP-r16");
-    try b.encodeEnumerated(@as(i64, v.max_number_periodic_srs_pos_resources_per_bwp_r16), 7);
+    const _enum_int_214: i64 = @intFromEnum(v.max_number_periodic_srs_pos_resources_per_bwp_r16);
+    try b.encodeEnumerated(_enum_int_214, 7);
     if (v.max_number_ap_srs_pos_resources_per_bwp_r16 != null) {
         b.setPath("SRS_PosResourcesPerBand_r16.maxNumberAP-SRS-PosResourcesPerBWP-r16");
         if (v.max_number_ap_srs_pos_resources_per_bwp_r16) |*val| {
             runtime.ignore(val);
-            try b.encodeEnumerated(@as(i64, val.*), 7);
+            const _enum_int_215: i64 = @intFromEnum(val.*);
+            try b.encodeEnumerated(_enum_int_215, 7);
         }
     }
     if (v.max_number_sp_srs_pos_resources_per_bwp_r16 != null) {
         b.setPath("SRS_PosResourcesPerBand_r16.maxNumberSP-SRS-PosResourcesPerBWP-r16");
         if (v.max_number_sp_srs_pos_resources_per_bwp_r16) |*val| {
             runtime.ignore(val);
-            try b.encodeEnumerated(@as(i64, val.*), 7);
+            const _enum_int_216: i64 = @intFromEnum(val.*);
+            try b.encodeEnumerated(_enum_int_216, 7);
         }
     }
     if (has_extensions) {
@@ -93,14 +122,14 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const SRS_PosResourcesPerBand_r16) ru
                 group_payload_0.setPath("SRS_PosResourcesPerBand_r16.posSRS-BWA-RRC-Connected-r18");
                 if (v.pos_srs_bwa_rrc_connected_r18) |*val| {
                     runtime.ignore(val);
-                    try root.encode_PosSRS_BWA_RRC_Connected_r18(group_payload_0, &val.*);
+                    try internal.encode_PosSRS_BWA_RRC_Connected_r18(group_payload_0, &val.*);
                 }
             }
             if (v.pos_srs_bwa_independent_ca_rrc_connected_r18 != null) {
                 group_payload_0.setPath("SRS_PosResourcesPerBand_r16.posSRS-BWA-IndependentCA-RRC-Connected-r18");
                 if (v.pos_srs_bwa_independent_ca_rrc_connected_r18) |*val| {
                     runtime.ignore(val);
-                    try root.encode_PosSRS_BWA_IndependentCA_RRC_Connected_r18(group_payload_0, &val.*);
+                    try internal.encode_PosSRS_BWA_IndependentCA_RRC_Connected_r18(group_payload_0, &val.*);
                 }
             }
             const _group_bytes = group_payload_0.bytes();
@@ -131,22 +160,22 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SRS_PosResourcesPerBand_r16
     const _p_4 = try b.decodeBoolean();
     const _p_5 = try b.decodeBoolean();
     b.setPath("SRS_PosResourcesPerBand_r16.freqBandIndicatorNR-r16");
-    v.freq_band_indicator_nr_r16 = try root.decode_FreqBandIndicatorNR_r16(b);
+    v.freq_band_indicator_nr_r16 = try internal.decode_FreqBandIndicatorNR_r16(b);
     b.setPath("SRS_PosResourcesPerBand_r16.maxNumberSRS-PosResourceSetsPerBWP-r16");
-    v.max_number_srs_pos_resource_sets_per_bwp_r16 = try b.decodeEnumerated(6);
+    v.max_number_srs_pos_resource_sets_per_bwp_r16 = @enumFromInt(try b.decodeEnumerated(6));
     b.setPath("SRS_PosResourcesPerBand_r16.maxNumberSRS-PosResourcesPerBWP-r16");
-    v.max_number_srs_pos_resources_per_bwp_r16 = try b.decodeEnumerated(7);
+    v.max_number_srs_pos_resources_per_bwp_r16 = @enumFromInt(try b.decodeEnumerated(7));
     b.setPath("SRS_PosResourcesPerBand_r16.maxNumberPeriodicSRS-PosResourcesPerBWP-r16");
-    v.max_number_periodic_srs_pos_resources_per_bwp_r16 = try b.decodeEnumerated(7);
+    v.max_number_periodic_srs_pos_resources_per_bwp_r16 = @enumFromInt(try b.decodeEnumerated(7));
     if (_p_4) {
         b.setPath("SRS_PosResourcesPerBand_r16.maxNumberAP-SRS-PosResourcesPerBWP-r16");
-        v.max_number_ap_srs_pos_resources_per_bwp_r16 = try b.decodeEnumerated(7);
+        v.max_number_ap_srs_pos_resources_per_bwp_r16 = @enumFromInt(try b.decodeEnumerated(7));
     } else {
         v.max_number_ap_srs_pos_resources_per_bwp_r16 = null;
     }
     if (_p_5) {
         b.setPath("SRS_PosResourcesPerBand_r16.maxNumberSP-SRS-PosResourcesPerBWP-r16");
-        v.max_number_sp_srs_pos_resources_per_bwp_r16 = try b.decodeEnumerated(7);
+        v.max_number_sp_srs_pos_resources_per_bwp_r16 = @enumFromInt(try b.decodeEnumerated(7));
     } else {
         v.max_number_sp_srs_pos_resources_per_bwp_r16 = null;
     }
@@ -179,13 +208,13 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SRS_PosResourcesPerBand_r16
                     const p_1 = try payload.decodeBoolean();
                     if (p_0) {
                         payload.setPath("SRS_PosResourcesPerBand_r16.posSRS-BWA-RRC-Connected-r18");
-                        v.pos_srs_bwa_rrc_connected_r18 = try root.decode_PosSRS_BWA_RRC_Connected_r18(payload);
+                        v.pos_srs_bwa_rrc_connected_r18 = try internal.decode_PosSRS_BWA_RRC_Connected_r18(payload);
                     } else {
                         v.pos_srs_bwa_rrc_connected_r18 = null;
                     }
                     if (p_1) {
                         payload.setPath("SRS_PosResourcesPerBand_r16.posSRS-BWA-IndependentCA-RRC-Connected-r18");
-                        v.pos_srs_bwa_independent_ca_rrc_connected_r18 = try root.decode_PosSRS_BWA_IndependentCA_RRC_Connected_r18(payload);
+                        v.pos_srs_bwa_independent_ca_rrc_connected_r18 = try internal.decode_PosSRS_BWA_IndependentCA_RRC_Connected_r18(payload);
                     } else {
                         v.pos_srs_bwa_independent_ca_rrc_connected_r18 = null;
                     }

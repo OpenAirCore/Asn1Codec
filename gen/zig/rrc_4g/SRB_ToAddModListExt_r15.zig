@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // SRB_ToAddModListExt_r15 is a SEQUENCE OF type
 pub const SRB_ToAddModListExt_r15 = []root.SRB_ToAddMod;
@@ -11,7 +12,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const SRB_ToAddModListExt_r15) runtim
     b.setPath("SRB_ToAddModListExt_r15");
     try runtime.encodeList(b, root.SRB_ToAddMod, v.*, 1, 1, false, struct {
         fn item(enc: *runtime.Encoder, item_val: *const root.SRB_ToAddMod) runtime.Error!void {
-            try root.encode_SRB_ToAddMod(enc, &item_val.*);
+            try internal.encode_SRB_ToAddMod(enc, &item_val.*);
         }
     }.item);
 }
@@ -22,7 +23,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SRB_ToAddModListExt_r15 {
     b.setPath("SRB_ToAddModListExt_r15");
     return try runtime.decodeList(b, root.SRB_ToAddMod, 1, 1, false, struct {
         fn item(dec: *runtime.Decoder) runtime.Error!root.SRB_ToAddMod {
-            return try root.decode_SRB_ToAddMod(dec);
+            return try internal.decode_SRB_ToAddMod(dec);
         }
     }.item);
 }

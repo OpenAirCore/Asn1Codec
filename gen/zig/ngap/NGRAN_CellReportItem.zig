@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // NGRAN_CellReportItem is a SEQUENCE type
 pub const NGRAN_CellReportItem = struct {
@@ -16,20 +17,37 @@ pub const NGRAN_CellReportItem = struct {
     unknown_extension_raw: runtime.BitString = .{},
     pub fn useTypedExtensions(self: *@This()) void { self.unknown_extension_raw = .{}; }
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
@@ -42,35 +60,35 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const NGRAN_CellReportItem) runtime.E
     try b.encodeBoolean(v.ngran_radio_resource_status != null);
     try b.encodeBoolean(v.ie_extensions != null);
     b.setPath("NGRAN_CellReportItem.nGRAN-CGI");
-    try root.encode_NGRAN_CGI(b, &v.ngran_cgi);
+    try internal.encode_NGRAN_CGI(b, &v.ngran_cgi);
     b.setPath("NGRAN_CellReportItem.nGRAN-CompositeAvailableCapacityGroup");
-    try root.encode_EUTRAN_CompositeAvailableCapacityGroup(b, &v.ngran_composite_available_capacity_group);
+    try internal.encode_EUTRAN_CompositeAvailableCapacityGroup(b, &v.ngran_composite_available_capacity_group);
     if (v.ngran_number_of_active_u_es != null) {
         b.setPath("NGRAN_CellReportItem.nGRAN-NumberOfActiveUEs");
         if (v.ngran_number_of_active_u_es) |*val| {
             runtime.ignore(val);
-            try root.encode_NGRAN_NumberOfActiveUEs(b, &val.*);
+            try internal.encode_NGRAN_NumberOfActiveUEs(b, &val.*);
         }
     }
     if (v.ngran_noof_rrc_connections != null) {
         b.setPath("NGRAN_CellReportItem.nGRAN-NoofRRCConnections");
         if (v.ngran_noof_rrc_connections) |*val| {
             runtime.ignore(val);
-            try root.encode_NGRAN_NoofRRCConnections(b, &val.*);
+            try internal.encode_NGRAN_NoofRRCConnections(b, &val.*);
         }
     }
     if (v.ngran_radio_resource_status != null) {
         b.setPath("NGRAN_CellReportItem.nGRAN-RadioResourceStatus");
         if (v.ngran_radio_resource_status) |*val| {
             runtime.ignore(val);
-            try root.encode_NGRAN_RadioResourceStatus(b, &val.*);
+            try internal.encode_NGRAN_RadioResourceStatus(b, &val.*);
         }
     }
     if (v.ie_extensions != null) {
         b.setPath("NGRAN_CellReportItem.iE-Extensions");
         if (v.ie_extensions) |*val| {
             runtime.ignore(val);
-            try runtime.encodeList(b, root.NGRAN_CellReportItem_ExtIEs, val.*, 1, root.maxProtocolExtensions, false, root.encode_NGRAN_CellReportItem_ExtIEs);
+            try runtime.encodeList(b, root.NGRAN_CellReportItem_ExtIEs, val.*, 1, root.maxProtocolExtensions, false, internal.encode_NGRAN_CellReportItem_ExtIEs);
         }
     }
     if (has_extensions) {
@@ -109,30 +127,30 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!NGRAN_CellReportItem {
     const _p_4 = try b.decodeBoolean();
     const _p_5 = try b.decodeBoolean();
     b.setPath("NGRAN_CellReportItem.nGRAN-CGI");
-    v.ngran_cgi = try root.decode_NGRAN_CGI(b);
+    v.ngran_cgi = try internal.decode_NGRAN_CGI(b);
     b.setPath("NGRAN_CellReportItem.nGRAN-CompositeAvailableCapacityGroup");
-    v.ngran_composite_available_capacity_group = try root.decode_EUTRAN_CompositeAvailableCapacityGroup(b);
+    v.ngran_composite_available_capacity_group = try internal.decode_EUTRAN_CompositeAvailableCapacityGroup(b);
     if (_p_2) {
         b.setPath("NGRAN_CellReportItem.nGRAN-NumberOfActiveUEs");
-        v.ngran_number_of_active_u_es = try root.decode_NGRAN_NumberOfActiveUEs(b);
+        v.ngran_number_of_active_u_es = try internal.decode_NGRAN_NumberOfActiveUEs(b);
     } else {
         v.ngran_number_of_active_u_es = null;
     }
     if (_p_3) {
         b.setPath("NGRAN_CellReportItem.nGRAN-NoofRRCConnections");
-        v.ngran_noof_rrc_connections = try root.decode_NGRAN_NoofRRCConnections(b);
+        v.ngran_noof_rrc_connections = try internal.decode_NGRAN_NoofRRCConnections(b);
     } else {
         v.ngran_noof_rrc_connections = null;
     }
     if (_p_4) {
         b.setPath("NGRAN_CellReportItem.nGRAN-RadioResourceStatus");
-        v.ngran_radio_resource_status = try root.decode_NGRAN_RadioResourceStatus(b);
+        v.ngran_radio_resource_status = try internal.decode_NGRAN_RadioResourceStatus(b);
     } else {
         v.ngran_radio_resource_status = null;
     }
     if (_p_5) {
         b.setPath("NGRAN_CellReportItem.iE-Extensions");
-        v.ie_extensions = try runtime.decodeList(b, root.NGRAN_CellReportItem_ExtIEs, 1, root.maxProtocolExtensions, false, root.decode_NGRAN_CellReportItem_ExtIEs);
+        v.ie_extensions = try runtime.decodeList(b, root.NGRAN_CellReportItem_ExtIEs, 1, root.maxProtocolExtensions, false, internal.decode_NGRAN_CellReportItem_ExtIEs);
     } else {
         v.ie_extensions = null;
     }

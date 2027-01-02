@@ -3,6 +3,9 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
+
+pub const AS_Config_SourceSCG_Configured = enum(i64) { true = 0, };
 
 // AS_Config is a SEQUENCE type
 pub const AS_Config = struct {
@@ -16,38 +19,55 @@ pub const AS_Config = struct {
     source_scg_nr_config_raw: ?[]const u8 = null,
     source_scg_nr_config_raw_decode_error: ?runtime.Error = null,
     source_scg_eutra_config: ?[]u8 = null,
-    source_scg_configured: ?i64 = null,
+    source_scg_configured: ?AS_Config_SourceSCG_Configured = null,
     sdt_config_r17: ?root.SDT_Config_r17 = null,
     unknown_extension_payloads: []?[]u8 = &.{},
     unknown_extension_raw: runtime.BitString = .{},
-    pub fn setRrcReconfigurationRaw(self: *@This(), data: []const u8) runtime.Error!void { self.rrc_reconfiguration_raw = data; self.rrc_reconfiguration = null; }
+    pub fn setRrcReconfigurationRaw(self: *@This(), data: []const u8) void { self.rrc_reconfiguration_raw = data; self.rrc_reconfiguration = null; }
     pub fn getRrcReconfigurationRaw(self: *const @This()) ?[]const u8 { return self.rrc_reconfiguration_raw; }
     pub fn useRrcReconfigurationTyped(self: *@This()) void { self.rrc_reconfiguration_raw = null; self.rrc_reconfiguration_raw_decode_error = null; }
     pub fn RrcReconfigurationDecodeError(self: *const @This()) ?runtime.Error { return self.rrc_reconfiguration_raw_decode_error; }
-    pub fn setSourceRB_SN_ConfigRaw(self: *@This(), data: []const u8) runtime.Error!void { self.source_rb_sn_config_raw = data; self.source_rb_sn_config = null; }
+    pub fn setSourceRB_SN_ConfigRaw(self: *@This(), data: []const u8) void { self.source_rb_sn_config_raw = data; self.source_rb_sn_config = null; }
     pub fn getSourceRB_SN_ConfigRaw(self: *const @This()) ?[]const u8 { return self.source_rb_sn_config_raw; }
     pub fn useSourceRB_SN_ConfigTyped(self: *@This()) void { self.source_rb_sn_config_raw = null; self.source_rb_sn_config_raw_decode_error = null; }
     pub fn SourceRB_SN_ConfigDecodeError(self: *const @This()) ?runtime.Error { return self.source_rb_sn_config_raw_decode_error; }
-    pub fn setSourceSCG_NR_ConfigRaw(self: *@This(), data: []const u8) runtime.Error!void { self.source_scg_nr_config_raw = data; self.source_scg_nr_config = null; }
+    pub fn setSourceSCG_NR_ConfigRaw(self: *@This(), data: []const u8) void { self.source_scg_nr_config_raw = data; self.source_scg_nr_config = null; }
     pub fn getSourceSCG_NR_ConfigRaw(self: *const @This()) ?[]const u8 { return self.source_scg_nr_config_raw; }
     pub fn useSourceSCG_NR_ConfigTyped(self: *@This()) void { self.source_scg_nr_config_raw = null; self.source_scg_nr_config_raw_decode_error = null; }
     pub fn SourceSCG_NR_ConfigDecodeError(self: *const @This()) ?runtime.Error { return self.source_scg_nr_config_raw_decode_error; }
     pub fn useTypedExtensions(self: *@This()) void { self.unknown_extension_raw = .{}; }
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
@@ -66,7 +86,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const AS_Config) runtime.Error!void {
     } else if (v.rrc_reconfiguration) |typed_val| {
         var child_rrc_reconfiguration = b.newChild();
         defer child_rrc_reconfiguration.deinit();
-        try root.encode_RRCReconfiguration(&child_rrc_reconfiguration, typed_val);
+        try internal.encode_RRCReconfiguration(&child_rrc_reconfiguration, typed_val);
         try b.encodeOctetString(child_rrc_reconfiguration.bytes(), 0, -1);
     } else {
         return b.fail(error.ConstraintViolation);
@@ -99,7 +119,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const AS_Config) runtime.Error!void {
             if ((v.source_rb_sn_config != null or v.source_rb_sn_config_raw != null)) {
                 group_payload_0.setPath("AS_Config.sourceRB-SN-Config");
                 if (v.source_rb_sn_config != null) {
-                    try root.encode_RadioBearerConfig(group_payload_0, v.source_rb_sn_config.?);
+                    try internal.encode_RadioBearerConfig(group_payload_0, v.source_rb_sn_config.?);
                 } else if (v.source_rb_sn_config_raw) |raw_data| {
                     try group_payload_0.encodeOctetString(raw_data, 0, -1);
                 } else {
@@ -109,7 +129,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const AS_Config) runtime.Error!void {
             if ((v.source_scg_nr_config != null or v.source_scg_nr_config_raw != null)) {
                 group_payload_0.setPath("AS_Config.sourceSCG-NR-Config");
                 if (v.source_scg_nr_config != null) {
-                    try root.encode_RRCReconfiguration(group_payload_0, v.source_scg_nr_config.?);
+                    try internal.encode_RRCReconfiguration(group_payload_0, v.source_scg_nr_config.?);
                 } else if (v.source_scg_nr_config_raw) |raw_data| {
                     try group_payload_0.encodeOctetString(raw_data, 0, -1);
                 } else {
@@ -141,7 +161,8 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const AS_Config) runtime.Error!void {
                 group_payload_1.setPath("AS_Config.sourceSCG-Configured");
                 if (v.source_scg_configured) |*val| {
                     runtime.ignore(val);
-                    try group_payload_1.encodeEnumerated(@as(i64, val.*), 1);
+                    const _enum_int_1918: i64 = @intFromEnum(val.*);
+                    try group_payload_1.encodeEnumerated(_enum_int_1918, 1);
                 }
             }
             const _group_bytes = group_payload_1.bytes();
@@ -162,7 +183,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const AS_Config) runtime.Error!void {
                 group_payload_2.setPath("AS_Config.sdt-Config-r17");
                 if (v.sdt_config_r17) |*val| {
                     runtime.ignore(val);
-                    try root.encode_SDT_Config_r17(group_payload_2, &val.*);
+                    try internal.encode_SDT_Config_r17(group_payload_2, &val.*);
                 }
             }
             const _group_bytes = group_payload_2.bytes();
@@ -196,7 +217,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!AS_Config {
     v.rrc_reconfiguration_raw = data_rrc_reconfiguration;
     v.rrc_reconfiguration_raw_decode_error = null;
     var payload_rrc_reconfiguration = b.childNoDiag(data_rrc_reconfiguration);
-    const ptr_rrc_reconfiguration_val = root.decode_RRCReconfiguration(&payload_rrc_reconfiguration) catch |err| blk: {
+    const ptr_rrc_reconfiguration_val = internal.decode_RRCReconfiguration(&payload_rrc_reconfiguration) catch |err| blk: {
             v.rrc_reconfiguration_raw_decode_error = err;
             v.rrc_reconfiguration = null;
         break :blk null;
@@ -246,7 +267,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!AS_Config {
                     if (p_0) {
                         payload.setPath("AS_Config.sourceRB-SN-Config");
                         payload.setPath("AS_Config.sourceRB-SN-Config");
-                        const const_val_source_rb_sn_config = try root.decode_RadioBearerConfig(payload);
+                        const const_val_source_rb_sn_config = try internal.decode_RadioBearerConfig(payload);
                         const const_val_source_rb_sn_config_ptr = try payload.create(root.RadioBearerConfig);
                         const_val_source_rb_sn_config_ptr.* = const_val_source_rb_sn_config;
                         v.source_rb_sn_config = const_val_source_rb_sn_config_ptr;
@@ -257,7 +278,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!AS_Config {
                     if (p_1) {
                         payload.setPath("AS_Config.sourceSCG-NR-Config");
                         payload.setPath("AS_Config.sourceSCG-NR-Config");
-                        const const_val_source_scg_nr_config = try root.decode_RRCReconfiguration(payload);
+                        const const_val_source_scg_nr_config = try internal.decode_RRCReconfiguration(payload);
                         const const_val_source_scg_nr_config_ptr = try payload.create(root.RRCReconfiguration);
                         const_val_source_scg_nr_config_ptr.* = const_val_source_scg_nr_config;
                         v.source_scg_nr_config = const_val_source_scg_nr_config_ptr;
@@ -276,7 +297,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!AS_Config {
                     const p_0 = try payload.decodeBoolean();
                     if (p_0) {
                         payload.setPath("AS_Config.sourceSCG-Configured");
-                        v.source_scg_configured = try payload.decodeEnumerated(1);
+                        v.source_scg_configured = @enumFromInt(try payload.decodeEnumerated(1));
                     } else {
                         v.source_scg_configured = null;
                     }
@@ -285,7 +306,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!AS_Config {
                     const p_0 = try payload.decodeBoolean();
                     if (p_0) {
                         payload.setPath("AS_Config.sdt-Config-r17");
-                        v.sdt_config_r17 = try root.decode_SDT_Config_r17(payload);
+                        v.sdt_config_r17 = try internal.decode_SDT_Config_r17(payload);
                     } else {
                         v.sdt_config_r17 = null;
                     }

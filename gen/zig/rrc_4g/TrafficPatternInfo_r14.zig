@@ -3,29 +3,49 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
+
+pub const TrafficPatternInfo_r14_TrafficPeriodicity_r14 = enum(i64) { sf20 = 0, sf50 = 1, sf100 = 2, sf200 = 3, sf300 = 4, sf400 = 5, sf500 = 6, sf600 = 7, sf700 = 8, sf800 = 9, sf900 = 10, sf1000 = 11, };
 
 // TrafficPatternInfo_r14 is a SEQUENCE type
 pub const TrafficPatternInfo_r14 = struct {
-    traffic_periodicity_r14: i64 = 0,
+    traffic_periodicity_r14: TrafficPatternInfo_r14_TrafficPeriodicity_r14 = @as(TrafficPatternInfo_r14_TrafficPeriodicity_r14, .sf20),
     timing_offset_r14: i64 = 0,
     priority_info_sl_r14: ?root.SL_Priority_r13 = null,
     logical_channel_identity_ul_r14: ?i64 = null,
     message_size_r14: runtime.BitString = .{},
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
@@ -34,14 +54,15 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const TrafficPatternInfo_r14) runtime
     try b.encodeBoolean(v.priority_info_sl_r14 != null);
     try b.encodeBoolean(v.logical_channel_identity_ul_r14 != null);
     b.setPath("TrafficPatternInfo_r14.trafficPeriodicity-r14");
-    try b.encodeEnumerated(@as(i64, v.traffic_periodicity_r14), 12);
+    const _enum_int_176: i64 = @intFromEnum(v.traffic_periodicity_r14);
+    try b.encodeEnumerated(_enum_int_176, 12);
     b.setPath("TrafficPatternInfo_r14.timingOffset-r14");
     try b.encodeConstrainedInt(@as(i64, v.timing_offset_r14), 0, 10239);
     if (v.priority_info_sl_r14 != null) {
         b.setPath("TrafficPatternInfo_r14.priorityInfoSL-r14");
         if (v.priority_info_sl_r14) |*val| {
             runtime.ignore(val);
-            try root.encode_SL_Priority_r13(b, &val.*);
+            try internal.encode_SL_Priority_r13(b, &val.*);
         }
     }
     if (v.logical_channel_identity_ul_r14 != null) {
@@ -63,12 +84,12 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!TrafficPatternInfo_r14 {
     const _p_2 = try b.decodeBoolean();
     const _p_3 = try b.decodeBoolean();
     b.setPath("TrafficPatternInfo_r14.trafficPeriodicity-r14");
-    v.traffic_periodicity_r14 = try b.decodeEnumerated(12);
+    v.traffic_periodicity_r14 = @enumFromInt(try b.decodeEnumerated(12));
     b.setPath("TrafficPatternInfo_r14.timingOffset-r14");
     v.timing_offset_r14 = try b.decodeConstrainedInt(0, 10239);
     if (_p_2) {
         b.setPath("TrafficPatternInfo_r14.priorityInfoSL-r14");
-        v.priority_info_sl_r14 = try root.decode_SL_Priority_r13(b);
+        v.priority_info_sl_r14 = try internal.decode_SL_Priority_r13(b);
     } else {
         v.priority_info_sl_r14 = null;
     }

@@ -3,26 +3,47 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
+
+pub const SRS_CapabilityPerBandPair_r14_RetuningInfo_Rf_RetuningTimeDL_r14 = enum(i64) { n0 = 0, n0dot5 = 1, n1 = 2, n1dot5 = 3, n2 = 4, n2dot5 = 5, n3 = 6, n3dot5 = 7, n4 = 8, n4dot5 = 9, n5 = 10, n5dot5 = 11, n6 = 12, n6dot5 = 13, n7 = 14, spare1 = 15, };
+pub const SRS_CapabilityPerBandPair_r14_RetuningInfo_Rf_RetuningTimeUL_r14 = enum(i64) { n0 = 0, n0dot5 = 1, n1 = 2, n1dot5 = 3, n2 = 4, n2dot5 = 5, n3 = 6, n3dot5 = 7, n4 = 8, n4dot5 = 9, n5 = 10, n5dot5 = 11, n6 = 12, n6dot5 = 13, n7 = 14, spare1 = 15, };
 
 // SRS_CapabilityPerBandPair_r14_RetuningInfo is a SEQUENCE type
 pub const SRS_CapabilityPerBandPair_r14_RetuningInfo = struct {
-    rf_retuning_time_dl_r14: ?i64 = null,
-    rf_retuning_time_ul_r14: ?i64 = null,
+    rf_retuning_time_dl_r14: ?SRS_CapabilityPerBandPair_r14_RetuningInfo_Rf_RetuningTimeDL_r14 = null,
+    rf_retuning_time_ul_r14: ?SRS_CapabilityPerBandPair_r14_RetuningInfo_Rf_RetuningTimeUL_r14 = null,
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
@@ -34,14 +55,16 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const SRS_CapabilityPerBandPair_r14_R
         b.setPath("SRS_CapabilityPerBandPair_r14_RetuningInfo.rf-RetuningTimeDL-r14");
         if (v.rf_retuning_time_dl_r14) |*val| {
             runtime.ignore(val);
-            try b.encodeEnumerated(@as(i64, val.*), 16);
+            const _enum_int_1927: i64 = @intFromEnum(val.*);
+            try b.encodeEnumerated(_enum_int_1927, 16);
         }
     }
     if (v.rf_retuning_time_ul_r14 != null) {
         b.setPath("SRS_CapabilityPerBandPair_r14_RetuningInfo.rf-RetuningTimeUL-r14");
         if (v.rf_retuning_time_ul_r14) |*val| {
             runtime.ignore(val);
-            try b.encodeEnumerated(@as(i64, val.*), 16);
+            const _enum_int_1928: i64 = @intFromEnum(val.*);
+            try b.encodeEnumerated(_enum_int_1928, 16);
         }
     }
 }
@@ -55,13 +78,13 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SRS_CapabilityPerBandPair_r
     const _p_1 = try b.decodeBoolean();
     if (_p_0) {
         b.setPath("SRS_CapabilityPerBandPair_r14_RetuningInfo.rf-RetuningTimeDL-r14");
-        v.rf_retuning_time_dl_r14 = try b.decodeEnumerated(16);
+        v.rf_retuning_time_dl_r14 = @enumFromInt(try b.decodeEnumerated(16));
     } else {
         v.rf_retuning_time_dl_r14 = null;
     }
     if (_p_1) {
         b.setPath("SRS_CapabilityPerBandPair_r14_RetuningInfo.rf-RetuningTimeUL-r14");
-        v.rf_retuning_time_ul_r14 = try b.decodeEnumerated(16);
+        v.rf_retuning_time_ul_r14 = @enumFromInt(try b.decodeEnumerated(16));
     } else {
         v.rf_retuning_time_ul_r14 = null;
     }

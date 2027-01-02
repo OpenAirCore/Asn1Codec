@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // SSR_SatellitePCV_FrequencyList_r18 is a SEQUENCE OF type
 pub const SSR_SatellitePCV_FrequencyList_r18 = []root.SSR_SatellitePCV_FrequencyElement_r18;
@@ -11,7 +12,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const SSR_SatellitePCV_FrequencyList_
     b.setPath("SSR_SatellitePCV_FrequencyList_r18");
     try runtime.encodeList(b, root.SSR_SatellitePCV_FrequencyElement_r18, v.*, 1, 8, false, struct {
         fn item(enc: *runtime.Encoder, item_val: *const root.SSR_SatellitePCV_FrequencyElement_r18) runtime.Error!void {
-            try root.encode_SSR_SatellitePCV_FrequencyElement_r18(enc, &item_val.*);
+            try internal.encode_SSR_SatellitePCV_FrequencyElement_r18(enc, &item_val.*);
         }
     }.item);
 }
@@ -22,7 +23,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SSR_SatellitePCV_FrequencyL
     b.setPath("SSR_SatellitePCV_FrequencyList_r18");
     return try runtime.decodeList(b, root.SSR_SatellitePCV_FrequencyElement_r18, 1, 8, false, struct {
         fn item(dec: *runtime.Decoder) runtime.Error!root.SSR_SatellitePCV_FrequencyElement_r18 {
-            return try root.decode_SSR_SatellitePCV_FrequencyElement_r18(dec);
+            return try internal.decode_SSR_SatellitePCV_FrequencyElement_r18(dec);
         }
     }.item);
 }

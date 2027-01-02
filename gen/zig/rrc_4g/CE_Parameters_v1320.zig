@@ -3,28 +3,51 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
+
+pub const CE_Parameters_v1320_IntraFreqA3_CE_ModeA_r13 = enum(i64) { supported = 0, };
+pub const CE_Parameters_v1320_IntraFreqA3_CE_ModeB_r13 = enum(i64) { supported = 0, };
+pub const CE_Parameters_v1320_IntraFreqHO_CE_ModeA_r13 = enum(i64) { supported = 0, };
+pub const CE_Parameters_v1320_IntraFreqHO_CE_ModeB_r13 = enum(i64) { supported = 0, };
 
 // CE_Parameters_v1320 is a SEQUENCE type
 pub const CE_Parameters_v1320 = struct {
-    intra_freq_a3_ce_mode_a_r13: ?i64 = null,
-    intra_freq_a3_ce_mode_b_r13: ?i64 = null,
-    intra_freq_ho_ce_mode_a_r13: ?i64 = null,
-    intra_freq_ho_ce_mode_b_r13: ?i64 = null,
+    intra_freq_a3_ce_mode_a_r13: ?CE_Parameters_v1320_IntraFreqA3_CE_ModeA_r13 = null,
+    intra_freq_a3_ce_mode_b_r13: ?CE_Parameters_v1320_IntraFreqA3_CE_ModeB_r13 = null,
+    intra_freq_ho_ce_mode_a_r13: ?CE_Parameters_v1320_IntraFreqHO_CE_ModeA_r13 = null,
+    intra_freq_ho_ce_mode_b_r13: ?CE_Parameters_v1320_IntraFreqHO_CE_ModeB_r13 = null,
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
@@ -38,28 +61,32 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const CE_Parameters_v1320) runtime.Er
         b.setPath("CE_Parameters_v1320.intraFreqA3-CE-ModeA-r13");
         if (v.intra_freq_a3_ce_mode_a_r13) |*val| {
             runtime.ignore(val);
-            try b.encodeEnumerated(@as(i64, val.*), 1);
+            const _enum_int_1133: i64 = @intFromEnum(val.*);
+            try b.encodeEnumerated(_enum_int_1133, 1);
         }
     }
     if (v.intra_freq_a3_ce_mode_b_r13 != null) {
         b.setPath("CE_Parameters_v1320.intraFreqA3-CE-ModeB-r13");
         if (v.intra_freq_a3_ce_mode_b_r13) |*val| {
             runtime.ignore(val);
-            try b.encodeEnumerated(@as(i64, val.*), 1);
+            const _enum_int_1134: i64 = @intFromEnum(val.*);
+            try b.encodeEnumerated(_enum_int_1134, 1);
         }
     }
     if (v.intra_freq_ho_ce_mode_a_r13 != null) {
         b.setPath("CE_Parameters_v1320.intraFreqHO-CE-ModeA-r13");
         if (v.intra_freq_ho_ce_mode_a_r13) |*val| {
             runtime.ignore(val);
-            try b.encodeEnumerated(@as(i64, val.*), 1);
+            const _enum_int_1135: i64 = @intFromEnum(val.*);
+            try b.encodeEnumerated(_enum_int_1135, 1);
         }
     }
     if (v.intra_freq_ho_ce_mode_b_r13 != null) {
         b.setPath("CE_Parameters_v1320.intraFreqHO-CE-ModeB-r13");
         if (v.intra_freq_ho_ce_mode_b_r13) |*val| {
             runtime.ignore(val);
-            try b.encodeEnumerated(@as(i64, val.*), 1);
+            const _enum_int_1136: i64 = @intFromEnum(val.*);
+            try b.encodeEnumerated(_enum_int_1136, 1);
         }
     }
 }
@@ -75,25 +102,25 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!CE_Parameters_v1320 {
     const _p_3 = try b.decodeBoolean();
     if (_p_0) {
         b.setPath("CE_Parameters_v1320.intraFreqA3-CE-ModeA-r13");
-        v.intra_freq_a3_ce_mode_a_r13 = try b.decodeEnumerated(1);
+        v.intra_freq_a3_ce_mode_a_r13 = @enumFromInt(try b.decodeEnumerated(1));
     } else {
         v.intra_freq_a3_ce_mode_a_r13 = null;
     }
     if (_p_1) {
         b.setPath("CE_Parameters_v1320.intraFreqA3-CE-ModeB-r13");
-        v.intra_freq_a3_ce_mode_b_r13 = try b.decodeEnumerated(1);
+        v.intra_freq_a3_ce_mode_b_r13 = @enumFromInt(try b.decodeEnumerated(1));
     } else {
         v.intra_freq_a3_ce_mode_b_r13 = null;
     }
     if (_p_2) {
         b.setPath("CE_Parameters_v1320.intraFreqHO-CE-ModeA-r13");
-        v.intra_freq_ho_ce_mode_a_r13 = try b.decodeEnumerated(1);
+        v.intra_freq_ho_ce_mode_a_r13 = @enumFromInt(try b.decodeEnumerated(1));
     } else {
         v.intra_freq_ho_ce_mode_a_r13 = null;
     }
     if (_p_3) {
         b.setPath("CE_Parameters_v1320.intraFreqHO-CE-ModeB-r13");
-        v.intra_freq_ho_ce_mode_b_r13 = try b.decodeEnumerated(1);
+        v.intra_freq_ho_ce_mode_b_r13 = @enumFromInt(try b.decodeEnumerated(1));
     } else {
         v.intra_freq_ho_ce_mode_b_r13 = null;
     }

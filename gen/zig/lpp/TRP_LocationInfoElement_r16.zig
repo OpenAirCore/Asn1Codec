@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // TRP_LocationInfoElement_r16 is a SEQUENCE type
 pub const TRP_LocationInfoElement_r16 = struct {
@@ -19,20 +20,37 @@ pub const TRP_LocationInfoElement_r16 = struct {
     unknown_extension_raw: runtime.BitString = .{},
     pub fn useTypedExtensions(self: *@This()) void { self.unknown_extension_raw = .{}; }
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
@@ -54,21 +72,21 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const TRP_LocationInfoElement_r16) ru
         b.setPath("TRP_LocationInfoElement_r16.nr-PhysCellID-r16");
         if (v.nr_phys_cell_id_r16) |*val| {
             runtime.ignore(val);
-            try root.encode_NR_PhysCellID_r16(b, &val.*);
+            try internal.encode_NR_PhysCellID_r16(b, &val.*);
         }
     }
     if (v.nr_cell_global_id_r16 != null) {
         b.setPath("TRP_LocationInfoElement_r16.nr-CellGlobalID-r16");
         if (v.nr_cell_global_id_r16) |*val| {
             runtime.ignore(val);
-            try root.encode_NCGI_r15(b, &val.*);
+            try internal.encode_NCGI_r15(b, &val.*);
         }
     }
     if (v.nr_arfcn_r16 != null) {
         b.setPath("TRP_LocationInfoElement_r16.nr-ARFCN-r16");
         if (v.nr_arfcn_r16) |*val| {
             runtime.ignore(val);
-            try root.encode_ARFCN_ValueNR_r15(b, &val.*);
+            try internal.encode_ARFCN_ValueNR_r15(b, &val.*);
         }
     }
     if (v.associated_dl_prs_id_r16 != null) {
@@ -82,14 +100,14 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const TRP_LocationInfoElement_r16) ru
         b.setPath("TRP_LocationInfoElement_r16.trp-Location-r16");
         if (v.trp_location_r16) |*val| {
             runtime.ignore(val);
-            try root.encode_RelativeLocation_r16(b, &val.*);
+            try internal.encode_RelativeLocation_r16(b, &val.*);
         }
     }
     if (v.trp_dl_prs_resource_sets_r16 != null) {
         b.setPath("TRP_LocationInfoElement_r16.trp-DL-PRS-ResourceSets-r16");
         if (v.trp_dl_prs_resource_sets_r16) |*val| {
             runtime.ignore(val);
-            try runtime.encodeList(b, root.DL_PRS_ResourceSets_TRP_Element_r16, val.*, 1, 2, false, root.encode_DL_PRS_ResourceSets_TRP_Element_r16);
+            try runtime.encodeList(b, root.DL_PRS_ResourceSets_TRP_Element_r16, val.*, 1, 2, false, internal.encode_DL_PRS_ResourceSets_TRP_Element_r16);
         }
     }
     if (has_extensions) {
@@ -120,14 +138,14 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const TRP_LocationInfoElement_r16) ru
                 group_payload_0.setPath("TRP_LocationInfoElement_r16.trp-LocationCartesian-r18");
                 if (v.trp_location_cartesian_r18) |*val| {
                     runtime.ignore(val);
-                    try root.encode_RelativeCartesianLocation_r18(group_payload_0, &val.*);
+                    try internal.encode_RelativeCartesianLocation_r18(group_payload_0, &val.*);
                 }
             }
             if (v.nr_integrity_trp_location_bounds_r18 != null) {
                 group_payload_0.setPath("TRP_LocationInfoElement_r16.nr-IntegrityTRP-LocationBounds-r18");
                 if (v.nr_integrity_trp_location_bounds_r18) |*val| {
                     runtime.ignore(val);
-                    try root.encode_NR_IntegrityLocationBounds_r18(group_payload_0, &val.*);
+                    try internal.encode_NR_IntegrityLocationBounds_r18(group_payload_0, &val.*);
                 }
             }
             const _group_bytes = group_payload_0.bytes();
@@ -165,19 +183,19 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!TRP_LocationInfoElement_r16
     v.dl_prs_id_r16 = try b.decodeConstrainedInt(0, 255);
     if (_p_1) {
         b.setPath("TRP_LocationInfoElement_r16.nr-PhysCellID-r16");
-        v.nr_phys_cell_id_r16 = try root.decode_NR_PhysCellID_r16(b);
+        v.nr_phys_cell_id_r16 = try internal.decode_NR_PhysCellID_r16(b);
     } else {
         v.nr_phys_cell_id_r16 = null;
     }
     if (_p_2) {
         b.setPath("TRP_LocationInfoElement_r16.nr-CellGlobalID-r16");
-        v.nr_cell_global_id_r16 = try root.decode_NCGI_r15(b);
+        v.nr_cell_global_id_r16 = try internal.decode_NCGI_r15(b);
     } else {
         v.nr_cell_global_id_r16 = null;
     }
     if (_p_3) {
         b.setPath("TRP_LocationInfoElement_r16.nr-ARFCN-r16");
-        v.nr_arfcn_r16 = try root.decode_ARFCN_ValueNR_r15(b);
+        v.nr_arfcn_r16 = try internal.decode_ARFCN_ValueNR_r15(b);
     } else {
         v.nr_arfcn_r16 = null;
     }
@@ -189,13 +207,13 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!TRP_LocationInfoElement_r16
     }
     if (_p_5) {
         b.setPath("TRP_LocationInfoElement_r16.trp-Location-r16");
-        v.trp_location_r16 = try root.decode_RelativeLocation_r16(b);
+        v.trp_location_r16 = try internal.decode_RelativeLocation_r16(b);
     } else {
         v.trp_location_r16 = null;
     }
     if (_p_6) {
         b.setPath("TRP_LocationInfoElement_r16.trp-DL-PRS-ResourceSets-r16");
-        v.trp_dl_prs_resource_sets_r16 = try runtime.decodeList(b, root.DL_PRS_ResourceSets_TRP_Element_r16, 1, 2, false, root.decode_DL_PRS_ResourceSets_TRP_Element_r16);
+        v.trp_dl_prs_resource_sets_r16 = try runtime.decodeList(b, root.DL_PRS_ResourceSets_TRP_Element_r16, 1, 2, false, internal.decode_DL_PRS_ResourceSets_TRP_Element_r16);
     } else {
         v.trp_dl_prs_resource_sets_r16 = null;
     }
@@ -228,13 +246,13 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!TRP_LocationInfoElement_r16
                     const p_1 = try payload.decodeBoolean();
                     if (p_0) {
                         payload.setPath("TRP_LocationInfoElement_r16.trp-LocationCartesian-r18");
-                        v.trp_location_cartesian_r18 = try root.decode_RelativeCartesianLocation_r18(payload);
+                        v.trp_location_cartesian_r18 = try internal.decode_RelativeCartesianLocation_r18(payload);
                     } else {
                         v.trp_location_cartesian_r18 = null;
                     }
                     if (p_1) {
                         payload.setPath("TRP_LocationInfoElement_r16.nr-IntegrityTRP-LocationBounds-r18");
-                        v.nr_integrity_trp_location_bounds_r18 = try root.decode_NR_IntegrityLocationBounds_r18(payload);
+                        v.nr_integrity_trp_location_bounds_r18 = try internal.decode_NR_IntegrityLocationBounds_r18(payload);
                     } else {
                         v.nr_integrity_trp_location_bounds_r18 = null;
                     }

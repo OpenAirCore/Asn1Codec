@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // E_CIDMeasurementInitiationResponse_IEsValue is a CHOICE type for E_CIDMeasurementInitiationResponse_IEs values
 pub const E_CIDMeasurementInitiationResponse_IEsValue = union(enum) {
@@ -15,20 +16,37 @@ pub const E_CIDMeasurementInitiationResponse_IEsValue = union(enum) {
     cell_portion_id: *root.Cell_Portion_ID,
     criticality_diagnostics: *root.CriticalityDiagnostics,
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
@@ -48,25 +66,25 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const E_CIDMeasurementInitiationRespo
     switch (v.*) {
         .none => {},
         .gnb_cu_ue_f1_ap_id => |payload| {
-            try root.encode_GNB_CU_UE_F1AP_ID(b, payload);
+            try internal.encode_GNB_CU_UE_F1AP_ID(b, payload);
         },
         .gnb_du_ue_f1_ap_id => |payload| {
-            try root.encode_GNB_DU_UE_F1AP_ID(b, payload);
+            try internal.encode_GNB_DU_UE_F1AP_ID(b, payload);
         },
         .lmf_ue_measurement_id => |payload| {
-            try root.encode_LMF_UE_MeasurementID(b, payload);
+            try internal.encode_LMF_UE_MeasurementID(b, payload);
         },
         .ran_ue_measurement_id => |payload| {
-            try root.encode_RAN_UE_MeasurementID(b, payload);
+            try internal.encode_RAN_UE_MeasurementID(b, payload);
         },
         .e_cid_measurement_result => |payload| {
-            try root.encode_E_CID_MeasurementResult(b, payload);
+            try internal.encode_E_CID_MeasurementResult(b, payload);
         },
         .cell_portion_id => |payload| {
-            try root.encode_Cell_Portion_ID(b, payload);
+            try internal.encode_Cell_Portion_ID(b, payload);
         },
         .criticality_diagnostics => |payload| {
-            try root.encode_CriticalityDiagnostics(b, payload);
+            try internal.encode_CriticalityDiagnostics(b, payload);
         },
     }
 }
@@ -80,7 +98,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!E_CIDMeasurementInitiationR
         0 => {
             if (b.encoding == .aper) b.alignToByte();
             var val_tmp: root.GNB_CU_UE_F1AP_ID = undefined;
-            val_tmp = try root.decode_GNB_CU_UE_F1AP_ID(b);
+            val_tmp = try internal.decode_GNB_CU_UE_F1AP_ID(b);
             const ptr = try b.create(root.GNB_CU_UE_F1AP_ID);
             ptr.* = val_tmp;
             return .{ .gnb_cu_ue_f1_ap_id = ptr };
@@ -88,7 +106,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!E_CIDMeasurementInitiationR
         1 => {
             if (b.encoding == .aper) b.alignToByte();
             var val_tmp: root.GNB_DU_UE_F1AP_ID = undefined;
-            val_tmp = try root.decode_GNB_DU_UE_F1AP_ID(b);
+            val_tmp = try internal.decode_GNB_DU_UE_F1AP_ID(b);
             const ptr = try b.create(root.GNB_DU_UE_F1AP_ID);
             ptr.* = val_tmp;
             return .{ .gnb_du_ue_f1_ap_id = ptr };
@@ -96,7 +114,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!E_CIDMeasurementInitiationR
         2 => {
             if (b.encoding == .aper) b.alignToByte();
             var val_tmp: root.LMF_UE_MeasurementID = undefined;
-            val_tmp = try root.decode_LMF_UE_MeasurementID(b);
+            val_tmp = try internal.decode_LMF_UE_MeasurementID(b);
             const ptr = try b.create(root.LMF_UE_MeasurementID);
             ptr.* = val_tmp;
             return .{ .lmf_ue_measurement_id = ptr };
@@ -104,7 +122,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!E_CIDMeasurementInitiationR
         3 => {
             if (b.encoding == .aper) b.alignToByte();
             var val_tmp: root.RAN_UE_MeasurementID = undefined;
-            val_tmp = try root.decode_RAN_UE_MeasurementID(b);
+            val_tmp = try internal.decode_RAN_UE_MeasurementID(b);
             const ptr = try b.create(root.RAN_UE_MeasurementID);
             ptr.* = val_tmp;
             return .{ .ran_ue_measurement_id = ptr };
@@ -112,7 +130,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!E_CIDMeasurementInitiationR
         4 => {
             if (b.encoding == .aper) b.alignToByte();
             var val_tmp: root.E_CID_MeasurementResult = undefined;
-            val_tmp = try root.decode_E_CID_MeasurementResult(b);
+            val_tmp = try internal.decode_E_CID_MeasurementResult(b);
             const ptr = try b.create(root.E_CID_MeasurementResult);
             ptr.* = val_tmp;
             return .{ .e_cid_measurement_result = ptr };
@@ -120,7 +138,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!E_CIDMeasurementInitiationR
         5 => {
             if (b.encoding == .aper) b.alignToByte();
             var val_tmp: root.Cell_Portion_ID = undefined;
-            val_tmp = try root.decode_Cell_Portion_ID(b);
+            val_tmp = try internal.decode_Cell_Portion_ID(b);
             const ptr = try b.create(root.Cell_Portion_ID);
             ptr.* = val_tmp;
             return .{ .cell_portion_id = ptr };
@@ -128,7 +146,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!E_CIDMeasurementInitiationR
         6 => {
             if (b.encoding == .aper) b.alignToByte();
             var val_tmp: root.CriticalityDiagnostics = undefined;
-            val_tmp = try root.decode_CriticalityDiagnostics(b);
+            val_tmp = try internal.decode_CriticalityDiagnostics(b);
             const ptr = try b.create(root.CriticalityDiagnostics);
             ptr.* = val_tmp;
             return .{ .criticality_diagnostics = ptr };

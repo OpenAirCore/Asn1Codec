@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // WAB_MT_UE_ID is an OCTET STRING type
 pub const WAB_MT_UE_ID = []u8;

@@ -3,37 +3,58 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
+
+pub const QuantityConfigGERAN_MeasQuantityGERAN = enum(i64) { rssi = 0, };
 
 // QuantityConfigGERAN is a SEQUENCE type
 pub const QuantityConfigGERAN = struct {
-    meas_quantity_geran: i64 = 0,
-    filter_coefficient: root.FilterCoefficient = @as(root.FilterCoefficient, 2),
+    meas_quantity_geran: QuantityConfigGERAN_MeasQuantityGERAN = @as(QuantityConfigGERAN_MeasQuantityGERAN, .rssi),
+    filter_coefficient: root.FilterCoefficient = @as(root.FilterCoefficient, .fc2),
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const QuantityConfigGERAN) runtime.Error!void {
     b.setPath("QuantityConfigGERAN");
-    try b.encodeBoolean(v.filter_coefficient != @as(root.FilterCoefficient, 2));
+    try b.encodeBoolean(v.filter_coefficient != @as(root.FilterCoefficient, .fc2));
     b.setPath("QuantityConfigGERAN.measQuantityGERAN");
-    try b.encodeEnumerated(@as(i64, v.meas_quantity_geran), 1);
-    if (v.filter_coefficient != @as(root.FilterCoefficient, 2)) {
+    const _enum_int_596: i64 = @intFromEnum(v.meas_quantity_geran);
+    try b.encodeEnumerated(_enum_int_596, 1);
+    if (v.filter_coefficient != @as(root.FilterCoefficient, .fc2)) {
         b.setPath("QuantityConfigGERAN.filterCoefficient");
-        try root.encode_FilterCoefficient(b, &v.filter_coefficient);
+        try internal.encode_FilterCoefficient(b, &v.filter_coefficient);
     }
 }
 
@@ -44,12 +65,12 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!QuantityConfigGERAN {
     var v: QuantityConfigGERAN = .{};
     const _p_1 = try b.decodeBoolean();
     b.setPath("QuantityConfigGERAN.measQuantityGERAN");
-    v.meas_quantity_geran = try b.decodeEnumerated(1);
+    v.meas_quantity_geran = @enumFromInt(try b.decodeEnumerated(1));
     if (_p_1) {
         b.setPath("QuantityConfigGERAN.filterCoefficient");
-        v.filter_coefficient = try root.decode_FilterCoefficient(b);
+        v.filter_coefficient = try internal.decode_FilterCoefficient(b);
     } else {
-        v.filter_coefficient = @as(root.FilterCoefficient, 2);
+        v.filter_coefficient = @as(root.FilterCoefficient, .fc2);
     }
     return v;
 }

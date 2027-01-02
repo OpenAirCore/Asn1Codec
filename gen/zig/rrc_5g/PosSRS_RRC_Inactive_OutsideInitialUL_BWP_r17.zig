@@ -3,40 +3,72 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
+
+pub const PosSRS_RRC_Inactive_OutsideInitialUL_BWP_r17_MaxSRSposBandwidthForEachSCS_withinCC_FR1_r17 = enum(i64) { bw5 = 0, bw10 = 1, bw15 = 2, bw20 = 3, bw25 = 4, bw30 = 5, bw35 = 6, bw40 = 7, bw45 = 8, bw50 = 9, bw60 = 10, bw70 = 11, bw80 = 12, bw90 = 13, bw100 = 14, };
+pub const PosSRS_RRC_Inactive_OutsideInitialUL_BWP_r17_MaxSRSposBandwidthForEachSCS_withinCC_FR2_r17 = enum(i64) { bw50 = 0, bw100 = 1, bw200 = 2, bw400 = 3, };
+pub const PosSRS_RRC_Inactive_OutsideInitialUL_BWP_r17_MaxNumOfSRSposResourceSets_r17 = enum(i64) { n1 = 0, n2 = 1, n4 = 2, n8 = 3, n12 = 4, n16 = 5, };
+pub const PosSRS_RRC_Inactive_OutsideInitialUL_BWP_r17_MaxNumOfPeriodicSRSposResources_r17 = enum(i64) { n1 = 0, n2 = 1, n4 = 2, n8 = 3, n16 = 4, n32 = 5, n64 = 6, };
+pub const PosSRS_RRC_Inactive_OutsideInitialUL_BWP_r17_MaxNumOfPeriodicSRSposResourcesPerSlot_r17 = enum(i64) { n1 = 0, n2 = 1, n3 = 2, n4 = 3, n5 = 4, n6 = 5, n8 = 6, n10 = 7, n12 = 8, n14 = 9, };
+pub const PosSRS_RRC_Inactive_OutsideInitialUL_BWP_r17_DifferentNumerologyBetweenSRSposAndInitialBWP_r17 = enum(i64) { supported = 0, };
+pub const PosSRS_RRC_Inactive_OutsideInitialUL_BWP_r17_SrsPosWithoutRestrictionOnBWP_r17 = enum(i64) { supported = 0, };
+pub const PosSRS_RRC_Inactive_OutsideInitialUL_BWP_r17_MaxNumOfPeriodicAndSemipersistentSRSposResources_r17 = enum(i64) { n1 = 0, n2 = 1, n4 = 2, n8 = 3, n16 = 4, n32 = 5, n64 = 6, };
+pub const PosSRS_RRC_Inactive_OutsideInitialUL_BWP_r17_MaxNumOfPeriodicAndSemipersistentSRSposResourcesPerSlot_r17 = enum(i64) { n1 = 0, n2 = 1, n3 = 2, n4 = 3, n5 = 4, n6 = 5, n8 = 6, n10 = 7, n12 = 8, n14 = 9, };
+pub const PosSRS_RRC_Inactive_OutsideInitialUL_BWP_r17_DifferentCenterFreqBetweenSRSposAndInitialBWP_r17 = enum(i64) { supported = 0, };
+pub const PosSRS_RRC_Inactive_OutsideInitialUL_BWP_r17_SwitchingTimeSRS_TX_OtherTX_r17 = enum(i64) { us100 = 0, us140 = 1, us200 = 2, us300 = 3, us500 = 4, };
+pub const PosSRS_RRC_Inactive_OutsideInitialUL_BWP_r17_MaxNumOfSemiPersistentSRSposResources_r17 = enum(i64) { n1 = 0, n2 = 1, n4 = 2, n8 = 3, n16 = 4, n32 = 5, n64 = 6, };
+pub const PosSRS_RRC_Inactive_OutsideInitialUL_BWP_r17_MaxNumOfSemiPersistentSRSposResourcesPerSlot_r17 = enum(i64) { n1 = 0, n2 = 1, n3 = 2, n4 = 3, n5 = 4, n6 = 5, n8 = 6, n10 = 7, n12 = 8, n14 = 9, };
 
 // PosSRS_RRC_Inactive_OutsideInitialUL_BWP_r17 is a SEQUENCE type
 pub const PosSRS_RRC_Inactive_OutsideInitialUL_BWP_r17 = struct {
-    max_sr_spos_bandwidth_for_each_scs_within_cc_fr1_r17: ?i64 = null,
-    max_sr_spos_bandwidth_for_each_scs_within_cc_fr2_r17: ?i64 = null,
-    max_num_of_sr_spos_resource_sets_r17: ?i64 = null,
-    max_num_of_periodic_sr_spos_resources_r17: ?i64 = null,
-    max_num_of_periodic_sr_spos_resources_per_slot_r17: ?i64 = null,
-    different_numerology_between_sr_spos_and_initial_bwp_r17: ?i64 = null,
-    srs_pos_without_restriction_on_bwp_r17: ?i64 = null,
-    max_num_of_periodic_and_semipersistent_sr_spos_resources_r17: ?i64 = null,
-    max_num_of_periodic_and_semipersistent_sr_spos_resources_per_slot_r17: ?i64 = null,
-    different_center_freq_between_sr_spos_and_initial_bwp_r17: ?i64 = null,
-    switching_time_srs_tx_other_tx_r17: ?i64 = null,
-    max_num_of_semi_persistent_sr_spos_resources_r17: ?i64 = null,
-    max_num_of_semi_persistent_sr_spos_resources_per_slot_r17: ?i64 = null,
+    max_sr_spos_bandwidth_for_each_scs_within_cc_fr1_r17: ?PosSRS_RRC_Inactive_OutsideInitialUL_BWP_r17_MaxSRSposBandwidthForEachSCS_withinCC_FR1_r17 = null,
+    max_sr_spos_bandwidth_for_each_scs_within_cc_fr2_r17: ?PosSRS_RRC_Inactive_OutsideInitialUL_BWP_r17_MaxSRSposBandwidthForEachSCS_withinCC_FR2_r17 = null,
+    max_num_of_sr_spos_resource_sets_r17: ?PosSRS_RRC_Inactive_OutsideInitialUL_BWP_r17_MaxNumOfSRSposResourceSets_r17 = null,
+    max_num_of_periodic_sr_spos_resources_r17: ?PosSRS_RRC_Inactive_OutsideInitialUL_BWP_r17_MaxNumOfPeriodicSRSposResources_r17 = null,
+    max_num_of_periodic_sr_spos_resources_per_slot_r17: ?PosSRS_RRC_Inactive_OutsideInitialUL_BWP_r17_MaxNumOfPeriodicSRSposResourcesPerSlot_r17 = null,
+    different_numerology_between_sr_spos_and_initial_bwp_r17: ?PosSRS_RRC_Inactive_OutsideInitialUL_BWP_r17_DifferentNumerologyBetweenSRSposAndInitialBWP_r17 = null,
+    srs_pos_without_restriction_on_bwp_r17: ?PosSRS_RRC_Inactive_OutsideInitialUL_BWP_r17_SrsPosWithoutRestrictionOnBWP_r17 = null,
+    max_num_of_periodic_and_semipersistent_sr_spos_resources_r17: ?PosSRS_RRC_Inactive_OutsideInitialUL_BWP_r17_MaxNumOfPeriodicAndSemipersistentSRSposResources_r17 = null,
+    max_num_of_periodic_and_semipersistent_sr_spos_resources_per_slot_r17: ?PosSRS_RRC_Inactive_OutsideInitialUL_BWP_r17_MaxNumOfPeriodicAndSemipersistentSRSposResourcesPerSlot_r17 = null,
+    different_center_freq_between_sr_spos_and_initial_bwp_r17: ?PosSRS_RRC_Inactive_OutsideInitialUL_BWP_r17_DifferentCenterFreqBetweenSRSposAndInitialBWP_r17 = null,
+    switching_time_srs_tx_other_tx_r17: ?PosSRS_RRC_Inactive_OutsideInitialUL_BWP_r17_SwitchingTimeSRS_TX_OtherTX_r17 = null,
+    max_num_of_semi_persistent_sr_spos_resources_r17: ?PosSRS_RRC_Inactive_OutsideInitialUL_BWP_r17_MaxNumOfSemiPersistentSRSposResources_r17 = null,
+    max_num_of_semi_persistent_sr_spos_resources_per_slot_r17: ?PosSRS_RRC_Inactive_OutsideInitialUL_BWP_r17_MaxNumOfSemiPersistentSRSposResourcesPerSlot_r17 = null,
     unknown_extension_payloads: []?[]u8 = &.{},
     unknown_extension_raw: runtime.BitString = .{},
     pub fn useTypedExtensions(self: *@This()) void { self.unknown_extension_raw = .{}; }
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
@@ -61,91 +93,104 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const PosSRS_RRC_Inactive_OutsideInit
         b.setPath("PosSRS_RRC_Inactive_OutsideInitialUL_BWP_r17.maxSRSposBandwidthForEachSCS-withinCC-FR1-r17");
         if (v.max_sr_spos_bandwidth_for_each_scs_within_cc_fr1_r17) |*val| {
             runtime.ignore(val);
-            try b.encodeEnumerated(@as(i64, val.*), 15);
+            const _enum_int_1456: i64 = @intFromEnum(val.*);
+            try b.encodeEnumerated(_enum_int_1456, 15);
         }
     }
     if (v.max_sr_spos_bandwidth_for_each_scs_within_cc_fr2_r17 != null) {
         b.setPath("PosSRS_RRC_Inactive_OutsideInitialUL_BWP_r17.maxSRSposBandwidthForEachSCS-withinCC-FR2-r17");
         if (v.max_sr_spos_bandwidth_for_each_scs_within_cc_fr2_r17) |*val| {
             runtime.ignore(val);
-            try b.encodeEnumerated(@as(i64, val.*), 4);
+            const _enum_int_1457: i64 = @intFromEnum(val.*);
+            try b.encodeEnumerated(_enum_int_1457, 4);
         }
     }
     if (v.max_num_of_sr_spos_resource_sets_r17 != null) {
         b.setPath("PosSRS_RRC_Inactive_OutsideInitialUL_BWP_r17.maxNumOfSRSposResourceSets-r17");
         if (v.max_num_of_sr_spos_resource_sets_r17) |*val| {
             runtime.ignore(val);
-            try b.encodeEnumerated(@as(i64, val.*), 6);
+            const _enum_int_1458: i64 = @intFromEnum(val.*);
+            try b.encodeEnumerated(_enum_int_1458, 6);
         }
     }
     if (v.max_num_of_periodic_sr_spos_resources_r17 != null) {
         b.setPath("PosSRS_RRC_Inactive_OutsideInitialUL_BWP_r17.maxNumOfPeriodicSRSposResources-r17");
         if (v.max_num_of_periodic_sr_spos_resources_r17) |*val| {
             runtime.ignore(val);
-            try b.encodeEnumerated(@as(i64, val.*), 7);
+            const _enum_int_1459: i64 = @intFromEnum(val.*);
+            try b.encodeEnumerated(_enum_int_1459, 7);
         }
     }
     if (v.max_num_of_periodic_sr_spos_resources_per_slot_r17 != null) {
         b.setPath("PosSRS_RRC_Inactive_OutsideInitialUL_BWP_r17.maxNumOfPeriodicSRSposResourcesPerSlot-r17");
         if (v.max_num_of_periodic_sr_spos_resources_per_slot_r17) |*val| {
             runtime.ignore(val);
-            try b.encodeEnumerated(@as(i64, val.*), 10);
+            const _enum_int_1460: i64 = @intFromEnum(val.*);
+            try b.encodeEnumerated(_enum_int_1460, 10);
         }
     }
     if (v.different_numerology_between_sr_spos_and_initial_bwp_r17 != null) {
         b.setPath("PosSRS_RRC_Inactive_OutsideInitialUL_BWP_r17.differentNumerologyBetweenSRSposAndInitialBWP-r17");
         if (v.different_numerology_between_sr_spos_and_initial_bwp_r17) |*val| {
             runtime.ignore(val);
-            try b.encodeEnumerated(@as(i64, val.*), 1);
+            const _enum_int_1461: i64 = @intFromEnum(val.*);
+            try b.encodeEnumerated(_enum_int_1461, 1);
         }
     }
     if (v.srs_pos_without_restriction_on_bwp_r17 != null) {
         b.setPath("PosSRS_RRC_Inactive_OutsideInitialUL_BWP_r17.srsPosWithoutRestrictionOnBWP-r17");
         if (v.srs_pos_without_restriction_on_bwp_r17) |*val| {
             runtime.ignore(val);
-            try b.encodeEnumerated(@as(i64, val.*), 1);
+            const _enum_int_1462: i64 = @intFromEnum(val.*);
+            try b.encodeEnumerated(_enum_int_1462, 1);
         }
     }
     if (v.max_num_of_periodic_and_semipersistent_sr_spos_resources_r17 != null) {
         b.setPath("PosSRS_RRC_Inactive_OutsideInitialUL_BWP_r17.maxNumOfPeriodicAndSemipersistentSRSposResources-r17");
         if (v.max_num_of_periodic_and_semipersistent_sr_spos_resources_r17) |*val| {
             runtime.ignore(val);
-            try b.encodeEnumerated(@as(i64, val.*), 7);
+            const _enum_int_1463: i64 = @intFromEnum(val.*);
+            try b.encodeEnumerated(_enum_int_1463, 7);
         }
     }
     if (v.max_num_of_periodic_and_semipersistent_sr_spos_resources_per_slot_r17 != null) {
         b.setPath("PosSRS_RRC_Inactive_OutsideInitialUL_BWP_r17.maxNumOfPeriodicAndSemipersistentSRSposResourcesPerSlot-r17");
         if (v.max_num_of_periodic_and_semipersistent_sr_spos_resources_per_slot_r17) |*val| {
             runtime.ignore(val);
-            try b.encodeEnumerated(@as(i64, val.*), 10);
+            const _enum_int_1464: i64 = @intFromEnum(val.*);
+            try b.encodeEnumerated(_enum_int_1464, 10);
         }
     }
     if (v.different_center_freq_between_sr_spos_and_initial_bwp_r17 != null) {
         b.setPath("PosSRS_RRC_Inactive_OutsideInitialUL_BWP_r17.differentCenterFreqBetweenSRSposAndInitialBWP-r17");
         if (v.different_center_freq_between_sr_spos_and_initial_bwp_r17) |*val| {
             runtime.ignore(val);
-            try b.encodeEnumerated(@as(i64, val.*), 1);
+            const _enum_int_1465: i64 = @intFromEnum(val.*);
+            try b.encodeEnumerated(_enum_int_1465, 1);
         }
     }
     if (v.switching_time_srs_tx_other_tx_r17 != null) {
         b.setPath("PosSRS_RRC_Inactive_OutsideInitialUL_BWP_r17.switchingTimeSRS-TX-OtherTX-r17");
         if (v.switching_time_srs_tx_other_tx_r17) |*val| {
             runtime.ignore(val);
-            try b.encodeEnumerated(@as(i64, val.*), 5);
+            const _enum_int_1466: i64 = @intFromEnum(val.*);
+            try b.encodeEnumerated(_enum_int_1466, 5);
         }
     }
     if (v.max_num_of_semi_persistent_sr_spos_resources_r17 != null) {
         b.setPath("PosSRS_RRC_Inactive_OutsideInitialUL_BWP_r17.maxNumOfSemiPersistentSRSposResources-r17");
         if (v.max_num_of_semi_persistent_sr_spos_resources_r17) |*val| {
             runtime.ignore(val);
-            try b.encodeEnumerated(@as(i64, val.*), 7);
+            const _enum_int_1467: i64 = @intFromEnum(val.*);
+            try b.encodeEnumerated(_enum_int_1467, 7);
         }
     }
     if (v.max_num_of_semi_persistent_sr_spos_resources_per_slot_r17 != null) {
         b.setPath("PosSRS_RRC_Inactive_OutsideInitialUL_BWP_r17.maxNumOfSemiPersistentSRSposResourcesPerSlot-r17");
         if (v.max_num_of_semi_persistent_sr_spos_resources_per_slot_r17) |*val| {
             runtime.ignore(val);
-            try b.encodeEnumerated(@as(i64, val.*), 10);
+            const _enum_int_1468: i64 = @intFromEnum(val.*);
+            try b.encodeEnumerated(_enum_int_1468, 10);
         }
     }
     if (has_extensions) {
@@ -194,79 +239,79 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!PosSRS_RRC_Inactive_Outside
     const _p_12 = try b.decodeBoolean();
     if (_p_0) {
         b.setPath("PosSRS_RRC_Inactive_OutsideInitialUL_BWP_r17.maxSRSposBandwidthForEachSCS-withinCC-FR1-r17");
-        v.max_sr_spos_bandwidth_for_each_scs_within_cc_fr1_r17 = try b.decodeEnumerated(15);
+        v.max_sr_spos_bandwidth_for_each_scs_within_cc_fr1_r17 = @enumFromInt(try b.decodeEnumerated(15));
     } else {
         v.max_sr_spos_bandwidth_for_each_scs_within_cc_fr1_r17 = null;
     }
     if (_p_1) {
         b.setPath("PosSRS_RRC_Inactive_OutsideInitialUL_BWP_r17.maxSRSposBandwidthForEachSCS-withinCC-FR2-r17");
-        v.max_sr_spos_bandwidth_for_each_scs_within_cc_fr2_r17 = try b.decodeEnumerated(4);
+        v.max_sr_spos_bandwidth_for_each_scs_within_cc_fr2_r17 = @enumFromInt(try b.decodeEnumerated(4));
     } else {
         v.max_sr_spos_bandwidth_for_each_scs_within_cc_fr2_r17 = null;
     }
     if (_p_2) {
         b.setPath("PosSRS_RRC_Inactive_OutsideInitialUL_BWP_r17.maxNumOfSRSposResourceSets-r17");
-        v.max_num_of_sr_spos_resource_sets_r17 = try b.decodeEnumerated(6);
+        v.max_num_of_sr_spos_resource_sets_r17 = @enumFromInt(try b.decodeEnumerated(6));
     } else {
         v.max_num_of_sr_spos_resource_sets_r17 = null;
     }
     if (_p_3) {
         b.setPath("PosSRS_RRC_Inactive_OutsideInitialUL_BWP_r17.maxNumOfPeriodicSRSposResources-r17");
-        v.max_num_of_periodic_sr_spos_resources_r17 = try b.decodeEnumerated(7);
+        v.max_num_of_periodic_sr_spos_resources_r17 = @enumFromInt(try b.decodeEnumerated(7));
     } else {
         v.max_num_of_periodic_sr_spos_resources_r17 = null;
     }
     if (_p_4) {
         b.setPath("PosSRS_RRC_Inactive_OutsideInitialUL_BWP_r17.maxNumOfPeriodicSRSposResourcesPerSlot-r17");
-        v.max_num_of_periodic_sr_spos_resources_per_slot_r17 = try b.decodeEnumerated(10);
+        v.max_num_of_periodic_sr_spos_resources_per_slot_r17 = @enumFromInt(try b.decodeEnumerated(10));
     } else {
         v.max_num_of_periodic_sr_spos_resources_per_slot_r17 = null;
     }
     if (_p_5) {
         b.setPath("PosSRS_RRC_Inactive_OutsideInitialUL_BWP_r17.differentNumerologyBetweenSRSposAndInitialBWP-r17");
-        v.different_numerology_between_sr_spos_and_initial_bwp_r17 = try b.decodeEnumerated(1);
+        v.different_numerology_between_sr_spos_and_initial_bwp_r17 = @enumFromInt(try b.decodeEnumerated(1));
     } else {
         v.different_numerology_between_sr_spos_and_initial_bwp_r17 = null;
     }
     if (_p_6) {
         b.setPath("PosSRS_RRC_Inactive_OutsideInitialUL_BWP_r17.srsPosWithoutRestrictionOnBWP-r17");
-        v.srs_pos_without_restriction_on_bwp_r17 = try b.decodeEnumerated(1);
+        v.srs_pos_without_restriction_on_bwp_r17 = @enumFromInt(try b.decodeEnumerated(1));
     } else {
         v.srs_pos_without_restriction_on_bwp_r17 = null;
     }
     if (_p_7) {
         b.setPath("PosSRS_RRC_Inactive_OutsideInitialUL_BWP_r17.maxNumOfPeriodicAndSemipersistentSRSposResources-r17");
-        v.max_num_of_periodic_and_semipersistent_sr_spos_resources_r17 = try b.decodeEnumerated(7);
+        v.max_num_of_periodic_and_semipersistent_sr_spos_resources_r17 = @enumFromInt(try b.decodeEnumerated(7));
     } else {
         v.max_num_of_periodic_and_semipersistent_sr_spos_resources_r17 = null;
     }
     if (_p_8) {
         b.setPath("PosSRS_RRC_Inactive_OutsideInitialUL_BWP_r17.maxNumOfPeriodicAndSemipersistentSRSposResourcesPerSlot-r17");
-        v.max_num_of_periodic_and_semipersistent_sr_spos_resources_per_slot_r17 = try b.decodeEnumerated(10);
+        v.max_num_of_periodic_and_semipersistent_sr_spos_resources_per_slot_r17 = @enumFromInt(try b.decodeEnumerated(10));
     } else {
         v.max_num_of_periodic_and_semipersistent_sr_spos_resources_per_slot_r17 = null;
     }
     if (_p_9) {
         b.setPath("PosSRS_RRC_Inactive_OutsideInitialUL_BWP_r17.differentCenterFreqBetweenSRSposAndInitialBWP-r17");
-        v.different_center_freq_between_sr_spos_and_initial_bwp_r17 = try b.decodeEnumerated(1);
+        v.different_center_freq_between_sr_spos_and_initial_bwp_r17 = @enumFromInt(try b.decodeEnumerated(1));
     } else {
         v.different_center_freq_between_sr_spos_and_initial_bwp_r17 = null;
     }
     if (_p_10) {
         b.setPath("PosSRS_RRC_Inactive_OutsideInitialUL_BWP_r17.switchingTimeSRS-TX-OtherTX-r17");
-        v.switching_time_srs_tx_other_tx_r17 = try b.decodeEnumerated(5);
+        v.switching_time_srs_tx_other_tx_r17 = @enumFromInt(try b.decodeEnumerated(5));
     } else {
         v.switching_time_srs_tx_other_tx_r17 = null;
     }
     if (_p_11) {
         b.setPath("PosSRS_RRC_Inactive_OutsideInitialUL_BWP_r17.maxNumOfSemiPersistentSRSposResources-r17");
-        v.max_num_of_semi_persistent_sr_spos_resources_r17 = try b.decodeEnumerated(7);
+        v.max_num_of_semi_persistent_sr_spos_resources_r17 = @enumFromInt(try b.decodeEnumerated(7));
     } else {
         v.max_num_of_semi_persistent_sr_spos_resources_r17 = null;
     }
     if (_p_12) {
         b.setPath("PosSRS_RRC_Inactive_OutsideInitialUL_BWP_r17.maxNumOfSemiPersistentSRSposResourcesPerSlot-r17");
-        v.max_num_of_semi_persistent_sr_spos_resources_per_slot_r17 = try b.decodeEnumerated(10);
+        v.max_num_of_semi_persistent_sr_spos_resources_per_slot_r17 = @enumFromInt(try b.decodeEnumerated(10));
     } else {
         v.max_num_of_semi_persistent_sr_spos_resources_per_slot_r17 = null;
     }

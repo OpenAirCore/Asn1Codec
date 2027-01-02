@@ -3,11 +3,14 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
+
+pub const DRB_Removed_Item_DRB_Released_In_Session = enum(i64) { released_in_session = 0, not_released_in_session = 1, _, };
 
 // DRB_Removed_Item is a SEQUENCE type
 pub const DRB_Removed_Item = struct {
     drb_id: root.DRB_ID = 0,
-    drb_released_in_session: ?i64 = null,
+    drb_released_in_session: ?DRB_Removed_Item_DRB_Released_In_Session = null,
     drb_accumulated_session_time: ?[]u8 = null,
     qo_s_flow_removed_list: ?[]root.QoS_Flow_Removed_Item = null,
     ie_extensions: ?[]root.DRB_Removed_Item_ExtIEs = null,
@@ -15,20 +18,37 @@ pub const DRB_Removed_Item = struct {
     unknown_extension_raw: runtime.BitString = .{},
     pub fn useTypedExtensions(self: *@This()) void { self.unknown_extension_raw = .{}; }
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
@@ -41,17 +61,18 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const DRB_Removed_Item) runtime.Error
     try b.encodeBoolean(v.qo_s_flow_removed_list != null);
     try b.encodeBoolean(v.ie_extensions != null);
     b.setPath("DRB_Removed_Item.dRB-ID");
-    try root.encode_DRB_ID(b, &v.drb_id);
+    try internal.encode_DRB_ID(b, &v.drb_id);
     if (v.drb_released_in_session != null) {
         b.setPath("DRB_Removed_Item.dRB-Released-In-Session");
         if (v.drb_released_in_session) |*val| {
             runtime.ignore(val);
-            if (val.* < 2) {
+            const _enum_int_13: i64 = @intFromEnum(val.*);
+            if (_enum_int_13 < 2) {
                 try b.encodeBoolean(false);
-                try b.encodeConstrainedInt(@as(i64, val.*), 0, 1);
+                try b.encodeConstrainedInt(_enum_int_13, 0, 1);
             } else {
                 try b.encodeBoolean(true);
-                try b.encodeNormallySmallLength(@as(i64, val.*) - 2);
+                try b.encodeNormallySmallLength(_enum_int_13 - 2);
             }
         }
     }
@@ -66,14 +87,14 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const DRB_Removed_Item) runtime.Error
         b.setPath("DRB_Removed_Item.qoS-Flow-Removed-List");
         if (v.qo_s_flow_removed_list) |*val| {
             runtime.ignore(val);
-            try runtime.encodeList(b, root.QoS_Flow_Removed_Item, val.*, 1, root.maxnoofQoSFlows, false, root.encode_QoS_Flow_Removed_Item);
+            try runtime.encodeList(b, root.QoS_Flow_Removed_Item, val.*, 1, root.maxnoofQoSFlows, false, internal.encode_QoS_Flow_Removed_Item);
         }
     }
     if (v.ie_extensions != null) {
         b.setPath("DRB_Removed_Item.iE-Extensions");
         if (v.ie_extensions) |*val| {
             runtime.ignore(val);
-            try runtime.encodeList(b, root.DRB_Removed_Item_ExtIEs, val.*, 1, root.maxProtocolExtensions, false, root.encode_DRB_Removed_Item_ExtIEs);
+            try runtime.encodeList(b, root.DRB_Removed_Item_ExtIEs, val.*, 1, root.maxProtocolExtensions, false, internal.encode_DRB_Removed_Item_ExtIEs);
         }
     }
     if (has_extensions) {
@@ -112,15 +133,16 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!DRB_Removed_Item {
     const _p_3 = try b.decodeBoolean();
     const _p_4 = try b.decodeBoolean();
     b.setPath("DRB_Removed_Item.dRB-ID");
-    v.drb_id = try root.decode_DRB_ID(b);
+    v.drb_id = try internal.decode_DRB_ID(b);
     if (_p_1) {
         b.setPath("DRB_Removed_Item.dRB-Released-In-Session");
-        const _ext_val_7 = try b.decodeBoolean();
-        if (_ext_val_7) {
-            const _ns_val_8 = try b.decodeNormallySmallLength();
-            v.drb_released_in_session = 2 + _ns_val_8;
+        const _ext_val_14 = try b.decodeBoolean();
+        if (_ext_val_14) {
+            const _ns_val_15 = try b.decodeNormallySmallLength();
+            const _enum_raw_16 = std.math.add(i64, 2, _ns_val_15) catch return b.fail(error.ConstraintViolation);
+            v.drb_released_in_session = @enumFromInt(_enum_raw_16);
         } else {
-            v.drb_released_in_session = try b.decodeConstrainedInt(0, 1);
+            v.drb_released_in_session = @enumFromInt(try b.decodeConstrainedInt(0, 1));
         }
     } else {
         v.drb_released_in_session = null;
@@ -133,13 +155,13 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!DRB_Removed_Item {
     }
     if (_p_3) {
         b.setPath("DRB_Removed_Item.qoS-Flow-Removed-List");
-        v.qo_s_flow_removed_list = try runtime.decodeList(b, root.QoS_Flow_Removed_Item, 1, root.maxnoofQoSFlows, false, root.decode_QoS_Flow_Removed_Item);
+        v.qo_s_flow_removed_list = try runtime.decodeList(b, root.QoS_Flow_Removed_Item, 1, root.maxnoofQoSFlows, false, internal.decode_QoS_Flow_Removed_Item);
     } else {
         v.qo_s_flow_removed_list = null;
     }
     if (_p_4) {
         b.setPath("DRB_Removed_Item.iE-Extensions");
-        v.ie_extensions = try runtime.decodeList(b, root.DRB_Removed_Item_ExtIEs, 1, root.maxProtocolExtensions, false, root.decode_DRB_Removed_Item_ExtIEs);
+        v.ie_extensions = try runtime.decodeList(b, root.DRB_Removed_Item_ExtIEs, 1, root.maxProtocolExtensions, false, internal.decode_DRB_Removed_Item_ExtIEs);
     } else {
         v.ie_extensions = null;
     }

@@ -3,33 +3,57 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
+
+pub const RRCConnectionSetupComplete_v1530_IEs_LogMeasAvailableBT_r15 = enum(i64) { true = 0, };
+pub const RRCConnectionSetupComplete_v1530_IEs_LogMeasAvailableWLAN_r15 = enum(i64) { true = 0, };
+pub const RRCConnectionSetupComplete_v1530_IEs_IdleMeasAvailable_r15 = enum(i64) { true = 0, };
+pub const RRCConnectionSetupComplete_v1530_IEs_FlightPathInfoAvailable_r15 = enum(i64) { true = 0, };
+pub const RRCConnectionSetupComplete_v1530_IEs_ConnectTo5GC_r15 = enum(i64) { true = 0, };
 
 // RRCConnectionSetupComplete_v1530_IEs is a SEQUENCE type
 pub const RRCConnectionSetupComplete_v1530_IEs = struct {
-    log_meas_available_bt_r15: ?i64 = null,
-    log_meas_available_wlan_r15: ?i64 = null,
-    idle_meas_available_r15: ?i64 = null,
-    flight_path_info_available_r15: ?i64 = null,
-    connect_to5_gc_r15: ?i64 = null,
+    log_meas_available_bt_r15: ?RRCConnectionSetupComplete_v1530_IEs_LogMeasAvailableBT_r15 = null,
+    log_meas_available_wlan_r15: ?RRCConnectionSetupComplete_v1530_IEs_LogMeasAvailableWLAN_r15 = null,
+    idle_meas_available_r15: ?RRCConnectionSetupComplete_v1530_IEs_IdleMeasAvailable_r15 = null,
+    flight_path_info_available_r15: ?RRCConnectionSetupComplete_v1530_IEs_FlightPathInfoAvailable_r15 = null,
+    connect_to5_gc_r15: ?RRCConnectionSetupComplete_v1530_IEs_ConnectTo5GC_r15 = null,
     registered_amf_r15: ?root.RegisteredAMF_r15 = null,
     s_nssai_list_r15: ?[]root.S_NSSAI_r15 = null,
     ng_5_g_s_tmsi_bits_r15: ?root.RRCConnectionSetupComplete_v1530_IEs_Ng_5G_S_TMSI_Bits_r15 = null,
     non_critical_extension: ?root.RRCConnectionSetupComplete_v1540_IEs = null,
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
@@ -48,63 +72,68 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const RRCConnectionSetupComplete_v153
         b.setPath("RRCConnectionSetupComplete_v1530_IEs.logMeasAvailableBT-r15");
         if (v.log_meas_available_bt_r15) |*val| {
             runtime.ignore(val);
-            try b.encodeEnumerated(@as(i64, val.*), 1);
+            const _enum_int_117: i64 = @intFromEnum(val.*);
+            try b.encodeEnumerated(_enum_int_117, 1);
         }
     }
     if (v.log_meas_available_wlan_r15 != null) {
         b.setPath("RRCConnectionSetupComplete_v1530_IEs.logMeasAvailableWLAN-r15");
         if (v.log_meas_available_wlan_r15) |*val| {
             runtime.ignore(val);
-            try b.encodeEnumerated(@as(i64, val.*), 1);
+            const _enum_int_118: i64 = @intFromEnum(val.*);
+            try b.encodeEnumerated(_enum_int_118, 1);
         }
     }
     if (v.idle_meas_available_r15 != null) {
         b.setPath("RRCConnectionSetupComplete_v1530_IEs.idleMeasAvailable-r15");
         if (v.idle_meas_available_r15) |*val| {
             runtime.ignore(val);
-            try b.encodeEnumerated(@as(i64, val.*), 1);
+            const _enum_int_119: i64 = @intFromEnum(val.*);
+            try b.encodeEnumerated(_enum_int_119, 1);
         }
     }
     if (v.flight_path_info_available_r15 != null) {
         b.setPath("RRCConnectionSetupComplete_v1530_IEs.flightPathInfoAvailable-r15");
         if (v.flight_path_info_available_r15) |*val| {
             runtime.ignore(val);
-            try b.encodeEnumerated(@as(i64, val.*), 1);
+            const _enum_int_120: i64 = @intFromEnum(val.*);
+            try b.encodeEnumerated(_enum_int_120, 1);
         }
     }
     if (v.connect_to5_gc_r15 != null) {
         b.setPath("RRCConnectionSetupComplete_v1530_IEs.connectTo5GC-r15");
         if (v.connect_to5_gc_r15) |*val| {
             runtime.ignore(val);
-            try b.encodeEnumerated(@as(i64, val.*), 1);
+            const _enum_int_121: i64 = @intFromEnum(val.*);
+            try b.encodeEnumerated(_enum_int_121, 1);
         }
     }
     if (v.registered_amf_r15 != null) {
         b.setPath("RRCConnectionSetupComplete_v1530_IEs.registeredAMF-r15");
         if (v.registered_amf_r15) |*val| {
             runtime.ignore(val);
-            try root.encode_RegisteredAMF_r15(b, &val.*);
+            try internal.encode_RegisteredAMF_r15(b, &val.*);
         }
     }
     if (v.s_nssai_list_r15 != null) {
         b.setPath("RRCConnectionSetupComplete_v1530_IEs.s-NSSAI-list-r15");
         if (v.s_nssai_list_r15) |*val| {
             runtime.ignore(val);
-            try runtime.encodeList(b, root.S_NSSAI_r15, val.*, 1, 8, false, root.encode_S_NSSAI_r15);
+            try runtime.encodeList(b, root.S_NSSAI_r15, val.*, 1, 8, false, internal.encode_S_NSSAI_r15);
         }
     }
     if (v.ng_5_g_s_tmsi_bits_r15 != null) {
         b.setPath("RRCConnectionSetupComplete_v1530_IEs.ng-5G-S-TMSI-Bits-r15");
         if (v.ng_5_g_s_tmsi_bits_r15) |*val| {
             runtime.ignore(val);
-            try root.encode_RRCConnectionSetupComplete_v1530_IEs_Ng_5G_S_TMSI_Bits_r15(b, &val.*);
+            try internal.encode_RRCConnectionSetupComplete_v1530_IEs_Ng_5G_S_TMSI_Bits_r15(b, &val.*);
         }
     }
     if (v.non_critical_extension != null) {
         b.setPath("RRCConnectionSetupComplete_v1530_IEs.nonCriticalExtension");
         if (v.non_critical_extension) |*val| {
             runtime.ignore(val);
-            try root.encode_RRCConnectionSetupComplete_v1540_IEs(b, &val.*);
+            try internal.encode_RRCConnectionSetupComplete_v1540_IEs(b, &val.*);
         }
     }
 }
@@ -125,55 +154,55 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!RRCConnectionSetupComplete_
     const _p_8 = try b.decodeBoolean();
     if (_p_0) {
         b.setPath("RRCConnectionSetupComplete_v1530_IEs.logMeasAvailableBT-r15");
-        v.log_meas_available_bt_r15 = try b.decodeEnumerated(1);
+        v.log_meas_available_bt_r15 = @enumFromInt(try b.decodeEnumerated(1));
     } else {
         v.log_meas_available_bt_r15 = null;
     }
     if (_p_1) {
         b.setPath("RRCConnectionSetupComplete_v1530_IEs.logMeasAvailableWLAN-r15");
-        v.log_meas_available_wlan_r15 = try b.decodeEnumerated(1);
+        v.log_meas_available_wlan_r15 = @enumFromInt(try b.decodeEnumerated(1));
     } else {
         v.log_meas_available_wlan_r15 = null;
     }
     if (_p_2) {
         b.setPath("RRCConnectionSetupComplete_v1530_IEs.idleMeasAvailable-r15");
-        v.idle_meas_available_r15 = try b.decodeEnumerated(1);
+        v.idle_meas_available_r15 = @enumFromInt(try b.decodeEnumerated(1));
     } else {
         v.idle_meas_available_r15 = null;
     }
     if (_p_3) {
         b.setPath("RRCConnectionSetupComplete_v1530_IEs.flightPathInfoAvailable-r15");
-        v.flight_path_info_available_r15 = try b.decodeEnumerated(1);
+        v.flight_path_info_available_r15 = @enumFromInt(try b.decodeEnumerated(1));
     } else {
         v.flight_path_info_available_r15 = null;
     }
     if (_p_4) {
         b.setPath("RRCConnectionSetupComplete_v1530_IEs.connectTo5GC-r15");
-        v.connect_to5_gc_r15 = try b.decodeEnumerated(1);
+        v.connect_to5_gc_r15 = @enumFromInt(try b.decodeEnumerated(1));
     } else {
         v.connect_to5_gc_r15 = null;
     }
     if (_p_5) {
         b.setPath("RRCConnectionSetupComplete_v1530_IEs.registeredAMF-r15");
-        v.registered_amf_r15 = try root.decode_RegisteredAMF_r15(b);
+        v.registered_amf_r15 = try internal.decode_RegisteredAMF_r15(b);
     } else {
         v.registered_amf_r15 = null;
     }
     if (_p_6) {
         b.setPath("RRCConnectionSetupComplete_v1530_IEs.s-NSSAI-list-r15");
-        v.s_nssai_list_r15 = try runtime.decodeList(b, root.S_NSSAI_r15, 1, 8, false, root.decode_S_NSSAI_r15);
+        v.s_nssai_list_r15 = try runtime.decodeList(b, root.S_NSSAI_r15, 1, 8, false, internal.decode_S_NSSAI_r15);
     } else {
         v.s_nssai_list_r15 = null;
     }
     if (_p_7) {
         b.setPath("RRCConnectionSetupComplete_v1530_IEs.ng-5G-S-TMSI-Bits-r15");
-        v.ng_5_g_s_tmsi_bits_r15 = try root.decode_RRCConnectionSetupComplete_v1530_IEs_Ng_5G_S_TMSI_Bits_r15(b);
+        v.ng_5_g_s_tmsi_bits_r15 = try internal.decode_RRCConnectionSetupComplete_v1530_IEs_Ng_5G_S_TMSI_Bits_r15(b);
     } else {
         v.ng_5_g_s_tmsi_bits_r15 = null;
     }
     if (_p_8) {
         b.setPath("RRCConnectionSetupComplete_v1530_IEs.nonCriticalExtension");
-        v.non_critical_extension = try root.decode_RRCConnectionSetupComplete_v1540_IEs(b);
+        v.non_critical_extension = try internal.decode_RRCConnectionSetupComplete_v1540_IEs(b);
     } else {
         v.non_critical_extension = null;
     }

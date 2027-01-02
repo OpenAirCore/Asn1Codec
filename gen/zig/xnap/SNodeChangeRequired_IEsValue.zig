@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // SNodeChangeRequired_IEsValue is a CHOICE type for SNodeChangeRequired_IEs values
 pub const SNodeChangeRequired_IEsValue = union(enum) {
@@ -19,20 +20,37 @@ pub const SNodeChangeRequired_IEsValue = union(enum) {
     qmc_config_info: *root.QMCConfigInfo,
     ltmps_cell_information_change_required: *root.LTMPSCellInformation_ChangeRequired,
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
@@ -56,37 +74,37 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const SNodeChangeRequired_IEsValue) r
     switch (v.*) {
         .none => {},
         .ng_ra_nnode_ue_xn_apid => |payload| {
-            try root.encode_NG_RANnodeUEXnAPID(b, payload);
+            try internal.encode_NG_RANnodeUEXnAPID(b, payload);
         },
         .global_ng_ran_node_id => |payload| {
-            try root.encode_GlobalNG_RANNode_ID(b, payload);
+            try internal.encode_GlobalNG_RANNode_ID(b, payload);
         },
         .cause => |payload| {
-            try root.encode_Cause(b, payload);
+            try internal.encode_Cause(b, payload);
         },
         .pdu_session_sn_change_required_list => |payload| {
-            try root.encode_PDUSession_SNChangeRequired_List(b, payload);
+            try internal.encode_PDUSession_SNChangeRequired_List(b, payload);
         },
         .octet_string => |payload| {
             try b.encodeOctetString(payload, 0, -1);
         },
         .scgue_history_information => |payload| {
-            try root.encode_SCGUEHistoryInformation(b, payload);
+            try internal.encode_SCGUEHistoryInformation(b, payload);
         },
         .sn_mobility_information => |payload| {
-            try root.encode_SNMobilityInformation(b, payload);
+            try internal.encode_SNMobilityInformation(b, payload);
         },
         .global_ng_ran_cell_id => |payload| {
-            try root.encode_GlobalNG_RANCell_ID(b, payload);
+            try internal.encode_GlobalNG_RANCell_ID(b, payload);
         },
         .cpc_information_required => |payload| {
-            try root.encode_CPCInformationRequired(b, payload);
+            try internal.encode_CPCInformationRequired(b, payload);
         },
         .qmc_config_info => |payload| {
-            try root.encode_QMCConfigInfo(b, payload);
+            try internal.encode_QMCConfigInfo(b, payload);
         },
         .ltmps_cell_information_change_required => |payload| {
-            try root.encode_LTMPSCellInformation_ChangeRequired(b, payload);
+            try internal.encode_LTMPSCellInformation_ChangeRequired(b, payload);
         },
     }
 }
@@ -100,7 +118,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SNodeChangeRequired_IEsValu
         0 => {
             if (b.encoding == .aper) b.alignToByte();
             var val_tmp: root.NG_RANnodeUEXnAPID = undefined;
-            val_tmp = try root.decode_NG_RANnodeUEXnAPID(b);
+            val_tmp = try internal.decode_NG_RANnodeUEXnAPID(b);
             const ptr = try b.create(root.NG_RANnodeUEXnAPID);
             ptr.* = val_tmp;
             return .{ .ng_ra_nnode_ue_xn_apid = ptr };
@@ -108,7 +126,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SNodeChangeRequired_IEsValu
         1 => {
             if (b.encoding == .aper) b.alignToByte();
             var val_tmp: root.GlobalNG_RANNode_ID = undefined;
-            val_tmp = try root.decode_GlobalNG_RANNode_ID(b);
+            val_tmp = try internal.decode_GlobalNG_RANNode_ID(b);
             const ptr = try b.create(root.GlobalNG_RANNode_ID);
             ptr.* = val_tmp;
             return .{ .global_ng_ran_node_id = ptr };
@@ -116,7 +134,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SNodeChangeRequired_IEsValu
         2 => {
             if (b.encoding == .aper) b.alignToByte();
             var val_tmp: root.Cause = undefined;
-            val_tmp = try root.decode_Cause(b);
+            val_tmp = try internal.decode_Cause(b);
             const ptr = try b.create(root.Cause);
             ptr.* = val_tmp;
             return .{ .cause = ptr };
@@ -124,7 +142,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SNodeChangeRequired_IEsValu
         3 => {
             if (b.encoding == .aper) b.alignToByte();
             var val_tmp: root.PDUSession_SNChangeRequired_List = undefined;
-            val_tmp = try root.decode_PDUSession_SNChangeRequired_List(b);
+            val_tmp = try internal.decode_PDUSession_SNChangeRequired_List(b);
             const ptr = try b.create(root.PDUSession_SNChangeRequired_List);
             ptr.* = val_tmp;
             return .{ .pdu_session_sn_change_required_list = ptr };
@@ -135,7 +153,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SNodeChangeRequired_IEsValu
         5 => {
             if (b.encoding == .aper) b.alignToByte();
             var val_tmp: root.SCGUEHistoryInformation = undefined;
-            val_tmp = try root.decode_SCGUEHistoryInformation(b);
+            val_tmp = try internal.decode_SCGUEHistoryInformation(b);
             const ptr = try b.create(root.SCGUEHistoryInformation);
             ptr.* = val_tmp;
             return .{ .scgue_history_information = ptr };
@@ -143,7 +161,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SNodeChangeRequired_IEsValu
         6 => {
             if (b.encoding == .aper) b.alignToByte();
             var val_tmp: root.SNMobilityInformation = undefined;
-            val_tmp = try root.decode_SNMobilityInformation(b);
+            val_tmp = try internal.decode_SNMobilityInformation(b);
             const ptr = try b.create(root.SNMobilityInformation);
             ptr.* = val_tmp;
             return .{ .sn_mobility_information = ptr };
@@ -151,7 +169,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SNodeChangeRequired_IEsValu
         7 => {
             if (b.encoding == .aper) b.alignToByte();
             var val_tmp: root.GlobalNG_RANCell_ID = undefined;
-            val_tmp = try root.decode_GlobalNG_RANCell_ID(b);
+            val_tmp = try internal.decode_GlobalNG_RANCell_ID(b);
             const ptr = try b.create(root.GlobalNG_RANCell_ID);
             ptr.* = val_tmp;
             return .{ .global_ng_ran_cell_id = ptr };
@@ -159,7 +177,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SNodeChangeRequired_IEsValu
         8 => {
             if (b.encoding == .aper) b.alignToByte();
             var val_tmp: root.CPCInformationRequired = undefined;
-            val_tmp = try root.decode_CPCInformationRequired(b);
+            val_tmp = try internal.decode_CPCInformationRequired(b);
             const ptr = try b.create(root.CPCInformationRequired);
             ptr.* = val_tmp;
             return .{ .cpc_information_required = ptr };
@@ -167,7 +185,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SNodeChangeRequired_IEsValu
         9 => {
             if (b.encoding == .aper) b.alignToByte();
             var val_tmp: root.QMCConfigInfo = undefined;
-            val_tmp = try root.decode_QMCConfigInfo(b);
+            val_tmp = try internal.decode_QMCConfigInfo(b);
             const ptr = try b.create(root.QMCConfigInfo);
             ptr.* = val_tmp;
             return .{ .qmc_config_info = ptr };
@@ -175,7 +193,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SNodeChangeRequired_IEsValu
         10 => {
             if (b.encoding == .aper) b.alignToByte();
             var val_tmp: root.LTMPSCellInformation_ChangeRequired = undefined;
-            val_tmp = try root.decode_LTMPSCellInformation_ChangeRequired(b);
+            val_tmp = try internal.decode_LTMPSCellInformation_ChangeRequired(b);
             const ptr = try b.create(root.LTMPSCellInformation_ChangeRequired);
             ptr.* = val_tmp;
             return .{ .ltmps_cell_information_change_required = ptr };

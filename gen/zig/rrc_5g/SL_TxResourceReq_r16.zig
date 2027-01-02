@@ -3,31 +3,51 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
+
+pub const SL_TxResourceReq_r16_Sl_CastType_r16 = enum(i64) { broadcast = 0, groupcast = 1, unicast = 2, spare1 = 3, };
 
 // SL_TxResourceReq_r16 is a SEQUENCE type
 pub const SL_TxResourceReq_r16 = struct {
     sl_destination_identity_r16: root.SL_DestinationIdentity_r16 = .{},
-    sl_cast_type_r16: i64 = 0,
+    sl_cast_type_r16: SL_TxResourceReq_r16_Sl_CastType_r16 = @as(SL_TxResourceReq_r16_Sl_CastType_r16, .broadcast),
     sl_rlc_mode_indication_list_r16: ?[]root.SL_RLC_ModeIndication_r16 = null,
     sl_qo_s_info_list_r16: ?[]root.SL_QoS_Info_r16 = null,
     sl_type_tx_sync_list_r16: ?[]root.SL_TypeTxSync_r16 = null,
     sl_tx_interested_freq_list_r16: ?root.SL_TxInterestedFreqList_r16 = null,
     sl_capability_information_sidelink_r16: ?[]u8 = null,
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
@@ -39,35 +59,36 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const SL_TxResourceReq_r16) runtime.E
     try b.encodeBoolean(v.sl_tx_interested_freq_list_r16 != null);
     try b.encodeBoolean(v.sl_capability_information_sidelink_r16 != null);
     b.setPath("SL_TxResourceReq_r16.sl-DestinationIdentity-r16");
-    try root.encode_SL_DestinationIdentity_r16(b, &v.sl_destination_identity_r16);
+    try internal.encode_SL_DestinationIdentity_r16(b, &v.sl_destination_identity_r16);
     b.setPath("SL_TxResourceReq_r16.sl-CastType-r16");
-    try b.encodeEnumerated(@as(i64, v.sl_cast_type_r16), 4);
+    const _enum_int_79: i64 = @intFromEnum(v.sl_cast_type_r16);
+    try b.encodeEnumerated(_enum_int_79, 4);
     if (v.sl_rlc_mode_indication_list_r16 != null) {
         b.setPath("SL_TxResourceReq_r16.sl-RLC-ModeIndicationList-r16");
         if (v.sl_rlc_mode_indication_list_r16) |*val| {
             runtime.ignore(val);
-            try runtime.encodeList(b, root.SL_RLC_ModeIndication_r16, val.*, 1, 512, false, root.encode_SL_RLC_ModeIndication_r16);
+            try runtime.encodeList(b, root.SL_RLC_ModeIndication_r16, val.*, 1, 512, false, internal.encode_SL_RLC_ModeIndication_r16);
         }
     }
     if (v.sl_qo_s_info_list_r16 != null) {
         b.setPath("SL_TxResourceReq_r16.sl-QoS-InfoList-r16");
         if (v.sl_qo_s_info_list_r16) |*val| {
             runtime.ignore(val);
-            try runtime.encodeList(b, root.SL_QoS_Info_r16, val.*, 1, 64, false, root.encode_SL_QoS_Info_r16);
+            try runtime.encodeList(b, root.SL_QoS_Info_r16, val.*, 1, 64, false, internal.encode_SL_QoS_Info_r16);
         }
     }
     if (v.sl_type_tx_sync_list_r16 != null) {
         b.setPath("SL_TxResourceReq_r16.sl-TypeTxSyncList-r16");
         if (v.sl_type_tx_sync_list_r16) |*val| {
             runtime.ignore(val);
-            try runtime.encodeList(b, root.SL_TypeTxSync_r16, val.*, 1, 8, false, root.encode_SL_TypeTxSync_r16);
+            try runtime.encodeList(b, root.SL_TypeTxSync_r16, val.*, 1, 8, false, internal.encode_SL_TypeTxSync_r16);
         }
     }
     if (v.sl_tx_interested_freq_list_r16 != null) {
         b.setPath("SL_TxResourceReq_r16.sl-TxInterestedFreqList-r16");
         if (v.sl_tx_interested_freq_list_r16) |*val| {
             runtime.ignore(val);
-            try root.encode_SL_TxInterestedFreqList_r16(b, &val.*);
+            try internal.encode_SL_TxInterestedFreqList_r16(b, &val.*);
         }
     }
     if (v.sl_capability_information_sidelink_r16 != null) {
@@ -90,30 +111,30 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SL_TxResourceReq_r16 {
     const _p_5 = try b.decodeBoolean();
     const _p_6 = try b.decodeBoolean();
     b.setPath("SL_TxResourceReq_r16.sl-DestinationIdentity-r16");
-    v.sl_destination_identity_r16 = try root.decode_SL_DestinationIdentity_r16(b);
+    v.sl_destination_identity_r16 = try internal.decode_SL_DestinationIdentity_r16(b);
     b.setPath("SL_TxResourceReq_r16.sl-CastType-r16");
-    v.sl_cast_type_r16 = try b.decodeEnumerated(4);
+    v.sl_cast_type_r16 = @enumFromInt(try b.decodeEnumerated(4));
     if (_p_2) {
         b.setPath("SL_TxResourceReq_r16.sl-RLC-ModeIndicationList-r16");
-        v.sl_rlc_mode_indication_list_r16 = try runtime.decodeList(b, root.SL_RLC_ModeIndication_r16, 1, 512, false, root.decode_SL_RLC_ModeIndication_r16);
+        v.sl_rlc_mode_indication_list_r16 = try runtime.decodeList(b, root.SL_RLC_ModeIndication_r16, 1, 512, false, internal.decode_SL_RLC_ModeIndication_r16);
     } else {
         v.sl_rlc_mode_indication_list_r16 = null;
     }
     if (_p_3) {
         b.setPath("SL_TxResourceReq_r16.sl-QoS-InfoList-r16");
-        v.sl_qo_s_info_list_r16 = try runtime.decodeList(b, root.SL_QoS_Info_r16, 1, 64, false, root.decode_SL_QoS_Info_r16);
+        v.sl_qo_s_info_list_r16 = try runtime.decodeList(b, root.SL_QoS_Info_r16, 1, 64, false, internal.decode_SL_QoS_Info_r16);
     } else {
         v.sl_qo_s_info_list_r16 = null;
     }
     if (_p_4) {
         b.setPath("SL_TxResourceReq_r16.sl-TypeTxSyncList-r16");
-        v.sl_type_tx_sync_list_r16 = try runtime.decodeList(b, root.SL_TypeTxSync_r16, 1, 8, false, root.decode_SL_TypeTxSync_r16);
+        v.sl_type_tx_sync_list_r16 = try runtime.decodeList(b, root.SL_TypeTxSync_r16, 1, 8, false, internal.decode_SL_TypeTxSync_r16);
     } else {
         v.sl_type_tx_sync_list_r16 = null;
     }
     if (_p_5) {
         b.setPath("SL_TxResourceReq_r16.sl-TxInterestedFreqList-r16");
-        v.sl_tx_interested_freq_list_r16 = try root.decode_SL_TxInterestedFreqList_r16(b);
+        v.sl_tx_interested_freq_list_r16 = try internal.decode_SL_TxInterestedFreqList_r16(b);
     } else {
         v.sl_tx_interested_freq_list_r16 = null;
     }

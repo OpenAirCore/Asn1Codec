@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // PRSTransmissionOffPerResourceSet is a SEQUENCE OF type
 pub const PRSTransmissionOffPerResourceSet = []root.PRSTransmissionOffPerResourceSet_Item;
@@ -11,7 +12,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const PRSTransmissionOffPerResourceSe
     b.setPath("PRSTransmissionOffPerResourceSet");
     try runtime.encodeList(b, root.PRSTransmissionOffPerResourceSet_Item, v.*, 1, root.maxnoofPRSresourceSet, false, struct {
         fn item(enc: *runtime.Encoder, item_val: *const root.PRSTransmissionOffPerResourceSet_Item) runtime.Error!void {
-            try root.encode_PRSTransmissionOffPerResourceSet_Item(enc, &item_val.*);
+            try internal.encode_PRSTransmissionOffPerResourceSet_Item(enc, &item_val.*);
         }
     }.item);
 }
@@ -22,7 +23,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!PRSTransmissionOffPerResour
     b.setPath("PRSTransmissionOffPerResourceSet");
     return try runtime.decodeList(b, root.PRSTransmissionOffPerResourceSet_Item, 1, root.maxnoofPRSresourceSet, false, struct {
         fn item(dec: *runtime.Decoder) runtime.Error!root.PRSTransmissionOffPerResourceSet_Item {
-            return try root.decode_PRSTransmissionOffPerResourceSet_Item(dec);
+            return try internal.decode_PRSTransmissionOffPerResourceSet_Item(dec);
         }
     }.item);
 }

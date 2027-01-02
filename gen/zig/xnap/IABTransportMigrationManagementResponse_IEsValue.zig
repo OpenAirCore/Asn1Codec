@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // IABTransportMigrationManagementResponse_IEsValue is a CHOICE type for IABTransportMigrationManagementResponse_IEs values
 pub const IABTransportMigrationManagementResponse_IEsValue = union(enum) {
@@ -15,20 +16,37 @@ pub const IABTransportMigrationManagementResponse_IEsValue = union(enum) {
     iab_tnl_address_response: *root.IAB_TNL_Address_Response,
     traffic_released_list: *root.TrafficReleasedList,
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
@@ -48,25 +66,25 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const IABTransportMigrationManagement
     switch (v.*) {
         .none => {},
         .ng_ra_nnode_ue_xn_apid => |payload| {
-            try root.encode_NG_RANnodeUEXnAPID(b, payload);
+            try internal.encode_NG_RANnodeUEXnAPID(b, payload);
         },
         .traffic_added_list => |payload| {
-            try root.encode_TrafficAddedList(b, payload);
+            try internal.encode_TrafficAddedList(b, payload);
         },
         .traffic_modified_list => |payload| {
-            try root.encode_TrafficModifiedList(b, payload);
+            try internal.encode_TrafficModifiedList(b, payload);
         },
         .traffic_not_added_list => |payload| {
-            try root.encode_TrafficNotAddedList(b, payload);
+            try internal.encode_TrafficNotAddedList(b, payload);
         },
         .traffic_not_modified_list => |payload| {
-            try root.encode_TrafficNotModifiedList(b, payload);
+            try internal.encode_TrafficNotModifiedList(b, payload);
         },
         .iab_tnl_address_response => |payload| {
-            try root.encode_IAB_TNL_Address_Response(b, payload);
+            try internal.encode_IAB_TNL_Address_Response(b, payload);
         },
         .traffic_released_list => |payload| {
-            try root.encode_TrafficReleasedList(b, payload);
+            try internal.encode_TrafficReleasedList(b, payload);
         },
     }
 }
@@ -80,7 +98,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!IABTransportMigrationManage
         0 => {
             if (b.encoding == .aper) b.alignToByte();
             var val_tmp: root.NG_RANnodeUEXnAPID = undefined;
-            val_tmp = try root.decode_NG_RANnodeUEXnAPID(b);
+            val_tmp = try internal.decode_NG_RANnodeUEXnAPID(b);
             const ptr = try b.create(root.NG_RANnodeUEXnAPID);
             ptr.* = val_tmp;
             return .{ .ng_ra_nnode_ue_xn_apid = ptr };
@@ -88,7 +106,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!IABTransportMigrationManage
         1 => {
             if (b.encoding == .aper) b.alignToByte();
             var val_tmp: root.TrafficAddedList = undefined;
-            val_tmp = try root.decode_TrafficAddedList(b);
+            val_tmp = try internal.decode_TrafficAddedList(b);
             const ptr = try b.create(root.TrafficAddedList);
             ptr.* = val_tmp;
             return .{ .traffic_added_list = ptr };
@@ -96,7 +114,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!IABTransportMigrationManage
         2 => {
             if (b.encoding == .aper) b.alignToByte();
             var val_tmp: root.TrafficModifiedList = undefined;
-            val_tmp = try root.decode_TrafficModifiedList(b);
+            val_tmp = try internal.decode_TrafficModifiedList(b);
             const ptr = try b.create(root.TrafficModifiedList);
             ptr.* = val_tmp;
             return .{ .traffic_modified_list = ptr };
@@ -104,7 +122,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!IABTransportMigrationManage
         3 => {
             if (b.encoding == .aper) b.alignToByte();
             var val_tmp: root.TrafficNotAddedList = undefined;
-            val_tmp = try root.decode_TrafficNotAddedList(b);
+            val_tmp = try internal.decode_TrafficNotAddedList(b);
             const ptr = try b.create(root.TrafficNotAddedList);
             ptr.* = val_tmp;
             return .{ .traffic_not_added_list = ptr };
@@ -112,7 +130,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!IABTransportMigrationManage
         4 => {
             if (b.encoding == .aper) b.alignToByte();
             var val_tmp: root.TrafficNotModifiedList = undefined;
-            val_tmp = try root.decode_TrafficNotModifiedList(b);
+            val_tmp = try internal.decode_TrafficNotModifiedList(b);
             const ptr = try b.create(root.TrafficNotModifiedList);
             ptr.* = val_tmp;
             return .{ .traffic_not_modified_list = ptr };
@@ -120,7 +138,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!IABTransportMigrationManage
         5 => {
             if (b.encoding == .aper) b.alignToByte();
             var val_tmp: root.IAB_TNL_Address_Response = undefined;
-            val_tmp = try root.decode_IAB_TNL_Address_Response(b);
+            val_tmp = try internal.decode_IAB_TNL_Address_Response(b);
             const ptr = try b.create(root.IAB_TNL_Address_Response);
             ptr.* = val_tmp;
             return .{ .iab_tnl_address_response = ptr };
@@ -128,7 +146,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!IABTransportMigrationManage
         6 => {
             if (b.encoding == .aper) b.alignToByte();
             var val_tmp: root.TrafficReleasedList = undefined;
-            val_tmp = try root.decode_TrafficReleasedList(b);
+            val_tmp = try internal.decode_TrafficReleasedList(b);
             const ptr = try b.create(root.TrafficReleasedList);
             ptr.* = val_tmp;
             return .{ .traffic_released_list = ptr };

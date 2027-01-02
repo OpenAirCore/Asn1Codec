@@ -3,65 +3,94 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
+
+pub const AUL_Config_r15_Setup_TransmissionModeUL_AUL_r15 = enum(i64) { tm1 = 0, tm2 = 1, };
+pub const AUL_Config_r15_Setup_Aul_StartingPartialBW_InsideMCOT_r15 = enum(i64) { o34 = 0, o43 = 1, o52 = 2, o61 = 3, oos1 = 4, };
+pub const AUL_Config_r15_Setup_Aul_StartingPartialBW_OutsideMCOT_r15 = enum(i64) { o16 = 0, o25 = 1, o34 = 2, o43 = 3, o52 = 4, o61 = 5, oos1 = 6, };
+pub const AUL_Config_r15_Setup_Aul_RetransmissionTimer_r15 = enum(i64) { psf4 = 0, psf5 = 1, psf6 = 2, psf8 = 3, psf10 = 4, psf12 = 5, psf20 = 6, psf28 = 7, psf37 = 8, psf44 = 9, psf68 = 10, psf84 = 11, psf100 = 12, psf116 = 13, psf132 = 14, psf164 = 15, psf324 = 16, };
+pub const AUL_Config_r15_Setup_ContentionWindowSizeTimer_r15 = enum(i64) { n0 = 0, n5 = 1, n10 = 2, };
 
 // AUL_Config_r15_Setup is a SEQUENCE type
 pub const AUL_Config_r15_Setup = struct {
     aul_crnti_r15: root.C_RNTI = .{},
     aul_subframes_r15: runtime.BitString = .{},
     aul_harq_processes_r15: i64 = 0,
-    transmission_mode_ul_aul_r15: i64 = 0,
+    transmission_mode_ul_aul_r15: AUL_Config_r15_Setup_TransmissionModeUL_AUL_r15 = @as(AUL_Config_r15_Setup_TransmissionModeUL_AUL_r15, .tm1),
     aul_starting_full_bw_inside_mcot_r15: runtime.BitString = .{},
     aul_starting_full_bw_outside_mcot_r15: runtime.BitString = .{},
-    aul_starting_partial_bw_inside_mcot_r15: i64 = 0,
-    aul_starting_partial_bw_outside_mcot_r15: i64 = 0,
-    aul_retransmission_timer_r15: i64 = 0,
+    aul_starting_partial_bw_inside_mcot_r15: AUL_Config_r15_Setup_Aul_StartingPartialBW_InsideMCOT_r15 = @as(AUL_Config_r15_Setup_Aul_StartingPartialBW_InsideMCOT_r15, .o34),
+    aul_starting_partial_bw_outside_mcot_r15: AUL_Config_r15_Setup_Aul_StartingPartialBW_OutsideMCOT_r15 = @as(AUL_Config_r15_Setup_Aul_StartingPartialBW_OutsideMCOT_r15, .o16),
+    aul_retransmission_timer_r15: AUL_Config_r15_Setup_Aul_RetransmissionTimer_r15 = @as(AUL_Config_r15_Setup_Aul_RetransmissionTimer_r15, .psf4),
     ending_symbol_aul_r15: i64 = 0,
     subframe_offset_cot_sharing_r15: i64 = 0,
-    contention_window_size_timer_r15: i64 = 0,
+    contention_window_size_timer_r15: AUL_Config_r15_Setup_ContentionWindowSizeTimer_r15 = @as(AUL_Config_r15_Setup_ContentionWindowSizeTimer_r15, .n0),
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const AUL_Config_r15_Setup) runtime.Error!void {
     b.setPath("AUL_Config_r15_Setup");
     b.setPath("AUL_Config_r15_Setup.aul-CRNTI-r15");
-    try root.encode_C_RNTI(b, &v.aul_crnti_r15);
+    try internal.encode_C_RNTI(b, &v.aul_crnti_r15);
     b.setPath("AUL_Config_r15_Setup.aul-Subframes-r15");
     try b.encodeBitString((v.aul_subframes_r15).data, 40, 40, 40);
     b.setPath("AUL_Config_r15_Setup.aul-HARQ-Processes-r15");
     try b.encodeConstrainedInt(@as(i64, v.aul_harq_processes_r15), 1, 16);
     b.setPath("AUL_Config_r15_Setup.transmissionModeUL-AUL-r15");
-    try b.encodeEnumerated(@as(i64, v.transmission_mode_ul_aul_r15), 2);
+    const _enum_int_1680: i64 = @intFromEnum(v.transmission_mode_ul_aul_r15);
+    try b.encodeEnumerated(_enum_int_1680, 2);
     b.setPath("AUL_Config_r15_Setup.aul-StartingFullBW-InsideMCOT-r15");
     try b.encodeBitString((v.aul_starting_full_bw_inside_mcot_r15).data, 5, 5, 5);
     b.setPath("AUL_Config_r15_Setup.aul-StartingFullBW-OutsideMCOT-r15");
     try b.encodeBitString((v.aul_starting_full_bw_outside_mcot_r15).data, 7, 7, 7);
     b.setPath("AUL_Config_r15_Setup.aul-StartingPartialBW-InsideMCOT-r15");
-    try b.encodeEnumerated(@as(i64, v.aul_starting_partial_bw_inside_mcot_r15), 5);
+    const _enum_int_1681: i64 = @intFromEnum(v.aul_starting_partial_bw_inside_mcot_r15);
+    try b.encodeEnumerated(_enum_int_1681, 5);
     b.setPath("AUL_Config_r15_Setup.aul-StartingPartialBW-OutsideMCOT-r15");
-    try b.encodeEnumerated(@as(i64, v.aul_starting_partial_bw_outside_mcot_r15), 7);
+    const _enum_int_1682: i64 = @intFromEnum(v.aul_starting_partial_bw_outside_mcot_r15);
+    try b.encodeEnumerated(_enum_int_1682, 7);
     b.setPath("AUL_Config_r15_Setup.aul-RetransmissionTimer-r15");
-    try b.encodeEnumerated(@as(i64, v.aul_retransmission_timer_r15), 17);
+    const _enum_int_1683: i64 = @intFromEnum(v.aul_retransmission_timer_r15);
+    try b.encodeEnumerated(_enum_int_1683, 17);
     b.setPath("AUL_Config_r15_Setup.endingSymbolAUL-r15");
     try b.encodeConstrainedInt(@as(i64, v.ending_symbol_aul_r15), 12, 13);
     b.setPath("AUL_Config_r15_Setup.subframeOffsetCOT-Sharing-r15");
     try b.encodeConstrainedInt(@as(i64, v.subframe_offset_cot_sharing_r15), 2, 4);
     b.setPath("AUL_Config_r15_Setup.contentionWindowSizeTimer-r15");
-    try b.encodeEnumerated(@as(i64, v.contention_window_size_timer_r15), 3);
+    const _enum_int_1684: i64 = @intFromEnum(v.contention_window_size_timer_r15);
+    try b.encodeEnumerated(_enum_int_1684, 3);
 }
 
 pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!AUL_Config_r15_Setup {
@@ -70,29 +99,29 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!AUL_Config_r15_Setup {
     b.setPath("AUL_Config_r15_Setup");
     var v: AUL_Config_r15_Setup = .{};
     b.setPath("AUL_Config_r15_Setup.aul-CRNTI-r15");
-    v.aul_crnti_r15 = try root.decode_C_RNTI(b);
+    v.aul_crnti_r15 = try internal.decode_C_RNTI(b);
     b.setPath("AUL_Config_r15_Setup.aul-Subframes-r15");
     v.aul_subframes_r15 = try b.decodeBitString(40, 40);
     b.setPath("AUL_Config_r15_Setup.aul-HARQ-Processes-r15");
     v.aul_harq_processes_r15 = try b.decodeConstrainedInt(1, 16);
     b.setPath("AUL_Config_r15_Setup.transmissionModeUL-AUL-r15");
-    v.transmission_mode_ul_aul_r15 = try b.decodeEnumerated(2);
+    v.transmission_mode_ul_aul_r15 = @enumFromInt(try b.decodeEnumerated(2));
     b.setPath("AUL_Config_r15_Setup.aul-StartingFullBW-InsideMCOT-r15");
     v.aul_starting_full_bw_inside_mcot_r15 = try b.decodeBitString(5, 5);
     b.setPath("AUL_Config_r15_Setup.aul-StartingFullBW-OutsideMCOT-r15");
     v.aul_starting_full_bw_outside_mcot_r15 = try b.decodeBitString(7, 7);
     b.setPath("AUL_Config_r15_Setup.aul-StartingPartialBW-InsideMCOT-r15");
-    v.aul_starting_partial_bw_inside_mcot_r15 = try b.decodeEnumerated(5);
+    v.aul_starting_partial_bw_inside_mcot_r15 = @enumFromInt(try b.decodeEnumerated(5));
     b.setPath("AUL_Config_r15_Setup.aul-StartingPartialBW-OutsideMCOT-r15");
-    v.aul_starting_partial_bw_outside_mcot_r15 = try b.decodeEnumerated(7);
+    v.aul_starting_partial_bw_outside_mcot_r15 = @enumFromInt(try b.decodeEnumerated(7));
     b.setPath("AUL_Config_r15_Setup.aul-RetransmissionTimer-r15");
-    v.aul_retransmission_timer_r15 = try b.decodeEnumerated(17);
+    v.aul_retransmission_timer_r15 = @enumFromInt(try b.decodeEnumerated(17));
     b.setPath("AUL_Config_r15_Setup.endingSymbolAUL-r15");
     v.ending_symbol_aul_r15 = try b.decodeConstrainedInt(12, 13);
     b.setPath("AUL_Config_r15_Setup.subframeOffsetCOT-Sharing-r15");
     v.subframe_offset_cot_sharing_r15 = try b.decodeConstrainedInt(2, 4);
     b.setPath("AUL_Config_r15_Setup.contentionWindowSizeTimer-r15");
-    v.contention_window_size_timer_r15 = try b.decodeEnumerated(3);
+    v.contention_window_size_timer_r15 = @enumFromInt(try b.decodeEnumerated(3));
     return v;
 }
 

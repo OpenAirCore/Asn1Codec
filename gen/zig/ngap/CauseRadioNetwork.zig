@@ -3,18 +3,79 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // CauseRadioNetwork is an ENUMERATED type
-pub const CauseRadioNetwork = i64;
+pub const CauseRadioNetwork = enum(i64) {
+    unspecified = 0,
+    txnrelocoverall_expiry = 1,
+    successful_handover = 2,
+    release_due_to_ngran_generated_reason = 3,
+    release_due_to_5gc_generated_reason = 4,
+    handover_cancelled = 5,
+    partial_handover = 6,
+    ho_failure_in_target_5_gc_ngran_node_or_target_system = 7,
+    ho_target_not_allowed = 8,
+    tngrelocoverall_expiry = 9,
+    tngrelocprep_expiry = 10,
+    cell_not_available = 11,
+    unknown_target_id = 12,
+    no_radio_resources_available_in_target_cell = 13,
+    unknown_local_ue_ngap_id = 14,
+    inconsistent_remote_ue_ngap_id = 15,
+    handover_desirable_for_radio_reason = 16,
+    time_critical_handover = 17,
+    resource_optimisation_handover = 18,
+    reduce_load_in_serving_cell = 19,
+    user_inactivity = 20,
+    radio_connection_with_ue_lost = 21,
+    radio_resources_not_available = 22,
+    invalid_qos_combination = 23,
+    failure_in_radio_interface_procedure = 24,
+    interaction_with_other_procedure = 25,
+    unknown_pdu_session_id = 26,
+    unkown_qos_flow_id = 27,
+    multiple_pdu_session_id_instances = 28,
+    multiple_qos_flow_id_instances = 29,
+    encryption_and_or_integrity_protection_algorithms_not_supported = 30,
+    ng_intra_system_handover_triggered = 31,
+    ng_inter_system_handover_triggered = 32,
+    xn_handover_triggered = 33,
+    not_supported_5_qi_value = 34,
+    ue_context_transfer = 35,
+    ims_voice_eps_fallback_or_rat_fallback_triggered = 36,
+    up_integrity_protection_not_possible = 37,
+    up_confidentiality_protection_not_possible = 38,
+    slice_not_supported = 39,
+    ue_in_rrc_inactive_state_not_reachable = 40,
+    redirection = 41,
+    resources_not_available_for_the_slice = 42,
+    ue_max_integrity_protected_data_rate_reason = 43,
+    release_due_to_cn_detected_mobility = 44,
+    n26_interface_not_available = 45,
+    release_due_to_pre_emption = 46,
+    multiple_location_reporting_reference_id_instances = 47,
+    rsn_not_available_for_the_up = 48,
+    npn_access_denied = 49,
+    cag_only_access_denied = 50,
+    insufficient_ue_capabilities = 51,
+    redcap_ue_not_supported = 52,
+    unknown_mbs_session_id = 53,
+    indicated_mbs_session_area_information_not_served_by_the_g_nb = 54,
+    inconsistent_slice_info_for_the_session = 55,
+    misaligned_association_for_multicast_unicast = 56,
+    _,
+};
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const CauseRadioNetwork) runtime.Error!void {
     b.setPath("CauseRadioNetwork");
-    if (v.* < 45) {
+    const _int: i64 = @intFromEnum(v.*);
+    if (_int < 45) {
         try b.encodeBoolean(false);
-        try b.encodeConstrainedInt(v.*, 0, 44);
+        try b.encodeConstrainedInt(_int, 0, 44);
     } else {
         try b.encodeBoolean(true);
-        try b.encodeNormallySmallLength(v.* - 45);
+        try b.encodeNormallySmallLength(_int - 45);
     }
 }
 
@@ -25,9 +86,58 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!CauseRadioNetwork {
     const ext = try b.decodeBoolean();
     if (ext) {
         const ns = try b.decodeNormallySmallLength();
-        return 45 + ns;
+        const _raw = std.math.add(i64, 45, ns) catch return b.fail(error.ConstraintViolation);
+        return @enumFromInt(_raw);
     }
-    return try b.decodeConstrainedInt(0, 44);
+    const _raw = try b.decodeConstrainedInt(0, 44);
+    return switch (_raw) {
+        0 => .unspecified,
+        1 => .txnrelocoverall_expiry,
+        2 => .successful_handover,
+        3 => .release_due_to_ngran_generated_reason,
+        4 => .release_due_to_5gc_generated_reason,
+        5 => .handover_cancelled,
+        6 => .partial_handover,
+        7 => .ho_failure_in_target_5_gc_ngran_node_or_target_system,
+        8 => .ho_target_not_allowed,
+        9 => .tngrelocoverall_expiry,
+        10 => .tngrelocprep_expiry,
+        11 => .cell_not_available,
+        12 => .unknown_target_id,
+        13 => .no_radio_resources_available_in_target_cell,
+        14 => .unknown_local_ue_ngap_id,
+        15 => .inconsistent_remote_ue_ngap_id,
+        16 => .handover_desirable_for_radio_reason,
+        17 => .time_critical_handover,
+        18 => .resource_optimisation_handover,
+        19 => .reduce_load_in_serving_cell,
+        20 => .user_inactivity,
+        21 => .radio_connection_with_ue_lost,
+        22 => .radio_resources_not_available,
+        23 => .invalid_qos_combination,
+        24 => .failure_in_radio_interface_procedure,
+        25 => .interaction_with_other_procedure,
+        26 => .unknown_pdu_session_id,
+        27 => .unkown_qos_flow_id,
+        28 => .multiple_pdu_session_id_instances,
+        29 => .multiple_qos_flow_id_instances,
+        30 => .encryption_and_or_integrity_protection_algorithms_not_supported,
+        31 => .ng_intra_system_handover_triggered,
+        32 => .ng_inter_system_handover_triggered,
+        33 => .xn_handover_triggered,
+        34 => .not_supported_5_qi_value,
+        35 => .ue_context_transfer,
+        36 => .ims_voice_eps_fallback_or_rat_fallback_triggered,
+        37 => .up_integrity_protection_not_possible,
+        38 => .up_confidentiality_protection_not_possible,
+        39 => .slice_not_supported,
+        40 => .ue_in_rrc_inactive_state_not_reachable,
+        41 => .redirection,
+        42 => .resources_not_available_for_the_slice,
+        43 => .ue_max_integrity_protected_data_rate_reason,
+        44 => .release_due_to_cn_detected_mobility,
+        else => return b.fail(error.InvalidEnum),
+    };
 }
 
 pub fn validateImpl(v: *const CauseRadioNetwork) runtime.Error!void { _ = v; }

@@ -3,28 +3,48 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
+
+pub const CA_ParametersNR_v1540_DualPA_Architecture = enum(i64) { supported = 0, };
 
 // CA_ParametersNR_v1540 is a SEQUENCE type
 pub const CA_ParametersNR_v1540 = struct {
     simultaneous_srs_assoc_csi_rs_all_cc: ?i64 = null,
     csi_rs_im_reception_for_feedback_per_band_comb: ?root.CA_ParametersNR_v1540_Csi_RS_IM_ReceptionForFeedbackPerBandComb = null,
     simultaneous_csi_reports_all_cc: ?i64 = null,
-    dual_pa_architecture: ?i64 = null,
+    dual_pa_architecture: ?CA_ParametersNR_v1540_DualPA_Architecture = null,
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
@@ -45,7 +65,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const CA_ParametersNR_v1540) runtime.
         b.setPath("CA_ParametersNR_v1540.csi-RS-IM-ReceptionForFeedbackPerBandComb");
         if (v.csi_rs_im_reception_for_feedback_per_band_comb) |*val| {
             runtime.ignore(val);
-            try root.encode_CA_ParametersNR_v1540_Csi_RS_IM_ReceptionForFeedbackPerBandComb(b, &val.*);
+            try internal.encode_CA_ParametersNR_v1540_Csi_RS_IM_ReceptionForFeedbackPerBandComb(b, &val.*);
         }
     }
     if (v.simultaneous_csi_reports_all_cc != null) {
@@ -59,7 +79,8 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const CA_ParametersNR_v1540) runtime.
         b.setPath("CA_ParametersNR_v1540.dualPA-Architecture");
         if (v.dual_pa_architecture) |*val| {
             runtime.ignore(val);
-            try b.encodeEnumerated(@as(i64, val.*), 1);
+            const _enum_int_742: i64 = @intFromEnum(val.*);
+            try b.encodeEnumerated(_enum_int_742, 1);
         }
     }
 }
@@ -81,7 +102,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!CA_ParametersNR_v1540 {
     }
     if (_p_1) {
         b.setPath("CA_ParametersNR_v1540.csi-RS-IM-ReceptionForFeedbackPerBandComb");
-        v.csi_rs_im_reception_for_feedback_per_band_comb = try root.decode_CA_ParametersNR_v1540_Csi_RS_IM_ReceptionForFeedbackPerBandComb(b);
+        v.csi_rs_im_reception_for_feedback_per_band_comb = try internal.decode_CA_ParametersNR_v1540_Csi_RS_IM_ReceptionForFeedbackPerBandComb(b);
     } else {
         v.csi_rs_im_reception_for_feedback_per_band_comb = null;
     }
@@ -93,7 +114,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!CA_ParametersNR_v1540 {
     }
     if (_p_3) {
         b.setPath("CA_ParametersNR_v1540.dualPA-Architecture");
-        v.dual_pa_architecture = try b.decodeEnumerated(1);
+        v.dual_pa_architecture = @enumFromInt(try b.decodeEnumerated(1));
     } else {
         v.dual_pa_architecture = null;
     }

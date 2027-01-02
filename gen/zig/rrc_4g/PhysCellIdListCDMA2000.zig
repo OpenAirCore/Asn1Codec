@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // PhysCellIdListCDMA2000 is a SEQUENCE OF type
 pub const PhysCellIdListCDMA2000 = []root.PhysCellIdCDMA2000;
@@ -11,7 +12,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const PhysCellIdListCDMA2000) runtime
     b.setPath("PhysCellIdListCDMA2000");
     try runtime.encodeList(b, root.PhysCellIdCDMA2000, v.*, 1, 16, false, struct {
         fn item(enc: *runtime.Encoder, item_val: *const root.PhysCellIdCDMA2000) runtime.Error!void {
-            try root.encode_PhysCellIdCDMA2000(enc, &item_val.*);
+            try internal.encode_PhysCellIdCDMA2000(enc, &item_val.*);
         }
     }.item);
 }
@@ -22,7 +23,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!PhysCellIdListCDMA2000 {
     b.setPath("PhysCellIdListCDMA2000");
     return try runtime.decodeList(b, root.PhysCellIdCDMA2000, 1, 16, false, struct {
         fn item(dec: *runtime.Decoder) runtime.Error!root.PhysCellIdCDMA2000 {
-            return try root.decode_PhysCellIdCDMA2000(dec);
+            return try internal.decode_PhysCellIdCDMA2000(dec);
         }
     }.item);
 }

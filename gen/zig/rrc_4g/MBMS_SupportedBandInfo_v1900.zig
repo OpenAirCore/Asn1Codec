@@ -3,30 +3,53 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
+
+pub const MBMS_SupportedBandInfo_v1900_Cas_Muting_5GB_r19 = enum(i64) { supported = 0, };
+pub const MBMS_SupportedBandInfo_v1900_Pmch_CyclicShiftAlpha1_r19 = enum(i64) { supported = 0, };
+pub const MBMS_SupportedBandInfo_v1900_Pmch_CyclicShiftAlpha2_r19 = enum(i64) { supported = 0, };
+pub const MBMS_SupportedBandInfo_v1900_Pmch_CyclicShiftAlpha3_r19 = enum(i64) { supported = 0, };
 
 // MBMS_SupportedBandInfo_v1900 is a SEQUENCE type
 pub const MBMS_SupportedBandInfo_v1900 = struct {
-    cas_muting_5_gb_r19: ?i64 = null,
+    cas_muting_5_gb_r19: ?MBMS_SupportedBandInfo_v1900_Cas_Muting_5GB_r19 = null,
     time_interleaving_r19: ?root.MBMS_SupportedBandInfo_v1900_TimeInterleaving_r19 = null,
-    pmch_cyclic_shift_alpha1_r19: ?i64 = null,
-    pmch_cyclic_shift_alpha2_r19: ?i64 = null,
-    pmch_cyclic_shift_alpha3_r19: ?i64 = null,
+    pmch_cyclic_shift_alpha1_r19: ?MBMS_SupportedBandInfo_v1900_Pmch_CyclicShiftAlpha1_r19 = null,
+    pmch_cyclic_shift_alpha2_r19: ?MBMS_SupportedBandInfo_v1900_Pmch_CyclicShiftAlpha2_r19 = null,
+    pmch_cyclic_shift_alpha3_r19: ?MBMS_SupportedBandInfo_v1900_Pmch_CyclicShiftAlpha3_r19 = null,
     freq_interleaving_r19: ?root.MBMS_SupportedBandInfo_v1900_FreqInterleaving_r19 = null,
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
@@ -42,42 +65,46 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const MBMS_SupportedBandInfo_v1900) r
         b.setPath("MBMS_SupportedBandInfo_v1900.cas-Muting-5GB-r19");
         if (v.cas_muting_5_gb_r19) |*val| {
             runtime.ignore(val);
-            try b.encodeEnumerated(@as(i64, val.*), 1);
+            const _enum_int_1121: i64 = @intFromEnum(val.*);
+            try b.encodeEnumerated(_enum_int_1121, 1);
         }
     }
     if (v.time_interleaving_r19 != null) {
         b.setPath("MBMS_SupportedBandInfo_v1900.timeInterleaving-r19");
         if (v.time_interleaving_r19) |*val| {
             runtime.ignore(val);
-            try root.encode_MBMS_SupportedBandInfo_v1900_TimeInterleaving_r19(b, &val.*);
+            try internal.encode_MBMS_SupportedBandInfo_v1900_TimeInterleaving_r19(b, &val.*);
         }
     }
     if (v.pmch_cyclic_shift_alpha1_r19 != null) {
         b.setPath("MBMS_SupportedBandInfo_v1900.pmch-CyclicShiftAlpha1-r19");
         if (v.pmch_cyclic_shift_alpha1_r19) |*val| {
             runtime.ignore(val);
-            try b.encodeEnumerated(@as(i64, val.*), 1);
+            const _enum_int_1122: i64 = @intFromEnum(val.*);
+            try b.encodeEnumerated(_enum_int_1122, 1);
         }
     }
     if (v.pmch_cyclic_shift_alpha2_r19 != null) {
         b.setPath("MBMS_SupportedBandInfo_v1900.pmch-CyclicShiftAlpha2-r19");
         if (v.pmch_cyclic_shift_alpha2_r19) |*val| {
             runtime.ignore(val);
-            try b.encodeEnumerated(@as(i64, val.*), 1);
+            const _enum_int_1123: i64 = @intFromEnum(val.*);
+            try b.encodeEnumerated(_enum_int_1123, 1);
         }
     }
     if (v.pmch_cyclic_shift_alpha3_r19 != null) {
         b.setPath("MBMS_SupportedBandInfo_v1900.pmch-CyclicShiftAlpha3-r19");
         if (v.pmch_cyclic_shift_alpha3_r19) |*val| {
             runtime.ignore(val);
-            try b.encodeEnumerated(@as(i64, val.*), 1);
+            const _enum_int_1124: i64 = @intFromEnum(val.*);
+            try b.encodeEnumerated(_enum_int_1124, 1);
         }
     }
     if (v.freq_interleaving_r19 != null) {
         b.setPath("MBMS_SupportedBandInfo_v1900.freqInterleaving-r19");
         if (v.freq_interleaving_r19) |*val| {
             runtime.ignore(val);
-            try root.encode_MBMS_SupportedBandInfo_v1900_FreqInterleaving_r19(b, &val.*);
+            try internal.encode_MBMS_SupportedBandInfo_v1900_FreqInterleaving_r19(b, &val.*);
         }
     }
 }
@@ -95,37 +122,37 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!MBMS_SupportedBandInfo_v190
     const _p_5 = try b.decodeBoolean();
     if (_p_0) {
         b.setPath("MBMS_SupportedBandInfo_v1900.cas-Muting-5GB-r19");
-        v.cas_muting_5_gb_r19 = try b.decodeEnumerated(1);
+        v.cas_muting_5_gb_r19 = @enumFromInt(try b.decodeEnumerated(1));
     } else {
         v.cas_muting_5_gb_r19 = null;
     }
     if (_p_1) {
         b.setPath("MBMS_SupportedBandInfo_v1900.timeInterleaving-r19");
-        v.time_interleaving_r19 = try root.decode_MBMS_SupportedBandInfo_v1900_TimeInterleaving_r19(b);
+        v.time_interleaving_r19 = try internal.decode_MBMS_SupportedBandInfo_v1900_TimeInterleaving_r19(b);
     } else {
         v.time_interleaving_r19 = null;
     }
     if (_p_2) {
         b.setPath("MBMS_SupportedBandInfo_v1900.pmch-CyclicShiftAlpha1-r19");
-        v.pmch_cyclic_shift_alpha1_r19 = try b.decodeEnumerated(1);
+        v.pmch_cyclic_shift_alpha1_r19 = @enumFromInt(try b.decodeEnumerated(1));
     } else {
         v.pmch_cyclic_shift_alpha1_r19 = null;
     }
     if (_p_3) {
         b.setPath("MBMS_SupportedBandInfo_v1900.pmch-CyclicShiftAlpha2-r19");
-        v.pmch_cyclic_shift_alpha2_r19 = try b.decodeEnumerated(1);
+        v.pmch_cyclic_shift_alpha2_r19 = @enumFromInt(try b.decodeEnumerated(1));
     } else {
         v.pmch_cyclic_shift_alpha2_r19 = null;
     }
     if (_p_4) {
         b.setPath("MBMS_SupportedBandInfo_v1900.pmch-CyclicShiftAlpha3-r19");
-        v.pmch_cyclic_shift_alpha3_r19 = try b.decodeEnumerated(1);
+        v.pmch_cyclic_shift_alpha3_r19 = @enumFromInt(try b.decodeEnumerated(1));
     } else {
         v.pmch_cyclic_shift_alpha3_r19 = null;
     }
     if (_p_5) {
         b.setPath("MBMS_SupportedBandInfo_v1900.freqInterleaving-r19");
-        v.freq_interleaving_r19 = try root.decode_MBMS_SupportedBandInfo_v1900_FreqInterleaving_r19(b);
+        v.freq_interleaving_r19 = try internal.decode_MBMS_SupportedBandInfo_v1900_FreqInterleaving_r19(b);
     } else {
         v.freq_interleaving_r19 = null;
     }

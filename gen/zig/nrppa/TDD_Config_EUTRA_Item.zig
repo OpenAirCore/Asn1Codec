@@ -3,29 +3,49 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
+
+pub const TDD_Config_EUTRA_Item_SubframeAssignment = enum(i64) { sa0 = 0, sa1 = 1, sa2 = 2, sa3 = 3, sa4 = 4, sa5 = 5, sa6 = 6, _, };
 
 // TDD_Config_EUTRA_Item is a SEQUENCE type
 pub const TDD_Config_EUTRA_Item = struct {
-    subframe_assignment: i64 = 0,
+    subframe_assignment: TDD_Config_EUTRA_Item_SubframeAssignment = @as(TDD_Config_EUTRA_Item_SubframeAssignment, .sa0),
     ie_extensions: ?[]root.TDD_Config_EUTRA_Item_Item_ExtIEs = null,
     unknown_extension_payloads: []?[]u8 = &.{},
     unknown_extension_raw: runtime.BitString = .{},
     pub fn useTypedExtensions(self: *@This()) void { self.unknown_extension_raw = .{}; }
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
@@ -35,18 +55,19 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const TDD_Config_EUTRA_Item) runtime.
     try b.encodeBoolean(has_extensions);
     try b.encodeBoolean(v.ie_extensions != null);
     b.setPath("TDD_Config_EUTRA_Item.subframeAssignment");
-    if (v.subframe_assignment < 7) {
+    const _enum_int_148: i64 = @intFromEnum(v.subframe_assignment);
+    if (_enum_int_148 < 7) {
         try b.encodeBoolean(false);
-        try b.encodeConstrainedInt(@as(i64, v.subframe_assignment), 0, 6);
+        try b.encodeConstrainedInt(_enum_int_148, 0, 6);
     } else {
         try b.encodeBoolean(true);
-        try b.encodeNormallySmallLength(@as(i64, v.subframe_assignment) - 7);
+        try b.encodeNormallySmallLength(_enum_int_148 - 7);
     }
     if (v.ie_extensions != null) {
         b.setPath("TDD_Config_EUTRA_Item.iE-Extensions");
         if (v.ie_extensions) |*val| {
             runtime.ignore(val);
-            try runtime.encodeList(b, root.TDD_Config_EUTRA_Item_Item_ExtIEs, val.*, 1, root.maxProtocolExtensions, false, root.encode_TDD_Config_EUTRA_Item_Item_ExtIEs);
+            try runtime.encodeList(b, root.TDD_Config_EUTRA_Item_Item_ExtIEs, val.*, 1, root.maxProtocolExtensions, false, internal.encode_TDD_Config_EUTRA_Item_Item_ExtIEs);
         }
     }
     if (has_extensions) {
@@ -82,16 +103,17 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!TDD_Config_EUTRA_Item {
     const has_extensions = try b.decodeBoolean();
     const _p_1 = try b.decodeBoolean();
     b.setPath("TDD_Config_EUTRA_Item.subframeAssignment");
-    const _ext_val_69 = try b.decodeBoolean();
-    if (_ext_val_69) {
-        const _ns_val_70 = try b.decodeNormallySmallLength();
-        v.subframe_assignment = 7 + _ns_val_70;
+    const _ext_val_149 = try b.decodeBoolean();
+    if (_ext_val_149) {
+        const _ns_val_150 = try b.decodeNormallySmallLength();
+        const _enum_raw_151 = std.math.add(i64, 7, _ns_val_150) catch return b.fail(error.ConstraintViolation);
+        v.subframe_assignment = @enumFromInt(_enum_raw_151);
     } else {
-        v.subframe_assignment = try b.decodeConstrainedInt(0, 6);
+        v.subframe_assignment = @enumFromInt(try b.decodeConstrainedInt(0, 6));
     }
     if (_p_1) {
         b.setPath("TDD_Config_EUTRA_Item.iE-Extensions");
-        v.ie_extensions = try runtime.decodeList(b, root.TDD_Config_EUTRA_Item_Item_ExtIEs, 1, root.maxProtocolExtensions, false, root.decode_TDD_Config_EUTRA_Item_Item_ExtIEs);
+        v.ie_extensions = try runtime.decodeList(b, root.TDD_Config_EUTRA_Item_Item_ExtIEs, 1, root.maxProtocolExtensions, false, internal.decode_TDD_Config_EUTRA_Item_Item_ExtIEs);
     } else {
         v.ie_extensions = null;
     }

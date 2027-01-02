@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // LTMConfigurationUpdate_IEsValue is a CHOICE type for LTMConfigurationUpdate_IEs values
 pub const LTMConfigurationUpdate_IEsValue = union(enum) {
@@ -13,20 +14,37 @@ pub const LTMConfigurationUpdate_IEsValue = union(enum) {
     ltmue_security_information: *root.LTMUESecurityInformation,
     ltm_updates_to_source_node_information_list: *root.LTMUpdatesToSourceNodeInformation_List,
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
@@ -44,19 +62,19 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const LTMConfigurationUpdate_IEsValue
     switch (v.*) {
         .none => {},
         .ng_ra_nnode_ue_xn_apid => |payload| {
-            try root.encode_NG_RANnodeUEXnAPID(b, payload);
+            try internal.encode_NG_RANnodeUEXnAPID(b, payload);
         },
         .ltm_updates_to_candidate_node_information => |payload| {
-            try root.encode_LTMUpdatesToCandidateNodeInformation(b, payload);
+            try internal.encode_LTMUpdatesToCandidateNodeInformation(b, payload);
         },
         .ltm_updates_to_candidate_cell_information_list => |payload| {
-            try root.encode_LTMUpdatesToCandidateCellInformation_List(b, payload);
+            try internal.encode_LTMUpdatesToCandidateCellInformation_List(b, payload);
         },
         .ltmue_security_information => |payload| {
-            try root.encode_LTMUESecurityInformation(b, payload);
+            try internal.encode_LTMUESecurityInformation(b, payload);
         },
         .ltm_updates_to_source_node_information_list => |payload| {
-            try root.encode_LTMUpdatesToSourceNodeInformation_List(b, payload);
+            try internal.encode_LTMUpdatesToSourceNodeInformation_List(b, payload);
         },
     }
 }
@@ -70,7 +88,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!LTMConfigurationUpdate_IEsV
         0 => {
             if (b.encoding == .aper) b.alignToByte();
             var val_tmp: root.NG_RANnodeUEXnAPID = undefined;
-            val_tmp = try root.decode_NG_RANnodeUEXnAPID(b);
+            val_tmp = try internal.decode_NG_RANnodeUEXnAPID(b);
             const ptr = try b.create(root.NG_RANnodeUEXnAPID);
             ptr.* = val_tmp;
             return .{ .ng_ra_nnode_ue_xn_apid = ptr };
@@ -78,7 +96,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!LTMConfigurationUpdate_IEsV
         1 => {
             if (b.encoding == .aper) b.alignToByte();
             var val_tmp: root.LTMUpdatesToCandidateNodeInformation = undefined;
-            val_tmp = try root.decode_LTMUpdatesToCandidateNodeInformation(b);
+            val_tmp = try internal.decode_LTMUpdatesToCandidateNodeInformation(b);
             const ptr = try b.create(root.LTMUpdatesToCandidateNodeInformation);
             ptr.* = val_tmp;
             return .{ .ltm_updates_to_candidate_node_information = ptr };
@@ -86,7 +104,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!LTMConfigurationUpdate_IEsV
         2 => {
             if (b.encoding == .aper) b.alignToByte();
             var val_tmp: root.LTMUpdatesToCandidateCellInformation_List = undefined;
-            val_tmp = try root.decode_LTMUpdatesToCandidateCellInformation_List(b);
+            val_tmp = try internal.decode_LTMUpdatesToCandidateCellInformation_List(b);
             const ptr = try b.create(root.LTMUpdatesToCandidateCellInformation_List);
             ptr.* = val_tmp;
             return .{ .ltm_updates_to_candidate_cell_information_list = ptr };
@@ -94,7 +112,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!LTMConfigurationUpdate_IEsV
         3 => {
             if (b.encoding == .aper) b.alignToByte();
             var val_tmp: root.LTMUESecurityInformation = undefined;
-            val_tmp = try root.decode_LTMUESecurityInformation(b);
+            val_tmp = try internal.decode_LTMUESecurityInformation(b);
             const ptr = try b.create(root.LTMUESecurityInformation);
             ptr.* = val_tmp;
             return .{ .ltmue_security_information = ptr };
@@ -102,7 +120,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!LTMConfigurationUpdate_IEsV
         4 => {
             if (b.encoding == .aper) b.alignToByte();
             var val_tmp: root.LTMUpdatesToSourceNodeInformation_List = undefined;
-            val_tmp = try root.decode_LTMUpdatesToSourceNodeInformation_List(b);
+            val_tmp = try internal.decode_LTMUpdatesToSourceNodeInformation_List(b);
             const ptr = try b.create(root.LTMUpdatesToSourceNodeInformation_List);
             ptr.* = val_tmp;
             return .{ .ltm_updates_to_source_node_information_list = ptr };

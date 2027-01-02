@@ -3,10 +3,13 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
+
+pub const EUTRA_MBSFN_SubframeConfig_RadioframeAllocationPeriod = enum(i64) { n1 = 0, n2 = 1, n4 = 2, n8 = 3, n16 = 4, n32 = 5, };
 
 // EUTRA_MBSFN_SubframeConfig is a SEQUENCE type
 pub const EUTRA_MBSFN_SubframeConfig = struct {
-    radioframe_allocation_period: i64 = 0,
+    radioframe_allocation_period: EUTRA_MBSFN_SubframeConfig_RadioframeAllocationPeriod = @as(EUTRA_MBSFN_SubframeConfig_RadioframeAllocationPeriod, .n1),
     radioframe_allocation_offset: i64 = 0,
     subframe_allocation1: root.EUTRA_MBSFN_SubframeConfig_SubframeAllocation1 = .{ .none = {} },
     subframe_allocation2: ?root.EUTRA_MBSFN_SubframeConfig_SubframeAllocation2 = null,
@@ -14,20 +17,37 @@ pub const EUTRA_MBSFN_SubframeConfig = struct {
     unknown_extension_raw: runtime.BitString = .{},
     pub fn useTypedExtensions(self: *@This()) void { self.unknown_extension_raw = .{}; }
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
@@ -37,16 +57,17 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const EUTRA_MBSFN_SubframeConfig) run
     try b.encodeBoolean(has_extensions);
     try b.encodeBoolean(v.subframe_allocation2 != null);
     b.setPath("EUTRA_MBSFN_SubframeConfig.radioframeAllocationPeriod");
-    try b.encodeEnumerated(@as(i64, v.radioframe_allocation_period), 6);
+    const _enum_int_1756: i64 = @intFromEnum(v.radioframe_allocation_period);
+    try b.encodeEnumerated(_enum_int_1756, 6);
     b.setPath("EUTRA_MBSFN_SubframeConfig.radioframeAllocationOffset");
     try b.encodeConstrainedInt(@as(i64, v.radioframe_allocation_offset), 0, 7);
     b.setPath("EUTRA_MBSFN_SubframeConfig.subframeAllocation1");
-    try root.encode_EUTRA_MBSFN_SubframeConfig_SubframeAllocation1(b, &v.subframe_allocation1);
+    try internal.encode_EUTRA_MBSFN_SubframeConfig_SubframeAllocation1(b, &v.subframe_allocation1);
     if (v.subframe_allocation2 != null) {
         b.setPath("EUTRA_MBSFN_SubframeConfig.subframeAllocation2");
         if (v.subframe_allocation2) |*val| {
             runtime.ignore(val);
-            try root.encode_EUTRA_MBSFN_SubframeConfig_SubframeAllocation2(b, &val.*);
+            try internal.encode_EUTRA_MBSFN_SubframeConfig_SubframeAllocation2(b, &val.*);
         }
     }
     if (has_extensions) {
@@ -82,14 +103,14 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!EUTRA_MBSFN_SubframeConfig 
     const has_extensions = try b.decodeBoolean();
     const _p_3 = try b.decodeBoolean();
     b.setPath("EUTRA_MBSFN_SubframeConfig.radioframeAllocationPeriod");
-    v.radioframe_allocation_period = try b.decodeEnumerated(6);
+    v.radioframe_allocation_period = @enumFromInt(try b.decodeEnumerated(6));
     b.setPath("EUTRA_MBSFN_SubframeConfig.radioframeAllocationOffset");
     v.radioframe_allocation_offset = try b.decodeConstrainedInt(0, 7);
     b.setPath("EUTRA_MBSFN_SubframeConfig.subframeAllocation1");
-    v.subframe_allocation1 = try root.decode_EUTRA_MBSFN_SubframeConfig_SubframeAllocation1(b);
+    v.subframe_allocation1 = try internal.decode_EUTRA_MBSFN_SubframeConfig_SubframeAllocation1(b);
     if (_p_3) {
         b.setPath("EUTRA_MBSFN_SubframeConfig.subframeAllocation2");
-        v.subframe_allocation2 = try root.decode_EUTRA_MBSFN_SubframeConfig_SubframeAllocation2(b);
+        v.subframe_allocation2 = try internal.decode_EUTRA_MBSFN_SubframeConfig_SubframeAllocation2(b);
     } else {
         v.subframe_allocation2 = null;
     }

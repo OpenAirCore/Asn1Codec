@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // PDCMeasurementQuantities is a SEQUENCE OF type
 pub const PDCMeasurementQuantities = []root.PDCMeasurementQuantities_ItemIEs;
@@ -11,7 +12,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const PDCMeasurementQuantities) runti
     b.setPath("PDCMeasurementQuantities");
     try runtime.encodeList(b, root.PDCMeasurementQuantities_ItemIEs, v.*, 1, root.maxnoofMeasPDC, false, struct {
         fn item(enc: *runtime.Encoder, item_val: *const root.PDCMeasurementQuantities_ItemIEs) runtime.Error!void {
-            try root.encode_PDCMeasurementQuantities_ItemIEs(enc, &item_val.*);
+            try internal.encode_PDCMeasurementQuantities_ItemIEs(enc, &item_val.*);
         }
     }.item);
 }
@@ -22,7 +23,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!PDCMeasurementQuantities {
     b.setPath("PDCMeasurementQuantities");
     return try runtime.decodeList(b, root.PDCMeasurementQuantities_ItemIEs, 1, root.maxnoofMeasPDC, false, struct {
         fn item(dec: *runtime.Decoder) runtime.Error!root.PDCMeasurementQuantities_ItemIEs {
-            return try root.decode_PDCMeasurementQuantities_ItemIEs(dec);
+            return try internal.decode_PDCMeasurementQuantities_ItemIEs(dec);
         }
     }.item);
 }

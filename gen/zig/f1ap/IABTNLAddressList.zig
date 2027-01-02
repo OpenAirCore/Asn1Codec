@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // IABTNLAddressList is a SEQUENCE OF type
 pub const IABTNLAddressList = []root.IABTNLAddress_Item;
@@ -11,7 +12,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const IABTNLAddressList) runtime.Erro
     b.setPath("IABTNLAddressList");
     try runtime.encodeList(b, root.IABTNLAddress_Item, v.*, 1, root.maxnoofTLAsIAB, false, struct {
         fn item(enc: *runtime.Encoder, item_val: *const root.IABTNLAddress_Item) runtime.Error!void {
-            try root.encode_IABTNLAddress_Item(enc, &item_val.*);
+            try internal.encode_IABTNLAddress_Item(enc, &item_val.*);
         }
     }.item);
 }
@@ -22,7 +23,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!IABTNLAddressList {
     b.setPath("IABTNLAddressList");
     return try runtime.decodeList(b, root.IABTNLAddress_Item, 1, root.maxnoofTLAsIAB, false, struct {
         fn item(dec: *runtime.Decoder) runtime.Error!root.IABTNLAddress_Item {
-            return try root.decode_IABTNLAddress_Item(dec);
+            return try internal.decode_IABTNLAddress_Item(dec);
         }
     }.item);
 }

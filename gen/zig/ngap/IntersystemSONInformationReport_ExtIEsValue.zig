@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // IntersystemSONInformationReport_ExtIEsValue is a CHOICE type for IntersystemSONInformationReport_ExtIEs values
 pub const IntersystemSONInformationReport_ExtIEsValue = union(enum) {
@@ -10,20 +11,37 @@ pub const IntersystemSONInformationReport_ExtIEsValue = union(enum) {
     intersystem_cell_state_indication: *root.IntersystemCellStateIndication,
     intersystem_resource_status_report: *root.IntersystemResourceStatusReport,
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
@@ -38,10 +56,10 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const IntersystemSONInformationReport
     switch (v.*) {
         .none => {},
         .intersystem_cell_state_indication => |payload| {
-            try root.encode_IntersystemCellStateIndication(b, payload);
+            try internal.encode_IntersystemCellStateIndication(b, payload);
         },
         .intersystem_resource_status_report => |payload| {
-            try root.encode_IntersystemResourceStatusReport(b, payload);
+            try internal.encode_IntersystemResourceStatusReport(b, payload);
         },
     }
 }
@@ -55,7 +73,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!IntersystemSONInformationRe
         0 => {
             if (b.encoding == .aper) b.alignToByte();
             var val_tmp: root.IntersystemCellStateIndication = undefined;
-            val_tmp = try root.decode_IntersystemCellStateIndication(b);
+            val_tmp = try internal.decode_IntersystemCellStateIndication(b);
             const ptr = try b.create(root.IntersystemCellStateIndication);
             ptr.* = val_tmp;
             return .{ .intersystem_cell_state_indication = ptr };
@@ -63,7 +81,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!IntersystemSONInformationRe
         1 => {
             if (b.encoding == .aper) b.alignToByte();
             var val_tmp: root.IntersystemResourceStatusReport = undefined;
-            val_tmp = try root.decode_IntersystemResourceStatusReport(b);
+            val_tmp = try internal.decode_IntersystemResourceStatusReport(b);
             const ptr = try b.create(root.IntersystemResourceStatusReport);
             ptr.* = val_tmp;
             return .{ .intersystem_resource_status_report = ptr };

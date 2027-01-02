@@ -3,33 +3,56 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
+
+pub const CA_ParametersNR_v1640_UplinkTxDC_TwoCarrierReport_r16 = enum(i64) { supported = 0, };
+pub const CA_ParametersNR_v1640_DiffNumerologyAcrossPUCCH_Group_CarrierTypes_r16 = enum(i64) { supported = 0, };
+pub const CA_ParametersNR_v1640_DiffNumerologyWithinPUCCH_GroupSmallerSCS_CarrierTypes_r16 = enum(i64) { supported = 0, };
+pub const CA_ParametersNR_v1640_DiffNumerologyWithinPUCCH_GroupLargerSCS_CarrierTypes_r16 = enum(i64) { supported = 0, };
 
 // CA_ParametersNR_v1640 is a SEQUENCE type
 pub const CA_ParametersNR_v1640 = struct {
-    uplink_tx_dc_two_carrier_report_r16: ?i64 = null,
+    uplink_tx_dc_two_carrier_report_r16: ?CA_ParametersNR_v1640_UplinkTxDC_TwoCarrierReport_r16 = null,
     max_up_to3_diff_numerologies_config_single_pucch_grp_r16: ?root.PUCCH_Grp_CarrierTypes_r16 = null,
     max_up_to4_diff_numerologies_config_single_pucch_grp_r16: ?root.PUCCH_Grp_CarrierTypes_r16 = null,
     two_pucch_grp_configurations_list_r16: ?[]root.TwoPUCCH_Grp_Configurations_r16 = null,
-    diff_numerology_across_pucch_group_carrier_types_r16: ?i64 = null,
-    diff_numerology_within_pucch_group_smaller_scs_carrier_types_r16: ?i64 = null,
-    diff_numerology_within_pucch_group_larger_scs_carrier_types_r16: ?i64 = null,
+    diff_numerology_across_pucch_group_carrier_types_r16: ?CA_ParametersNR_v1640_DiffNumerologyAcrossPUCCH_Group_CarrierTypes_r16 = null,
+    diff_numerology_within_pucch_group_smaller_scs_carrier_types_r16: ?CA_ParametersNR_v1640_DiffNumerologyWithinPUCCH_GroupSmallerSCS_CarrierTypes_r16 = null,
+    diff_numerology_within_pucch_group_larger_scs_carrier_types_r16: ?CA_ParametersNR_v1640_DiffNumerologyWithinPUCCH_GroupLargerSCS_CarrierTypes_r16 = null,
     pdcch_monitoring_ca_non_aligned_span_r16: ?i64 = null,
     pdcch_blind_detection_ca_mixed_non_aligned_span_r16: ?root.CA_ParametersNR_v1640_Pdcch_BlindDetectionCA_Mixed_NonAlignedSpan_r16 = null,
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
@@ -48,49 +71,53 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const CA_ParametersNR_v1640) runtime.
         b.setPath("CA_ParametersNR_v1640.uplinkTxDC-TwoCarrierReport-r16");
         if (v.uplink_tx_dc_two_carrier_report_r16) |*val| {
             runtime.ignore(val);
-            try b.encodeEnumerated(@as(i64, val.*), 1);
+            const _enum_int_762: i64 = @intFromEnum(val.*);
+            try b.encodeEnumerated(_enum_int_762, 1);
         }
     }
     if (v.max_up_to3_diff_numerologies_config_single_pucch_grp_r16 != null) {
         b.setPath("CA_ParametersNR_v1640.maxUpTo3Diff-NumerologiesConfigSinglePUCCH-grp-r16");
         if (v.max_up_to3_diff_numerologies_config_single_pucch_grp_r16) |*val| {
             runtime.ignore(val);
-            try root.encode_PUCCH_Grp_CarrierTypes_r16(b, &val.*);
+            try internal.encode_PUCCH_Grp_CarrierTypes_r16(b, &val.*);
         }
     }
     if (v.max_up_to4_diff_numerologies_config_single_pucch_grp_r16 != null) {
         b.setPath("CA_ParametersNR_v1640.maxUpTo4Diff-NumerologiesConfigSinglePUCCH-grp-r16");
         if (v.max_up_to4_diff_numerologies_config_single_pucch_grp_r16) |*val| {
             runtime.ignore(val);
-            try root.encode_PUCCH_Grp_CarrierTypes_r16(b, &val.*);
+            try internal.encode_PUCCH_Grp_CarrierTypes_r16(b, &val.*);
         }
     }
     if (v.two_pucch_grp_configurations_list_r16 != null) {
         b.setPath("CA_ParametersNR_v1640.twoPUCCH-Grp-ConfigurationsList-r16");
         if (v.two_pucch_grp_configurations_list_r16) |*val| {
             runtime.ignore(val);
-            try runtime.encodeList(b, root.TwoPUCCH_Grp_Configurations_r16, val.*, 1, 32, false, root.encode_TwoPUCCH_Grp_Configurations_r16);
+            try runtime.encodeList(b, root.TwoPUCCH_Grp_Configurations_r16, val.*, 1, 32, false, internal.encode_TwoPUCCH_Grp_Configurations_r16);
         }
     }
     if (v.diff_numerology_across_pucch_group_carrier_types_r16 != null) {
         b.setPath("CA_ParametersNR_v1640.diffNumerologyAcrossPUCCH-Group-CarrierTypes-r16");
         if (v.diff_numerology_across_pucch_group_carrier_types_r16) |*val| {
             runtime.ignore(val);
-            try b.encodeEnumerated(@as(i64, val.*), 1);
+            const _enum_int_763: i64 = @intFromEnum(val.*);
+            try b.encodeEnumerated(_enum_int_763, 1);
         }
     }
     if (v.diff_numerology_within_pucch_group_smaller_scs_carrier_types_r16 != null) {
         b.setPath("CA_ParametersNR_v1640.diffNumerologyWithinPUCCH-GroupSmallerSCS-CarrierTypes-r16");
         if (v.diff_numerology_within_pucch_group_smaller_scs_carrier_types_r16) |*val| {
             runtime.ignore(val);
-            try b.encodeEnumerated(@as(i64, val.*), 1);
+            const _enum_int_764: i64 = @intFromEnum(val.*);
+            try b.encodeEnumerated(_enum_int_764, 1);
         }
     }
     if (v.diff_numerology_within_pucch_group_larger_scs_carrier_types_r16 != null) {
         b.setPath("CA_ParametersNR_v1640.diffNumerologyWithinPUCCH-GroupLargerSCS-CarrierTypes-r16");
         if (v.diff_numerology_within_pucch_group_larger_scs_carrier_types_r16) |*val| {
             runtime.ignore(val);
-            try b.encodeEnumerated(@as(i64, val.*), 1);
+            const _enum_int_765: i64 = @intFromEnum(val.*);
+            try b.encodeEnumerated(_enum_int_765, 1);
         }
     }
     if (v.pdcch_monitoring_ca_non_aligned_span_r16 != null) {
@@ -104,7 +131,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const CA_ParametersNR_v1640) runtime.
         b.setPath("CA_ParametersNR_v1640.pdcch-BlindDetectionCA-Mixed-NonAlignedSpan-r16");
         if (v.pdcch_blind_detection_ca_mixed_non_aligned_span_r16) |*val| {
             runtime.ignore(val);
-            try root.encode_CA_ParametersNR_v1640_Pdcch_BlindDetectionCA_Mixed_NonAlignedSpan_r16(b, &val.*);
+            try internal.encode_CA_ParametersNR_v1640_Pdcch_BlindDetectionCA_Mixed_NonAlignedSpan_r16(b, &val.*);
         }
     }
 }
@@ -125,43 +152,43 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!CA_ParametersNR_v1640 {
     const _p_8 = try b.decodeBoolean();
     if (_p_0) {
         b.setPath("CA_ParametersNR_v1640.uplinkTxDC-TwoCarrierReport-r16");
-        v.uplink_tx_dc_two_carrier_report_r16 = try b.decodeEnumerated(1);
+        v.uplink_tx_dc_two_carrier_report_r16 = @enumFromInt(try b.decodeEnumerated(1));
     } else {
         v.uplink_tx_dc_two_carrier_report_r16 = null;
     }
     if (_p_1) {
         b.setPath("CA_ParametersNR_v1640.maxUpTo3Diff-NumerologiesConfigSinglePUCCH-grp-r16");
-        v.max_up_to3_diff_numerologies_config_single_pucch_grp_r16 = try root.decode_PUCCH_Grp_CarrierTypes_r16(b);
+        v.max_up_to3_diff_numerologies_config_single_pucch_grp_r16 = try internal.decode_PUCCH_Grp_CarrierTypes_r16(b);
     } else {
         v.max_up_to3_diff_numerologies_config_single_pucch_grp_r16 = null;
     }
     if (_p_2) {
         b.setPath("CA_ParametersNR_v1640.maxUpTo4Diff-NumerologiesConfigSinglePUCCH-grp-r16");
-        v.max_up_to4_diff_numerologies_config_single_pucch_grp_r16 = try root.decode_PUCCH_Grp_CarrierTypes_r16(b);
+        v.max_up_to4_diff_numerologies_config_single_pucch_grp_r16 = try internal.decode_PUCCH_Grp_CarrierTypes_r16(b);
     } else {
         v.max_up_to4_diff_numerologies_config_single_pucch_grp_r16 = null;
     }
     if (_p_3) {
         b.setPath("CA_ParametersNR_v1640.twoPUCCH-Grp-ConfigurationsList-r16");
-        v.two_pucch_grp_configurations_list_r16 = try runtime.decodeList(b, root.TwoPUCCH_Grp_Configurations_r16, 1, 32, false, root.decode_TwoPUCCH_Grp_Configurations_r16);
+        v.two_pucch_grp_configurations_list_r16 = try runtime.decodeList(b, root.TwoPUCCH_Grp_Configurations_r16, 1, 32, false, internal.decode_TwoPUCCH_Grp_Configurations_r16);
     } else {
         v.two_pucch_grp_configurations_list_r16 = null;
     }
     if (_p_4) {
         b.setPath("CA_ParametersNR_v1640.diffNumerologyAcrossPUCCH-Group-CarrierTypes-r16");
-        v.diff_numerology_across_pucch_group_carrier_types_r16 = try b.decodeEnumerated(1);
+        v.diff_numerology_across_pucch_group_carrier_types_r16 = @enumFromInt(try b.decodeEnumerated(1));
     } else {
         v.diff_numerology_across_pucch_group_carrier_types_r16 = null;
     }
     if (_p_5) {
         b.setPath("CA_ParametersNR_v1640.diffNumerologyWithinPUCCH-GroupSmallerSCS-CarrierTypes-r16");
-        v.diff_numerology_within_pucch_group_smaller_scs_carrier_types_r16 = try b.decodeEnumerated(1);
+        v.diff_numerology_within_pucch_group_smaller_scs_carrier_types_r16 = @enumFromInt(try b.decodeEnumerated(1));
     } else {
         v.diff_numerology_within_pucch_group_smaller_scs_carrier_types_r16 = null;
     }
     if (_p_6) {
         b.setPath("CA_ParametersNR_v1640.diffNumerologyWithinPUCCH-GroupLargerSCS-CarrierTypes-r16");
-        v.diff_numerology_within_pucch_group_larger_scs_carrier_types_r16 = try b.decodeEnumerated(1);
+        v.diff_numerology_within_pucch_group_larger_scs_carrier_types_r16 = @enumFromInt(try b.decodeEnumerated(1));
     } else {
         v.diff_numerology_within_pucch_group_larger_scs_carrier_types_r16 = null;
     }
@@ -173,7 +200,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!CA_ParametersNR_v1640 {
     }
     if (_p_8) {
         b.setPath("CA_ParametersNR_v1640.pdcch-BlindDetectionCA-Mixed-NonAlignedSpan-r16");
-        v.pdcch_blind_detection_ca_mixed_non_aligned_span_r16 = try root.decode_CA_ParametersNR_v1640_Pdcch_BlindDetectionCA_Mixed_NonAlignedSpan_r16(b);
+        v.pdcch_blind_detection_ca_mixed_non_aligned_span_r16 = try internal.decode_CA_ParametersNR_v1640_Pdcch_BlindDetectionCA_Mixed_NonAlignedSpan_r16(b);
     } else {
         v.pdcch_blind_detection_ca_mixed_non_aligned_span_r16 = null;
     }

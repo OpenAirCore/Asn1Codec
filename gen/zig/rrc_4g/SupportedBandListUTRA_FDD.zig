@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // SupportedBandListUTRA_FDD is a SEQUENCE OF type
 pub const SupportedBandListUTRA_FDD = []root.SupportedBandUTRA_FDD;
@@ -11,7 +12,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const SupportedBandListUTRA_FDD) runt
     b.setPath("SupportedBandListUTRA_FDD");
     try runtime.encodeList(b, root.SupportedBandUTRA_FDD, v.*, 1, root.maxBands, false, struct {
         fn item(enc: *runtime.Encoder, item_val: *const root.SupportedBandUTRA_FDD) runtime.Error!void {
-            try root.encode_SupportedBandUTRA_FDD(enc, &item_val.*);
+            try internal.encode_SupportedBandUTRA_FDD(enc, &item_val.*);
         }
     }.item);
 }
@@ -22,7 +23,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SupportedBandListUTRA_FDD {
     b.setPath("SupportedBandListUTRA_FDD");
     return try runtime.decodeList(b, root.SupportedBandUTRA_FDD, 1, root.maxBands, false, struct {
         fn item(dec: *runtime.Decoder) runtime.Error!root.SupportedBandUTRA_FDD {
-            return try root.decode_SupportedBandUTRA_FDD(dec);
+            return try internal.decode_SupportedBandUTRA_FDD(dec);
         }
     }.item);
 }

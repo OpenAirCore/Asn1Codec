@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // SSB_transmissionTimingOffset is an INTEGER type
 pub const SSB_transmissionTimingOffset = i64;

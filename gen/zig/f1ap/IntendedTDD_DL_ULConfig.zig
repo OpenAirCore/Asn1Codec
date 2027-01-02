@@ -3,29 +3,51 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
+
+pub const IntendedTDD_DL_ULConfig_NRSCS = enum(i64) { scs15 = 0, scs30 = 1, scs60 = 2, scs120 = 3, scs480 = 4, scs960 = 5, _, };
+pub const IntendedTDD_DL_ULConfig_NRCP = enum(i64) { normal = 0, extended = 1, _, };
+pub const IntendedTDD_DL_ULConfig_NRDLULTxPeriodicity = enum(i64) { ms0p5 = 0, ms0p625 = 1, ms1 = 2, ms1p25 = 3, ms2 = 4, ms2p5 = 5, ms3 = 6, ms4 = 7, ms5 = 8, ms10 = 9, ms20 = 10, ms40 = 11, ms60 = 12, ms80 = 13, ms100 = 14, ms120 = 15, ms140 = 16, ms160 = 17, _, };
 
 // IntendedTDD_DL_ULConfig is a SEQUENCE type
 pub const IntendedTDD_DL_ULConfig = struct {
-    nrscs: i64 = 0,
-    nrcp: i64 = 0,
-    nrdlul_tx_periodicity: i64 = 0,
+    nrscs: IntendedTDD_DL_ULConfig_NRSCS = @as(IntendedTDD_DL_ULConfig_NRSCS, .scs15),
+    nrcp: IntendedTDD_DL_ULConfig_NRCP = @as(IntendedTDD_DL_ULConfig_NRCP, .normal),
+    nrdlul_tx_periodicity: IntendedTDD_DL_ULConfig_NRDLULTxPeriodicity = @as(IntendedTDD_DL_ULConfig_NRDLULTxPeriodicity, .ms0p5),
     slot_configuration_list: root.Slot_Configuration_List = &.{},
     ie_extensions: ?[]root.IntendedTDD_DL_ULConfig_ExtIEs = null,
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
@@ -33,36 +55,39 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const IntendedTDD_DL_ULConfig) runtim
     b.setPath("IntendedTDD_DL_ULConfig");
     try b.encodeBoolean(v.ie_extensions != null);
     b.setPath("IntendedTDD_DL_ULConfig.nRSCS");
-    if (v.nrscs < 4) {
+    const _enum_int_39: i64 = @intFromEnum(v.nrscs);
+    if (_enum_int_39 < 4) {
         try b.encodeBoolean(false);
-        try b.encodeConstrainedInt(@as(i64, v.nrscs), 0, 3);
+        try b.encodeConstrainedInt(_enum_int_39, 0, 3);
     } else {
         try b.encodeBoolean(true);
-        try b.encodeNormallySmallLength(@as(i64, v.nrscs) - 4);
+        try b.encodeNormallySmallLength(_enum_int_39 - 4);
     }
     b.setPath("IntendedTDD_DL_ULConfig.nRCP");
-    if (v.nrcp < 2) {
+    const _enum_int_40: i64 = @intFromEnum(v.nrcp);
+    if (_enum_int_40 < 2) {
         try b.encodeBoolean(false);
-        try b.encodeConstrainedInt(@as(i64, v.nrcp), 0, 1);
+        try b.encodeConstrainedInt(_enum_int_40, 0, 1);
     } else {
         try b.encodeBoolean(true);
-        try b.encodeNormallySmallLength(@as(i64, v.nrcp) - 2);
+        try b.encodeNormallySmallLength(_enum_int_40 - 2);
     }
     b.setPath("IntendedTDD_DL_ULConfig.nRDLULTxPeriodicity");
-    if (v.nrdlul_tx_periodicity < 18) {
+    const _enum_int_41: i64 = @intFromEnum(v.nrdlul_tx_periodicity);
+    if (_enum_int_41 < 18) {
         try b.encodeBoolean(false);
-        try b.encodeConstrainedInt(@as(i64, v.nrdlul_tx_periodicity), 0, 17);
+        try b.encodeConstrainedInt(_enum_int_41, 0, 17);
     } else {
         try b.encodeBoolean(true);
-        try b.encodeNormallySmallLength(@as(i64, v.nrdlul_tx_periodicity) - 18);
+        try b.encodeNormallySmallLength(_enum_int_41 - 18);
     }
     b.setPath("IntendedTDD_DL_ULConfig.slot-Configuration-List");
-    try root.encode_Slot_Configuration_List(b, &v.slot_configuration_list);
+    try internal.encode_Slot_Configuration_List(b, &v.slot_configuration_list);
     if (v.ie_extensions != null) {
         b.setPath("IntendedTDD_DL_ULConfig.iE-Extensions");
         if (v.ie_extensions) |*val| {
             runtime.ignore(val);
-            try runtime.encodeList(b, root.IntendedTDD_DL_ULConfig_ExtIEs, val.*, 1, root.maxProtocolExtensions, false, root.encode_IntendedTDD_DL_ULConfig_ExtIEs);
+            try runtime.encodeList(b, root.IntendedTDD_DL_ULConfig_ExtIEs, val.*, 1, root.maxProtocolExtensions, false, internal.encode_IntendedTDD_DL_ULConfig_ExtIEs);
         }
     }
 }
@@ -74,34 +99,37 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!IntendedTDD_DL_ULConfig {
     var v: IntendedTDD_DL_ULConfig = .{};
     const _p_4 = try b.decodeBoolean();
     b.setPath("IntendedTDD_DL_ULConfig.nRSCS");
-    const _ext_val_17 = try b.decodeBoolean();
-    if (_ext_val_17) {
-        const _ns_val_18 = try b.decodeNormallySmallLength();
-        v.nrscs = 4 + _ns_val_18;
+    const _ext_val_42 = try b.decodeBoolean();
+    if (_ext_val_42) {
+        const _ns_val_43 = try b.decodeNormallySmallLength();
+        const _enum_raw_44 = std.math.add(i64, 4, _ns_val_43) catch return b.fail(error.ConstraintViolation);
+        v.nrscs = @enumFromInt(_enum_raw_44);
     } else {
-        v.nrscs = try b.decodeConstrainedInt(0, 3);
+        v.nrscs = @enumFromInt(try b.decodeConstrainedInt(0, 3));
     }
     b.setPath("IntendedTDD_DL_ULConfig.nRCP");
-    const _ext_val_19 = try b.decodeBoolean();
-    if (_ext_val_19) {
-        const _ns_val_20 = try b.decodeNormallySmallLength();
-        v.nrcp = 2 + _ns_val_20;
+    const _ext_val_45 = try b.decodeBoolean();
+    if (_ext_val_45) {
+        const _ns_val_46 = try b.decodeNormallySmallLength();
+        const _enum_raw_47 = std.math.add(i64, 2, _ns_val_46) catch return b.fail(error.ConstraintViolation);
+        v.nrcp = @enumFromInt(_enum_raw_47);
     } else {
-        v.nrcp = try b.decodeConstrainedInt(0, 1);
+        v.nrcp = @enumFromInt(try b.decodeConstrainedInt(0, 1));
     }
     b.setPath("IntendedTDD_DL_ULConfig.nRDLULTxPeriodicity");
-    const _ext_val_21 = try b.decodeBoolean();
-    if (_ext_val_21) {
-        const _ns_val_22 = try b.decodeNormallySmallLength();
-        v.nrdlul_tx_periodicity = 18 + _ns_val_22;
+    const _ext_val_48 = try b.decodeBoolean();
+    if (_ext_val_48) {
+        const _ns_val_49 = try b.decodeNormallySmallLength();
+        const _enum_raw_50 = std.math.add(i64, 18, _ns_val_49) catch return b.fail(error.ConstraintViolation);
+        v.nrdlul_tx_periodicity = @enumFromInt(_enum_raw_50);
     } else {
-        v.nrdlul_tx_periodicity = try b.decodeConstrainedInt(0, 17);
+        v.nrdlul_tx_periodicity = @enumFromInt(try b.decodeConstrainedInt(0, 17));
     }
     b.setPath("IntendedTDD_DL_ULConfig.slot-Configuration-List");
-    v.slot_configuration_list = try root.decode_Slot_Configuration_List(b);
+    v.slot_configuration_list = try internal.decode_Slot_Configuration_List(b);
     if (_p_4) {
         b.setPath("IntendedTDD_DL_ULConfig.iE-Extensions");
-        v.ie_extensions = try runtime.decodeList(b, root.IntendedTDD_DL_ULConfig_ExtIEs, 1, root.maxProtocolExtensions, false, root.decode_IntendedTDD_DL_ULConfig_ExtIEs);
+        v.ie_extensions = try runtime.decodeList(b, root.IntendedTDD_DL_ULConfig_ExtIEs, 1, root.maxProtocolExtensions, false, internal.decode_IntendedTDD_DL_ULConfig_ExtIEs);
     } else {
         v.ie_extensions = null;
     }

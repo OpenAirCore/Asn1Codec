@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // RRCConnectionReconfiguration_v1130_IEs is a SEQUENCE type
 pub const RRCConnectionReconfiguration_v1130_IEs = struct {
@@ -10,27 +11,44 @@ pub const RRCConnectionReconfiguration_v1130_IEs = struct {
     system_information_block_type1_dedicated_r11_raw: ?[]const u8 = null,
     system_information_block_type1_dedicated_r11_raw_decode_error: ?runtime.Error = null,
     non_critical_extension: ?root.RRCConnectionReconfiguration_v1250_IEs = null,
-    pub fn setSystemInformationBlockType1Dedicated_r11Raw(self: *@This(), data: []const u8) runtime.Error!void { self.system_information_block_type1_dedicated_r11_raw = data; self.system_information_block_type1_dedicated_r11 = null; }
+    pub fn setSystemInformationBlockType1Dedicated_r11Raw(self: *@This(), data: []const u8) void { self.system_information_block_type1_dedicated_r11_raw = data; self.system_information_block_type1_dedicated_r11 = null; }
     pub fn getSystemInformationBlockType1Dedicated_r11Raw(self: *const @This()) ?[]const u8 { return self.system_information_block_type1_dedicated_r11_raw; }
     pub fn useSystemInformationBlockType1Dedicated_r11Typed(self: *@This()) void { self.system_information_block_type1_dedicated_r11_raw = null; self.system_information_block_type1_dedicated_r11_raw_decode_error = null; }
     pub fn SystemInformationBlockType1Dedicated_r11DecodeError(self: *const @This()) ?runtime.Error { return self.system_information_block_type1_dedicated_r11_raw_decode_error; }
-    pub fn setContainingRaw(self: *@This(), data: []const u8) runtime.Error!void { return self.setSystemInformationBlockType1Dedicated_r11Raw(data); }
+    pub fn setContainingRaw(self: *@This(), data: []const u8) void { self.setSystemInformationBlockType1Dedicated_r11Raw(data); }
     pub fn getContainingRaw(self: *const @This()) ?[]const u8 { return self.getSystemInformationBlockType1Dedicated_r11Raw(); }
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
@@ -45,7 +63,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const RRCConnectionReconfiguration_v1
         } else if (v.system_information_block_type1_dedicated_r11) |typed_val| {
             var child_system_information_block_type1_dedicated_r11 = b.newChild();
             defer child_system_information_block_type1_dedicated_r11.deinit();
-            try root.encode_SystemInformationBlockType1(&child_system_information_block_type1_dedicated_r11, typed_val);
+            try internal.encode_SystemInformationBlockType1(&child_system_information_block_type1_dedicated_r11, typed_val);
             try b.encodeOctetString(child_system_information_block_type1_dedicated_r11.bytes(), 0, -1);
         } else {
             return b.fail(error.ConstraintViolation);
@@ -55,7 +73,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const RRCConnectionReconfiguration_v1
         b.setPath("RRCConnectionReconfiguration_v1130_IEs.nonCriticalExtension");
         if (v.non_critical_extension) |*val| {
             runtime.ignore(val);
-            try root.encode_RRCConnectionReconfiguration_v1250_IEs(b, &val.*);
+            try internal.encode_RRCConnectionReconfiguration_v1250_IEs(b, &val.*);
         }
     }
 }
@@ -73,7 +91,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!RRCConnectionReconfiguratio
         v.system_information_block_type1_dedicated_r11_raw = data_system_information_block_type1_dedicated_r11;
         v.system_information_block_type1_dedicated_r11_raw_decode_error = null;
         var payload_system_information_block_type1_dedicated_r11 = b.childNoDiag(data_system_information_block_type1_dedicated_r11);
-        const ptr_system_information_block_type1_dedicated_r11_val = root.decode_SystemInformationBlockType1(&payload_system_information_block_type1_dedicated_r11) catch |err| blk: {
+        const ptr_system_information_block_type1_dedicated_r11_val = internal.decode_SystemInformationBlockType1(&payload_system_information_block_type1_dedicated_r11) catch |err| blk: {
                 v.system_information_block_type1_dedicated_r11_raw_decode_error = err;
                 v.system_information_block_type1_dedicated_r11 = null;
             break :blk null;
@@ -92,7 +110,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!RRCConnectionReconfiguratio
     }
     if (_p_1) {
         b.setPath("RRCConnectionReconfiguration_v1130_IEs.nonCriticalExtension");
-        v.non_critical_extension = try root.decode_RRCConnectionReconfiguration_v1250_IEs(b);
+        v.non_critical_extension = try internal.decode_RRCConnectionReconfiguration_v1250_IEs(b);
     } else {
         v.non_critical_extension = null;
     }

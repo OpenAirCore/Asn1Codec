@@ -3,29 +3,49 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
+
+pub const PUCCH_Resource_IntraSlotFrequencyHopping = enum(i64) { enabled = 0, };
 
 // PUCCH_Resource is a SEQUENCE type
 pub const PUCCH_Resource = struct {
     pucch_resource_id: root.PUCCH_ResourceId = 0,
     starting_prb: root.PRB_Id = 0,
-    intra_slot_frequency_hopping: ?i64 = null,
+    intra_slot_frequency_hopping: ?PUCCH_Resource_IntraSlotFrequencyHopping = null,
     second_hop_prb: ?root.PRB_Id = null,
     format: root.PUCCH_Resource_Format = .{ .none = {} },
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
@@ -34,25 +54,26 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const PUCCH_Resource) runtime.Error!v
     try b.encodeBoolean(v.intra_slot_frequency_hopping != null);
     try b.encodeBoolean(v.second_hop_prb != null);
     b.setPath("PUCCH_Resource.pucch-ResourceId");
-    try root.encode_PUCCH_ResourceId(b, &v.pucch_resource_id);
+    try internal.encode_PUCCH_ResourceId(b, &v.pucch_resource_id);
     b.setPath("PUCCH_Resource.startingPRB");
-    try root.encode_PRB_Id(b, &v.starting_prb);
+    try internal.encode_PRB_Id(b, &v.starting_prb);
     if (v.intra_slot_frequency_hopping != null) {
         b.setPath("PUCCH_Resource.intraSlotFrequencyHopping");
         if (v.intra_slot_frequency_hopping) |*val| {
             runtime.ignore(val);
-            try b.encodeEnumerated(@as(i64, val.*), 1);
+            const _enum_int_474: i64 = @intFromEnum(val.*);
+            try b.encodeEnumerated(_enum_int_474, 1);
         }
     }
     if (v.second_hop_prb != null) {
         b.setPath("PUCCH_Resource.secondHopPRB");
         if (v.second_hop_prb) |*val| {
             runtime.ignore(val);
-            try root.encode_PRB_Id(b, &val.*);
+            try internal.encode_PRB_Id(b, &val.*);
         }
     }
     b.setPath("PUCCH_Resource.format");
-    try root.encode_PUCCH_Resource_Format(b, &v.format);
+    try internal.encode_PUCCH_Resource_Format(b, &v.format);
 }
 
 pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!PUCCH_Resource {
@@ -63,23 +84,23 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!PUCCH_Resource {
     const _p_2 = try b.decodeBoolean();
     const _p_3 = try b.decodeBoolean();
     b.setPath("PUCCH_Resource.pucch-ResourceId");
-    v.pucch_resource_id = try root.decode_PUCCH_ResourceId(b);
+    v.pucch_resource_id = try internal.decode_PUCCH_ResourceId(b);
     b.setPath("PUCCH_Resource.startingPRB");
-    v.starting_prb = try root.decode_PRB_Id(b);
+    v.starting_prb = try internal.decode_PRB_Id(b);
     if (_p_2) {
         b.setPath("PUCCH_Resource.intraSlotFrequencyHopping");
-        v.intra_slot_frequency_hopping = try b.decodeEnumerated(1);
+        v.intra_slot_frequency_hopping = @enumFromInt(try b.decodeEnumerated(1));
     } else {
         v.intra_slot_frequency_hopping = null;
     }
     if (_p_3) {
         b.setPath("PUCCH_Resource.secondHopPRB");
-        v.second_hop_prb = try root.decode_PRB_Id(b);
+        v.second_hop_prb = try internal.decode_PRB_Id(b);
     } else {
         v.second_hop_prb = null;
     }
     b.setPath("PUCCH_Resource.format");
-    v.format = try root.decode_PUCCH_Resource_Format(b);
+    v.format = try internal.decode_PUCCH_Resource_Format(b);
     return v;
 }
 

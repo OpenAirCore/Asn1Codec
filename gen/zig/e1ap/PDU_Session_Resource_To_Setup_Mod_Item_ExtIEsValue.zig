@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // PDU_Session_Resource_To_Setup_Mod_Item_ExtIEsValue is a CHOICE type for PDU_Session_Resource_To_Setup_Mod_Item_ExtIEs values
 pub const PDU_Session_Resource_To_Setup_Mod_Item_ExtIEsValue = union(enum) {
@@ -12,20 +13,37 @@ pub const PDU_Session_Resource_To_Setup_Mod_Item_ExtIEsValue = union(enum) {
     up_tnl_information: *root.UP_TNL_Information,
     special_triggering_purpose: *root.SpecialTriggeringPurpose,
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
@@ -42,16 +60,16 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const PDU_Session_Resource_To_Setup_M
     switch (v.*) {
         .none => {},
         .network_instance => |payload| {
-            try root.encode_NetworkInstance(b, payload);
+            try internal.encode_NetworkInstance(b, payload);
         },
         .common_network_instance => |payload| {
-            try root.encode_CommonNetworkInstance(b, payload);
+            try internal.encode_CommonNetworkInstance(b, payload);
         },
         .up_tnl_information => |payload| {
-            try root.encode_UP_TNL_Information(b, payload);
+            try internal.encode_UP_TNL_Information(b, payload);
         },
         .special_triggering_purpose => |payload| {
-            try root.encode_SpecialTriggeringPurpose(b, payload);
+            try internal.encode_SpecialTriggeringPurpose(b, payload);
         },
     }
 }
@@ -65,7 +83,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!PDU_Session_Resource_To_Set
         0 => {
             if (b.encoding == .aper) b.alignToByte();
             var val_tmp: root.NetworkInstance = undefined;
-            val_tmp = try root.decode_NetworkInstance(b);
+            val_tmp = try internal.decode_NetworkInstance(b);
             const ptr = try b.create(root.NetworkInstance);
             ptr.* = val_tmp;
             return .{ .network_instance = ptr };
@@ -73,7 +91,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!PDU_Session_Resource_To_Set
         1 => {
             if (b.encoding == .aper) b.alignToByte();
             var val_tmp: root.CommonNetworkInstance = undefined;
-            val_tmp = try root.decode_CommonNetworkInstance(b);
+            val_tmp = try internal.decode_CommonNetworkInstance(b);
             const ptr = try b.create(root.CommonNetworkInstance);
             ptr.* = val_tmp;
             return .{ .common_network_instance = ptr };
@@ -81,7 +99,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!PDU_Session_Resource_To_Set
         2 => {
             if (b.encoding == .aper) b.alignToByte();
             var val_tmp: root.UP_TNL_Information = undefined;
-            val_tmp = try root.decode_UP_TNL_Information(b);
+            val_tmp = try internal.decode_UP_TNL_Information(b);
             const ptr = try b.create(root.UP_TNL_Information);
             ptr.* = val_tmp;
             return .{ .up_tnl_information = ptr };
@@ -89,7 +107,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!PDU_Session_Resource_To_Set
         3 => {
             if (b.encoding == .aper) b.alignToByte();
             var val_tmp: root.SpecialTriggeringPurpose = undefined;
-            val_tmp = try root.decode_SpecialTriggeringPurpose(b);
+            val_tmp = try internal.decode_SpecialTriggeringPurpose(b);
             const ptr = try b.create(root.SpecialTriggeringPurpose);
             ptr.* = val_tmp;
             return .{ .special_triggering_purpose = ptr };

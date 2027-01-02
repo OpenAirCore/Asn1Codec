@@ -3,26 +3,46 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
+
+pub const UCI_OnPUSCH_Scaling = enum(i64) { f0p5 = 0, f0p65 = 1, f0p8 = 2, f1 = 3, };
 
 // UCI_OnPUSCH is a SEQUENCE type
 pub const UCI_OnPUSCH = struct {
     beta_offsets: ?root.UCI_OnPUSCH_BetaOffsets = null,
-    scaling: i64 = 0,
+    scaling: UCI_OnPUSCH_Scaling = @as(UCI_OnPUSCH_Scaling, .f0p5),
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
@@ -33,11 +53,12 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const UCI_OnPUSCH) runtime.Error!void
         b.setPath("UCI_OnPUSCH.betaOffsets");
         if (v.beta_offsets) |*val| {
             runtime.ignore(val);
-            try root.encode_UCI_OnPUSCH_BetaOffsets(b, &val.*);
+            try internal.encode_UCI_OnPUSCH_BetaOffsets(b, &val.*);
         }
     }
     b.setPath("UCI_OnPUSCH.scaling");
-    try b.encodeEnumerated(@as(i64, v.scaling), 4);
+    const _enum_int_513: i64 = @intFromEnum(v.scaling);
+    try b.encodeEnumerated(_enum_int_513, 4);
 }
 
 pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!UCI_OnPUSCH {
@@ -48,12 +69,12 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!UCI_OnPUSCH {
     const _p_0 = try b.decodeBoolean();
     if (_p_0) {
         b.setPath("UCI_OnPUSCH.betaOffsets");
-        v.beta_offsets = try root.decode_UCI_OnPUSCH_BetaOffsets(b);
+        v.beta_offsets = try internal.decode_UCI_OnPUSCH_BetaOffsets(b);
     } else {
         v.beta_offsets = null;
     }
     b.setPath("UCI_OnPUSCH.scaling");
-    v.scaling = try b.decodeEnumerated(4);
+    v.scaling = @enumFromInt(try b.decodeEnumerated(4));
     return v;
 }
 

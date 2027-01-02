@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // MeasObjectGERAN is a SEQUENCE type
 pub const MeasObjectGERAN = struct {
@@ -14,20 +15,37 @@ pub const MeasObjectGERAN = struct {
     unknown_extension_raw: runtime.BitString = .{},
     pub fn useTypedExtensions(self: *@This()) void { self.unknown_extension_raw = .{}; }
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
@@ -39,10 +57,10 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const MeasObjectGERAN) runtime.Error!
     try b.encodeBoolean(!v.ncc_permitted.eql(runtime.BitString{ .data = &.{ 0xff }, .bit_len = 8 }));
     try b.encodeBoolean(v.cell_for_which_to_report_cgi != null);
     b.setPath("MeasObjectGERAN.carrierFreqs");
-    try root.encode_CarrierFreqsGERAN(b, &v.carrier_freqs);
+    try internal.encode_CarrierFreqsGERAN(b, &v.carrier_freqs);
     if (v.offset_freq != @as(root.Q_OffsetRangeInterRAT, 0)) {
         b.setPath("MeasObjectGERAN.offsetFreq");
-        try root.encode_Q_OffsetRangeInterRAT(b, &v.offset_freq);
+        try internal.encode_Q_OffsetRangeInterRAT(b, &v.offset_freq);
     }
     if (!v.ncc_permitted.eql(runtime.BitString{ .data = &.{ 0xff }, .bit_len = 8 })) {
         b.setPath("MeasObjectGERAN.ncc-Permitted");
@@ -52,7 +70,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const MeasObjectGERAN) runtime.Error!
         b.setPath("MeasObjectGERAN.cellForWhichToReportCGI");
         if (v.cell_for_which_to_report_cgi) |*val| {
             runtime.ignore(val);
-            try root.encode_PhysCellIdGERAN(b, &val.*);
+            try internal.encode_PhysCellIdGERAN(b, &val.*);
         }
     }
     if (has_extensions) {
@@ -90,10 +108,10 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!MeasObjectGERAN {
     const _p_2 = try b.decodeBoolean();
     const _p_3 = try b.decodeBoolean();
     b.setPath("MeasObjectGERAN.carrierFreqs");
-    v.carrier_freqs = try root.decode_CarrierFreqsGERAN(b);
+    v.carrier_freqs = try internal.decode_CarrierFreqsGERAN(b);
     if (_p_1) {
         b.setPath("MeasObjectGERAN.offsetFreq");
-        v.offset_freq = try root.decode_Q_OffsetRangeInterRAT(b);
+        v.offset_freq = try internal.decode_Q_OffsetRangeInterRAT(b);
     } else {
         v.offset_freq = @as(root.Q_OffsetRangeInterRAT, 0);
     }
@@ -105,7 +123,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!MeasObjectGERAN {
     }
     if (_p_3) {
         b.setPath("MeasObjectGERAN.cellForWhichToReportCGI");
-        v.cell_for_which_to_report_cgi = try root.decode_PhysCellIdGERAN(b);
+        v.cell_for_which_to_report_cgi = try internal.decode_PhysCellIdGERAN(b);
     } else {
         v.cell_for_which_to_report_cgi = null;
     }

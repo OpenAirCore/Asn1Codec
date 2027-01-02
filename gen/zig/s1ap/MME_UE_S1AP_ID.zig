@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // MME_UE_S1AP_ID is an INTEGER type
 pub const MME_UE_S1AP_ID = i64;

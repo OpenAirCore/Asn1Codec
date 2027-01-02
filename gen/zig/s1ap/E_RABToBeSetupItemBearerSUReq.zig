@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // E_RABToBeSetupItemBearerSUReq is a SEQUENCE type
 pub const E_RABToBeSetupItemBearerSUReq = struct {
@@ -16,20 +17,37 @@ pub const E_RABToBeSetupItemBearerSUReq = struct {
     unknown_extension_raw: runtime.BitString = .{},
     pub fn useTypedExtensions(self: *@This()) void { self.unknown_extension_raw = .{}; }
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
@@ -39,20 +57,20 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const E_RABToBeSetupItemBearerSUReq) 
     try b.encodeBoolean(has_extensions);
     try b.encodeBoolean(v.ie_extensions != null);
     b.setPath("E_RABToBeSetupItemBearerSUReq.e-RAB-ID");
-    try root.encode_E_RAB_ID(b, &v.e_rab_id);
+    try internal.encode_E_RAB_ID(b, &v.e_rab_id);
     b.setPath("E_RABToBeSetupItemBearerSUReq.e-RABlevelQoSParameters");
-    try root.encode_E_RABLevelQoSParameters(b, &v.e_ra_blevel_qo_s_parameters);
+    try internal.encode_E_RABLevelQoSParameters(b, &v.e_ra_blevel_qo_s_parameters);
     b.setPath("E_RABToBeSetupItemBearerSUReq.transportLayerAddress");
-    try root.encode_TransportLayerAddress(b, &v.transport_layer_address);
+    try internal.encode_TransportLayerAddress(b, &v.transport_layer_address);
     b.setPath("E_RABToBeSetupItemBearerSUReq.gTP-TEID");
-    try root.encode_GTP_TEID(b, &v.gtp_teid);
+    try internal.encode_GTP_TEID(b, &v.gtp_teid);
     b.setPath("E_RABToBeSetupItemBearerSUReq.nAS-PDU");
-    try root.encode_NAS_PDU(b, &v.nas_pdu);
+    try internal.encode_NAS_PDU(b, &v.nas_pdu);
     if (v.ie_extensions != null) {
         b.setPath("E_RABToBeSetupItemBearerSUReq.iE-Extensions");
         if (v.ie_extensions) |*val| {
             runtime.ignore(val);
-            try runtime.encodeList(b, root.E_RABToBeSetupItemBearerSUReqExtIEs, val.*, 1, root.maxProtocolExtensions, false, root.encode_E_RABToBeSetupItemBearerSUReqExtIEs);
+            try runtime.encodeList(b, root.E_RABToBeSetupItemBearerSUReqExtIEs, val.*, 1, root.maxProtocolExtensions, false, internal.encode_E_RABToBeSetupItemBearerSUReqExtIEs);
         }
     }
     if (has_extensions) {
@@ -88,18 +106,18 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!E_RABToBeSetupItemBearerSUR
     const has_extensions = try b.decodeBoolean();
     const _p_5 = try b.decodeBoolean();
     b.setPath("E_RABToBeSetupItemBearerSUReq.e-RAB-ID");
-    v.e_rab_id = try root.decode_E_RAB_ID(b);
+    v.e_rab_id = try internal.decode_E_RAB_ID(b);
     b.setPath("E_RABToBeSetupItemBearerSUReq.e-RABlevelQoSParameters");
-    v.e_ra_blevel_qo_s_parameters = try root.decode_E_RABLevelQoSParameters(b);
+    v.e_ra_blevel_qo_s_parameters = try internal.decode_E_RABLevelQoSParameters(b);
     b.setPath("E_RABToBeSetupItemBearerSUReq.transportLayerAddress");
-    v.transport_layer_address = try root.decode_TransportLayerAddress(b);
+    v.transport_layer_address = try internal.decode_TransportLayerAddress(b);
     b.setPath("E_RABToBeSetupItemBearerSUReq.gTP-TEID");
-    v.gtp_teid = try root.decode_GTP_TEID(b);
+    v.gtp_teid = try internal.decode_GTP_TEID(b);
     b.setPath("E_RABToBeSetupItemBearerSUReq.nAS-PDU");
-    v.nas_pdu = try root.decode_NAS_PDU(b);
+    v.nas_pdu = try internal.decode_NAS_PDU(b);
     if (_p_5) {
         b.setPath("E_RABToBeSetupItemBearerSUReq.iE-Extensions");
-        v.ie_extensions = try runtime.decodeList(b, root.E_RABToBeSetupItemBearerSUReqExtIEs, 1, root.maxProtocolExtensions, false, root.decode_E_RABToBeSetupItemBearerSUReqExtIEs);
+        v.ie_extensions = try runtime.decodeList(b, root.E_RABToBeSetupItemBearerSUReqExtIEs, 1, root.maxProtocolExtensions, false, internal.decode_E_RABToBeSetupItemBearerSUReqExtIEs);
     } else {
         v.ie_extensions = null;
     }
@@ -140,7 +158,7 @@ pub fn validateImpl(v: *const E_RABToBeSetupItemBearerSUReq) runtime.Error!void 
             for (items[0..item_i]) |prev| {
                 if (prev.id == item.id) return error.ConstraintViolation;
             }
-            root.validate_E_RABToBeSetupItemBearerSUReqExtIEs(&item) catch return error.ConstraintViolation;
+            internal.validate_E_RABToBeSetupItemBearerSUReqExtIEs(&item) catch return error.ConstraintViolation;
         }
     }
     return;

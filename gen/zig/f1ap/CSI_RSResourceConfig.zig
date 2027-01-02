@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // CSI_RSResourceConfig is a SEQUENCE type
 pub const CSI_RSResourceConfig = struct {
@@ -18,20 +19,37 @@ pub const CSI_RSResourceConfig = struct {
     unknown_extension_raw: runtime.BitString = .{},
     pub fn useTypedExtensions(self: *@This()) void { self.unknown_extension_raw = .{}; }
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
@@ -51,14 +69,14 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const CSI_RSResourceConfig) runtime.E
         b.setPath("CSI_RSResourceConfig.periodicCSI-RSResourceConfiguration");
         if (v.periodic_csi_rs_resource_configuration) |*val| {
             runtime.ignore(val);
-            try root.encode_NZP_CSI_RS_ResourceConfiguration(b, &val.*);
+            try internal.encode_NZP_CSI_RS_ResourceConfiguration(b, &val.*);
         }
     }
     if (v.sp_csi_rs_resource_configuration != null) {
         b.setPath("CSI_RSResourceConfig.spCSI-RSResourceConfiguration");
         if (v.sp_csi_rs_resource_configuration) |*val| {
             runtime.ignore(val);
-            try root.encode_NZP_CSI_RS_ResourceConfiguration(b, &val.*);
+            try internal.encode_NZP_CSI_RS_ResourceConfiguration(b, &val.*);
         }
     }
     if (v.csi_rs_resource_configuration_to_release_list != null) {
@@ -72,35 +90,35 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const CSI_RSResourceConfig) runtime.E
         b.setPath("CSI_RSResourceConfig.periodicCSI-RSResourceSetConfiguration");
         if (v.periodic_csi_rs_resource_set_configuration) |*val| {
             runtime.ignore(val);
-            try root.encode_NZP_CSI_RS_ResourceSetConfiguration(b, &val.*);
+            try internal.encode_NZP_CSI_RS_ResourceSetConfiguration(b, &val.*);
         }
     }
     if (v.sp_csi_rs_resource_set_configuration != null) {
         b.setPath("CSI_RSResourceConfig.spCSI-RSResourceSetConfiguration");
         if (v.sp_csi_rs_resource_set_configuration) |*val| {
             runtime.ignore(val);
-            try root.encode_NZP_CSI_RS_ResourceSetConfiguration(b, &val.*);
+            try internal.encode_NZP_CSI_RS_ResourceSetConfiguration(b, &val.*);
         }
     }
     if (v.periodic_csi_im_resource_configuration != null) {
         b.setPath("CSI_RSResourceConfig.periodicCSI-IMResourceConfiguration");
         if (v.periodic_csi_im_resource_configuration) |*val| {
             runtime.ignore(val);
-            try root.encode_CSI_IM_ResourceConfiguration(b, &val.*);
+            try internal.encode_CSI_IM_ResourceConfiguration(b, &val.*);
         }
     }
     if (v.sp_csi_im_resource_configuration != null) {
         b.setPath("CSI_RSResourceConfig.spCSI-IMResourceConfiguration");
         if (v.sp_csi_im_resource_configuration) |*val| {
             runtime.ignore(val);
-            try root.encode_CSI_IM_ResourceConfiguration(b, &val.*);
+            try internal.encode_CSI_IM_ResourceConfiguration(b, &val.*);
         }
     }
     if (v.ie_extensions != null) {
         b.setPath("CSI_RSResourceConfig.iE-Extensions");
         if (v.ie_extensions) |*val| {
             runtime.ignore(val);
-            try runtime.encodeList(b, root.CSI_RSResourceConfig_ExtIEs, val.*, 1, root.maxProtocolExtensions, false, root.encode_CSI_RSResourceConfig_ExtIEs);
+            try runtime.encodeList(b, root.CSI_RSResourceConfig_ExtIEs, val.*, 1, root.maxProtocolExtensions, false, internal.encode_CSI_RSResourceConfig_ExtIEs);
         }
     }
     if (has_extensions) {
@@ -144,13 +162,13 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!CSI_RSResourceConfig {
     const _p_7 = try b.decodeBoolean();
     if (_p_0) {
         b.setPath("CSI_RSResourceConfig.periodicCSI-RSResourceConfiguration");
-        v.periodic_csi_rs_resource_configuration = try root.decode_NZP_CSI_RS_ResourceConfiguration(b);
+        v.periodic_csi_rs_resource_configuration = try internal.decode_NZP_CSI_RS_ResourceConfiguration(b);
     } else {
         v.periodic_csi_rs_resource_configuration = null;
     }
     if (_p_1) {
         b.setPath("CSI_RSResourceConfig.spCSI-RSResourceConfiguration");
-        v.sp_csi_rs_resource_configuration = try root.decode_NZP_CSI_RS_ResourceConfiguration(b);
+        v.sp_csi_rs_resource_configuration = try internal.decode_NZP_CSI_RS_ResourceConfiguration(b);
     } else {
         v.sp_csi_rs_resource_configuration = null;
     }
@@ -162,31 +180,31 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!CSI_RSResourceConfig {
     }
     if (_p_3) {
         b.setPath("CSI_RSResourceConfig.periodicCSI-RSResourceSetConfiguration");
-        v.periodic_csi_rs_resource_set_configuration = try root.decode_NZP_CSI_RS_ResourceSetConfiguration(b);
+        v.periodic_csi_rs_resource_set_configuration = try internal.decode_NZP_CSI_RS_ResourceSetConfiguration(b);
     } else {
         v.periodic_csi_rs_resource_set_configuration = null;
     }
     if (_p_4) {
         b.setPath("CSI_RSResourceConfig.spCSI-RSResourceSetConfiguration");
-        v.sp_csi_rs_resource_set_configuration = try root.decode_NZP_CSI_RS_ResourceSetConfiguration(b);
+        v.sp_csi_rs_resource_set_configuration = try internal.decode_NZP_CSI_RS_ResourceSetConfiguration(b);
     } else {
         v.sp_csi_rs_resource_set_configuration = null;
     }
     if (_p_5) {
         b.setPath("CSI_RSResourceConfig.periodicCSI-IMResourceConfiguration");
-        v.periodic_csi_im_resource_configuration = try root.decode_CSI_IM_ResourceConfiguration(b);
+        v.periodic_csi_im_resource_configuration = try internal.decode_CSI_IM_ResourceConfiguration(b);
     } else {
         v.periodic_csi_im_resource_configuration = null;
     }
     if (_p_6) {
         b.setPath("CSI_RSResourceConfig.spCSI-IMResourceConfiguration");
-        v.sp_csi_im_resource_configuration = try root.decode_CSI_IM_ResourceConfiguration(b);
+        v.sp_csi_im_resource_configuration = try internal.decode_CSI_IM_ResourceConfiguration(b);
     } else {
         v.sp_csi_im_resource_configuration = null;
     }
     if (_p_7) {
         b.setPath("CSI_RSResourceConfig.iE-Extensions");
-        v.ie_extensions = try runtime.decodeList(b, root.CSI_RSResourceConfig_ExtIEs, 1, root.maxProtocolExtensions, false, root.decode_CSI_RSResourceConfig_ExtIEs);
+        v.ie_extensions = try runtime.decodeList(b, root.CSI_RSResourceConfig_ExtIEs, 1, root.maxProtocolExtensions, false, internal.decode_CSI_RSResourceConfig_ExtIEs);
     } else {
         v.ie_extensions = null;
     }

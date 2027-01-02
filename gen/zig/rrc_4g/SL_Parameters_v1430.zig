@@ -3,33 +3,59 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
+
+pub const SL_Parameters_v1430_ZoneBasedPoolSelection_r14 = enum(i64) { supported = 0, };
+pub const SL_Parameters_v1430_Ue_AutonomousWithFullSensing_r14 = enum(i64) { supported = 0, };
+pub const SL_Parameters_v1430_Ue_AutonomousWithPartialSensing_r14 = enum(i64) { supported = 0, };
+pub const SL_Parameters_v1430_Sl_CongestionControl_r14 = enum(i64) { supported = 0, };
+pub const SL_Parameters_v1430_V2x_TxWithShortResvInterval_r14 = enum(i64) { supported = 0, };
+pub const SL_Parameters_v1430_V2x_nonAdjacentPSCCH_PSSCH_r14 = enum(i64) { supported = 0, };
+pub const SL_Parameters_v1430_Slss_TxRx_r14 = enum(i64) { supported = 0, };
 
 // SL_Parameters_v1430 is a SEQUENCE type
 pub const SL_Parameters_v1430 = struct {
-    zone_based_pool_selection_r14: ?i64 = null,
-    ue_autonomous_with_full_sensing_r14: ?i64 = null,
-    ue_autonomous_with_partial_sensing_r14: ?i64 = null,
-    sl_congestion_control_r14: ?i64 = null,
-    v2x_tx_with_short_resv_interval_r14: ?i64 = null,
+    zone_based_pool_selection_r14: ?SL_Parameters_v1430_ZoneBasedPoolSelection_r14 = null,
+    ue_autonomous_with_full_sensing_r14: ?SL_Parameters_v1430_Ue_AutonomousWithFullSensing_r14 = null,
+    ue_autonomous_with_partial_sensing_r14: ?SL_Parameters_v1430_Ue_AutonomousWithPartialSensing_r14 = null,
+    sl_congestion_control_r14: ?SL_Parameters_v1430_Sl_CongestionControl_r14 = null,
+    v2x_tx_with_short_resv_interval_r14: ?SL_Parameters_v1430_V2x_TxWithShortResvInterval_r14 = null,
     v2x_number_tx_rx_timing_r14: ?i64 = null,
-    v2x_non_adjacent_pscch_pssch_r14: ?i64 = null,
-    slss_tx_rx_r14: ?i64 = null,
+    v2x_non_adjacent_pscch_pssch_r14: ?SL_Parameters_v1430_V2x_nonAdjacentPSCCH_PSSCH_r14 = null,
+    slss_tx_rx_r14: ?SL_Parameters_v1430_Slss_TxRx_r14 = null,
     v2x_supported_band_combination_list_r14: ?root.V2X_SupportedBandCombination_r14 = null,
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
@@ -48,35 +74,40 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const SL_Parameters_v1430) runtime.Er
         b.setPath("SL_Parameters_v1430.zoneBasedPoolSelection-r14");
         if (v.zone_based_pool_selection_r14) |*val| {
             runtime.ignore(val);
-            try b.encodeEnumerated(@as(i64, val.*), 1);
+            const _enum_int_1203: i64 = @intFromEnum(val.*);
+            try b.encodeEnumerated(_enum_int_1203, 1);
         }
     }
     if (v.ue_autonomous_with_full_sensing_r14 != null) {
         b.setPath("SL_Parameters_v1430.ue-AutonomousWithFullSensing-r14");
         if (v.ue_autonomous_with_full_sensing_r14) |*val| {
             runtime.ignore(val);
-            try b.encodeEnumerated(@as(i64, val.*), 1);
+            const _enum_int_1204: i64 = @intFromEnum(val.*);
+            try b.encodeEnumerated(_enum_int_1204, 1);
         }
     }
     if (v.ue_autonomous_with_partial_sensing_r14 != null) {
         b.setPath("SL_Parameters_v1430.ue-AutonomousWithPartialSensing-r14");
         if (v.ue_autonomous_with_partial_sensing_r14) |*val| {
             runtime.ignore(val);
-            try b.encodeEnumerated(@as(i64, val.*), 1);
+            const _enum_int_1205: i64 = @intFromEnum(val.*);
+            try b.encodeEnumerated(_enum_int_1205, 1);
         }
     }
     if (v.sl_congestion_control_r14 != null) {
         b.setPath("SL_Parameters_v1430.sl-CongestionControl-r14");
         if (v.sl_congestion_control_r14) |*val| {
             runtime.ignore(val);
-            try b.encodeEnumerated(@as(i64, val.*), 1);
+            const _enum_int_1206: i64 = @intFromEnum(val.*);
+            try b.encodeEnumerated(_enum_int_1206, 1);
         }
     }
     if (v.v2x_tx_with_short_resv_interval_r14 != null) {
         b.setPath("SL_Parameters_v1430.v2x-TxWithShortResvInterval-r14");
         if (v.v2x_tx_with_short_resv_interval_r14) |*val| {
             runtime.ignore(val);
-            try b.encodeEnumerated(@as(i64, val.*), 1);
+            const _enum_int_1207: i64 = @intFromEnum(val.*);
+            try b.encodeEnumerated(_enum_int_1207, 1);
         }
     }
     if (v.v2x_number_tx_rx_timing_r14 != null) {
@@ -90,21 +121,23 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const SL_Parameters_v1430) runtime.Er
         b.setPath("SL_Parameters_v1430.v2x-nonAdjacentPSCCH-PSSCH-r14");
         if (v.v2x_non_adjacent_pscch_pssch_r14) |*val| {
             runtime.ignore(val);
-            try b.encodeEnumerated(@as(i64, val.*), 1);
+            const _enum_int_1208: i64 = @intFromEnum(val.*);
+            try b.encodeEnumerated(_enum_int_1208, 1);
         }
     }
     if (v.slss_tx_rx_r14 != null) {
         b.setPath("SL_Parameters_v1430.slss-TxRx-r14");
         if (v.slss_tx_rx_r14) |*val| {
             runtime.ignore(val);
-            try b.encodeEnumerated(@as(i64, val.*), 1);
+            const _enum_int_1209: i64 = @intFromEnum(val.*);
+            try b.encodeEnumerated(_enum_int_1209, 1);
         }
     }
     if (v.v2x_supported_band_combination_list_r14 != null) {
         b.setPath("SL_Parameters_v1430.v2x-SupportedBandCombinationList-r14");
         if (v.v2x_supported_band_combination_list_r14) |*val| {
             runtime.ignore(val);
-            try root.encode_V2X_SupportedBandCombination_r14(b, &val.*);
+            try internal.encode_V2X_SupportedBandCombination_r14(b, &val.*);
         }
     }
 }
@@ -125,31 +158,31 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SL_Parameters_v1430 {
     const _p_8 = try b.decodeBoolean();
     if (_p_0) {
         b.setPath("SL_Parameters_v1430.zoneBasedPoolSelection-r14");
-        v.zone_based_pool_selection_r14 = try b.decodeEnumerated(1);
+        v.zone_based_pool_selection_r14 = @enumFromInt(try b.decodeEnumerated(1));
     } else {
         v.zone_based_pool_selection_r14 = null;
     }
     if (_p_1) {
         b.setPath("SL_Parameters_v1430.ue-AutonomousWithFullSensing-r14");
-        v.ue_autonomous_with_full_sensing_r14 = try b.decodeEnumerated(1);
+        v.ue_autonomous_with_full_sensing_r14 = @enumFromInt(try b.decodeEnumerated(1));
     } else {
         v.ue_autonomous_with_full_sensing_r14 = null;
     }
     if (_p_2) {
         b.setPath("SL_Parameters_v1430.ue-AutonomousWithPartialSensing-r14");
-        v.ue_autonomous_with_partial_sensing_r14 = try b.decodeEnumerated(1);
+        v.ue_autonomous_with_partial_sensing_r14 = @enumFromInt(try b.decodeEnumerated(1));
     } else {
         v.ue_autonomous_with_partial_sensing_r14 = null;
     }
     if (_p_3) {
         b.setPath("SL_Parameters_v1430.sl-CongestionControl-r14");
-        v.sl_congestion_control_r14 = try b.decodeEnumerated(1);
+        v.sl_congestion_control_r14 = @enumFromInt(try b.decodeEnumerated(1));
     } else {
         v.sl_congestion_control_r14 = null;
     }
     if (_p_4) {
         b.setPath("SL_Parameters_v1430.v2x-TxWithShortResvInterval-r14");
-        v.v2x_tx_with_short_resv_interval_r14 = try b.decodeEnumerated(1);
+        v.v2x_tx_with_short_resv_interval_r14 = @enumFromInt(try b.decodeEnumerated(1));
     } else {
         v.v2x_tx_with_short_resv_interval_r14 = null;
     }
@@ -161,19 +194,19 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SL_Parameters_v1430 {
     }
     if (_p_6) {
         b.setPath("SL_Parameters_v1430.v2x-nonAdjacentPSCCH-PSSCH-r14");
-        v.v2x_non_adjacent_pscch_pssch_r14 = try b.decodeEnumerated(1);
+        v.v2x_non_adjacent_pscch_pssch_r14 = @enumFromInt(try b.decodeEnumerated(1));
     } else {
         v.v2x_non_adjacent_pscch_pssch_r14 = null;
     }
     if (_p_7) {
         b.setPath("SL_Parameters_v1430.slss-TxRx-r14");
-        v.slss_tx_rx_r14 = try b.decodeEnumerated(1);
+        v.slss_tx_rx_r14 = @enumFromInt(try b.decodeEnumerated(1));
     } else {
         v.slss_tx_rx_r14 = null;
     }
     if (_p_8) {
         b.setPath("SL_Parameters_v1430.v2x-SupportedBandCombinationList-r14");
-        v.v2x_supported_band_combination_list_r14 = try root.decode_V2X_SupportedBandCombination_r14(b);
+        v.v2x_supported_band_combination_list_r14 = try internal.decode_V2X_SupportedBandCombination_r14(b);
     } else {
         v.v2x_supported_band_combination_list_r14 = null;
     }

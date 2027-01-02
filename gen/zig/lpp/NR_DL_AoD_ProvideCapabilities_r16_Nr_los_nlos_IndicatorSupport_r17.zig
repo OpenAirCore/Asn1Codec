@@ -3,29 +3,47 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // NR_DL_AoD_ProvideCapabilities_r16_Nr_los_nlos_IndicatorSupport_r17 is a SEQUENCE type
 pub const NR_DL_AoD_ProvideCapabilities_r16_Nr_los_nlos_IndicatorSupport_r17 = struct {
-    type_r17: root.LOS_NLOS_IndicatorType2_r17 = 0,
-    granularity_r17: root.LOS_NLOS_IndicatorGranularity2_r17 = 0,
+    type_r17: root.LOS_NLOS_IndicatorType2_r17 = @as(root.LOS_NLOS_IndicatorType2_r17, .hardvalue),
+    granularity_r17: root.LOS_NLOS_IndicatorGranularity2_r17 = @as(root.LOS_NLOS_IndicatorGranularity2_r17, .trpspecific),
     unknown_extension_payloads: []?[]u8 = &.{},
     unknown_extension_raw: runtime.BitString = .{},
     pub fn useTypedExtensions(self: *@This()) void { self.unknown_extension_raw = .{}; }
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
@@ -34,9 +52,9 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const NR_DL_AoD_ProvideCapabilities_r
     const has_extensions: bool = v.unknown_extension_payloads.len > 0 or v.unknown_extension_raw.bit_len > 0;
     try b.encodeBoolean(has_extensions);
     b.setPath("NR_DL_AoD_ProvideCapabilities_r16_Nr_los_nlos_IndicatorSupport_r17.type-r17");
-    try root.encode_LOS_NLOS_IndicatorType2_r17(b, &v.type_r17);
+    try internal.encode_LOS_NLOS_IndicatorType2_r17(b, &v.type_r17);
     b.setPath("NR_DL_AoD_ProvideCapabilities_r16_Nr_los_nlos_IndicatorSupport_r17.granularity-r17");
-    try root.encode_LOS_NLOS_IndicatorGranularity2_r17(b, &v.granularity_r17);
+    try internal.encode_LOS_NLOS_IndicatorGranularity2_r17(b, &v.granularity_r17);
     if (has_extensions) {
         if (v.unknown_extension_raw.bit_len > 0) {
             try b.writeBitStringRaw(v.unknown_extension_raw);
@@ -69,9 +87,9 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!NR_DL_AoD_ProvideCapabiliti
     var v: NR_DL_AoD_ProvideCapabilities_r16_Nr_los_nlos_IndicatorSupport_r17 = .{};
     const has_extensions = try b.decodeBoolean();
     b.setPath("NR_DL_AoD_ProvideCapabilities_r16_Nr_los_nlos_IndicatorSupport_r17.type-r17");
-    v.type_r17 = try root.decode_LOS_NLOS_IndicatorType2_r17(b);
+    v.type_r17 = try internal.decode_LOS_NLOS_IndicatorType2_r17(b);
     b.setPath("NR_DL_AoD_ProvideCapabilities_r16_Nr_los_nlos_IndicatorSupport_r17.granularity-r17");
-    v.granularity_r17 = try root.decode_LOS_NLOS_IndicatorGranularity2_r17(b);
+    v.granularity_r17 = try internal.decode_LOS_NLOS_IndicatorGranularity2_r17(b);
     v.unknown_extension_payloads = &.{};
     v.unknown_extension_raw = .{};
     if (has_extensions) {

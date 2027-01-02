@@ -3,18 +3,24 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // WLANBand is an ENUMERATED type
-pub const WLANBand = i64;
+pub const WLANBand = enum(i64) {
+    band2dot4 = 0,
+    band5 = 1,
+    _,
+};
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const WLANBand) runtime.Error!void {
     b.setPath("WLANBand");
-    if (v.* < 2) {
+    const _int: i64 = @intFromEnum(v.*);
+    if (_int < 2) {
         try b.encodeBoolean(false);
-        try b.encodeConstrainedInt(v.*, 0, 1);
+        try b.encodeConstrainedInt(_int, 0, 1);
     } else {
         try b.encodeBoolean(true);
-        try b.encodeNormallySmallLength(v.* - 2);
+        try b.encodeNormallySmallLength(_int - 2);
     }
 }
 
@@ -25,9 +31,15 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!WLANBand {
     const ext = try b.decodeBoolean();
     if (ext) {
         const ns = try b.decodeNormallySmallLength();
-        return 2 + ns;
+        const _raw = std.math.add(i64, 2, ns) catch return b.fail(error.ConstraintViolation);
+        return @enumFromInt(_raw);
     }
-    return try b.decodeConstrainedInt(0, 1);
+    const _raw = try b.decodeConstrainedInt(0, 1);
+    return switch (_raw) {
+        0 => .band2dot4,
+        1 => .band5,
+        else => return b.fail(error.InvalidEnum),
+    };
 }
 
 pub fn validateImpl(v: *const WLANBand) runtime.Error!void { _ = v; }

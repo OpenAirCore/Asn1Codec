@@ -97,8 +97,15 @@ type zigEntry struct {
 }
 
 type zigConstDef struct {
-	name  string
-	value string
+	name        string
+	value       string
+	enumType    string
+	enumVariant string
+}
+
+type zigInlineEnum struct {
+	name string
+	typ  ast.Type
 }
 
 type zigGen struct {
@@ -118,6 +125,7 @@ type zigGen struct {
 	choiceFields  map[string][]zigValueChoiceField // by class field choice type name
 	allFieldNames map[string]map[string]bool       // for diagnostics? not needed
 	fileNames     map[string]string
+	inlineEnums   map[string][]zigInlineEnum
 	tmpSeq        int
 }
 
@@ -139,6 +147,7 @@ func newZigGen(mod *ast.Module, opts Options, encoding string) *zigGen {
 		constSet:      make(map[string]bool),
 		allFieldNames: make(map[string]map[string]bool),
 		fileNames:     make(map[string]string),
+		inlineEnums:   make(map[string][]zigInlineEnum),
 	}
 }
 
@@ -271,12 +280,14 @@ func (z *zigGen) build() {
 	}
 	z.emitConstantsFile()
 	z.emitRootFile()
+	z.emitInternalFile()
 }
 
 func (z *zigGen) assignFileNames() {
 	used := map[string]bool{
 		strings.ToLower("root"):          true,
 		strings.ToLower("zzz_constants"): true,
+		strings.ToLower("_internal"):     true,
 	}
 	for _, name := range z.order {
 		base := semantic.SanitizeGoIdent(name)
@@ -396,6 +407,84 @@ func zigTypeRefQ(name string) string {
 		return "runtime.UnsupportedValue"
 	}
 	return "root." + zigTypeRef(name)
+}
+
+func zigEnumVariantName(value string) string {
+	return toZigFieldName(semantic.ToGoExportedName(value))
+}
+
+func (z *zigGen) enumVariantNames(t *ast.Type) []string {
+	if t == nil {
+		return nil
+	}
+	used := map[string]bool{}
+	out := make([]string, len(t.EnumValues))
+	for i, value := range t.EnumValues {
+		base := zigEnumVariantName(value)
+		name := base
+		for used[name] {
+			name = name + "_2"
+		}
+		used[name] = true
+		out[i] = name
+	}
+	return out
+}
+
+func (z *zigGen) zigInlineEnumTypeExpr(t *ast.Type) string {
+	variants := z.enumVariantNames(t)
+	var b strings.Builder
+	b.WriteString("enum(i64) { ")
+	for i, variant := range variants {
+		fmt.Fprintf(&b, "%s = %d, ", variant, i)
+	}
+	if t != nil && t.Extensible {
+		b.WriteString("_, ")
+	}
+	b.WriteString("}")
+	return b.String()
+}
+
+func (z *zigGen) inlineEnumTypeName(ownerName, fieldGoName string) string {
+	return zigIdent(ownerName + "_" + fieldGoName)
+}
+
+func (z *zigGen) registerInlineEnum(ownerName, typeName string, t *ast.Type) {
+	if t == nil {
+		return
+	}
+	for _, existing := range z.inlineEnums[ownerName] {
+		if existing.name == typeName {
+			return
+		}
+	}
+	z.inlineEnums[ownerName] = append(z.inlineEnums[ownerName], zigInlineEnum{name: typeName, typ: *t})
+}
+
+func (z *zigGen) emitInlineEnumDecls(b *zbuf, ownerName string) {
+	decls := z.inlineEnums[ownerName]
+	if len(decls) == 0 {
+		return
+	}
+	for _, decl := range decls {
+		b.add("pub const %s = %s;", decl.name, z.zigInlineEnumTypeExpr(&decl.typ))
+	}
+	b.add("")
+}
+
+func (z *zigGen) zigEnumDefaultExpr(typeExpr string, t *ast.Type) string {
+	variants := z.enumVariantNames(t)
+	if len(variants) > 0 {
+		return fmt.Sprintf("@as(%s, .%s)", typeExpr, variants[0])
+	}
+	return fmt.Sprintf("@as(%s, @enumFromInt(0))", typeExpr)
+}
+
+func normalizeRootTypeExpr(typeName string) string {
+	if strings.HasPrefix(typeName, "root.") || strings.HasPrefix(typeName, "runtime.") {
+		return typeName
+	}
+	return "root." + zigTypeRef(typeName)
 }
 
 var zigKeywords = map[string]bool{
@@ -613,7 +702,9 @@ func (z *zigGen) zigTypeOfAst(t ast.Type, ownerName, fieldGoName string) string 
 	case ast.KindBitString:
 		return "runtime.BitString"
 	case ast.KindEnumerated:
-		return "i64"
+		typeName := z.inlineEnumTypeName(ownerName, fieldGoName)
+		z.registerInlineEnum(ownerName, typeName, &t)
+		return typeName
 	case ast.KindObjectIdentifier:
 		return "[]u8"
 	case ast.KindPrintableString, ast.KindVisibleString, ast.KindUTF8String, ast.KindIA5String, ast.KindNumericString:
@@ -698,7 +789,9 @@ func (z *zigGen) zigDefaultValueForTypeName(typeName string, t *ast.Type) string
 					return ".{ .none = {} }"
 				case ast.KindSequenceOf:
 					return "&.{}"
-				case ast.KindInteger, ast.KindEnumerated, ast.KindClassRef:
+				case ast.KindEnumerated:
+					return z.zigEnumDefaultExpr(normalizeRootTypeExpr(typeName), e.assignment.Type)
+				case ast.KindInteger, ast.KindClassRef:
 					return "0"
 				case ast.KindBoolean:
 					return "false"
@@ -745,7 +838,9 @@ func (z *zigGen) defaultForNamedType(name string) string {
 			return ".{ .none = {} }"
 		case ast.KindSequenceOf, ast.KindOctetString, ast.KindObjectIdentifier:
 			return "&.{}"
-		case ast.KindInteger, ast.KindEnumerated, ast.KindClassRef:
+		case ast.KindEnumerated:
+			return z.zigEnumDefaultExpr("root."+zigTypeRef(name), semA.Type)
+		case ast.KindInteger, ast.KindClassRef:
 			return "0"
 		case ast.KindBoolean:
 			return "false"
@@ -783,9 +878,10 @@ func (z *zigGen) zigDefaultValueExpr(f ast.Field, ownerName string, zi zigFieldI
 			return "false", true
 		}
 	case ast.KindEnumerated:
+		variants := z.enumVariantNames(&f.Type)
 		for i, name := range f.Type.EnumValues {
-			if name == val {
-				return fmt.Sprintf("@as(%s, %d)", fieldType, i), true
+			if name == val && i < len(variants) {
+				return fmt.Sprintf("@as(%s, .%s)", fieldType, variants[i]), true
 			}
 		}
 	case ast.KindBitString:
@@ -808,9 +904,10 @@ func (z *zigGen) zigDefaultValueExpr(f ast.Field, ownerName string, zi zigFieldI
 		}
 		switch ref.Type.Kind {
 		case ast.KindEnumerated:
+			variants := z.enumVariantNames(ref.Type)
 			for i, name := range ref.Type.EnumValues {
-				if name == val {
-					return fmt.Sprintf("@as(%s, %d)", fieldType, i), true
+				if name == val && i < len(variants) {
+					return fmt.Sprintf("@as(%s, .%s)", fieldType, variants[i]), true
 				}
 			}
 		case ast.KindInteger:
@@ -855,7 +952,13 @@ func (z *zigGen) fieldDefaultExpr(zi zigFieldInfo, t ast.Type, baseType string) 
 		return "&.{}"
 	}
 	switch t.Kind {
-	case ast.KindInteger, ast.KindEnumerated:
+	case ast.KindEnumerated:
+		variants := z.enumVariantNames(&t)
+		if len(variants) > 0 {
+			return fmt.Sprintf("@as(%s, .%s)", baseType, variants[0])
+		}
+		return fmt.Sprintf("@as(%s, @enumFromInt(0))", baseType)
+	case ast.KindInteger:
 		return "0"
 	case ast.KindBoolean:
 		return "false"

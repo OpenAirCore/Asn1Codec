@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // MBS_SessionInformation_Item is a SEQUENCE type
 pub const MBS_SessionInformation_Item = struct {
@@ -14,20 +15,37 @@ pub const MBS_SessionInformation_Item = struct {
     unknown_extension_raw: runtime.BitString = .{},
     pub fn useTypedExtensions(self: *@This()) void { self.unknown_extension_raw = .{}; }
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
@@ -39,26 +57,26 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const MBS_SessionInformation_Item) ru
     try b.encodeBoolean(v.active_mbs_sessio_information != null);
     try b.encodeBoolean(v.ie_extensions != null);
     b.setPath("MBS_SessionInformation_Item.mBS-Session-ID");
-    try root.encode_MBS_Session_ID(b, &v.mbs_session_id);
+    try internal.encode_MBS_Session_ID(b, &v.mbs_session_id);
     if (v.mbs_area_session_id != null) {
         b.setPath("MBS_SessionInformation_Item.mBS-Area-Session-ID");
         if (v.mbs_area_session_id) |*val| {
             runtime.ignore(val);
-            try root.encode_MBS_Area_Session_ID(b, &val.*);
+            try internal.encode_MBS_Area_Session_ID(b, &val.*);
         }
     }
     if (v.active_mbs_sessio_information != null) {
         b.setPath("MBS_SessionInformation_Item.active-MBS-SessioInformation");
         if (v.active_mbs_sessio_information) |*val| {
             runtime.ignore(val);
-            try root.encode_Active_MBS_SessionInformation(b, &val.*);
+            try internal.encode_Active_MBS_SessionInformation(b, &val.*);
         }
     }
     if (v.ie_extensions != null) {
         b.setPath("MBS_SessionInformation_Item.iE-Extensions");
         if (v.ie_extensions) |*val| {
             runtime.ignore(val);
-            try runtime.encodeList(b, root.MBS_SessionInformation_Item_ExtIEs, val.*, 1, root.maxProtocolExtensions, false, root.encode_MBS_SessionInformation_Item_ExtIEs);
+            try runtime.encodeList(b, root.MBS_SessionInformation_Item_ExtIEs, val.*, 1, root.maxProtocolExtensions, false, internal.encode_MBS_SessionInformation_Item_ExtIEs);
         }
     }
     if (has_extensions) {
@@ -96,22 +114,22 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!MBS_SessionInformation_Item
     const _p_2 = try b.decodeBoolean();
     const _p_3 = try b.decodeBoolean();
     b.setPath("MBS_SessionInformation_Item.mBS-Session-ID");
-    v.mbs_session_id = try root.decode_MBS_Session_ID(b);
+    v.mbs_session_id = try internal.decode_MBS_Session_ID(b);
     if (_p_1) {
         b.setPath("MBS_SessionInformation_Item.mBS-Area-Session-ID");
-        v.mbs_area_session_id = try root.decode_MBS_Area_Session_ID(b);
+        v.mbs_area_session_id = try internal.decode_MBS_Area_Session_ID(b);
     } else {
         v.mbs_area_session_id = null;
     }
     if (_p_2) {
         b.setPath("MBS_SessionInformation_Item.active-MBS-SessioInformation");
-        v.active_mbs_sessio_information = try root.decode_Active_MBS_SessionInformation(b);
+        v.active_mbs_sessio_information = try internal.decode_Active_MBS_SessionInformation(b);
     } else {
         v.active_mbs_sessio_information = null;
     }
     if (_p_3) {
         b.setPath("MBS_SessionInformation_Item.iE-Extensions");
-        v.ie_extensions = try runtime.decodeList(b, root.MBS_SessionInformation_Item_ExtIEs, 1, root.maxProtocolExtensions, false, root.decode_MBS_SessionInformation_Item_ExtIEs);
+        v.ie_extensions = try runtime.decodeList(b, root.MBS_SessionInformation_Item_ExtIEs, 1, root.maxProtocolExtensions, false, internal.decode_MBS_SessionInformation_Item_ExtIEs);
     } else {
         v.ie_extensions = null;
     }
@@ -152,7 +170,7 @@ pub fn validateImpl(v: *const MBS_SessionInformation_Item) runtime.Error!void {
             for (items[0..item_i]) |prev| {
                 if (prev.id == item.id) return error.ConstraintViolation;
             }
-            root.validate_MBS_SessionInformation_Item_ExtIEs(&item) catch return error.ConstraintViolation;
+            internal.validate_MBS_SessionInformation_Item_ExtIEs(&item) catch return error.ConstraintViolation;
         }
     }
     return;

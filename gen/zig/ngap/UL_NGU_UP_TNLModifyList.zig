@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // UL_NGU_UP_TNLModifyList is a SEQUENCE OF type
 pub const UL_NGU_UP_TNLModifyList = []root.UL_NGU_UP_TNLModifyItem;
@@ -11,7 +12,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const UL_NGU_UP_TNLModifyList) runtim
     b.setPath("UL_NGU_UP_TNLModifyList");
     try runtime.encodeList(b, root.UL_NGU_UP_TNLModifyItem, v.*, 1, root.maxnoofMultiConnectivity, false, struct {
         fn item(enc: *runtime.Encoder, item_val: *const root.UL_NGU_UP_TNLModifyItem) runtime.Error!void {
-            try root.encode_UL_NGU_UP_TNLModifyItem(enc, &item_val.*);
+            try internal.encode_UL_NGU_UP_TNLModifyItem(enc, &item_val.*);
         }
     }.item);
 }
@@ -22,7 +23,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!UL_NGU_UP_TNLModifyList {
     b.setPath("UL_NGU_UP_TNLModifyList");
     return try runtime.decodeList(b, root.UL_NGU_UP_TNLModifyItem, 1, root.maxnoofMultiConnectivity, false, struct {
         fn item(dec: *runtime.Decoder) runtime.Error!root.UL_NGU_UP_TNLModifyItem {
-            return try root.decode_UL_NGU_UP_TNLModifyItem(dec);
+            return try internal.decode_UL_NGU_UP_TNLModifyItem(dec);
         }
     }.item);
 }

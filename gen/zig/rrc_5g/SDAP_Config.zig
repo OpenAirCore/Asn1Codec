@@ -3,12 +3,16 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
+
+pub const SDAP_Config_Sdap_HeaderDL = enum(i64) { present = 0, absent = 1, };
+pub const SDAP_Config_Sdap_HeaderUL = enum(i64) { present = 0, absent = 1, };
 
 // SDAP_Config is a SEQUENCE type
 pub const SDAP_Config = struct {
     pdu_session: root.PDU_SessionID = 0,
-    sdap_header_dl: i64 = 0,
-    sdap_header_ul: i64 = 0,
+    sdap_header_dl: SDAP_Config_Sdap_HeaderDL = @as(SDAP_Config_Sdap_HeaderDL, .present),
+    sdap_header_ul: SDAP_Config_Sdap_HeaderUL = @as(SDAP_Config_Sdap_HeaderUL, .present),
     default_drb: bool = false,
     mapped_qo_s_flows_to_add: ?[]root.QFI = null,
     mapped_qo_s_flows_to_release: ?[]root.QFI = null,
@@ -16,20 +20,37 @@ pub const SDAP_Config = struct {
     unknown_extension_raw: runtime.BitString = .{},
     pub fn useTypedExtensions(self: *@This()) void { self.unknown_extension_raw = .{}; }
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
@@ -40,25 +61,27 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const SDAP_Config) runtime.Error!void
     try b.encodeBoolean(v.mapped_qo_s_flows_to_add != null);
     try b.encodeBoolean(v.mapped_qo_s_flows_to_release != null);
     b.setPath("SDAP_Config.pdu-Session");
-    try root.encode_PDU_SessionID(b, &v.pdu_session);
+    try internal.encode_PDU_SessionID(b, &v.pdu_session);
     b.setPath("SDAP_Config.sdap-HeaderDL");
-    try b.encodeEnumerated(@as(i64, v.sdap_header_dl), 2);
+    const _enum_int_607: i64 = @intFromEnum(v.sdap_header_dl);
+    try b.encodeEnumerated(_enum_int_607, 2);
     b.setPath("SDAP_Config.sdap-HeaderUL");
-    try b.encodeEnumerated(@as(i64, v.sdap_header_ul), 2);
+    const _enum_int_608: i64 = @intFromEnum(v.sdap_header_ul);
+    try b.encodeEnumerated(_enum_int_608, 2);
     b.setPath("SDAP_Config.defaultDRB");
     try b.encodeBoolean(v.default_drb);
     if (v.mapped_qo_s_flows_to_add != null) {
         b.setPath("SDAP_Config.mappedQoS-FlowsToAdd");
         if (v.mapped_qo_s_flows_to_add) |*val| {
             runtime.ignore(val);
-            try runtime.encodeList(b, root.QFI, val.*, 1, root.maxNrofQFIs, false, root.encode_QFI);
+            try runtime.encodeList(b, root.QFI, val.*, 1, root.maxNrofQFIs, false, internal.encode_QFI);
         }
     }
     if (v.mapped_qo_s_flows_to_release != null) {
         b.setPath("SDAP_Config.mappedQoS-FlowsToRelease");
         if (v.mapped_qo_s_flows_to_release) |*val| {
             runtime.ignore(val);
-            try runtime.encodeList(b, root.QFI, val.*, 1, root.maxNrofQFIs, false, root.encode_QFI);
+            try runtime.encodeList(b, root.QFI, val.*, 1, root.maxNrofQFIs, false, internal.encode_QFI);
         }
     }
     if (has_extensions) {
@@ -95,22 +118,22 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SDAP_Config {
     const _p_4 = try b.decodeBoolean();
     const _p_5 = try b.decodeBoolean();
     b.setPath("SDAP_Config.pdu-Session");
-    v.pdu_session = try root.decode_PDU_SessionID(b);
+    v.pdu_session = try internal.decode_PDU_SessionID(b);
     b.setPath("SDAP_Config.sdap-HeaderDL");
-    v.sdap_header_dl = try b.decodeEnumerated(2);
+    v.sdap_header_dl = @enumFromInt(try b.decodeEnumerated(2));
     b.setPath("SDAP_Config.sdap-HeaderUL");
-    v.sdap_header_ul = try b.decodeEnumerated(2);
+    v.sdap_header_ul = @enumFromInt(try b.decodeEnumerated(2));
     b.setPath("SDAP_Config.defaultDRB");
     v.default_drb = try b.decodeBoolean();
     if (_p_4) {
         b.setPath("SDAP_Config.mappedQoS-FlowsToAdd");
-        v.mapped_qo_s_flows_to_add = try runtime.decodeList(b, root.QFI, 1, root.maxNrofQFIs, false, root.decode_QFI);
+        v.mapped_qo_s_flows_to_add = try runtime.decodeList(b, root.QFI, 1, root.maxNrofQFIs, false, internal.decode_QFI);
     } else {
         v.mapped_qo_s_flows_to_add = null;
     }
     if (_p_5) {
         b.setPath("SDAP_Config.mappedQoS-FlowsToRelease");
-        v.mapped_qo_s_flows_to_release = try runtime.decodeList(b, root.QFI, 1, root.maxNrofQFIs, false, root.decode_QFI);
+        v.mapped_qo_s_flows_to_release = try runtime.decodeList(b, root.QFI, 1, root.maxNrofQFIs, false, internal.decode_QFI);
     } else {
         v.mapped_qo_s_flows_to_release = null;
     }

@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // SourceNodeID is a CHOICE type
 pub const SourceNodeID = union(enum) {
@@ -10,20 +11,37 @@ pub const SourceNodeID = union(enum) {
     source_ng_ran_node_id: *root.SourceNgRanNode_ID,
     source_node_id_extension: *root.SourceNodeID_Extension,
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
@@ -43,14 +61,14 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const SourceNodeID) runtime.Error!voi
             runtime.ignore(payload);
             try b.encodeEnumerated(0, 2);
             b.setPath("SourceNodeID.sourceNgRanNode-ID");
-            try root.encode_SourceNgRanNode_ID(b, &payload.*);
+            try internal.encode_SourceNgRanNode_ID(b, &payload.*);
             return;
         },
         .source_node_id_extension => |payload| {
             runtime.ignore(payload);
             try b.encodeEnumerated(1, 2);
             b.setPath("SourceNodeID.sourceNodeID-Extension");
-            try root.encode_SourceNodeID_Extension(b, &payload.*);
+            try internal.encode_SourceNodeID_Extension(b, &payload.*);
             return;
         },
     }
@@ -65,7 +83,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SourceNodeID {
         0 => {
             b.setPath("SourceNodeID.sourceNgRanNode-ID");
             var _val: root.SourceNgRanNode_ID = undefined;
-            _val = try root.decode_SourceNgRanNode_ID(b);
+            _val = try internal.decode_SourceNgRanNode_ID(b);
             const _ptr = try b.create(root.SourceNgRanNode_ID);
             _ptr.* = _val;
             return .{ .source_ng_ran_node_id = _ptr };
@@ -73,7 +91,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SourceNodeID {
         1 => {
             b.setPath("SourceNodeID.sourceNodeID-Extension");
             var _val: root.SourceNodeID_Extension = undefined;
-            _val = try root.decode_SourceNodeID_Extension(b);
+            _val = try internal.decode_SourceNodeID_Extension(b);
             const _ptr = try b.create(root.SourceNodeID_Extension);
             _ptr.* = _val;
             return .{ .source_node_id_extension = _ptr };

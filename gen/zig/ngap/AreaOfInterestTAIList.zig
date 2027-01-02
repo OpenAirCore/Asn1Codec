@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // AreaOfInterestTAIList is a SEQUENCE OF type
 pub const AreaOfInterestTAIList = []root.AreaOfInterestTAIItem;
@@ -11,7 +12,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const AreaOfInterestTAIList) runtime.
     b.setPath("AreaOfInterestTAIList");
     try runtime.encodeList(b, root.AreaOfInterestTAIItem, v.*, 1, root.maxnoofTAIinAoI, false, struct {
         fn item(enc: *runtime.Encoder, item_val: *const root.AreaOfInterestTAIItem) runtime.Error!void {
-            try root.encode_AreaOfInterestTAIItem(enc, &item_val.*);
+            try internal.encode_AreaOfInterestTAIItem(enc, &item_val.*);
         }
     }.item);
 }
@@ -22,7 +23,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!AreaOfInterestTAIList {
     b.setPath("AreaOfInterestTAIList");
     return try runtime.decodeList(b, root.AreaOfInterestTAIItem, 1, root.maxnoofTAIinAoI, false, struct {
         fn item(dec: *runtime.Decoder) runtime.Error!root.AreaOfInterestTAIItem {
-            return try root.decode_AreaOfInterestTAIItem(dec);
+            return try internal.decode_AreaOfInterestTAIItem(dec);
         }
     }.item);
 }

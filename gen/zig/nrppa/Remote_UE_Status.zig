@@ -3,18 +3,24 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // Remote_UE_Status is an ENUMERATED type
-pub const Remote_UE_Status = i64;
+pub const Remote_UE_Status = enum(i64) {
+    l2_u2n_remote_ue = 0,
+    no = 1,
+    _,
+};
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const Remote_UE_Status) runtime.Error!void {
     b.setPath("Remote_UE_Status");
-    if (v.* < 2) {
+    const _int: i64 = @intFromEnum(v.*);
+    if (_int < 2) {
         try b.encodeBoolean(false);
-        try b.encodeConstrainedInt(v.*, 0, 1);
+        try b.encodeConstrainedInt(_int, 0, 1);
     } else {
         try b.encodeBoolean(true);
-        try b.encodeNormallySmallLength(v.* - 2);
+        try b.encodeNormallySmallLength(_int - 2);
     }
 }
 
@@ -25,9 +31,15 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!Remote_UE_Status {
     const ext = try b.decodeBoolean();
     if (ext) {
         const ns = try b.decodeNormallySmallLength();
-        return 2 + ns;
+        const _raw = std.math.add(i64, 2, ns) catch return b.fail(error.ConstraintViolation);
+        return @enumFromInt(_raw);
     }
-    return try b.decodeConstrainedInt(0, 1);
+    const _raw = try b.decodeConstrainedInt(0, 1);
+    return switch (_raw) {
+        0 => .l2_u2n_remote_ue,
+        1 => .no,
+        else => return b.fail(error.InvalidEnum),
+    };
 }
 
 pub fn validateImpl(v: *const Remote_UE_Status) runtime.Error!void { _ = v; }

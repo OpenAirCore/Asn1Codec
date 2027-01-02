@@ -3,29 +3,50 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
+
+pub const SearchSpace_SearchSpaceType_Common_Dci_Format2_3_Dummy1 = enum(i64) { sl1 = 0, sl2 = 1, sl4 = 2, sl5 = 3, sl8 = 4, sl10 = 5, sl16 = 6, sl20 = 7, };
+pub const SearchSpace_SearchSpaceType_Common_Dci_Format2_3_Dummy2 = enum(i64) { n1 = 0, n2 = 1, };
 
 // SearchSpace_SearchSpaceType_Common_Dci_Format2_3 is a SEQUENCE type
 pub const SearchSpace_SearchSpaceType_Common_Dci_Format2_3 = struct {
-    dummy1: ?i64 = null,
-    dummy2: i64 = 0,
+    dummy1: ?SearchSpace_SearchSpaceType_Common_Dci_Format2_3_Dummy1 = null,
+    dummy2: SearchSpace_SearchSpaceType_Common_Dci_Format2_3_Dummy2 = @as(SearchSpace_SearchSpaceType_Common_Dci_Format2_3_Dummy2, .n1),
     unknown_extension_payloads: []?[]u8 = &.{},
     unknown_extension_raw: runtime.BitString = .{},
     pub fn useTypedExtensions(self: *@This()) void { self.unknown_extension_raw = .{}; }
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
@@ -38,11 +59,13 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const SearchSpace_SearchSpaceType_Com
         b.setPath("SearchSpace_SearchSpaceType_Common_Dci_Format2_3.dummy1");
         if (v.dummy1) |*val| {
             runtime.ignore(val);
-            try b.encodeEnumerated(@as(i64, val.*), 8);
+            const _enum_int_2431: i64 = @intFromEnum(val.*);
+            try b.encodeEnumerated(_enum_int_2431, 8);
         }
     }
     b.setPath("SearchSpace_SearchSpaceType_Common_Dci_Format2_3.dummy2");
-    try b.encodeEnumerated(@as(i64, v.dummy2), 2);
+    const _enum_int_2432: i64 = @intFromEnum(v.dummy2);
+    try b.encodeEnumerated(_enum_int_2432, 2);
     if (has_extensions) {
         if (v.unknown_extension_raw.bit_len > 0) {
             try b.writeBitStringRaw(v.unknown_extension_raw);
@@ -77,12 +100,12 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SearchSpace_SearchSpaceType
     const _p_0 = try b.decodeBoolean();
     if (_p_0) {
         b.setPath("SearchSpace_SearchSpaceType_Common_Dci_Format2_3.dummy1");
-        v.dummy1 = try b.decodeEnumerated(8);
+        v.dummy1 = @enumFromInt(try b.decodeEnumerated(8));
     } else {
         v.dummy1 = null;
     }
     b.setPath("SearchSpace_SearchSpaceType_Common_Dci_Format2_3.dummy2");
-    v.dummy2 = try b.decodeEnumerated(2);
+    v.dummy2 = @enumFromInt(try b.decodeEnumerated(2));
     v.unknown_extension_payloads = &.{};
     v.unknown_extension_raw = .{};
     if (has_extensions) {

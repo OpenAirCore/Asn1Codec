@@ -3,44 +3,73 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
+
+pub const SearchSpace_NrofCandidates_AggregationLevel1 = enum(i64) { n0 = 0, n1 = 1, n2 = 2, n3 = 3, n4 = 4, n5 = 5, n6 = 6, n8 = 7, };
+pub const SearchSpace_NrofCandidates_AggregationLevel2 = enum(i64) { n0 = 0, n1 = 1, n2 = 2, n3 = 3, n4 = 4, n5 = 5, n6 = 6, n8 = 7, };
+pub const SearchSpace_NrofCandidates_AggregationLevel4 = enum(i64) { n0 = 0, n1 = 1, n2 = 2, n3 = 3, n4 = 4, n5 = 5, n6 = 6, n8 = 7, };
+pub const SearchSpace_NrofCandidates_AggregationLevel8 = enum(i64) { n0 = 0, n1 = 1, n2 = 2, n3 = 3, n4 = 4, n5 = 5, n6 = 6, n8 = 7, };
+pub const SearchSpace_NrofCandidates_AggregationLevel16 = enum(i64) { n0 = 0, n1 = 1, n2 = 2, n3 = 3, n4 = 4, n5 = 5, n6 = 6, n8 = 7, };
 
 // SearchSpace_NrofCandidates is a SEQUENCE type
 pub const SearchSpace_NrofCandidates = struct {
-    aggregation_level1: i64 = 0,
-    aggregation_level2: i64 = 0,
-    aggregation_level4: i64 = 0,
-    aggregation_level8: i64 = 0,
-    aggregation_level16: i64 = 0,
+    aggregation_level1: SearchSpace_NrofCandidates_AggregationLevel1 = @as(SearchSpace_NrofCandidates_AggregationLevel1, .n0),
+    aggregation_level2: SearchSpace_NrofCandidates_AggregationLevel2 = @as(SearchSpace_NrofCandidates_AggregationLevel2, .n0),
+    aggregation_level4: SearchSpace_NrofCandidates_AggregationLevel4 = @as(SearchSpace_NrofCandidates_AggregationLevel4, .n0),
+    aggregation_level8: SearchSpace_NrofCandidates_AggregationLevel8 = @as(SearchSpace_NrofCandidates_AggregationLevel8, .n0),
+    aggregation_level16: SearchSpace_NrofCandidates_AggregationLevel16 = @as(SearchSpace_NrofCandidates_AggregationLevel16, .n0),
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const SearchSpace_NrofCandidates) runtime.Error!void {
     b.setPath("SearchSpace_NrofCandidates");
     b.setPath("SearchSpace_NrofCandidates.aggregationLevel1");
-    try b.encodeEnumerated(@as(i64, v.aggregation_level1), 8);
+    const _enum_int_2034: i64 = @intFromEnum(v.aggregation_level1);
+    try b.encodeEnumerated(_enum_int_2034, 8);
     b.setPath("SearchSpace_NrofCandidates.aggregationLevel2");
-    try b.encodeEnumerated(@as(i64, v.aggregation_level2), 8);
+    const _enum_int_2035: i64 = @intFromEnum(v.aggregation_level2);
+    try b.encodeEnumerated(_enum_int_2035, 8);
     b.setPath("SearchSpace_NrofCandidates.aggregationLevel4");
-    try b.encodeEnumerated(@as(i64, v.aggregation_level4), 8);
+    const _enum_int_2036: i64 = @intFromEnum(v.aggregation_level4);
+    try b.encodeEnumerated(_enum_int_2036, 8);
     b.setPath("SearchSpace_NrofCandidates.aggregationLevel8");
-    try b.encodeEnumerated(@as(i64, v.aggregation_level8), 8);
+    const _enum_int_2037: i64 = @intFromEnum(v.aggregation_level8);
+    try b.encodeEnumerated(_enum_int_2037, 8);
     b.setPath("SearchSpace_NrofCandidates.aggregationLevel16");
-    try b.encodeEnumerated(@as(i64, v.aggregation_level16), 8);
+    const _enum_int_2038: i64 = @intFromEnum(v.aggregation_level16);
+    try b.encodeEnumerated(_enum_int_2038, 8);
 }
 
 pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SearchSpace_NrofCandidates {
@@ -49,15 +78,15 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SearchSpace_NrofCandidates 
     b.setPath("SearchSpace_NrofCandidates");
     var v: SearchSpace_NrofCandidates = .{};
     b.setPath("SearchSpace_NrofCandidates.aggregationLevel1");
-    v.aggregation_level1 = try b.decodeEnumerated(8);
+    v.aggregation_level1 = @enumFromInt(try b.decodeEnumerated(8));
     b.setPath("SearchSpace_NrofCandidates.aggregationLevel2");
-    v.aggregation_level2 = try b.decodeEnumerated(8);
+    v.aggregation_level2 = @enumFromInt(try b.decodeEnumerated(8));
     b.setPath("SearchSpace_NrofCandidates.aggregationLevel4");
-    v.aggregation_level4 = try b.decodeEnumerated(8);
+    v.aggregation_level4 = @enumFromInt(try b.decodeEnumerated(8));
     b.setPath("SearchSpace_NrofCandidates.aggregationLevel8");
-    v.aggregation_level8 = try b.decodeEnumerated(8);
+    v.aggregation_level8 = @enumFromInt(try b.decodeEnumerated(8));
     b.setPath("SearchSpace_NrofCandidates.aggregationLevel16");
-    v.aggregation_level16 = try b.decodeEnumerated(8);
+    v.aggregation_level16 = @enumFromInt(try b.decodeEnumerated(8));
     return v;
 }
 

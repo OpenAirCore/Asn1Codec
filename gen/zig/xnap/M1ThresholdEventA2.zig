@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // M1ThresholdEventA2 is a SEQUENCE type
 pub const M1ThresholdEventA2 = struct {
@@ -12,20 +13,37 @@ pub const M1ThresholdEventA2 = struct {
     unknown_extension_raw: runtime.BitString = .{},
     pub fn useTypedExtensions(self: *@This()) void { self.unknown_extension_raw = .{}; }
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
@@ -35,12 +53,12 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const M1ThresholdEventA2) runtime.Err
     try b.encodeBoolean(has_extensions);
     try b.encodeBoolean(v.ie_extensions != null);
     b.setPath("M1ThresholdEventA2.measurementThreshold");
-    try root.encode_MeasurementThresholdA2(b, &v.measurement_threshold);
+    try internal.encode_MeasurementThresholdA2(b, &v.measurement_threshold);
     if (v.ie_extensions != null) {
         b.setPath("M1ThresholdEventA2.iE-Extensions");
         if (v.ie_extensions) |*val| {
             runtime.ignore(val);
-            try runtime.encodeList(b, root.M1ThresholdEventA2_ExtIEs, val.*, 1, root.maxProtocolExtensions, false, root.encode_M1ThresholdEventA2_ExtIEs);
+            try runtime.encodeList(b, root.M1ThresholdEventA2_ExtIEs, val.*, 1, root.maxProtocolExtensions, false, internal.encode_M1ThresholdEventA2_ExtIEs);
         }
     }
     if (has_extensions) {
@@ -76,10 +94,10 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!M1ThresholdEventA2 {
     const has_extensions = try b.decodeBoolean();
     const _p_1 = try b.decodeBoolean();
     b.setPath("M1ThresholdEventA2.measurementThreshold");
-    v.measurement_threshold = try root.decode_MeasurementThresholdA2(b);
+    v.measurement_threshold = try internal.decode_MeasurementThresholdA2(b);
     if (_p_1) {
         b.setPath("M1ThresholdEventA2.iE-Extensions");
-        v.ie_extensions = try runtime.decodeList(b, root.M1ThresholdEventA2_ExtIEs, 1, root.maxProtocolExtensions, false, root.decode_M1ThresholdEventA2_ExtIEs);
+        v.ie_extensions = try runtime.decodeList(b, root.M1ThresholdEventA2_ExtIEs, 1, root.maxProtocolExtensions, false, internal.decode_M1ThresholdEventA2_ExtIEs);
     } else {
         v.ie_extensions = null;
     }

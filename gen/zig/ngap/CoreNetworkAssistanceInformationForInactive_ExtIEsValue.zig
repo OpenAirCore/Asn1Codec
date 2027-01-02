@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // CoreNetworkAssistanceInformationForInactive_ExtIEsValue is a CHOICE type for CoreNetworkAssistanceInformationForInactive_ExtIEs values
 pub const CoreNetworkAssistanceInformationForInactive_ExtIEsValue = union(enum) {
@@ -15,20 +16,37 @@ pub const CoreNetworkAssistanceInformationForInactive_ExtIEsValue = union(enum) 
     paging_cause_indication_for_voice_service: *root.PagingCauseIndicationForVoiceService,
     peip_sassistance_information: *root.PEIPSassistanceInformation,
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
@@ -48,25 +66,25 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const CoreNetworkAssistanceInformatio
     switch (v.*) {
         .none => {},
         .eutra_paginge_drx_information => |payload| {
-            try root.encode_EUTRA_PagingeDRXInformation(b, payload);
+            try internal.encode_EUTRA_PagingeDRXInformation(b, payload);
         },
         .extended_ue_identity_index_value => |payload| {
-            try root.encode_ExtendedUEIdentityIndexValue(b, payload);
+            try internal.encode_ExtendedUEIdentityIndexValue(b, payload);
         },
         .ue_radio_capability_for_paging => |payload| {
-            try root.encode_UERadioCapabilityForPaging(b, payload);
+            try internal.encode_UERadioCapabilityForPaging(b, payload);
         },
         .mico_all_plmn => |payload| {
-            try root.encode_MicoAllPLMN(b, payload);
+            try internal.encode_MicoAllPLMN(b, payload);
         },
         .nr_paginge_drx_information => |payload| {
-            try root.encode_NR_PagingeDRXInformation(b, payload);
+            try internal.encode_NR_PagingeDRXInformation(b, payload);
         },
         .paging_cause_indication_for_voice_service => |payload| {
-            try root.encode_PagingCauseIndicationForVoiceService(b, payload);
+            try internal.encode_PagingCauseIndicationForVoiceService(b, payload);
         },
         .peip_sassistance_information => |payload| {
-            try root.encode_PEIPSassistanceInformation(b, payload);
+            try internal.encode_PEIPSassistanceInformation(b, payload);
         },
     }
 }
@@ -80,7 +98,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!CoreNetworkAssistanceInform
         0 => {
             if (b.encoding == .aper) b.alignToByte();
             var val_tmp: root.EUTRA_PagingeDRXInformation = undefined;
-            val_tmp = try root.decode_EUTRA_PagingeDRXInformation(b);
+            val_tmp = try internal.decode_EUTRA_PagingeDRXInformation(b);
             const ptr = try b.create(root.EUTRA_PagingeDRXInformation);
             ptr.* = val_tmp;
             return .{ .eutra_paginge_drx_information = ptr };
@@ -88,7 +106,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!CoreNetworkAssistanceInform
         1 => {
             if (b.encoding == .aper) b.alignToByte();
             var val_tmp: root.ExtendedUEIdentityIndexValue = undefined;
-            val_tmp = try root.decode_ExtendedUEIdentityIndexValue(b);
+            val_tmp = try internal.decode_ExtendedUEIdentityIndexValue(b);
             const ptr = try b.create(root.ExtendedUEIdentityIndexValue);
             ptr.* = val_tmp;
             return .{ .extended_ue_identity_index_value = ptr };
@@ -96,7 +114,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!CoreNetworkAssistanceInform
         2 => {
             if (b.encoding == .aper) b.alignToByte();
             var val_tmp: root.UERadioCapabilityForPaging = undefined;
-            val_tmp = try root.decode_UERadioCapabilityForPaging(b);
+            val_tmp = try internal.decode_UERadioCapabilityForPaging(b);
             const ptr = try b.create(root.UERadioCapabilityForPaging);
             ptr.* = val_tmp;
             return .{ .ue_radio_capability_for_paging = ptr };
@@ -104,7 +122,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!CoreNetworkAssistanceInform
         3 => {
             if (b.encoding == .aper) b.alignToByte();
             var val_tmp: root.MicoAllPLMN = undefined;
-            val_tmp = try root.decode_MicoAllPLMN(b);
+            val_tmp = try internal.decode_MicoAllPLMN(b);
             const ptr = try b.create(root.MicoAllPLMN);
             ptr.* = val_tmp;
             return .{ .mico_all_plmn = ptr };
@@ -112,7 +130,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!CoreNetworkAssistanceInform
         4 => {
             if (b.encoding == .aper) b.alignToByte();
             var val_tmp: root.NR_PagingeDRXInformation = undefined;
-            val_tmp = try root.decode_NR_PagingeDRXInformation(b);
+            val_tmp = try internal.decode_NR_PagingeDRXInformation(b);
             const ptr = try b.create(root.NR_PagingeDRXInformation);
             ptr.* = val_tmp;
             return .{ .nr_paginge_drx_information = ptr };
@@ -120,7 +138,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!CoreNetworkAssistanceInform
         5 => {
             if (b.encoding == .aper) b.alignToByte();
             var val_tmp: root.PagingCauseIndicationForVoiceService = undefined;
-            val_tmp = try root.decode_PagingCauseIndicationForVoiceService(b);
+            val_tmp = try internal.decode_PagingCauseIndicationForVoiceService(b);
             const ptr = try b.create(root.PagingCauseIndicationForVoiceService);
             ptr.* = val_tmp;
             return .{ .paging_cause_indication_for_voice_service = ptr };
@@ -128,7 +146,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!CoreNetworkAssistanceInform
         6 => {
             if (b.encoding == .aper) b.alignToByte();
             var val_tmp: root.PEIPSassistanceInformation = undefined;
-            val_tmp = try root.decode_PEIPSassistanceInformation(b);
+            val_tmp = try internal.decode_PEIPSassistanceInformation(b);
             const ptr = try b.create(root.PEIPSassistanceInformation);
             ptr.* = val_tmp;
             return .{ .peip_sassistance_information = ptr };

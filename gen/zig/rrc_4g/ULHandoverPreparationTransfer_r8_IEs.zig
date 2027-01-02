@@ -3,29 +3,47 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // ULHandoverPreparationTransfer_r8_IEs is a SEQUENCE type
 pub const ULHandoverPreparationTransfer_r8_IEs = struct {
-    cdma2000_type: root.CDMA2000_Type = 0,
+    cdma2000_type: root.CDMA2000_Type = @as(root.CDMA2000_Type, .type1_xrtt),
     meid: ?runtime.BitString = null,
     dedicated_info: root.DedicatedInfoCDMA2000 = &.{},
     non_critical_extension: ?root.ULHandoverPreparationTransfer_v8a0_IEs = null,
     non_critical_extension_trailing_raw: ?runtime.BitString = null,
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
@@ -34,7 +52,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const ULHandoverPreparationTransfer_r
     try b.encodeBoolean(v.meid != null);
     try b.encodeBoolean(v.non_critical_extension_trailing_raw != null);
     b.setPath("ULHandoverPreparationTransfer_r8_IEs.cdma2000-Type");
-    try root.encode_CDMA2000_Type(b, &v.cdma2000_type);
+    try internal.encode_CDMA2000_Type(b, &v.cdma2000_type);
     if (v.meid != null) {
         b.setPath("ULHandoverPreparationTransfer_r8_IEs.meid");
         if (v.meid) |*val| {
@@ -43,7 +61,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const ULHandoverPreparationTransfer_r
         }
     }
     b.setPath("ULHandoverPreparationTransfer_r8_IEs.dedicatedInfo");
-    try root.encode_DedicatedInfoCDMA2000(b, &v.dedicated_info);
+    try internal.encode_DedicatedInfoCDMA2000(b, &v.dedicated_info);
     if (v.non_critical_extension_trailing_raw != null) {
         b.setPath("ULHandoverPreparationTransfer_r8_IEs.nonCriticalExtension");
         if (v.non_critical_extension_trailing_raw) |bits| {
@@ -60,7 +78,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!ULHandoverPreparationTransf
     const _p_1 = try b.decodeBoolean();
     const _p_3 = try b.decodeBoolean();
     b.setPath("ULHandoverPreparationTransfer_r8_IEs.cdma2000-Type");
-    v.cdma2000_type = try root.decode_CDMA2000_Type(b);
+    v.cdma2000_type = try internal.decode_CDMA2000_Type(b);
     if (_p_1) {
         b.setPath("ULHandoverPreparationTransfer_r8_IEs.meid");
         v.meid = try b.decodeBitString(56, 56);
@@ -68,7 +86,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!ULHandoverPreparationTransf
         v.meid = null;
     }
     b.setPath("ULHandoverPreparationTransfer_r8_IEs.dedicatedInfo");
-    v.dedicated_info = try root.decode_DedicatedInfoCDMA2000(b);
+    v.dedicated_info = try internal.decode_DedicatedInfoCDMA2000(b);
     if (_p_3) {
         b.setPath("ULHandoverPreparationTransfer_r8_IEs.nonCriticalExtension");
         v.non_critical_extension_trailing_raw = try b.decodeRemainingBits();

@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // OtherRATMeasurementQuantities is a SEQUENCE OF type
 pub const OtherRATMeasurementQuantities = []root.OtherRATMeasurementQuantities_ItemIEs;
@@ -11,7 +12,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const OtherRATMeasurementQuantities) 
     b.setPath("OtherRATMeasurementQuantities");
     try runtime.encodeList(b, root.OtherRATMeasurementQuantities_ItemIEs, v.*, 0, root.maxNoMeas, false, struct {
         fn item(enc: *runtime.Encoder, item_val: *const root.OtherRATMeasurementQuantities_ItemIEs) runtime.Error!void {
-            try root.encode_OtherRATMeasurementQuantities_ItemIEs(enc, &item_val.*);
+            try internal.encode_OtherRATMeasurementQuantities_ItemIEs(enc, &item_val.*);
         }
     }.item);
 }
@@ -22,7 +23,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!OtherRATMeasurementQuantiti
     b.setPath("OtherRATMeasurementQuantities");
     return try runtime.decodeList(b, root.OtherRATMeasurementQuantities_ItemIEs, 0, root.maxNoMeas, false, struct {
         fn item(dec: *runtime.Decoder) runtime.Error!root.OtherRATMeasurementQuantities_ItemIEs {
-            return try root.decode_OtherRATMeasurementQuantities_ItemIEs(dec);
+            return try internal.decode_OtherRATMeasurementQuantities_ItemIEs(dec);
         }
     }.item);
 }

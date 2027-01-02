@@ -3,18 +3,34 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // RRCEstablishmentCause is an ENUMERATED type
-pub const RRCEstablishmentCause = i64;
+pub const RRCEstablishmentCause = enum(i64) {
+    emergency = 0,
+    high_priority_access = 1,
+    mt_access = 2,
+    mo_signalling = 3,
+    mo_data = 4,
+    mo_voice_call = 5,
+    mo_video_call = 6,
+    mo_sms = 7,
+    mps_priority_access = 8,
+    mcs_priority_access = 9,
+    not_available = 10,
+    mo_exception_data = 11,
+    _,
+};
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const RRCEstablishmentCause) runtime.Error!void {
     b.setPath("RRCEstablishmentCause");
-    if (v.* < 10) {
+    const _int: i64 = @intFromEnum(v.*);
+    if (_int < 10) {
         try b.encodeBoolean(false);
-        try b.encodeConstrainedInt(v.*, 0, 9);
+        try b.encodeConstrainedInt(_int, 0, 9);
     } else {
         try b.encodeBoolean(true);
-        try b.encodeNormallySmallLength(v.* - 10);
+        try b.encodeNormallySmallLength(_int - 10);
     }
 }
 
@@ -25,9 +41,23 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!RRCEstablishmentCause {
     const ext = try b.decodeBoolean();
     if (ext) {
         const ns = try b.decodeNormallySmallLength();
-        return 10 + ns;
+        const _raw = std.math.add(i64, 10, ns) catch return b.fail(error.ConstraintViolation);
+        return @enumFromInt(_raw);
     }
-    return try b.decodeConstrainedInt(0, 9);
+    const _raw = try b.decodeConstrainedInt(0, 9);
+    return switch (_raw) {
+        0 => .emergency,
+        1 => .high_priority_access,
+        2 => .mt_access,
+        3 => .mo_signalling,
+        4 => .mo_data,
+        5 => .mo_voice_call,
+        6 => .mo_video_call,
+        7 => .mo_sms,
+        8 => .mps_priority_access,
+        9 => .mcs_priority_access,
+        else => return b.fail(error.InvalidEnum),
+    };
 }
 
 pub fn validateImpl(v: *const RRCEstablishmentCause) runtime.Error!void { _ = v; }

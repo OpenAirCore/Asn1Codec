@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // CRI_ConfigIndex_r13 is an INTEGER type
 pub const CRI_ConfigIndex_r13 = i64;

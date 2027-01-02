@@ -3,27 +3,47 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
+
+pub const UEPositioningAssistanceInfo_v1720_IEs_Ue_TxTEG_TimingErrorMarginValue_r17 = enum(i64) { tc0 = 0, tc2 = 1, tc4 = 2, tc6 = 3, tc8 = 4, tc12 = 5, tc16 = 6, tc20 = 7, tc24 = 8, tc32 = 9, tc40 = 10, tc48 = 11, tc56 = 12, tc64 = 13, tc72 = 14, tc80 = 15, };
 
 // UEPositioningAssistanceInfo_v1720_IEs is a SEQUENCE type
 pub const UEPositioningAssistanceInfo_v1720_IEs = struct {
-    ue_tx_teg_timing_error_margin_value_r17: ?i64 = null,
+    ue_tx_teg_timing_error_margin_value_r17: ?UEPositioningAssistanceInfo_v1720_IEs_Ue_TxTEG_TimingErrorMarginValue_r17 = null,
     non_critical_extension: ?void = null,
     non_critical_extension_trailing_raw: ?runtime.BitString = null,
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
@@ -35,7 +55,8 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const UEPositioningAssistanceInfo_v17
         b.setPath("UEPositioningAssistanceInfo_v1720_IEs.ue-TxTEG-TimingErrorMarginValue-r17");
         if (v.ue_tx_teg_timing_error_margin_value_r17) |*val| {
             runtime.ignore(val);
-            try b.encodeEnumerated(@as(i64, val.*), 16);
+            const _enum_int_132: i64 = @intFromEnum(val.*);
+            try b.encodeEnumerated(_enum_int_132, 16);
         }
     }
     if (v.non_critical_extension_trailing_raw != null) {
@@ -55,7 +76,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!UEPositioningAssistanceInfo
     const _p_1 = try b.decodeBoolean();
     if (_p_0) {
         b.setPath("UEPositioningAssistanceInfo_v1720_IEs.ue-TxTEG-TimingErrorMarginValue-r17");
-        v.ue_tx_teg_timing_error_margin_value_r17 = try b.decodeEnumerated(16);
+        v.ue_tx_teg_timing_error_margin_value_r17 = @enumFromInt(try b.decodeEnumerated(16));
     } else {
         v.ue_tx_teg_timing_error_margin_value_r17 = null;
     }

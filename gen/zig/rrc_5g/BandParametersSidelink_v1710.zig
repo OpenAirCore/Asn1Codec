@@ -3,26 +3,47 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
+
+pub const BandParametersSidelink_v1710_Tx_IUC_Scheme1_Mode2Sidelink_r17 = enum(i64) { supported = 0, };
+pub const BandParametersSidelink_v1710_Tx_IUC_Scheme2_Mode2Sidelink_r17 = enum(i64) { n4 = 0, n8 = 1, n16 = 2, };
 
 // BandParametersSidelink_v1710 is a SEQUENCE type
 pub const BandParametersSidelink_v1710 = struct {
-    tx_iuc_scheme1_mode2_sidelink_r17: ?i64 = null,
-    tx_iuc_scheme2_mode2_sidelink_r17: ?i64 = null,
+    tx_iuc_scheme1_mode2_sidelink_r17: ?BandParametersSidelink_v1710_Tx_IUC_Scheme1_Mode2Sidelink_r17 = null,
+    tx_iuc_scheme2_mode2_sidelink_r17: ?BandParametersSidelink_v1710_Tx_IUC_Scheme2_Mode2Sidelink_r17 = null,
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
@@ -34,14 +55,16 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const BandParametersSidelink_v1710) r
         b.setPath("BandParametersSidelink_v1710.tx-IUC-Scheme1-Mode2Sidelink-r17");
         if (v.tx_iuc_scheme1_mode2_sidelink_r17) |*val| {
             runtime.ignore(val);
-            try b.encodeEnumerated(@as(i64, val.*), 1);
+            const _enum_int_1899: i64 = @intFromEnum(val.*);
+            try b.encodeEnumerated(_enum_int_1899, 1);
         }
     }
     if (v.tx_iuc_scheme2_mode2_sidelink_r17 != null) {
         b.setPath("BandParametersSidelink_v1710.tx-IUC-Scheme2-Mode2Sidelink-r17");
         if (v.tx_iuc_scheme2_mode2_sidelink_r17) |*val| {
             runtime.ignore(val);
-            try b.encodeEnumerated(@as(i64, val.*), 3);
+            const _enum_int_1900: i64 = @intFromEnum(val.*);
+            try b.encodeEnumerated(_enum_int_1900, 3);
         }
     }
 }
@@ -55,13 +78,13 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!BandParametersSidelink_v171
     const _p_1 = try b.decodeBoolean();
     if (_p_0) {
         b.setPath("BandParametersSidelink_v1710.tx-IUC-Scheme1-Mode2Sidelink-r17");
-        v.tx_iuc_scheme1_mode2_sidelink_r17 = try b.decodeEnumerated(1);
+        v.tx_iuc_scheme1_mode2_sidelink_r17 = @enumFromInt(try b.decodeEnumerated(1));
     } else {
         v.tx_iuc_scheme1_mode2_sidelink_r17 = null;
     }
     if (_p_1) {
         b.setPath("BandParametersSidelink_v1710.tx-IUC-Scheme2-Mode2Sidelink-r17");
-        v.tx_iuc_scheme2_mode2_sidelink_r17 = try b.decodeEnumerated(3);
+        v.tx_iuc_scheme2_mode2_sidelink_r17 = @enumFromInt(try b.decodeEnumerated(3));
     } else {
         v.tx_iuc_scheme2_mode2_sidelink_r17 = null;
     }

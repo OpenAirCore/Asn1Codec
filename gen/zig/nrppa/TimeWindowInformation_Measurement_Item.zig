@@ -3,11 +3,14 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
+
+pub const TimeWindowInformation_Measurement_Item_TimeWindowType = enum(i64) { single = 0, periodic = 1, _, };
 
 // TimeWindowInformation_Measurement_Item is a SEQUENCE type
 pub const TimeWindowInformation_Measurement_Item = struct {
     time_window_duration_measurement: root.TimeWindowDurationMeasurement = .{ .none = {} },
-    time_window_type: i64 = 0,
+    time_window_type: TimeWindowInformation_Measurement_Item_TimeWindowType = @as(TimeWindowInformation_Measurement_Item_TimeWindowType, .single),
     time_window_periodicity_measurement: ?root.TimeWindowPeriodicityMeasurement = null,
     time_window_start: root.TimeWindowStart = .{},
     ie_extension: ?[]root.TimeWindowInformation_Measurement_Item_ExtIEs = null,
@@ -15,20 +18,37 @@ pub const TimeWindowInformation_Measurement_Item = struct {
     unknown_extension_raw: runtime.BitString = .{},
     pub fn useTypedExtensions(self: *@This()) void { self.unknown_extension_raw = .{}; }
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
@@ -39,29 +59,30 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const TimeWindowInformation_Measureme
     try b.encodeBoolean(v.time_window_periodicity_measurement != null);
     try b.encodeBoolean(v.ie_extension != null);
     b.setPath("TimeWindowInformation_Measurement_Item.timeWindowDurationMeasurement");
-    try root.encode_TimeWindowDurationMeasurement(b, &v.time_window_duration_measurement);
+    try internal.encode_TimeWindowDurationMeasurement(b, &v.time_window_duration_measurement);
     b.setPath("TimeWindowInformation_Measurement_Item.timeWindowType");
-    if (v.time_window_type < 2) {
+    const _enum_int_172: i64 = @intFromEnum(v.time_window_type);
+    if (_enum_int_172 < 2) {
         try b.encodeBoolean(false);
-        try b.encodeConstrainedInt(@as(i64, v.time_window_type), 0, 1);
+        try b.encodeConstrainedInt(_enum_int_172, 0, 1);
     } else {
         try b.encodeBoolean(true);
-        try b.encodeNormallySmallLength(@as(i64, v.time_window_type) - 2);
+        try b.encodeNormallySmallLength(_enum_int_172 - 2);
     }
     if (v.time_window_periodicity_measurement != null) {
         b.setPath("TimeWindowInformation_Measurement_Item.timeWindowPeriodicityMeasurement");
         if (v.time_window_periodicity_measurement) |*val| {
             runtime.ignore(val);
-            try root.encode_TimeWindowPeriodicityMeasurement(b, &val.*);
+            try internal.encode_TimeWindowPeriodicityMeasurement(b, &val.*);
         }
     }
     b.setPath("TimeWindowInformation_Measurement_Item.timeWindowStart");
-    try root.encode_TimeWindowStart(b, &v.time_window_start);
+    try internal.encode_TimeWindowStart(b, &v.time_window_start);
     if (v.ie_extension != null) {
         b.setPath("TimeWindowInformation_Measurement_Item.iE-Extension");
         if (v.ie_extension) |*val| {
             runtime.ignore(val);
-            try runtime.encodeList(b, root.TimeWindowInformation_Measurement_Item_ExtIEs, val.*, 1, root.maxProtocolExtensions, false, root.encode_TimeWindowInformation_Measurement_Item_ExtIEs);
+            try runtime.encodeList(b, root.TimeWindowInformation_Measurement_Item_ExtIEs, val.*, 1, root.maxProtocolExtensions, false, internal.encode_TimeWindowInformation_Measurement_Item_ExtIEs);
         }
     }
     if (has_extensions) {
@@ -98,26 +119,27 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!TimeWindowInformation_Measu
     const _p_2 = try b.decodeBoolean();
     const _p_4 = try b.decodeBoolean();
     b.setPath("TimeWindowInformation_Measurement_Item.timeWindowDurationMeasurement");
-    v.time_window_duration_measurement = try root.decode_TimeWindowDurationMeasurement(b);
+    v.time_window_duration_measurement = try internal.decode_TimeWindowDurationMeasurement(b);
     b.setPath("TimeWindowInformation_Measurement_Item.timeWindowType");
-    const _ext_val_81 = try b.decodeBoolean();
-    if (_ext_val_81) {
-        const _ns_val_82 = try b.decodeNormallySmallLength();
-        v.time_window_type = 2 + _ns_val_82;
+    const _ext_val_173 = try b.decodeBoolean();
+    if (_ext_val_173) {
+        const _ns_val_174 = try b.decodeNormallySmallLength();
+        const _enum_raw_175 = std.math.add(i64, 2, _ns_val_174) catch return b.fail(error.ConstraintViolation);
+        v.time_window_type = @enumFromInt(_enum_raw_175);
     } else {
-        v.time_window_type = try b.decodeConstrainedInt(0, 1);
+        v.time_window_type = @enumFromInt(try b.decodeConstrainedInt(0, 1));
     }
     if (_p_2) {
         b.setPath("TimeWindowInformation_Measurement_Item.timeWindowPeriodicityMeasurement");
-        v.time_window_periodicity_measurement = try root.decode_TimeWindowPeriodicityMeasurement(b);
+        v.time_window_periodicity_measurement = try internal.decode_TimeWindowPeriodicityMeasurement(b);
     } else {
         v.time_window_periodicity_measurement = null;
     }
     b.setPath("TimeWindowInformation_Measurement_Item.timeWindowStart");
-    v.time_window_start = try root.decode_TimeWindowStart(b);
+    v.time_window_start = try internal.decode_TimeWindowStart(b);
     if (_p_4) {
         b.setPath("TimeWindowInformation_Measurement_Item.iE-Extension");
-        v.ie_extension = try runtime.decodeList(b, root.TimeWindowInformation_Measurement_Item_ExtIEs, 1, root.maxProtocolExtensions, false, root.decode_TimeWindowInformation_Measurement_Item_ExtIEs);
+        v.ie_extension = try runtime.decodeList(b, root.TimeWindowInformation_Measurement_Item_ExtIEs, 1, root.maxProtocolExtensions, false, internal.decode_TimeWindowInformation_Measurement_Item_ExtIEs);
     } else {
         v.ie_extension = null;
     }

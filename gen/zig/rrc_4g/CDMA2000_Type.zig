@@ -3,20 +3,30 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // CDMA2000_Type is an ENUMERATED type
-pub const CDMA2000_Type = i64;
+pub const CDMA2000_Type = enum(i64) {
+    type1_xrtt = 0,
+    type_hrpd = 1,
+};
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const CDMA2000_Type) runtime.Error!void {
     b.setPath("CDMA2000_Type");
-    try b.encodeEnumerated(v.*, 2);
+    const _int: i64 = @intFromEnum(v.*);
+    try b.encodeEnumerated(_int, 2);
 }
 
 pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!CDMA2000_Type {
     try b.enter();
     defer b.leave();
     b.setPath("CDMA2000_Type");
-    return try b.decodeEnumerated(2);
+    const _raw = try b.decodeEnumerated(2);
+    return switch (_raw) {
+        0 => .type1_xrtt,
+        1 => .type_hrpd,
+        else => return b.fail(error.InvalidEnum),
+    };
 }
 
 pub fn validateImpl(v: *const CDMA2000_Type) runtime.Error!void { _ = v; }

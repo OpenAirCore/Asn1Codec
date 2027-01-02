@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // DRB_CountMSB_InfoListExt_r15 is a SEQUENCE OF type
 pub const DRB_CountMSB_InfoListExt_r15 = []root.DRB_CountMSB_Info;
@@ -11,7 +12,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const DRB_CountMSB_InfoListExt_r15) r
     b.setPath("DRB_CountMSB_InfoListExt_r15");
     try runtime.encodeList(b, root.DRB_CountMSB_Info, v.*, 1, 4, false, struct {
         fn item(enc: *runtime.Encoder, item_val: *const root.DRB_CountMSB_Info) runtime.Error!void {
-            try root.encode_DRB_CountMSB_Info(enc, &item_val.*);
+            try internal.encode_DRB_CountMSB_Info(enc, &item_val.*);
         }
     }.item);
 }
@@ -22,7 +23,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!DRB_CountMSB_InfoListExt_r1
     b.setPath("DRB_CountMSB_InfoListExt_r15");
     return try runtime.decodeList(b, root.DRB_CountMSB_Info, 1, 4, false, struct {
         fn item(dec: *runtime.Decoder) runtime.Error!root.DRB_CountMSB_Info {
-            return try root.decode_DRB_CountMSB_Info(dec);
+            return try internal.decode_DRB_CountMSB_Info(dec);
         }
     }.item);
 }

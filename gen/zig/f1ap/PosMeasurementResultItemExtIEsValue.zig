@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // PosMeasurementResultItemExtIEsValue is a CHOICE type for PosMeasurementResultItemExtIEs values
 pub const PosMeasurementResultItemExtIEsValue = union(enum) {
@@ -15,20 +16,37 @@ pub const PosMeasurementResultItemExtIEsValue = union(enum) {
     measured_frequency_hops: *root.MeasuredFrequencyHops,
     meas_based_on_aggregated_resources: *root.MeasBasedOnAggregatedResources,
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
@@ -48,25 +66,25 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const PosMeasurementResultItemExtIEsV
     switch (v.*) {
         .none => {},
         .arp_id => |payload| {
-            try root.encode_ARP_ID(b, payload);
+            try internal.encode_ARP_ID(b, payload);
         },
         .srs_resourcetype => |payload| {
-            try root.encode_SRSResourcetype(b, payload);
+            try internal.encode_SRSResourcetype(b, payload);
         },
         .lo_s_n_lo_s_information => |payload| {
-            try root.encode_LoS_NLoSInformation(b, payload);
+            try internal.encode_LoS_NLoSInformation(b, payload);
         },
         .mobile_trp_location_information => |payload| {
-            try root.encode_Mobile_TRP_LocationInformation(b, payload);
+            try internal.encode_Mobile_TRP_LocationInformation(b, payload);
         },
         .aggregated_pos_srs_resource_id_list => |payload| {
-            try root.encode_AggregatedPosSRSResourceIDList(b, payload);
+            try internal.encode_AggregatedPosSRSResourceIDList(b, payload);
         },
         .measured_frequency_hops => |payload| {
-            try root.encode_MeasuredFrequencyHops(b, payload);
+            try internal.encode_MeasuredFrequencyHops(b, payload);
         },
         .meas_based_on_aggregated_resources => |payload| {
-            try root.encode_MeasBasedOnAggregatedResources(b, payload);
+            try internal.encode_MeasBasedOnAggregatedResources(b, payload);
         },
     }
 }
@@ -80,7 +98,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!PosMeasurementResultItemExt
         0 => {
             if (b.encoding == .aper) b.alignToByte();
             var val_tmp: root.ARP_ID = undefined;
-            val_tmp = try root.decode_ARP_ID(b);
+            val_tmp = try internal.decode_ARP_ID(b);
             const ptr = try b.create(root.ARP_ID);
             ptr.* = val_tmp;
             return .{ .arp_id = ptr };
@@ -88,7 +106,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!PosMeasurementResultItemExt
         1 => {
             if (b.encoding == .aper) b.alignToByte();
             var val_tmp: root.SRSResourcetype = undefined;
-            val_tmp = try root.decode_SRSResourcetype(b);
+            val_tmp = try internal.decode_SRSResourcetype(b);
             const ptr = try b.create(root.SRSResourcetype);
             ptr.* = val_tmp;
             return .{ .srs_resourcetype = ptr };
@@ -96,7 +114,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!PosMeasurementResultItemExt
         2 => {
             if (b.encoding == .aper) b.alignToByte();
             var val_tmp: root.LoS_NLoSInformation = undefined;
-            val_tmp = try root.decode_LoS_NLoSInformation(b);
+            val_tmp = try internal.decode_LoS_NLoSInformation(b);
             const ptr = try b.create(root.LoS_NLoSInformation);
             ptr.* = val_tmp;
             return .{ .lo_s_n_lo_s_information = ptr };
@@ -104,7 +122,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!PosMeasurementResultItemExt
         3 => {
             if (b.encoding == .aper) b.alignToByte();
             var val_tmp: root.Mobile_TRP_LocationInformation = undefined;
-            val_tmp = try root.decode_Mobile_TRP_LocationInformation(b);
+            val_tmp = try internal.decode_Mobile_TRP_LocationInformation(b);
             const ptr = try b.create(root.Mobile_TRP_LocationInformation);
             ptr.* = val_tmp;
             return .{ .mobile_trp_location_information = ptr };
@@ -112,7 +130,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!PosMeasurementResultItemExt
         4 => {
             if (b.encoding == .aper) b.alignToByte();
             var val_tmp: root.AggregatedPosSRSResourceIDList = undefined;
-            val_tmp = try root.decode_AggregatedPosSRSResourceIDList(b);
+            val_tmp = try internal.decode_AggregatedPosSRSResourceIDList(b);
             const ptr = try b.create(root.AggregatedPosSRSResourceIDList);
             ptr.* = val_tmp;
             return .{ .aggregated_pos_srs_resource_id_list = ptr };
@@ -120,7 +138,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!PosMeasurementResultItemExt
         5 => {
             if (b.encoding == .aper) b.alignToByte();
             var val_tmp: root.MeasuredFrequencyHops = undefined;
-            val_tmp = try root.decode_MeasuredFrequencyHops(b);
+            val_tmp = try internal.decode_MeasuredFrequencyHops(b);
             const ptr = try b.create(root.MeasuredFrequencyHops);
             ptr.* = val_tmp;
             return .{ .measured_frequency_hops = ptr };
@@ -128,7 +146,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!PosMeasurementResultItemExt
         6 => {
             if (b.encoding == .aper) b.alignToByte();
             var val_tmp: root.MeasBasedOnAggregatedResources = undefined;
-            val_tmp = try root.decode_MeasBasedOnAggregatedResources(b);
+            val_tmp = try internal.decode_MeasBasedOnAggregatedResources(b);
             const ptr = try b.create(root.MeasBasedOnAggregatedResources);
             ptr.* = val_tmp;
             return .{ .meas_based_on_aggregated_resources = ptr };

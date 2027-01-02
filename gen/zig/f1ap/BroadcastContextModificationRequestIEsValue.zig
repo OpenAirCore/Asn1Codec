@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // BroadcastContextModificationRequestIEsValue is a CHOICE type for BroadcastContextModificationRequestIEs values
 pub const BroadcastContextModificationRequestIEsValue = union(enum) {
@@ -16,20 +17,37 @@ pub const BroadcastContextModificationRequestIEsValue = union(enum) {
     broadcast_mr_bs_to_be_released_list: *root.BroadcastMRBs_ToBeReleased_List,
     supported_ue_type_list: *root.SupportedUETypeList,
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
@@ -50,28 +68,28 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const BroadcastContextModificationReq
     switch (v.*) {
         .none => {},
         .gnb_cu_mbs_f1_ap_id => |payload| {
-            try root.encode_GNB_CU_MBS_F1AP_ID(b, payload);
+            try internal.encode_GNB_CU_MBS_F1AP_ID(b, payload);
         },
         .gnb_du_mbs_f1_ap_id => |payload| {
-            try root.encode_GNB_DU_MBS_F1AP_ID(b, payload);
+            try internal.encode_GNB_DU_MBS_F1AP_ID(b, payload);
         },
         .mbs_service_area => |payload| {
-            try root.encode_MBS_ServiceArea(b, payload);
+            try internal.encode_MBS_ServiceArea(b, payload);
         },
         .mbs_c_uto_durrc_information => |payload| {
-            try root.encode_MBS_CUtoDURRCInformation(b, payload);
+            try internal.encode_MBS_CUtoDURRCInformation(b, payload);
         },
         .broadcast_mr_bs_to_be_setup_mod_list => |payload| {
-            try root.encode_BroadcastMRBs_ToBeSetupMod_List(b, payload);
+            try internal.encode_BroadcastMRBs_ToBeSetupMod_List(b, payload);
         },
         .broadcast_mr_bs_to_be_modified_list => |payload| {
-            try root.encode_BroadcastMRBs_ToBeModified_List(b, payload);
+            try internal.encode_BroadcastMRBs_ToBeModified_List(b, payload);
         },
         .broadcast_mr_bs_to_be_released_list => |payload| {
-            try root.encode_BroadcastMRBs_ToBeReleased_List(b, payload);
+            try internal.encode_BroadcastMRBs_ToBeReleased_List(b, payload);
         },
         .supported_ue_type_list => |payload| {
-            try root.encode_SupportedUETypeList(b, payload);
+            try internal.encode_SupportedUETypeList(b, payload);
         },
     }
 }
@@ -85,7 +103,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!BroadcastContextModificatio
         0 => {
             if (b.encoding == .aper) b.alignToByte();
             var val_tmp: root.GNB_CU_MBS_F1AP_ID = undefined;
-            val_tmp = try root.decode_GNB_CU_MBS_F1AP_ID(b);
+            val_tmp = try internal.decode_GNB_CU_MBS_F1AP_ID(b);
             const ptr = try b.create(root.GNB_CU_MBS_F1AP_ID);
             ptr.* = val_tmp;
             return .{ .gnb_cu_mbs_f1_ap_id = ptr };
@@ -93,7 +111,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!BroadcastContextModificatio
         1 => {
             if (b.encoding == .aper) b.alignToByte();
             var val_tmp: root.GNB_DU_MBS_F1AP_ID = undefined;
-            val_tmp = try root.decode_GNB_DU_MBS_F1AP_ID(b);
+            val_tmp = try internal.decode_GNB_DU_MBS_F1AP_ID(b);
             const ptr = try b.create(root.GNB_DU_MBS_F1AP_ID);
             ptr.* = val_tmp;
             return .{ .gnb_du_mbs_f1_ap_id = ptr };
@@ -101,7 +119,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!BroadcastContextModificatio
         2 => {
             if (b.encoding == .aper) b.alignToByte();
             var val_tmp: root.MBS_ServiceArea = undefined;
-            val_tmp = try root.decode_MBS_ServiceArea(b);
+            val_tmp = try internal.decode_MBS_ServiceArea(b);
             const ptr = try b.create(root.MBS_ServiceArea);
             ptr.* = val_tmp;
             return .{ .mbs_service_area = ptr };
@@ -109,7 +127,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!BroadcastContextModificatio
         3 => {
             if (b.encoding == .aper) b.alignToByte();
             var val_tmp: root.MBS_CUtoDURRCInformation = undefined;
-            val_tmp = try root.decode_MBS_CUtoDURRCInformation(b);
+            val_tmp = try internal.decode_MBS_CUtoDURRCInformation(b);
             const ptr = try b.create(root.MBS_CUtoDURRCInformation);
             ptr.* = val_tmp;
             return .{ .mbs_c_uto_durrc_information = ptr };
@@ -117,7 +135,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!BroadcastContextModificatio
         4 => {
             if (b.encoding == .aper) b.alignToByte();
             var val_tmp: root.BroadcastMRBs_ToBeSetupMod_List = undefined;
-            val_tmp = try root.decode_BroadcastMRBs_ToBeSetupMod_List(b);
+            val_tmp = try internal.decode_BroadcastMRBs_ToBeSetupMod_List(b);
             const ptr = try b.create(root.BroadcastMRBs_ToBeSetupMod_List);
             ptr.* = val_tmp;
             return .{ .broadcast_mr_bs_to_be_setup_mod_list = ptr };
@@ -125,7 +143,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!BroadcastContextModificatio
         5 => {
             if (b.encoding == .aper) b.alignToByte();
             var val_tmp: root.BroadcastMRBs_ToBeModified_List = undefined;
-            val_tmp = try root.decode_BroadcastMRBs_ToBeModified_List(b);
+            val_tmp = try internal.decode_BroadcastMRBs_ToBeModified_List(b);
             const ptr = try b.create(root.BroadcastMRBs_ToBeModified_List);
             ptr.* = val_tmp;
             return .{ .broadcast_mr_bs_to_be_modified_list = ptr };
@@ -133,7 +151,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!BroadcastContextModificatio
         6 => {
             if (b.encoding == .aper) b.alignToByte();
             var val_tmp: root.BroadcastMRBs_ToBeReleased_List = undefined;
-            val_tmp = try root.decode_BroadcastMRBs_ToBeReleased_List(b);
+            val_tmp = try internal.decode_BroadcastMRBs_ToBeReleased_List(b);
             const ptr = try b.create(root.BroadcastMRBs_ToBeReleased_List);
             ptr.* = val_tmp;
             return .{ .broadcast_mr_bs_to_be_released_list = ptr };
@@ -141,7 +159,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!BroadcastContextModificatio
         7 => {
             if (b.encoding == .aper) b.alignToByte();
             var val_tmp: root.SupportedUETypeList = undefined;
-            val_tmp = try root.decode_SupportedUETypeList(b);
+            val_tmp = try internal.decode_SupportedUETypeList(b);
             const ptr = try b.create(root.SupportedUETypeList);
             ptr.* = val_tmp;
             return .{ .supported_ue_type_list = ptr };

@@ -3,35 +3,53 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // CandidateCellCPC_r17 is a SEQUENCE type
 pub const CandidateCellCPC_r17 = struct {
     ssb_frequency_r17: root.ARFCN_ValueNR = 0,
     candidate_cell_list_r17: []root.PhysCellId = &.{},
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const CandidateCellCPC_r17) runtime.Error!void {
     b.setPath("CandidateCellCPC_r17");
     b.setPath("CandidateCellCPC_r17.ssbFrequency-r17");
-    try root.encode_ARFCN_ValueNR(b, &v.ssb_frequency_r17);
+    try internal.encode_ARFCN_ValueNR(b, &v.ssb_frequency_r17);
     b.setPath("CandidateCellCPC_r17.candidateCellList-r17");
-    try runtime.encodeList(b, root.PhysCellId, v.candidate_cell_list_r17, 1, 8, false, root.encode_PhysCellId);
+    try runtime.encodeList(b, root.PhysCellId, v.candidate_cell_list_r17, 1, 8, false, internal.encode_PhysCellId);
 }
 
 pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!CandidateCellCPC_r17 {
@@ -40,9 +58,9 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!CandidateCellCPC_r17 {
     b.setPath("CandidateCellCPC_r17");
     var v: CandidateCellCPC_r17 = .{};
     b.setPath("CandidateCellCPC_r17.ssbFrequency-r17");
-    v.ssb_frequency_r17 = try root.decode_ARFCN_ValueNR(b);
+    v.ssb_frequency_r17 = try internal.decode_ARFCN_ValueNR(b);
     b.setPath("CandidateCellCPC_r17.candidateCellList-r17");
-    v.candidate_cell_list_r17 = try runtime.decodeList(b, root.PhysCellId, 1, 8, false, root.decode_PhysCellId);
+    v.candidate_cell_list_r17 = try runtime.decodeList(b, root.PhysCellId, 1, 8, false, internal.decode_PhysCellId);
     return v;
 }
 

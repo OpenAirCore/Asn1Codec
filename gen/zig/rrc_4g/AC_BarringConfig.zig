@@ -3,36 +3,59 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
+
+pub const AC_BarringConfig_Ac_BarringFactor = enum(i64) { p00 = 0, p05 = 1, p10 = 2, p15 = 3, p20 = 4, p25 = 5, p30 = 6, p40 = 7, p50 = 8, p60 = 9, p70 = 10, p75 = 11, p80 = 12, p85 = 13, p90 = 14, p95 = 15, };
+pub const AC_BarringConfig_Ac_BarringTime = enum(i64) { s4 = 0, s8 = 1, s16 = 2, s32 = 3, s64 = 4, s128 = 5, s256 = 6, s512 = 7, };
 
 // AC_BarringConfig is a SEQUENCE type
 pub const AC_BarringConfig = struct {
-    ac_barring_factor: i64 = 0,
-    ac_barring_time: i64 = 0,
+    ac_barring_factor: AC_BarringConfig_Ac_BarringFactor = @as(AC_BarringConfig_Ac_BarringFactor, .p00),
+    ac_barring_time: AC_BarringConfig_Ac_BarringTime = @as(AC_BarringConfig_Ac_BarringTime, .s4),
     ac_barring_for_special_ac: runtime.BitString = .{},
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const AC_BarringConfig) runtime.Error!void {
     b.setPath("AC_BarringConfig");
     b.setPath("AC_BarringConfig.ac-BarringFactor");
-    try b.encodeEnumerated(@as(i64, v.ac_barring_factor), 16);
+    const _enum_int_227: i64 = @intFromEnum(v.ac_barring_factor);
+    try b.encodeEnumerated(_enum_int_227, 16);
     b.setPath("AC_BarringConfig.ac-BarringTime");
-    try b.encodeEnumerated(@as(i64, v.ac_barring_time), 8);
+    const _enum_int_228: i64 = @intFromEnum(v.ac_barring_time);
+    try b.encodeEnumerated(_enum_int_228, 8);
     b.setPath("AC_BarringConfig.ac-BarringForSpecialAC");
     try b.encodeBitString((v.ac_barring_for_special_ac).data, 5, 5, 5);
 }
@@ -43,9 +66,9 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!AC_BarringConfig {
     b.setPath("AC_BarringConfig");
     var v: AC_BarringConfig = .{};
     b.setPath("AC_BarringConfig.ac-BarringFactor");
-    v.ac_barring_factor = try b.decodeEnumerated(16);
+    v.ac_barring_factor = @enumFromInt(try b.decodeEnumerated(16));
     b.setPath("AC_BarringConfig.ac-BarringTime");
-    v.ac_barring_time = try b.decodeEnumerated(8);
+    v.ac_barring_time = @enumFromInt(try b.decodeEnumerated(8));
     b.setPath("AC_BarringConfig.ac-BarringForSpecialAC");
     v.ac_barring_for_special_ac = try b.decodeBitString(5, 5);
     return v;

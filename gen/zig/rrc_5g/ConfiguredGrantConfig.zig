@@ -3,31 +3,51 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
+
+pub const ConfiguredGrantConfig_FrequencyHopping = enum(i64) { intra_slot = 0, inter_slot = 1, };
+pub const ConfiguredGrantConfig_Mcs_Table = enum(i64) { qam256 = 0, qam64_low_se = 1, };
+pub const ConfiguredGrantConfig_Mcs_TableTransformPrecoder = enum(i64) { qam256 = 0, qam64_low_se = 1, };
+pub const ConfiguredGrantConfig_ResourceAllocation = enum(i64) { resource_allocation_type0 = 0, resource_allocation_type1 = 1, dynamic_switch = 2, };
+pub const ConfiguredGrantConfig_Rbg_Size = enum(i64) { config2 = 0, };
+pub const ConfiguredGrantConfig_PowerControlLoopToUse = enum(i64) { n0 = 0, n1 = 1, };
+pub const ConfiguredGrantConfig_TransformPrecoder = enum(i64) { enabled = 0, disabled = 1, };
+pub const ConfiguredGrantConfig_RepK = enum(i64) { n1 = 0, n2 = 1, n4 = 2, n8 = 3, };
+pub const ConfiguredGrantConfig_RepK_RV = enum(i64) { s1_0231 = 0, s2_0303 = 1, s3_0000 = 2, };
+pub const ConfiguredGrantConfig_Periodicity = enum(i64) { sym2 = 0, sym7 = 1, sym1x14 = 2, sym2x14 = 3, sym4x14 = 4, sym5x14 = 5, sym8x14 = 6, sym10x14 = 7, sym16x14 = 8, sym20x14 = 9, sym32x14 = 10, sym40x14 = 11, sym64x14 = 12, sym80x14 = 13, sym128x14 = 14, sym160x14 = 15, sym256x14 = 16, sym320x14 = 17, sym512x14 = 18, sym640x14 = 19, sym1024x14 = 20, sym1280x14 = 21, sym2560x14 = 22, sym5120x14 = 23, sym6 = 24, sym1x12 = 25, sym2x12 = 26, sym4x12 = 27, sym5x12 = 28, sym8x12 = 29, sym10x12 = 30, sym16x12 = 31, sym20x12 = 32, sym32x12 = 33, sym40x12 = 34, sym64x12 = 35, sym80x12 = 36, sym128x12 = 37, sym160x12 = 38, sym256x12 = 39, sym320x12 = 40, sym512x12 = 41, sym640x12 = 42, sym1280x12 = 43, sym2560x12 = 44, };
+pub const ConfiguredGrantConfig_Cg_minDFI_Delay_r16 = enum(i64) { sym7 = 0, sym1x14 = 1, sym2x14 = 2, sym3x14 = 3, sym4x14 = 4, sym5x14 = 5, sym6x14 = 6, sym7x14 = 7, sym8x14 = 8, sym9x14 = 9, sym10x14 = 10, sym11x14 = 11, sym12x14 = 12, sym13x14 = 13, sym14x14 = 14, sym15x14 = 15, sym16x14 = 16, };
+pub const ConfiguredGrantConfig_Cg_UCI_Multiplexing_r16 = enum(i64) { enabled = 0, };
+pub const ConfiguredGrantConfig_StartingFromRV0_r16 = enum(i64) { on = 0, off = 1, };
+pub const ConfiguredGrantConfig_Phy_PriorityIndex_r16 = enum(i64) { p0 = 0, p1 = 1, };
+pub const ConfiguredGrantConfig_AutonomousTx_r16 = enum(i64) { enabled = 0, };
+pub const ConfiguredGrantConfig_MappingPattern_r17 = enum(i64) { cyclic_mapping = 0, sequential_mapping = 1, };
+pub const ConfiguredGrantConfig_PowerControlLoopToUse2_r17 = enum(i64) { n0 = 0, n1 = 1, };
+pub const ConfiguredGrantConfig_RepK_v1710 = enum(i64) { n12 = 0, n16 = 1, n24 = 2, n32 = 3, };
 
 // ConfiguredGrantConfig is a SEQUENCE type
 pub const ConfiguredGrantConfig = struct {
-    frequency_hopping: ?i64 = null,
+    frequency_hopping: ?ConfiguredGrantConfig_FrequencyHopping = null,
     cg_dmrs_configuration: root.DMRS_UplinkConfig = .{},
-    mcs_table: ?i64 = null,
-    mcs_table_transform_precoder: ?i64 = null,
+    mcs_table: ?ConfiguredGrantConfig_Mcs_Table = null,
+    mcs_table_transform_precoder: ?ConfiguredGrantConfig_Mcs_TableTransformPrecoder = null,
     uci_on_pusch: ?root.SetupRelease = null,
-    resource_allocation: i64 = 0,
-    rbg_size: ?i64 = null,
-    power_control_loop_to_use: i64 = 0,
+    resource_allocation: ConfiguredGrantConfig_ResourceAllocation = @as(ConfiguredGrantConfig_ResourceAllocation, .resource_allocation_type0),
+    rbg_size: ?ConfiguredGrantConfig_Rbg_Size = null,
+    power_control_loop_to_use: ConfiguredGrantConfig_PowerControlLoopToUse = @as(ConfiguredGrantConfig_PowerControlLoopToUse, .n0),
     p0_pusch_alpha: root.P0_PUSCH_AlphaSetId = 0,
-    transform_precoder: ?i64 = null,
+    transform_precoder: ?ConfiguredGrantConfig_TransformPrecoder = null,
     nrof_harq_processes: i64 = 0,
-    rep_k: i64 = 0,
-    rep_k_rv: ?i64 = null,
-    periodicity: i64 = 0,
+    rep_k: ConfiguredGrantConfig_RepK = @as(ConfiguredGrantConfig_RepK, .n1),
+    rep_k_rv: ?ConfiguredGrantConfig_RepK_RV = null,
+    periodicity: ConfiguredGrantConfig_Periodicity = @as(ConfiguredGrantConfig_Periodicity, .sym2),
     configured_grant_timer: ?i64 = null,
     rrc_configured_uplink_grant: ?root.ConfiguredGrantConfig_Rrc_ConfiguredUplinkGrant = null,
     cg_retransmission_timer_r16: ?i64 = null,
-    cg_min_dfi_delay_r16: ?i64 = null,
+    cg_min_dfi_delay_r16: ?ConfiguredGrantConfig_Cg_minDFI_Delay_r16 = null,
     cg_nrof_pusch_in_slot_r16: ?i64 = null,
     cg_nrof_slots_r16: ?i64 = null,
     cg_starting_offsets_r16: ?root.CG_StartingOffsets_r16 = null,
-    cg_uci_multiplexing_r16: ?i64 = null,
+    cg_uci_multiplexing_r16: ?ConfiguredGrantConfig_Cg_UCI_Multiplexing_r16 = null,
     cg_cot_sharing_offset_r16: ?i64 = null,
     beta_offset_cg_uci_r16: ?i64 = null,
     cg_cot_sharing_list_r16: ?[]root.CG_COT_Sharing_r16 = null,
@@ -36,18 +56,18 @@ pub const ConfiguredGrantConfig = struct {
     configured_grant_config_index_r16: ?root.ConfiguredGrantConfigIndex_r16 = null,
     configured_grant_config_index_mac_r16: ?root.ConfiguredGrantConfigIndexMAC_r16 = null,
     periodicity_ext_r16: ?i64 = null,
-    starting_from_rv0_r16: ?i64 = null,
-    phy_priority_index_r16: ?i64 = null,
-    autonomous_tx_r16: ?i64 = null,
+    starting_from_rv0_r16: ?ConfiguredGrantConfig_StartingFromRV0_r16 = null,
+    phy_priority_index_r16: ?ConfiguredGrantConfig_Phy_PriorityIndex_r16 = null,
+    autonomous_tx_r16: ?ConfiguredGrantConfig_AutonomousTx_r16 = null,
     cg_beta_offsets_cross_pri0_r17: ?root.SetupRelease = null,
     cg_beta_offsets_cross_pri1_r17: ?root.SetupRelease = null,
-    mapping_pattern_r17: ?i64 = null,
+    mapping_pattern_r17: ?ConfiguredGrantConfig_MappingPattern_r17 = null,
     sequence_offset_for_rv_r17: ?i64 = null,
     p0_pusch_alpha2_r17: ?root.P0_PUSCH_AlphaSetId = null,
-    power_control_loop_to_use2_r17: ?i64 = null,
+    power_control_loop_to_use2_r17: ?ConfiguredGrantConfig_PowerControlLoopToUse2_r17 = null,
     cg_cot_sharing_list_r17: ?[]root.CG_COT_Sharing_r17 = null,
     periodicity_ext_r17: ?i64 = null,
-    rep_k_v1710: ?i64 = null,
+    rep_k_v1710: ?ConfiguredGrantConfig_RepK_v1710 = null,
     nrof_harq_processes_v1700: ?i64 = null,
     harq_proc_id_offset2_v1700: ?i64 = null,
     configured_grant_timer_v1700: ?i64 = null,
@@ -56,20 +76,37 @@ pub const ConfiguredGrantConfig = struct {
     unknown_extension_raw: runtime.BitString = .{},
     pub fn useTypedExtensions(self: *@This()) void { self.unknown_extension_raw = .{}; }
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
@@ -120,65 +157,75 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const ConfiguredGrantConfig) runtime.
         b.setPath("ConfiguredGrantConfig.frequencyHopping");
         if (v.frequency_hopping) |*val| {
             runtime.ignore(val);
-            try b.encodeEnumerated(@as(i64, val.*), 2);
+            const _enum_int_205: i64 = @intFromEnum(val.*);
+            try b.encodeEnumerated(_enum_int_205, 2);
         }
     }
     b.setPath("ConfiguredGrantConfig.cg-DMRS-Configuration");
-    try root.encode_DMRS_UplinkConfig(b, &v.cg_dmrs_configuration);
+    try internal.encode_DMRS_UplinkConfig(b, &v.cg_dmrs_configuration);
     if (v.mcs_table != null) {
         b.setPath("ConfiguredGrantConfig.mcs-Table");
         if (v.mcs_table) |*val| {
             runtime.ignore(val);
-            try b.encodeEnumerated(@as(i64, val.*), 2);
+            const _enum_int_206: i64 = @intFromEnum(val.*);
+            try b.encodeEnumerated(_enum_int_206, 2);
         }
     }
     if (v.mcs_table_transform_precoder != null) {
         b.setPath("ConfiguredGrantConfig.mcs-TableTransformPrecoder");
         if (v.mcs_table_transform_precoder) |*val| {
             runtime.ignore(val);
-            try b.encodeEnumerated(@as(i64, val.*), 2);
+            const _enum_int_207: i64 = @intFromEnum(val.*);
+            try b.encodeEnumerated(_enum_int_207, 2);
         }
     }
     if (v.uci_on_pusch != null) {
         b.setPath("ConfiguredGrantConfig.uci-OnPUSCH");
         if (v.uci_on_pusch) |*val| {
             runtime.ignore(val);
-            try root.encode_SetupRelease(b, &val.*);
+            try internal.encode_SetupRelease(b, &val.*);
         }
     }
     b.setPath("ConfiguredGrantConfig.resourceAllocation");
-    try b.encodeEnumerated(@as(i64, v.resource_allocation), 3);
+    const _enum_int_208: i64 = @intFromEnum(v.resource_allocation);
+    try b.encodeEnumerated(_enum_int_208, 3);
     if (v.rbg_size != null) {
         b.setPath("ConfiguredGrantConfig.rbg-Size");
         if (v.rbg_size) |*val| {
             runtime.ignore(val);
-            try b.encodeEnumerated(@as(i64, val.*), 1);
+            const _enum_int_209: i64 = @intFromEnum(val.*);
+            try b.encodeEnumerated(_enum_int_209, 1);
         }
     }
     b.setPath("ConfiguredGrantConfig.powerControlLoopToUse");
-    try b.encodeEnumerated(@as(i64, v.power_control_loop_to_use), 2);
+    const _enum_int_210: i64 = @intFromEnum(v.power_control_loop_to_use);
+    try b.encodeEnumerated(_enum_int_210, 2);
     b.setPath("ConfiguredGrantConfig.p0-PUSCH-Alpha");
-    try root.encode_P0_PUSCH_AlphaSetId(b, &v.p0_pusch_alpha);
+    try internal.encode_P0_PUSCH_AlphaSetId(b, &v.p0_pusch_alpha);
     if (v.transform_precoder != null) {
         b.setPath("ConfiguredGrantConfig.transformPrecoder");
         if (v.transform_precoder) |*val| {
             runtime.ignore(val);
-            try b.encodeEnumerated(@as(i64, val.*), 2);
+            const _enum_int_211: i64 = @intFromEnum(val.*);
+            try b.encodeEnumerated(_enum_int_211, 2);
         }
     }
     b.setPath("ConfiguredGrantConfig.nrofHARQ-Processes");
     try b.encodeConstrainedInt(@as(i64, v.nrof_harq_processes), 1, 16);
     b.setPath("ConfiguredGrantConfig.repK");
-    try b.encodeEnumerated(@as(i64, v.rep_k), 4);
+    const _enum_int_212: i64 = @intFromEnum(v.rep_k);
+    try b.encodeEnumerated(_enum_int_212, 4);
     if (v.rep_k_rv != null) {
         b.setPath("ConfiguredGrantConfig.repK-RV");
         if (v.rep_k_rv) |*val| {
             runtime.ignore(val);
-            try b.encodeEnumerated(@as(i64, val.*), 3);
+            const _enum_int_213: i64 = @intFromEnum(val.*);
+            try b.encodeEnumerated(_enum_int_213, 3);
         }
     }
     b.setPath("ConfiguredGrantConfig.periodicity");
-    try b.encodeEnumerated(@as(i64, v.periodicity), 45);
+    const _enum_int_214: i64 = @intFromEnum(v.periodicity);
+    try b.encodeEnumerated(_enum_int_214, 45);
     if (v.configured_grant_timer != null) {
         b.setPath("ConfiguredGrantConfig.configuredGrantTimer");
         if (v.configured_grant_timer) |*val| {
@@ -190,7 +237,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const ConfiguredGrantConfig) runtime.
         b.setPath("ConfiguredGrantConfig.rrc-ConfiguredUplinkGrant");
         if (v.rrc_configured_uplink_grant) |*val| {
             runtime.ignore(val);
-            try root.encode_ConfiguredGrantConfig_Rrc_ConfiguredUplinkGrant(b, &val.*);
+            try internal.encode_ConfiguredGrantConfig_Rrc_ConfiguredUplinkGrant(b, &val.*);
         }
     }
     if (has_extensions) {
@@ -243,7 +290,8 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const ConfiguredGrantConfig) runtime.
                 group_payload_0.setPath("ConfiguredGrantConfig.cg-minDFI-Delay-r16");
                 if (v.cg_min_dfi_delay_r16) |*val| {
                     runtime.ignore(val);
-                    try group_payload_0.encodeEnumerated(@as(i64, val.*), 17);
+                    const _enum_int_215: i64 = @intFromEnum(val.*);
+                    try group_payload_0.encodeEnumerated(_enum_int_215, 17);
                 }
             }
             if (v.cg_nrof_pusch_in_slot_r16 != null) {
@@ -264,14 +312,15 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const ConfiguredGrantConfig) runtime.
                 group_payload_0.setPath("ConfiguredGrantConfig.cg-StartingOffsets-r16");
                 if (v.cg_starting_offsets_r16) |*val| {
                     runtime.ignore(val);
-                    try root.encode_CG_StartingOffsets_r16(group_payload_0, &val.*);
+                    try internal.encode_CG_StartingOffsets_r16(group_payload_0, &val.*);
                 }
             }
             if (v.cg_uci_multiplexing_r16 != null) {
                 group_payload_0.setPath("ConfiguredGrantConfig.cg-UCI-Multiplexing-r16");
                 if (v.cg_uci_multiplexing_r16) |*val| {
                     runtime.ignore(val);
-                    try group_payload_0.encodeEnumerated(@as(i64, val.*), 1);
+                    const _enum_int_216: i64 = @intFromEnum(val.*);
+                    try group_payload_0.encodeEnumerated(_enum_int_216, 1);
                 }
             }
             if (v.cg_cot_sharing_offset_r16 != null) {
@@ -292,7 +341,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const ConfiguredGrantConfig) runtime.
                 group_payload_0.setPath("ConfiguredGrantConfig.cg-COT-SharingList-r16");
                 if (v.cg_cot_sharing_list_r16) |*val| {
                     runtime.ignore(val);
-                    try runtime.encodeList(group_payload_0, root.CG_COT_Sharing_r16, val.*, 1, 1709, false, root.encode_CG_COT_Sharing_r16);
+                    try runtime.encodeList(group_payload_0, root.CG_COT_Sharing_r16, val.*, 1, 1709, false, internal.encode_CG_COT_Sharing_r16);
                 }
             }
             if (v.harq_proc_id_offset_r16 != null) {
@@ -313,14 +362,14 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const ConfiguredGrantConfig) runtime.
                 group_payload_0.setPath("ConfiguredGrantConfig.configuredGrantConfigIndex-r16");
                 if (v.configured_grant_config_index_r16) |*val| {
                     runtime.ignore(val);
-                    try root.encode_ConfiguredGrantConfigIndex_r16(group_payload_0, &val.*);
+                    try internal.encode_ConfiguredGrantConfigIndex_r16(group_payload_0, &val.*);
                 }
             }
             if (v.configured_grant_config_index_mac_r16 != null) {
                 group_payload_0.setPath("ConfiguredGrantConfig.configuredGrantConfigIndexMAC-r16");
                 if (v.configured_grant_config_index_mac_r16) |*val| {
                     runtime.ignore(val);
-                    try root.encode_ConfiguredGrantConfigIndexMAC_r16(group_payload_0, &val.*);
+                    try internal.encode_ConfiguredGrantConfigIndexMAC_r16(group_payload_0, &val.*);
                 }
             }
             if (v.periodicity_ext_r16 != null) {
@@ -334,21 +383,24 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const ConfiguredGrantConfig) runtime.
                 group_payload_0.setPath("ConfiguredGrantConfig.startingFromRV0-r16");
                 if (v.starting_from_rv0_r16) |*val| {
                     runtime.ignore(val);
-                    try group_payload_0.encodeEnumerated(@as(i64, val.*), 2);
+                    const _enum_int_217: i64 = @intFromEnum(val.*);
+                    try group_payload_0.encodeEnumerated(_enum_int_217, 2);
                 }
             }
             if (v.phy_priority_index_r16 != null) {
                 group_payload_0.setPath("ConfiguredGrantConfig.phy-PriorityIndex-r16");
                 if (v.phy_priority_index_r16) |*val| {
                     runtime.ignore(val);
-                    try group_payload_0.encodeEnumerated(@as(i64, val.*), 2);
+                    const _enum_int_218: i64 = @intFromEnum(val.*);
+                    try group_payload_0.encodeEnumerated(_enum_int_218, 2);
                 }
             }
             if (v.autonomous_tx_r16 != null) {
                 group_payload_0.setPath("ConfiguredGrantConfig.autonomousTx-r16");
                 if (v.autonomous_tx_r16) |*val| {
                     runtime.ignore(val);
-                    try group_payload_0.encodeEnumerated(@as(i64, val.*), 1);
+                    const _enum_int_219: i64 = @intFromEnum(val.*);
+                    try group_payload_0.encodeEnumerated(_enum_int_219, 1);
                 }
             }
             const _group_bytes = group_payload_0.bytes();
@@ -381,21 +433,22 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const ConfiguredGrantConfig) runtime.
                 group_payload_1.setPath("ConfiguredGrantConfig.cg-betaOffsetsCrossPri0-r17");
                 if (v.cg_beta_offsets_cross_pri0_r17) |*val| {
                     runtime.ignore(val);
-                    try root.encode_SetupRelease(group_payload_1, &val.*);
+                    try internal.encode_SetupRelease(group_payload_1, &val.*);
                 }
             }
             if (v.cg_beta_offsets_cross_pri1_r17 != null) {
                 group_payload_1.setPath("ConfiguredGrantConfig.cg-betaOffsetsCrossPri1-r17");
                 if (v.cg_beta_offsets_cross_pri1_r17) |*val| {
                     runtime.ignore(val);
-                    try root.encode_SetupRelease(group_payload_1, &val.*);
+                    try internal.encode_SetupRelease(group_payload_1, &val.*);
                 }
             }
             if (v.mapping_pattern_r17 != null) {
                 group_payload_1.setPath("ConfiguredGrantConfig.mappingPattern-r17");
                 if (v.mapping_pattern_r17) |*val| {
                     runtime.ignore(val);
-                    try group_payload_1.encodeEnumerated(@as(i64, val.*), 2);
+                    const _enum_int_220: i64 = @intFromEnum(val.*);
+                    try group_payload_1.encodeEnumerated(_enum_int_220, 2);
                 }
             }
             if (v.sequence_offset_for_rv_r17 != null) {
@@ -409,21 +462,22 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const ConfiguredGrantConfig) runtime.
                 group_payload_1.setPath("ConfiguredGrantConfig.p0-PUSCH-Alpha2-r17");
                 if (v.p0_pusch_alpha2_r17) |*val| {
                     runtime.ignore(val);
-                    try root.encode_P0_PUSCH_AlphaSetId(group_payload_1, &val.*);
+                    try internal.encode_P0_PUSCH_AlphaSetId(group_payload_1, &val.*);
                 }
             }
             if (v.power_control_loop_to_use2_r17 != null) {
                 group_payload_1.setPath("ConfiguredGrantConfig.powerControlLoopToUse2-r17");
                 if (v.power_control_loop_to_use2_r17) |*val| {
                     runtime.ignore(val);
-                    try group_payload_1.encodeEnumerated(@as(i64, val.*), 2);
+                    const _enum_int_221: i64 = @intFromEnum(val.*);
+                    try group_payload_1.encodeEnumerated(_enum_int_221, 2);
                 }
             }
             if (v.cg_cot_sharing_list_r17 != null) {
                 group_payload_1.setPath("ConfiguredGrantConfig.cg-COT-SharingList-r17");
                 if (v.cg_cot_sharing_list_r17) |*val| {
                     runtime.ignore(val);
-                    try runtime.encodeList(group_payload_1, root.CG_COT_Sharing_r17, val.*, 1, 50722, false, root.encode_CG_COT_Sharing_r17);
+                    try runtime.encodeList(group_payload_1, root.CG_COT_Sharing_r17, val.*, 1, 50722, false, internal.encode_CG_COT_Sharing_r17);
                 }
             }
             if (v.periodicity_ext_r17 != null) {
@@ -437,7 +491,8 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const ConfiguredGrantConfig) runtime.
                 group_payload_1.setPath("ConfiguredGrantConfig.repK-v1710");
                 if (v.rep_k_v1710) |*val| {
                     runtime.ignore(val);
-                    try group_payload_1.encodeEnumerated(@as(i64, val.*), 4);
+                    const _enum_int_222: i64 = @intFromEnum(val.*);
+                    try group_payload_1.encodeEnumerated(_enum_int_222, 4);
                 }
             }
             if (v.nrof_harq_processes_v1700 != null) {
@@ -504,60 +559,60 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!ConfiguredGrantConfig {
     const _p_15 = try b.decodeBoolean();
     if (_p_0) {
         b.setPath("ConfiguredGrantConfig.frequencyHopping");
-        v.frequency_hopping = try b.decodeEnumerated(2);
+        v.frequency_hopping = @enumFromInt(try b.decodeEnumerated(2));
     } else {
         v.frequency_hopping = null;
     }
     b.setPath("ConfiguredGrantConfig.cg-DMRS-Configuration");
-    v.cg_dmrs_configuration = try root.decode_DMRS_UplinkConfig(b);
+    v.cg_dmrs_configuration = try internal.decode_DMRS_UplinkConfig(b);
     if (_p_2) {
         b.setPath("ConfiguredGrantConfig.mcs-Table");
-        v.mcs_table = try b.decodeEnumerated(2);
+        v.mcs_table = @enumFromInt(try b.decodeEnumerated(2));
     } else {
         v.mcs_table = null;
     }
     if (_p_3) {
         b.setPath("ConfiguredGrantConfig.mcs-TableTransformPrecoder");
-        v.mcs_table_transform_precoder = try b.decodeEnumerated(2);
+        v.mcs_table_transform_precoder = @enumFromInt(try b.decodeEnumerated(2));
     } else {
         v.mcs_table_transform_precoder = null;
     }
     if (_p_4) {
         b.setPath("ConfiguredGrantConfig.uci-OnPUSCH");
-        v.uci_on_pusch = try root.decode_SetupRelease(b);
+        v.uci_on_pusch = try internal.decode_SetupRelease(b);
     } else {
         v.uci_on_pusch = null;
     }
     b.setPath("ConfiguredGrantConfig.resourceAllocation");
-    v.resource_allocation = try b.decodeEnumerated(3);
+    v.resource_allocation = @enumFromInt(try b.decodeEnumerated(3));
     if (_p_6) {
         b.setPath("ConfiguredGrantConfig.rbg-Size");
-        v.rbg_size = try b.decodeEnumerated(1);
+        v.rbg_size = @enumFromInt(try b.decodeEnumerated(1));
     } else {
         v.rbg_size = null;
     }
     b.setPath("ConfiguredGrantConfig.powerControlLoopToUse");
-    v.power_control_loop_to_use = try b.decodeEnumerated(2);
+    v.power_control_loop_to_use = @enumFromInt(try b.decodeEnumerated(2));
     b.setPath("ConfiguredGrantConfig.p0-PUSCH-Alpha");
-    v.p0_pusch_alpha = try root.decode_P0_PUSCH_AlphaSetId(b);
+    v.p0_pusch_alpha = try internal.decode_P0_PUSCH_AlphaSetId(b);
     if (_p_9) {
         b.setPath("ConfiguredGrantConfig.transformPrecoder");
-        v.transform_precoder = try b.decodeEnumerated(2);
+        v.transform_precoder = @enumFromInt(try b.decodeEnumerated(2));
     } else {
         v.transform_precoder = null;
     }
     b.setPath("ConfiguredGrantConfig.nrofHARQ-Processes");
     v.nrof_harq_processes = try b.decodeConstrainedInt(1, 16);
     b.setPath("ConfiguredGrantConfig.repK");
-    v.rep_k = try b.decodeEnumerated(4);
+    v.rep_k = @enumFromInt(try b.decodeEnumerated(4));
     if (_p_12) {
         b.setPath("ConfiguredGrantConfig.repK-RV");
-        v.rep_k_rv = try b.decodeEnumerated(3);
+        v.rep_k_rv = @enumFromInt(try b.decodeEnumerated(3));
     } else {
         v.rep_k_rv = null;
     }
     b.setPath("ConfiguredGrantConfig.periodicity");
-    v.periodicity = try b.decodeEnumerated(45);
+    v.periodicity = @enumFromInt(try b.decodeEnumerated(45));
     if (_p_14) {
         b.setPath("ConfiguredGrantConfig.configuredGrantTimer");
         v.configured_grant_timer = try b.decodeConstrainedInt(1, 64);
@@ -566,7 +621,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!ConfiguredGrantConfig {
     }
     if (_p_15) {
         b.setPath("ConfiguredGrantConfig.rrc-ConfiguredUplinkGrant");
-        v.rrc_configured_uplink_grant = try root.decode_ConfiguredGrantConfig_Rrc_ConfiguredUplinkGrant(b);
+        v.rrc_configured_uplink_grant = try internal.decode_ConfiguredGrantConfig_Rrc_ConfiguredUplinkGrant(b);
     } else {
         v.rrc_configured_uplink_grant = null;
     }
@@ -648,7 +703,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!ConfiguredGrantConfig {
                     }
                     if (p_1) {
                         payload.setPath("ConfiguredGrantConfig.cg-minDFI-Delay-r16");
-                        v.cg_min_dfi_delay_r16 = try payload.decodeEnumerated(17);
+                        v.cg_min_dfi_delay_r16 = @enumFromInt(try payload.decodeEnumerated(17));
                     } else {
                         v.cg_min_dfi_delay_r16 = null;
                     }
@@ -666,13 +721,13 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!ConfiguredGrantConfig {
                     }
                     if (p_4) {
                         payload.setPath("ConfiguredGrantConfig.cg-StartingOffsets-r16");
-                        v.cg_starting_offsets_r16 = try root.decode_CG_StartingOffsets_r16(payload);
+                        v.cg_starting_offsets_r16 = try internal.decode_CG_StartingOffsets_r16(payload);
                     } else {
                         v.cg_starting_offsets_r16 = null;
                     }
                     if (p_5) {
                         payload.setPath("ConfiguredGrantConfig.cg-UCI-Multiplexing-r16");
-                        v.cg_uci_multiplexing_r16 = try payload.decodeEnumerated(1);
+                        v.cg_uci_multiplexing_r16 = @enumFromInt(try payload.decodeEnumerated(1));
                     } else {
                         v.cg_uci_multiplexing_r16 = null;
                     }
@@ -690,7 +745,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!ConfiguredGrantConfig {
                     }
                     if (p_8) {
                         payload.setPath("ConfiguredGrantConfig.cg-COT-SharingList-r16");
-                        v.cg_cot_sharing_list_r16 = try runtime.decodeList(payload, root.CG_COT_Sharing_r16, 1, 1709, false, root.decode_CG_COT_Sharing_r16);
+                        v.cg_cot_sharing_list_r16 = try runtime.decodeList(payload, root.CG_COT_Sharing_r16, 1, 1709, false, internal.decode_CG_COT_Sharing_r16);
                     } else {
                         v.cg_cot_sharing_list_r16 = null;
                     }
@@ -708,13 +763,13 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!ConfiguredGrantConfig {
                     }
                     if (p_11) {
                         payload.setPath("ConfiguredGrantConfig.configuredGrantConfigIndex-r16");
-                        v.configured_grant_config_index_r16 = try root.decode_ConfiguredGrantConfigIndex_r16(payload);
+                        v.configured_grant_config_index_r16 = try internal.decode_ConfiguredGrantConfigIndex_r16(payload);
                     } else {
                         v.configured_grant_config_index_r16 = null;
                     }
                     if (p_12) {
                         payload.setPath("ConfiguredGrantConfig.configuredGrantConfigIndexMAC-r16");
-                        v.configured_grant_config_index_mac_r16 = try root.decode_ConfiguredGrantConfigIndexMAC_r16(payload);
+                        v.configured_grant_config_index_mac_r16 = try internal.decode_ConfiguredGrantConfigIndexMAC_r16(payload);
                     } else {
                         v.configured_grant_config_index_mac_r16 = null;
                     }
@@ -726,19 +781,19 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!ConfiguredGrantConfig {
                     }
                     if (p_14) {
                         payload.setPath("ConfiguredGrantConfig.startingFromRV0-r16");
-                        v.starting_from_rv0_r16 = try payload.decodeEnumerated(2);
+                        v.starting_from_rv0_r16 = @enumFromInt(try payload.decodeEnumerated(2));
                     } else {
                         v.starting_from_rv0_r16 = null;
                     }
                     if (p_15) {
                         payload.setPath("ConfiguredGrantConfig.phy-PriorityIndex-r16");
-                        v.phy_priority_index_r16 = try payload.decodeEnumerated(2);
+                        v.phy_priority_index_r16 = @enumFromInt(try payload.decodeEnumerated(2));
                     } else {
                         v.phy_priority_index_r16 = null;
                     }
                     if (p_16) {
                         payload.setPath("ConfiguredGrantConfig.autonomousTx-r16");
-                        v.autonomous_tx_r16 = try payload.decodeEnumerated(1);
+                        v.autonomous_tx_r16 = @enumFromInt(try payload.decodeEnumerated(1));
                     } else {
                         v.autonomous_tx_r16 = null;
                     }
@@ -759,19 +814,19 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!ConfiguredGrantConfig {
                     const p_12 = try payload.decodeBoolean();
                     if (p_0) {
                         payload.setPath("ConfiguredGrantConfig.cg-betaOffsetsCrossPri0-r17");
-                        v.cg_beta_offsets_cross_pri0_r17 = try root.decode_SetupRelease(payload);
+                        v.cg_beta_offsets_cross_pri0_r17 = try internal.decode_SetupRelease(payload);
                     } else {
                         v.cg_beta_offsets_cross_pri0_r17 = null;
                     }
                     if (p_1) {
                         payload.setPath("ConfiguredGrantConfig.cg-betaOffsetsCrossPri1-r17");
-                        v.cg_beta_offsets_cross_pri1_r17 = try root.decode_SetupRelease(payload);
+                        v.cg_beta_offsets_cross_pri1_r17 = try internal.decode_SetupRelease(payload);
                     } else {
                         v.cg_beta_offsets_cross_pri1_r17 = null;
                     }
                     if (p_2) {
                         payload.setPath("ConfiguredGrantConfig.mappingPattern-r17");
-                        v.mapping_pattern_r17 = try payload.decodeEnumerated(2);
+                        v.mapping_pattern_r17 = @enumFromInt(try payload.decodeEnumerated(2));
                     } else {
                         v.mapping_pattern_r17 = null;
                     }
@@ -783,19 +838,19 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!ConfiguredGrantConfig {
                     }
                     if (p_4) {
                         payload.setPath("ConfiguredGrantConfig.p0-PUSCH-Alpha2-r17");
-                        v.p0_pusch_alpha2_r17 = try root.decode_P0_PUSCH_AlphaSetId(payload);
+                        v.p0_pusch_alpha2_r17 = try internal.decode_P0_PUSCH_AlphaSetId(payload);
                     } else {
                         v.p0_pusch_alpha2_r17 = null;
                     }
                     if (p_5) {
                         payload.setPath("ConfiguredGrantConfig.powerControlLoopToUse2-r17");
-                        v.power_control_loop_to_use2_r17 = try payload.decodeEnumerated(2);
+                        v.power_control_loop_to_use2_r17 = @enumFromInt(try payload.decodeEnumerated(2));
                     } else {
                         v.power_control_loop_to_use2_r17 = null;
                     }
                     if (p_6) {
                         payload.setPath("ConfiguredGrantConfig.cg-COT-SharingList-r17");
-                        v.cg_cot_sharing_list_r17 = try runtime.decodeList(payload, root.CG_COT_Sharing_r17, 1, 50722, false, root.decode_CG_COT_Sharing_r17);
+                        v.cg_cot_sharing_list_r17 = try runtime.decodeList(payload, root.CG_COT_Sharing_r17, 1, 50722, false, internal.decode_CG_COT_Sharing_r17);
                     } else {
                         v.cg_cot_sharing_list_r17 = null;
                     }
@@ -807,7 +862,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!ConfiguredGrantConfig {
                     }
                     if (p_8) {
                         payload.setPath("ConfiguredGrantConfig.repK-v1710");
-                        v.rep_k_v1710 = try payload.decodeEnumerated(4);
+                        v.rep_k_v1710 = @enumFromInt(try payload.decodeEnumerated(4));
                     } else {
                         v.rep_k_v1710 = null;
                     }

@@ -3,28 +3,48 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
+
+pub const Handover_TargetRAT_Type = enum(i64) { utra = 0, geran = 1, cdma2000_1_xrtt = 2, cdma2000_hrpd = 3, nr = 4, eutra = 5, spare2 = 6, spare1 = 7, _, };
 
 // Handover is a SEQUENCE type
 pub const Handover = struct {
-    target_rat_type: i64 = 0,
+    target_rat_type: Handover_TargetRAT_Type = @as(Handover_TargetRAT_Type, .utra),
     target_rat_message_container: []u8 = &.{},
     nas_security_param_from_eutra: ?[]u8 = null,
     system_information: ?root.SI_OrPSI_GERAN = null,
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
@@ -33,12 +53,13 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const Handover) runtime.Error!void {
     try b.encodeBoolean(v.nas_security_param_from_eutra != null);
     try b.encodeBoolean(v.system_information != null);
     b.setPath("Handover.targetRAT-Type");
-    if (v.target_rat_type < 8) {
+    const _enum_int_30: i64 = @intFromEnum(v.target_rat_type);
+    if (_enum_int_30 < 8) {
         try b.encodeBoolean(false);
-        try b.encodeConstrainedInt(@as(i64, v.target_rat_type), 0, 7);
+        try b.encodeConstrainedInt(_enum_int_30, 0, 7);
     } else {
         try b.encodeBoolean(true);
-        try b.encodeNormallySmallLength(@as(i64, v.target_rat_type) - 8);
+        try b.encodeNormallySmallLength(_enum_int_30 - 8);
     }
     b.setPath("Handover.targetRAT-MessageContainer");
     try b.encodeOctetString(v.target_rat_message_container, 0, -1);
@@ -53,7 +74,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const Handover) runtime.Error!void {
         b.setPath("Handover.systemInformation");
         if (v.system_information) |*val| {
             runtime.ignore(val);
-            try root.encode_SI_OrPSI_GERAN(b, &val.*);
+            try internal.encode_SI_OrPSI_GERAN(b, &val.*);
         }
     }
 }
@@ -66,12 +87,13 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!Handover {
     const _p_2 = try b.decodeBoolean();
     const _p_3 = try b.decodeBoolean();
     b.setPath("Handover.targetRAT-Type");
-    const _ext_val_1 = try b.decodeBoolean();
-    if (_ext_val_1) {
-        const _ns_val_2 = try b.decodeNormallySmallLength();
-        v.target_rat_type = 8 + _ns_val_2;
+    const _ext_val_31 = try b.decodeBoolean();
+    if (_ext_val_31) {
+        const _ns_val_32 = try b.decodeNormallySmallLength();
+        const _enum_raw_33 = std.math.add(i64, 8, _ns_val_32) catch return b.fail(error.ConstraintViolation);
+        v.target_rat_type = @enumFromInt(_enum_raw_33);
     } else {
-        v.target_rat_type = try b.decodeConstrainedInt(0, 7);
+        v.target_rat_type = @enumFromInt(try b.decodeConstrainedInt(0, 7));
     }
     b.setPath("Handover.targetRAT-MessageContainer");
     v.target_rat_message_container = try b.decodeOctetString(0, -1);
@@ -83,7 +105,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!Handover {
     }
     if (_p_3) {
         b.setPath("Handover.systemInformation");
-        v.system_information = try root.decode_SI_OrPSI_GERAN(b);
+        v.system_information = try internal.decode_SI_OrPSI_GERAN(b);
     } else {
         v.system_information = null;
     }

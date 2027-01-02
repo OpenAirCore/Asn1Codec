@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // BroadcastNIDList is a SEQUENCE OF type
 pub const BroadcastNIDList = []root.NID;
@@ -11,7 +12,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const BroadcastNIDList) runtime.Error
     b.setPath("BroadcastNIDList");
     try runtime.encodeList(b, root.NID, v.*, 1, root.maxnoofNIDsupported, false, struct {
         fn item(enc: *runtime.Encoder, item_val: *const root.NID) runtime.Error!void {
-            try root.encode_NID(enc, &item_val.*);
+            try internal.encode_NID(enc, &item_val.*);
         }
     }.item);
 }
@@ -22,7 +23,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!BroadcastNIDList {
     b.setPath("BroadcastNIDList");
     return try runtime.decodeList(b, root.NID, 1, root.maxnoofNIDsupported, false, struct {
         fn item(dec: *runtime.Decoder) runtime.Error!root.NID {
-            return try root.decode_NID(dec);
+            return try internal.decode_NID(dec);
         }
     }.item);
 }

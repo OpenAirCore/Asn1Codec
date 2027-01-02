@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // AffectedCarrierFreqComb_r11 is a SEQUENCE OF type
 pub const AffectedCarrierFreqComb_r11 = []root.MeasObjectId;
@@ -11,7 +12,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const AffectedCarrierFreqComb_r11) ru
     b.setPath("AffectedCarrierFreqComb_r11");
     try runtime.encodeList(b, root.MeasObjectId, v.*, 2, 5, false, struct {
         fn item(enc: *runtime.Encoder, item_val: *const root.MeasObjectId) runtime.Error!void {
-            try root.encode_MeasObjectId(enc, &item_val.*);
+            try internal.encode_MeasObjectId(enc, &item_val.*);
         }
     }.item);
 }
@@ -22,7 +23,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!AffectedCarrierFreqComb_r11
     b.setPath("AffectedCarrierFreqComb_r11");
     return try runtime.decodeList(b, root.MeasObjectId, 2, 5, false, struct {
         fn item(dec: *runtime.Decoder) runtime.Error!root.MeasObjectId {
-            return try root.decode_MeasObjectId(dec);
+            return try internal.decode_MeasObjectId(dec);
         }
     }.item);
 }

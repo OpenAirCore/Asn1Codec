@@ -3,28 +3,50 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
+
+pub const SDT_ConfigCommonSIB_r17_Sdt_LogicalChannelSR_DelayTimer_r17 = enum(i64) { sf20 = 0, sf40 = 1, sf64 = 2, sf128 = 3, sf512 = 4, sf1024 = 5, sf2560 = 6, spare1 = 7, };
+pub const SDT_ConfigCommonSIB_r17_Sdt_DataVolumeThreshold_r17 = enum(i64) { byte32 = 0, byte100 = 1, byte200 = 2, byte400 = 3, byte600 = 4, byte800 = 5, byte1000 = 6, byte2000 = 7, byte4000 = 8, byte8000 = 9, byte9000 = 10, byte10000 = 11, byte12000 = 12, byte24000 = 13, byte48000 = 14, byte96000 = 15, };
+pub const SDT_ConfigCommonSIB_r17_T319a_r17 = enum(i64) { ms100 = 0, ms200 = 1, ms300 = 2, ms400 = 3, ms600 = 4, ms1000 = 5, ms2000 = 6, ms3000 = 7, ms4000 = 8, spare7 = 9, spare6 = 10, spare5 = 11, spare4 = 12, spare3 = 13, spare2 = 14, spare1 = 15, };
 
 // SDT_ConfigCommonSIB_r17 is a SEQUENCE type
 pub const SDT_ConfigCommonSIB_r17 = struct {
     sdt_rsrp_threshold_r17: ?root.RSRP_Range = null,
-    sdt_logical_channel_sr_delay_timer_r17: ?i64 = null,
-    sdt_data_volume_threshold_r17: i64 = 0,
-    t319a_r17: i64 = 0,
+    sdt_logical_channel_sr_delay_timer_r17: ?SDT_ConfigCommonSIB_r17_Sdt_LogicalChannelSR_DelayTimer_r17 = null,
+    sdt_data_volume_threshold_r17: SDT_ConfigCommonSIB_r17_Sdt_DataVolumeThreshold_r17 = @as(SDT_ConfigCommonSIB_r17_Sdt_DataVolumeThreshold_r17, .byte32),
+    t319a_r17: SDT_ConfigCommonSIB_r17_T319a_r17 = @as(SDT_ConfigCommonSIB_r17_T319a_r17, .ms100),
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
@@ -36,20 +58,23 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const SDT_ConfigCommonSIB_r17) runtim
         b.setPath("SDT_ConfigCommonSIB_r17.sdt-RSRP-Threshold-r17");
         if (v.sdt_rsrp_threshold_r17) |*val| {
             runtime.ignore(val);
-            try root.encode_RSRP_Range(b, &val.*);
+            try internal.encode_RSRP_Range(b, &val.*);
         }
     }
     if (v.sdt_logical_channel_sr_delay_timer_r17 != null) {
         b.setPath("SDT_ConfigCommonSIB_r17.sdt-LogicalChannelSR-DelayTimer-r17");
         if (v.sdt_logical_channel_sr_delay_timer_r17) |*val| {
             runtime.ignore(val);
-            try b.encodeEnumerated(@as(i64, val.*), 8);
+            const _enum_int_74: i64 = @intFromEnum(val.*);
+            try b.encodeEnumerated(_enum_int_74, 8);
         }
     }
     b.setPath("SDT_ConfigCommonSIB_r17.sdt-DataVolumeThreshold-r17");
-    try b.encodeEnumerated(@as(i64, v.sdt_data_volume_threshold_r17), 16);
+    const _enum_int_75: i64 = @intFromEnum(v.sdt_data_volume_threshold_r17);
+    try b.encodeEnumerated(_enum_int_75, 16);
     b.setPath("SDT_ConfigCommonSIB_r17.t319a-r17");
-    try b.encodeEnumerated(@as(i64, v.t319a_r17), 16);
+    const _enum_int_76: i64 = @intFromEnum(v.t319a_r17);
+    try b.encodeEnumerated(_enum_int_76, 16);
 }
 
 pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SDT_ConfigCommonSIB_r17 {
@@ -61,20 +86,20 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SDT_ConfigCommonSIB_r17 {
     const _p_1 = try b.decodeBoolean();
     if (_p_0) {
         b.setPath("SDT_ConfigCommonSIB_r17.sdt-RSRP-Threshold-r17");
-        v.sdt_rsrp_threshold_r17 = try root.decode_RSRP_Range(b);
+        v.sdt_rsrp_threshold_r17 = try internal.decode_RSRP_Range(b);
     } else {
         v.sdt_rsrp_threshold_r17 = null;
     }
     if (_p_1) {
         b.setPath("SDT_ConfigCommonSIB_r17.sdt-LogicalChannelSR-DelayTimer-r17");
-        v.sdt_logical_channel_sr_delay_timer_r17 = try b.decodeEnumerated(8);
+        v.sdt_logical_channel_sr_delay_timer_r17 = @enumFromInt(try b.decodeEnumerated(8));
     } else {
         v.sdt_logical_channel_sr_delay_timer_r17 = null;
     }
     b.setPath("SDT_ConfigCommonSIB_r17.sdt-DataVolumeThreshold-r17");
-    v.sdt_data_volume_threshold_r17 = try b.decodeEnumerated(16);
+    v.sdt_data_volume_threshold_r17 = @enumFromInt(try b.decodeEnumerated(16));
     b.setPath("SDT_ConfigCommonSIB_r17.t319a-r17");
-    v.t319a_r17 = try b.decodeEnumerated(16);
+    v.t319a_r17 = @enumFromInt(try b.decodeEnumerated(16));
     return v;
 }
 

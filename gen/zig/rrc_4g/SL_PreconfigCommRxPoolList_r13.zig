@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // SL_PreconfigCommRxPoolList_r13 is a SEQUENCE OF type
 pub const SL_PreconfigCommRxPoolList_r13 = []root.SL_PreconfigCommPool_r12;
@@ -11,7 +12,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const SL_PreconfigCommRxPoolList_r13)
     b.setPath("SL_PreconfigCommRxPoolList_r13");
     try runtime.encodeList(b, root.SL_PreconfigCommPool_r12, v.*, 1, 12, false, struct {
         fn item(enc: *runtime.Encoder, item_val: *const root.SL_PreconfigCommPool_r12) runtime.Error!void {
-            try root.encode_SL_PreconfigCommPool_r12(enc, &item_val.*);
+            try internal.encode_SL_PreconfigCommPool_r12(enc, &item_val.*);
         }
     }.item);
 }
@@ -22,7 +23,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SL_PreconfigCommRxPoolList_
     b.setPath("SL_PreconfigCommRxPoolList_r13");
     return try runtime.decodeList(b, root.SL_PreconfigCommPool_r12, 1, 12, false, struct {
         fn item(dec: *runtime.Decoder) runtime.Error!root.SL_PreconfigCommPool_r12 {
-            return try root.decode_SL_PreconfigCommPool_r12(dec);
+            return try internal.decode_SL_PreconfigCommPool_r12(dec);
         }
     }.item);
 }

@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // DownlinkRANConfigurationTransferIEsValue is a CHOICE type for DownlinkRANConfigurationTransferIEs values
 pub const DownlinkRANConfigurationTransferIEsValue = union(enum) {
@@ -11,20 +12,37 @@ pub const DownlinkRANConfigurationTransferIEsValue = union(enum) {
     en_dcson_configuration_transfer: *root.EN_DCSONConfigurationTransfer,
     intersystem_son_configuration_transfer: *root.IntersystemSONConfigurationTransfer,
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
@@ -40,13 +58,13 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const DownlinkRANConfigurationTransfe
     switch (v.*) {
         .none => {},
         .son_configuration_transfer => |payload| {
-            try root.encode_SONConfigurationTransfer(b, payload);
+            try internal.encode_SONConfigurationTransfer(b, payload);
         },
         .en_dcson_configuration_transfer => |payload| {
-            try root.encode_EN_DCSONConfigurationTransfer(b, payload);
+            try internal.encode_EN_DCSONConfigurationTransfer(b, payload);
         },
         .intersystem_son_configuration_transfer => |payload| {
-            try root.encode_IntersystemSONConfigurationTransfer(b, payload);
+            try internal.encode_IntersystemSONConfigurationTransfer(b, payload);
         },
     }
 }
@@ -60,7 +78,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!DownlinkRANConfigurationTra
         0 => {
             if (b.encoding == .aper) b.alignToByte();
             var val_tmp: root.SONConfigurationTransfer = undefined;
-            val_tmp = try root.decode_SONConfigurationTransfer(b);
+            val_tmp = try internal.decode_SONConfigurationTransfer(b);
             const ptr = try b.create(root.SONConfigurationTransfer);
             ptr.* = val_tmp;
             return .{ .son_configuration_transfer = ptr };
@@ -68,7 +86,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!DownlinkRANConfigurationTra
         1 => {
             if (b.encoding == .aper) b.alignToByte();
             var val_tmp: root.EN_DCSONConfigurationTransfer = undefined;
-            val_tmp = try root.decode_EN_DCSONConfigurationTransfer(b);
+            val_tmp = try internal.decode_EN_DCSONConfigurationTransfer(b);
             const ptr = try b.create(root.EN_DCSONConfigurationTransfer);
             ptr.* = val_tmp;
             return .{ .en_dcson_configuration_transfer = ptr };
@@ -76,7 +94,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!DownlinkRANConfigurationTra
         2 => {
             if (b.encoding == .aper) b.alignToByte();
             var val_tmp: root.IntersystemSONConfigurationTransfer = undefined;
-            val_tmp = try root.decode_IntersystemSONConfigurationTransfer(b);
+            val_tmp = try internal.decode_IntersystemSONConfigurationTransfer(b);
             const ptr = try b.create(root.IntersystemSONConfigurationTransfer);
             ptr.* = val_tmp;
             return .{ .intersystem_son_configuration_transfer = ptr };

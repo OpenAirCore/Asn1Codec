@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // MTCH_NeighbourCellSessionList is a SEQUENCE OF type
 pub const MTCH_NeighbourCellSessionList = []root.MTCH_NeighbourCellSession_Item;
@@ -11,7 +12,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const MTCH_NeighbourCellSessionList) 
     b.setPath("MTCH_NeighbourCellSessionList");
     try runtime.encodeList(b, root.MTCH_NeighbourCellSession_Item, v.*, 1, root.maxMBSSessionsinSessionInfoList, false, struct {
         fn item(enc: *runtime.Encoder, item_val: *const root.MTCH_NeighbourCellSession_Item) runtime.Error!void {
-            try root.encode_MTCH_NeighbourCellSession_Item(enc, &item_val.*);
+            try internal.encode_MTCH_NeighbourCellSession_Item(enc, &item_val.*);
         }
     }.item);
 }
@@ -22,7 +23,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!MTCH_NeighbourCellSessionLi
     b.setPath("MTCH_NeighbourCellSessionList");
     return try runtime.decodeList(b, root.MTCH_NeighbourCellSession_Item, 1, root.maxMBSSessionsinSessionInfoList, false, struct {
         fn item(dec: *runtime.Decoder) runtime.Error!root.MTCH_NeighbourCellSession_Item {
-            return try root.decode_MTCH_NeighbourCellSession_Item(dec);
+            return try internal.decode_MTCH_NeighbourCellSession_Item(dec);
         }
     }.item);
 }

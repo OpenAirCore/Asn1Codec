@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // SliceMeasurementInitiationResult_List is a SEQUENCE OF type
 pub const SliceMeasurementInitiationResult_List = []root.SliceMeasurementInitiationResult_Item;
@@ -11,7 +12,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const SliceMeasurementInitiationResul
     b.setPath("SliceMeasurementInitiationResult_List");
     try runtime.encodeList(b, root.SliceMeasurementInitiationResult_Item, v.*, 1, root.maxnoofBPLMNs, false, struct {
         fn item(enc: *runtime.Encoder, item_val: *const root.SliceMeasurementInitiationResult_Item) runtime.Error!void {
-            try root.encode_SliceMeasurementInitiationResult_Item(enc, &item_val.*);
+            try internal.encode_SliceMeasurementInitiationResult_Item(enc, &item_val.*);
         }
     }.item);
 }
@@ -22,7 +23,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SliceMeasurementInitiationR
     b.setPath("SliceMeasurementInitiationResult_List");
     return try runtime.decodeList(b, root.SliceMeasurementInitiationResult_Item, 1, root.maxnoofBPLMNs, false, struct {
         fn item(dec: *runtime.Decoder) runtime.Error!root.SliceMeasurementInitiationResult_Item {
-            return try root.decode_SliceMeasurementInitiationResult_Item(dec);
+            return try internal.decode_SliceMeasurementInitiationResult_Item(dec);
         }
     }.item);
 }

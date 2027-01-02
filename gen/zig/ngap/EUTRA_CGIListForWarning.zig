@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // EUTRA_CGIListForWarning is a SEQUENCE OF type
 pub const EUTRA_CGIListForWarning = []root.EUTRA_CGI;
@@ -11,7 +12,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const EUTRA_CGIListForWarning) runtim
     b.setPath("EUTRA_CGIListForWarning");
     try runtime.encodeList(b, root.EUTRA_CGI, v.*, 1, root.maxnoofCellIDforWarning, false, struct {
         fn item(enc: *runtime.Encoder, item_val: *const root.EUTRA_CGI) runtime.Error!void {
-            try root.encode_EUTRA_CGI(enc, &item_val.*);
+            try internal.encode_EUTRA_CGI(enc, &item_val.*);
         }
     }.item);
 }
@@ -22,7 +23,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!EUTRA_CGIListForWarning {
     b.setPath("EUTRA_CGIListForWarning");
     return try runtime.decodeList(b, root.EUTRA_CGI, 1, root.maxnoofCellIDforWarning, false, struct {
         fn item(dec: *runtime.Decoder) runtime.Error!root.EUTRA_CGI {
-            return try root.decode_EUTRA_CGI(dec);
+            return try internal.decode_EUTRA_CGI(dec);
         }
     }.item);
 }

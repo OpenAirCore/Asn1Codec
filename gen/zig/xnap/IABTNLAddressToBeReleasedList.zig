@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // IABTNLAddressToBeReleasedList is a SEQUENCE OF type
 pub const IABTNLAddressToBeReleasedList = []root.IABTNLAddressToBeReleased_Item;
@@ -11,7 +12,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const IABTNLAddressToBeReleasedList) 
     b.setPath("IABTNLAddressToBeReleasedList");
     try runtime.encodeList(b, root.IABTNLAddressToBeReleased_Item, v.*, 1, root.maxnoofTLAsIAB, false, struct {
         fn item(enc: *runtime.Encoder, item_val: *const root.IABTNLAddressToBeReleased_Item) runtime.Error!void {
-            try root.encode_IABTNLAddressToBeReleased_Item(enc, &item_val.*);
+            try internal.encode_IABTNLAddressToBeReleased_Item(enc, &item_val.*);
         }
     }.item);
 }
@@ -22,7 +23,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!IABTNLAddressToBeReleasedLi
     b.setPath("IABTNLAddressToBeReleasedList");
     return try runtime.decodeList(b, root.IABTNLAddressToBeReleased_Item, 1, root.maxnoofTLAsIAB, false, struct {
         fn item(dec: *runtime.Decoder) runtime.Error!root.IABTNLAddressToBeReleased_Item {
-            return try root.decode_IABTNLAddressToBeReleased_Item(dec);
+            return try internal.decode_IABTNLAddressToBeReleased_Item(dec);
         }
     }.item);
 }

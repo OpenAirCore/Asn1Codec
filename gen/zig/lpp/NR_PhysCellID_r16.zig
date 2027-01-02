@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // NR_PhysCellID_r16 is an INTEGER type
 pub const NR_PhysCellID_r16 = i64;

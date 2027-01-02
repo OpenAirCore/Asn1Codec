@@ -3,27 +3,48 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
+
+pub const UEAssistanceInformation_v1700_IEs_UplinkData_r17 = enum(i64) { true = 0, };
+pub const UEAssistanceInformation_v1700_IEs_Scg_DeactivationPreference_r17 = enum(i64) { scg_deactivation_preferred = 0, no_preference = 1, };
 
 // UEAssistanceInformation_v1700_IEs is a SEQUENCE type
 pub const UEAssistanceInformation_v1700_IEs = struct {
-    uplink_data_r17: ?i64 = null,
-    scg_deactivation_preference_r17: ?i64 = null,
+    uplink_data_r17: ?UEAssistanceInformation_v1700_IEs_UplinkData_r17 = null,
+    scg_deactivation_preference_r17: ?UEAssistanceInformation_v1700_IEs_Scg_DeactivationPreference_r17 = null,
     non_critical_extension: ?root.UEAssistanceInformation_v1710_IEs = null,
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
@@ -36,21 +57,23 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const UEAssistanceInformation_v1700_I
         b.setPath("UEAssistanceInformation_v1700_IEs.uplinkData-r17");
         if (v.uplink_data_r17) |*val| {
             runtime.ignore(val);
-            try b.encodeEnumerated(@as(i64, val.*), 1);
+            const _enum_int_172: i64 = @intFromEnum(val.*);
+            try b.encodeEnumerated(_enum_int_172, 1);
         }
     }
     if (v.scg_deactivation_preference_r17 != null) {
         b.setPath("UEAssistanceInformation_v1700_IEs.scg-DeactivationPreference-r17");
         if (v.scg_deactivation_preference_r17) |*val| {
             runtime.ignore(val);
-            try b.encodeEnumerated(@as(i64, val.*), 2);
+            const _enum_int_173: i64 = @intFromEnum(val.*);
+            try b.encodeEnumerated(_enum_int_173, 2);
         }
     }
     if (v.non_critical_extension != null) {
         b.setPath("UEAssistanceInformation_v1700_IEs.nonCriticalExtension");
         if (v.non_critical_extension) |*val| {
             runtime.ignore(val);
-            try root.encode_UEAssistanceInformation_v1710_IEs(b, &val.*);
+            try internal.encode_UEAssistanceInformation_v1710_IEs(b, &val.*);
         }
     }
 }
@@ -65,19 +88,19 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!UEAssistanceInformation_v17
     const _p_2 = try b.decodeBoolean();
     if (_p_0) {
         b.setPath("UEAssistanceInformation_v1700_IEs.uplinkData-r17");
-        v.uplink_data_r17 = try b.decodeEnumerated(1);
+        v.uplink_data_r17 = @enumFromInt(try b.decodeEnumerated(1));
     } else {
         v.uplink_data_r17 = null;
     }
     if (_p_1) {
         b.setPath("UEAssistanceInformation_v1700_IEs.scg-DeactivationPreference-r17");
-        v.scg_deactivation_preference_r17 = try b.decodeEnumerated(2);
+        v.scg_deactivation_preference_r17 = @enumFromInt(try b.decodeEnumerated(2));
     } else {
         v.scg_deactivation_preference_r17 = null;
     }
     if (_p_2) {
         b.setPath("UEAssistanceInformation_v1700_IEs.nonCriticalExtension");
-        v.non_critical_extension = try root.decode_UEAssistanceInformation_v1710_IEs(b);
+        v.non_critical_extension = try internal.decode_UEAssistanceInformation_v1710_IEs(b);
     } else {
         v.non_critical_extension = null;
     }

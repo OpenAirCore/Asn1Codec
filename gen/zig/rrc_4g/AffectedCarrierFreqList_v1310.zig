@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // AffectedCarrierFreqList_v1310 is a SEQUENCE OF type
 pub const AffectedCarrierFreqList_v1310 = []root.AffectedCarrierFreq_v1310;
@@ -11,7 +12,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const AffectedCarrierFreqList_v1310) 
     b.setPath("AffectedCarrierFreqList_v1310");
     try runtime.encodeList(b, root.AffectedCarrierFreq_v1310, v.*, 1, 32, false, struct {
         fn item(enc: *runtime.Encoder, item_val: *const root.AffectedCarrierFreq_v1310) runtime.Error!void {
-            try root.encode_AffectedCarrierFreq_v1310(enc, &item_val.*);
+            try internal.encode_AffectedCarrierFreq_v1310(enc, &item_val.*);
         }
     }.item);
 }
@@ -22,7 +23,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!AffectedCarrierFreqList_v13
     b.setPath("AffectedCarrierFreqList_v1310");
     return try runtime.decodeList(b, root.AffectedCarrierFreq_v1310, 1, 32, false, struct {
         fn item(dec: *runtime.Decoder) runtime.Error!root.AffectedCarrierFreq_v1310 {
-            return try root.decode_AffectedCarrierFreq_v1310(dec);
+            return try internal.decode_AffectedCarrierFreq_v1310(dec);
         }
     }.item);
 }

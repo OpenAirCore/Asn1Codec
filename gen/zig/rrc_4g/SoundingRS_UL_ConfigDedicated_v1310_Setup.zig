@@ -3,27 +3,48 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
+
+pub const SoundingRS_UL_ConfigDedicated_v1310_Setup_CyclicShift_v1310 = enum(i64) { cs8 = 0, cs9 = 1, cs10 = 2, cs11 = 3, };
+pub const SoundingRS_UL_ConfigDedicated_v1310_Setup_TransmissionCombNum_r13 = enum(i64) { n2 = 0, n4 = 1, };
 
 // SoundingRS_UL_ConfigDedicated_v1310_Setup is a SEQUENCE type
 pub const SoundingRS_UL_ConfigDedicated_v1310_Setup = struct {
     transmission_comb_v1310: ?i64 = null,
-    cyclic_shift_v1310: ?i64 = null,
-    transmission_comb_num_r13: ?i64 = null,
+    cyclic_shift_v1310: ?SoundingRS_UL_ConfigDedicated_v1310_Setup_CyclicShift_v1310 = null,
+    transmission_comb_num_r13: ?SoundingRS_UL_ConfigDedicated_v1310_Setup_TransmissionCombNum_r13 = null,
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
@@ -43,14 +64,16 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const SoundingRS_UL_ConfigDedicated_v
         b.setPath("SoundingRS_UL_ConfigDedicated_v1310_Setup.cyclicShift-v1310");
         if (v.cyclic_shift_v1310) |*val| {
             runtime.ignore(val);
-            try b.encodeEnumerated(@as(i64, val.*), 4);
+            const _enum_int_1777: i64 = @intFromEnum(val.*);
+            try b.encodeEnumerated(_enum_int_1777, 4);
         }
     }
     if (v.transmission_comb_num_r13 != null) {
         b.setPath("SoundingRS_UL_ConfigDedicated_v1310_Setup.transmissionCombNum-r13");
         if (v.transmission_comb_num_r13) |*val| {
             runtime.ignore(val);
-            try b.encodeEnumerated(@as(i64, val.*), 2);
+            const _enum_int_1778: i64 = @intFromEnum(val.*);
+            try b.encodeEnumerated(_enum_int_1778, 2);
         }
     }
 }
@@ -71,13 +94,13 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SoundingRS_UL_ConfigDedicat
     }
     if (_p_1) {
         b.setPath("SoundingRS_UL_ConfigDedicated_v1310_Setup.cyclicShift-v1310");
-        v.cyclic_shift_v1310 = try b.decodeEnumerated(4);
+        v.cyclic_shift_v1310 = @enumFromInt(try b.decodeEnumerated(4));
     } else {
         v.cyclic_shift_v1310 = null;
     }
     if (_p_2) {
         b.setPath("SoundingRS_UL_ConfigDedicated_v1310_Setup.transmissionCombNum-r13");
-        v.transmission_comb_num_r13 = try b.decodeEnumerated(2);
+        v.transmission_comb_num_r13 = @enumFromInt(try b.decodeEnumerated(2));
     } else {
         v.transmission_comb_num_r13 = null;
     }

@@ -3,6 +3,9 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
+
+pub const PUCCH_SpatialRelationInfo_ClosedLoopIndex = enum(i64) { i0 = 0, i1 = 1, };
 
 // PUCCH_SpatialRelationInfo is a SEQUENCE type
 pub const PUCCH_SpatialRelationInfo = struct {
@@ -11,22 +14,39 @@ pub const PUCCH_SpatialRelationInfo = struct {
     reference_signal: root.PUCCH_SpatialRelationInfo_ReferenceSignal = .{ .none = {} },
     pucch_pathloss_reference_rs_id: root.PUCCH_PathlossReferenceRS_Id = 0,
     p0_pucch_id: root.P0_PUCCH_Id = 0,
-    closed_loop_index: i64 = 0,
+    closed_loop_index: PUCCH_SpatialRelationInfo_ClosedLoopIndex = @as(PUCCH_SpatialRelationInfo_ClosedLoopIndex, .i0),
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
@@ -34,22 +54,23 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const PUCCH_SpatialRelationInfo) runt
     b.setPath("PUCCH_SpatialRelationInfo");
     try b.encodeBoolean(v.serving_cell_id != null);
     b.setPath("PUCCH_SpatialRelationInfo.pucch-SpatialRelationInfoId");
-    try root.encode_PUCCH_SpatialRelationInfoId(b, &v.pucch_spatial_relation_info_id);
+    try internal.encode_PUCCH_SpatialRelationInfoId(b, &v.pucch_spatial_relation_info_id);
     if (v.serving_cell_id != null) {
         b.setPath("PUCCH_SpatialRelationInfo.servingCellId");
         if (v.serving_cell_id) |*val| {
             runtime.ignore(val);
-            try root.encode_ServCellIndex(b, &val.*);
+            try internal.encode_ServCellIndex(b, &val.*);
         }
     }
     b.setPath("PUCCH_SpatialRelationInfo.referenceSignal");
-    try root.encode_PUCCH_SpatialRelationInfo_ReferenceSignal(b, &v.reference_signal);
+    try internal.encode_PUCCH_SpatialRelationInfo_ReferenceSignal(b, &v.reference_signal);
     b.setPath("PUCCH_SpatialRelationInfo.pucch-PathlossReferenceRS-Id");
-    try root.encode_PUCCH_PathlossReferenceRS_Id(b, &v.pucch_pathloss_reference_rs_id);
+    try internal.encode_PUCCH_PathlossReferenceRS_Id(b, &v.pucch_pathloss_reference_rs_id);
     b.setPath("PUCCH_SpatialRelationInfo.p0-PUCCH-Id");
-    try root.encode_P0_PUCCH_Id(b, &v.p0_pucch_id);
+    try internal.encode_P0_PUCCH_Id(b, &v.p0_pucch_id);
     b.setPath("PUCCH_SpatialRelationInfo.closedLoopIndex");
-    try b.encodeEnumerated(@as(i64, v.closed_loop_index), 2);
+    const _enum_int_483: i64 = @intFromEnum(v.closed_loop_index);
+    try b.encodeEnumerated(_enum_int_483, 2);
 }
 
 pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!PUCCH_SpatialRelationInfo {
@@ -59,21 +80,21 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!PUCCH_SpatialRelationInfo {
     var v: PUCCH_SpatialRelationInfo = .{};
     const _p_1 = try b.decodeBoolean();
     b.setPath("PUCCH_SpatialRelationInfo.pucch-SpatialRelationInfoId");
-    v.pucch_spatial_relation_info_id = try root.decode_PUCCH_SpatialRelationInfoId(b);
+    v.pucch_spatial_relation_info_id = try internal.decode_PUCCH_SpatialRelationInfoId(b);
     if (_p_1) {
         b.setPath("PUCCH_SpatialRelationInfo.servingCellId");
-        v.serving_cell_id = try root.decode_ServCellIndex(b);
+        v.serving_cell_id = try internal.decode_ServCellIndex(b);
     } else {
         v.serving_cell_id = null;
     }
     b.setPath("PUCCH_SpatialRelationInfo.referenceSignal");
-    v.reference_signal = try root.decode_PUCCH_SpatialRelationInfo_ReferenceSignal(b);
+    v.reference_signal = try internal.decode_PUCCH_SpatialRelationInfo_ReferenceSignal(b);
     b.setPath("PUCCH_SpatialRelationInfo.pucch-PathlossReferenceRS-Id");
-    v.pucch_pathloss_reference_rs_id = try root.decode_PUCCH_PathlossReferenceRS_Id(b);
+    v.pucch_pathloss_reference_rs_id = try internal.decode_PUCCH_PathlossReferenceRS_Id(b);
     b.setPath("PUCCH_SpatialRelationInfo.p0-PUCCH-Id");
-    v.p0_pucch_id = try root.decode_P0_PUCCH_Id(b);
+    v.p0_pucch_id = try internal.decode_P0_PUCCH_Id(b);
     b.setPath("PUCCH_SpatialRelationInfo.closedLoopIndex");
-    v.closed_loop_index = try b.decodeEnumerated(2);
+    v.closed_loop_index = @enumFromInt(try b.decodeEnumerated(2));
     return v;
 }
 

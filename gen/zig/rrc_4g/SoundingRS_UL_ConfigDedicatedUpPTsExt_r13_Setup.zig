@@ -3,45 +3,72 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
+
+pub const SoundingRS_UL_ConfigDedicatedUpPTsExt_r13_Setup_Srs_UpPtsAdd_r13 = enum(i64) { sym2 = 0, sym4 = 1, };
+pub const SoundingRS_UL_ConfigDedicatedUpPTsExt_r13_Setup_Srs_Bandwidth_r13 = enum(i64) { bw0 = 0, bw1 = 1, bw2 = 2, bw3 = 3, };
+pub const SoundingRS_UL_ConfigDedicatedUpPTsExt_r13_Setup_Srs_HoppingBandwidth_r13 = enum(i64) { hbw0 = 0, hbw1 = 1, hbw2 = 2, hbw3 = 3, };
+pub const SoundingRS_UL_ConfigDedicatedUpPTsExt_r13_Setup_CyclicShift_r13 = enum(i64) { cs0 = 0, cs1 = 1, cs2 = 2, cs3 = 3, cs4 = 4, cs5 = 5, cs6 = 6, cs7 = 7, cs8 = 8, cs9 = 9, cs10 = 10, cs11 = 11, };
+pub const SoundingRS_UL_ConfigDedicatedUpPTsExt_r13_Setup_TransmissionCombNum_r13 = enum(i64) { n2 = 0, n4 = 1, };
 
 // SoundingRS_UL_ConfigDedicatedUpPTsExt_r13_Setup is a SEQUENCE type
 pub const SoundingRS_UL_ConfigDedicatedUpPTsExt_r13_Setup = struct {
-    srs_up_pts_add_r13: i64 = 0,
-    srs_bandwidth_r13: i64 = 0,
-    srs_hopping_bandwidth_r13: i64 = 0,
+    srs_up_pts_add_r13: SoundingRS_UL_ConfigDedicatedUpPTsExt_r13_Setup_Srs_UpPtsAdd_r13 = @as(SoundingRS_UL_ConfigDedicatedUpPTsExt_r13_Setup_Srs_UpPtsAdd_r13, .sym2),
+    srs_bandwidth_r13: SoundingRS_UL_ConfigDedicatedUpPTsExt_r13_Setup_Srs_Bandwidth_r13 = @as(SoundingRS_UL_ConfigDedicatedUpPTsExt_r13_Setup_Srs_Bandwidth_r13, .bw0),
+    srs_hopping_bandwidth_r13: SoundingRS_UL_ConfigDedicatedUpPTsExt_r13_Setup_Srs_HoppingBandwidth_r13 = @as(SoundingRS_UL_ConfigDedicatedUpPTsExt_r13_Setup_Srs_HoppingBandwidth_r13, .hbw0),
     freq_domain_position_r13: i64 = 0,
     duration_r13: bool = false,
     srs_config_index_r13: i64 = 0,
     transmission_comb_r13: i64 = 0,
-    cyclic_shift_r13: i64 = 0,
-    srs_antenna_port_r13: root.SRS_AntennaPort = 0,
-    transmission_comb_num_r13: i64 = 0,
+    cyclic_shift_r13: SoundingRS_UL_ConfigDedicatedUpPTsExt_r13_Setup_CyclicShift_r13 = @as(SoundingRS_UL_ConfigDedicatedUpPTsExt_r13_Setup_CyclicShift_r13, .cs0),
+    srs_antenna_port_r13: root.SRS_AntennaPort = @as(root.SRS_AntennaPort, .an1),
+    transmission_comb_num_r13: SoundingRS_UL_ConfigDedicatedUpPTsExt_r13_Setup_TransmissionCombNum_r13 = @as(SoundingRS_UL_ConfigDedicatedUpPTsExt_r13_Setup_TransmissionCombNum_r13, .n2),
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const SoundingRS_UL_ConfigDedicatedUpPTsExt_r13_Setup) runtime.Error!void {
     b.setPath("SoundingRS_UL_ConfigDedicatedUpPTsExt_r13_Setup");
     b.setPath("SoundingRS_UL_ConfigDedicatedUpPTsExt_r13_Setup.srs-UpPtsAdd-r13");
-    try b.encodeEnumerated(@as(i64, v.srs_up_pts_add_r13), 2);
+    const _enum_int_1779: i64 = @intFromEnum(v.srs_up_pts_add_r13);
+    try b.encodeEnumerated(_enum_int_1779, 2);
     b.setPath("SoundingRS_UL_ConfigDedicatedUpPTsExt_r13_Setup.srs-Bandwidth-r13");
-    try b.encodeEnumerated(@as(i64, v.srs_bandwidth_r13), 4);
+    const _enum_int_1780: i64 = @intFromEnum(v.srs_bandwidth_r13);
+    try b.encodeEnumerated(_enum_int_1780, 4);
     b.setPath("SoundingRS_UL_ConfigDedicatedUpPTsExt_r13_Setup.srs-HoppingBandwidth-r13");
-    try b.encodeEnumerated(@as(i64, v.srs_hopping_bandwidth_r13), 4);
+    const _enum_int_1781: i64 = @intFromEnum(v.srs_hopping_bandwidth_r13);
+    try b.encodeEnumerated(_enum_int_1781, 4);
     b.setPath("SoundingRS_UL_ConfigDedicatedUpPTsExt_r13_Setup.freqDomainPosition-r13");
     try b.encodeConstrainedInt(@as(i64, v.freq_domain_position_r13), 0, 23);
     b.setPath("SoundingRS_UL_ConfigDedicatedUpPTsExt_r13_Setup.duration-r13");
@@ -51,11 +78,13 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const SoundingRS_UL_ConfigDedicatedUp
     b.setPath("SoundingRS_UL_ConfigDedicatedUpPTsExt_r13_Setup.transmissionComb-r13");
     try b.encodeConstrainedInt(@as(i64, v.transmission_comb_r13), 0, 3);
     b.setPath("SoundingRS_UL_ConfigDedicatedUpPTsExt_r13_Setup.cyclicShift-r13");
-    try b.encodeEnumerated(@as(i64, v.cyclic_shift_r13), 12);
+    const _enum_int_1782: i64 = @intFromEnum(v.cyclic_shift_r13);
+    try b.encodeEnumerated(_enum_int_1782, 12);
     b.setPath("SoundingRS_UL_ConfigDedicatedUpPTsExt_r13_Setup.srs-AntennaPort-r13");
-    try root.encode_SRS_AntennaPort(b, &v.srs_antenna_port_r13);
+    try internal.encode_SRS_AntennaPort(b, &v.srs_antenna_port_r13);
     b.setPath("SoundingRS_UL_ConfigDedicatedUpPTsExt_r13_Setup.transmissionCombNum-r13");
-    try b.encodeEnumerated(@as(i64, v.transmission_comb_num_r13), 2);
+    const _enum_int_1783: i64 = @intFromEnum(v.transmission_comb_num_r13);
+    try b.encodeEnumerated(_enum_int_1783, 2);
 }
 
 pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SoundingRS_UL_ConfigDedicatedUpPTsExt_r13_Setup {
@@ -64,11 +93,11 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SoundingRS_UL_ConfigDedicat
     b.setPath("SoundingRS_UL_ConfigDedicatedUpPTsExt_r13_Setup");
     var v: SoundingRS_UL_ConfigDedicatedUpPTsExt_r13_Setup = .{};
     b.setPath("SoundingRS_UL_ConfigDedicatedUpPTsExt_r13_Setup.srs-UpPtsAdd-r13");
-    v.srs_up_pts_add_r13 = try b.decodeEnumerated(2);
+    v.srs_up_pts_add_r13 = @enumFromInt(try b.decodeEnumerated(2));
     b.setPath("SoundingRS_UL_ConfigDedicatedUpPTsExt_r13_Setup.srs-Bandwidth-r13");
-    v.srs_bandwidth_r13 = try b.decodeEnumerated(4);
+    v.srs_bandwidth_r13 = @enumFromInt(try b.decodeEnumerated(4));
     b.setPath("SoundingRS_UL_ConfigDedicatedUpPTsExt_r13_Setup.srs-HoppingBandwidth-r13");
-    v.srs_hopping_bandwidth_r13 = try b.decodeEnumerated(4);
+    v.srs_hopping_bandwidth_r13 = @enumFromInt(try b.decodeEnumerated(4));
     b.setPath("SoundingRS_UL_ConfigDedicatedUpPTsExt_r13_Setup.freqDomainPosition-r13");
     v.freq_domain_position_r13 = try b.decodeConstrainedInt(0, 23);
     b.setPath("SoundingRS_UL_ConfigDedicatedUpPTsExt_r13_Setup.duration-r13");
@@ -78,11 +107,11 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SoundingRS_UL_ConfigDedicat
     b.setPath("SoundingRS_UL_ConfigDedicatedUpPTsExt_r13_Setup.transmissionComb-r13");
     v.transmission_comb_r13 = try b.decodeConstrainedInt(0, 3);
     b.setPath("SoundingRS_UL_ConfigDedicatedUpPTsExt_r13_Setup.cyclicShift-r13");
-    v.cyclic_shift_r13 = try b.decodeEnumerated(12);
+    v.cyclic_shift_r13 = @enumFromInt(try b.decodeEnumerated(12));
     b.setPath("SoundingRS_UL_ConfigDedicatedUpPTsExt_r13_Setup.srs-AntennaPort-r13");
-    v.srs_antenna_port_r13 = try root.decode_SRS_AntennaPort(b);
+    v.srs_antenna_port_r13 = try internal.decode_SRS_AntennaPort(b);
     b.setPath("SoundingRS_UL_ConfigDedicatedUpPTsExt_r13_Setup.transmissionCombNum-r13");
-    v.transmission_comb_num_r13 = try b.decodeEnumerated(2);
+    v.transmission_comb_num_r13 = @enumFromInt(try b.decodeEnumerated(2));
     return v;
 }
 

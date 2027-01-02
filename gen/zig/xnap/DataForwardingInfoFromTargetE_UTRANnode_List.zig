@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // DataForwardingInfoFromTargetE_UTRANnode_List is a SEQUENCE OF type
 pub const DataForwardingInfoFromTargetE_UTRANnode_List = []root.DataForwardingInfoFromTargetE_UTRANnode_Item;
@@ -11,7 +12,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const DataForwardingInfoFromTargetE_U
     b.setPath("DataForwardingInfoFromTargetE_UTRANnode_List");
     try runtime.encodeList(b, root.DataForwardingInfoFromTargetE_UTRANnode_Item, v.*, 1, 256, false, struct {
         fn item(enc: *runtime.Encoder, item_val: *const root.DataForwardingInfoFromTargetE_UTRANnode_Item) runtime.Error!void {
-            try root.encode_DataForwardingInfoFromTargetE_UTRANnode_Item(enc, &item_val.*);
+            try internal.encode_DataForwardingInfoFromTargetE_UTRANnode_Item(enc, &item_val.*);
         }
     }.item);
 }
@@ -22,7 +23,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!DataForwardingInfoFromTarge
     b.setPath("DataForwardingInfoFromTargetE_UTRANnode_List");
     return try runtime.decodeList(b, root.DataForwardingInfoFromTargetE_UTRANnode_Item, 1, 256, false, struct {
         fn item(dec: *runtime.Decoder) runtime.Error!root.DataForwardingInfoFromTargetE_UTRANnode_Item {
-            return try root.decode_DataForwardingInfoFromTargetE_UTRANnode_Item(dec);
+            return try internal.decode_DataForwardingInfoFromTargetE_UTRANnode_Item(dec);
         }
     }.item);
 }

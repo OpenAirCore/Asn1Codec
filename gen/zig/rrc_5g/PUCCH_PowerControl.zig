@@ -3,6 +3,9 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
+
+pub const PUCCH_PowerControl_TwoPUCCH_PC_AdjustmentStates = enum(i64) { two_states = 0, };
 
 // PUCCH_PowerControl is a SEQUENCE type
 pub const PUCCH_PowerControl = struct {
@@ -13,26 +16,43 @@ pub const PUCCH_PowerControl = struct {
     delta_f_pucch_f4: ?i64 = null,
     p0_set: ?[]root.P0_PUCCH = null,
     pathloss_reference_r_ss: ?[]root.PUCCH_PathlossReferenceRS = null,
-    two_pucch_pc_adjustment_states: ?i64 = null,
+    two_pucch_pc_adjustment_states: ?PUCCH_PowerControl_TwoPUCCH_PC_AdjustmentStates = null,
     pathloss_reference_r_ss_v1610: ?root.SetupRelease = null,
     unknown_extension_payloads: []?[]u8 = &.{},
     unknown_extension_raw: runtime.BitString = .{},
     pub fn useTypedExtensions(self: *@This()) void { self.unknown_extension_raw = .{}; }
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
@@ -88,21 +108,22 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const PUCCH_PowerControl) runtime.Err
         b.setPath("PUCCH_PowerControl.p0-Set");
         if (v.p0_set) |*val| {
             runtime.ignore(val);
-            try runtime.encodeList(b, root.P0_PUCCH, val.*, 1, 8, false, root.encode_P0_PUCCH);
+            try runtime.encodeList(b, root.P0_PUCCH, val.*, 1, 8, false, internal.encode_P0_PUCCH);
         }
     }
     if (v.pathloss_reference_r_ss != null) {
         b.setPath("PUCCH_PowerControl.pathlossReferenceRSs");
         if (v.pathloss_reference_r_ss) |*val| {
             runtime.ignore(val);
-            try runtime.encodeList(b, root.PUCCH_PathlossReferenceRS, val.*, 1, 4, false, root.encode_PUCCH_PathlossReferenceRS);
+            try runtime.encodeList(b, root.PUCCH_PathlossReferenceRS, val.*, 1, 4, false, internal.encode_PUCCH_PathlossReferenceRS);
         }
     }
     if (v.two_pucch_pc_adjustment_states != null) {
         b.setPath("PUCCH_PowerControl.twoPUCCH-PC-AdjustmentStates");
         if (v.two_pucch_pc_adjustment_states) |*val| {
             runtime.ignore(val);
-            try b.encodeEnumerated(@as(i64, val.*), 1);
+            const _enum_int_481: i64 = @intFromEnum(val.*);
+            try b.encodeEnumerated(_enum_int_481, 1);
         }
     }
     if (has_extensions) {
@@ -132,7 +153,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const PUCCH_PowerControl) runtime.Err
                 group_payload_0.setPath("PUCCH_PowerControl.pathlossReferenceRSs-v1610");
                 if (v.pathloss_reference_r_ss_v1610) |*val| {
                     runtime.ignore(val);
-                    try root.encode_SetupRelease(group_payload_0, &val.*);
+                    try internal.encode_SetupRelease(group_payload_0, &val.*);
                 }
             }
             const _group_bytes = group_payload_0.bytes();
@@ -200,19 +221,19 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!PUCCH_PowerControl {
     }
     if (_p_5) {
         b.setPath("PUCCH_PowerControl.p0-Set");
-        v.p0_set = try runtime.decodeList(b, root.P0_PUCCH, 1, 8, false, root.decode_P0_PUCCH);
+        v.p0_set = try runtime.decodeList(b, root.P0_PUCCH, 1, 8, false, internal.decode_P0_PUCCH);
     } else {
         v.p0_set = null;
     }
     if (_p_6) {
         b.setPath("PUCCH_PowerControl.pathlossReferenceRSs");
-        v.pathloss_reference_r_ss = try runtime.decodeList(b, root.PUCCH_PathlossReferenceRS, 1, 4, false, root.decode_PUCCH_PathlossReferenceRS);
+        v.pathloss_reference_r_ss = try runtime.decodeList(b, root.PUCCH_PathlossReferenceRS, 1, 4, false, internal.decode_PUCCH_PathlossReferenceRS);
     } else {
         v.pathloss_reference_r_ss = null;
     }
     if (_p_7) {
         b.setPath("PUCCH_PowerControl.twoPUCCH-PC-AdjustmentStates");
-        v.two_pucch_pc_adjustment_states = try b.decodeEnumerated(1);
+        v.two_pucch_pc_adjustment_states = @enumFromInt(try b.decodeEnumerated(1));
     } else {
         v.two_pucch_pc_adjustment_states = null;
     }
@@ -243,7 +264,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!PUCCH_PowerControl {
                     const p_0 = try payload.decodeBoolean();
                     if (p_0) {
                         payload.setPath("PUCCH_PowerControl.pathlossReferenceRSs-v1610");
-                        v.pathloss_reference_r_ss_v1610 = try root.decode_SetupRelease(payload);
+                        v.pathloss_reference_r_ss_v1610 = try internal.decode_SetupRelease(payload);
                     } else {
                         v.pathloss_reference_r_ss_v1610 = null;
                     }

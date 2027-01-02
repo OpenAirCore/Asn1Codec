@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // CandidateBeamRSListExt_r16 is a SEQUENCE OF type
 pub const CandidateBeamRSListExt_r16 = []root.PRACH_ResourceDedicatedBFR;
@@ -11,7 +12,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const CandidateBeamRSListExt_r16) run
     b.setPath("CandidateBeamRSListExt_r16");
     try runtime.encodeList(b, root.PRACH_ResourceDedicatedBFR, v.*, 1, 48, false, struct {
         fn item(enc: *runtime.Encoder, item_val: *const root.PRACH_ResourceDedicatedBFR) runtime.Error!void {
-            try root.encode_PRACH_ResourceDedicatedBFR(enc, &item_val.*);
+            try internal.encode_PRACH_ResourceDedicatedBFR(enc, &item_val.*);
         }
     }.item);
 }
@@ -22,7 +23,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!CandidateBeamRSListExt_r16 
     b.setPath("CandidateBeamRSListExt_r16");
     return try runtime.decodeList(b, root.PRACH_ResourceDedicatedBFR, 1, 48, false, struct {
         fn item(dec: *runtime.Decoder) runtime.Error!root.PRACH_ResourceDedicatedBFR {
-            return try root.decode_PRACH_ResourceDedicatedBFR(dec);
+            return try internal.decode_PRACH_ResourceDedicatedBFR(dec);
         }
     }.item);
 }

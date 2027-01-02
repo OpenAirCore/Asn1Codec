@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // LastVisitedPSCellList is a SEQUENCE OF type
 pub const LastVisitedPSCellList = []root.LastVisitedPSCellInformation;
@@ -11,7 +12,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const LastVisitedPSCellList) runtime.
     b.setPath("LastVisitedPSCellList");
     try runtime.encodeList(b, root.LastVisitedPSCellInformation, v.*, 1, root.maxnoofPSCellsPerPrimaryCellinUEHistoryInfo, false, struct {
         fn item(enc: *runtime.Encoder, item_val: *const root.LastVisitedPSCellInformation) runtime.Error!void {
-            try root.encode_LastVisitedPSCellInformation(enc, &item_val.*);
+            try internal.encode_LastVisitedPSCellInformation(enc, &item_val.*);
         }
     }.item);
 }
@@ -22,7 +23,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!LastVisitedPSCellList {
     b.setPath("LastVisitedPSCellList");
     return try runtime.decodeList(b, root.LastVisitedPSCellInformation, 1, root.maxnoofPSCellsPerPrimaryCellinUEHistoryInfo, false, struct {
         fn item(dec: *runtime.Decoder) runtime.Error!root.LastVisitedPSCellInformation {
-            return try root.decode_LastVisitedPSCellInformation(dec);
+            return try internal.decode_LastVisitedPSCellInformation(dec);
         }
     }.item);
 }

@@ -3,20 +3,44 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // SpatialDelta_r18 is an ENUMERATED type
-pub const SpatialDelta_r18 = i64;
+pub const SpatialDelta_r18 = enum(i64) {
+    n1 = 0,
+    n2 = 1,
+    n3 = 2,
+    n4 = 3,
+    n5 = 4,
+    n10 = 5,
+    n20 = 6,
+    n50 = 7,
+    n100 = 8,
+};
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const SpatialDelta_r18) runtime.Error!void {
     b.setPath("SpatialDelta_r18");
-    try b.encodeEnumerated(v.*, 9);
+    const _int: i64 = @intFromEnum(v.*);
+    try b.encodeEnumerated(_int, 9);
 }
 
 pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SpatialDelta_r18 {
     try b.enter();
     defer b.leave();
     b.setPath("SpatialDelta_r18");
-    return try b.decodeEnumerated(9);
+    const _raw = try b.decodeEnumerated(9);
+    return switch (_raw) {
+        0 => .n1,
+        1 => .n2,
+        2 => .n3,
+        3 => .n4,
+        4 => .n5,
+        5 => .n10,
+        6 => .n20,
+        7 => .n50,
+        8 => .n100,
+        else => return b.fail(error.InvalidEnum),
+    };
 }
 
 pub fn validateImpl(v: *const SpatialDelta_r18) runtime.Error!void { _ = v; }

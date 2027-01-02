@@ -3,18 +3,25 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // SCGreconfigNotification is an ENUMERATED type
-pub const SCGreconfigNotification = i64;
+pub const SCGreconfigNotification = enum(i64) {
+    executed = 0,
+    executed_deleted = 1,
+    deleted = 2,
+    _,
+};
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const SCGreconfigNotification) runtime.Error!void {
     b.setPath("SCGreconfigNotification");
-    if (v.* < 1) {
+    const _int: i64 = @intFromEnum(v.*);
+    if (_int < 1) {
         try b.encodeBoolean(false);
-        try b.encodeConstrainedInt(v.*, 0, 0);
+        try b.encodeConstrainedInt(_int, 0, 0);
     } else {
         try b.encodeBoolean(true);
-        try b.encodeNormallySmallLength(v.* - 1);
+        try b.encodeNormallySmallLength(_int - 1);
     }
 }
 
@@ -25,9 +32,14 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SCGreconfigNotification {
     const ext = try b.decodeBoolean();
     if (ext) {
         const ns = try b.decodeNormallySmallLength();
-        return 1 + ns;
+        const _raw = std.math.add(i64, 1, ns) catch return b.fail(error.ConstraintViolation);
+        return @enumFromInt(_raw);
     }
-    return try b.decodeConstrainedInt(0, 0);
+    const _raw = try b.decodeConstrainedInt(0, 0);
+    return switch (_raw) {
+        0 => .executed,
+        else => return b.fail(error.InvalidEnum),
+    };
 }
 
 pub fn validateImpl(v: *const SCGreconfigNotification) runtime.Error!void { _ = v; }

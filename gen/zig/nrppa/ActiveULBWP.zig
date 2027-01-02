@@ -3,34 +3,56 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
+
+pub const ActiveULBWP_SubcarrierSpacing = enum(i64) { k_hz15 = 0, k_hz30 = 1, k_hz60 = 2, k_hz120 = 3, k_hz480 = 4, k_hz960 = 5, _, };
+pub const ActiveULBWP_CyclicPrefix = enum(i64) { normal = 0, extended = 1, };
+pub const ActiveULBWP_Shift7dot5kHz = enum(i64) { true = 0, _, };
 
 // ActiveULBWP is a SEQUENCE type
 pub const ActiveULBWP = struct {
     location_and_bandwidth: i64 = 0,
-    subcarrier_spacing: i64 = 0,
-    cyclic_prefix: i64 = 0,
+    subcarrier_spacing: ActiveULBWP_SubcarrierSpacing = @as(ActiveULBWP_SubcarrierSpacing, .k_hz15),
+    cyclic_prefix: ActiveULBWP_CyclicPrefix = @as(ActiveULBWP_CyclicPrefix, .normal),
     tx_direct_current_location: i64 = 0,
-    shift7dot5k_hz: ?i64 = null,
+    shift7dot5k_hz: ?ActiveULBWP_Shift7dot5kHz = null,
     srs_config: root.SRSConfig = .{},
     ie_extensions: ?[]root.ActiveULBWP_ExtIEs = null,
     unknown_extension_payloads: []?[]u8 = &.{},
     unknown_extension_raw: runtime.BitString = .{},
     pub fn useTypedExtensions(self: *@This()) void { self.unknown_extension_raw = .{}; }
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
@@ -43,37 +65,40 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const ActiveULBWP) runtime.Error!void
     b.setPath("ActiveULBWP.locationAndBandwidth");
     try b.encodeExtensibleInt(@as(i64, v.location_and_bandwidth), 0, 37949);
     b.setPath("ActiveULBWP.subcarrierSpacing");
-    if (v.subcarrier_spacing < 4) {
+    const _enum_int_5: i64 = @intFromEnum(v.subcarrier_spacing);
+    if (_enum_int_5 < 4) {
         try b.encodeBoolean(false);
-        try b.encodeConstrainedInt(@as(i64, v.subcarrier_spacing), 0, 3);
+        try b.encodeConstrainedInt(_enum_int_5, 0, 3);
     } else {
         try b.encodeBoolean(true);
-        try b.encodeNormallySmallLength(@as(i64, v.subcarrier_spacing) - 4);
+        try b.encodeNormallySmallLength(_enum_int_5 - 4);
     }
     b.setPath("ActiveULBWP.cyclicPrefix");
-    try b.encodeEnumerated(@as(i64, v.cyclic_prefix), 2);
+    const _enum_int_6: i64 = @intFromEnum(v.cyclic_prefix);
+    try b.encodeEnumerated(_enum_int_6, 2);
     b.setPath("ActiveULBWP.txDirectCurrentLocation");
     try b.encodeExtensibleInt(@as(i64, v.tx_direct_current_location), 0, 3301);
     if (v.shift7dot5k_hz != null) {
         b.setPath("ActiveULBWP.shift7dot5kHz");
         if (v.shift7dot5k_hz) |*val| {
             runtime.ignore(val);
-            if (val.* < 1) {
+            const _enum_int_7: i64 = @intFromEnum(val.*);
+            if (_enum_int_7 < 1) {
                 try b.encodeBoolean(false);
-                try b.encodeConstrainedInt(@as(i64, val.*), 0, 0);
+                try b.encodeConstrainedInt(_enum_int_7, 0, 0);
             } else {
                 try b.encodeBoolean(true);
-                try b.encodeNormallySmallLength(@as(i64, val.*) - 1);
+                try b.encodeNormallySmallLength(_enum_int_7 - 1);
             }
         }
     }
     b.setPath("ActiveULBWP.sRSConfig");
-    try root.encode_SRSConfig(b, &v.srs_config);
+    try internal.encode_SRSConfig(b, &v.srs_config);
     if (v.ie_extensions != null) {
         b.setPath("ActiveULBWP.iE-Extensions");
         if (v.ie_extensions) |*val| {
             runtime.ignore(val);
-            try runtime.encodeList(b, root.ActiveULBWP_ExtIEs, val.*, 1, root.maxProtocolExtensions, false, root.encode_ActiveULBWP_ExtIEs);
+            try runtime.encodeList(b, root.ActiveULBWP_ExtIEs, val.*, 1, root.maxProtocolExtensions, false, internal.encode_ActiveULBWP_ExtIEs);
         }
     }
     if (has_extensions) {
@@ -112,34 +137,36 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!ActiveULBWP {
     b.setPath("ActiveULBWP.locationAndBandwidth");
     v.location_and_bandwidth = try b.decodeExtensibleInt(0, 37949);
     b.setPath("ActiveULBWP.subcarrierSpacing");
-    const _ext_val_3 = try b.decodeBoolean();
-    if (_ext_val_3) {
-        const _ns_val_4 = try b.decodeNormallySmallLength();
-        v.subcarrier_spacing = 4 + _ns_val_4;
+    const _ext_val_8 = try b.decodeBoolean();
+    if (_ext_val_8) {
+        const _ns_val_9 = try b.decodeNormallySmallLength();
+        const _enum_raw_10 = std.math.add(i64, 4, _ns_val_9) catch return b.fail(error.ConstraintViolation);
+        v.subcarrier_spacing = @enumFromInt(_enum_raw_10);
     } else {
-        v.subcarrier_spacing = try b.decodeConstrainedInt(0, 3);
+        v.subcarrier_spacing = @enumFromInt(try b.decodeConstrainedInt(0, 3));
     }
     b.setPath("ActiveULBWP.cyclicPrefix");
-    v.cyclic_prefix = try b.decodeEnumerated(2);
+    v.cyclic_prefix = @enumFromInt(try b.decodeEnumerated(2));
     b.setPath("ActiveULBWP.txDirectCurrentLocation");
     v.tx_direct_current_location = try b.decodeExtensibleInt(0, 3301);
     if (_p_4) {
         b.setPath("ActiveULBWP.shift7dot5kHz");
-        const _ext_val_5 = try b.decodeBoolean();
-        if (_ext_val_5) {
-            const _ns_val_6 = try b.decodeNormallySmallLength();
-            v.shift7dot5k_hz = 1 + _ns_val_6;
+        const _ext_val_11 = try b.decodeBoolean();
+        if (_ext_val_11) {
+            const _ns_val_12 = try b.decodeNormallySmallLength();
+            const _enum_raw_13 = std.math.add(i64, 1, _ns_val_12) catch return b.fail(error.ConstraintViolation);
+            v.shift7dot5k_hz = @enumFromInt(_enum_raw_13);
         } else {
-            v.shift7dot5k_hz = try b.decodeConstrainedInt(0, 0);
+            v.shift7dot5k_hz = @enumFromInt(try b.decodeConstrainedInt(0, 0));
         }
     } else {
         v.shift7dot5k_hz = null;
     }
     b.setPath("ActiveULBWP.sRSConfig");
-    v.srs_config = try root.decode_SRSConfig(b);
+    v.srs_config = try internal.decode_SRSConfig(b);
     if (_p_6) {
         b.setPath("ActiveULBWP.iE-Extensions");
-        v.ie_extensions = try runtime.decodeList(b, root.ActiveULBWP_ExtIEs, 1, root.maxProtocolExtensions, false, root.decode_ActiveULBWP_ExtIEs);
+        v.ie_extensions = try runtime.decodeList(b, root.ActiveULBWP_ExtIEs, 1, root.maxProtocolExtensions, false, internal.decode_ActiveULBWP_ExtIEs);
     } else {
         v.ie_extensions = null;
     }

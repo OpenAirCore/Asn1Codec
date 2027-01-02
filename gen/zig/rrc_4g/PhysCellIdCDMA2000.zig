@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // PhysCellIdCDMA2000 is an INTEGER type
 pub const PhysCellIdCDMA2000 = i64;

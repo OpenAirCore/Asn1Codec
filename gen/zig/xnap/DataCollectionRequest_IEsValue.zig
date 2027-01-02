@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // DataCollectionRequest_IEsValue is a CHOICE type for DataCollectionRequest_IEs values
 pub const DataCollectionRequest_IEsValue = union(enum) {
@@ -16,20 +17,37 @@ pub const DataCollectionRequest_IEsValue = union(enum) {
     ue_trajectory_collection_configuration: *root.UETrajectoryCollectionConfiguration,
     ue_performance_collection_configuration: *root.UEPerformanceCollectionConfiguration,
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
@@ -50,28 +68,28 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const DataCollectionRequest_IEsValue)
     switch (v.*) {
         .none => {},
         .measurement_id => |payload| {
-            try root.encode_Measurement_ID(b, payload);
+            try internal.encode_Measurement_ID(b, payload);
         },
         .registration_request_for_data_collection => |payload| {
-            try root.encode_RegistrationRequestForDataCollection(b, payload);
+            try internal.encode_RegistrationRequestForDataCollection(b, payload);
         },
         .report_characteristics_for_data_collection => |payload| {
-            try root.encode_ReportCharacteristicsForDataCollection(b, payload);
+            try internal.encode_ReportCharacteristicsForDataCollection(b, payload);
         },
         .cell_to_report_for_data_collection_list => |payload| {
-            try root.encode_CellToReportForDataCollection_List(b, payload);
+            try internal.encode_CellToReportForDataCollection_List(b, payload);
         },
         .reporting_periodicity_for_data_collection => |payload| {
-            try root.encode_ReportingPeriodicityForDataCollection(b, payload);
+            try internal.encode_ReportingPeriodicityForDataCollection(b, payload);
         },
         .requested_prediction_time => |payload| {
-            try root.encode_RequestedPredictionTime(b, payload);
+            try internal.encode_RequestedPredictionTime(b, payload);
         },
         .ue_trajectory_collection_configuration => |payload| {
-            try root.encode_UETrajectoryCollectionConfiguration(b, payload);
+            try internal.encode_UETrajectoryCollectionConfiguration(b, payload);
         },
         .ue_performance_collection_configuration => |payload| {
-            try root.encode_UEPerformanceCollectionConfiguration(b, payload);
+            try internal.encode_UEPerformanceCollectionConfiguration(b, payload);
         },
     }
 }
@@ -85,7 +103,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!DataCollectionRequest_IEsVa
         0 => {
             if (b.encoding == .aper) b.alignToByte();
             var val_tmp: root.Measurement_ID = undefined;
-            val_tmp = try root.decode_Measurement_ID(b);
+            val_tmp = try internal.decode_Measurement_ID(b);
             const ptr = try b.create(root.Measurement_ID);
             ptr.* = val_tmp;
             return .{ .measurement_id = ptr };
@@ -93,7 +111,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!DataCollectionRequest_IEsVa
         1 => {
             if (b.encoding == .aper) b.alignToByte();
             var val_tmp: root.RegistrationRequestForDataCollection = undefined;
-            val_tmp = try root.decode_RegistrationRequestForDataCollection(b);
+            val_tmp = try internal.decode_RegistrationRequestForDataCollection(b);
             const ptr = try b.create(root.RegistrationRequestForDataCollection);
             ptr.* = val_tmp;
             return .{ .registration_request_for_data_collection = ptr };
@@ -101,7 +119,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!DataCollectionRequest_IEsVa
         2 => {
             if (b.encoding == .aper) b.alignToByte();
             var val_tmp: root.ReportCharacteristicsForDataCollection = undefined;
-            val_tmp = try root.decode_ReportCharacteristicsForDataCollection(b);
+            val_tmp = try internal.decode_ReportCharacteristicsForDataCollection(b);
             const ptr = try b.create(root.ReportCharacteristicsForDataCollection);
             ptr.* = val_tmp;
             return .{ .report_characteristics_for_data_collection = ptr };
@@ -109,7 +127,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!DataCollectionRequest_IEsVa
         3 => {
             if (b.encoding == .aper) b.alignToByte();
             var val_tmp: root.CellToReportForDataCollection_List = undefined;
-            val_tmp = try root.decode_CellToReportForDataCollection_List(b);
+            val_tmp = try internal.decode_CellToReportForDataCollection_List(b);
             const ptr = try b.create(root.CellToReportForDataCollection_List);
             ptr.* = val_tmp;
             return .{ .cell_to_report_for_data_collection_list = ptr };
@@ -117,7 +135,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!DataCollectionRequest_IEsVa
         4 => {
             if (b.encoding == .aper) b.alignToByte();
             var val_tmp: root.ReportingPeriodicityForDataCollection = undefined;
-            val_tmp = try root.decode_ReportingPeriodicityForDataCollection(b);
+            val_tmp = try internal.decode_ReportingPeriodicityForDataCollection(b);
             const ptr = try b.create(root.ReportingPeriodicityForDataCollection);
             ptr.* = val_tmp;
             return .{ .reporting_periodicity_for_data_collection = ptr };
@@ -125,7 +143,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!DataCollectionRequest_IEsVa
         5 => {
             if (b.encoding == .aper) b.alignToByte();
             var val_tmp: root.RequestedPredictionTime = undefined;
-            val_tmp = try root.decode_RequestedPredictionTime(b);
+            val_tmp = try internal.decode_RequestedPredictionTime(b);
             const ptr = try b.create(root.RequestedPredictionTime);
             ptr.* = val_tmp;
             return .{ .requested_prediction_time = ptr };
@@ -133,7 +151,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!DataCollectionRequest_IEsVa
         6 => {
             if (b.encoding == .aper) b.alignToByte();
             var val_tmp: root.UETrajectoryCollectionConfiguration = undefined;
-            val_tmp = try root.decode_UETrajectoryCollectionConfiguration(b);
+            val_tmp = try internal.decode_UETrajectoryCollectionConfiguration(b);
             const ptr = try b.create(root.UETrajectoryCollectionConfiguration);
             ptr.* = val_tmp;
             return .{ .ue_trajectory_collection_configuration = ptr };
@@ -141,7 +159,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!DataCollectionRequest_IEsVa
         7 => {
             if (b.encoding == .aper) b.alignToByte();
             var val_tmp: root.UEPerformanceCollectionConfiguration = undefined;
-            val_tmp = try root.decode_UEPerformanceCollectionConfiguration(b);
+            val_tmp = try internal.decode_UEPerformanceCollectionConfiguration(b);
             const ptr = try b.create(root.UEPerformanceCollectionConfiguration);
             ptr.* = val_tmp;
             return .{ .ue_performance_collection_configuration = ptr };

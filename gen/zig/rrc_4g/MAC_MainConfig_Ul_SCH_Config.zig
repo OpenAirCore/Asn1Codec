@@ -3,28 +3,48 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
+
+pub const MAC_MainConfig_Ul_SCH_Config_MaxHARQ_Tx = enum(i64) { n1 = 0, n2 = 1, n3 = 2, n4 = 3, n5 = 4, n6 = 5, n7 = 6, n8 = 7, n10 = 8, n12 = 9, n16 = 10, n20 = 11, n24 = 12, n28 = 13, spare2 = 14, spare1 = 15, };
 
 // MAC_MainConfig_Ul_SCH_Config is a SEQUENCE type
 pub const MAC_MainConfig_Ul_SCH_Config = struct {
-    max_harq_tx: ?i64 = null,
+    max_harq_tx: ?MAC_MainConfig_Ul_SCH_Config_MaxHARQ_Tx = null,
     periodic_bsr_timer: ?root.PeriodicBSR_Timer_r12 = null,
-    retx_bsr_timer: root.RetxBSR_Timer_r12 = 0,
+    retx_bsr_timer: root.RetxBSR_Timer_r12 = @as(root.RetxBSR_Timer_r12, .sf320),
     tti_bundling: bool = false,
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
@@ -36,18 +56,19 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const MAC_MainConfig_Ul_SCH_Config) r
         b.setPath("MAC_MainConfig_Ul_SCH_Config.maxHARQ-Tx");
         if (v.max_harq_tx) |*val| {
             runtime.ignore(val);
-            try b.encodeEnumerated(@as(i64, val.*), 16);
+            const _enum_int_1701: i64 = @intFromEnum(val.*);
+            try b.encodeEnumerated(_enum_int_1701, 16);
         }
     }
     if (v.periodic_bsr_timer != null) {
         b.setPath("MAC_MainConfig_Ul_SCH_Config.periodicBSR-Timer");
         if (v.periodic_bsr_timer) |*val| {
             runtime.ignore(val);
-            try root.encode_PeriodicBSR_Timer_r12(b, &val.*);
+            try internal.encode_PeriodicBSR_Timer_r12(b, &val.*);
         }
     }
     b.setPath("MAC_MainConfig_Ul_SCH_Config.retxBSR-Timer");
-    try root.encode_RetxBSR_Timer_r12(b, &v.retx_bsr_timer);
+    try internal.encode_RetxBSR_Timer_r12(b, &v.retx_bsr_timer);
     b.setPath("MAC_MainConfig_Ul_SCH_Config.ttiBundling");
     try b.encodeBoolean(v.tti_bundling);
 }
@@ -61,18 +82,18 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!MAC_MainConfig_Ul_SCH_Confi
     const _p_1 = try b.decodeBoolean();
     if (_p_0) {
         b.setPath("MAC_MainConfig_Ul_SCH_Config.maxHARQ-Tx");
-        v.max_harq_tx = try b.decodeEnumerated(16);
+        v.max_harq_tx = @enumFromInt(try b.decodeEnumerated(16));
     } else {
         v.max_harq_tx = null;
     }
     if (_p_1) {
         b.setPath("MAC_MainConfig_Ul_SCH_Config.periodicBSR-Timer");
-        v.periodic_bsr_timer = try root.decode_PeriodicBSR_Timer_r12(b);
+        v.periodic_bsr_timer = try internal.decode_PeriodicBSR_Timer_r12(b);
     } else {
         v.periodic_bsr_timer = null;
     }
     b.setPath("MAC_MainConfig_Ul_SCH_Config.retxBSR-Timer");
-    v.retx_bsr_timer = try root.decode_RetxBSR_Timer_r12(b);
+    v.retx_bsr_timer = try internal.decode_RetxBSR_Timer_r12(b);
     b.setPath("MAC_MainConfig_Ul_SCH_Config.ttiBundling");
     v.tti_bundling = try b.decodeBoolean();
     return v;

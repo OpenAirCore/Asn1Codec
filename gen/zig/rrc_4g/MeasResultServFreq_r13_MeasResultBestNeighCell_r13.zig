@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // MeasResultServFreq_r13_MeasResultBestNeighCell_r13 is a SEQUENCE type
 pub const MeasResultServFreq_r13_MeasResultBestNeighCell_r13 = struct {
@@ -11,20 +12,37 @@ pub const MeasResultServFreq_r13_MeasResultBestNeighCell_r13 = struct {
     rsrq_result_n_cell_r13: root.RSRQ_Range_r13 = 0,
     rs_sinr_result_r13: ?root.RS_SINR_Range_r13 = null,
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
@@ -32,16 +50,16 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const MeasResultServFreq_r13_MeasResu
     b.setPath("MeasResultServFreq_r13_MeasResultBestNeighCell_r13");
     try b.encodeBoolean(v.rs_sinr_result_r13 != null);
     b.setPath("MeasResultServFreq_r13_MeasResultBestNeighCell_r13.physCellId-r13");
-    try root.encode_PhysCellId(b, &v.phys_cell_id_r13);
+    try internal.encode_PhysCellId(b, &v.phys_cell_id_r13);
     b.setPath("MeasResultServFreq_r13_MeasResultBestNeighCell_r13.rsrpResultNCell-r13");
-    try root.encode_RSRP_Range(b, &v.rsrp_result_n_cell_r13);
+    try internal.encode_RSRP_Range(b, &v.rsrp_result_n_cell_r13);
     b.setPath("MeasResultServFreq_r13_MeasResultBestNeighCell_r13.rsrqResultNCell-r13");
-    try root.encode_RSRQ_Range_r13(b, &v.rsrq_result_n_cell_r13);
+    try internal.encode_RSRQ_Range_r13(b, &v.rsrq_result_n_cell_r13);
     if (v.rs_sinr_result_r13 != null) {
         b.setPath("MeasResultServFreq_r13_MeasResultBestNeighCell_r13.rs-sinr-Result-r13");
         if (v.rs_sinr_result_r13) |*val| {
             runtime.ignore(val);
-            try root.encode_RS_SINR_Range_r13(b, &val.*);
+            try internal.encode_RS_SINR_Range_r13(b, &val.*);
         }
     }
 }
@@ -53,14 +71,14 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!MeasResultServFreq_r13_Meas
     var v: MeasResultServFreq_r13_MeasResultBestNeighCell_r13 = .{};
     const _p_3 = try b.decodeBoolean();
     b.setPath("MeasResultServFreq_r13_MeasResultBestNeighCell_r13.physCellId-r13");
-    v.phys_cell_id_r13 = try root.decode_PhysCellId(b);
+    v.phys_cell_id_r13 = try internal.decode_PhysCellId(b);
     b.setPath("MeasResultServFreq_r13_MeasResultBestNeighCell_r13.rsrpResultNCell-r13");
-    v.rsrp_result_n_cell_r13 = try root.decode_RSRP_Range(b);
+    v.rsrp_result_n_cell_r13 = try internal.decode_RSRP_Range(b);
     b.setPath("MeasResultServFreq_r13_MeasResultBestNeighCell_r13.rsrqResultNCell-r13");
-    v.rsrq_result_n_cell_r13 = try root.decode_RSRQ_Range_r13(b);
+    v.rsrq_result_n_cell_r13 = try internal.decode_RSRQ_Range_r13(b);
     if (_p_3) {
         b.setPath("MeasResultServFreq_r13_MeasResultBestNeighCell_r13.rs-sinr-Result-r13");
-        v.rs_sinr_result_r13 = try root.decode_RS_SINR_Range_r13(b);
+        v.rs_sinr_result_r13 = try internal.decode_RS_SINR_Range_r13(b);
     } else {
         v.rs_sinr_result_r13 = null;
     }

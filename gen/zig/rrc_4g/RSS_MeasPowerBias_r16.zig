@@ -3,20 +3,42 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // RSS_MeasPowerBias_r16 is an ENUMERATED type
-pub const RSS_MeasPowerBias_r16 = i64;
+pub const RSS_MeasPowerBias_r16 = enum(i64) {
+    db_6 = 0,
+    db_3 = 1,
+    db0 = 2,
+    db3 = 3,
+    db6 = 4,
+    db9 = 5,
+    db12 = 6,
+    rss_not_used = 7,
+};
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const RSS_MeasPowerBias_r16) runtime.Error!void {
     b.setPath("RSS_MeasPowerBias_r16");
-    try b.encodeEnumerated(v.*, 8);
+    const _int: i64 = @intFromEnum(v.*);
+    try b.encodeEnumerated(_int, 8);
 }
 
 pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!RSS_MeasPowerBias_r16 {
     try b.enter();
     defer b.leave();
     b.setPath("RSS_MeasPowerBias_r16");
-    return try b.decodeEnumerated(8);
+    const _raw = try b.decodeEnumerated(8);
+    return switch (_raw) {
+        0 => .db_6,
+        1 => .db_3,
+        2 => .db0,
+        3 => .db3,
+        4 => .db6,
+        5 => .db9,
+        6 => .db12,
+        7 => .rss_not_used,
+        else => return b.fail(error.InvalidEnum),
+    };
 }
 
 pub fn validateImpl(v: *const RSS_MeasPowerBias_r16) runtime.Error!void { _ = v; }

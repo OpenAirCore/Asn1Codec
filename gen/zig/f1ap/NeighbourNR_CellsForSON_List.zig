@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // NeighbourNR_CellsForSON_List is a SEQUENCE OF type
 pub const NeighbourNR_CellsForSON_List = []root.NeighbourNR_CellsForSON_Item;
@@ -11,7 +12,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const NeighbourNR_CellsForSON_List) r
     b.setPath("NeighbourNR_CellsForSON_List");
     try runtime.encodeList(b, root.NeighbourNR_CellsForSON_Item, v.*, 1, root.maxNeighbourCellforSON, false, struct {
         fn item(enc: *runtime.Encoder, item_val: *const root.NeighbourNR_CellsForSON_Item) runtime.Error!void {
-            try root.encode_NeighbourNR_CellsForSON_Item(enc, &item_val.*);
+            try internal.encode_NeighbourNR_CellsForSON_Item(enc, &item_val.*);
         }
     }.item);
 }
@@ -22,7 +23,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!NeighbourNR_CellsForSON_Lis
     b.setPath("NeighbourNR_CellsForSON_List");
     return try runtime.decodeList(b, root.NeighbourNR_CellsForSON_Item, 1, root.maxNeighbourCellforSON, false, struct {
         fn item(dec: *runtime.Decoder) runtime.Error!root.NeighbourNR_CellsForSON_Item {
-            return try root.decode_NeighbourNR_CellsForSON_Item(dec);
+            return try internal.decode_NeighbourNR_CellsForSON_Item(dec);
         }
     }.item);
 }

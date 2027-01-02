@@ -3,20 +3,90 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // PollByte_r14 is an ENUMERATED type
-pub const PollByte_r14 = i64;
+pub const PollByte_r14 = enum(i64) {
+    kb1 = 0,
+    kb2 = 1,
+    kb5 = 2,
+    kb8 = 3,
+    kb10 = 4,
+    kb15 = 5,
+    kb3500 = 6,
+    kb4000 = 7,
+    kb4500 = 8,
+    kb5000 = 9,
+    kb5500 = 10,
+    kb6000 = 11,
+    kb6500 = 12,
+    kb7000 = 13,
+    kb7500 = 14,
+    kb8000 = 15,
+    kb9000 = 16,
+    kb10000 = 17,
+    kb11000 = 18,
+    kb12000 = 19,
+    kb13000 = 20,
+    kb14000 = 21,
+    kb15000 = 22,
+    kb16000 = 23,
+    kb17000 = 24,
+    kb18000 = 25,
+    kb19000 = 26,
+    kb20000 = 27,
+    kb25000 = 28,
+    kb30000 = 29,
+    kb35000 = 30,
+    kb40000 = 31,
+};
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const PollByte_r14) runtime.Error!void {
     b.setPath("PollByte_r14");
-    try b.encodeEnumerated(v.*, 32);
+    const _int: i64 = @intFromEnum(v.*);
+    try b.encodeEnumerated(_int, 32);
 }
 
 pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!PollByte_r14 {
     try b.enter();
     defer b.leave();
     b.setPath("PollByte_r14");
-    return try b.decodeEnumerated(32);
+    const _raw = try b.decodeEnumerated(32);
+    return switch (_raw) {
+        0 => .kb1,
+        1 => .kb2,
+        2 => .kb5,
+        3 => .kb8,
+        4 => .kb10,
+        5 => .kb15,
+        6 => .kb3500,
+        7 => .kb4000,
+        8 => .kb4500,
+        9 => .kb5000,
+        10 => .kb5500,
+        11 => .kb6000,
+        12 => .kb6500,
+        13 => .kb7000,
+        14 => .kb7500,
+        15 => .kb8000,
+        16 => .kb9000,
+        17 => .kb10000,
+        18 => .kb11000,
+        19 => .kb12000,
+        20 => .kb13000,
+        21 => .kb14000,
+        22 => .kb15000,
+        23 => .kb16000,
+        24 => .kb17000,
+        25 => .kb18000,
+        26 => .kb19000,
+        27 => .kb20000,
+        28 => .kb25000,
+        29 => .kb30000,
+        30 => .kb35000,
+        31 => .kb40000,
+        else => return b.fail(error.InvalidEnum),
+    };
 }
 
 pub fn validateImpl(v: *const PollByte_r14) runtime.Error!void { _ = v; }

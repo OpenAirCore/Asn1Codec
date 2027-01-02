@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // ReportConfigEUTRA_TriggerType_Event_EventId is a CHOICE type
 pub const ReportConfigEUTRA_TriggerType_Event_EventIdUnknownExtension = struct {
@@ -28,20 +29,37 @@ pub const ReportConfigEUTRA_TriggerType_Event_EventId = union(enum) {
     event_d2_r18: *root.ReportConfigEUTRA_TriggerType_Event_EventId_EventD2_r18,
     unknown_extension: ReportConfigEUTRA_TriggerType_Event_EventIdUnknownExtension,
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
@@ -81,7 +99,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const ReportConfigEUTRA_TriggerType_E
             try b.encodeBoolean(false);
             try b.encodeEnumerated(0, 5);
             b.setPath("ReportConfigEUTRA_TriggerType_Event_EventId.eventA1");
-            try root.encode_ReportConfigEUTRA_TriggerType_Event_EventId_EventA1(b, payload);
+            try internal.encode_ReportConfigEUTRA_TriggerType_Event_EventId_EventA1(b, payload);
             return;
         },
         .event_a2 => |payload| {
@@ -89,7 +107,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const ReportConfigEUTRA_TriggerType_E
             try b.encodeBoolean(false);
             try b.encodeEnumerated(1, 5);
             b.setPath("ReportConfigEUTRA_TriggerType_Event_EventId.eventA2");
-            try root.encode_ReportConfigEUTRA_TriggerType_Event_EventId_EventA2(b, payload);
+            try internal.encode_ReportConfigEUTRA_TriggerType_Event_EventId_EventA2(b, payload);
             return;
         },
         .event_a3 => |payload| {
@@ -97,7 +115,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const ReportConfigEUTRA_TriggerType_E
             try b.encodeBoolean(false);
             try b.encodeEnumerated(2, 5);
             b.setPath("ReportConfigEUTRA_TriggerType_Event_EventId.eventA3");
-            try root.encode_ReportConfigEUTRA_TriggerType_Event_EventId_EventA3(b, payload);
+            try internal.encode_ReportConfigEUTRA_TriggerType_Event_EventId_EventA3(b, payload);
             return;
         },
         .event_a4 => |payload| {
@@ -105,7 +123,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const ReportConfigEUTRA_TriggerType_E
             try b.encodeBoolean(false);
             try b.encodeEnumerated(3, 5);
             b.setPath("ReportConfigEUTRA_TriggerType_Event_EventId.eventA4");
-            try root.encode_ReportConfigEUTRA_TriggerType_Event_EventId_EventA4(b, payload);
+            try internal.encode_ReportConfigEUTRA_TriggerType_Event_EventId_EventA4(b, payload);
             return;
         },
         .event_a5 => |payload| {
@@ -113,7 +131,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const ReportConfigEUTRA_TriggerType_E
             try b.encodeBoolean(false);
             try b.encodeEnumerated(4, 5);
             b.setPath("ReportConfigEUTRA_TriggerType_Event_EventId.eventA5");
-            try root.encode_ReportConfigEUTRA_TriggerType_Event_EventId_EventA5(b, payload);
+            try internal.encode_ReportConfigEUTRA_TriggerType_Event_EventId_EventA5(b, payload);
             return;
         },
         .event_a6_r10 => |payload| {
@@ -124,7 +142,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const ReportConfigEUTRA_TriggerType_E
             var child_storage = b.newChild();
             defer child_storage.deinit();
             const child = &child_storage;
-            try root.encode_ReportConfigEUTRA_TriggerType_Event_EventId_EventA6_r10(child, payload);
+            try internal.encode_ReportConfigEUTRA_TriggerType_Event_EventId_EventA6_r10(child, payload);
             try b.encodeOctetString(child.bytes(), 0, -1);
             return;
         },
@@ -136,7 +154,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const ReportConfigEUTRA_TriggerType_E
             var child_storage = b.newChild();
             defer child_storage.deinit();
             const child = &child_storage;
-            try root.encode_ReportConfigEUTRA_TriggerType_Event_EventId_EventC1_r12(child, payload);
+            try internal.encode_ReportConfigEUTRA_TriggerType_Event_EventId_EventC1_r12(child, payload);
             try b.encodeOctetString(child.bytes(), 0, -1);
             return;
         },
@@ -148,7 +166,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const ReportConfigEUTRA_TriggerType_E
             var child_storage = b.newChild();
             defer child_storage.deinit();
             const child = &child_storage;
-            try root.encode_ReportConfigEUTRA_TriggerType_Event_EventId_EventC2_r12(child, payload);
+            try internal.encode_ReportConfigEUTRA_TriggerType_Event_EventId_EventC2_r12(child, payload);
             try b.encodeOctetString(child.bytes(), 0, -1);
             return;
         },
@@ -160,7 +178,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const ReportConfigEUTRA_TriggerType_E
             var child_storage = b.newChild();
             defer child_storage.deinit();
             const child = &child_storage;
-            try root.encode_ReportConfigEUTRA_TriggerType_Event_EventId_EventV1_r14(child, payload);
+            try internal.encode_ReportConfigEUTRA_TriggerType_Event_EventId_EventV1_r14(child, payload);
             try b.encodeOctetString(child.bytes(), 0, -1);
             return;
         },
@@ -172,7 +190,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const ReportConfigEUTRA_TriggerType_E
             var child_storage = b.newChild();
             defer child_storage.deinit();
             const child = &child_storage;
-            try root.encode_ReportConfigEUTRA_TriggerType_Event_EventId_EventV2_r14(child, payload);
+            try internal.encode_ReportConfigEUTRA_TriggerType_Event_EventId_EventV2_r14(child, payload);
             try b.encodeOctetString(child.bytes(), 0, -1);
             return;
         },
@@ -184,7 +202,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const ReportConfigEUTRA_TriggerType_E
             var child_storage = b.newChild();
             defer child_storage.deinit();
             const child = &child_storage;
-            try root.encode_ReportConfigEUTRA_TriggerType_Event_EventId_EventH1_r15(child, payload);
+            try internal.encode_ReportConfigEUTRA_TriggerType_Event_EventId_EventH1_r15(child, payload);
             try b.encodeOctetString(child.bytes(), 0, -1);
             return;
         },
@@ -196,7 +214,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const ReportConfigEUTRA_TriggerType_E
             var child_storage = b.newChild();
             defer child_storage.deinit();
             const child = &child_storage;
-            try root.encode_ReportConfigEUTRA_TriggerType_Event_EventId_EventH2_r15(child, payload);
+            try internal.encode_ReportConfigEUTRA_TriggerType_Event_EventId_EventH2_r15(child, payload);
             try b.encodeOctetString(child.bytes(), 0, -1);
             return;
         },
@@ -208,7 +226,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const ReportConfigEUTRA_TriggerType_E
             var child_storage = b.newChild();
             defer child_storage.deinit();
             const child = &child_storage;
-            try root.encode_ReportConfigEUTRA_TriggerType_Event_EventId_EventD1_r18(child, payload);
+            try internal.encode_ReportConfigEUTRA_TriggerType_Event_EventId_EventD1_r18(child, payload);
             try b.encodeOctetString(child.bytes(), 0, -1);
             return;
         },
@@ -220,7 +238,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const ReportConfigEUTRA_TriggerType_E
             var child_storage = b.newChild();
             defer child_storage.deinit();
             const child = &child_storage;
-            try root.encode_ReportConfigEUTRA_TriggerType_Event_EventId_EventD2_r18(child, payload);
+            try internal.encode_ReportConfigEUTRA_TriggerType_Event_EventId_EventD2_r18(child, payload);
             try b.encodeOctetString(child.bytes(), 0, -1);
             return;
         },
@@ -244,7 +262,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!ReportConfigEUTRA_TriggerTy
             0 => {
                 b.setPath("ReportConfigEUTRA_TriggerType_Event_EventId.eventA6-r10");
                 var _val: root.ReportConfigEUTRA_TriggerType_Event_EventId_EventA6_r10 = undefined;
-                _val = try root.decode_ReportConfigEUTRA_TriggerType_Event_EventId_EventA6_r10(payload);
+                _val = try internal.decode_ReportConfigEUTRA_TriggerType_Event_EventId_EventA6_r10(payload);
                 const _ptr = try payload.create(root.ReportConfigEUTRA_TriggerType_Event_EventId_EventA6_r10);
                 _ptr.* = _val;
                 return .{ .event_a6_r10 = _ptr };
@@ -252,7 +270,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!ReportConfigEUTRA_TriggerTy
             1 => {
                 b.setPath("ReportConfigEUTRA_TriggerType_Event_EventId.eventC1-r12");
                 var _val: root.ReportConfigEUTRA_TriggerType_Event_EventId_EventC1_r12 = undefined;
-                _val = try root.decode_ReportConfigEUTRA_TriggerType_Event_EventId_EventC1_r12(payload);
+                _val = try internal.decode_ReportConfigEUTRA_TriggerType_Event_EventId_EventC1_r12(payload);
                 const _ptr = try payload.create(root.ReportConfigEUTRA_TriggerType_Event_EventId_EventC1_r12);
                 _ptr.* = _val;
                 return .{ .event_c1_r12 = _ptr };
@@ -260,7 +278,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!ReportConfigEUTRA_TriggerTy
             2 => {
                 b.setPath("ReportConfigEUTRA_TriggerType_Event_EventId.eventC2-r12");
                 var _val: root.ReportConfigEUTRA_TriggerType_Event_EventId_EventC2_r12 = undefined;
-                _val = try root.decode_ReportConfigEUTRA_TriggerType_Event_EventId_EventC2_r12(payload);
+                _val = try internal.decode_ReportConfigEUTRA_TriggerType_Event_EventId_EventC2_r12(payload);
                 const _ptr = try payload.create(root.ReportConfigEUTRA_TriggerType_Event_EventId_EventC2_r12);
                 _ptr.* = _val;
                 return .{ .event_c2_r12 = _ptr };
@@ -268,7 +286,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!ReportConfigEUTRA_TriggerTy
             3 => {
                 b.setPath("ReportConfigEUTRA_TriggerType_Event_EventId.eventV1-r14");
                 var _val: root.ReportConfigEUTRA_TriggerType_Event_EventId_EventV1_r14 = undefined;
-                _val = try root.decode_ReportConfigEUTRA_TriggerType_Event_EventId_EventV1_r14(payload);
+                _val = try internal.decode_ReportConfigEUTRA_TriggerType_Event_EventId_EventV1_r14(payload);
                 const _ptr = try payload.create(root.ReportConfigEUTRA_TriggerType_Event_EventId_EventV1_r14);
                 _ptr.* = _val;
                 return .{ .event_v1_r14 = _ptr };
@@ -276,7 +294,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!ReportConfigEUTRA_TriggerTy
             4 => {
                 b.setPath("ReportConfigEUTRA_TriggerType_Event_EventId.eventV2-r14");
                 var _val: root.ReportConfigEUTRA_TriggerType_Event_EventId_EventV2_r14 = undefined;
-                _val = try root.decode_ReportConfigEUTRA_TriggerType_Event_EventId_EventV2_r14(payload);
+                _val = try internal.decode_ReportConfigEUTRA_TriggerType_Event_EventId_EventV2_r14(payload);
                 const _ptr = try payload.create(root.ReportConfigEUTRA_TriggerType_Event_EventId_EventV2_r14);
                 _ptr.* = _val;
                 return .{ .event_v2_r14 = _ptr };
@@ -284,7 +302,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!ReportConfigEUTRA_TriggerTy
             5 => {
                 b.setPath("ReportConfigEUTRA_TriggerType_Event_EventId.eventH1-r15");
                 var _val: root.ReportConfigEUTRA_TriggerType_Event_EventId_EventH1_r15 = undefined;
-                _val = try root.decode_ReportConfigEUTRA_TriggerType_Event_EventId_EventH1_r15(payload);
+                _val = try internal.decode_ReportConfigEUTRA_TriggerType_Event_EventId_EventH1_r15(payload);
                 const _ptr = try payload.create(root.ReportConfigEUTRA_TriggerType_Event_EventId_EventH1_r15);
                 _ptr.* = _val;
                 return .{ .event_h1_r15 = _ptr };
@@ -292,7 +310,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!ReportConfigEUTRA_TriggerTy
             6 => {
                 b.setPath("ReportConfigEUTRA_TriggerType_Event_EventId.eventH2-r15");
                 var _val: root.ReportConfigEUTRA_TriggerType_Event_EventId_EventH2_r15 = undefined;
-                _val = try root.decode_ReportConfigEUTRA_TriggerType_Event_EventId_EventH2_r15(payload);
+                _val = try internal.decode_ReportConfigEUTRA_TriggerType_Event_EventId_EventH2_r15(payload);
                 const _ptr = try payload.create(root.ReportConfigEUTRA_TriggerType_Event_EventId_EventH2_r15);
                 _ptr.* = _val;
                 return .{ .event_h2_r15 = _ptr };
@@ -300,7 +318,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!ReportConfigEUTRA_TriggerTy
             7 => {
                 b.setPath("ReportConfigEUTRA_TriggerType_Event_EventId.eventD1-r18");
                 var _val: root.ReportConfigEUTRA_TriggerType_Event_EventId_EventD1_r18 = undefined;
-                _val = try root.decode_ReportConfigEUTRA_TriggerType_Event_EventId_EventD1_r18(payload);
+                _val = try internal.decode_ReportConfigEUTRA_TriggerType_Event_EventId_EventD1_r18(payload);
                 const _ptr = try payload.create(root.ReportConfigEUTRA_TriggerType_Event_EventId_EventD1_r18);
                 _ptr.* = _val;
                 return .{ .event_d1_r18 = _ptr };
@@ -308,7 +326,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!ReportConfigEUTRA_TriggerTy
             8 => {
                 b.setPath("ReportConfigEUTRA_TriggerType_Event_EventId.eventD2-r18");
                 var _val: root.ReportConfigEUTRA_TriggerType_Event_EventId_EventD2_r18 = undefined;
-                _val = try root.decode_ReportConfigEUTRA_TriggerType_Event_EventId_EventD2_r18(payload);
+                _val = try internal.decode_ReportConfigEUTRA_TriggerType_Event_EventId_EventD2_r18(payload);
                 const _ptr = try payload.create(root.ReportConfigEUTRA_TriggerType_Event_EventId_EventD2_r18);
                 _ptr.* = _val;
                 return .{ .event_d2_r18 = _ptr };
@@ -321,7 +339,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!ReportConfigEUTRA_TriggerTy
         0 => {
             b.setPath("ReportConfigEUTRA_TriggerType_Event_EventId.eventA1");
             var _val: root.ReportConfigEUTRA_TriggerType_Event_EventId_EventA1 = undefined;
-            _val = try root.decode_ReportConfigEUTRA_TriggerType_Event_EventId_EventA1(b);
+            _val = try internal.decode_ReportConfigEUTRA_TriggerType_Event_EventId_EventA1(b);
             const _ptr = try b.create(root.ReportConfigEUTRA_TriggerType_Event_EventId_EventA1);
             _ptr.* = _val;
             return .{ .event_a1 = _ptr };
@@ -329,7 +347,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!ReportConfigEUTRA_TriggerTy
         1 => {
             b.setPath("ReportConfigEUTRA_TriggerType_Event_EventId.eventA2");
             var _val: root.ReportConfigEUTRA_TriggerType_Event_EventId_EventA2 = undefined;
-            _val = try root.decode_ReportConfigEUTRA_TriggerType_Event_EventId_EventA2(b);
+            _val = try internal.decode_ReportConfigEUTRA_TriggerType_Event_EventId_EventA2(b);
             const _ptr = try b.create(root.ReportConfigEUTRA_TriggerType_Event_EventId_EventA2);
             _ptr.* = _val;
             return .{ .event_a2 = _ptr };
@@ -337,7 +355,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!ReportConfigEUTRA_TriggerTy
         2 => {
             b.setPath("ReportConfigEUTRA_TriggerType_Event_EventId.eventA3");
             var _val: root.ReportConfigEUTRA_TriggerType_Event_EventId_EventA3 = undefined;
-            _val = try root.decode_ReportConfigEUTRA_TriggerType_Event_EventId_EventA3(b);
+            _val = try internal.decode_ReportConfigEUTRA_TriggerType_Event_EventId_EventA3(b);
             const _ptr = try b.create(root.ReportConfigEUTRA_TriggerType_Event_EventId_EventA3);
             _ptr.* = _val;
             return .{ .event_a3 = _ptr };
@@ -345,7 +363,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!ReportConfigEUTRA_TriggerTy
         3 => {
             b.setPath("ReportConfigEUTRA_TriggerType_Event_EventId.eventA4");
             var _val: root.ReportConfigEUTRA_TriggerType_Event_EventId_EventA4 = undefined;
-            _val = try root.decode_ReportConfigEUTRA_TriggerType_Event_EventId_EventA4(b);
+            _val = try internal.decode_ReportConfigEUTRA_TriggerType_Event_EventId_EventA4(b);
             const _ptr = try b.create(root.ReportConfigEUTRA_TriggerType_Event_EventId_EventA4);
             _ptr.* = _val;
             return .{ .event_a4 = _ptr };
@@ -353,7 +371,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!ReportConfigEUTRA_TriggerTy
         4 => {
             b.setPath("ReportConfigEUTRA_TriggerType_Event_EventId.eventA5");
             var _val: root.ReportConfigEUTRA_TriggerType_Event_EventId_EventA5 = undefined;
-            _val = try root.decode_ReportConfigEUTRA_TriggerType_Event_EventId_EventA5(b);
+            _val = try internal.decode_ReportConfigEUTRA_TriggerType_Event_EventId_EventA5(b);
             const _ptr = try b.create(root.ReportConfigEUTRA_TriggerType_Event_EventId_EventA5);
             _ptr.* = _val;
             return .{ .event_a5 = _ptr };

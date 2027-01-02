@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // LocationDependentMBSNGUInformationAtNGRAN is a SEQUENCE OF type
 pub const LocationDependentMBSNGUInformationAtNGRAN = []root.LocationDependentMBSNGUInformationAtNGRAN_Item;
@@ -11,7 +12,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const LocationDependentMBSNGUInformat
     b.setPath("LocationDependentMBSNGUInformationAtNGRAN");
     try runtime.encodeList(b, root.LocationDependentMBSNGUInformationAtNGRAN_Item, v.*, 1, root.maxnoofMBSAreaSessionIDs, false, struct {
         fn item(enc: *runtime.Encoder, item_val: *const root.LocationDependentMBSNGUInformationAtNGRAN_Item) runtime.Error!void {
-            try root.encode_LocationDependentMBSNGUInformationAtNGRAN_Item(enc, &item_val.*);
+            try internal.encode_LocationDependentMBSNGUInformationAtNGRAN_Item(enc, &item_val.*);
         }
     }.item);
 }
@@ -22,7 +23,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!LocationDependentMBSNGUInfo
     b.setPath("LocationDependentMBSNGUInformationAtNGRAN");
     return try runtime.decodeList(b, root.LocationDependentMBSNGUInformationAtNGRAN_Item, 1, root.maxnoofMBSAreaSessionIDs, false, struct {
         fn item(dec: *runtime.Decoder) runtime.Error!root.LocationDependentMBSNGUInformationAtNGRAN_Item {
-            return try root.decode_LocationDependentMBSNGUInformationAtNGRAN_Item(dec);
+            return try internal.decode_LocationDependentMBSNGUInformationAtNGRAN_Item(dec);
         }
     }.item);
 }

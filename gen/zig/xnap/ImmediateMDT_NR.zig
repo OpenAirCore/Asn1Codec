@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // ImmediateMDT_NR is a SEQUENCE type
 pub const ImmediateMDT_NR = struct {
@@ -21,20 +22,37 @@ pub const ImmediateMDT_NR = struct {
     unknown_extension_raw: runtime.BitString = .{},
     pub fn useTypedExtensions(self: *@This()) void { self.unknown_extension_raw = .{}; }
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
@@ -53,75 +71,75 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const ImmediateMDT_NR) runtime.Error!
     try b.encodeBoolean(v.sensor_measurement_configuration != null);
     try b.encodeBoolean(v.ie_extensions != null);
     b.setPath("ImmediateMDT_NR.measurementsToActivate");
-    try root.encode_MeasurementsToActivate(b, &v.measurements_to_activate);
+    try internal.encode_MeasurementsToActivate(b, &v.measurements_to_activate);
     if (v.m1_configuration != null) {
         b.setPath("ImmediateMDT_NR.m1Configuration");
         if (v.m1_configuration) |*val| {
             runtime.ignore(val);
-            try root.encode_M1Configuration(b, &val.*);
+            try internal.encode_M1Configuration(b, &val.*);
         }
     }
     if (v.m4_configuration != null) {
         b.setPath("ImmediateMDT_NR.m4Configuration");
         if (v.m4_configuration) |*val| {
             runtime.ignore(val);
-            try root.encode_M4Configuration(b, &val.*);
+            try internal.encode_M4Configuration(b, &val.*);
         }
     }
     if (v.m5_configuration != null) {
         b.setPath("ImmediateMDT_NR.m5Configuration");
         if (v.m5_configuration) |*val| {
             runtime.ignore(val);
-            try root.encode_M5Configuration(b, &val.*);
+            try internal.encode_M5Configuration(b, &val.*);
         }
     }
     if (v.mdt_location_info != null) {
         b.setPath("ImmediateMDT_NR.mDT-Location-Info");
         if (v.mdt_location_info) |*val| {
             runtime.ignore(val);
-            try root.encode_MDT_Location_Info(b, &val.*);
+            try internal.encode_MDT_Location_Info(b, &val.*);
         }
     }
     if (v.m6_configuration != null) {
         b.setPath("ImmediateMDT_NR.m6Configuration");
         if (v.m6_configuration) |*val| {
             runtime.ignore(val);
-            try root.encode_M6Configuration(b, &val.*);
+            try internal.encode_M6Configuration(b, &val.*);
         }
     }
     if (v.m7_configuration != null) {
         b.setPath("ImmediateMDT_NR.m7Configuration");
         if (v.m7_configuration) |*val| {
             runtime.ignore(val);
-            try root.encode_M7Configuration(b, &val.*);
+            try internal.encode_M7Configuration(b, &val.*);
         }
     }
     if (v.bluetooth_measurement_configuration != null) {
         b.setPath("ImmediateMDT_NR.bluetoothMeasurementConfiguration");
         if (v.bluetooth_measurement_configuration) |*val| {
             runtime.ignore(val);
-            try root.encode_BluetoothMeasurementConfiguration(b, &val.*);
+            try internal.encode_BluetoothMeasurementConfiguration(b, &val.*);
         }
     }
     if (v.wlan_measurement_configuration != null) {
         b.setPath("ImmediateMDT_NR.wLANMeasurementConfiguration");
         if (v.wlan_measurement_configuration) |*val| {
             runtime.ignore(val);
-            try root.encode_WLANMeasurementConfiguration(b, &val.*);
+            try internal.encode_WLANMeasurementConfiguration(b, &val.*);
         }
     }
     if (v.sensor_measurement_configuration != null) {
         b.setPath("ImmediateMDT_NR.sensorMeasurementConfiguration");
         if (v.sensor_measurement_configuration) |*val| {
             runtime.ignore(val);
-            try root.encode_SensorMeasurementConfiguration(b, &val.*);
+            try internal.encode_SensorMeasurementConfiguration(b, &val.*);
         }
     }
     if (v.ie_extensions != null) {
         b.setPath("ImmediateMDT_NR.iE-Extensions");
         if (v.ie_extensions) |*val| {
             runtime.ignore(val);
-            try runtime.encodeList(b, root.ImmediateMDT_NR_ExtIEs, val.*, 1, root.maxProtocolExtensions, false, root.encode_ImmediateMDT_NR_ExtIEs);
+            try runtime.encodeList(b, root.ImmediateMDT_NR_ExtIEs, val.*, 1, root.maxProtocolExtensions, false, internal.encode_ImmediateMDT_NR_ExtIEs);
         }
     }
     if (has_extensions) {
@@ -166,64 +184,64 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!ImmediateMDT_NR {
     const _p_9 = try b.decodeBoolean();
     const _p_10 = try b.decodeBoolean();
     b.setPath("ImmediateMDT_NR.measurementsToActivate");
-    v.measurements_to_activate = try root.decode_MeasurementsToActivate(b);
+    v.measurements_to_activate = try internal.decode_MeasurementsToActivate(b);
     if (_p_1) {
         b.setPath("ImmediateMDT_NR.m1Configuration");
-        v.m1_configuration = try root.decode_M1Configuration(b);
+        v.m1_configuration = try internal.decode_M1Configuration(b);
     } else {
         v.m1_configuration = null;
     }
     if (_p_2) {
         b.setPath("ImmediateMDT_NR.m4Configuration");
-        v.m4_configuration = try root.decode_M4Configuration(b);
+        v.m4_configuration = try internal.decode_M4Configuration(b);
     } else {
         v.m4_configuration = null;
     }
     if (_p_3) {
         b.setPath("ImmediateMDT_NR.m5Configuration");
-        v.m5_configuration = try root.decode_M5Configuration(b);
+        v.m5_configuration = try internal.decode_M5Configuration(b);
     } else {
         v.m5_configuration = null;
     }
     if (_p_4) {
         b.setPath("ImmediateMDT_NR.mDT-Location-Info");
-        v.mdt_location_info = try root.decode_MDT_Location_Info(b);
+        v.mdt_location_info = try internal.decode_MDT_Location_Info(b);
     } else {
         v.mdt_location_info = null;
     }
     if (_p_5) {
         b.setPath("ImmediateMDT_NR.m6Configuration");
-        v.m6_configuration = try root.decode_M6Configuration(b);
+        v.m6_configuration = try internal.decode_M6Configuration(b);
     } else {
         v.m6_configuration = null;
     }
     if (_p_6) {
         b.setPath("ImmediateMDT_NR.m7Configuration");
-        v.m7_configuration = try root.decode_M7Configuration(b);
+        v.m7_configuration = try internal.decode_M7Configuration(b);
     } else {
         v.m7_configuration = null;
     }
     if (_p_7) {
         b.setPath("ImmediateMDT_NR.bluetoothMeasurementConfiguration");
-        v.bluetooth_measurement_configuration = try root.decode_BluetoothMeasurementConfiguration(b);
+        v.bluetooth_measurement_configuration = try internal.decode_BluetoothMeasurementConfiguration(b);
     } else {
         v.bluetooth_measurement_configuration = null;
     }
     if (_p_8) {
         b.setPath("ImmediateMDT_NR.wLANMeasurementConfiguration");
-        v.wlan_measurement_configuration = try root.decode_WLANMeasurementConfiguration(b);
+        v.wlan_measurement_configuration = try internal.decode_WLANMeasurementConfiguration(b);
     } else {
         v.wlan_measurement_configuration = null;
     }
     if (_p_9) {
         b.setPath("ImmediateMDT_NR.sensorMeasurementConfiguration");
-        v.sensor_measurement_configuration = try root.decode_SensorMeasurementConfiguration(b);
+        v.sensor_measurement_configuration = try internal.decode_SensorMeasurementConfiguration(b);
     } else {
         v.sensor_measurement_configuration = null;
     }
     if (_p_10) {
         b.setPath("ImmediateMDT_NR.iE-Extensions");
-        v.ie_extensions = try runtime.decodeList(b, root.ImmediateMDT_NR_ExtIEs, 1, root.maxProtocolExtensions, false, root.decode_ImmediateMDT_NR_ExtIEs);
+        v.ie_extensions = try runtime.decodeList(b, root.ImmediateMDT_NR_ExtIEs, 1, root.maxProtocolExtensions, false, internal.decode_ImmediateMDT_NR_ExtIEs);
     } else {
         v.ie_extensions = null;
     }

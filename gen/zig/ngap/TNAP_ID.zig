@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // TNAP_ID is an OCTET STRING type
 pub const TNAP_ID = []u8;

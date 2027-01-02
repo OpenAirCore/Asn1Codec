@@ -3,18 +3,27 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // NPRACH_preambleFormat is an ENUMERATED type
-pub const NPRACH_preambleFormat = i64;
+pub const NPRACH_preambleFormat = enum(i64) {
+    fmt0 = 0,
+    fmt1 = 1,
+    fmt2 = 2,
+    fmt0a = 3,
+    fmt1a = 4,
+    _,
+};
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const NPRACH_preambleFormat) runtime.Error!void {
     b.setPath("NPRACH_preambleFormat");
-    if (v.* < 5) {
+    const _int: i64 = @intFromEnum(v.*);
+    if (_int < 5) {
         try b.encodeBoolean(false);
-        try b.encodeConstrainedInt(v.*, 0, 4);
+        try b.encodeConstrainedInt(_int, 0, 4);
     } else {
         try b.encodeBoolean(true);
-        try b.encodeNormallySmallLength(v.* - 5);
+        try b.encodeNormallySmallLength(_int - 5);
     }
 }
 
@@ -25,9 +34,18 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!NPRACH_preambleFormat {
     const ext = try b.decodeBoolean();
     if (ext) {
         const ns = try b.decodeNormallySmallLength();
-        return 5 + ns;
+        const _raw = std.math.add(i64, 5, ns) catch return b.fail(error.ConstraintViolation);
+        return @enumFromInt(_raw);
     }
-    return try b.decodeConstrainedInt(0, 4);
+    const _raw = try b.decodeConstrainedInt(0, 4);
+    return switch (_raw) {
+        0 => .fmt0,
+        1 => .fmt1,
+        2 => .fmt2,
+        3 => .fmt0a,
+        4 => .fmt1a,
+        else => return b.fail(error.InvalidEnum),
+    };
 }
 
 pub fn validateImpl(v: *const NPRACH_preambleFormat) runtime.Error!void { _ = v; }

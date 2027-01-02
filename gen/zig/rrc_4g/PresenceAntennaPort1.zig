@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // PresenceAntennaPort1 is a BOOLEAN type
 pub const PresenceAntennaPort1 = bool;

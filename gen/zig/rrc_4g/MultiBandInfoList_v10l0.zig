@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // MultiBandInfoList_v10l0 is a SEQUENCE OF type
 pub const MultiBandInfoList_v10l0 = []root.NS_PmaxList_v10l0;
@@ -11,7 +12,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const MultiBandInfoList_v10l0) runtim
     b.setPath("MultiBandInfoList_v10l0");
     try runtime.encodeList(b, root.NS_PmaxList_v10l0, v.*, 1, root.maxMultiBands, false, struct {
         fn item(enc: *runtime.Encoder, item_val: *const root.NS_PmaxList_v10l0) runtime.Error!void {
-            try root.encode_NS_PmaxList_v10l0(enc, &item_val.*);
+            try internal.encode_NS_PmaxList_v10l0(enc, &item_val.*);
         }
     }.item);
 }
@@ -22,7 +23,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!MultiBandInfoList_v10l0 {
     b.setPath("MultiBandInfoList_v10l0");
     return try runtime.decodeList(b, root.NS_PmaxList_v10l0, 1, root.maxMultiBands, false, struct {
         fn item(dec: *runtime.Decoder) runtime.Error!root.NS_PmaxList_v10l0 {
-            return try root.decode_NS_PmaxList_v10l0(dec);
+            return try internal.decode_NS_PmaxList_v10l0(dec);
         }
     }.item);
 }

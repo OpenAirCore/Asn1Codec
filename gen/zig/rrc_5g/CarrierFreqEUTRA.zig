@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // CarrierFreqEUTRA is a SEQUENCE type
 pub const CarrierFreqEUTRA = struct {
@@ -10,7 +11,7 @@ pub const CarrierFreqEUTRA = struct {
     eutra_multi_band_info_list: ?root.EUTRA_MultiBandInfoList = null,
     eutra_freq_neigh_cell_list: ?root.EUTRA_FreqNeighCellList = null,
     eutra_excluded_cell_list: ?root.EUTRA_FreqExcludedCellList = null,
-    allowed_meas_bandwidth: root.EUTRA_AllowedMeasBandwidth = 0,
+    allowed_meas_bandwidth: root.EUTRA_AllowedMeasBandwidth = @as(root.EUTRA_AllowedMeasBandwidth, .mbw6),
     presence_antenna_port1: root.EUTRA_PresenceAntennaPort1 = false,
     cell_reselection_priority: ?root.CellReselectionPriority = null,
     cell_reselection_sub_priority: ?root.CellReselectionSubPriority = null,
@@ -21,20 +22,37 @@ pub const CarrierFreqEUTRA = struct {
     p_max_eutra: i64 = 0,
     thresh_x_q: ?root.CarrierFreqEUTRA_ThreshX_Q = null,
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
@@ -47,50 +65,50 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const CarrierFreqEUTRA) runtime.Error
     try b.encodeBoolean(v.cell_reselection_sub_priority != null);
     try b.encodeBoolean(v.thresh_x_q != null);
     b.setPath("CarrierFreqEUTRA.carrierFreq");
-    try root.encode_ARFCN_ValueEUTRA(b, &v.carrier_freq);
+    try internal.encode_ARFCN_ValueEUTRA(b, &v.carrier_freq);
     if (v.eutra_multi_band_info_list != null) {
         b.setPath("CarrierFreqEUTRA.eutra-multiBandInfoList");
         if (v.eutra_multi_band_info_list) |*val| {
             runtime.ignore(val);
-            try root.encode_EUTRA_MultiBandInfoList(b, &val.*);
+            try internal.encode_EUTRA_MultiBandInfoList(b, &val.*);
         }
     }
     if (v.eutra_freq_neigh_cell_list != null) {
         b.setPath("CarrierFreqEUTRA.eutra-FreqNeighCellList");
         if (v.eutra_freq_neigh_cell_list) |*val| {
             runtime.ignore(val);
-            try root.encode_EUTRA_FreqNeighCellList(b, &val.*);
+            try internal.encode_EUTRA_FreqNeighCellList(b, &val.*);
         }
     }
     if (v.eutra_excluded_cell_list != null) {
         b.setPath("CarrierFreqEUTRA.eutra-ExcludedCellList");
         if (v.eutra_excluded_cell_list) |*val| {
             runtime.ignore(val);
-            try root.encode_EUTRA_FreqExcludedCellList(b, &val.*);
+            try internal.encode_EUTRA_FreqExcludedCellList(b, &val.*);
         }
     }
     b.setPath("CarrierFreqEUTRA.allowedMeasBandwidth");
-    try root.encode_EUTRA_AllowedMeasBandwidth(b, &v.allowed_meas_bandwidth);
+    try internal.encode_EUTRA_AllowedMeasBandwidth(b, &v.allowed_meas_bandwidth);
     b.setPath("CarrierFreqEUTRA.presenceAntennaPort1");
-    try root.encode_EUTRA_PresenceAntennaPort1(b, &v.presence_antenna_port1);
+    try internal.encode_EUTRA_PresenceAntennaPort1(b, &v.presence_antenna_port1);
     if (v.cell_reselection_priority != null) {
         b.setPath("CarrierFreqEUTRA.cellReselectionPriority");
         if (v.cell_reselection_priority) |*val| {
             runtime.ignore(val);
-            try root.encode_CellReselectionPriority(b, &val.*);
+            try internal.encode_CellReselectionPriority(b, &val.*);
         }
     }
     if (v.cell_reselection_sub_priority != null) {
         b.setPath("CarrierFreqEUTRA.cellReselectionSubPriority");
         if (v.cell_reselection_sub_priority) |*val| {
             runtime.ignore(val);
-            try root.encode_CellReselectionSubPriority(b, &val.*);
+            try internal.encode_CellReselectionSubPriority(b, &val.*);
         }
     }
     b.setPath("CarrierFreqEUTRA.threshX-High");
-    try root.encode_ReselectionThreshold(b, &v.thresh_x_high);
+    try internal.encode_ReselectionThreshold(b, &v.thresh_x_high);
     b.setPath("CarrierFreqEUTRA.threshX-Low");
-    try root.encode_ReselectionThreshold(b, &v.thresh_x_low);
+    try internal.encode_ReselectionThreshold(b, &v.thresh_x_low);
     b.setPath("CarrierFreqEUTRA.q-RxLevMin");
     try b.encodeConstrainedInt(@as(i64, v.q_rx_lev_min), -70, -22);
     b.setPath("CarrierFreqEUTRA.q-QualMin");
@@ -101,7 +119,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const CarrierFreqEUTRA) runtime.Error
         b.setPath("CarrierFreqEUTRA.threshX-Q");
         if (v.thresh_x_q) |*val| {
             runtime.ignore(val);
-            try root.encode_CarrierFreqEUTRA_ThreshX_Q(b, &val.*);
+            try internal.encode_CarrierFreqEUTRA_ThreshX_Q(b, &val.*);
         }
     }
 }
@@ -118,45 +136,45 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!CarrierFreqEUTRA {
     const _p_7 = try b.decodeBoolean();
     const _p_13 = try b.decodeBoolean();
     b.setPath("CarrierFreqEUTRA.carrierFreq");
-    v.carrier_freq = try root.decode_ARFCN_ValueEUTRA(b);
+    v.carrier_freq = try internal.decode_ARFCN_ValueEUTRA(b);
     if (_p_1) {
         b.setPath("CarrierFreqEUTRA.eutra-multiBandInfoList");
-        v.eutra_multi_band_info_list = try root.decode_EUTRA_MultiBandInfoList(b);
+        v.eutra_multi_band_info_list = try internal.decode_EUTRA_MultiBandInfoList(b);
     } else {
         v.eutra_multi_band_info_list = null;
     }
     if (_p_2) {
         b.setPath("CarrierFreqEUTRA.eutra-FreqNeighCellList");
-        v.eutra_freq_neigh_cell_list = try root.decode_EUTRA_FreqNeighCellList(b);
+        v.eutra_freq_neigh_cell_list = try internal.decode_EUTRA_FreqNeighCellList(b);
     } else {
         v.eutra_freq_neigh_cell_list = null;
     }
     if (_p_3) {
         b.setPath("CarrierFreqEUTRA.eutra-ExcludedCellList");
-        v.eutra_excluded_cell_list = try root.decode_EUTRA_FreqExcludedCellList(b);
+        v.eutra_excluded_cell_list = try internal.decode_EUTRA_FreqExcludedCellList(b);
     } else {
         v.eutra_excluded_cell_list = null;
     }
     b.setPath("CarrierFreqEUTRA.allowedMeasBandwidth");
-    v.allowed_meas_bandwidth = try root.decode_EUTRA_AllowedMeasBandwidth(b);
+    v.allowed_meas_bandwidth = try internal.decode_EUTRA_AllowedMeasBandwidth(b);
     b.setPath("CarrierFreqEUTRA.presenceAntennaPort1");
-    v.presence_antenna_port1 = try root.decode_EUTRA_PresenceAntennaPort1(b);
+    v.presence_antenna_port1 = try internal.decode_EUTRA_PresenceAntennaPort1(b);
     if (_p_6) {
         b.setPath("CarrierFreqEUTRA.cellReselectionPriority");
-        v.cell_reselection_priority = try root.decode_CellReselectionPriority(b);
+        v.cell_reselection_priority = try internal.decode_CellReselectionPriority(b);
     } else {
         v.cell_reselection_priority = null;
     }
     if (_p_7) {
         b.setPath("CarrierFreqEUTRA.cellReselectionSubPriority");
-        v.cell_reselection_sub_priority = try root.decode_CellReselectionSubPriority(b);
+        v.cell_reselection_sub_priority = try internal.decode_CellReselectionSubPriority(b);
     } else {
         v.cell_reselection_sub_priority = null;
     }
     b.setPath("CarrierFreqEUTRA.threshX-High");
-    v.thresh_x_high = try root.decode_ReselectionThreshold(b);
+    v.thresh_x_high = try internal.decode_ReselectionThreshold(b);
     b.setPath("CarrierFreqEUTRA.threshX-Low");
-    v.thresh_x_low = try root.decode_ReselectionThreshold(b);
+    v.thresh_x_low = try internal.decode_ReselectionThreshold(b);
     b.setPath("CarrierFreqEUTRA.q-RxLevMin");
     v.q_rx_lev_min = try b.decodeConstrainedInt(-70, -22);
     b.setPath("CarrierFreqEUTRA.q-QualMin");
@@ -165,7 +183,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!CarrierFreqEUTRA {
     v.p_max_eutra = try b.decodeConstrainedInt(-30, 33);
     if (_p_13) {
         b.setPath("CarrierFreqEUTRA.threshX-Q");
-        v.thresh_x_q = try root.decode_CarrierFreqEUTRA_ThreshX_Q(b);
+        v.thresh_x_q = try internal.decode_CarrierFreqEUTRA_ThreshX_Q(b);
     } else {
         v.thresh_x_q = null;
     }

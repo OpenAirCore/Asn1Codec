@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // NSAGSupportList is a SEQUENCE OF type
 pub const NSAGSupportList = []root.NSAGSupportItem;
@@ -11,7 +12,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const NSAGSupportList) runtime.Error!
     b.setPath("NSAGSupportList");
     try runtime.encodeList(b, root.NSAGSupportItem, v.*, 1, root.maxnoofNSAGs, false, struct {
         fn item(enc: *runtime.Encoder, item_val: *const root.NSAGSupportItem) runtime.Error!void {
-            try root.encode_NSAGSupportItem(enc, &item_val.*);
+            try internal.encode_NSAGSupportItem(enc, &item_val.*);
         }
     }.item);
 }
@@ -22,7 +23,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!NSAGSupportList {
     b.setPath("NSAGSupportList");
     return try runtime.decodeList(b, root.NSAGSupportItem, 1, root.maxnoofNSAGs, false, struct {
         fn item(dec: *runtime.Decoder) runtime.Error!root.NSAGSupportItem {
-            return try root.decode_NSAGSupportItem(dec);
+            return try internal.decode_NSAGSupportItem(dec);
         }
     }.item);
 }

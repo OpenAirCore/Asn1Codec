@@ -3,6 +3,16 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
+
+pub const CellGroupConfig_ReportUplinkTxDirectCurrent = enum(i64) { true = 0, };
+pub const CellGroupConfig_F1c_TransferPath_r16 = enum(i64) { lte = 0, nr = 1, both = 2, };
+pub const CellGroupConfig_UplinkTxSwitchingOption_r16 = enum(i64) { switched_ul = 0, dual_ul = 1, };
+pub const CellGroupConfig_UplinkTxSwitchingPowerBoosting_r16 = enum(i64) { enabled = 0, };
+pub const CellGroupConfig_ReportUplinkTxDirectCurrentTwoCarrier_r16 = enum(i64) { true = 0, };
+pub const CellGroupConfig_F1c_TransferPathNRDC_r17 = enum(i64) { mcg = 0, scg = 1, both = 2, };
+pub const CellGroupConfig_UplinkTxSwitching_2T_Mode_r17 = enum(i64) { enabled = 0, };
+pub const CellGroupConfig_UplinkTxSwitching_DualUL_TxState_r17 = enum(i64) { one_t = 0, two_t = 1, };
 
 // CellGroupConfig is a SEQUENCE type
 pub const CellGroupConfig = struct {
@@ -14,21 +24,21 @@ pub const CellGroupConfig = struct {
     sp_cell_config: ?root.SpCellConfig = null,
     s_cell_to_add_mod_list: ?[]root.SCellConfig = null,
     s_cell_to_release_list: ?[]root.SCellIndex = null,
-    report_uplink_tx_direct_current: ?i64 = null,
+    report_uplink_tx_direct_current: ?CellGroupConfig_ReportUplinkTxDirectCurrent = null,
     bap_address_r16: ?runtime.BitString = null,
     bh_rlc_channel_to_add_mod_list_r16: ?[]root.BH_RLC_ChannelConfig_r16 = null,
     bh_rlc_channel_to_release_list_r16: ?[]root.BH_RLC_ChannelID_r16 = null,
-    f1c_transfer_path_r16: ?i64 = null,
+    f1c_transfer_path_r16: ?CellGroupConfig_F1c_TransferPath_r16 = null,
     simultaneous_tci_update_list1_r16: ?[]root.ServCellIndex = null,
     simultaneous_tci_update_list2_r16: ?[]root.ServCellIndex = null,
     simultaneous_spatial_updated_list1_r16: ?[]root.ServCellIndex = null,
     simultaneous_spatial_updated_list2_r16: ?[]root.ServCellIndex = null,
-    uplink_tx_switching_option_r16: ?i64 = null,
-    uplink_tx_switching_power_boosting_r16: ?i64 = null,
-    report_uplink_tx_direct_current_two_carrier_r16: ?i64 = null,
-    f1c_transfer_path_nrdc_r17: ?i64 = null,
-    uplink_tx_switching_2_t_mode_r17: ?i64 = null,
-    uplink_tx_switching_dual_ul_tx_state_r17: ?i64 = null,
+    uplink_tx_switching_option_r16: ?CellGroupConfig_UplinkTxSwitchingOption_r16 = null,
+    uplink_tx_switching_power_boosting_r16: ?CellGroupConfig_UplinkTxSwitchingPowerBoosting_r16 = null,
+    report_uplink_tx_direct_current_two_carrier_r16: ?CellGroupConfig_ReportUplinkTxDirectCurrentTwoCarrier_r16 = null,
+    f1c_transfer_path_nrdc_r17: ?CellGroupConfig_F1c_TransferPathNRDC_r17 = null,
+    uplink_tx_switching_2_t_mode_r17: ?CellGroupConfig_UplinkTxSwitching_2T_Mode_r17 = null,
+    uplink_tx_switching_dual_ul_tx_state_r17: ?CellGroupConfig_UplinkTxSwitching_DualUL_TxState_r17 = null,
     uu_relay_rlc_channel_to_add_mod_list_r17: ?[]root.Uu_RelayRLC_ChannelConfig_r17 = null,
     uu_relay_rlc_channel_to_release_list_r17: ?[]root.Uu_RelayRLC_ChannelID_r17 = null,
     simultaneous_u_tci_update_list1_r17: ?[]root.ServCellIndex = null,
@@ -43,20 +53,37 @@ pub const CellGroupConfig = struct {
     unknown_extension_raw: runtime.BitString = .{},
     pub fn useTypedExtensions(self: *@This()) void { self.unknown_extension_raw = .{}; }
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
@@ -97,54 +124,54 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const CellGroupConfig) runtime.Error!
     try b.encodeBoolean(v.s_cell_to_add_mod_list != null);
     try b.encodeBoolean(v.s_cell_to_release_list != null);
     b.setPath("CellGroupConfig.cellGroupId");
-    try root.encode_CellGroupId(b, &v.cell_group_id);
+    try internal.encode_CellGroupId(b, &v.cell_group_id);
     if (v.rlc_bearer_to_add_mod_list != null) {
         b.setPath("CellGroupConfig.rlc-BearerToAddModList");
         if (v.rlc_bearer_to_add_mod_list) |*val| {
             runtime.ignore(val);
-            try runtime.encodeList(b, root.RLC_BearerConfig, val.*, 1, 32, false, root.encode_RLC_BearerConfig);
+            try runtime.encodeList(b, root.RLC_BearerConfig, val.*, 1, 32, false, internal.encode_RLC_BearerConfig);
         }
     }
     if (v.rlc_bearer_to_release_list != null) {
         b.setPath("CellGroupConfig.rlc-BearerToReleaseList");
         if (v.rlc_bearer_to_release_list) |*val| {
             runtime.ignore(val);
-            try runtime.encodeList(b, root.LogicalChannelIdentity, val.*, 1, 32, false, root.encode_LogicalChannelIdentity);
+            try runtime.encodeList(b, root.LogicalChannelIdentity, val.*, 1, 32, false, internal.encode_LogicalChannelIdentity);
         }
     }
     if (v.mac_cell_group_config != null) {
         b.setPath("CellGroupConfig.mac-CellGroupConfig");
         if (v.mac_cell_group_config) |*val| {
             runtime.ignore(val);
-            try root.encode_MAC_CellGroupConfig(b, &val.*);
+            try internal.encode_MAC_CellGroupConfig(b, &val.*);
         }
     }
     if (v.physical_cell_group_config != null) {
         b.setPath("CellGroupConfig.physicalCellGroupConfig");
         if (v.physical_cell_group_config) |*val| {
             runtime.ignore(val);
-            try root.encode_PhysicalCellGroupConfig(b, &val.*);
+            try internal.encode_PhysicalCellGroupConfig(b, &val.*);
         }
     }
     if (v.sp_cell_config != null) {
         b.setPath("CellGroupConfig.spCellConfig");
         if (v.sp_cell_config) |*val| {
             runtime.ignore(val);
-            try root.encode_SpCellConfig(b, &val.*);
+            try internal.encode_SpCellConfig(b, &val.*);
         }
     }
     if (v.s_cell_to_add_mod_list != null) {
         b.setPath("CellGroupConfig.sCellToAddModList");
         if (v.s_cell_to_add_mod_list) |*val| {
             runtime.ignore(val);
-            try runtime.encodeList(b, root.SCellConfig, val.*, 1, root.maxNrofSCells, false, root.encode_SCellConfig);
+            try runtime.encodeList(b, root.SCellConfig, val.*, 1, root.maxNrofSCells, false, internal.encode_SCellConfig);
         }
     }
     if (v.s_cell_to_release_list != null) {
         b.setPath("CellGroupConfig.sCellToReleaseList");
         if (v.s_cell_to_release_list) |*val| {
             runtime.ignore(val);
-            try runtime.encodeList(b, root.SCellIndex, val.*, 1, root.maxNrofSCells, false, root.encode_SCellIndex);
+            try runtime.encodeList(b, root.SCellIndex, val.*, 1, root.maxNrofSCells, false, internal.encode_SCellIndex);
         }
     }
     if (has_extensions) {
@@ -174,7 +201,8 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const CellGroupConfig) runtime.Error!
                 group_payload_0.setPath("CellGroupConfig.reportUplinkTxDirectCurrent");
                 if (v.report_uplink_tx_direct_current) |*val| {
                     runtime.ignore(val);
-                    try group_payload_0.encodeEnumerated(@as(i64, val.*), 1);
+                    const _enum_int_186: i64 = @intFromEnum(val.*);
+                    try group_payload_0.encodeEnumerated(_enum_int_186, 1);
                 }
             }
             const _group_bytes = group_payload_0.bytes();
@@ -211,63 +239,66 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const CellGroupConfig) runtime.Error!
                 group_payload_1.setPath("CellGroupConfig.bh-RLC-ChannelToAddModList-r16");
                 if (v.bh_rlc_channel_to_add_mod_list_r16) |*val| {
                     runtime.ignore(val);
-                    try runtime.encodeList(group_payload_1, root.BH_RLC_ChannelConfig_r16, val.*, 1, 65536, false, root.encode_BH_RLC_ChannelConfig_r16);
+                    try runtime.encodeList(group_payload_1, root.BH_RLC_ChannelConfig_r16, val.*, 1, 65536, false, internal.encode_BH_RLC_ChannelConfig_r16);
                 }
             }
             if (v.bh_rlc_channel_to_release_list_r16 != null) {
                 group_payload_1.setPath("CellGroupConfig.bh-RLC-ChannelToReleaseList-r16");
                 if (v.bh_rlc_channel_to_release_list_r16) |*val| {
                     runtime.ignore(val);
-                    try runtime.encodeList(group_payload_1, root.BH_RLC_ChannelID_r16, val.*, 1, 65536, false, root.encode_BH_RLC_ChannelID_r16);
+                    try runtime.encodeList(group_payload_1, root.BH_RLC_ChannelID_r16, val.*, 1, 65536, false, internal.encode_BH_RLC_ChannelID_r16);
                 }
             }
             if (v.f1c_transfer_path_r16 != null) {
                 group_payload_1.setPath("CellGroupConfig.f1c-TransferPath-r16");
                 if (v.f1c_transfer_path_r16) |*val| {
                     runtime.ignore(val);
-                    try group_payload_1.encodeEnumerated(@as(i64, val.*), 3);
+                    const _enum_int_187: i64 = @intFromEnum(val.*);
+                    try group_payload_1.encodeEnumerated(_enum_int_187, 3);
                 }
             }
             if (v.simultaneous_tci_update_list1_r16 != null) {
                 group_payload_1.setPath("CellGroupConfig.simultaneousTCI-UpdateList1-r16");
                 if (v.simultaneous_tci_update_list1_r16) |*val| {
                     runtime.ignore(val);
-                    try runtime.encodeList(group_payload_1, root.ServCellIndex, val.*, 1, 32, false, root.encode_ServCellIndex);
+                    try runtime.encodeList(group_payload_1, root.ServCellIndex, val.*, 1, 32, false, internal.encode_ServCellIndex);
                 }
             }
             if (v.simultaneous_tci_update_list2_r16 != null) {
                 group_payload_1.setPath("CellGroupConfig.simultaneousTCI-UpdateList2-r16");
                 if (v.simultaneous_tci_update_list2_r16) |*val| {
                     runtime.ignore(val);
-                    try runtime.encodeList(group_payload_1, root.ServCellIndex, val.*, 1, 32, false, root.encode_ServCellIndex);
+                    try runtime.encodeList(group_payload_1, root.ServCellIndex, val.*, 1, 32, false, internal.encode_ServCellIndex);
                 }
             }
             if (v.simultaneous_spatial_updated_list1_r16 != null) {
                 group_payload_1.setPath("CellGroupConfig.simultaneousSpatial-UpdatedList1-r16");
                 if (v.simultaneous_spatial_updated_list1_r16) |*val| {
                     runtime.ignore(val);
-                    try runtime.encodeList(group_payload_1, root.ServCellIndex, val.*, 1, 32, false, root.encode_ServCellIndex);
+                    try runtime.encodeList(group_payload_1, root.ServCellIndex, val.*, 1, 32, false, internal.encode_ServCellIndex);
                 }
             }
             if (v.simultaneous_spatial_updated_list2_r16 != null) {
                 group_payload_1.setPath("CellGroupConfig.simultaneousSpatial-UpdatedList2-r16");
                 if (v.simultaneous_spatial_updated_list2_r16) |*val| {
                     runtime.ignore(val);
-                    try runtime.encodeList(group_payload_1, root.ServCellIndex, val.*, 1, 32, false, root.encode_ServCellIndex);
+                    try runtime.encodeList(group_payload_1, root.ServCellIndex, val.*, 1, 32, false, internal.encode_ServCellIndex);
                 }
             }
             if (v.uplink_tx_switching_option_r16 != null) {
                 group_payload_1.setPath("CellGroupConfig.uplinkTxSwitchingOption-r16");
                 if (v.uplink_tx_switching_option_r16) |*val| {
                     runtime.ignore(val);
-                    try group_payload_1.encodeEnumerated(@as(i64, val.*), 2);
+                    const _enum_int_188: i64 = @intFromEnum(val.*);
+                    try group_payload_1.encodeEnumerated(_enum_int_188, 2);
                 }
             }
             if (v.uplink_tx_switching_power_boosting_r16 != null) {
                 group_payload_1.setPath("CellGroupConfig.uplinkTxSwitchingPowerBoosting-r16");
                 if (v.uplink_tx_switching_power_boosting_r16) |*val| {
                     runtime.ignore(val);
-                    try group_payload_1.encodeEnumerated(@as(i64, val.*), 1);
+                    const _enum_int_189: i64 = @intFromEnum(val.*);
+                    try group_payload_1.encodeEnumerated(_enum_int_189, 1);
                 }
             }
             const _group_bytes = group_payload_1.bytes();
@@ -288,7 +319,8 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const CellGroupConfig) runtime.Error!
                 group_payload_2.setPath("CellGroupConfig.reportUplinkTxDirectCurrentTwoCarrier-r16");
                 if (v.report_uplink_tx_direct_current_two_carrier_r16) |*val| {
                     runtime.ignore(val);
-                    try group_payload_2.encodeEnumerated(@as(i64, val.*), 1);
+                    const _enum_int_190: i64 = @intFromEnum(val.*);
+                    try group_payload_2.encodeEnumerated(_enum_int_190, 1);
                 }
             }
             const _group_bytes = group_payload_2.bytes();
@@ -320,84 +352,87 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const CellGroupConfig) runtime.Error!
                 group_payload_3.setPath("CellGroupConfig.f1c-TransferPathNRDC-r17");
                 if (v.f1c_transfer_path_nrdc_r17) |*val| {
                     runtime.ignore(val);
-                    try group_payload_3.encodeEnumerated(@as(i64, val.*), 3);
+                    const _enum_int_191: i64 = @intFromEnum(val.*);
+                    try group_payload_3.encodeEnumerated(_enum_int_191, 3);
                 }
             }
             if (v.uplink_tx_switching_2_t_mode_r17 != null) {
                 group_payload_3.setPath("CellGroupConfig.uplinkTxSwitching-2T-Mode-r17");
                 if (v.uplink_tx_switching_2_t_mode_r17) |*val| {
                     runtime.ignore(val);
-                    try group_payload_3.encodeEnumerated(@as(i64, val.*), 1);
+                    const _enum_int_192: i64 = @intFromEnum(val.*);
+                    try group_payload_3.encodeEnumerated(_enum_int_192, 1);
                 }
             }
             if (v.uplink_tx_switching_dual_ul_tx_state_r17 != null) {
                 group_payload_3.setPath("CellGroupConfig.uplinkTxSwitching-DualUL-TxState-r17");
                 if (v.uplink_tx_switching_dual_ul_tx_state_r17) |*val| {
                     runtime.ignore(val);
-                    try group_payload_3.encodeEnumerated(@as(i64, val.*), 2);
+                    const _enum_int_193: i64 = @intFromEnum(val.*);
+                    try group_payload_3.encodeEnumerated(_enum_int_193, 2);
                 }
             }
             if (v.uu_relay_rlc_channel_to_add_mod_list_r17 != null) {
                 group_payload_3.setPath("CellGroupConfig.uu-RelayRLC-ChannelToAddModList-r17");
                 if (v.uu_relay_rlc_channel_to_add_mod_list_r17) |*val| {
                     runtime.ignore(val);
-                    try runtime.encodeList(group_payload_3, root.Uu_RelayRLC_ChannelConfig_r17, val.*, 1, 32, false, root.encode_Uu_RelayRLC_ChannelConfig_r17);
+                    try runtime.encodeList(group_payload_3, root.Uu_RelayRLC_ChannelConfig_r17, val.*, 1, 32, false, internal.encode_Uu_RelayRLC_ChannelConfig_r17);
                 }
             }
             if (v.uu_relay_rlc_channel_to_release_list_r17 != null) {
                 group_payload_3.setPath("CellGroupConfig.uu-RelayRLC-ChannelToReleaseList-r17");
                 if (v.uu_relay_rlc_channel_to_release_list_r17) |*val| {
                     runtime.ignore(val);
-                    try runtime.encodeList(group_payload_3, root.Uu_RelayRLC_ChannelID_r17, val.*, 1, 32, false, root.encode_Uu_RelayRLC_ChannelID_r17);
+                    try runtime.encodeList(group_payload_3, root.Uu_RelayRLC_ChannelID_r17, val.*, 1, 32, false, internal.encode_Uu_RelayRLC_ChannelID_r17);
                 }
             }
             if (v.simultaneous_u_tci_update_list1_r17 != null) {
                 group_payload_3.setPath("CellGroupConfig.simultaneousU-TCI-UpdateList1-r17");
                 if (v.simultaneous_u_tci_update_list1_r17) |*val| {
                     runtime.ignore(val);
-                    try runtime.encodeList(group_payload_3, root.ServCellIndex, val.*, 1, 32, false, root.encode_ServCellIndex);
+                    try runtime.encodeList(group_payload_3, root.ServCellIndex, val.*, 1, 32, false, internal.encode_ServCellIndex);
                 }
             }
             if (v.simultaneous_u_tci_update_list2_r17 != null) {
                 group_payload_3.setPath("CellGroupConfig.simultaneousU-TCI-UpdateList2-r17");
                 if (v.simultaneous_u_tci_update_list2_r17) |*val| {
                     runtime.ignore(val);
-                    try runtime.encodeList(group_payload_3, root.ServCellIndex, val.*, 1, 32, false, root.encode_ServCellIndex);
+                    try runtime.encodeList(group_payload_3, root.ServCellIndex, val.*, 1, 32, false, internal.encode_ServCellIndex);
                 }
             }
             if (v.simultaneous_u_tci_update_list3_r17 != null) {
                 group_payload_3.setPath("CellGroupConfig.simultaneousU-TCI-UpdateList3-r17");
                 if (v.simultaneous_u_tci_update_list3_r17) |*val| {
                     runtime.ignore(val);
-                    try runtime.encodeList(group_payload_3, root.ServCellIndex, val.*, 1, 32, false, root.encode_ServCellIndex);
+                    try runtime.encodeList(group_payload_3, root.ServCellIndex, val.*, 1, 32, false, internal.encode_ServCellIndex);
                 }
             }
             if (v.simultaneous_u_tci_update_list4_r17 != null) {
                 group_payload_3.setPath("CellGroupConfig.simultaneousU-TCI-UpdateList4-r17");
                 if (v.simultaneous_u_tci_update_list4_r17) |*val| {
                     runtime.ignore(val);
-                    try runtime.encodeList(group_payload_3, root.ServCellIndex, val.*, 1, 32, false, root.encode_ServCellIndex);
+                    try runtime.encodeList(group_payload_3, root.ServCellIndex, val.*, 1, 32, false, internal.encode_ServCellIndex);
                 }
             }
             if (v.rlc_bearer_to_release_list_ext_r17 != null) {
                 group_payload_3.setPath("CellGroupConfig.rlc-BearerToReleaseListExt-r17");
                 if (v.rlc_bearer_to_release_list_ext_r17) |*val| {
                     runtime.ignore(val);
-                    try runtime.encodeList(group_payload_3, root.LogicalChannelIdentityExt_r17, val.*, 1, 32, false, root.encode_LogicalChannelIdentityExt_r17);
+                    try runtime.encodeList(group_payload_3, root.LogicalChannelIdentityExt_r17, val.*, 1, 32, false, internal.encode_LogicalChannelIdentityExt_r17);
                 }
             }
             if (v.iab_resource_config_to_add_mod_list_r17 != null) {
                 group_payload_3.setPath("CellGroupConfig.iab-ResourceConfigToAddModList-r17");
                 if (v.iab_resource_config_to_add_mod_list_r17) |*val| {
                     runtime.ignore(val);
-                    try runtime.encodeList(group_payload_3, root.IAB_ResourceConfig_r17, val.*, 1, 65536, false, root.encode_IAB_ResourceConfig_r17);
+                    try runtime.encodeList(group_payload_3, root.IAB_ResourceConfig_r17, val.*, 1, 65536, false, internal.encode_IAB_ResourceConfig_r17);
                 }
             }
             if (v.iab_resource_config_to_release_list_r17 != null) {
                 group_payload_3.setPath("CellGroupConfig.iab-ResourceConfigToReleaseList-r17");
                 if (v.iab_resource_config_to_release_list_r17) |*val| {
                     runtime.ignore(val);
-                    try runtime.encodeList(group_payload_3, root.IAB_ResourceConfigID_r17, val.*, 1, 65536, false, root.encode_IAB_ResourceConfigID_r17);
+                    try runtime.encodeList(group_payload_3, root.IAB_ResourceConfigID_r17, val.*, 1, 65536, false, internal.encode_IAB_ResourceConfigID_r17);
                 }
             }
             const _group_bytes = group_payload_3.bytes();
@@ -418,7 +453,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const CellGroupConfig) runtime.Error!
                 group_payload_4.setPath("CellGroupConfig.reportUplinkTxDirectCurrentMoreCarrier-r17");
                 if (v.report_uplink_tx_direct_current_more_carrier_r17) |*val| {
                     runtime.ignore(val);
-                    try root.encode_ReportUplinkTxDirectCurrentMoreCarrier_r17(group_payload_4, &val.*);
+                    try internal.encode_ReportUplinkTxDirectCurrentMoreCarrier_r17(group_payload_4, &val.*);
                 }
             }
             const _group_bytes = group_payload_4.bytes();
@@ -454,46 +489,46 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!CellGroupConfig {
     const _p_6 = try b.decodeBoolean();
     const _p_7 = try b.decodeBoolean();
     b.setPath("CellGroupConfig.cellGroupId");
-    v.cell_group_id = try root.decode_CellGroupId(b);
+    v.cell_group_id = try internal.decode_CellGroupId(b);
     if (_p_1) {
         b.setPath("CellGroupConfig.rlc-BearerToAddModList");
-        v.rlc_bearer_to_add_mod_list = try runtime.decodeList(b, root.RLC_BearerConfig, 1, 32, false, root.decode_RLC_BearerConfig);
+        v.rlc_bearer_to_add_mod_list = try runtime.decodeList(b, root.RLC_BearerConfig, 1, 32, false, internal.decode_RLC_BearerConfig);
     } else {
         v.rlc_bearer_to_add_mod_list = null;
     }
     if (_p_2) {
         b.setPath("CellGroupConfig.rlc-BearerToReleaseList");
-        v.rlc_bearer_to_release_list = try runtime.decodeList(b, root.LogicalChannelIdentity, 1, 32, false, root.decode_LogicalChannelIdentity);
+        v.rlc_bearer_to_release_list = try runtime.decodeList(b, root.LogicalChannelIdentity, 1, 32, false, internal.decode_LogicalChannelIdentity);
     } else {
         v.rlc_bearer_to_release_list = null;
     }
     if (_p_3) {
         b.setPath("CellGroupConfig.mac-CellGroupConfig");
-        v.mac_cell_group_config = try root.decode_MAC_CellGroupConfig(b);
+        v.mac_cell_group_config = try internal.decode_MAC_CellGroupConfig(b);
     } else {
         v.mac_cell_group_config = null;
     }
     if (_p_4) {
         b.setPath("CellGroupConfig.physicalCellGroupConfig");
-        v.physical_cell_group_config = try root.decode_PhysicalCellGroupConfig(b);
+        v.physical_cell_group_config = try internal.decode_PhysicalCellGroupConfig(b);
     } else {
         v.physical_cell_group_config = null;
     }
     if (_p_5) {
         b.setPath("CellGroupConfig.spCellConfig");
-        v.sp_cell_config = try root.decode_SpCellConfig(b);
+        v.sp_cell_config = try internal.decode_SpCellConfig(b);
     } else {
         v.sp_cell_config = null;
     }
     if (_p_6) {
         b.setPath("CellGroupConfig.sCellToAddModList");
-        v.s_cell_to_add_mod_list = try runtime.decodeList(b, root.SCellConfig, 1, root.maxNrofSCells, false, root.decode_SCellConfig);
+        v.s_cell_to_add_mod_list = try runtime.decodeList(b, root.SCellConfig, 1, root.maxNrofSCells, false, internal.decode_SCellConfig);
     } else {
         v.s_cell_to_add_mod_list = null;
     }
     if (_p_7) {
         b.setPath("CellGroupConfig.sCellToReleaseList");
-        v.s_cell_to_release_list = try runtime.decodeList(b, root.SCellIndex, 1, root.maxNrofSCells, false, root.decode_SCellIndex);
+        v.s_cell_to_release_list = try runtime.decodeList(b, root.SCellIndex, 1, root.maxNrofSCells, false, internal.decode_SCellIndex);
     } else {
         v.s_cell_to_release_list = null;
     }
@@ -548,7 +583,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!CellGroupConfig {
                     const p_0 = try payload.decodeBoolean();
                     if (p_0) {
                         payload.setPath("CellGroupConfig.reportUplinkTxDirectCurrent");
-                        v.report_uplink_tx_direct_current = try payload.decodeEnumerated(1);
+                        v.report_uplink_tx_direct_current = @enumFromInt(try payload.decodeEnumerated(1));
                     } else {
                         v.report_uplink_tx_direct_current = null;
                     }
@@ -572,55 +607,55 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!CellGroupConfig {
                     }
                     if (p_1) {
                         payload.setPath("CellGroupConfig.bh-RLC-ChannelToAddModList-r16");
-                        v.bh_rlc_channel_to_add_mod_list_r16 = try runtime.decodeList(payload, root.BH_RLC_ChannelConfig_r16, 1, 65536, false, root.decode_BH_RLC_ChannelConfig_r16);
+                        v.bh_rlc_channel_to_add_mod_list_r16 = try runtime.decodeList(payload, root.BH_RLC_ChannelConfig_r16, 1, 65536, false, internal.decode_BH_RLC_ChannelConfig_r16);
                     } else {
                         v.bh_rlc_channel_to_add_mod_list_r16 = null;
                     }
                     if (p_2) {
                         payload.setPath("CellGroupConfig.bh-RLC-ChannelToReleaseList-r16");
-                        v.bh_rlc_channel_to_release_list_r16 = try runtime.decodeList(payload, root.BH_RLC_ChannelID_r16, 1, 65536, false, root.decode_BH_RLC_ChannelID_r16);
+                        v.bh_rlc_channel_to_release_list_r16 = try runtime.decodeList(payload, root.BH_RLC_ChannelID_r16, 1, 65536, false, internal.decode_BH_RLC_ChannelID_r16);
                     } else {
                         v.bh_rlc_channel_to_release_list_r16 = null;
                     }
                     if (p_3) {
                         payload.setPath("CellGroupConfig.f1c-TransferPath-r16");
-                        v.f1c_transfer_path_r16 = try payload.decodeEnumerated(3);
+                        v.f1c_transfer_path_r16 = @enumFromInt(try payload.decodeEnumerated(3));
                     } else {
                         v.f1c_transfer_path_r16 = null;
                     }
                     if (p_4) {
                         payload.setPath("CellGroupConfig.simultaneousTCI-UpdateList1-r16");
-                        v.simultaneous_tci_update_list1_r16 = try runtime.decodeList(payload, root.ServCellIndex, 1, 32, false, root.decode_ServCellIndex);
+                        v.simultaneous_tci_update_list1_r16 = try runtime.decodeList(payload, root.ServCellIndex, 1, 32, false, internal.decode_ServCellIndex);
                     } else {
                         v.simultaneous_tci_update_list1_r16 = null;
                     }
                     if (p_5) {
                         payload.setPath("CellGroupConfig.simultaneousTCI-UpdateList2-r16");
-                        v.simultaneous_tci_update_list2_r16 = try runtime.decodeList(payload, root.ServCellIndex, 1, 32, false, root.decode_ServCellIndex);
+                        v.simultaneous_tci_update_list2_r16 = try runtime.decodeList(payload, root.ServCellIndex, 1, 32, false, internal.decode_ServCellIndex);
                     } else {
                         v.simultaneous_tci_update_list2_r16 = null;
                     }
                     if (p_6) {
                         payload.setPath("CellGroupConfig.simultaneousSpatial-UpdatedList1-r16");
-                        v.simultaneous_spatial_updated_list1_r16 = try runtime.decodeList(payload, root.ServCellIndex, 1, 32, false, root.decode_ServCellIndex);
+                        v.simultaneous_spatial_updated_list1_r16 = try runtime.decodeList(payload, root.ServCellIndex, 1, 32, false, internal.decode_ServCellIndex);
                     } else {
                         v.simultaneous_spatial_updated_list1_r16 = null;
                     }
                     if (p_7) {
                         payload.setPath("CellGroupConfig.simultaneousSpatial-UpdatedList2-r16");
-                        v.simultaneous_spatial_updated_list2_r16 = try runtime.decodeList(payload, root.ServCellIndex, 1, 32, false, root.decode_ServCellIndex);
+                        v.simultaneous_spatial_updated_list2_r16 = try runtime.decodeList(payload, root.ServCellIndex, 1, 32, false, internal.decode_ServCellIndex);
                     } else {
                         v.simultaneous_spatial_updated_list2_r16 = null;
                     }
                     if (p_8) {
                         payload.setPath("CellGroupConfig.uplinkTxSwitchingOption-r16");
-                        v.uplink_tx_switching_option_r16 = try payload.decodeEnumerated(2);
+                        v.uplink_tx_switching_option_r16 = @enumFromInt(try payload.decodeEnumerated(2));
                     } else {
                         v.uplink_tx_switching_option_r16 = null;
                     }
                     if (p_9) {
                         payload.setPath("CellGroupConfig.uplinkTxSwitchingPowerBoosting-r16");
-                        v.uplink_tx_switching_power_boosting_r16 = try payload.decodeEnumerated(1);
+                        v.uplink_tx_switching_power_boosting_r16 = @enumFromInt(try payload.decodeEnumerated(1));
                     } else {
                         v.uplink_tx_switching_power_boosting_r16 = null;
                     }
@@ -629,7 +664,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!CellGroupConfig {
                     const p_0 = try payload.decodeBoolean();
                     if (p_0) {
                         payload.setPath("CellGroupConfig.reportUplinkTxDirectCurrentTwoCarrier-r16");
-                        v.report_uplink_tx_direct_current_two_carrier_r16 = try payload.decodeEnumerated(1);
+                        v.report_uplink_tx_direct_current_two_carrier_r16 = @enumFromInt(try payload.decodeEnumerated(1));
                     } else {
                         v.report_uplink_tx_direct_current_two_carrier_r16 = null;
                     }
@@ -649,73 +684,73 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!CellGroupConfig {
                     const p_11 = try payload.decodeBoolean();
                     if (p_0) {
                         payload.setPath("CellGroupConfig.f1c-TransferPathNRDC-r17");
-                        v.f1c_transfer_path_nrdc_r17 = try payload.decodeEnumerated(3);
+                        v.f1c_transfer_path_nrdc_r17 = @enumFromInt(try payload.decodeEnumerated(3));
                     } else {
                         v.f1c_transfer_path_nrdc_r17 = null;
                     }
                     if (p_1) {
                         payload.setPath("CellGroupConfig.uplinkTxSwitching-2T-Mode-r17");
-                        v.uplink_tx_switching_2_t_mode_r17 = try payload.decodeEnumerated(1);
+                        v.uplink_tx_switching_2_t_mode_r17 = @enumFromInt(try payload.decodeEnumerated(1));
                     } else {
                         v.uplink_tx_switching_2_t_mode_r17 = null;
                     }
                     if (p_2) {
                         payload.setPath("CellGroupConfig.uplinkTxSwitching-DualUL-TxState-r17");
-                        v.uplink_tx_switching_dual_ul_tx_state_r17 = try payload.decodeEnumerated(2);
+                        v.uplink_tx_switching_dual_ul_tx_state_r17 = @enumFromInt(try payload.decodeEnumerated(2));
                     } else {
                         v.uplink_tx_switching_dual_ul_tx_state_r17 = null;
                     }
                     if (p_3) {
                         payload.setPath("CellGroupConfig.uu-RelayRLC-ChannelToAddModList-r17");
-                        v.uu_relay_rlc_channel_to_add_mod_list_r17 = try runtime.decodeList(payload, root.Uu_RelayRLC_ChannelConfig_r17, 1, 32, false, root.decode_Uu_RelayRLC_ChannelConfig_r17);
+                        v.uu_relay_rlc_channel_to_add_mod_list_r17 = try runtime.decodeList(payload, root.Uu_RelayRLC_ChannelConfig_r17, 1, 32, false, internal.decode_Uu_RelayRLC_ChannelConfig_r17);
                     } else {
                         v.uu_relay_rlc_channel_to_add_mod_list_r17 = null;
                     }
                     if (p_4) {
                         payload.setPath("CellGroupConfig.uu-RelayRLC-ChannelToReleaseList-r17");
-                        v.uu_relay_rlc_channel_to_release_list_r17 = try runtime.decodeList(payload, root.Uu_RelayRLC_ChannelID_r17, 1, 32, false, root.decode_Uu_RelayRLC_ChannelID_r17);
+                        v.uu_relay_rlc_channel_to_release_list_r17 = try runtime.decodeList(payload, root.Uu_RelayRLC_ChannelID_r17, 1, 32, false, internal.decode_Uu_RelayRLC_ChannelID_r17);
                     } else {
                         v.uu_relay_rlc_channel_to_release_list_r17 = null;
                     }
                     if (p_5) {
                         payload.setPath("CellGroupConfig.simultaneousU-TCI-UpdateList1-r17");
-                        v.simultaneous_u_tci_update_list1_r17 = try runtime.decodeList(payload, root.ServCellIndex, 1, 32, false, root.decode_ServCellIndex);
+                        v.simultaneous_u_tci_update_list1_r17 = try runtime.decodeList(payload, root.ServCellIndex, 1, 32, false, internal.decode_ServCellIndex);
                     } else {
                         v.simultaneous_u_tci_update_list1_r17 = null;
                     }
                     if (p_6) {
                         payload.setPath("CellGroupConfig.simultaneousU-TCI-UpdateList2-r17");
-                        v.simultaneous_u_tci_update_list2_r17 = try runtime.decodeList(payload, root.ServCellIndex, 1, 32, false, root.decode_ServCellIndex);
+                        v.simultaneous_u_tci_update_list2_r17 = try runtime.decodeList(payload, root.ServCellIndex, 1, 32, false, internal.decode_ServCellIndex);
                     } else {
                         v.simultaneous_u_tci_update_list2_r17 = null;
                     }
                     if (p_7) {
                         payload.setPath("CellGroupConfig.simultaneousU-TCI-UpdateList3-r17");
-                        v.simultaneous_u_tci_update_list3_r17 = try runtime.decodeList(payload, root.ServCellIndex, 1, 32, false, root.decode_ServCellIndex);
+                        v.simultaneous_u_tci_update_list3_r17 = try runtime.decodeList(payload, root.ServCellIndex, 1, 32, false, internal.decode_ServCellIndex);
                     } else {
                         v.simultaneous_u_tci_update_list3_r17 = null;
                     }
                     if (p_8) {
                         payload.setPath("CellGroupConfig.simultaneousU-TCI-UpdateList4-r17");
-                        v.simultaneous_u_tci_update_list4_r17 = try runtime.decodeList(payload, root.ServCellIndex, 1, 32, false, root.decode_ServCellIndex);
+                        v.simultaneous_u_tci_update_list4_r17 = try runtime.decodeList(payload, root.ServCellIndex, 1, 32, false, internal.decode_ServCellIndex);
                     } else {
                         v.simultaneous_u_tci_update_list4_r17 = null;
                     }
                     if (p_9) {
                         payload.setPath("CellGroupConfig.rlc-BearerToReleaseListExt-r17");
-                        v.rlc_bearer_to_release_list_ext_r17 = try runtime.decodeList(payload, root.LogicalChannelIdentityExt_r17, 1, 32, false, root.decode_LogicalChannelIdentityExt_r17);
+                        v.rlc_bearer_to_release_list_ext_r17 = try runtime.decodeList(payload, root.LogicalChannelIdentityExt_r17, 1, 32, false, internal.decode_LogicalChannelIdentityExt_r17);
                     } else {
                         v.rlc_bearer_to_release_list_ext_r17 = null;
                     }
                     if (p_10) {
                         payload.setPath("CellGroupConfig.iab-ResourceConfigToAddModList-r17");
-                        v.iab_resource_config_to_add_mod_list_r17 = try runtime.decodeList(payload, root.IAB_ResourceConfig_r17, 1, 65536, false, root.decode_IAB_ResourceConfig_r17);
+                        v.iab_resource_config_to_add_mod_list_r17 = try runtime.decodeList(payload, root.IAB_ResourceConfig_r17, 1, 65536, false, internal.decode_IAB_ResourceConfig_r17);
                     } else {
                         v.iab_resource_config_to_add_mod_list_r17 = null;
                     }
                     if (p_11) {
                         payload.setPath("CellGroupConfig.iab-ResourceConfigToReleaseList-r17");
-                        v.iab_resource_config_to_release_list_r17 = try runtime.decodeList(payload, root.IAB_ResourceConfigID_r17, 1, 65536, false, root.decode_IAB_ResourceConfigID_r17);
+                        v.iab_resource_config_to_release_list_r17 = try runtime.decodeList(payload, root.IAB_ResourceConfigID_r17, 1, 65536, false, internal.decode_IAB_ResourceConfigID_r17);
                     } else {
                         v.iab_resource_config_to_release_list_r17 = null;
                     }
@@ -724,7 +759,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!CellGroupConfig {
                     const p_0 = try payload.decodeBoolean();
                     if (p_0) {
                         payload.setPath("CellGroupConfig.reportUplinkTxDirectCurrentMoreCarrier-r17");
-                        v.report_uplink_tx_direct_current_more_carrier_r17 = try root.decode_ReportUplinkTxDirectCurrentMoreCarrier_r17(payload);
+                        v.report_uplink_tx_direct_current_more_carrier_r17 = try internal.decode_ReportUplinkTxDirectCurrentMoreCarrier_r17(payload);
                     } else {
                         v.report_uplink_tx_direct_current_more_carrier_r17 = null;
                     }

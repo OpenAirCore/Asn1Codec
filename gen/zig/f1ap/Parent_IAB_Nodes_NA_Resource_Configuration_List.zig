@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // Parent_IAB_Nodes_NA_Resource_Configuration_List is a SEQUENCE OF type
 pub const Parent_IAB_Nodes_NA_Resource_Configuration_List = []root.Parent_IAB_Nodes_NA_Resource_Configuration_Item;
@@ -11,7 +12,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const Parent_IAB_Nodes_NA_Resource_Co
     b.setPath("Parent_IAB_Nodes_NA_Resource_Configuration_List");
     try runtime.encodeList(b, root.Parent_IAB_Nodes_NA_Resource_Configuration_Item, v.*, 1, root.maxnoofHSNASlots, false, struct {
         fn item(enc: *runtime.Encoder, item_val: *const root.Parent_IAB_Nodes_NA_Resource_Configuration_Item) runtime.Error!void {
-            try root.encode_Parent_IAB_Nodes_NA_Resource_Configuration_Item(enc, &item_val.*);
+            try internal.encode_Parent_IAB_Nodes_NA_Resource_Configuration_Item(enc, &item_val.*);
         }
     }.item);
 }
@@ -22,7 +23,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!Parent_IAB_Nodes_NA_Resourc
     b.setPath("Parent_IAB_Nodes_NA_Resource_Configuration_List");
     return try runtime.decodeList(b, root.Parent_IAB_Nodes_NA_Resource_Configuration_Item, 1, root.maxnoofHSNASlots, false, struct {
         fn item(dec: *runtime.Decoder) runtime.Error!root.Parent_IAB_Nodes_NA_Resource_Configuration_Item {
-            return try root.decode_Parent_IAB_Nodes_NA_Resource_Configuration_Item(dec);
+            return try internal.decode_Parent_IAB_Nodes_NA_Resource_Configuration_Item(dec);
         }
     }.item);
 }

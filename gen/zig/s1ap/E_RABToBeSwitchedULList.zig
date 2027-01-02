@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // E_RABToBeSwitchedULList is a SEQUENCE OF type
 pub const E_RABToBeSwitchedULList = []root.E_RABToBeSwitchedULItemIEs;
@@ -11,7 +12,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const E_RABToBeSwitchedULList) runtim
     b.setPath("E_RABToBeSwitchedULList");
     try runtime.encodeList(b, root.E_RABToBeSwitchedULItemIEs, v.*, 1, 256, false, struct {
         fn item(enc: *runtime.Encoder, item_val: *const root.E_RABToBeSwitchedULItemIEs) runtime.Error!void {
-            try root.encode_E_RABToBeSwitchedULItemIEs(enc, &item_val.*);
+            try internal.encode_E_RABToBeSwitchedULItemIEs(enc, &item_val.*);
         }
     }.item);
 }
@@ -22,7 +23,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!E_RABToBeSwitchedULList {
     b.setPath("E_RABToBeSwitchedULList");
     return try runtime.decodeList(b, root.E_RABToBeSwitchedULItemIEs, 1, 256, false, struct {
         fn item(dec: *runtime.Decoder) runtime.Error!root.E_RABToBeSwitchedULItemIEs {
-            return try root.decode_E_RABToBeSwitchedULItemIEs(dec);
+            return try internal.decode_E_RABToBeSwitchedULItemIEs(dec);
         }
     }.item);
 }

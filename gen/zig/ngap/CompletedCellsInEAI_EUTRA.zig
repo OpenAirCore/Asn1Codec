@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // CompletedCellsInEAI_EUTRA is a SEQUENCE OF type
 pub const CompletedCellsInEAI_EUTRA = []root.CompletedCellsInEAI_EUTRA_Item;
@@ -11,7 +12,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const CompletedCellsInEAI_EUTRA) runt
     b.setPath("CompletedCellsInEAI_EUTRA");
     try runtime.encodeList(b, root.CompletedCellsInEAI_EUTRA_Item, v.*, 1, root.maxnoofCellinEAI, false, struct {
         fn item(enc: *runtime.Encoder, item_val: *const root.CompletedCellsInEAI_EUTRA_Item) runtime.Error!void {
-            try root.encode_CompletedCellsInEAI_EUTRA_Item(enc, &item_val.*);
+            try internal.encode_CompletedCellsInEAI_EUTRA_Item(enc, &item_val.*);
         }
     }.item);
 }
@@ -22,7 +23,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!CompletedCellsInEAI_EUTRA {
     b.setPath("CompletedCellsInEAI_EUTRA");
     return try runtime.decodeList(b, root.CompletedCellsInEAI_EUTRA_Item, 1, root.maxnoofCellinEAI, false, struct {
         fn item(dec: *runtime.Decoder) runtime.Error!root.CompletedCellsInEAI_EUTRA_Item {
-            return try root.decode_CompletedCellsInEAI_EUTRA_Item(dec);
+            return try internal.decode_CompletedCellsInEAI_EUTRA_Item(dec);
         }
     }.item);
 }

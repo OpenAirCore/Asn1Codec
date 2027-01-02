@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // QoSFlowLevelQoSParameters_ExtIEsValue is a CHOICE type for QoSFlowLevelQoSParameters_ExtIEs values
 pub const QoSFlowLevelQoSParameters_ExtIEsValue = union(enum) {
@@ -16,20 +17,37 @@ pub const QoSFlowLevelQoSParameters_ExtIEsValue = union(enum) {
     mmsid: *root.MMSID,
     dl_pdu_set_info_marking_support_ind: *root.DL_PDU_Set_Info_Marking_Support_Ind,
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
@@ -50,28 +68,28 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const QoSFlowLevelQoSParameters_ExtIE
     switch (v.*) {
         .none => {},
         .qos_monitoring_request => |payload| {
-            try root.encode_QosMonitoringRequest(b, payload);
+            try internal.encode_QosMonitoringRequest(b, payload);
         },
         .gbr_qo_s_flow_information => |payload| {
-            try root.encode_GBR_QoSFlowInformation(b, payload);
+            try internal.encode_GBR_QoSFlowInformation(b, payload);
         },
         .qos_monitoring_reporting_frequency => |payload| {
-            try root.encode_QosMonitoringReportingFrequency(b, payload);
+            try internal.encode_QosMonitoringReportingFrequency(b, payload);
         },
         .qos_monitoring_disabled => |payload| {
-            try root.encode_QosMonitoringDisabled(b, payload);
+            try internal.encode_QosMonitoringDisabled(b, payload);
         },
         .transport_layer_address => |payload| {
-            try root.encode_TransportLayerAddress(b, payload);
+            try internal.encode_TransportLayerAddress(b, payload);
         },
         .pdu_set_qo_s_parameters => |payload| {
-            try root.encode_PDUSetQoSParameters(b, payload);
+            try internal.encode_PDUSetQoSParameters(b, payload);
         },
         .mmsid => |payload| {
-            try root.encode_MMSID(b, payload);
+            try internal.encode_MMSID(b, payload);
         },
         .dl_pdu_set_info_marking_support_ind => |payload| {
-            try root.encode_DL_PDU_Set_Info_Marking_Support_Ind(b, payload);
+            try internal.encode_DL_PDU_Set_Info_Marking_Support_Ind(b, payload);
         },
     }
 }
@@ -85,7 +103,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!QoSFlowLevelQoSParameters_E
         0 => {
             if (b.encoding == .aper) b.alignToByte();
             var val_tmp: root.QosMonitoringRequest = undefined;
-            val_tmp = try root.decode_QosMonitoringRequest(b);
+            val_tmp = try internal.decode_QosMonitoringRequest(b);
             const ptr = try b.create(root.QosMonitoringRequest);
             ptr.* = val_tmp;
             return .{ .qos_monitoring_request = ptr };
@@ -93,7 +111,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!QoSFlowLevelQoSParameters_E
         1 => {
             if (b.encoding == .aper) b.alignToByte();
             var val_tmp: root.GBR_QoSFlowInformation = undefined;
-            val_tmp = try root.decode_GBR_QoSFlowInformation(b);
+            val_tmp = try internal.decode_GBR_QoSFlowInformation(b);
             const ptr = try b.create(root.GBR_QoSFlowInformation);
             ptr.* = val_tmp;
             return .{ .gbr_qo_s_flow_information = ptr };
@@ -101,7 +119,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!QoSFlowLevelQoSParameters_E
         2 => {
             if (b.encoding == .aper) b.alignToByte();
             var val_tmp: root.QosMonitoringReportingFrequency = undefined;
-            val_tmp = try root.decode_QosMonitoringReportingFrequency(b);
+            val_tmp = try internal.decode_QosMonitoringReportingFrequency(b);
             const ptr = try b.create(root.QosMonitoringReportingFrequency);
             ptr.* = val_tmp;
             return .{ .qos_monitoring_reporting_frequency = ptr };
@@ -109,7 +127,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!QoSFlowLevelQoSParameters_E
         3 => {
             if (b.encoding == .aper) b.alignToByte();
             var val_tmp: root.QosMonitoringDisabled = undefined;
-            val_tmp = try root.decode_QosMonitoringDisabled(b);
+            val_tmp = try internal.decode_QosMonitoringDisabled(b);
             const ptr = try b.create(root.QosMonitoringDisabled);
             ptr.* = val_tmp;
             return .{ .qos_monitoring_disabled = ptr };
@@ -117,7 +135,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!QoSFlowLevelQoSParameters_E
         4 => {
             if (b.encoding == .aper) b.alignToByte();
             var val_tmp: root.TransportLayerAddress = undefined;
-            val_tmp = try root.decode_TransportLayerAddress(b);
+            val_tmp = try internal.decode_TransportLayerAddress(b);
             const ptr = try b.create(root.TransportLayerAddress);
             ptr.* = val_tmp;
             return .{ .transport_layer_address = ptr };
@@ -125,7 +143,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!QoSFlowLevelQoSParameters_E
         5 => {
             if (b.encoding == .aper) b.alignToByte();
             var val_tmp: root.PDUSetQoSParameters = undefined;
-            val_tmp = try root.decode_PDUSetQoSParameters(b);
+            val_tmp = try internal.decode_PDUSetQoSParameters(b);
             const ptr = try b.create(root.PDUSetQoSParameters);
             ptr.* = val_tmp;
             return .{ .pdu_set_qo_s_parameters = ptr };
@@ -133,7 +151,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!QoSFlowLevelQoSParameters_E
         6 => {
             if (b.encoding == .aper) b.alignToByte();
             var val_tmp: root.MMSID = undefined;
-            val_tmp = try root.decode_MMSID(b);
+            val_tmp = try internal.decode_MMSID(b);
             const ptr = try b.create(root.MMSID);
             ptr.* = val_tmp;
             return .{ .mmsid = ptr };
@@ -141,7 +159,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!QoSFlowLevelQoSParameters_E
         7 => {
             if (b.encoding == .aper) b.alignToByte();
             var val_tmp: root.DL_PDU_Set_Info_Marking_Support_Ind = undefined;
-            val_tmp = try root.decode_DL_PDU_Set_Info_Marking_Support_Ind(b);
+            val_tmp = try internal.decode_DL_PDU_Set_Info_Marking_Support_Ind(b);
             const ptr = try b.create(root.DL_PDU_Set_Info_Marking_Support_Ind);
             ptr.* = val_tmp;
             return .{ .dl_pdu_set_info_marking_support_ind = ptr };

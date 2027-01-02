@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // NACellResourceConfigurationList is a SEQUENCE OF type
 pub const NACellResourceConfigurationList = []root.NACellResourceConfiguration_Item;
@@ -11,7 +12,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const NACellResourceConfigurationList
     b.setPath("NACellResourceConfigurationList");
     try runtime.encodeList(b, root.NACellResourceConfiguration_Item, v.*, 1, root.maxnoofHSNASlots, false, struct {
         fn item(enc: *runtime.Encoder, item_val: *const root.NACellResourceConfiguration_Item) runtime.Error!void {
-            try root.encode_NACellResourceConfiguration_Item(enc, &item_val.*);
+            try internal.encode_NACellResourceConfiguration_Item(enc, &item_val.*);
         }
     }.item);
 }
@@ -22,7 +23,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!NACellResourceConfiguration
     b.setPath("NACellResourceConfigurationList");
     return try runtime.decodeList(b, root.NACellResourceConfiguration_Item, 1, root.maxnoofHSNASlots, false, struct {
         fn item(dec: *runtime.Decoder) runtime.Error!root.NACellResourceConfiguration_Item {
-            return try root.decode_NACellResourceConfiguration_Item(dec);
+            return try internal.decode_NACellResourceConfiguration_Item(dec);
         }
     }.item);
 }

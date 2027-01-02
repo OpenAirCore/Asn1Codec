@@ -3,20 +3,50 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // ReducedAggregatedBandwidth is an ENUMERATED type
-pub const ReducedAggregatedBandwidth = i64;
+pub const ReducedAggregatedBandwidth = enum(i64) {
+    mhz0 = 0,
+    mhz10 = 1,
+    mhz20 = 2,
+    mhz30 = 3,
+    mhz40 = 4,
+    mhz50 = 5,
+    mhz60 = 6,
+    mhz80 = 7,
+    mhz100 = 8,
+    mhz200 = 9,
+    mhz300 = 10,
+    mhz400 = 11,
+};
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const ReducedAggregatedBandwidth) runtime.Error!void {
     b.setPath("ReducedAggregatedBandwidth");
-    try b.encodeEnumerated(v.*, 12);
+    const _int: i64 = @intFromEnum(v.*);
+    try b.encodeEnumerated(_int, 12);
 }
 
 pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!ReducedAggregatedBandwidth {
     try b.enter();
     defer b.leave();
     b.setPath("ReducedAggregatedBandwidth");
-    return try b.decodeEnumerated(12);
+    const _raw = try b.decodeEnumerated(12);
+    return switch (_raw) {
+        0 => .mhz0,
+        1 => .mhz10,
+        2 => .mhz20,
+        3 => .mhz30,
+        4 => .mhz40,
+        5 => .mhz50,
+        6 => .mhz60,
+        7 => .mhz80,
+        8 => .mhz100,
+        9 => .mhz200,
+        10 => .mhz300,
+        11 => .mhz400,
+        else => return b.fail(error.InvalidEnum),
+    };
 }
 
 pub fn validateImpl(v: *const ReducedAggregatedBandwidth) runtime.Error!void { _ = v; }

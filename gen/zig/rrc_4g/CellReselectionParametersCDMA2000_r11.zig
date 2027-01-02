@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // CellReselectionParametersCDMA2000_r11 is a SEQUENCE type
 pub const CellReselectionParametersCDMA2000_r11 = struct {
@@ -11,20 +12,37 @@ pub const CellReselectionParametersCDMA2000_r11 = struct {
     t_reselection_cdma2000: root.T_Reselection = 0,
     t_reselection_cdma2000_sf: ?root.SpeedStateScaleFactors = null,
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
@@ -32,16 +50,16 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const CellReselectionParametersCDMA20
     b.setPath("CellReselectionParametersCDMA2000_r11");
     try b.encodeBoolean(v.t_reselection_cdma2000_sf != null);
     b.setPath("CellReselectionParametersCDMA2000_r11.bandClassList");
-    try root.encode_BandClassListCDMA2000(b, &v.band_class_list);
+    try internal.encode_BandClassListCDMA2000(b, &v.band_class_list);
     b.setPath("CellReselectionParametersCDMA2000_r11.neighCellList-r11");
-    try runtime.encodeList(b, root.NeighCellCDMA2000_r11, v.neigh_cell_list_r11, 1, 16, false, root.encode_NeighCellCDMA2000_r11);
+    try runtime.encodeList(b, root.NeighCellCDMA2000_r11, v.neigh_cell_list_r11, 1, 16, false, internal.encode_NeighCellCDMA2000_r11);
     b.setPath("CellReselectionParametersCDMA2000_r11.t-ReselectionCDMA2000");
-    try root.encode_T_Reselection(b, &v.t_reselection_cdma2000);
+    try internal.encode_T_Reselection(b, &v.t_reselection_cdma2000);
     if (v.t_reselection_cdma2000_sf != null) {
         b.setPath("CellReselectionParametersCDMA2000_r11.t-ReselectionCDMA2000-SF");
         if (v.t_reselection_cdma2000_sf) |*val| {
             runtime.ignore(val);
-            try root.encode_SpeedStateScaleFactors(b, &val.*);
+            try internal.encode_SpeedStateScaleFactors(b, &val.*);
         }
     }
 }
@@ -53,14 +71,14 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!CellReselectionParametersCD
     var v: CellReselectionParametersCDMA2000_r11 = .{};
     const _p_3 = try b.decodeBoolean();
     b.setPath("CellReselectionParametersCDMA2000_r11.bandClassList");
-    v.band_class_list = try root.decode_BandClassListCDMA2000(b);
+    v.band_class_list = try internal.decode_BandClassListCDMA2000(b);
     b.setPath("CellReselectionParametersCDMA2000_r11.neighCellList-r11");
-    v.neigh_cell_list_r11 = try runtime.decodeList(b, root.NeighCellCDMA2000_r11, 1, 16, false, root.decode_NeighCellCDMA2000_r11);
+    v.neigh_cell_list_r11 = try runtime.decodeList(b, root.NeighCellCDMA2000_r11, 1, 16, false, internal.decode_NeighCellCDMA2000_r11);
     b.setPath("CellReselectionParametersCDMA2000_r11.t-ReselectionCDMA2000");
-    v.t_reselection_cdma2000 = try root.decode_T_Reselection(b);
+    v.t_reselection_cdma2000 = try internal.decode_T_Reselection(b);
     if (_p_3) {
         b.setPath("CellReselectionParametersCDMA2000_r11.t-ReselectionCDMA2000-SF");
-        v.t_reselection_cdma2000_sf = try root.decode_SpeedStateScaleFactors(b);
+        v.t_reselection_cdma2000_sf = try internal.decode_SpeedStateScaleFactors(b);
     } else {
         v.t_reselection_cdma2000_sf = null;
     }

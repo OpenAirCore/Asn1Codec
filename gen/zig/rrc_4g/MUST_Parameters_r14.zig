@@ -3,29 +3,53 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
+
+pub const MUST_Parameters_r14_Must_TM234_UpTo2Tx_r14 = enum(i64) { supported = 0, };
+pub const MUST_Parameters_r14_Must_TM89_UpToOneInterferingLayer_r14 = enum(i64) { supported = 0, };
+pub const MUST_Parameters_r14_Must_TM10_UpToOneInterferingLayer_r14 = enum(i64) { supported = 0, };
+pub const MUST_Parameters_r14_Must_TM89_UpToThreeInterferingLayers_r14 = enum(i64) { supported = 0, };
+pub const MUST_Parameters_r14_Must_TM10_UpToThreeInterferingLayers_r14 = enum(i64) { supported = 0, };
 
 // MUST_Parameters_r14 is a SEQUENCE type
 pub const MUST_Parameters_r14 = struct {
-    must_tm234_up_to2_tx_r14: ?i64 = null,
-    must_tm89_up_to_one_interfering_layer_r14: ?i64 = null,
-    must_tm10_up_to_one_interfering_layer_r14: ?i64 = null,
-    must_tm89_up_to_three_interfering_layers_r14: ?i64 = null,
-    must_tm10_up_to_three_interfering_layers_r14: ?i64 = null,
+    must_tm234_up_to2_tx_r14: ?MUST_Parameters_r14_Must_TM234_UpTo2Tx_r14 = null,
+    must_tm89_up_to_one_interfering_layer_r14: ?MUST_Parameters_r14_Must_TM89_UpToOneInterferingLayer_r14 = null,
+    must_tm10_up_to_one_interfering_layer_r14: ?MUST_Parameters_r14_Must_TM10_UpToOneInterferingLayer_r14 = null,
+    must_tm89_up_to_three_interfering_layers_r14: ?MUST_Parameters_r14_Must_TM89_UpToThreeInterferingLayers_r14 = null,
+    must_tm10_up_to_three_interfering_layers_r14: ?MUST_Parameters_r14_Must_TM10_UpToThreeInterferingLayers_r14 = null,
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
@@ -40,35 +64,40 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const MUST_Parameters_r14) runtime.Er
         b.setPath("MUST_Parameters_r14.must-TM234-UpTo2Tx-r14");
         if (v.must_tm234_up_to2_tx_r14) |*val| {
             runtime.ignore(val);
-            try b.encodeEnumerated(@as(i64, val.*), 1);
+            const _enum_int_906: i64 = @intFromEnum(val.*);
+            try b.encodeEnumerated(_enum_int_906, 1);
         }
     }
     if (v.must_tm89_up_to_one_interfering_layer_r14 != null) {
         b.setPath("MUST_Parameters_r14.must-TM89-UpToOneInterferingLayer-r14");
         if (v.must_tm89_up_to_one_interfering_layer_r14) |*val| {
             runtime.ignore(val);
-            try b.encodeEnumerated(@as(i64, val.*), 1);
+            const _enum_int_907: i64 = @intFromEnum(val.*);
+            try b.encodeEnumerated(_enum_int_907, 1);
         }
     }
     if (v.must_tm10_up_to_one_interfering_layer_r14 != null) {
         b.setPath("MUST_Parameters_r14.must-TM10-UpToOneInterferingLayer-r14");
         if (v.must_tm10_up_to_one_interfering_layer_r14) |*val| {
             runtime.ignore(val);
-            try b.encodeEnumerated(@as(i64, val.*), 1);
+            const _enum_int_908: i64 = @intFromEnum(val.*);
+            try b.encodeEnumerated(_enum_int_908, 1);
         }
     }
     if (v.must_tm89_up_to_three_interfering_layers_r14 != null) {
         b.setPath("MUST_Parameters_r14.must-TM89-UpToThreeInterferingLayers-r14");
         if (v.must_tm89_up_to_three_interfering_layers_r14) |*val| {
             runtime.ignore(val);
-            try b.encodeEnumerated(@as(i64, val.*), 1);
+            const _enum_int_909: i64 = @intFromEnum(val.*);
+            try b.encodeEnumerated(_enum_int_909, 1);
         }
     }
     if (v.must_tm10_up_to_three_interfering_layers_r14 != null) {
         b.setPath("MUST_Parameters_r14.must-TM10-UpToThreeInterferingLayers-r14");
         if (v.must_tm10_up_to_three_interfering_layers_r14) |*val| {
             runtime.ignore(val);
-            try b.encodeEnumerated(@as(i64, val.*), 1);
+            const _enum_int_910: i64 = @intFromEnum(val.*);
+            try b.encodeEnumerated(_enum_int_910, 1);
         }
     }
 }
@@ -85,31 +114,31 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!MUST_Parameters_r14 {
     const _p_4 = try b.decodeBoolean();
     if (_p_0) {
         b.setPath("MUST_Parameters_r14.must-TM234-UpTo2Tx-r14");
-        v.must_tm234_up_to2_tx_r14 = try b.decodeEnumerated(1);
+        v.must_tm234_up_to2_tx_r14 = @enumFromInt(try b.decodeEnumerated(1));
     } else {
         v.must_tm234_up_to2_tx_r14 = null;
     }
     if (_p_1) {
         b.setPath("MUST_Parameters_r14.must-TM89-UpToOneInterferingLayer-r14");
-        v.must_tm89_up_to_one_interfering_layer_r14 = try b.decodeEnumerated(1);
+        v.must_tm89_up_to_one_interfering_layer_r14 = @enumFromInt(try b.decodeEnumerated(1));
     } else {
         v.must_tm89_up_to_one_interfering_layer_r14 = null;
     }
     if (_p_2) {
         b.setPath("MUST_Parameters_r14.must-TM10-UpToOneInterferingLayer-r14");
-        v.must_tm10_up_to_one_interfering_layer_r14 = try b.decodeEnumerated(1);
+        v.must_tm10_up_to_one_interfering_layer_r14 = @enumFromInt(try b.decodeEnumerated(1));
     } else {
         v.must_tm10_up_to_one_interfering_layer_r14 = null;
     }
     if (_p_3) {
         b.setPath("MUST_Parameters_r14.must-TM89-UpToThreeInterferingLayers-r14");
-        v.must_tm89_up_to_three_interfering_layers_r14 = try b.decodeEnumerated(1);
+        v.must_tm89_up_to_three_interfering_layers_r14 = @enumFromInt(try b.decodeEnumerated(1));
     } else {
         v.must_tm89_up_to_three_interfering_layers_r14 = null;
     }
     if (_p_4) {
         b.setPath("MUST_Parameters_r14.must-TM10-UpToThreeInterferingLayers-r14");
-        v.must_tm10_up_to_three_interfering_layers_r14 = try b.decodeEnumerated(1);
+        v.must_tm10_up_to_three_interfering_layers_r14 = @enumFromInt(try b.decodeEnumerated(1));
     } else {
         v.must_tm10_up_to_three_interfering_layers_r14 = null;
     }

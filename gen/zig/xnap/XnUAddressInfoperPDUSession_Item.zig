@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // XnUAddressInfoperPDUSession_Item is a SEQUENCE type
 pub const XnUAddressInfoperPDUSession_Item = struct {
@@ -14,20 +15,37 @@ pub const XnUAddressInfoperPDUSession_Item = struct {
     unknown_extension_raw: runtime.BitString = .{},
     pub fn useTypedExtensions(self: *@This()) void { self.unknown_extension_raw = .{}; }
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
@@ -39,26 +57,26 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const XnUAddressInfoperPDUSession_Ite
     try b.encodeBoolean(v.pdu_session_resource_setup_complete_info_s_nterm != null);
     try b.encodeBoolean(v.ie_extension != null);
     b.setPath("XnUAddressInfoperPDUSession_Item.pduSession-ID");
-    try root.encode_PDUSession_ID(b, &v.pdu_session_id);
+    try internal.encode_PDUSession_ID(b, &v.pdu_session_id);
     if (v.data_forwarding_info_from_target_ngra_nnode != null) {
         b.setPath("XnUAddressInfoperPDUSession_Item.dataForwardingInfoFromTargetNGRANnode");
         if (v.data_forwarding_info_from_target_ngra_nnode) |*val| {
             runtime.ignore(val);
-            try root.encode_DataForwardingInfoFromTargetNGRANnode(b, &val.*);
+            try internal.encode_DataForwardingInfoFromTargetNGRANnode(b, &val.*);
         }
     }
     if (v.pdu_session_resource_setup_complete_info_s_nterm != null) {
         b.setPath("XnUAddressInfoperPDUSession_Item.pduSessionResourceSetupCompleteInfo-SNterm");
         if (v.pdu_session_resource_setup_complete_info_s_nterm) |*val| {
             runtime.ignore(val);
-            try root.encode_PDUSessionResourceBearerSetupCompleteInfo_SNterminated(b, &val.*);
+            try internal.encode_PDUSessionResourceBearerSetupCompleteInfo_SNterminated(b, &val.*);
         }
     }
     if (v.ie_extension != null) {
         b.setPath("XnUAddressInfoperPDUSession_Item.iE-Extension");
         if (v.ie_extension) |*val| {
             runtime.ignore(val);
-            try runtime.encodeList(b, root.XnUAddressInfoperPDUSession_Item_ExtIEs, val.*, 1, root.maxProtocolExtensions, false, root.encode_XnUAddressInfoperPDUSession_Item_ExtIEs);
+            try runtime.encodeList(b, root.XnUAddressInfoperPDUSession_Item_ExtIEs, val.*, 1, root.maxProtocolExtensions, false, internal.encode_XnUAddressInfoperPDUSession_Item_ExtIEs);
         }
     }
     if (has_extensions) {
@@ -96,22 +114,22 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!XnUAddressInfoperPDUSession
     const _p_2 = try b.decodeBoolean();
     const _p_3 = try b.decodeBoolean();
     b.setPath("XnUAddressInfoperPDUSession_Item.pduSession-ID");
-    v.pdu_session_id = try root.decode_PDUSession_ID(b);
+    v.pdu_session_id = try internal.decode_PDUSession_ID(b);
     if (_p_1) {
         b.setPath("XnUAddressInfoperPDUSession_Item.dataForwardingInfoFromTargetNGRANnode");
-        v.data_forwarding_info_from_target_ngra_nnode = try root.decode_DataForwardingInfoFromTargetNGRANnode(b);
+        v.data_forwarding_info_from_target_ngra_nnode = try internal.decode_DataForwardingInfoFromTargetNGRANnode(b);
     } else {
         v.data_forwarding_info_from_target_ngra_nnode = null;
     }
     if (_p_2) {
         b.setPath("XnUAddressInfoperPDUSession_Item.pduSessionResourceSetupCompleteInfo-SNterm");
-        v.pdu_session_resource_setup_complete_info_s_nterm = try root.decode_PDUSessionResourceBearerSetupCompleteInfo_SNterminated(b);
+        v.pdu_session_resource_setup_complete_info_s_nterm = try internal.decode_PDUSessionResourceBearerSetupCompleteInfo_SNterminated(b);
     } else {
         v.pdu_session_resource_setup_complete_info_s_nterm = null;
     }
     if (_p_3) {
         b.setPath("XnUAddressInfoperPDUSession_Item.iE-Extension");
-        v.ie_extension = try runtime.decodeList(b, root.XnUAddressInfoperPDUSession_Item_ExtIEs, 1, root.maxProtocolExtensions, false, root.decode_XnUAddressInfoperPDUSession_Item_ExtIEs);
+        v.ie_extension = try runtime.decodeList(b, root.XnUAddressInfoperPDUSession_Item_ExtIEs, 1, root.maxProtocolExtensions, false, internal.decode_XnUAddressInfoperPDUSession_Item_ExtIEs);
     } else {
         v.ie_extension = null;
     }
@@ -152,7 +170,7 @@ pub fn validateImpl(v: *const XnUAddressInfoperPDUSession_Item) runtime.Error!vo
             for (items[0..item_i]) |prev| {
                 if (prev.id == item.id) return error.ConstraintViolation;
             }
-            root.validate_XnUAddressInfoperPDUSession_Item_ExtIEs(&item) catch return error.ConstraintViolation;
+            internal.validate_XnUAddressInfoperPDUSession_Item_ExtIEs(&item) catch return error.ConstraintViolation;
         }
     }
     return;

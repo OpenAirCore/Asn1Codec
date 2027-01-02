@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // LTM_SCG_SecurityConfiguration_Item is a SEQUENCE type
 pub const LTM_SCG_SecurityConfiguration_Item = struct {
@@ -13,20 +14,37 @@ pub const LTM_SCG_SecurityConfiguration_Item = struct {
     unknown_extension_raw: runtime.BitString = .{},
     pub fn useTypedExtensions(self: *@This()) void { self.unknown_extension_raw = .{}; }
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
@@ -36,14 +54,14 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const LTM_SCG_SecurityConfiguration_I
     try b.encodeBoolean(has_extensions);
     try b.encodeBoolean(v.ie_extensions != null);
     b.setPath("LTM_SCG_SecurityConfiguration_Item.lTM-NoSecurityChangeID");
-    try root.encode_LTM_NoSecurityChangeID(b, &v.ltm_no_security_change_id);
+    try internal.encode_LTM_NoSecurityChangeID(b, &v.ltm_no_security_change_id);
     b.setPath("LTM_SCG_SecurityConfiguration_Item.lTM-SCG-SecurityConfig-Info");
-    try root.encode_LTM_SCG_SecurityConfig_Info_List(b, &v.ltm_scg_security_config_info);
+    try internal.encode_LTM_SCG_SecurityConfig_Info_List(b, &v.ltm_scg_security_config_info);
     if (v.ie_extensions != null) {
         b.setPath("LTM_SCG_SecurityConfiguration_Item.iE-Extensions");
         if (v.ie_extensions) |*val| {
             runtime.ignore(val);
-            try runtime.encodeList(b, root.LTM_SCG_SecurityConfiguration_Item_ExtIEs, val.*, 1, root.maxProtocolExtensions, false, root.encode_LTM_SCG_SecurityConfiguration_Item_ExtIEs);
+            try runtime.encodeList(b, root.LTM_SCG_SecurityConfiguration_Item_ExtIEs, val.*, 1, root.maxProtocolExtensions, false, internal.encode_LTM_SCG_SecurityConfiguration_Item_ExtIEs);
         }
     }
     if (has_extensions) {
@@ -79,12 +97,12 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!LTM_SCG_SecurityConfigurati
     const has_extensions = try b.decodeBoolean();
     const _p_2 = try b.decodeBoolean();
     b.setPath("LTM_SCG_SecurityConfiguration_Item.lTM-NoSecurityChangeID");
-    v.ltm_no_security_change_id = try root.decode_LTM_NoSecurityChangeID(b);
+    v.ltm_no_security_change_id = try internal.decode_LTM_NoSecurityChangeID(b);
     b.setPath("LTM_SCG_SecurityConfiguration_Item.lTM-SCG-SecurityConfig-Info");
-    v.ltm_scg_security_config_info = try root.decode_LTM_SCG_SecurityConfig_Info_List(b);
+    v.ltm_scg_security_config_info = try internal.decode_LTM_SCG_SecurityConfig_Info_List(b);
     if (_p_2) {
         b.setPath("LTM_SCG_SecurityConfiguration_Item.iE-Extensions");
-        v.ie_extensions = try runtime.decodeList(b, root.LTM_SCG_SecurityConfiguration_Item_ExtIEs, 1, root.maxProtocolExtensions, false, root.decode_LTM_SCG_SecurityConfiguration_Item_ExtIEs);
+        v.ie_extensions = try runtime.decodeList(b, root.LTM_SCG_SecurityConfiguration_Item_ExtIEs, 1, root.maxProtocolExtensions, false, internal.decode_LTM_SCG_SecurityConfiguration_Item_ExtIEs);
     } else {
         v.ie_extensions = null;
     }

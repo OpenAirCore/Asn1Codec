@@ -3,22 +3,23 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // RedirectedCarrierInfo_NB_r13 is a reference to CarrierFreq_NB_r13
 pub const RedirectedCarrierInfo_NB_r13 = root.CarrierFreq_NB_r13;
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const RedirectedCarrierInfo_NB_r13) runtime.Error!void {
     b.setPath("RedirectedCarrierInfo_NB_r13");
-    return root.encode_CarrierFreq_NB_r13(b, v);
+    return internal.encode_CarrierFreq_NB_r13(b, v);
 }
 
 pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!RedirectedCarrierInfo_NB_r13 {
     try b.enter();
     defer b.leave();
     b.setPath("RedirectedCarrierInfo_NB_r13");
-    return root.decode_CarrierFreq_NB_r13(b);
+    return internal.decode_CarrierFreq_NB_r13(b);
 }
 
 pub fn validateImpl(v: *const RedirectedCarrierInfo_NB_r13) runtime.Error!void {
-    return root.validate_CarrierFreq_NB_r13(v);
+    return internal.validate_CarrierFreq_NB_r13(v);
 }

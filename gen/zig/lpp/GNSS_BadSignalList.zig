@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // GNSS_BadSignalList is a SEQUENCE OF type
 pub const GNSS_BadSignalList = []root.BadSignalElement;
@@ -11,7 +12,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const GNSS_BadSignalList) runtime.Err
     b.setPath("GNSS_BadSignalList");
     try runtime.encodeList(b, root.BadSignalElement, v.*, 1, 64, false, struct {
         fn item(enc: *runtime.Encoder, item_val: *const root.BadSignalElement) runtime.Error!void {
-            try root.encode_BadSignalElement(enc, &item_val.*);
+            try internal.encode_BadSignalElement(enc, &item_val.*);
         }
     }.item);
 }
@@ -22,7 +23,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!GNSS_BadSignalList {
     b.setPath("GNSS_BadSignalList");
     return try runtime.decodeList(b, root.BadSignalElement, 1, 64, false, struct {
         fn item(dec: *runtime.Decoder) runtime.Error!root.BadSignalElement {
-            return try root.decode_BadSignalElement(dec);
+            return try internal.decode_BadSignalElement(dec);
         }
     }.item);
 }

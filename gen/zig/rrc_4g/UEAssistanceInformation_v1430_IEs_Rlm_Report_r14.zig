@@ -3,26 +3,47 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
+
+pub const UEAssistanceInformation_v1430_IEs_Rlm_Report_r14_Rlm_Event_r14 = enum(i64) { early_out_of_sync = 0, early_in_sync = 1, };
+pub const UEAssistanceInformation_v1430_IEs_Rlm_Report_r14_ExcessRep_MPDCCH_r14 = enum(i64) { excess_rep1 = 0, excess_rep2 = 1, };
 
 // UEAssistanceInformation_v1430_IEs_Rlm_Report_r14 is a SEQUENCE type
 pub const UEAssistanceInformation_v1430_IEs_Rlm_Report_r14 = struct {
-    rlm_event_r14: i64 = 0,
-    excess_rep_mpdcch_r14: ?i64 = null,
+    rlm_event_r14: UEAssistanceInformation_v1430_IEs_Rlm_Report_r14_Rlm_Event_r14 = @as(UEAssistanceInformation_v1430_IEs_Rlm_Report_r14_Rlm_Event_r14, .early_out_of_sync),
+    excess_rep_mpdcch_r14: ?UEAssistanceInformation_v1430_IEs_Rlm_Report_r14_ExcessRep_MPDCCH_r14 = null,
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
@@ -30,12 +51,14 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const UEAssistanceInformation_v1430_I
     b.setPath("UEAssistanceInformation_v1430_IEs_Rlm_Report_r14");
     try b.encodeBoolean(v.excess_rep_mpdcch_r14 != null);
     b.setPath("UEAssistanceInformation_v1430_IEs_Rlm_Report_r14.rlm-Event-r14");
-    try b.encodeEnumerated(@as(i64, v.rlm_event_r14), 2);
+    const _enum_int_1659: i64 = @intFromEnum(v.rlm_event_r14);
+    try b.encodeEnumerated(_enum_int_1659, 2);
     if (v.excess_rep_mpdcch_r14 != null) {
         b.setPath("UEAssistanceInformation_v1430_IEs_Rlm_Report_r14.excessRep-MPDCCH-r14");
         if (v.excess_rep_mpdcch_r14) |*val| {
             runtime.ignore(val);
-            try b.encodeEnumerated(@as(i64, val.*), 2);
+            const _enum_int_1660: i64 = @intFromEnum(val.*);
+            try b.encodeEnumerated(_enum_int_1660, 2);
         }
     }
 }
@@ -47,10 +70,10 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!UEAssistanceInformation_v14
     var v: UEAssistanceInformation_v1430_IEs_Rlm_Report_r14 = .{};
     const _p_1 = try b.decodeBoolean();
     b.setPath("UEAssistanceInformation_v1430_IEs_Rlm_Report_r14.rlm-Event-r14");
-    v.rlm_event_r14 = try b.decodeEnumerated(2);
+    v.rlm_event_r14 = @enumFromInt(try b.decodeEnumerated(2));
     if (_p_1) {
         b.setPath("UEAssistanceInformation_v1430_IEs_Rlm_Report_r14.excessRep-MPDCCH-r14");
-        v.excess_rep_mpdcch_r14 = try b.decodeEnumerated(2);
+        v.excess_rep_mpdcch_r14 = @enumFromInt(try b.decodeEnumerated(2));
     } else {
         v.excess_rep_mpdcch_r14 = null;
     }

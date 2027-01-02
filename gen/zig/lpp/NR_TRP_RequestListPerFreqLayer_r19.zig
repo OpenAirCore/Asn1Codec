@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // NR_TRP_RequestListPerFreqLayer_r19 is a SEQUENCE OF type
 pub const NR_TRP_RequestListPerFreqLayer_r19 = []root.TRP_RequestInfoElement_r19;
@@ -11,7 +12,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const NR_TRP_RequestListPerFreqLayer_
     b.setPath("NR_TRP_RequestListPerFreqLayer_r19");
     try runtime.encodeList(b, root.TRP_RequestInfoElement_r19, v.*, 1, 64, false, struct {
         fn item(enc: *runtime.Encoder, item_val: *const root.TRP_RequestInfoElement_r19) runtime.Error!void {
-            try root.encode_TRP_RequestInfoElement_r19(enc, &item_val.*);
+            try internal.encode_TRP_RequestInfoElement_r19(enc, &item_val.*);
         }
     }.item);
 }
@@ -22,7 +23,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!NR_TRP_RequestListPerFreqLa
     b.setPath("NR_TRP_RequestListPerFreqLayer_r19");
     return try runtime.decodeList(b, root.TRP_RequestInfoElement_r19, 1, 64, false, struct {
         fn item(dec: *runtime.Decoder) runtime.Error!root.TRP_RequestInfoElement_r19 {
-            return try root.decode_TRP_RequestInfoElement_r19(dec);
+            return try internal.decode_TRP_RequestInfoElement_r19(dec);
         }
     }.item);
 }

@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // MBS_SessionInfo_r17 is a SEQUENCE type
 pub const MBS_SessionInfo_r17 = struct {
@@ -14,20 +15,37 @@ pub const MBS_SessionInfo_r17 = struct {
     pdsch_config_index_r17: ?root.PDSCH_ConfigIndex_r17 = null,
     mtch_ssb_mapping_window_index_r17: ?root.MTCH_SSB_MappingWindowIndex_r17 = null,
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
@@ -38,16 +56,16 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const MBS_SessionInfo_r17) runtime.Er
     try b.encodeBoolean(v.pdsch_config_index_r17 != null);
     try b.encodeBoolean(v.mtch_ssb_mapping_window_index_r17 != null);
     b.setPath("MBS_SessionInfo_r17.mbs-SessionId-r17");
-    try root.encode_TMGI_r17(b, &v.mbs_session_id_r17);
+    try internal.encode_TMGI_r17(b, &v.mbs_session_id_r17);
     b.setPath("MBS_SessionInfo_r17.g-RNTI-r17");
-    try root.encode_RNTI_Value(b, &v.g_rnti_r17);
+    try internal.encode_RNTI_Value(b, &v.g_rnti_r17);
     b.setPath("MBS_SessionInfo_r17.mrb-ListBroadcast-r17");
-    try root.encode_MRB_ListBroadcast_r17(b, &v.mrb_list_broadcast_r17);
+    try internal.encode_MRB_ListBroadcast_r17(b, &v.mrb_list_broadcast_r17);
     if (v.mtch_scheduling_info_r17 != null) {
         b.setPath("MBS_SessionInfo_r17.mtch-SchedulingInfo-r17");
         if (v.mtch_scheduling_info_r17) |*val| {
             runtime.ignore(val);
-            try root.encode_DRX_ConfigPTM_Index_r17(b, &val.*);
+            try internal.encode_DRX_ConfigPTM_Index_r17(b, &val.*);
         }
     }
     if (v.mtch_neighbour_cell_r17 != null) {
@@ -61,14 +79,14 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const MBS_SessionInfo_r17) runtime.Er
         b.setPath("MBS_SessionInfo_r17.pdsch-ConfigIndex-r17");
         if (v.pdsch_config_index_r17) |*val| {
             runtime.ignore(val);
-            try root.encode_PDSCH_ConfigIndex_r17(b, &val.*);
+            try internal.encode_PDSCH_ConfigIndex_r17(b, &val.*);
         }
     }
     if (v.mtch_ssb_mapping_window_index_r17 != null) {
         b.setPath("MBS_SessionInfo_r17.mtch-SSB-MappingWindowIndex-r17");
         if (v.mtch_ssb_mapping_window_index_r17) |*val| {
             runtime.ignore(val);
-            try root.encode_MTCH_SSB_MappingWindowIndex_r17(b, &val.*);
+            try internal.encode_MTCH_SSB_MappingWindowIndex_r17(b, &val.*);
         }
     }
 }
@@ -83,14 +101,14 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!MBS_SessionInfo_r17 {
     const _p_5 = try b.decodeBoolean();
     const _p_6 = try b.decodeBoolean();
     b.setPath("MBS_SessionInfo_r17.mbs-SessionId-r17");
-    v.mbs_session_id_r17 = try root.decode_TMGI_r17(b);
+    v.mbs_session_id_r17 = try internal.decode_TMGI_r17(b);
     b.setPath("MBS_SessionInfo_r17.g-RNTI-r17");
-    v.g_rnti_r17 = try root.decode_RNTI_Value(b);
+    v.g_rnti_r17 = try internal.decode_RNTI_Value(b);
     b.setPath("MBS_SessionInfo_r17.mrb-ListBroadcast-r17");
-    v.mrb_list_broadcast_r17 = try root.decode_MRB_ListBroadcast_r17(b);
+    v.mrb_list_broadcast_r17 = try internal.decode_MRB_ListBroadcast_r17(b);
     if (_p_3) {
         b.setPath("MBS_SessionInfo_r17.mtch-SchedulingInfo-r17");
-        v.mtch_scheduling_info_r17 = try root.decode_DRX_ConfigPTM_Index_r17(b);
+        v.mtch_scheduling_info_r17 = try internal.decode_DRX_ConfigPTM_Index_r17(b);
     } else {
         v.mtch_scheduling_info_r17 = null;
     }
@@ -102,13 +120,13 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!MBS_SessionInfo_r17 {
     }
     if (_p_5) {
         b.setPath("MBS_SessionInfo_r17.pdsch-ConfigIndex-r17");
-        v.pdsch_config_index_r17 = try root.decode_PDSCH_ConfigIndex_r17(b);
+        v.pdsch_config_index_r17 = try internal.decode_PDSCH_ConfigIndex_r17(b);
     } else {
         v.pdsch_config_index_r17 = null;
     }
     if (_p_6) {
         b.setPath("MBS_SessionInfo_r17.mtch-SSB-MappingWindowIndex-r17");
-        v.mtch_ssb_mapping_window_index_r17 = try root.decode_MTCH_SSB_MappingWindowIndex_r17(b);
+        v.mtch_ssb_mapping_window_index_r17 = try internal.decode_MTCH_SSB_MappingWindowIndex_r17(b);
     } else {
         v.mtch_ssb_mapping_window_index_r17 = null;
     }

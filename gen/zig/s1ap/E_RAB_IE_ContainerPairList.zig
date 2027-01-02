@@ -3,22 +3,23 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // E_RAB_IE_ContainerPairList is a reference to ProtocolIE_ContainerPairList
 pub const E_RAB_IE_ContainerPairList = root.ProtocolIE_ContainerPairList;
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const E_RAB_IE_ContainerPairList) runtime.Error!void {
     b.setPath("E_RAB_IE_ContainerPairList");
-    return root.encode_ProtocolIE_ContainerPairList(b, v);
+    return internal.encode_ProtocolIE_ContainerPairList(b, v);
 }
 
 pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!E_RAB_IE_ContainerPairList {
     try b.enter();
     defer b.leave();
     b.setPath("E_RAB_IE_ContainerPairList");
-    return root.decode_ProtocolIE_ContainerPairList(b);
+    return internal.decode_ProtocolIE_ContainerPairList(b);
 }
 
 pub fn validateImpl(v: *const E_RAB_IE_ContainerPairList) runtime.Error!void {
-    return root.validate_ProtocolIE_ContainerPairList(v);
+    return internal.validate_ProtocolIE_ContainerPairList(v);
 }

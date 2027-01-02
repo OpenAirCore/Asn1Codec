@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // NRFrequencyInfo is a SEQUENCE type
 pub const NRFrequencyInfo = struct {
@@ -14,20 +15,37 @@ pub const NRFrequencyInfo = struct {
     unknown_extension_raw: runtime.BitString = .{},
     pub fn useTypedExtensions(self: *@This()) void { self.unknown_extension_raw = .{}; }
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
@@ -38,21 +56,21 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const NRFrequencyInfo) runtime.Error!
     try b.encodeBoolean(v.sul_information != null);
     try b.encodeBoolean(v.ie_extension != null);
     b.setPath("NRFrequencyInfo.nrARFCN");
-    try root.encode_NRARFCN(b, &v.nr_arfcn);
+    try internal.encode_NRARFCN(b, &v.nr_arfcn);
     if (v.sul_information != null) {
         b.setPath("NRFrequencyInfo.sul-information");
         if (v.sul_information) |*val| {
             runtime.ignore(val);
-            try root.encode_SUL_Information(b, &val.*);
+            try internal.encode_SUL_Information(b, &val.*);
         }
     }
     b.setPath("NRFrequencyInfo.frequencyBand-List");
-    try root.encode_NRFrequencyBand_List(b, &v.frequency_band_list);
+    try internal.encode_NRFrequencyBand_List(b, &v.frequency_band_list);
     if (v.ie_extension != null) {
         b.setPath("NRFrequencyInfo.iE-Extension");
         if (v.ie_extension) |*val| {
             runtime.ignore(val);
-            try runtime.encodeList(b, root.NRFrequencyInfo_ExtIEs, val.*, 1, root.maxProtocolExtensions, false, root.encode_NRFrequencyInfo_ExtIEs);
+            try runtime.encodeList(b, root.NRFrequencyInfo_ExtIEs, val.*, 1, root.maxProtocolExtensions, false, internal.encode_NRFrequencyInfo_ExtIEs);
         }
     }
     if (has_extensions) {
@@ -89,18 +107,18 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!NRFrequencyInfo {
     const _p_1 = try b.decodeBoolean();
     const _p_3 = try b.decodeBoolean();
     b.setPath("NRFrequencyInfo.nrARFCN");
-    v.nr_arfcn = try root.decode_NRARFCN(b);
+    v.nr_arfcn = try internal.decode_NRARFCN(b);
     if (_p_1) {
         b.setPath("NRFrequencyInfo.sul-information");
-        v.sul_information = try root.decode_SUL_Information(b);
+        v.sul_information = try internal.decode_SUL_Information(b);
     } else {
         v.sul_information = null;
     }
     b.setPath("NRFrequencyInfo.frequencyBand-List");
-    v.frequency_band_list = try root.decode_NRFrequencyBand_List(b);
+    v.frequency_band_list = try internal.decode_NRFrequencyBand_List(b);
     if (_p_3) {
         b.setPath("NRFrequencyInfo.iE-Extension");
-        v.ie_extension = try runtime.decodeList(b, root.NRFrequencyInfo_ExtIEs, 1, root.maxProtocolExtensions, false, root.decode_NRFrequencyInfo_ExtIEs);
+        v.ie_extension = try runtime.decodeList(b, root.NRFrequencyInfo_ExtIEs, 1, root.maxProtocolExtensions, false, internal.decode_NRFrequencyInfo_ExtIEs);
     } else {
         v.ie_extension = null;
     }
@@ -141,7 +159,7 @@ pub fn validateImpl(v: *const NRFrequencyInfo) runtime.Error!void {
             for (items[0..item_i]) |prev| {
                 if (prev.id == item.id) return error.ConstraintViolation;
             }
-            root.validate_NRFrequencyInfo_ExtIEs(&item) catch return error.ConstraintViolation;
+            internal.validate_NRFrequencyInfo_ExtIEs(&item) catch return error.ConstraintViolation;
         }
     }
     return;

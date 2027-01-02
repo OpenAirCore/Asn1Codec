@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // UnsuccessfulOutcomeValue is a CHOICE type
 pub const UnsuccessfulOutcomeValue = union(enum) {
@@ -21,20 +22,37 @@ pub const UnsuccessfulOutcomeValue = union(enum) {
     mc_bearer_context_modification_failure: *root.MCBearerContextModificationFailure,
     data_collection_failure: *root.DataCollectionFailure,
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
@@ -64,43 +82,43 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const UnsuccessfulOutcomeValue) runti
     switch (v.*) {
         .none => {},
         .gnb_cu_up_e1_setup_failure => |payload| {
-            try root.encode_GNB_CU_UP_E1SetupFailure(b, payload);
+            try internal.encode_GNB_CU_UP_E1SetupFailure(b, payload);
         },
         .gnb_cu_cp_e1_setup_failure => |payload| {
-            try root.encode_GNB_CU_CP_E1SetupFailure(b, payload);
+            try internal.encode_GNB_CU_CP_E1SetupFailure(b, payload);
         },
         .gnb_cu_up_configuration_update_failure => |payload| {
-            try root.encode_GNB_CU_UP_ConfigurationUpdateFailure(b, payload);
+            try internal.encode_GNB_CU_UP_ConfigurationUpdateFailure(b, payload);
         },
         .gnb_cu_cp_configuration_update_failure => |payload| {
-            try root.encode_GNB_CU_CP_ConfigurationUpdateFailure(b, payload);
+            try internal.encode_GNB_CU_CP_ConfigurationUpdateFailure(b, payload);
         },
         .bearer_context_setup_failure => |payload| {
-            try root.encode_BearerContextSetupFailure(b, payload);
+            try internal.encode_BearerContextSetupFailure(b, payload);
         },
         .bearer_context_modification_failure => |payload| {
-            try root.encode_BearerContextModificationFailure(b, payload);
+            try internal.encode_BearerContextModificationFailure(b, payload);
         },
         .resource_status_failure => |payload| {
-            try root.encode_ResourceStatusFailure(b, payload);
+            try internal.encode_ResourceStatusFailure(b, payload);
         },
         .iab_uptnl_address_update_failure => |payload| {
-            try root.encode_IAB_UPTNLAddressUpdateFailure(b, payload);
+            try internal.encode_IAB_UPTNLAddressUpdateFailure(b, payload);
         },
         .bc_bearer_context_setup_failure => |payload| {
-            try root.encode_BCBearerContextSetupFailure(b, payload);
+            try internal.encode_BCBearerContextSetupFailure(b, payload);
         },
         .bc_bearer_context_modification_failure => |payload| {
-            try root.encode_BCBearerContextModificationFailure(b, payload);
+            try internal.encode_BCBearerContextModificationFailure(b, payload);
         },
         .mc_bearer_context_setup_failure => |payload| {
-            try root.encode_MCBearerContextSetupFailure(b, payload);
+            try internal.encode_MCBearerContextSetupFailure(b, payload);
         },
         .mc_bearer_context_modification_failure => |payload| {
-            try root.encode_MCBearerContextModificationFailure(b, payload);
+            try internal.encode_MCBearerContextModificationFailure(b, payload);
         },
         .data_collection_failure => |payload| {
-            try root.encode_DataCollectionFailure(b, payload);
+            try internal.encode_DataCollectionFailure(b, payload);
         },
     }
 }
@@ -113,91 +131,91 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!UnsuccessfulOutcomeValue {
     switch (idx) {
         0 => {
             var val_tmp: root.GNB_CU_UP_E1SetupFailure = undefined;
-            val_tmp = try root.decode_GNB_CU_UP_E1SetupFailure(b);
+            val_tmp = try internal.decode_GNB_CU_UP_E1SetupFailure(b);
             const ptr = try b.create(root.GNB_CU_UP_E1SetupFailure);
             ptr.* = val_tmp;
             return .{ .gnb_cu_up_e1_setup_failure = ptr };
         },
         1 => {
             var val_tmp: root.GNB_CU_CP_E1SetupFailure = undefined;
-            val_tmp = try root.decode_GNB_CU_CP_E1SetupFailure(b);
+            val_tmp = try internal.decode_GNB_CU_CP_E1SetupFailure(b);
             const ptr = try b.create(root.GNB_CU_CP_E1SetupFailure);
             ptr.* = val_tmp;
             return .{ .gnb_cu_cp_e1_setup_failure = ptr };
         },
         2 => {
             var val_tmp: root.GNB_CU_UP_ConfigurationUpdateFailure = undefined;
-            val_tmp = try root.decode_GNB_CU_UP_ConfigurationUpdateFailure(b);
+            val_tmp = try internal.decode_GNB_CU_UP_ConfigurationUpdateFailure(b);
             const ptr = try b.create(root.GNB_CU_UP_ConfigurationUpdateFailure);
             ptr.* = val_tmp;
             return .{ .gnb_cu_up_configuration_update_failure = ptr };
         },
         3 => {
             var val_tmp: root.GNB_CU_CP_ConfigurationUpdateFailure = undefined;
-            val_tmp = try root.decode_GNB_CU_CP_ConfigurationUpdateFailure(b);
+            val_tmp = try internal.decode_GNB_CU_CP_ConfigurationUpdateFailure(b);
             const ptr = try b.create(root.GNB_CU_CP_ConfigurationUpdateFailure);
             ptr.* = val_tmp;
             return .{ .gnb_cu_cp_configuration_update_failure = ptr };
         },
         4 => {
             var val_tmp: root.BearerContextSetupFailure = undefined;
-            val_tmp = try root.decode_BearerContextSetupFailure(b);
+            val_tmp = try internal.decode_BearerContextSetupFailure(b);
             const ptr = try b.create(root.BearerContextSetupFailure);
             ptr.* = val_tmp;
             return .{ .bearer_context_setup_failure = ptr };
         },
         5 => {
             var val_tmp: root.BearerContextModificationFailure = undefined;
-            val_tmp = try root.decode_BearerContextModificationFailure(b);
+            val_tmp = try internal.decode_BearerContextModificationFailure(b);
             const ptr = try b.create(root.BearerContextModificationFailure);
             ptr.* = val_tmp;
             return .{ .bearer_context_modification_failure = ptr };
         },
         6 => {
             var val_tmp: root.ResourceStatusFailure = undefined;
-            val_tmp = try root.decode_ResourceStatusFailure(b);
+            val_tmp = try internal.decode_ResourceStatusFailure(b);
             const ptr = try b.create(root.ResourceStatusFailure);
             ptr.* = val_tmp;
             return .{ .resource_status_failure = ptr };
         },
         7 => {
             var val_tmp: root.IAB_UPTNLAddressUpdateFailure = undefined;
-            val_tmp = try root.decode_IAB_UPTNLAddressUpdateFailure(b);
+            val_tmp = try internal.decode_IAB_UPTNLAddressUpdateFailure(b);
             const ptr = try b.create(root.IAB_UPTNLAddressUpdateFailure);
             ptr.* = val_tmp;
             return .{ .iab_uptnl_address_update_failure = ptr };
         },
         8 => {
             var val_tmp: root.BCBearerContextSetupFailure = undefined;
-            val_tmp = try root.decode_BCBearerContextSetupFailure(b);
+            val_tmp = try internal.decode_BCBearerContextSetupFailure(b);
             const ptr = try b.create(root.BCBearerContextSetupFailure);
             ptr.* = val_tmp;
             return .{ .bc_bearer_context_setup_failure = ptr };
         },
         9 => {
             var val_tmp: root.BCBearerContextModificationFailure = undefined;
-            val_tmp = try root.decode_BCBearerContextModificationFailure(b);
+            val_tmp = try internal.decode_BCBearerContextModificationFailure(b);
             const ptr = try b.create(root.BCBearerContextModificationFailure);
             ptr.* = val_tmp;
             return .{ .bc_bearer_context_modification_failure = ptr };
         },
         10 => {
             var val_tmp: root.MCBearerContextSetupFailure = undefined;
-            val_tmp = try root.decode_MCBearerContextSetupFailure(b);
+            val_tmp = try internal.decode_MCBearerContextSetupFailure(b);
             const ptr = try b.create(root.MCBearerContextSetupFailure);
             ptr.* = val_tmp;
             return .{ .mc_bearer_context_setup_failure = ptr };
         },
         11 => {
             var val_tmp: root.MCBearerContextModificationFailure = undefined;
-            val_tmp = try root.decode_MCBearerContextModificationFailure(b);
+            val_tmp = try internal.decode_MCBearerContextModificationFailure(b);
             const ptr = try b.create(root.MCBearerContextModificationFailure);
             ptr.* = val_tmp;
             return .{ .mc_bearer_context_modification_failure = ptr };
         },
         12 => {
             var val_tmp: root.DataCollectionFailure = undefined;
-            val_tmp = try root.decode_DataCollectionFailure(b);
+            val_tmp = try internal.decode_DataCollectionFailure(b);
             const ptr = try b.create(root.DataCollectionFailure);
             ptr.* = val_tmp;
             return .{ .data_collection_failure = ptr };

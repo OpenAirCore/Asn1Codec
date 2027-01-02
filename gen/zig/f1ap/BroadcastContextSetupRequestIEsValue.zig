@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // BroadcastContextSetupRequestIEsValue is a CHOICE type for BroadcastContextSetupRequestIEs values
 pub const BroadcastContextSetupRequestIEsValue = union(enum) {
@@ -17,20 +18,37 @@ pub const BroadcastContextSetupRequestIEsValue = union(enum) {
     associated_session_id: *root.AssociatedSessionID,
     ran_sharing_assistance_information: *root.RANSharingAssistanceInformation,
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
@@ -52,31 +70,31 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const BroadcastContextSetupRequestIEs
     switch (v.*) {
         .none => {},
         .gnb_cu_mbs_f1_ap_id => |payload| {
-            try root.encode_GNB_CU_MBS_F1AP_ID(b, payload);
+            try internal.encode_GNB_CU_MBS_F1AP_ID(b, payload);
         },
         .mbs_session_id => |payload| {
-            try root.encode_MBS_Session_ID(b, payload);
+            try internal.encode_MBS_Session_ID(b, payload);
         },
         .mbs_service_area => |payload| {
-            try root.encode_MBS_ServiceArea(b, payload);
+            try internal.encode_MBS_ServiceArea(b, payload);
         },
         .mbs_c_uto_durrc_information => |payload| {
-            try root.encode_MBS_CUtoDURRCInformation(b, payload);
+            try internal.encode_MBS_CUtoDURRCInformation(b, payload);
         },
         .snssai => |payload| {
-            try root.encode_SNSSAI(b, payload);
+            try internal.encode_SNSSAI(b, payload);
         },
         .broadcast_mr_bs_to_be_setup_list => |payload| {
-            try root.encode_BroadcastMRBs_ToBeSetup_List(b, payload);
+            try internal.encode_BroadcastMRBs_ToBeSetup_List(b, payload);
         },
         .supported_ue_type_list => |payload| {
-            try root.encode_SupportedUETypeList(b, payload);
+            try internal.encode_SupportedUETypeList(b, payload);
         },
         .associated_session_id => |payload| {
-            try root.encode_AssociatedSessionID(b, payload);
+            try internal.encode_AssociatedSessionID(b, payload);
         },
         .ran_sharing_assistance_information => |payload| {
-            try root.encode_RANSharingAssistanceInformation(b, payload);
+            try internal.encode_RANSharingAssistanceInformation(b, payload);
         },
     }
 }
@@ -90,7 +108,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!BroadcastContextSetupReques
         0 => {
             if (b.encoding == .aper) b.alignToByte();
             var val_tmp: root.GNB_CU_MBS_F1AP_ID = undefined;
-            val_tmp = try root.decode_GNB_CU_MBS_F1AP_ID(b);
+            val_tmp = try internal.decode_GNB_CU_MBS_F1AP_ID(b);
             const ptr = try b.create(root.GNB_CU_MBS_F1AP_ID);
             ptr.* = val_tmp;
             return .{ .gnb_cu_mbs_f1_ap_id = ptr };
@@ -98,7 +116,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!BroadcastContextSetupReques
         1 => {
             if (b.encoding == .aper) b.alignToByte();
             var val_tmp: root.MBS_Session_ID = undefined;
-            val_tmp = try root.decode_MBS_Session_ID(b);
+            val_tmp = try internal.decode_MBS_Session_ID(b);
             const ptr = try b.create(root.MBS_Session_ID);
             ptr.* = val_tmp;
             return .{ .mbs_session_id = ptr };
@@ -106,7 +124,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!BroadcastContextSetupReques
         2 => {
             if (b.encoding == .aper) b.alignToByte();
             var val_tmp: root.MBS_ServiceArea = undefined;
-            val_tmp = try root.decode_MBS_ServiceArea(b);
+            val_tmp = try internal.decode_MBS_ServiceArea(b);
             const ptr = try b.create(root.MBS_ServiceArea);
             ptr.* = val_tmp;
             return .{ .mbs_service_area = ptr };
@@ -114,7 +132,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!BroadcastContextSetupReques
         3 => {
             if (b.encoding == .aper) b.alignToByte();
             var val_tmp: root.MBS_CUtoDURRCInformation = undefined;
-            val_tmp = try root.decode_MBS_CUtoDURRCInformation(b);
+            val_tmp = try internal.decode_MBS_CUtoDURRCInformation(b);
             const ptr = try b.create(root.MBS_CUtoDURRCInformation);
             ptr.* = val_tmp;
             return .{ .mbs_c_uto_durrc_information = ptr };
@@ -122,7 +140,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!BroadcastContextSetupReques
         4 => {
             if (b.encoding == .aper) b.alignToByte();
             var val_tmp: root.SNSSAI = undefined;
-            val_tmp = try root.decode_SNSSAI(b);
+            val_tmp = try internal.decode_SNSSAI(b);
             const ptr = try b.create(root.SNSSAI);
             ptr.* = val_tmp;
             return .{ .snssai = ptr };
@@ -130,7 +148,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!BroadcastContextSetupReques
         5 => {
             if (b.encoding == .aper) b.alignToByte();
             var val_tmp: root.BroadcastMRBs_ToBeSetup_List = undefined;
-            val_tmp = try root.decode_BroadcastMRBs_ToBeSetup_List(b);
+            val_tmp = try internal.decode_BroadcastMRBs_ToBeSetup_List(b);
             const ptr = try b.create(root.BroadcastMRBs_ToBeSetup_List);
             ptr.* = val_tmp;
             return .{ .broadcast_mr_bs_to_be_setup_list = ptr };
@@ -138,7 +156,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!BroadcastContextSetupReques
         6 => {
             if (b.encoding == .aper) b.alignToByte();
             var val_tmp: root.SupportedUETypeList = undefined;
-            val_tmp = try root.decode_SupportedUETypeList(b);
+            val_tmp = try internal.decode_SupportedUETypeList(b);
             const ptr = try b.create(root.SupportedUETypeList);
             ptr.* = val_tmp;
             return .{ .supported_ue_type_list = ptr };
@@ -146,7 +164,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!BroadcastContextSetupReques
         7 => {
             if (b.encoding == .aper) b.alignToByte();
             var val_tmp: root.AssociatedSessionID = undefined;
-            val_tmp = try root.decode_AssociatedSessionID(b);
+            val_tmp = try internal.decode_AssociatedSessionID(b);
             const ptr = try b.create(root.AssociatedSessionID);
             ptr.* = val_tmp;
             return .{ .associated_session_id = ptr };
@@ -154,7 +172,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!BroadcastContextSetupReques
         8 => {
             if (b.encoding == .aper) b.alignToByte();
             var val_tmp: root.RANSharingAssistanceInformation = undefined;
-            val_tmp = try root.decode_RANSharingAssistanceInformation(b);
+            val_tmp = try internal.decode_RANSharingAssistanceInformation(b);
             const ptr = try b.create(root.RANSharingAssistanceInformation);
             ptr.* = val_tmp;
             return .{ .ran_sharing_assistance_information = ptr };

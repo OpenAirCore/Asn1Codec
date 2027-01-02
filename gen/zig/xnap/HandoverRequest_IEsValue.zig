@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // HandoverRequest_IEsValue is a CHOICE type for HandoverRequest_IEs values
 pub const HandoverRequest_IEsValue = union(enum) {
@@ -44,20 +45,37 @@ pub const HandoverRequest_IEsValue = union(enum) {
     ng_ran_trace_id: *root.NG_RANTraceID,
     l3_holtm_information: *root.L3HOLTMInformation,
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
@@ -106,112 +124,112 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const HandoverRequest_IEsValue) runti
     switch (v.*) {
         .none => {},
         .ng_ra_nnode_ue_xn_apid => |payload| {
-            try root.encode_NG_RANnodeUEXnAPID(b, payload);
+            try internal.encode_NG_RANnodeUEXnAPID(b, payload);
         },
         .cause => |payload| {
-            try root.encode_Cause(b, payload);
+            try internal.encode_Cause(b, payload);
         },
         .target_cgi => |payload| {
-            try root.encode_Target_CGI(b, payload);
+            try internal.encode_Target_CGI(b, payload);
         },
         .guami => |payload| {
-            try root.encode_GUAMI(b, payload);
+            try internal.encode_GUAMI(b, payload);
         },
         .ue_context_info_ho_request => |payload| {
-            try root.encode_UEContextInfoHORequest(b, payload);
+            try internal.encode_UEContextInfoHORequest(b, payload);
         },
         .trace_activation => |payload| {
-            try root.encode_TraceActivation(b, payload);
+            try internal.encode_TraceActivation(b, payload);
         },
         .masked_imeisv => |payload| {
-            try root.encode_MaskedIMEISV(b, payload);
+            try internal.encode_MaskedIMEISV(b, payload);
         },
         .ue_history_information => |payload| {
-            try root.encode_UEHistoryInformation(b, payload);
+            try internal.encode_UEHistoryInformation(b, payload);
         },
         .ue_context_ref_at_sn_ho_request => |payload| {
-            try root.encode_UEContextRefAtSN_HORequest(b, payload);
+            try internal.encode_UEContextRefAtSN_HORequest(b, payload);
         },
         .ch_oinformation_req => |payload| {
-            try root.encode_CHOinformation_Req(b, payload);
+            try internal.encode_CHOinformation_Req(b, payload);
         },
         .nrv2_x_services_authorized => |payload| {
-            try root.encode_NRV2XServicesAuthorized(b, payload);
+            try internal.encode_NRV2XServicesAuthorized(b, payload);
         },
         .ltev2_x_services_authorized => |payload| {
-            try root.encode_LTEV2XServicesAuthorized(b, payload);
+            try internal.encode_LTEV2XServicesAuthorized(b, payload);
         },
         .pc5_qo_s_parameters => |payload| {
-            try root.encode_PC5QoSParameters(b, payload);
+            try internal.encode_PC5QoSParameters(b, payload);
         },
         .mobility_information => |payload| {
-            try root.encode_MobilityInformation(b, payload);
+            try internal.encode_MobilityInformation(b, payload);
         },
         .ue_history_information_from_the_ue => |payload| {
-            try root.encode_UEHistoryInformationFromTheUE(b, payload);
+            try internal.encode_UEHistoryInformationFromTheUE(b, payload);
         },
         .iab_node_indication => |payload| {
-            try root.encode_IABNodeIndication(b, payload);
+            try internal.encode_IABNodeIndication(b, payload);
         },
         .no_pdu_session_indication => |payload| {
-            try root.encode_NoPDUSessionIndication(b, payload);
+            try internal.encode_NoPDUSessionIndication(b, payload);
         },
         .time_synchronization_assistance_information => |payload| {
-            try root.encode_TimeSynchronizationAssistanceInformation(b, payload);
+            try internal.encode_TimeSynchronizationAssistanceInformation(b, payload);
         },
         .qmc_config_info => |payload| {
-            try root.encode_QMCConfigInfo(b, payload);
+            try internal.encode_QMCConfigInfo(b, payload);
         },
         .five_g_pro_se_authorized => |payload| {
-            try root.encode_FiveGProSeAuthorized(b, payload);
+            try internal.encode_FiveGProSeAuthorized(b, payload);
         },
         .five_g_pro_se_pc5_qo_s_parameters => |payload| {
-            try root.encode_FiveGProSePC5QoSParameters(b, payload);
+            try internal.encode_FiveGProSePC5QoSParameters(b, payload);
         },
         .iab_authorization_status => |payload| {
-            try root.encode_IABAuthorizationStatus(b, payload);
+            try internal.encode_IABAuthorizationStatus(b, payload);
         },
         .dllbt_failure_information_request => |payload| {
-            try root.encode_DLLBTFailureInformationRequest(b, payload);
+            try internal.encode_DLLBTFailureInformationRequest(b, payload);
         },
         .aerial_ue_subscription_information => |payload| {
-            try root.encode_AerialUESubscriptionInformation(b, payload);
+            try internal.encode_AerialUESubscriptionInformation(b, payload);
         },
         .nra2_x_services_authorized => |payload| {
-            try root.encode_NRA2XServicesAuthorized(b, payload);
+            try internal.encode_NRA2XServicesAuthorized(b, payload);
         },
         .ltea2_x_services_authorized => |payload| {
-            try root.encode_LTEA2XServicesAuthorized(b, payload);
+            try internal.encode_LTEA2XServicesAuthorized(b, payload);
         },
         .a2_xpc5_qo_s_parameters => |payload| {
-            try root.encode_A2XPC5QoSParameters(b, payload);
+            try internal.encode_A2XPC5QoSParameters(b, payload);
         },
         .cell_based_ue_trajectory_prediction => |payload| {
-            try root.encode_CellBasedUETrajectoryPrediction(b, payload);
+            try internal.encode_CellBasedUETrajectoryPrediction(b, payload);
         },
         .data_collection_id => |payload| {
-            try root.encode_DataCollectionID(b, payload);
+            try internal.encode_DataCollectionID(b, payload);
         },
         .candidate_relay_ue_info_list => |payload| {
-            try root.encode_CandidateRelayUEInfoList(b, payload);
+            try internal.encode_CandidateRelayUEInfoList(b, payload);
         },
         .mobile_iab_authorization_status => |payload| {
-            try root.encode_MobileIAB_AuthorizationStatus(b, payload);
+            try internal.encode_MobileIAB_AuthorizationStatus(b, payload);
         },
         .sl_positioning_ranging_services_info => |payload| {
-            try root.encode_SLPositioning_Ranging_Services_Info(b, payload);
+            try internal.encode_SLPositioning_Ranging_Services_Info(b, payload);
         },
         .ltm_handover_information_request => |payload| {
-            try root.encode_LTMHandoverInformationRequest(b, payload);
+            try internal.encode_LTMHandoverInformationRequest(b, payload);
         },
         .early_sync_information_request => |payload| {
-            try root.encode_EarlySyncInformationRequest(b, payload);
+            try internal.encode_EarlySyncInformationRequest(b, payload);
         },
         .ng_ran_trace_id => |payload| {
-            try root.encode_NG_RANTraceID(b, payload);
+            try internal.encode_NG_RANTraceID(b, payload);
         },
         .l3_holtm_information => |payload| {
-            try root.encode_L3HOLTMInformation(b, payload);
+            try internal.encode_L3HOLTMInformation(b, payload);
         },
     }
 }
@@ -225,7 +243,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!HandoverRequest_IEsValue {
         0 => {
             if (b.encoding == .aper) b.alignToByte();
             var val_tmp: root.NG_RANnodeUEXnAPID = undefined;
-            val_tmp = try root.decode_NG_RANnodeUEXnAPID(b);
+            val_tmp = try internal.decode_NG_RANnodeUEXnAPID(b);
             const ptr = try b.create(root.NG_RANnodeUEXnAPID);
             ptr.* = val_tmp;
             return .{ .ng_ra_nnode_ue_xn_apid = ptr };
@@ -233,7 +251,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!HandoverRequest_IEsValue {
         1 => {
             if (b.encoding == .aper) b.alignToByte();
             var val_tmp: root.Cause = undefined;
-            val_tmp = try root.decode_Cause(b);
+            val_tmp = try internal.decode_Cause(b);
             const ptr = try b.create(root.Cause);
             ptr.* = val_tmp;
             return .{ .cause = ptr };
@@ -241,7 +259,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!HandoverRequest_IEsValue {
         2 => {
             if (b.encoding == .aper) b.alignToByte();
             var val_tmp: root.Target_CGI = undefined;
-            val_tmp = try root.decode_Target_CGI(b);
+            val_tmp = try internal.decode_Target_CGI(b);
             const ptr = try b.create(root.Target_CGI);
             ptr.* = val_tmp;
             return .{ .target_cgi = ptr };
@@ -249,7 +267,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!HandoverRequest_IEsValue {
         3 => {
             if (b.encoding == .aper) b.alignToByte();
             var val_tmp: root.GUAMI = undefined;
-            val_tmp = try root.decode_GUAMI(b);
+            val_tmp = try internal.decode_GUAMI(b);
             const ptr = try b.create(root.GUAMI);
             ptr.* = val_tmp;
             return .{ .guami = ptr };
@@ -257,7 +275,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!HandoverRequest_IEsValue {
         4 => {
             if (b.encoding == .aper) b.alignToByte();
             var val_tmp: root.UEContextInfoHORequest = undefined;
-            val_tmp = try root.decode_UEContextInfoHORequest(b);
+            val_tmp = try internal.decode_UEContextInfoHORequest(b);
             const ptr = try b.create(root.UEContextInfoHORequest);
             ptr.* = val_tmp;
             return .{ .ue_context_info_ho_request = ptr };
@@ -265,7 +283,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!HandoverRequest_IEsValue {
         5 => {
             if (b.encoding == .aper) b.alignToByte();
             var val_tmp: root.TraceActivation = undefined;
-            val_tmp = try root.decode_TraceActivation(b);
+            val_tmp = try internal.decode_TraceActivation(b);
             const ptr = try b.create(root.TraceActivation);
             ptr.* = val_tmp;
             return .{ .trace_activation = ptr };
@@ -273,7 +291,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!HandoverRequest_IEsValue {
         6 => {
             if (b.encoding == .aper) b.alignToByte();
             var val_tmp: root.MaskedIMEISV = undefined;
-            val_tmp = try root.decode_MaskedIMEISV(b);
+            val_tmp = try internal.decode_MaskedIMEISV(b);
             const ptr = try b.create(root.MaskedIMEISV);
             ptr.* = val_tmp;
             return .{ .masked_imeisv = ptr };
@@ -281,7 +299,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!HandoverRequest_IEsValue {
         7 => {
             if (b.encoding == .aper) b.alignToByte();
             var val_tmp: root.UEHistoryInformation = undefined;
-            val_tmp = try root.decode_UEHistoryInformation(b);
+            val_tmp = try internal.decode_UEHistoryInformation(b);
             const ptr = try b.create(root.UEHistoryInformation);
             ptr.* = val_tmp;
             return .{ .ue_history_information = ptr };
@@ -289,7 +307,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!HandoverRequest_IEsValue {
         8 => {
             if (b.encoding == .aper) b.alignToByte();
             var val_tmp: root.UEContextRefAtSN_HORequest = undefined;
-            val_tmp = try root.decode_UEContextRefAtSN_HORequest(b);
+            val_tmp = try internal.decode_UEContextRefAtSN_HORequest(b);
             const ptr = try b.create(root.UEContextRefAtSN_HORequest);
             ptr.* = val_tmp;
             return .{ .ue_context_ref_at_sn_ho_request = ptr };
@@ -297,7 +315,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!HandoverRequest_IEsValue {
         9 => {
             if (b.encoding == .aper) b.alignToByte();
             var val_tmp: root.CHOinformation_Req = undefined;
-            val_tmp = try root.decode_CHOinformation_Req(b);
+            val_tmp = try internal.decode_CHOinformation_Req(b);
             const ptr = try b.create(root.CHOinformation_Req);
             ptr.* = val_tmp;
             return .{ .ch_oinformation_req = ptr };
@@ -305,7 +323,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!HandoverRequest_IEsValue {
         10 => {
             if (b.encoding == .aper) b.alignToByte();
             var val_tmp: root.NRV2XServicesAuthorized = undefined;
-            val_tmp = try root.decode_NRV2XServicesAuthorized(b);
+            val_tmp = try internal.decode_NRV2XServicesAuthorized(b);
             const ptr = try b.create(root.NRV2XServicesAuthorized);
             ptr.* = val_tmp;
             return .{ .nrv2_x_services_authorized = ptr };
@@ -313,7 +331,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!HandoverRequest_IEsValue {
         11 => {
             if (b.encoding == .aper) b.alignToByte();
             var val_tmp: root.LTEV2XServicesAuthorized = undefined;
-            val_tmp = try root.decode_LTEV2XServicesAuthorized(b);
+            val_tmp = try internal.decode_LTEV2XServicesAuthorized(b);
             const ptr = try b.create(root.LTEV2XServicesAuthorized);
             ptr.* = val_tmp;
             return .{ .ltev2_x_services_authorized = ptr };
@@ -321,7 +339,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!HandoverRequest_IEsValue {
         12 => {
             if (b.encoding == .aper) b.alignToByte();
             var val_tmp: root.PC5QoSParameters = undefined;
-            val_tmp = try root.decode_PC5QoSParameters(b);
+            val_tmp = try internal.decode_PC5QoSParameters(b);
             const ptr = try b.create(root.PC5QoSParameters);
             ptr.* = val_tmp;
             return .{ .pc5_qo_s_parameters = ptr };
@@ -329,7 +347,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!HandoverRequest_IEsValue {
         13 => {
             if (b.encoding == .aper) b.alignToByte();
             var val_tmp: root.MobilityInformation = undefined;
-            val_tmp = try root.decode_MobilityInformation(b);
+            val_tmp = try internal.decode_MobilityInformation(b);
             const ptr = try b.create(root.MobilityInformation);
             ptr.* = val_tmp;
             return .{ .mobility_information = ptr };
@@ -337,7 +355,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!HandoverRequest_IEsValue {
         14 => {
             if (b.encoding == .aper) b.alignToByte();
             var val_tmp: root.UEHistoryInformationFromTheUE = undefined;
-            val_tmp = try root.decode_UEHistoryInformationFromTheUE(b);
+            val_tmp = try internal.decode_UEHistoryInformationFromTheUE(b);
             const ptr = try b.create(root.UEHistoryInformationFromTheUE);
             ptr.* = val_tmp;
             return .{ .ue_history_information_from_the_ue = ptr };
@@ -345,7 +363,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!HandoverRequest_IEsValue {
         15 => {
             if (b.encoding == .aper) b.alignToByte();
             var val_tmp: root.IABNodeIndication = undefined;
-            val_tmp = try root.decode_IABNodeIndication(b);
+            val_tmp = try internal.decode_IABNodeIndication(b);
             const ptr = try b.create(root.IABNodeIndication);
             ptr.* = val_tmp;
             return .{ .iab_node_indication = ptr };
@@ -353,7 +371,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!HandoverRequest_IEsValue {
         16 => {
             if (b.encoding == .aper) b.alignToByte();
             var val_tmp: root.NoPDUSessionIndication = undefined;
-            val_tmp = try root.decode_NoPDUSessionIndication(b);
+            val_tmp = try internal.decode_NoPDUSessionIndication(b);
             const ptr = try b.create(root.NoPDUSessionIndication);
             ptr.* = val_tmp;
             return .{ .no_pdu_session_indication = ptr };
@@ -361,7 +379,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!HandoverRequest_IEsValue {
         17 => {
             if (b.encoding == .aper) b.alignToByte();
             var val_tmp: root.TimeSynchronizationAssistanceInformation = undefined;
-            val_tmp = try root.decode_TimeSynchronizationAssistanceInformation(b);
+            val_tmp = try internal.decode_TimeSynchronizationAssistanceInformation(b);
             const ptr = try b.create(root.TimeSynchronizationAssistanceInformation);
             ptr.* = val_tmp;
             return .{ .time_synchronization_assistance_information = ptr };
@@ -369,7 +387,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!HandoverRequest_IEsValue {
         18 => {
             if (b.encoding == .aper) b.alignToByte();
             var val_tmp: root.QMCConfigInfo = undefined;
-            val_tmp = try root.decode_QMCConfigInfo(b);
+            val_tmp = try internal.decode_QMCConfigInfo(b);
             const ptr = try b.create(root.QMCConfigInfo);
             ptr.* = val_tmp;
             return .{ .qmc_config_info = ptr };
@@ -377,7 +395,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!HandoverRequest_IEsValue {
         19 => {
             if (b.encoding == .aper) b.alignToByte();
             var val_tmp: root.FiveGProSeAuthorized = undefined;
-            val_tmp = try root.decode_FiveGProSeAuthorized(b);
+            val_tmp = try internal.decode_FiveGProSeAuthorized(b);
             const ptr = try b.create(root.FiveGProSeAuthorized);
             ptr.* = val_tmp;
             return .{ .five_g_pro_se_authorized = ptr };
@@ -385,7 +403,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!HandoverRequest_IEsValue {
         20 => {
             if (b.encoding == .aper) b.alignToByte();
             var val_tmp: root.FiveGProSePC5QoSParameters = undefined;
-            val_tmp = try root.decode_FiveGProSePC5QoSParameters(b);
+            val_tmp = try internal.decode_FiveGProSePC5QoSParameters(b);
             const ptr = try b.create(root.FiveGProSePC5QoSParameters);
             ptr.* = val_tmp;
             return .{ .five_g_pro_se_pc5_qo_s_parameters = ptr };
@@ -393,7 +411,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!HandoverRequest_IEsValue {
         21 => {
             if (b.encoding == .aper) b.alignToByte();
             var val_tmp: root.IABAuthorizationStatus = undefined;
-            val_tmp = try root.decode_IABAuthorizationStatus(b);
+            val_tmp = try internal.decode_IABAuthorizationStatus(b);
             const ptr = try b.create(root.IABAuthorizationStatus);
             ptr.* = val_tmp;
             return .{ .iab_authorization_status = ptr };
@@ -401,7 +419,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!HandoverRequest_IEsValue {
         22 => {
             if (b.encoding == .aper) b.alignToByte();
             var val_tmp: root.DLLBTFailureInformationRequest = undefined;
-            val_tmp = try root.decode_DLLBTFailureInformationRequest(b);
+            val_tmp = try internal.decode_DLLBTFailureInformationRequest(b);
             const ptr = try b.create(root.DLLBTFailureInformationRequest);
             ptr.* = val_tmp;
             return .{ .dllbt_failure_information_request = ptr };
@@ -409,7 +427,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!HandoverRequest_IEsValue {
         23 => {
             if (b.encoding == .aper) b.alignToByte();
             var val_tmp: root.AerialUESubscriptionInformation = undefined;
-            val_tmp = try root.decode_AerialUESubscriptionInformation(b);
+            val_tmp = try internal.decode_AerialUESubscriptionInformation(b);
             const ptr = try b.create(root.AerialUESubscriptionInformation);
             ptr.* = val_tmp;
             return .{ .aerial_ue_subscription_information = ptr };
@@ -417,7 +435,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!HandoverRequest_IEsValue {
         24 => {
             if (b.encoding == .aper) b.alignToByte();
             var val_tmp: root.NRA2XServicesAuthorized = undefined;
-            val_tmp = try root.decode_NRA2XServicesAuthorized(b);
+            val_tmp = try internal.decode_NRA2XServicesAuthorized(b);
             const ptr = try b.create(root.NRA2XServicesAuthorized);
             ptr.* = val_tmp;
             return .{ .nra2_x_services_authorized = ptr };
@@ -425,7 +443,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!HandoverRequest_IEsValue {
         25 => {
             if (b.encoding == .aper) b.alignToByte();
             var val_tmp: root.LTEA2XServicesAuthorized = undefined;
-            val_tmp = try root.decode_LTEA2XServicesAuthorized(b);
+            val_tmp = try internal.decode_LTEA2XServicesAuthorized(b);
             const ptr = try b.create(root.LTEA2XServicesAuthorized);
             ptr.* = val_tmp;
             return .{ .ltea2_x_services_authorized = ptr };
@@ -433,7 +451,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!HandoverRequest_IEsValue {
         26 => {
             if (b.encoding == .aper) b.alignToByte();
             var val_tmp: root.A2XPC5QoSParameters = undefined;
-            val_tmp = try root.decode_A2XPC5QoSParameters(b);
+            val_tmp = try internal.decode_A2XPC5QoSParameters(b);
             const ptr = try b.create(root.A2XPC5QoSParameters);
             ptr.* = val_tmp;
             return .{ .a2_xpc5_qo_s_parameters = ptr };
@@ -441,7 +459,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!HandoverRequest_IEsValue {
         27 => {
             if (b.encoding == .aper) b.alignToByte();
             var val_tmp: root.CellBasedUETrajectoryPrediction = undefined;
-            val_tmp = try root.decode_CellBasedUETrajectoryPrediction(b);
+            val_tmp = try internal.decode_CellBasedUETrajectoryPrediction(b);
             const ptr = try b.create(root.CellBasedUETrajectoryPrediction);
             ptr.* = val_tmp;
             return .{ .cell_based_ue_trajectory_prediction = ptr };
@@ -449,7 +467,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!HandoverRequest_IEsValue {
         28 => {
             if (b.encoding == .aper) b.alignToByte();
             var val_tmp: root.DataCollectionID = undefined;
-            val_tmp = try root.decode_DataCollectionID(b);
+            val_tmp = try internal.decode_DataCollectionID(b);
             const ptr = try b.create(root.DataCollectionID);
             ptr.* = val_tmp;
             return .{ .data_collection_id = ptr };
@@ -457,7 +475,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!HandoverRequest_IEsValue {
         29 => {
             if (b.encoding == .aper) b.alignToByte();
             var val_tmp: root.CandidateRelayUEInfoList = undefined;
-            val_tmp = try root.decode_CandidateRelayUEInfoList(b);
+            val_tmp = try internal.decode_CandidateRelayUEInfoList(b);
             const ptr = try b.create(root.CandidateRelayUEInfoList);
             ptr.* = val_tmp;
             return .{ .candidate_relay_ue_info_list = ptr };
@@ -465,7 +483,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!HandoverRequest_IEsValue {
         30 => {
             if (b.encoding == .aper) b.alignToByte();
             var val_tmp: root.MobileIAB_AuthorizationStatus = undefined;
-            val_tmp = try root.decode_MobileIAB_AuthorizationStatus(b);
+            val_tmp = try internal.decode_MobileIAB_AuthorizationStatus(b);
             const ptr = try b.create(root.MobileIAB_AuthorizationStatus);
             ptr.* = val_tmp;
             return .{ .mobile_iab_authorization_status = ptr };
@@ -473,7 +491,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!HandoverRequest_IEsValue {
         31 => {
             if (b.encoding == .aper) b.alignToByte();
             var val_tmp: root.SLPositioning_Ranging_Services_Info = undefined;
-            val_tmp = try root.decode_SLPositioning_Ranging_Services_Info(b);
+            val_tmp = try internal.decode_SLPositioning_Ranging_Services_Info(b);
             const ptr = try b.create(root.SLPositioning_Ranging_Services_Info);
             ptr.* = val_tmp;
             return .{ .sl_positioning_ranging_services_info = ptr };
@@ -481,7 +499,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!HandoverRequest_IEsValue {
         32 => {
             if (b.encoding == .aper) b.alignToByte();
             var val_tmp: root.LTMHandoverInformationRequest = undefined;
-            val_tmp = try root.decode_LTMHandoverInformationRequest(b);
+            val_tmp = try internal.decode_LTMHandoverInformationRequest(b);
             const ptr = try b.create(root.LTMHandoverInformationRequest);
             ptr.* = val_tmp;
             return .{ .ltm_handover_information_request = ptr };
@@ -489,7 +507,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!HandoverRequest_IEsValue {
         33 => {
             if (b.encoding == .aper) b.alignToByte();
             var val_tmp: root.EarlySyncInformationRequest = undefined;
-            val_tmp = try root.decode_EarlySyncInformationRequest(b);
+            val_tmp = try internal.decode_EarlySyncInformationRequest(b);
             const ptr = try b.create(root.EarlySyncInformationRequest);
             ptr.* = val_tmp;
             return .{ .early_sync_information_request = ptr };
@@ -497,7 +515,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!HandoverRequest_IEsValue {
         34 => {
             if (b.encoding == .aper) b.alignToByte();
             var val_tmp: root.NG_RANTraceID = undefined;
-            val_tmp = try root.decode_NG_RANTraceID(b);
+            val_tmp = try internal.decode_NG_RANTraceID(b);
             const ptr = try b.create(root.NG_RANTraceID);
             ptr.* = val_tmp;
             return .{ .ng_ran_trace_id = ptr };
@@ -505,7 +523,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!HandoverRequest_IEsValue {
         35 => {
             if (b.encoding == .aper) b.alignToByte();
             var val_tmp: root.L3HOLTMInformation = undefined;
-            val_tmp = try root.decode_L3HOLTMInformation(b);
+            val_tmp = try internal.decode_L3HOLTMInformation(b);
             const ptr = try b.create(root.L3HOLTMInformation);
             ptr.* = val_tmp;
             return .{ .l3_holtm_information = ptr };

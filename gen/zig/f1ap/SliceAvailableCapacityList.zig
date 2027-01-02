@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // SliceAvailableCapacityList is a SEQUENCE OF type
 pub const SliceAvailableCapacityList = []root.SliceAvailableCapacityItem;
@@ -11,7 +12,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const SliceAvailableCapacityList) run
     b.setPath("SliceAvailableCapacityList");
     try runtime.encodeList(b, root.SliceAvailableCapacityItem, v.*, 1, root.maxnoofBPLMNsNR, false, struct {
         fn item(enc: *runtime.Encoder, item_val: *const root.SliceAvailableCapacityItem) runtime.Error!void {
-            try root.encode_SliceAvailableCapacityItem(enc, &item_val.*);
+            try internal.encode_SliceAvailableCapacityItem(enc, &item_val.*);
         }
     }.item);
 }
@@ -22,7 +23,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SliceAvailableCapacityList 
     b.setPath("SliceAvailableCapacityList");
     return try runtime.decodeList(b, root.SliceAvailableCapacityItem, 1, root.maxnoofBPLMNsNR, false, struct {
         fn item(dec: *runtime.Decoder) runtime.Error!root.SliceAvailableCapacityItem {
-            return try root.decode_SliceAvailableCapacityItem(dec);
+            return try internal.decode_SliceAvailableCapacityItem(dec);
         }
     }.item);
 }

@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // E_UTRAN_Cell_Identity is a BIT STRING type
 pub const E_UTRAN_Cell_Identity = runtime.BitString;

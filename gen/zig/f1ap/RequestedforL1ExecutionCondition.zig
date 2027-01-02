@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // RequestedforL1ExecutionCondition is a SEQUENCE OF type
 pub const RequestedforL1ExecutionCondition = []root.RequestedforL1ExecutionConditionCandidateCellList_Item;
@@ -11,7 +12,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const RequestedforL1ExecutionConditio
     b.setPath("RequestedforL1ExecutionCondition");
     try runtime.encodeList(b, root.RequestedforL1ExecutionConditionCandidateCellList_Item, v.*, 1, root.maxnoofLTMCells, false, struct {
         fn item(enc: *runtime.Encoder, item_val: *const root.RequestedforL1ExecutionConditionCandidateCellList_Item) runtime.Error!void {
-            try root.encode_RequestedforL1ExecutionConditionCandidateCellList_Item(enc, &item_val.*);
+            try internal.encode_RequestedforL1ExecutionConditionCandidateCellList_Item(enc, &item_val.*);
         }
     }.item);
 }
@@ -22,7 +23,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!RequestedforL1ExecutionCond
     b.setPath("RequestedforL1ExecutionCondition");
     return try runtime.decodeList(b, root.RequestedforL1ExecutionConditionCandidateCellList_Item, 1, root.maxnoofLTMCells, false, struct {
         fn item(dec: *runtime.Decoder) runtime.Error!root.RequestedforL1ExecutionConditionCandidateCellList_Item {
-            return try root.decode_RequestedforL1ExecutionConditionCandidateCellList_Item(dec);
+            return try internal.decode_RequestedforL1ExecutionConditionCandidateCellList_Item(dec);
         }
     }.item);
 }

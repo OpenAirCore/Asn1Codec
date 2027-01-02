@@ -3,6 +3,10 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
+
+pub const InterFreqCarrierFreqInfo_NB_r13_PowerClass14dBm_Offset_r14 = enum(i64) { db_6 = 0, db_3 = 1, db3 = 2, db6 = 3, db9 = 4, db12 = 5, };
+pub const InterFreqCarrierFreqInfo_NB_r13_Ce_AuthorisationOffset_r14 = enum(i64) { db5 = 0, db10 = 1, db15 = 2, db20 = 3, db25 = 4, db30 = 5, db35 = 6, };
 
 // InterFreqCarrierFreqInfo_NB_r13 is a SEQUENCE type
 pub const InterFreqCarrierFreqInfo_NB_r13 = struct {
@@ -10,13 +14,13 @@ pub const InterFreqCarrierFreqInfo_NB_r13 = struct {
     q_rx_lev_min_r13: root.Q_RxLevMin = 0,
     q_qual_min_r13: ?root.Q_QualMin_r9 = null,
     p_max_r13: ?root.P_Max = null,
-    q_offset_freq_r13: root.Q_OffsetRange = @as(root.Q_OffsetRange, 15),
+    q_offset_freq_r13: root.Q_OffsetRange = @as(root.Q_OffsetRange, .db0),
     inter_freq_neigh_cell_list_r13: ?root.InterFreqNeighCellList_NB_r13 = null,
     inter_freq_excluded_cell_list_r13: ?root.InterFreqExcludedCellList_NB_r13 = null,
     multi_band_info_list_r13: ?root.MultiBandInfoList_NB_r13 = null,
     delta_rx_lev_min_v1350: ?i64 = null,
-    power_class14d_bm_offset_r14: ?i64 = null,
-    ce_authorisation_offset_r14: ?i64 = null,
+    power_class14d_bm_offset_r14: ?InterFreqCarrierFreqInfo_NB_r13_PowerClass14dBm_Offset_r14 = null,
+    ce_authorisation_offset_r14: ?InterFreqCarrierFreqInfo_NB_r13_Ce_AuthorisationOffset_r14 = null,
     nsss_rrm_config_r15: ?root.NSSS_RRM_Config_NB_r15 = null,
     inter_freq_neigh_cell_list_v1530: ?root.InterFreqNeighCellList_NB_v1530 = null,
     dl_carrier_freq_v1550: ?root.CarrierFreq_NB_v1550 = null,
@@ -25,20 +29,37 @@ pub const InterFreqCarrierFreqInfo_NB_r13 = struct {
     unknown_extension_raw: runtime.BitString = .{},
     pub fn useTypedExtensions(self: *@This()) void { self.unknown_extension_raw = .{}; }
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
@@ -55,51 +76,51 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const InterFreqCarrierFreqInfo_NB_r13
     try b.encodeBoolean(has_extensions);
     try b.encodeBoolean(v.q_qual_min_r13 != null);
     try b.encodeBoolean(v.p_max_r13 != null);
-    try b.encodeBoolean(v.q_offset_freq_r13 != @as(root.Q_OffsetRange, 15));
+    try b.encodeBoolean(v.q_offset_freq_r13 != @as(root.Q_OffsetRange, .db0));
     try b.encodeBoolean(v.inter_freq_neigh_cell_list_r13 != null);
     try b.encodeBoolean(v.inter_freq_excluded_cell_list_r13 != null);
     try b.encodeBoolean(v.multi_band_info_list_r13 != null);
     b.setPath("InterFreqCarrierFreqInfo_NB_r13.dl-CarrierFreq-r13");
-    try root.encode_CarrierFreq_NB_r13(b, &v.dl_carrier_freq_r13);
+    try internal.encode_CarrierFreq_NB_r13(b, &v.dl_carrier_freq_r13);
     b.setPath("InterFreqCarrierFreqInfo_NB_r13.q-RxLevMin-r13");
-    try root.encode_Q_RxLevMin(b, &v.q_rx_lev_min_r13);
+    try internal.encode_Q_RxLevMin(b, &v.q_rx_lev_min_r13);
     if (v.q_qual_min_r13 != null) {
         b.setPath("InterFreqCarrierFreqInfo_NB_r13.q-QualMin-r13");
         if (v.q_qual_min_r13) |*val| {
             runtime.ignore(val);
-            try root.encode_Q_QualMin_r9(b, &val.*);
+            try internal.encode_Q_QualMin_r9(b, &val.*);
         }
     }
     if (v.p_max_r13 != null) {
         b.setPath("InterFreqCarrierFreqInfo_NB_r13.p-Max-r13");
         if (v.p_max_r13) |*val| {
             runtime.ignore(val);
-            try root.encode_P_Max(b, &val.*);
+            try internal.encode_P_Max(b, &val.*);
         }
     }
-    if (v.q_offset_freq_r13 != @as(root.Q_OffsetRange, 15)) {
+    if (v.q_offset_freq_r13 != @as(root.Q_OffsetRange, .db0)) {
         b.setPath("InterFreqCarrierFreqInfo_NB_r13.q-OffsetFreq-r13");
-        try root.encode_Q_OffsetRange(b, &v.q_offset_freq_r13);
+        try internal.encode_Q_OffsetRange(b, &v.q_offset_freq_r13);
     }
     if (v.inter_freq_neigh_cell_list_r13 != null) {
         b.setPath("InterFreqCarrierFreqInfo_NB_r13.interFreqNeighCellList-r13");
         if (v.inter_freq_neigh_cell_list_r13) |*val| {
             runtime.ignore(val);
-            try root.encode_InterFreqNeighCellList_NB_r13(b, &val.*);
+            try internal.encode_InterFreqNeighCellList_NB_r13(b, &val.*);
         }
     }
     if (v.inter_freq_excluded_cell_list_r13 != null) {
         b.setPath("InterFreqCarrierFreqInfo_NB_r13.interFreqExcludedCellList-r13");
         if (v.inter_freq_excluded_cell_list_r13) |*val| {
             runtime.ignore(val);
-            try root.encode_InterFreqExcludedCellList_NB_r13(b, &val.*);
+            try internal.encode_InterFreqExcludedCellList_NB_r13(b, &val.*);
         }
     }
     if (v.multi_band_info_list_r13 != null) {
         b.setPath("InterFreqCarrierFreqInfo_NB_r13.multiBandInfoList-r13");
         if (v.multi_band_info_list_r13) |*val| {
             runtime.ignore(val);
-            try root.encode_MultiBandInfoList_NB_r13(b, &val.*);
+            try internal.encode_MultiBandInfoList_NB_r13(b, &val.*);
         }
     }
     if (has_extensions) {
@@ -151,14 +172,16 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const InterFreqCarrierFreqInfo_NB_r13
                 group_payload_1.setPath("InterFreqCarrierFreqInfo_NB_r13.powerClass14dBm-Offset-r14");
                 if (v.power_class14d_bm_offset_r14) |*val| {
                     runtime.ignore(val);
-                    try group_payload_1.encodeEnumerated(@as(i64, val.*), 6);
+                    const _enum_int_1389: i64 = @intFromEnum(val.*);
+                    try group_payload_1.encodeEnumerated(_enum_int_1389, 6);
                 }
             }
             if (v.ce_authorisation_offset_r14 != null) {
                 group_payload_1.setPath("InterFreqCarrierFreqInfo_NB_r13.ce-AuthorisationOffset-r14");
                 if (v.ce_authorisation_offset_r14) |*val| {
                     runtime.ignore(val);
-                    try group_payload_1.encodeEnumerated(@as(i64, val.*), 7);
+                    const _enum_int_1390: i64 = @intFromEnum(val.*);
+                    try group_payload_1.encodeEnumerated(_enum_int_1390, 7);
                 }
             }
             const _group_bytes = group_payload_1.bytes();
@@ -180,14 +203,14 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const InterFreqCarrierFreqInfo_NB_r13
                 group_payload_2.setPath("InterFreqCarrierFreqInfo_NB_r13.nsss-RRM-Config-r15");
                 if (v.nsss_rrm_config_r15) |*val| {
                     runtime.ignore(val);
-                    try root.encode_NSSS_RRM_Config_NB_r15(group_payload_2, &val.*);
+                    try internal.encode_NSSS_RRM_Config_NB_r15(group_payload_2, &val.*);
                 }
             }
             if (v.inter_freq_neigh_cell_list_v1530 != null) {
                 group_payload_2.setPath("InterFreqCarrierFreqInfo_NB_r13.interFreqNeighCellList-v1530");
                 if (v.inter_freq_neigh_cell_list_v1530) |*val| {
                     runtime.ignore(val);
-                    try root.encode_InterFreqNeighCellList_NB_v1530(group_payload_2, &val.*);
+                    try internal.encode_InterFreqNeighCellList_NB_v1530(group_payload_2, &val.*);
                 }
             }
             const _group_bytes = group_payload_2.bytes();
@@ -208,7 +231,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const InterFreqCarrierFreqInfo_NB_r13
                 group_payload_3.setPath("InterFreqCarrierFreqInfo_NB_r13.dl-CarrierFreq-v1550");
                 if (v.dl_carrier_freq_v1550) |*val| {
                     runtime.ignore(val);
-                    try root.encode_CarrierFreq_NB_v1550(group_payload_3, &val.*);
+                    try internal.encode_CarrierFreq_NB_v1550(group_payload_3, &val.*);
                 }
             }
             const _group_bytes = group_payload_3.bytes();
@@ -229,7 +252,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const InterFreqCarrierFreqInfo_NB_r13
                 group_payload_4.setPath("InterFreqCarrierFreqInfo_NB_r13.interFreqNeighCellList-v1910");
                 if (v.inter_freq_neigh_cell_list_v1910) |*val| {
                     runtime.ignore(val);
-                    try root.encode_InterFreqNeighCellList_NB_v1910(group_payload_4, &val.*);
+                    try internal.encode_InterFreqNeighCellList_NB_v1910(group_payload_4, &val.*);
                 }
             }
             const _group_bytes = group_payload_4.bytes();
@@ -264,42 +287,42 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!InterFreqCarrierFreqInfo_NB
     const _p_6 = try b.decodeBoolean();
     const _p_7 = try b.decodeBoolean();
     b.setPath("InterFreqCarrierFreqInfo_NB_r13.dl-CarrierFreq-r13");
-    v.dl_carrier_freq_r13 = try root.decode_CarrierFreq_NB_r13(b);
+    v.dl_carrier_freq_r13 = try internal.decode_CarrierFreq_NB_r13(b);
     b.setPath("InterFreqCarrierFreqInfo_NB_r13.q-RxLevMin-r13");
-    v.q_rx_lev_min_r13 = try root.decode_Q_RxLevMin(b);
+    v.q_rx_lev_min_r13 = try internal.decode_Q_RxLevMin(b);
     if (_p_2) {
         b.setPath("InterFreqCarrierFreqInfo_NB_r13.q-QualMin-r13");
-        v.q_qual_min_r13 = try root.decode_Q_QualMin_r9(b);
+        v.q_qual_min_r13 = try internal.decode_Q_QualMin_r9(b);
     } else {
         v.q_qual_min_r13 = null;
     }
     if (_p_3) {
         b.setPath("InterFreqCarrierFreqInfo_NB_r13.p-Max-r13");
-        v.p_max_r13 = try root.decode_P_Max(b);
+        v.p_max_r13 = try internal.decode_P_Max(b);
     } else {
         v.p_max_r13 = null;
     }
     if (_p_4) {
         b.setPath("InterFreqCarrierFreqInfo_NB_r13.q-OffsetFreq-r13");
-        v.q_offset_freq_r13 = try root.decode_Q_OffsetRange(b);
+        v.q_offset_freq_r13 = try internal.decode_Q_OffsetRange(b);
     } else {
-        v.q_offset_freq_r13 = @as(root.Q_OffsetRange, 15);
+        v.q_offset_freq_r13 = @as(root.Q_OffsetRange, .db0);
     }
     if (_p_5) {
         b.setPath("InterFreqCarrierFreqInfo_NB_r13.interFreqNeighCellList-r13");
-        v.inter_freq_neigh_cell_list_r13 = try root.decode_InterFreqNeighCellList_NB_r13(b);
+        v.inter_freq_neigh_cell_list_r13 = try internal.decode_InterFreqNeighCellList_NB_r13(b);
     } else {
         v.inter_freq_neigh_cell_list_r13 = null;
     }
     if (_p_6) {
         b.setPath("InterFreqCarrierFreqInfo_NB_r13.interFreqExcludedCellList-r13");
-        v.inter_freq_excluded_cell_list_r13 = try root.decode_InterFreqExcludedCellList_NB_r13(b);
+        v.inter_freq_excluded_cell_list_r13 = try internal.decode_InterFreqExcludedCellList_NB_r13(b);
     } else {
         v.inter_freq_excluded_cell_list_r13 = null;
     }
     if (_p_7) {
         b.setPath("InterFreqCarrierFreqInfo_NB_r13.multiBandInfoList-r13");
-        v.multi_band_info_list_r13 = try root.decode_MultiBandInfoList_NB_r13(b);
+        v.multi_band_info_list_r13 = try internal.decode_MultiBandInfoList_NB_r13(b);
     } else {
         v.multi_band_info_list_r13 = null;
     }
@@ -346,13 +369,13 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!InterFreqCarrierFreqInfo_NB
                     const p_1 = try payload.decodeBoolean();
                     if (p_0) {
                         payload.setPath("InterFreqCarrierFreqInfo_NB_r13.powerClass14dBm-Offset-r14");
-                        v.power_class14d_bm_offset_r14 = try payload.decodeEnumerated(6);
+                        v.power_class14d_bm_offset_r14 = @enumFromInt(try payload.decodeEnumerated(6));
                     } else {
                         v.power_class14d_bm_offset_r14 = null;
                     }
                     if (p_1) {
                         payload.setPath("InterFreqCarrierFreqInfo_NB_r13.ce-AuthorisationOffset-r14");
-                        v.ce_authorisation_offset_r14 = try payload.decodeEnumerated(7);
+                        v.ce_authorisation_offset_r14 = @enumFromInt(try payload.decodeEnumerated(7));
                     } else {
                         v.ce_authorisation_offset_r14 = null;
                     }
@@ -362,13 +385,13 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!InterFreqCarrierFreqInfo_NB
                     const p_1 = try payload.decodeBoolean();
                     if (p_0) {
                         payload.setPath("InterFreqCarrierFreqInfo_NB_r13.nsss-RRM-Config-r15");
-                        v.nsss_rrm_config_r15 = try root.decode_NSSS_RRM_Config_NB_r15(payload);
+                        v.nsss_rrm_config_r15 = try internal.decode_NSSS_RRM_Config_NB_r15(payload);
                     } else {
                         v.nsss_rrm_config_r15 = null;
                     }
                     if (p_1) {
                         payload.setPath("InterFreqCarrierFreqInfo_NB_r13.interFreqNeighCellList-v1530");
-                        v.inter_freq_neigh_cell_list_v1530 = try root.decode_InterFreqNeighCellList_NB_v1530(payload);
+                        v.inter_freq_neigh_cell_list_v1530 = try internal.decode_InterFreqNeighCellList_NB_v1530(payload);
                     } else {
                         v.inter_freq_neigh_cell_list_v1530 = null;
                     }
@@ -377,7 +400,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!InterFreqCarrierFreqInfo_NB
                     const p_0 = try payload.decodeBoolean();
                     if (p_0) {
                         payload.setPath("InterFreqCarrierFreqInfo_NB_r13.dl-CarrierFreq-v1550");
-                        v.dl_carrier_freq_v1550 = try root.decode_CarrierFreq_NB_v1550(payload);
+                        v.dl_carrier_freq_v1550 = try internal.decode_CarrierFreq_NB_v1550(payload);
                     } else {
                         v.dl_carrier_freq_v1550 = null;
                     }
@@ -386,7 +409,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!InterFreqCarrierFreqInfo_NB
                     const p_0 = try payload.decodeBoolean();
                     if (p_0) {
                         payload.setPath("InterFreqCarrierFreqInfo_NB_r13.interFreqNeighCellList-v1910");
-                        v.inter_freq_neigh_cell_list_v1910 = try root.decode_InterFreqNeighCellList_NB_v1910(payload);
+                        v.inter_freq_neigh_cell_list_v1910 = try internal.decode_InterFreqNeighCellList_NB_v1910(payload);
                     } else {
                         v.inter_freq_neigh_cell_list_v1910 = null;
                     }

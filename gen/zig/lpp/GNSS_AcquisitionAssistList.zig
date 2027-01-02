@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // GNSS_AcquisitionAssistList is a SEQUENCE OF type
 pub const GNSS_AcquisitionAssistList = []root.GNSS_AcquisitionAssistElement;
@@ -11,7 +12,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const GNSS_AcquisitionAssistList) run
     b.setPath("GNSS_AcquisitionAssistList");
     try runtime.encodeList(b, root.GNSS_AcquisitionAssistElement, v.*, 1, 64, false, struct {
         fn item(enc: *runtime.Encoder, item_val: *const root.GNSS_AcquisitionAssistElement) runtime.Error!void {
-            try root.encode_GNSS_AcquisitionAssistElement(enc, &item_val.*);
+            try internal.encode_GNSS_AcquisitionAssistElement(enc, &item_val.*);
         }
     }.item);
 }
@@ -22,7 +23,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!GNSS_AcquisitionAssistList 
     b.setPath("GNSS_AcquisitionAssistList");
     return try runtime.decodeList(b, root.GNSS_AcquisitionAssistElement, 1, 64, false, struct {
         fn item(dec: *runtime.Decoder) runtime.Error!root.GNSS_AcquisitionAssistElement {
-            return try root.decode_GNSS_AcquisitionAssistElement(dec);
+            return try internal.decode_GNSS_AcquisitionAssistElement(dec);
         }
     }.item);
 }

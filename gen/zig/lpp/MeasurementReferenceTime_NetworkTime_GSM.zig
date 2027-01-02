@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // MeasurementReferenceTime_NetworkTime_GSM is a SEQUENCE type
 pub const MeasurementReferenceTime_NetworkTime_GSM = struct {
@@ -15,20 +16,37 @@ pub const MeasurementReferenceTime_NetworkTime_GSM = struct {
     unknown_extension_raw: runtime.BitString = .{},
     pub fn useTypedExtensions(self: *@This()) void { self.unknown_extension_raw = .{}; }
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
@@ -46,11 +64,11 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const MeasurementReferenceTime_Networ
         b.setPath("MeasurementReferenceTime_NetworkTime_GSM.cellGlobalId");
         if (v.cell_global_id) |*val| {
             runtime.ignore(val);
-            try root.encode_CellGlobalIdGERAN(b, &val.*);
+            try internal.encode_CellGlobalIdGERAN(b, &val.*);
         }
     }
     b.setPath("MeasurementReferenceTime_NetworkTime_GSM.referenceFrame");
-    try root.encode_MeasurementReferenceTime_NetworkTime_GSM_ReferenceFrame(b, &v.reference_frame);
+    try internal.encode_MeasurementReferenceTime_NetworkTime_GSM_ReferenceFrame(b, &v.reference_frame);
     if (v.delta_gnss_tod != null) {
         b.setPath("MeasurementReferenceTime_NetworkTime_GSM.deltaGNSS-TOD");
         if (v.delta_gnss_tod) |*val| {
@@ -97,12 +115,12 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!MeasurementReferenceTime_Ne
     v.bsic = try b.decodeConstrainedInt(0, 63);
     if (_p_2) {
         b.setPath("MeasurementReferenceTime_NetworkTime_GSM.cellGlobalId");
-        v.cell_global_id = try root.decode_CellGlobalIdGERAN(b);
+        v.cell_global_id = try internal.decode_CellGlobalIdGERAN(b);
     } else {
         v.cell_global_id = null;
     }
     b.setPath("MeasurementReferenceTime_NetworkTime_GSM.referenceFrame");
-    v.reference_frame = try root.decode_MeasurementReferenceTime_NetworkTime_GSM_ReferenceFrame(b);
+    v.reference_frame = try internal.decode_MeasurementReferenceTime_NetworkTime_GSM_ReferenceFrame(b);
     if (_p_4) {
         b.setPath("MeasurementReferenceTime_NetworkTime_GSM.deltaGNSS-TOD");
         v.delta_gnss_tod = try b.decodeConstrainedInt(0, 127);

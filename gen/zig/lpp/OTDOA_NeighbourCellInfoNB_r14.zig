@@ -3,6 +3,10 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
+
+pub const OTDOA_NeighbourCellInfoNB_r14_Eutra_NumCRS_Ports_r14 = enum(i64) { ports_1_or_2 = 0, ports_4 = 1, _, };
+pub const OTDOA_NeighbourCellInfoNB_r14_Otdoa_SIB1_NB_repetitions_r14 = enum(i64) { r4 = 0, r8 = 1, r16 = 2, };
 
 // OTDOA_NeighbourCellInfoNB_r14 is a SEQUENCE type
 pub const OTDOA_NeighbourCellInfoNB_r14 = struct {
@@ -10,8 +14,8 @@ pub const OTDOA_NeighbourCellInfoNB_r14 = struct {
     cell_global_id_nb_r14: ?root.ECGI = null,
     carrier_freq_r14: ?root.CarrierFreq_NB_r14 = null,
     earfcn_r14: ?root.ARFCN_ValueEUTRA_r14 = null,
-    eutra_num_crs_ports_r14: ?i64 = null,
-    otdoa_sib1_nb_repetitions_r14: ?i64 = null,
+    eutra_num_crs_ports_r14: ?OTDOA_NeighbourCellInfoNB_r14_Eutra_NumCRS_Ports_r14 = null,
+    otdoa_sib1_nb_repetitions_r14: ?OTDOA_NeighbourCellInfoNB_r14_Otdoa_SIB1_NB_repetitions_r14 = null,
     nprs_info_r14: ?root.PRS_Info_NB_r14 = null,
     nprs_slot_number_offset_r14: ?i64 = null,
     nprs_sfn_offset_r14: ?i64 = null,
@@ -25,20 +29,37 @@ pub const OTDOA_NeighbourCellInfoNB_r14 = struct {
     unknown_extension_raw: runtime.BitString = .{},
     pub fn useTypedExtensions(self: *@This()) void { self.unknown_extension_raw = .{}; }
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
@@ -72,33 +93,34 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const OTDOA_NeighbourCellInfoNB_r14) 
         b.setPath("OTDOA_NeighbourCellInfoNB_r14.cellGlobalIdNB-r14");
         if (v.cell_global_id_nb_r14) |*val| {
             runtime.ignore(val);
-            try root.encode_ECGI(b, &val.*);
+            try internal.encode_ECGI(b, &val.*);
         }
     }
     if (v.carrier_freq_r14 != null) {
         b.setPath("OTDOA_NeighbourCellInfoNB_r14.carrierFreq-r14");
         if (v.carrier_freq_r14) |*val| {
             runtime.ignore(val);
-            try root.encode_CarrierFreq_NB_r14(b, &val.*);
+            try internal.encode_CarrierFreq_NB_r14(b, &val.*);
         }
     }
     if (v.earfcn_r14 != null) {
         b.setPath("OTDOA_NeighbourCellInfoNB_r14.earfcn-r14");
         if (v.earfcn_r14) |*val| {
             runtime.ignore(val);
-            try root.encode_ARFCN_ValueEUTRA_r14(b, &val.*);
+            try internal.encode_ARFCN_ValueEUTRA_r14(b, &val.*);
         }
     }
     if (v.eutra_num_crs_ports_r14 != null) {
         b.setPath("OTDOA_NeighbourCellInfoNB_r14.eutra-NumCRS-Ports-r14");
         if (v.eutra_num_crs_ports_r14) |*val| {
             runtime.ignore(val);
-            if (val.* < 2) {
+            const _enum_int_376: i64 = @intFromEnum(val.*);
+            if (_enum_int_376 < 2) {
                 try b.encodeBoolean(false);
-                try b.encodeConstrainedInt(@as(i64, val.*), 0, 1);
+                try b.encodeConstrainedInt(_enum_int_376, 0, 1);
             } else {
                 try b.encodeBoolean(true);
-                try b.encodeNormallySmallLength(@as(i64, val.*) - 2);
+                try b.encodeNormallySmallLength(_enum_int_376 - 2);
             }
         }
     }
@@ -106,14 +128,15 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const OTDOA_NeighbourCellInfoNB_r14) 
         b.setPath("OTDOA_NeighbourCellInfoNB_r14.otdoa-SIB1-NB-repetitions-r14");
         if (v.otdoa_sib1_nb_repetitions_r14) |*val| {
             runtime.ignore(val);
-            try b.encodeEnumerated(@as(i64, val.*), 3);
+            const _enum_int_377: i64 = @intFromEnum(val.*);
+            try b.encodeEnumerated(_enum_int_377, 3);
         }
     }
     if (v.nprs_info_r14 != null) {
         b.setPath("OTDOA_NeighbourCellInfoNB_r14.nprsInfo-r14");
         if (v.nprs_info_r14) |*val| {
             runtime.ignore(val);
-            try root.encode_PRS_Info_NB_r14(b, &val.*);
+            try internal.encode_PRS_Info_NB_r14(b, &val.*);
         }
     }
     if (v.nprs_slot_number_offset_r14 != null) {
@@ -185,7 +208,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const OTDOA_NeighbourCellInfoNB_r14) 
                 group_payload_0.setPath("OTDOA_NeighbourCellInfoNB_r14.nprsInfo-Type2-v1470");
                 if (v.nprs_info_type2_v1470) |*val| {
                     runtime.ignore(val);
-                    try root.encode_PRS_Info_NB_r14(group_payload_0, &val.*);
+                    try internal.encode_PRS_Info_NB_r14(group_payload_0, &val.*);
                 }
             }
             const _group_bytes = group_payload_0.bytes();
@@ -206,7 +229,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const OTDOA_NeighbourCellInfoNB_r14) 
                 group_payload_1.setPath("OTDOA_NeighbourCellInfoNB_r14.tdd-config-r15");
                 if (v.tdd_config_r15) |*val| {
                     runtime.ignore(val);
-                    try root.encode_TDD_Config_v1520(group_payload_1, &val.*);
+                    try internal.encode_TDD_Config_v1520(group_payload_1, &val.*);
                 }
             }
             const _group_bytes = group_payload_1.bytes();
@@ -255,43 +278,44 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!OTDOA_NeighbourCellInfoNB_r
     }
     if (_p_1) {
         b.setPath("OTDOA_NeighbourCellInfoNB_r14.cellGlobalIdNB-r14");
-        v.cell_global_id_nb_r14 = try root.decode_ECGI(b);
+        v.cell_global_id_nb_r14 = try internal.decode_ECGI(b);
     } else {
         v.cell_global_id_nb_r14 = null;
     }
     if (_p_2) {
         b.setPath("OTDOA_NeighbourCellInfoNB_r14.carrierFreq-r14");
-        v.carrier_freq_r14 = try root.decode_CarrierFreq_NB_r14(b);
+        v.carrier_freq_r14 = try internal.decode_CarrierFreq_NB_r14(b);
     } else {
         v.carrier_freq_r14 = null;
     }
     if (_p_3) {
         b.setPath("OTDOA_NeighbourCellInfoNB_r14.earfcn-r14");
-        v.earfcn_r14 = try root.decode_ARFCN_ValueEUTRA_r14(b);
+        v.earfcn_r14 = try internal.decode_ARFCN_ValueEUTRA_r14(b);
     } else {
         v.earfcn_r14 = null;
     }
     if (_p_4) {
         b.setPath("OTDOA_NeighbourCellInfoNB_r14.eutra-NumCRS-Ports-r14");
-        const _ext_val_93 = try b.decodeBoolean();
-        if (_ext_val_93) {
-            const _ns_val_94 = try b.decodeNormallySmallLength();
-            v.eutra_num_crs_ports_r14 = 2 + _ns_val_94;
+        const _ext_val_378 = try b.decodeBoolean();
+        if (_ext_val_378) {
+            const _ns_val_379 = try b.decodeNormallySmallLength();
+            const _enum_raw_380 = std.math.add(i64, 2, _ns_val_379) catch return b.fail(error.ConstraintViolation);
+            v.eutra_num_crs_ports_r14 = @enumFromInt(_enum_raw_380);
         } else {
-            v.eutra_num_crs_ports_r14 = try b.decodeConstrainedInt(0, 1);
+            v.eutra_num_crs_ports_r14 = @enumFromInt(try b.decodeConstrainedInt(0, 1));
         }
     } else {
         v.eutra_num_crs_ports_r14 = null;
     }
     if (_p_5) {
         b.setPath("OTDOA_NeighbourCellInfoNB_r14.otdoa-SIB1-NB-repetitions-r14");
-        v.otdoa_sib1_nb_repetitions_r14 = try b.decodeEnumerated(3);
+        v.otdoa_sib1_nb_repetitions_r14 = @enumFromInt(try b.decodeEnumerated(3));
     } else {
         v.otdoa_sib1_nb_repetitions_r14 = null;
     }
     if (_p_6) {
         b.setPath("OTDOA_NeighbourCellInfoNB_r14.nprsInfo-r14");
-        v.nprs_info_r14 = try root.decode_PRS_Info_NB_r14(b);
+        v.nprs_info_r14 = try internal.decode_PRS_Info_NB_r14(b);
     } else {
         v.nprs_info_r14 = null;
     }
@@ -359,7 +383,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!OTDOA_NeighbourCellInfoNB_r
                     const p_0 = try payload.decodeBoolean();
                     if (p_0) {
                         payload.setPath("OTDOA_NeighbourCellInfoNB_r14.nprsInfo-Type2-v1470");
-                        v.nprs_info_type2_v1470 = try root.decode_PRS_Info_NB_r14(payload);
+                        v.nprs_info_type2_v1470 = try internal.decode_PRS_Info_NB_r14(payload);
                     } else {
                         v.nprs_info_type2_v1470 = null;
                     }
@@ -368,7 +392,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!OTDOA_NeighbourCellInfoNB_r
                     const p_0 = try payload.decodeBoolean();
                     if (p_0) {
                         payload.setPath("OTDOA_NeighbourCellInfoNB_r14.tdd-config-r15");
-                        v.tdd_config_r15 = try root.decode_TDD_Config_v1520(payload);
+                        v.tdd_config_r15 = try internal.decode_TDD_Config_v1520(payload);
                     } else {
                         v.tdd_config_r15 = null;
                     }

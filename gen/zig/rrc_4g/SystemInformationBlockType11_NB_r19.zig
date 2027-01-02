@@ -3,12 +3,15 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
+
+pub const SystemInformationBlockType11_NB_r19_WarningMessageSegmentType_r19 = enum(i64) { not_last_segment = 0, last_segment = 1, };
 
 // SystemInformationBlockType11_NB_r19 is a SEQUENCE type
 pub const SystemInformationBlockType11_NB_r19 = struct {
     message_identifier_r19: runtime.BitString = .{},
     serial_number_r19: runtime.BitString = .{},
-    warning_message_segment_type_r19: i64 = 0,
+    warning_message_segment_type_r19: SystemInformationBlockType11_NB_r19_WarningMessageSegmentType_r19 = @as(SystemInformationBlockType11_NB_r19_WarningMessageSegmentType_r19, .not_last_segment),
     warning_message_segment_number_r19: i64 = 0,
     warning_message_segment_r19: []u8 = &.{},
     data_coding_scheme_r19: ?[]u8 = null,
@@ -18,20 +21,37 @@ pub const SystemInformationBlockType11_NB_r19 = struct {
     unknown_extension_raw: runtime.BitString = .{},
     pub fn useTypedExtensions(self: *@This()) void { self.unknown_extension_raw = .{}; }
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
@@ -47,7 +67,8 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const SystemInformationBlockType11_NB
     b.setPath("SystemInformationBlockType11_NB_r19.serialNumber-r19");
     try b.encodeBitString((v.serial_number_r19).data, 16, 16, 16);
     b.setPath("SystemInformationBlockType11_NB_r19.warningMessageSegmentType-r19");
-    try b.encodeEnumerated(@as(i64, v.warning_message_segment_type_r19), 2);
+    const _enum_int_1391: i64 = @intFromEnum(v.warning_message_segment_type_r19);
+    try b.encodeEnumerated(_enum_int_1391, 2);
     b.setPath("SystemInformationBlockType11_NB_r19.warningMessageSegmentNumber-r19");
     try b.encodeConstrainedInt(@as(i64, v.warning_message_segment_number_r19), 0, 63);
     b.setPath("SystemInformationBlockType11_NB_r19.warningMessageSegment-r19");
@@ -112,7 +133,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SystemInformationBlockType1
     b.setPath("SystemInformationBlockType11_NB_r19.serialNumber-r19");
     v.serial_number_r19 = try b.decodeBitString(16, 16);
     b.setPath("SystemInformationBlockType11_NB_r19.warningMessageSegmentType-r19");
-    v.warning_message_segment_type_r19 = try b.decodeEnumerated(2);
+    v.warning_message_segment_type_r19 = @enumFromInt(try b.decodeEnumerated(2));
     b.setPath("SystemInformationBlockType11_NB_r19.warningMessageSegmentNumber-r19");
     v.warning_message_segment_number_r19 = try b.decodeConstrainedInt(0, 63);
     b.setPath("SystemInformationBlockType11_NB_r19.warningMessageSegment-r19");

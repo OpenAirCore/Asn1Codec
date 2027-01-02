@@ -3,32 +3,53 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
+
+pub const BandSidelinkPC5_r16_Csi_ReportSidelink_r16_Csi_RS_PortsSidelink_r16 = enum(i64) { p1 = 0, p2 = 1, };
 
 // BandSidelinkPC5_r16_Csi_ReportSidelink_r16 is a SEQUENCE type
 pub const BandSidelinkPC5_r16_Csi_ReportSidelink_r16 = struct {
-    csi_rs_ports_sidelink_r16: i64 = 0,
+    csi_rs_ports_sidelink_r16: BandSidelinkPC5_r16_Csi_ReportSidelink_r16_Csi_RS_PortsSidelink_r16 = @as(BandSidelinkPC5_r16_Csi_ReportSidelink_r16_Csi_RS_PortsSidelink_r16, .p1),
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const BandSidelinkPC5_r16_Csi_ReportSidelink_r16) runtime.Error!void {
     b.setPath("BandSidelinkPC5_r16_Csi_ReportSidelink_r16");
     b.setPath("BandSidelinkPC5_r16_Csi_ReportSidelink_r16.csi-RS-PortsSidelink-r16");
-    try b.encodeEnumerated(@as(i64, v.csi_rs_ports_sidelink_r16), 2);
+    const _enum_int_2351: i64 = @intFromEnum(v.csi_rs_ports_sidelink_r16);
+    try b.encodeEnumerated(_enum_int_2351, 2);
 }
 
 pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!BandSidelinkPC5_r16_Csi_ReportSidelink_r16 {
@@ -37,7 +58,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!BandSidelinkPC5_r16_Csi_Rep
     b.setPath("BandSidelinkPC5_r16_Csi_ReportSidelink_r16");
     var v: BandSidelinkPC5_r16_Csi_ReportSidelink_r16 = .{};
     b.setPath("BandSidelinkPC5_r16_Csi_ReportSidelink_r16.csi-RS-PortsSidelink-r16");
-    v.csi_rs_ports_sidelink_r16 = try b.decodeEnumerated(2);
+    v.csi_rs_ports_sidelink_r16 = @enumFromInt(try b.decodeEnumerated(2));
     return v;
 }
 

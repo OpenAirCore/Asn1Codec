@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // ConfigRestrictModReqSCG is a SEQUENCE type
 pub const ConfigRestrictModReqSCG = struct {
@@ -18,20 +19,37 @@ pub const ConfigRestrictModReqSCG = struct {
     unknown_extension_raw: runtime.BitString = .{},
     pub fn useTypedExtensions(self: *@This()) void { self.unknown_extension_raw = .{}; }
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
@@ -51,14 +69,14 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const ConfigRestrictModReqSCG) runtim
         b.setPath("ConfigRestrictModReqSCG.requestedBC-MRDC");
         if (v.requested_bc_mrdc) |*val| {
             runtime.ignore(val);
-            try root.encode_BandCombinationInfoSN(b, &val.*);
+            try internal.encode_BandCombinationInfoSN(b, &val.*);
         }
     }
     if (v.requested_p_max_fr1 != null) {
         b.setPath("ConfigRestrictModReqSCG.requestedP-MaxFR1");
         if (v.requested_p_max_fr1) |*val| {
             runtime.ignore(val);
-            try root.encode_P_Max(b, &val.*);
+            try internal.encode_P_Max(b, &val.*);
         }
     }
     if (has_extensions) {
@@ -96,7 +114,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const ConfigRestrictModReqSCG) runtim
                 group_payload_0.setPath("ConfigRestrictModReqSCG.requestedP-MaxEUTRA");
                 if (v.requested_p_max_eutra) |*val| {
                     runtime.ignore(val);
-                    try root.encode_P_Max(group_payload_0, &val.*);
+                    try internal.encode_P_Max(group_payload_0, &val.*);
                 }
             }
             const _group_bytes = group_payload_0.bytes();
@@ -120,7 +138,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const ConfigRestrictModReqSCG) runtim
                 group_payload_1.setPath("ConfigRestrictModReqSCG.requestedP-MaxFR2-r16");
                 if (v.requested_p_max_fr2_r16) |*val| {
                     runtime.ignore(val);
-                    try root.encode_P_Max(group_payload_1, &val.*);
+                    try internal.encode_P_Max(group_payload_1, &val.*);
                 }
             }
             if (v.requested_max_inter_freq_meas_id_scg_r16 != null) {
@@ -141,7 +159,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const ConfigRestrictModReqSCG) runtim
                 group_payload_1.setPath("ConfigRestrictModReqSCG.requestedToffset-r16");
                 if (v.requested_toffset_r16) |*val| {
                     runtime.ignore(val);
-                    try root.encode_T_Offset_r16(group_payload_1, &val.*);
+                    try internal.encode_T_Offset_r16(group_payload_1, &val.*);
                 }
             }
             const _group_bytes = group_payload_1.bytes();
@@ -173,13 +191,13 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!ConfigRestrictModReqSCG {
     const _p_1 = try b.decodeBoolean();
     if (_p_0) {
         b.setPath("ConfigRestrictModReqSCG.requestedBC-MRDC");
-        v.requested_bc_mrdc = try root.decode_BandCombinationInfoSN(b);
+        v.requested_bc_mrdc = try internal.decode_BandCombinationInfoSN(b);
     } else {
         v.requested_bc_mrdc = null;
     }
     if (_p_1) {
         b.setPath("ConfigRestrictModReqSCG.requestedP-MaxFR1");
-        v.requested_p_max_fr1 = try root.decode_P_Max(b);
+        v.requested_p_max_fr1 = try internal.decode_P_Max(b);
     } else {
         v.requested_p_max_fr1 = null;
     }
@@ -222,7 +240,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!ConfigRestrictModReqSCG {
                     }
                     if (p_1) {
                         payload.setPath("ConfigRestrictModReqSCG.requestedP-MaxEUTRA");
-                        v.requested_p_max_eutra = try root.decode_P_Max(payload);
+                        v.requested_p_max_eutra = try internal.decode_P_Max(payload);
                     } else {
                         v.requested_p_max_eutra = null;
                     }
@@ -234,7 +252,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!ConfigRestrictModReqSCG {
                     const p_3 = try payload.decodeBoolean();
                     if (p_0) {
                         payload.setPath("ConfigRestrictModReqSCG.requestedP-MaxFR2-r16");
-                        v.requested_p_max_fr2_r16 = try root.decode_P_Max(payload);
+                        v.requested_p_max_fr2_r16 = try internal.decode_P_Max(payload);
                     } else {
                         v.requested_p_max_fr2_r16 = null;
                     }
@@ -252,7 +270,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!ConfigRestrictModReqSCG {
                     }
                     if (p_3) {
                         payload.setPath("ConfigRestrictModReqSCG.requestedToffset-r16");
-                        v.requested_toffset_r16 = try root.decode_T_Offset_r16(payload);
+                        v.requested_toffset_r16 = try internal.decode_T_Offset_r16(payload);
                     } else {
                         v.requested_toffset_r16 = null;
                     }

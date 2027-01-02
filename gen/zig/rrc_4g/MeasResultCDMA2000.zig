@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // MeasResultCDMA2000 is a SEQUENCE type
 pub const MeasResultCDMA2000 = struct {
@@ -10,20 +11,37 @@ pub const MeasResultCDMA2000 = struct {
     cgi_info: ?root.CellGlobalIdCDMA2000 = null,
     meas_result: root.MeasResultCDMA2000_MeasResult = .{},
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
@@ -31,16 +49,16 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const MeasResultCDMA2000) runtime.Err
     b.setPath("MeasResultCDMA2000");
     try b.encodeBoolean(v.cgi_info != null);
     b.setPath("MeasResultCDMA2000.physCellId");
-    try root.encode_PhysCellIdCDMA2000(b, &v.phys_cell_id);
+    try internal.encode_PhysCellIdCDMA2000(b, &v.phys_cell_id);
     if (v.cgi_info != null) {
         b.setPath("MeasResultCDMA2000.cgi-Info");
         if (v.cgi_info) |*val| {
             runtime.ignore(val);
-            try root.encode_CellGlobalIdCDMA2000(b, &val.*);
+            try internal.encode_CellGlobalIdCDMA2000(b, &val.*);
         }
     }
     b.setPath("MeasResultCDMA2000.measResult");
-    try root.encode_MeasResultCDMA2000_MeasResult(b, &v.meas_result);
+    try internal.encode_MeasResultCDMA2000_MeasResult(b, &v.meas_result);
 }
 
 pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!MeasResultCDMA2000 {
@@ -50,15 +68,15 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!MeasResultCDMA2000 {
     var v: MeasResultCDMA2000 = .{};
     const _p_1 = try b.decodeBoolean();
     b.setPath("MeasResultCDMA2000.physCellId");
-    v.phys_cell_id = try root.decode_PhysCellIdCDMA2000(b);
+    v.phys_cell_id = try internal.decode_PhysCellIdCDMA2000(b);
     if (_p_1) {
         b.setPath("MeasResultCDMA2000.cgi-Info");
-        v.cgi_info = try root.decode_CellGlobalIdCDMA2000(b);
+        v.cgi_info = try internal.decode_CellGlobalIdCDMA2000(b);
     } else {
         v.cgi_info = null;
     }
     b.setPath("MeasResultCDMA2000.measResult");
-    v.meas_result = try root.decode_MeasResultCDMA2000_MeasResult(b);
+    v.meas_result = try internal.decode_MeasResultCDMA2000_MeasResult(b);
     return v;
 }
 

@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // DRBs_Subject_To_Counter_Check_List_NG_RAN is a SEQUENCE OF type
 pub const DRBs_Subject_To_Counter_Check_List_NG_RAN = []root.DRBs_Subject_To_Counter_Check_Item_NG_RAN;
@@ -11,7 +12,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const DRBs_Subject_To_Counter_Check_L
     b.setPath("DRBs_Subject_To_Counter_Check_List_NG_RAN");
     try runtime.encodeList(b, root.DRBs_Subject_To_Counter_Check_Item_NG_RAN, v.*, 1, root.maxnoofDRBs, false, struct {
         fn item(enc: *runtime.Encoder, item_val: *const root.DRBs_Subject_To_Counter_Check_Item_NG_RAN) runtime.Error!void {
-            try root.encode_DRBs_Subject_To_Counter_Check_Item_NG_RAN(enc, &item_val.*);
+            try internal.encode_DRBs_Subject_To_Counter_Check_Item_NG_RAN(enc, &item_val.*);
         }
     }.item);
 }
@@ -22,7 +23,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!DRBs_Subject_To_Counter_Che
     b.setPath("DRBs_Subject_To_Counter_Check_List_NG_RAN");
     return try runtime.decodeList(b, root.DRBs_Subject_To_Counter_Check_Item_NG_RAN, 1, root.maxnoofDRBs, false, struct {
         fn item(dec: *runtime.Decoder) runtime.Error!root.DRBs_Subject_To_Counter_Check_Item_NG_RAN {
-            return try root.decode_DRBs_Subject_To_Counter_Check_Item_NG_RAN(dec);
+            return try internal.decode_DRBs_Subject_To_Counter_Check_Item_NG_RAN(dec);
         }
     }.item);
 }

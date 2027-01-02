@@ -3,33 +3,61 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
+
+pub const MeasParameters_v1250_TimerT312_r12 = enum(i64) { supported = 0, };
+pub const MeasParameters_v1250_AlternativeTimeToTrigger_r12 = enum(i64) { supported = 0, };
+pub const MeasParameters_v1250_IncMonEUTRA_r12 = enum(i64) { supported = 0, };
+pub const MeasParameters_v1250_IncMonUTRA_r12 = enum(i64) { supported = 0, };
+pub const MeasParameters_v1250_ExtendedMaxMeasId_r12 = enum(i64) { supported = 0, };
+pub const MeasParameters_v1250_ExtendedRSRQ_LowerRange_r12 = enum(i64) { supported = 0, };
+pub const MeasParameters_v1250_Rsrq_OnAllSymbols_r12 = enum(i64) { supported = 0, };
+pub const MeasParameters_v1250_Crs_DiscoverySignalsMeas_r12 = enum(i64) { supported = 0, };
+pub const MeasParameters_v1250_Csi_RS_DiscoverySignalsMeas_r12 = enum(i64) { supported = 0, };
 
 // MeasParameters_v1250 is a SEQUENCE type
 pub const MeasParameters_v1250 = struct {
-    timer_t312_r12: ?i64 = null,
-    alternative_time_to_trigger_r12: ?i64 = null,
-    inc_mon_eutra_r12: ?i64 = null,
-    inc_mon_utra_r12: ?i64 = null,
-    extended_max_meas_id_r12: ?i64 = null,
-    extended_rsrq_lower_range_r12: ?i64 = null,
-    rsrq_on_all_symbols_r12: ?i64 = null,
-    crs_discovery_signals_meas_r12: ?i64 = null,
-    csi_rs_discovery_signals_meas_r12: ?i64 = null,
+    timer_t312_r12: ?MeasParameters_v1250_TimerT312_r12 = null,
+    alternative_time_to_trigger_r12: ?MeasParameters_v1250_AlternativeTimeToTrigger_r12 = null,
+    inc_mon_eutra_r12: ?MeasParameters_v1250_IncMonEUTRA_r12 = null,
+    inc_mon_utra_r12: ?MeasParameters_v1250_IncMonUTRA_r12 = null,
+    extended_max_meas_id_r12: ?MeasParameters_v1250_ExtendedMaxMeasId_r12 = null,
+    extended_rsrq_lower_range_r12: ?MeasParameters_v1250_ExtendedRSRQ_LowerRange_r12 = null,
+    rsrq_on_all_symbols_r12: ?MeasParameters_v1250_Rsrq_OnAllSymbols_r12 = null,
+    crs_discovery_signals_meas_r12: ?MeasParameters_v1250_Crs_DiscoverySignalsMeas_r12 = null,
+    csi_rs_discovery_signals_meas_r12: ?MeasParameters_v1250_Csi_RS_DiscoverySignalsMeas_r12 = null,
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
@@ -48,63 +76,72 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const MeasParameters_v1250) runtime.E
         b.setPath("MeasParameters_v1250.timerT312-r12");
         if (v.timer_t312_r12) |*val| {
             runtime.ignore(val);
-            try b.encodeEnumerated(@as(i64, val.*), 1);
+            const _enum_int_918: i64 = @intFromEnum(val.*);
+            try b.encodeEnumerated(_enum_int_918, 1);
         }
     }
     if (v.alternative_time_to_trigger_r12 != null) {
         b.setPath("MeasParameters_v1250.alternativeTimeToTrigger-r12");
         if (v.alternative_time_to_trigger_r12) |*val| {
             runtime.ignore(val);
-            try b.encodeEnumerated(@as(i64, val.*), 1);
+            const _enum_int_919: i64 = @intFromEnum(val.*);
+            try b.encodeEnumerated(_enum_int_919, 1);
         }
     }
     if (v.inc_mon_eutra_r12 != null) {
         b.setPath("MeasParameters_v1250.incMonEUTRA-r12");
         if (v.inc_mon_eutra_r12) |*val| {
             runtime.ignore(val);
-            try b.encodeEnumerated(@as(i64, val.*), 1);
+            const _enum_int_920: i64 = @intFromEnum(val.*);
+            try b.encodeEnumerated(_enum_int_920, 1);
         }
     }
     if (v.inc_mon_utra_r12 != null) {
         b.setPath("MeasParameters_v1250.incMonUTRA-r12");
         if (v.inc_mon_utra_r12) |*val| {
             runtime.ignore(val);
-            try b.encodeEnumerated(@as(i64, val.*), 1);
+            const _enum_int_921: i64 = @intFromEnum(val.*);
+            try b.encodeEnumerated(_enum_int_921, 1);
         }
     }
     if (v.extended_max_meas_id_r12 != null) {
         b.setPath("MeasParameters_v1250.extendedMaxMeasId-r12");
         if (v.extended_max_meas_id_r12) |*val| {
             runtime.ignore(val);
-            try b.encodeEnumerated(@as(i64, val.*), 1);
+            const _enum_int_922: i64 = @intFromEnum(val.*);
+            try b.encodeEnumerated(_enum_int_922, 1);
         }
     }
     if (v.extended_rsrq_lower_range_r12 != null) {
         b.setPath("MeasParameters_v1250.extendedRSRQ-LowerRange-r12");
         if (v.extended_rsrq_lower_range_r12) |*val| {
             runtime.ignore(val);
-            try b.encodeEnumerated(@as(i64, val.*), 1);
+            const _enum_int_923: i64 = @intFromEnum(val.*);
+            try b.encodeEnumerated(_enum_int_923, 1);
         }
     }
     if (v.rsrq_on_all_symbols_r12 != null) {
         b.setPath("MeasParameters_v1250.rsrq-OnAllSymbols-r12");
         if (v.rsrq_on_all_symbols_r12) |*val| {
             runtime.ignore(val);
-            try b.encodeEnumerated(@as(i64, val.*), 1);
+            const _enum_int_924: i64 = @intFromEnum(val.*);
+            try b.encodeEnumerated(_enum_int_924, 1);
         }
     }
     if (v.crs_discovery_signals_meas_r12 != null) {
         b.setPath("MeasParameters_v1250.crs-DiscoverySignalsMeas-r12");
         if (v.crs_discovery_signals_meas_r12) |*val| {
             runtime.ignore(val);
-            try b.encodeEnumerated(@as(i64, val.*), 1);
+            const _enum_int_925: i64 = @intFromEnum(val.*);
+            try b.encodeEnumerated(_enum_int_925, 1);
         }
     }
     if (v.csi_rs_discovery_signals_meas_r12 != null) {
         b.setPath("MeasParameters_v1250.csi-RS-DiscoverySignalsMeas-r12");
         if (v.csi_rs_discovery_signals_meas_r12) |*val| {
             runtime.ignore(val);
-            try b.encodeEnumerated(@as(i64, val.*), 1);
+            const _enum_int_926: i64 = @intFromEnum(val.*);
+            try b.encodeEnumerated(_enum_int_926, 1);
         }
     }
 }
@@ -125,55 +162,55 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!MeasParameters_v1250 {
     const _p_8 = try b.decodeBoolean();
     if (_p_0) {
         b.setPath("MeasParameters_v1250.timerT312-r12");
-        v.timer_t312_r12 = try b.decodeEnumerated(1);
+        v.timer_t312_r12 = @enumFromInt(try b.decodeEnumerated(1));
     } else {
         v.timer_t312_r12 = null;
     }
     if (_p_1) {
         b.setPath("MeasParameters_v1250.alternativeTimeToTrigger-r12");
-        v.alternative_time_to_trigger_r12 = try b.decodeEnumerated(1);
+        v.alternative_time_to_trigger_r12 = @enumFromInt(try b.decodeEnumerated(1));
     } else {
         v.alternative_time_to_trigger_r12 = null;
     }
     if (_p_2) {
         b.setPath("MeasParameters_v1250.incMonEUTRA-r12");
-        v.inc_mon_eutra_r12 = try b.decodeEnumerated(1);
+        v.inc_mon_eutra_r12 = @enumFromInt(try b.decodeEnumerated(1));
     } else {
         v.inc_mon_eutra_r12 = null;
     }
     if (_p_3) {
         b.setPath("MeasParameters_v1250.incMonUTRA-r12");
-        v.inc_mon_utra_r12 = try b.decodeEnumerated(1);
+        v.inc_mon_utra_r12 = @enumFromInt(try b.decodeEnumerated(1));
     } else {
         v.inc_mon_utra_r12 = null;
     }
     if (_p_4) {
         b.setPath("MeasParameters_v1250.extendedMaxMeasId-r12");
-        v.extended_max_meas_id_r12 = try b.decodeEnumerated(1);
+        v.extended_max_meas_id_r12 = @enumFromInt(try b.decodeEnumerated(1));
     } else {
         v.extended_max_meas_id_r12 = null;
     }
     if (_p_5) {
         b.setPath("MeasParameters_v1250.extendedRSRQ-LowerRange-r12");
-        v.extended_rsrq_lower_range_r12 = try b.decodeEnumerated(1);
+        v.extended_rsrq_lower_range_r12 = @enumFromInt(try b.decodeEnumerated(1));
     } else {
         v.extended_rsrq_lower_range_r12 = null;
     }
     if (_p_6) {
         b.setPath("MeasParameters_v1250.rsrq-OnAllSymbols-r12");
-        v.rsrq_on_all_symbols_r12 = try b.decodeEnumerated(1);
+        v.rsrq_on_all_symbols_r12 = @enumFromInt(try b.decodeEnumerated(1));
     } else {
         v.rsrq_on_all_symbols_r12 = null;
     }
     if (_p_7) {
         b.setPath("MeasParameters_v1250.crs-DiscoverySignalsMeas-r12");
-        v.crs_discovery_signals_meas_r12 = try b.decodeEnumerated(1);
+        v.crs_discovery_signals_meas_r12 = @enumFromInt(try b.decodeEnumerated(1));
     } else {
         v.crs_discovery_signals_meas_r12 = null;
     }
     if (_p_8) {
         b.setPath("MeasParameters_v1250.csi-RS-DiscoverySignalsMeas-r12");
-        v.csi_rs_discovery_signals_meas_r12 = try b.decodeEnumerated(1);
+        v.csi_rs_discovery_signals_meas_r12 = @enumFromInt(try b.decodeEnumerated(1));
     } else {
         v.csi_rs_discovery_signals_meas_r12 = null;
     }

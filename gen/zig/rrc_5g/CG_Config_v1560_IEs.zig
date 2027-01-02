@@ -3,6 +3,9 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
+
+pub const CG_Config_v1560_IEs_NeedForGaps = enum(i64) { true = 0, };
 
 // CG_Config_v1560_IEs is a SEQUENCE type
 pub const CG_Config_v1560_IEs = struct {
@@ -10,25 +13,42 @@ pub const CG_Config_v1560_IEs = struct {
     scg_cell_group_config_eutra: ?[]u8 = null,
     candidate_cell_info_list_sn_eutra: ?[]u8 = null,
     candidate_serving_freq_list_eutra: ?root.CandidateServingFreqListEUTRA = null,
-    need_for_gaps: ?i64 = null,
+    need_for_gaps: ?CG_Config_v1560_IEs_NeedForGaps = null,
     drx_config_scg: ?root.DRX_Config = null,
     report_cgi_request_eutra: ?root.CG_Config_v1560_IEs_ReportCGI_RequestEUTRA = null,
     non_critical_extension: ?root.CG_Config_v1590_IEs = null,
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
@@ -46,7 +66,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const CG_Config_v1560_IEs) runtime.Er
         b.setPath("CG_Config_v1560_IEs.pSCellFrequencyEUTRA");
         if (v.ps_cell_frequency_eutra) |*val| {
             runtime.ignore(val);
-            try root.encode_ARFCN_ValueEUTRA(b, &val.*);
+            try internal.encode_ARFCN_ValueEUTRA(b, &val.*);
         }
     }
     if (v.scg_cell_group_config_eutra != null) {
@@ -67,35 +87,36 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const CG_Config_v1560_IEs) runtime.Er
         b.setPath("CG_Config_v1560_IEs.candidateServingFreqListEUTRA");
         if (v.candidate_serving_freq_list_eutra) |*val| {
             runtime.ignore(val);
-            try root.encode_CandidateServingFreqListEUTRA(b, &val.*);
+            try internal.encode_CandidateServingFreqListEUTRA(b, &val.*);
         }
     }
     if (v.need_for_gaps != null) {
         b.setPath("CG_Config_v1560_IEs.needForGaps");
         if (v.need_for_gaps) |*val| {
             runtime.ignore(val);
-            try b.encodeEnumerated(@as(i64, val.*), 1);
+            const _enum_int_1920: i64 = @intFromEnum(val.*);
+            try b.encodeEnumerated(_enum_int_1920, 1);
         }
     }
     if (v.drx_config_scg != null) {
         b.setPath("CG_Config_v1560_IEs.drx-ConfigSCG");
         if (v.drx_config_scg) |*val| {
             runtime.ignore(val);
-            try root.encode_DRX_Config(b, &val.*);
+            try internal.encode_DRX_Config(b, &val.*);
         }
     }
     if (v.report_cgi_request_eutra != null) {
         b.setPath("CG_Config_v1560_IEs.reportCGI-RequestEUTRA");
         if (v.report_cgi_request_eutra) |*val| {
             runtime.ignore(val);
-            try root.encode_CG_Config_v1560_IEs_ReportCGI_RequestEUTRA(b, &val.*);
+            try internal.encode_CG_Config_v1560_IEs_ReportCGI_RequestEUTRA(b, &val.*);
         }
     }
     if (v.non_critical_extension != null) {
         b.setPath("CG_Config_v1560_IEs.nonCriticalExtension");
         if (v.non_critical_extension) |*val| {
             runtime.ignore(val);
-            try root.encode_CG_Config_v1590_IEs(b, &val.*);
+            try internal.encode_CG_Config_v1590_IEs(b, &val.*);
         }
     }
 }
@@ -115,7 +136,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!CG_Config_v1560_IEs {
     const _p_7 = try b.decodeBoolean();
     if (_p_0) {
         b.setPath("CG_Config_v1560_IEs.pSCellFrequencyEUTRA");
-        v.ps_cell_frequency_eutra = try root.decode_ARFCN_ValueEUTRA(b);
+        v.ps_cell_frequency_eutra = try internal.decode_ARFCN_ValueEUTRA(b);
     } else {
         v.ps_cell_frequency_eutra = null;
     }
@@ -133,31 +154,31 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!CG_Config_v1560_IEs {
     }
     if (_p_3) {
         b.setPath("CG_Config_v1560_IEs.candidateServingFreqListEUTRA");
-        v.candidate_serving_freq_list_eutra = try root.decode_CandidateServingFreqListEUTRA(b);
+        v.candidate_serving_freq_list_eutra = try internal.decode_CandidateServingFreqListEUTRA(b);
     } else {
         v.candidate_serving_freq_list_eutra = null;
     }
     if (_p_4) {
         b.setPath("CG_Config_v1560_IEs.needForGaps");
-        v.need_for_gaps = try b.decodeEnumerated(1);
+        v.need_for_gaps = @enumFromInt(try b.decodeEnumerated(1));
     } else {
         v.need_for_gaps = null;
     }
     if (_p_5) {
         b.setPath("CG_Config_v1560_IEs.drx-ConfigSCG");
-        v.drx_config_scg = try root.decode_DRX_Config(b);
+        v.drx_config_scg = try internal.decode_DRX_Config(b);
     } else {
         v.drx_config_scg = null;
     }
     if (_p_6) {
         b.setPath("CG_Config_v1560_IEs.reportCGI-RequestEUTRA");
-        v.report_cgi_request_eutra = try root.decode_CG_Config_v1560_IEs_ReportCGI_RequestEUTRA(b);
+        v.report_cgi_request_eutra = try internal.decode_CG_Config_v1560_IEs_ReportCGI_RequestEUTRA(b);
     } else {
         v.report_cgi_request_eutra = null;
     }
     if (_p_7) {
         b.setPath("CG_Config_v1560_IEs.nonCriticalExtension");
-        v.non_critical_extension = try root.decode_CG_Config_v1590_IEs(b);
+        v.non_critical_extension = try internal.decode_CG_Config_v1590_IEs(b);
     } else {
         v.non_critical_extension = null;
     }

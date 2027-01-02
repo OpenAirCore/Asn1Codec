@@ -3,35 +3,63 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
+
+pub const PhyLayerParameters_v1250_E_HARQ_Pattern_FDD_r12 = enum(i64) { supported = 0, };
+pub const PhyLayerParameters_v1250_Enhanced_4TxCodebook_r12 = enum(i64) { supported = 0, };
+pub const PhyLayerParameters_v1250_Phy_TDD_ReConfig_TDD_PCell_r12 = enum(i64) { supported = 0, };
+pub const PhyLayerParameters_v1250_Phy_TDD_ReConfig_FDD_PCell_r12 = enum(i64) { supported = 0, };
+pub const PhyLayerParameters_v1250_Pusch_FeedbackMode_r12 = enum(i64) { supported = 0, };
+pub const PhyLayerParameters_v1250_Pusch_SRS_PowerControl_SubframeSet_r12 = enum(i64) { supported = 0, };
+pub const PhyLayerParameters_v1250_Csi_SubframeSet_r12 = enum(i64) { supported = 0, };
+pub const PhyLayerParameters_v1250_NoResourceRestrictionForTTIBundling_r12 = enum(i64) { supported = 0, };
+pub const PhyLayerParameters_v1250_DiscoverySignalsInDeactSCell_r12 = enum(i64) { supported = 0, };
 
 // PhyLayerParameters_v1250 is a SEQUENCE type
 pub const PhyLayerParameters_v1250 = struct {
-    e_harq_pattern_fdd_r12: ?i64 = null,
-    enhanced_4_tx_codebook_r12: ?i64 = null,
+    e_harq_pattern_fdd_r12: ?PhyLayerParameters_v1250_E_HARQ_Pattern_FDD_r12 = null,
+    enhanced_4_tx_codebook_r12: ?PhyLayerParameters_v1250_Enhanced_4TxCodebook_r12 = null,
     tdd_fdd_ca_p_cell_duplex_r12: ?runtime.BitString = null,
-    phy_tdd_re_config_tdd_p_cell_r12: ?i64 = null,
-    phy_tdd_re_config_fdd_p_cell_r12: ?i64 = null,
-    pusch_feedback_mode_r12: ?i64 = null,
-    pusch_srs_power_control_subframe_set_r12: ?i64 = null,
-    csi_subframe_set_r12: ?i64 = null,
-    no_resource_restriction_for_tti_bundling_r12: ?i64 = null,
-    discovery_signals_in_deact_s_cell_r12: ?i64 = null,
+    phy_tdd_re_config_tdd_p_cell_r12: ?PhyLayerParameters_v1250_Phy_TDD_ReConfig_TDD_PCell_r12 = null,
+    phy_tdd_re_config_fdd_p_cell_r12: ?PhyLayerParameters_v1250_Phy_TDD_ReConfig_FDD_PCell_r12 = null,
+    pusch_feedback_mode_r12: ?PhyLayerParameters_v1250_Pusch_FeedbackMode_r12 = null,
+    pusch_srs_power_control_subframe_set_r12: ?PhyLayerParameters_v1250_Pusch_SRS_PowerControl_SubframeSet_r12 = null,
+    csi_subframe_set_r12: ?PhyLayerParameters_v1250_Csi_SubframeSet_r12 = null,
+    no_resource_restriction_for_tti_bundling_r12: ?PhyLayerParameters_v1250_NoResourceRestrictionForTTIBundling_r12 = null,
+    discovery_signals_in_deact_s_cell_r12: ?PhyLayerParameters_v1250_DiscoverySignalsInDeactSCell_r12 = null,
     naics_capability_list_r12: ?root.NAICS_Capability_List_r12 = null,
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
@@ -52,14 +80,16 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const PhyLayerParameters_v1250) runti
         b.setPath("PhyLayerParameters_v1250.e-HARQ-Pattern-FDD-r12");
         if (v.e_harq_pattern_fdd_r12) |*val| {
             runtime.ignore(val);
-            try b.encodeEnumerated(@as(i64, val.*), 1);
+            const _enum_int_766: i64 = @intFromEnum(val.*);
+            try b.encodeEnumerated(_enum_int_766, 1);
         }
     }
     if (v.enhanced_4_tx_codebook_r12 != null) {
         b.setPath("PhyLayerParameters_v1250.enhanced-4TxCodebook-r12");
         if (v.enhanced_4_tx_codebook_r12) |*val| {
             runtime.ignore(val);
-            try b.encodeEnumerated(@as(i64, val.*), 1);
+            const _enum_int_767: i64 = @intFromEnum(val.*);
+            try b.encodeEnumerated(_enum_int_767, 1);
         }
     }
     if (v.tdd_fdd_ca_p_cell_duplex_r12 != null) {
@@ -73,56 +103,63 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const PhyLayerParameters_v1250) runti
         b.setPath("PhyLayerParameters_v1250.phy-TDD-ReConfig-TDD-PCell-r12");
         if (v.phy_tdd_re_config_tdd_p_cell_r12) |*val| {
             runtime.ignore(val);
-            try b.encodeEnumerated(@as(i64, val.*), 1);
+            const _enum_int_768: i64 = @intFromEnum(val.*);
+            try b.encodeEnumerated(_enum_int_768, 1);
         }
     }
     if (v.phy_tdd_re_config_fdd_p_cell_r12 != null) {
         b.setPath("PhyLayerParameters_v1250.phy-TDD-ReConfig-FDD-PCell-r12");
         if (v.phy_tdd_re_config_fdd_p_cell_r12) |*val| {
             runtime.ignore(val);
-            try b.encodeEnumerated(@as(i64, val.*), 1);
+            const _enum_int_769: i64 = @intFromEnum(val.*);
+            try b.encodeEnumerated(_enum_int_769, 1);
         }
     }
     if (v.pusch_feedback_mode_r12 != null) {
         b.setPath("PhyLayerParameters_v1250.pusch-FeedbackMode-r12");
         if (v.pusch_feedback_mode_r12) |*val| {
             runtime.ignore(val);
-            try b.encodeEnumerated(@as(i64, val.*), 1);
+            const _enum_int_770: i64 = @intFromEnum(val.*);
+            try b.encodeEnumerated(_enum_int_770, 1);
         }
     }
     if (v.pusch_srs_power_control_subframe_set_r12 != null) {
         b.setPath("PhyLayerParameters_v1250.pusch-SRS-PowerControl-SubframeSet-r12");
         if (v.pusch_srs_power_control_subframe_set_r12) |*val| {
             runtime.ignore(val);
-            try b.encodeEnumerated(@as(i64, val.*), 1);
+            const _enum_int_771: i64 = @intFromEnum(val.*);
+            try b.encodeEnumerated(_enum_int_771, 1);
         }
     }
     if (v.csi_subframe_set_r12 != null) {
         b.setPath("PhyLayerParameters_v1250.csi-SubframeSet-r12");
         if (v.csi_subframe_set_r12) |*val| {
             runtime.ignore(val);
-            try b.encodeEnumerated(@as(i64, val.*), 1);
+            const _enum_int_772: i64 = @intFromEnum(val.*);
+            try b.encodeEnumerated(_enum_int_772, 1);
         }
     }
     if (v.no_resource_restriction_for_tti_bundling_r12 != null) {
         b.setPath("PhyLayerParameters_v1250.noResourceRestrictionForTTIBundling-r12");
         if (v.no_resource_restriction_for_tti_bundling_r12) |*val| {
             runtime.ignore(val);
-            try b.encodeEnumerated(@as(i64, val.*), 1);
+            const _enum_int_773: i64 = @intFromEnum(val.*);
+            try b.encodeEnumerated(_enum_int_773, 1);
         }
     }
     if (v.discovery_signals_in_deact_s_cell_r12 != null) {
         b.setPath("PhyLayerParameters_v1250.discoverySignalsInDeactSCell-r12");
         if (v.discovery_signals_in_deact_s_cell_r12) |*val| {
             runtime.ignore(val);
-            try b.encodeEnumerated(@as(i64, val.*), 1);
+            const _enum_int_774: i64 = @intFromEnum(val.*);
+            try b.encodeEnumerated(_enum_int_774, 1);
         }
     }
     if (v.naics_capability_list_r12 != null) {
         b.setPath("PhyLayerParameters_v1250.naics-Capability-List-r12");
         if (v.naics_capability_list_r12) |*val| {
             runtime.ignore(val);
-            try root.encode_NAICS_Capability_List_r12(b, &val.*);
+            try internal.encode_NAICS_Capability_List_r12(b, &val.*);
         }
     }
 }
@@ -145,13 +182,13 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!PhyLayerParameters_v1250 {
     const _p_10 = try b.decodeBoolean();
     if (_p_0) {
         b.setPath("PhyLayerParameters_v1250.e-HARQ-Pattern-FDD-r12");
-        v.e_harq_pattern_fdd_r12 = try b.decodeEnumerated(1);
+        v.e_harq_pattern_fdd_r12 = @enumFromInt(try b.decodeEnumerated(1));
     } else {
         v.e_harq_pattern_fdd_r12 = null;
     }
     if (_p_1) {
         b.setPath("PhyLayerParameters_v1250.enhanced-4TxCodebook-r12");
-        v.enhanced_4_tx_codebook_r12 = try b.decodeEnumerated(1);
+        v.enhanced_4_tx_codebook_r12 = @enumFromInt(try b.decodeEnumerated(1));
     } else {
         v.enhanced_4_tx_codebook_r12 = null;
     }
@@ -163,49 +200,49 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!PhyLayerParameters_v1250 {
     }
     if (_p_3) {
         b.setPath("PhyLayerParameters_v1250.phy-TDD-ReConfig-TDD-PCell-r12");
-        v.phy_tdd_re_config_tdd_p_cell_r12 = try b.decodeEnumerated(1);
+        v.phy_tdd_re_config_tdd_p_cell_r12 = @enumFromInt(try b.decodeEnumerated(1));
     } else {
         v.phy_tdd_re_config_tdd_p_cell_r12 = null;
     }
     if (_p_4) {
         b.setPath("PhyLayerParameters_v1250.phy-TDD-ReConfig-FDD-PCell-r12");
-        v.phy_tdd_re_config_fdd_p_cell_r12 = try b.decodeEnumerated(1);
+        v.phy_tdd_re_config_fdd_p_cell_r12 = @enumFromInt(try b.decodeEnumerated(1));
     } else {
         v.phy_tdd_re_config_fdd_p_cell_r12 = null;
     }
     if (_p_5) {
         b.setPath("PhyLayerParameters_v1250.pusch-FeedbackMode-r12");
-        v.pusch_feedback_mode_r12 = try b.decodeEnumerated(1);
+        v.pusch_feedback_mode_r12 = @enumFromInt(try b.decodeEnumerated(1));
     } else {
         v.pusch_feedback_mode_r12 = null;
     }
     if (_p_6) {
         b.setPath("PhyLayerParameters_v1250.pusch-SRS-PowerControl-SubframeSet-r12");
-        v.pusch_srs_power_control_subframe_set_r12 = try b.decodeEnumerated(1);
+        v.pusch_srs_power_control_subframe_set_r12 = @enumFromInt(try b.decodeEnumerated(1));
     } else {
         v.pusch_srs_power_control_subframe_set_r12 = null;
     }
     if (_p_7) {
         b.setPath("PhyLayerParameters_v1250.csi-SubframeSet-r12");
-        v.csi_subframe_set_r12 = try b.decodeEnumerated(1);
+        v.csi_subframe_set_r12 = @enumFromInt(try b.decodeEnumerated(1));
     } else {
         v.csi_subframe_set_r12 = null;
     }
     if (_p_8) {
         b.setPath("PhyLayerParameters_v1250.noResourceRestrictionForTTIBundling-r12");
-        v.no_resource_restriction_for_tti_bundling_r12 = try b.decodeEnumerated(1);
+        v.no_resource_restriction_for_tti_bundling_r12 = @enumFromInt(try b.decodeEnumerated(1));
     } else {
         v.no_resource_restriction_for_tti_bundling_r12 = null;
     }
     if (_p_9) {
         b.setPath("PhyLayerParameters_v1250.discoverySignalsInDeactSCell-r12");
-        v.discovery_signals_in_deact_s_cell_r12 = try b.decodeEnumerated(1);
+        v.discovery_signals_in_deact_s_cell_r12 = @enumFromInt(try b.decodeEnumerated(1));
     } else {
         v.discovery_signals_in_deact_s_cell_r12 = null;
     }
     if (_p_10) {
         b.setPath("PhyLayerParameters_v1250.naics-Capability-List-r12");
-        v.naics_capability_list_r12 = try root.decode_NAICS_Capability_List_r12(b);
+        v.naics_capability_list_r12 = try internal.decode_NAICS_Capability_List_r12(b);
     } else {
         v.naics_capability_list_r12 = null;
     }

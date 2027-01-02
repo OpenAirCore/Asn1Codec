@@ -3,31 +3,55 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
+
+pub const FeatureSetUplink_v1720_Pucch_Repetition_F0_1_2_3_4_RRC_Config_r17 = enum(i64) { supported = 0, };
+pub const FeatureSetUplink_v1720_Pucch_Repetition_F0_1_2_3_4_DynamicIndication_r17 = enum(i64) { supported = 0, };
+pub const FeatureSetUplink_v1720_InterSubslotFreqHopping_PUCCH_r17 = enum(i64) { supported = 0, };
+pub const FeatureSetUplink_v1720_SemiStaticHARQ_ACK_CodebookSub_SlotPUCCH_r17 = enum(i64) { supported = 0, };
+pub const FeatureSetUplink_v1720_ExtendedDC_LocationReport_r17 = enum(i64) { supported = 0, };
 
 // FeatureSetUplink_v1720 is a SEQUENCE type
 pub const FeatureSetUplink_v1720 = struct {
-    pucch_repetition_f0_1_2_3_4_rrc_config_r17: ?i64 = null,
-    pucch_repetition_f0_1_2_3_4_dynamic_indication_r17: ?i64 = null,
-    inter_subslot_freq_hopping_pucch_r17: ?i64 = null,
-    semi_static_harq_ack_codebook_sub_slot_pucch_r17: ?i64 = null,
+    pucch_repetition_f0_1_2_3_4_rrc_config_r17: ?FeatureSetUplink_v1720_Pucch_Repetition_F0_1_2_3_4_RRC_Config_r17 = null,
+    pucch_repetition_f0_1_2_3_4_dynamic_indication_r17: ?FeatureSetUplink_v1720_Pucch_Repetition_F0_1_2_3_4_DynamicIndication_r17 = null,
+    inter_subslot_freq_hopping_pucch_r17: ?FeatureSetUplink_v1720_InterSubslotFreqHopping_PUCCH_r17 = null,
+    semi_static_harq_ack_codebook_sub_slot_pucch_r17: ?FeatureSetUplink_v1720_SemiStaticHARQ_ACK_CodebookSub_SlotPUCCH_r17 = null,
     phy_prioritization_low_priority_dg_high_priority_cg_r17: ?i64 = null,
     phy_prioritization_high_priority_dg_low_priority_cg_r17: ?root.FeatureSetUplink_v1720_Phy_PrioritizationHighPriorityDG_LowPriorityCG_r17 = null,
-    extended_dc_location_report_r17: ?i64 = null,
+    extended_dc_location_report_r17: ?FeatureSetUplink_v1720_ExtendedDC_LocationReport_r17 = null,
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
@@ -44,28 +68,32 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const FeatureSetUplink_v1720) runtime
         b.setPath("FeatureSetUplink_v1720.pucch-Repetition-F0-1-2-3-4-RRC-Config-r17");
         if (v.pucch_repetition_f0_1_2_3_4_rrc_config_r17) |*val| {
             runtime.ignore(val);
-            try b.encodeEnumerated(@as(i64, val.*), 1);
+            const _enum_int_926: i64 = @intFromEnum(val.*);
+            try b.encodeEnumerated(_enum_int_926, 1);
         }
     }
     if (v.pucch_repetition_f0_1_2_3_4_dynamic_indication_r17 != null) {
         b.setPath("FeatureSetUplink_v1720.pucch-Repetition-F0-1-2-3-4-DynamicIndication-r17");
         if (v.pucch_repetition_f0_1_2_3_4_dynamic_indication_r17) |*val| {
             runtime.ignore(val);
-            try b.encodeEnumerated(@as(i64, val.*), 1);
+            const _enum_int_927: i64 = @intFromEnum(val.*);
+            try b.encodeEnumerated(_enum_int_927, 1);
         }
     }
     if (v.inter_subslot_freq_hopping_pucch_r17 != null) {
         b.setPath("FeatureSetUplink_v1720.interSubslotFreqHopping-PUCCH-r17");
         if (v.inter_subslot_freq_hopping_pucch_r17) |*val| {
             runtime.ignore(val);
-            try b.encodeEnumerated(@as(i64, val.*), 1);
+            const _enum_int_928: i64 = @intFromEnum(val.*);
+            try b.encodeEnumerated(_enum_int_928, 1);
         }
     }
     if (v.semi_static_harq_ack_codebook_sub_slot_pucch_r17 != null) {
         b.setPath("FeatureSetUplink_v1720.semiStaticHARQ-ACK-CodebookSub-SlotPUCCH-r17");
         if (v.semi_static_harq_ack_codebook_sub_slot_pucch_r17) |*val| {
             runtime.ignore(val);
-            try b.encodeEnumerated(@as(i64, val.*), 1);
+            const _enum_int_929: i64 = @intFromEnum(val.*);
+            try b.encodeEnumerated(_enum_int_929, 1);
         }
     }
     if (v.phy_prioritization_low_priority_dg_high_priority_cg_r17 != null) {
@@ -79,14 +107,15 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const FeatureSetUplink_v1720) runtime
         b.setPath("FeatureSetUplink_v1720.phy-PrioritizationHighPriorityDG-LowPriorityCG-r17");
         if (v.phy_prioritization_high_priority_dg_low_priority_cg_r17) |*val| {
             runtime.ignore(val);
-            try root.encode_FeatureSetUplink_v1720_Phy_PrioritizationHighPriorityDG_LowPriorityCG_r17(b, &val.*);
+            try internal.encode_FeatureSetUplink_v1720_Phy_PrioritizationHighPriorityDG_LowPriorityCG_r17(b, &val.*);
         }
     }
     if (v.extended_dc_location_report_r17 != null) {
         b.setPath("FeatureSetUplink_v1720.extendedDC-LocationReport-r17");
         if (v.extended_dc_location_report_r17) |*val| {
             runtime.ignore(val);
-            try b.encodeEnumerated(@as(i64, val.*), 1);
+            const _enum_int_930: i64 = @intFromEnum(val.*);
+            try b.encodeEnumerated(_enum_int_930, 1);
         }
     }
 }
@@ -105,25 +134,25 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!FeatureSetUplink_v1720 {
     const _p_6 = try b.decodeBoolean();
     if (_p_0) {
         b.setPath("FeatureSetUplink_v1720.pucch-Repetition-F0-1-2-3-4-RRC-Config-r17");
-        v.pucch_repetition_f0_1_2_3_4_rrc_config_r17 = try b.decodeEnumerated(1);
+        v.pucch_repetition_f0_1_2_3_4_rrc_config_r17 = @enumFromInt(try b.decodeEnumerated(1));
     } else {
         v.pucch_repetition_f0_1_2_3_4_rrc_config_r17 = null;
     }
     if (_p_1) {
         b.setPath("FeatureSetUplink_v1720.pucch-Repetition-F0-1-2-3-4-DynamicIndication-r17");
-        v.pucch_repetition_f0_1_2_3_4_dynamic_indication_r17 = try b.decodeEnumerated(1);
+        v.pucch_repetition_f0_1_2_3_4_dynamic_indication_r17 = @enumFromInt(try b.decodeEnumerated(1));
     } else {
         v.pucch_repetition_f0_1_2_3_4_dynamic_indication_r17 = null;
     }
     if (_p_2) {
         b.setPath("FeatureSetUplink_v1720.interSubslotFreqHopping-PUCCH-r17");
-        v.inter_subslot_freq_hopping_pucch_r17 = try b.decodeEnumerated(1);
+        v.inter_subslot_freq_hopping_pucch_r17 = @enumFromInt(try b.decodeEnumerated(1));
     } else {
         v.inter_subslot_freq_hopping_pucch_r17 = null;
     }
     if (_p_3) {
         b.setPath("FeatureSetUplink_v1720.semiStaticHARQ-ACK-CodebookSub-SlotPUCCH-r17");
-        v.semi_static_harq_ack_codebook_sub_slot_pucch_r17 = try b.decodeEnumerated(1);
+        v.semi_static_harq_ack_codebook_sub_slot_pucch_r17 = @enumFromInt(try b.decodeEnumerated(1));
     } else {
         v.semi_static_harq_ack_codebook_sub_slot_pucch_r17 = null;
     }
@@ -135,13 +164,13 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!FeatureSetUplink_v1720 {
     }
     if (_p_5) {
         b.setPath("FeatureSetUplink_v1720.phy-PrioritizationHighPriorityDG-LowPriorityCG-r17");
-        v.phy_prioritization_high_priority_dg_low_priority_cg_r17 = try root.decode_FeatureSetUplink_v1720_Phy_PrioritizationHighPriorityDG_LowPriorityCG_r17(b);
+        v.phy_prioritization_high_priority_dg_low_priority_cg_r17 = try internal.decode_FeatureSetUplink_v1720_Phy_PrioritizationHighPriorityDG_LowPriorityCG_r17(b);
     } else {
         v.phy_prioritization_high_priority_dg_low_priority_cg_r17 = null;
     }
     if (_p_6) {
         b.setPath("FeatureSetUplink_v1720.extendedDC-LocationReport-r17");
-        v.extended_dc_location_report_r17 = try b.decodeEnumerated(1);
+        v.extended_dc_location_report_r17 = @enumFromInt(try b.decodeEnumerated(1));
     } else {
         v.extended_dc_location_report_r17 = null;
     }

@@ -3,36 +3,54 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // UEContextInfoHORequest_ExtIEs is an IE type of CLASS XNAP_PROTOCOL_EXTENSION
 pub const UEContextInfoHORequest_ExtIEs = struct {
     id: root.ProtocolIE_ID = 0,
-    criticality: root.Criticality = 0,
+    criticality: root.Criticality = @as(root.Criticality, .reject),
     extension: root.UEContextInfoHORequest_ExtIEsValue = .{ .none = {} },
     unknown_value: ?[]u8 = null,
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const UEContextInfoHORequest_ExtIEs) runtime.Error!void {
     b.setPath("UEContextInfoHORequest_ExtIEs");
-    b.setIeContext(@as(i64, v.id), @as(i64, v.criticality));
-    try root.encode_ProtocolIE_ID(b, &v.id);
-    try root.encode_Criticality(b, &v.criticality);
+    b.setIeContext(@as(i64, v.id), @as(i64, @intFromEnum(v.criticality)));
+    try internal.encode_ProtocolIE_ID(b, &v.id);
+    try internal.encode_Criticality(b, &v.criticality);
     if (v.unknown_value) |data| {
         try b.encodeOctetString(data, 0, -1);
         return;
@@ -44,7 +62,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const UEContextInfoHORequest_ExtIEs) 
             var child_storage = b.newChild();
             defer child_storage.deinit();
             const child = &child_storage;
-            try root.encode_FiveGCMobilityRestrictionListContainer(child, payload);
+            try internal.encode_FiveGCMobilityRestrictionListContainer(child, payload);
             if (b.encoding == .aper) b.alignToByte();
             try b.encodeOctetString(child.bytes(), 0, -1);
         },
@@ -53,7 +71,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const UEContextInfoHORequest_ExtIEs) 
             var child_storage = b.newChild();
             defer child_storage.deinit();
             const child = &child_storage;
-            try root.encode_NRUESidelinkAggregateMaximumBitRate(child, payload);
+            try internal.encode_NRUESidelinkAggregateMaximumBitRate(child, payload);
             if (b.encoding == .aper) b.alignToByte();
             try b.encodeOctetString(child.bytes(), 0, -1);
         },
@@ -62,7 +80,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const UEContextInfoHORequest_ExtIEs) 
             var child_storage = b.newChild();
             defer child_storage.deinit();
             const child = &child_storage;
-            try root.encode_LTEUESidelinkAggregateMaximumBitRate(child, payload);
+            try internal.encode_LTEUESidelinkAggregateMaximumBitRate(child, payload);
             if (b.encoding == .aper) b.alignToByte();
             try b.encodeOctetString(child.bytes(), 0, -1);
         },
@@ -71,7 +89,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const UEContextInfoHORequest_ExtIEs) 
             var child_storage = b.newChild();
             defer child_storage.deinit();
             const child = &child_storage;
-            try root.encode_MDTPLMNList(child, payload);
+            try internal.encode_MDTPLMNList(child, payload);
             if (b.encoding == .aper) b.alignToByte();
             try b.encodeOctetString(child.bytes(), 0, -1);
         },
@@ -80,7 +98,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const UEContextInfoHORequest_ExtIEs) 
             var child_storage = b.newChild();
             defer child_storage.deinit();
             const child = &child_storage;
-            try root.encode_UERadioCapabilityID(child, payload);
+            try internal.encode_UERadioCapabilityID(child, payload);
             if (b.encoding == .aper) b.alignToByte();
             try b.encodeOctetString(child.bytes(), 0, -1);
         },
@@ -89,7 +107,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const UEContextInfoHORequest_ExtIEs) 
             var child_storage = b.newChild();
             defer child_storage.deinit();
             const child = &child_storage;
-            try root.encode_MBS_SessionInformation_List(child, payload);
+            try internal.encode_MBS_SessionInformation_List(child, payload);
             if (b.encoding == .aper) b.alignToByte();
             try b.encodeOctetString(child.bytes(), 0, -1);
         },
@@ -98,7 +116,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const UEContextInfoHORequest_ExtIEs) 
             var child_storage = b.newChild();
             defer child_storage.deinit();
             const child = &child_storage;
-            try root.encode_UESliceMaximumBitRateList(child, payload);
+            try internal.encode_UESliceMaximumBitRateList(child, payload);
             if (b.encoding == .aper) b.alignToByte();
             try b.encodeOctetString(child.bytes(), 0, -1);
         },
@@ -110,10 +128,10 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!UEContextInfoHORequest_ExtI
     defer b.leave();
     b.setPath("UEContextInfoHORequest_ExtIEs");
     var v: UEContextInfoHORequest_ExtIEs = .{};
-    v.id = try root.decode_ProtocolIE_ID(b);
-    v.criticality = try root.decode_Criticality(b);
-    b.setIeContext(@as(i64, v.id), @as(i64, v.criticality));
-    switch (@as(i64, v.id)) {
+    v.id = try internal.decode_ProtocolIE_ID(b);
+    v.criticality = try internal.decode_Criticality(b);
+    b.setIeContext(@as(i64, v.id), @as(i64, @intFromEnum(v.criticality)));
+    switch (v.id) {
         root.ProtocolIEID_id_FiveGCMobilityRestrictionListContainer => {
             b.setPath("UEContextInfoHORequest_ExtIEs.extension.FiveGCMobilityRestrictionListContainer");
             if (b.encoding == .aper) b.alignToByte();
@@ -121,7 +139,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!UEContextInfoHORequest_ExtI
             var child_storage = b.child(data);
             const child = &child_storage;
             var val_tmp: root.FiveGCMobilityRestrictionListContainer = undefined;
-            val_tmp = try root.decode_FiveGCMobilityRestrictionListContainer(child);
+            val_tmp = try internal.decode_FiveGCMobilityRestrictionListContainer(child);
             const ptr = try b.create(root.FiveGCMobilityRestrictionListContainer);
             ptr.* = val_tmp;
             v.extension = .{ .five_gc_mobility_restriction_list_container = ptr };
@@ -133,7 +151,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!UEContextInfoHORequest_ExtI
             var child_storage = b.child(data);
             const child = &child_storage;
             var val_tmp: root.NRUESidelinkAggregateMaximumBitRate = undefined;
-            val_tmp = try root.decode_NRUESidelinkAggregateMaximumBitRate(child);
+            val_tmp = try internal.decode_NRUESidelinkAggregateMaximumBitRate(child);
             const ptr = try b.create(root.NRUESidelinkAggregateMaximumBitRate);
             ptr.* = val_tmp;
             v.extension = .{ .nrue_sidelink_aggregate_maximum_bit_rate = ptr };
@@ -145,7 +163,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!UEContextInfoHORequest_ExtI
             var child_storage = b.child(data);
             const child = &child_storage;
             var val_tmp: root.LTEUESidelinkAggregateMaximumBitRate = undefined;
-            val_tmp = try root.decode_LTEUESidelinkAggregateMaximumBitRate(child);
+            val_tmp = try internal.decode_LTEUESidelinkAggregateMaximumBitRate(child);
             const ptr = try b.create(root.LTEUESidelinkAggregateMaximumBitRate);
             ptr.* = val_tmp;
             v.extension = .{ .lteue_sidelink_aggregate_maximum_bit_rate = ptr };
@@ -157,7 +175,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!UEContextInfoHORequest_ExtI
             var child_storage = b.child(data);
             const child = &child_storage;
             var val_tmp: root.MDTPLMNList = undefined;
-            val_tmp = try root.decode_MDTPLMNList(child);
+            val_tmp = try internal.decode_MDTPLMNList(child);
             const ptr = try b.create(root.MDTPLMNList);
             ptr.* = val_tmp;
             v.extension = .{ .mdtplmn_list = ptr };
@@ -169,7 +187,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!UEContextInfoHORequest_ExtI
             var child_storage = b.child(data);
             const child = &child_storage;
             var val_tmp: root.UERadioCapabilityID = undefined;
-            val_tmp = try root.decode_UERadioCapabilityID(child);
+            val_tmp = try internal.decode_UERadioCapabilityID(child);
             const ptr = try b.create(root.UERadioCapabilityID);
             ptr.* = val_tmp;
             v.extension = .{ .ue_radio_capability_id = ptr };
@@ -181,7 +199,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!UEContextInfoHORequest_ExtI
             var child_storage = b.child(data);
             const child = &child_storage;
             var val_tmp: root.MBS_SessionInformation_List = undefined;
-            val_tmp = try root.decode_MBS_SessionInformation_List(child);
+            val_tmp = try internal.decode_MBS_SessionInformation_List(child);
             const ptr = try b.create(root.MBS_SessionInformation_List);
             ptr.* = val_tmp;
             v.extension = .{ .mbs_session_information_list = ptr };
@@ -193,7 +211,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!UEContextInfoHORequest_ExtI
             var child_storage = b.child(data);
             const child = &child_storage;
             var val_tmp: root.NRUESidelinkAggregateMaximumBitRate = undefined;
-            val_tmp = try root.decode_NRUESidelinkAggregateMaximumBitRate(child);
+            val_tmp = try internal.decode_NRUESidelinkAggregateMaximumBitRate(child);
             const ptr = try b.create(root.NRUESidelinkAggregateMaximumBitRate);
             ptr.* = val_tmp;
             v.extension = .{ .nrue_sidelink_aggregate_maximum_bit_rate = ptr };
@@ -205,7 +223,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!UEContextInfoHORequest_ExtI
             var child_storage = b.child(data);
             const child = &child_storage;
             var val_tmp: root.UESliceMaximumBitRateList = undefined;
-            val_tmp = try root.decode_UESliceMaximumBitRateList(child);
+            val_tmp = try internal.decode_UESliceMaximumBitRateList(child);
             const ptr = try b.create(root.UESliceMaximumBitRateList);
             ptr.* = val_tmp;
             v.extension = .{ .ue_slice_maximum_bit_rate_list = ptr };
@@ -217,7 +235,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!UEContextInfoHORequest_ExtI
             var child_storage = b.child(data);
             const child = &child_storage;
             var val_tmp: root.NRUESidelinkAggregateMaximumBitRate = undefined;
-            val_tmp = try root.decode_NRUESidelinkAggregateMaximumBitRate(child);
+            val_tmp = try internal.decode_NRUESidelinkAggregateMaximumBitRate(child);
             const ptr = try b.create(root.NRUESidelinkAggregateMaximumBitRate);
             ptr.* = val_tmp;
             v.extension = .{ .nrue_sidelink_aggregate_maximum_bit_rate = ptr };
@@ -229,7 +247,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!UEContextInfoHORequest_ExtI
             var child_storage = b.child(data);
             const child = &child_storage;
             var val_tmp: root.LTEUESidelinkAggregateMaximumBitRate = undefined;
-            val_tmp = try root.decode_LTEUESidelinkAggregateMaximumBitRate(child);
+            val_tmp = try internal.decode_LTEUESidelinkAggregateMaximumBitRate(child);
             const ptr = try b.create(root.LTEUESidelinkAggregateMaximumBitRate);
             ptr.* = val_tmp;
             v.extension = .{ .lteue_sidelink_aggregate_maximum_bit_rate = ptr };
@@ -242,105 +260,105 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!UEContextInfoHORequest_ExtI
 }
 
 pub fn validateImpl(v: *const UEContextInfoHORequest_ExtIEs) runtime.Error!void {
-    switch (@as(i64, v.id)) {
+    switch (v.id) {
         root.ProtocolIEID_id_FiveGCMobilityRestrictionListContainer => {
             switch (v.extension) {
                 .five_gc_mobility_restriction_list_container => |payload| {
-                    root.validate_FiveGCMobilityRestrictionListContainer(payload) catch return error.ConstraintViolation;
+                    internal.validate_FiveGCMobilityRestrictionListContainer(payload) catch return error.ConstraintViolation;
                 },
                 else => return error.ConstraintViolation,
             }
-            if (@as(i64, v.criticality) != root.CriticalityIgnore) return error.ConstraintViolation;
+            if (v.criticality != root.CriticalityIgnore) return error.ConstraintViolation;
             return;
         },
         root.ProtocolIEID_id_NRUESidelinkAggregateMaximumBitRate => {
             switch (v.extension) {
                 .nrue_sidelink_aggregate_maximum_bit_rate => |payload| {
-                    root.validate_NRUESidelinkAggregateMaximumBitRate(payload) catch return error.ConstraintViolation;
+                    internal.validate_NRUESidelinkAggregateMaximumBitRate(payload) catch return error.ConstraintViolation;
                 },
                 else => return error.ConstraintViolation,
             }
-            if (@as(i64, v.criticality) != root.CriticalityIgnore) return error.ConstraintViolation;
+            if (v.criticality != root.CriticalityIgnore) return error.ConstraintViolation;
             return;
         },
         root.ProtocolIEID_id_LTEUESidelinkAggregateMaximumBitRate => {
             switch (v.extension) {
                 .lteue_sidelink_aggregate_maximum_bit_rate => |payload| {
-                    root.validate_LTEUESidelinkAggregateMaximumBitRate(payload) catch return error.ConstraintViolation;
+                    internal.validate_LTEUESidelinkAggregateMaximumBitRate(payload) catch return error.ConstraintViolation;
                 },
                 else => return error.ConstraintViolation,
             }
-            if (@as(i64, v.criticality) != root.CriticalityIgnore) return error.ConstraintViolation;
+            if (v.criticality != root.CriticalityIgnore) return error.ConstraintViolation;
             return;
         },
         root.ProtocolIEID_id_MDTPLMNList => {
             switch (v.extension) {
                 .mdtplmn_list => |payload| {
-                    root.validate_MDTPLMNList(payload) catch return error.ConstraintViolation;
+                    internal.validate_MDTPLMNList(payload) catch return error.ConstraintViolation;
                 },
                 else => return error.ConstraintViolation,
             }
-            if (@as(i64, v.criticality) != root.CriticalityIgnore) return error.ConstraintViolation;
+            if (v.criticality != root.CriticalityIgnore) return error.ConstraintViolation;
             return;
         },
         root.ProtocolIEID_id_UERadioCapabilityID => {
             switch (v.extension) {
                 .ue_radio_capability_id => |payload| {
-                    root.validate_UERadioCapabilityID(payload) catch return error.ConstraintViolation;
+                    internal.validate_UERadioCapabilityID(payload) catch return error.ConstraintViolation;
                 },
                 else => return error.ConstraintViolation,
             }
-            if (@as(i64, v.criticality) != root.CriticalityReject) return error.ConstraintViolation;
+            if (v.criticality != root.CriticalityReject) return error.ConstraintViolation;
             return;
         },
         root.ProtocolIEID_id_MBS_SessionInformation_List => {
             switch (v.extension) {
                 .mbs_session_information_list => |payload| {
-                    root.validate_MBS_SessionInformation_List(payload) catch return error.ConstraintViolation;
+                    internal.validate_MBS_SessionInformation_List(payload) catch return error.ConstraintViolation;
                 },
                 else => return error.ConstraintViolation,
             }
-            if (@as(i64, v.criticality) != root.CriticalityIgnore) return error.ConstraintViolation;
+            if (v.criticality != root.CriticalityIgnore) return error.ConstraintViolation;
             return;
         },
         root.ProtocolIEID_id_FiveGProSeUEPC5AggregateMaximumBitRate => {
             switch (v.extension) {
                 .nrue_sidelink_aggregate_maximum_bit_rate => |payload| {
-                    root.validate_NRUESidelinkAggregateMaximumBitRate(payload) catch return error.ConstraintViolation;
+                    internal.validate_NRUESidelinkAggregateMaximumBitRate(payload) catch return error.ConstraintViolation;
                 },
                 else => return error.ConstraintViolation,
             }
-            if (@as(i64, v.criticality) != root.CriticalityIgnore) return error.ConstraintViolation;
+            if (v.criticality != root.CriticalityIgnore) return error.ConstraintViolation;
             return;
         },
         root.ProtocolIEID_id_UESliceMaximumBitRateList => {
             switch (v.extension) {
                 .ue_slice_maximum_bit_rate_list => |payload| {
-                    root.validate_UESliceMaximumBitRateList(payload) catch return error.ConstraintViolation;
+                    internal.validate_UESliceMaximumBitRateList(payload) catch return error.ConstraintViolation;
                 },
                 else => return error.ConstraintViolation,
             }
-            if (@as(i64, v.criticality) != root.CriticalityIgnore) return error.ConstraintViolation;
+            if (v.criticality != root.CriticalityIgnore) return error.ConstraintViolation;
             return;
         },
         root.ProtocolIEID_id_NRA2XUEPC5AggregateMaximumBitRate => {
             switch (v.extension) {
                 .nrue_sidelink_aggregate_maximum_bit_rate => |payload| {
-                    root.validate_NRUESidelinkAggregateMaximumBitRate(payload) catch return error.ConstraintViolation;
+                    internal.validate_NRUESidelinkAggregateMaximumBitRate(payload) catch return error.ConstraintViolation;
                 },
                 else => return error.ConstraintViolation,
             }
-            if (@as(i64, v.criticality) != root.CriticalityIgnore) return error.ConstraintViolation;
+            if (v.criticality != root.CriticalityIgnore) return error.ConstraintViolation;
             return;
         },
         root.ProtocolIEID_id_LTEA2XUEPC5AggregateMaximumBitRate => {
             switch (v.extension) {
                 .lteue_sidelink_aggregate_maximum_bit_rate => |payload| {
-                    root.validate_LTEUESidelinkAggregateMaximumBitRate(payload) catch return error.ConstraintViolation;
+                    internal.validate_LTEUESidelinkAggregateMaximumBitRate(payload) catch return error.ConstraintViolation;
                 },
                 else => return error.ConstraintViolation,
             }
-            if (@as(i64, v.criticality) != root.CriticalityIgnore) return error.ConstraintViolation;
+            if (v.criticality != root.CriticalityIgnore) return error.ConstraintViolation;
             return;
         },
         else => {

@@ -3,50 +3,83 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
+
+pub const SRS_AllPosResourcesRRC_Inactive_r17_Srs_PosResourcesRRC_Inactive_r17_MaxNumberSRS_PosResourceSetPerBWP_r17 = enum(i64) { n1 = 0, n2 = 1, n4 = 2, n8 = 3, n12 = 4, n16 = 5, };
+pub const SRS_AllPosResourcesRRC_Inactive_r17_Srs_PosResourcesRRC_Inactive_r17_MaxNumberSRS_PosResourcesPerBWP_r17 = enum(i64) { n1 = 0, n2 = 1, n4 = 2, n8 = 3, n16 = 4, n32 = 5, n64 = 6, };
+pub const SRS_AllPosResourcesRRC_Inactive_r17_Srs_PosResourcesRRC_Inactive_r17_MaxNumberSRS_ResourcesPerBWP_PerSlot_r17 = enum(i64) { n1 = 0, n2 = 1, n3 = 2, n4 = 3, n5 = 4, n6 = 5, n8 = 6, n10 = 7, n12 = 8, n14 = 9, };
+pub const SRS_AllPosResourcesRRC_Inactive_r17_Srs_PosResourcesRRC_Inactive_r17_MaxNumberPeriodicSRS_PosResourcesPerBWP_r17 = enum(i64) { n1 = 0, n2 = 1, n4 = 2, n8 = 3, n16 = 4, n32 = 5, n64 = 6, };
+pub const SRS_AllPosResourcesRRC_Inactive_r17_Srs_PosResourcesRRC_Inactive_r17_MaxNumberPeriodicSRS_PosResourcesPerBWP_PerSlot_r17 = enum(i64) { n1 = 0, n2 = 1, n3 = 2, n4 = 3, n5 = 4, n6 = 5, n8 = 6, n10 = 7, n12 = 8, n14 = 9, };
+pub const SRS_AllPosResourcesRRC_Inactive_r17_Srs_PosResourcesRRC_Inactive_r17_Dummy1 = enum(i64) { n1 = 0, n2 = 1, n4 = 2, n8 = 3, n16 = 4, n32 = 5, n64 = 6, };
+pub const SRS_AllPosResourcesRRC_Inactive_r17_Srs_PosResourcesRRC_Inactive_r17_Dummy2 = enum(i64) { n1 = 0, n2 = 1, n3 = 2, n4 = 3, n5 = 4, n6 = 5, n8 = 6, n10 = 7, n12 = 8, n14 = 9, };
 
 // SRS_AllPosResourcesRRC_Inactive_r17_Srs_PosResourcesRRC_Inactive_r17 is a SEQUENCE type
 pub const SRS_AllPosResourcesRRC_Inactive_r17_Srs_PosResourcesRRC_Inactive_r17 = struct {
-    max_number_srs_pos_resource_set_per_bwp_r17: i64 = 0,
-    max_number_srs_pos_resources_per_bwp_r17: i64 = 0,
-    max_number_srs_resources_per_bwp_per_slot_r17: i64 = 0,
-    max_number_periodic_srs_pos_resources_per_bwp_r17: i64 = 0,
-    max_number_periodic_srs_pos_resources_per_bwp_per_slot_r17: i64 = 0,
-    dummy1: i64 = 0,
-    dummy2: i64 = 0,
+    max_number_srs_pos_resource_set_per_bwp_r17: SRS_AllPosResourcesRRC_Inactive_r17_Srs_PosResourcesRRC_Inactive_r17_MaxNumberSRS_PosResourceSetPerBWP_r17 = @as(SRS_AllPosResourcesRRC_Inactive_r17_Srs_PosResourcesRRC_Inactive_r17_MaxNumberSRS_PosResourceSetPerBWP_r17, .n1),
+    max_number_srs_pos_resources_per_bwp_r17: SRS_AllPosResourcesRRC_Inactive_r17_Srs_PosResourcesRRC_Inactive_r17_MaxNumberSRS_PosResourcesPerBWP_r17 = @as(SRS_AllPosResourcesRRC_Inactive_r17_Srs_PosResourcesRRC_Inactive_r17_MaxNumberSRS_PosResourcesPerBWP_r17, .n1),
+    max_number_srs_resources_per_bwp_per_slot_r17: SRS_AllPosResourcesRRC_Inactive_r17_Srs_PosResourcesRRC_Inactive_r17_MaxNumberSRS_ResourcesPerBWP_PerSlot_r17 = @as(SRS_AllPosResourcesRRC_Inactive_r17_Srs_PosResourcesRRC_Inactive_r17_MaxNumberSRS_ResourcesPerBWP_PerSlot_r17, .n1),
+    max_number_periodic_srs_pos_resources_per_bwp_r17: SRS_AllPosResourcesRRC_Inactive_r17_Srs_PosResourcesRRC_Inactive_r17_MaxNumberPeriodicSRS_PosResourcesPerBWP_r17 = @as(SRS_AllPosResourcesRRC_Inactive_r17_Srs_PosResourcesRRC_Inactive_r17_MaxNumberPeriodicSRS_PosResourcesPerBWP_r17, .n1),
+    max_number_periodic_srs_pos_resources_per_bwp_per_slot_r17: SRS_AllPosResourcesRRC_Inactive_r17_Srs_PosResourcesRRC_Inactive_r17_MaxNumberPeriodicSRS_PosResourcesPerBWP_PerSlot_r17 = @as(SRS_AllPosResourcesRRC_Inactive_r17_Srs_PosResourcesRRC_Inactive_r17_MaxNumberPeriodicSRS_PosResourcesPerBWP_PerSlot_r17, .n1),
+    dummy1: SRS_AllPosResourcesRRC_Inactive_r17_Srs_PosResourcesRRC_Inactive_r17_Dummy1 = @as(SRS_AllPosResourcesRRC_Inactive_r17_Srs_PosResourcesRRC_Inactive_r17_Dummy1, .n1),
+    dummy2: SRS_AllPosResourcesRRC_Inactive_r17_Srs_PosResourcesRRC_Inactive_r17_Dummy2 = @as(SRS_AllPosResourcesRRC_Inactive_r17_Srs_PosResourcesRRC_Inactive_r17_Dummy2, .n1),
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const SRS_AllPosResourcesRRC_Inactive_r17_Srs_PosResourcesRRC_Inactive_r17) runtime.Error!void {
     b.setPath("SRS_AllPosResourcesRRC_Inactive_r17_Srs_PosResourcesRRC_Inactive_r17");
     b.setPath("SRS_AllPosResourcesRRC_Inactive_r17_Srs_PosResourcesRRC_Inactive_r17.maxNumberSRS-PosResourceSetPerBWP-r17");
-    try b.encodeEnumerated(@as(i64, v.max_number_srs_pos_resource_set_per_bwp_r17), 6);
+    const _enum_int_2327: i64 = @intFromEnum(v.max_number_srs_pos_resource_set_per_bwp_r17);
+    try b.encodeEnumerated(_enum_int_2327, 6);
     b.setPath("SRS_AllPosResourcesRRC_Inactive_r17_Srs_PosResourcesRRC_Inactive_r17.maxNumberSRS-PosResourcesPerBWP-r17");
-    try b.encodeEnumerated(@as(i64, v.max_number_srs_pos_resources_per_bwp_r17), 7);
+    const _enum_int_2328: i64 = @intFromEnum(v.max_number_srs_pos_resources_per_bwp_r17);
+    try b.encodeEnumerated(_enum_int_2328, 7);
     b.setPath("SRS_AllPosResourcesRRC_Inactive_r17_Srs_PosResourcesRRC_Inactive_r17.maxNumberSRS-ResourcesPerBWP-PerSlot-r17");
-    try b.encodeEnumerated(@as(i64, v.max_number_srs_resources_per_bwp_per_slot_r17), 10);
+    const _enum_int_2329: i64 = @intFromEnum(v.max_number_srs_resources_per_bwp_per_slot_r17);
+    try b.encodeEnumerated(_enum_int_2329, 10);
     b.setPath("SRS_AllPosResourcesRRC_Inactive_r17_Srs_PosResourcesRRC_Inactive_r17.maxNumberPeriodicSRS-PosResourcesPerBWP-r17");
-    try b.encodeEnumerated(@as(i64, v.max_number_periodic_srs_pos_resources_per_bwp_r17), 7);
+    const _enum_int_2330: i64 = @intFromEnum(v.max_number_periodic_srs_pos_resources_per_bwp_r17);
+    try b.encodeEnumerated(_enum_int_2330, 7);
     b.setPath("SRS_AllPosResourcesRRC_Inactive_r17_Srs_PosResourcesRRC_Inactive_r17.maxNumberPeriodicSRS-PosResourcesPerBWP-PerSlot-r17");
-    try b.encodeEnumerated(@as(i64, v.max_number_periodic_srs_pos_resources_per_bwp_per_slot_r17), 10);
+    const _enum_int_2331: i64 = @intFromEnum(v.max_number_periodic_srs_pos_resources_per_bwp_per_slot_r17);
+    try b.encodeEnumerated(_enum_int_2331, 10);
     b.setPath("SRS_AllPosResourcesRRC_Inactive_r17_Srs_PosResourcesRRC_Inactive_r17.dummy1");
-    try b.encodeEnumerated(@as(i64, v.dummy1), 7);
+    const _enum_int_2332: i64 = @intFromEnum(v.dummy1);
+    try b.encodeEnumerated(_enum_int_2332, 7);
     b.setPath("SRS_AllPosResourcesRRC_Inactive_r17_Srs_PosResourcesRRC_Inactive_r17.dummy2");
-    try b.encodeEnumerated(@as(i64, v.dummy2), 10);
+    const _enum_int_2333: i64 = @intFromEnum(v.dummy2);
+    try b.encodeEnumerated(_enum_int_2333, 10);
 }
 
 pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SRS_AllPosResourcesRRC_Inactive_r17_Srs_PosResourcesRRC_Inactive_r17 {
@@ -55,19 +88,19 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SRS_AllPosResourcesRRC_Inac
     b.setPath("SRS_AllPosResourcesRRC_Inactive_r17_Srs_PosResourcesRRC_Inactive_r17");
     var v: SRS_AllPosResourcesRRC_Inactive_r17_Srs_PosResourcesRRC_Inactive_r17 = .{};
     b.setPath("SRS_AllPosResourcesRRC_Inactive_r17_Srs_PosResourcesRRC_Inactive_r17.maxNumberSRS-PosResourceSetPerBWP-r17");
-    v.max_number_srs_pos_resource_set_per_bwp_r17 = try b.decodeEnumerated(6);
+    v.max_number_srs_pos_resource_set_per_bwp_r17 = @enumFromInt(try b.decodeEnumerated(6));
     b.setPath("SRS_AllPosResourcesRRC_Inactive_r17_Srs_PosResourcesRRC_Inactive_r17.maxNumberSRS-PosResourcesPerBWP-r17");
-    v.max_number_srs_pos_resources_per_bwp_r17 = try b.decodeEnumerated(7);
+    v.max_number_srs_pos_resources_per_bwp_r17 = @enumFromInt(try b.decodeEnumerated(7));
     b.setPath("SRS_AllPosResourcesRRC_Inactive_r17_Srs_PosResourcesRRC_Inactive_r17.maxNumberSRS-ResourcesPerBWP-PerSlot-r17");
-    v.max_number_srs_resources_per_bwp_per_slot_r17 = try b.decodeEnumerated(10);
+    v.max_number_srs_resources_per_bwp_per_slot_r17 = @enumFromInt(try b.decodeEnumerated(10));
     b.setPath("SRS_AllPosResourcesRRC_Inactive_r17_Srs_PosResourcesRRC_Inactive_r17.maxNumberPeriodicSRS-PosResourcesPerBWP-r17");
-    v.max_number_periodic_srs_pos_resources_per_bwp_r17 = try b.decodeEnumerated(7);
+    v.max_number_periodic_srs_pos_resources_per_bwp_r17 = @enumFromInt(try b.decodeEnumerated(7));
     b.setPath("SRS_AllPosResourcesRRC_Inactive_r17_Srs_PosResourcesRRC_Inactive_r17.maxNumberPeriodicSRS-PosResourcesPerBWP-PerSlot-r17");
-    v.max_number_periodic_srs_pos_resources_per_bwp_per_slot_r17 = try b.decodeEnumerated(10);
+    v.max_number_periodic_srs_pos_resources_per_bwp_per_slot_r17 = @enumFromInt(try b.decodeEnumerated(10));
     b.setPath("SRS_AllPosResourcesRRC_Inactive_r17_Srs_PosResourcesRRC_Inactive_r17.dummy1");
-    v.dummy1 = try b.decodeEnumerated(7);
+    v.dummy1 = @enumFromInt(try b.decodeEnumerated(7));
     b.setPath("SRS_AllPosResourcesRRC_Inactive_r17_Srs_PosResourcesRRC_Inactive_r17.dummy2");
-    v.dummy2 = try b.decodeEnumerated(10);
+    v.dummy2 = @enumFromInt(try b.decodeEnumerated(10));
     return v;
 }
 

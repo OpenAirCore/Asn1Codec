@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // UserLocationInformationTWIF is a SEQUENCE type
 pub const UserLocationInformationTWIF = struct {
@@ -14,20 +15,37 @@ pub const UserLocationInformationTWIF = struct {
     unknown_extension_raw: runtime.BitString = .{},
     pub fn useTypedExtensions(self: *@This()) void { self.unknown_extension_raw = .{}; }
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
@@ -38,21 +56,21 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const UserLocationInformationTWIF) ru
     try b.encodeBoolean(v.port_number != null);
     try b.encodeBoolean(v.ie_extensions != null);
     b.setPath("UserLocationInformationTWIF.tWAP-ID");
-    try root.encode_TWAP_ID(b, &v.twap_id);
+    try internal.encode_TWAP_ID(b, &v.twap_id);
     b.setPath("UserLocationInformationTWIF.iPAddress");
-    try root.encode_TransportLayerAddress(b, &v.ip_address);
+    try internal.encode_TransportLayerAddress(b, &v.ip_address);
     if (v.port_number != null) {
         b.setPath("UserLocationInformationTWIF.portNumber");
         if (v.port_number) |*val| {
             runtime.ignore(val);
-            try root.encode_PortNumber(b, &val.*);
+            try internal.encode_PortNumber(b, &val.*);
         }
     }
     if (v.ie_extensions != null) {
         b.setPath("UserLocationInformationTWIF.iE-Extensions");
         if (v.ie_extensions) |*val| {
             runtime.ignore(val);
-            try runtime.encodeList(b, root.UserLocationInformationTWIF_ExtIEs, val.*, 1, root.maxProtocolExtensions, false, root.encode_UserLocationInformationTWIF_ExtIEs);
+            try runtime.encodeList(b, root.UserLocationInformationTWIF_ExtIEs, val.*, 1, root.maxProtocolExtensions, false, internal.encode_UserLocationInformationTWIF_ExtIEs);
         }
     }
     if (has_extensions) {
@@ -89,18 +107,18 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!UserLocationInformationTWIF
     const _p_2 = try b.decodeBoolean();
     const _p_3 = try b.decodeBoolean();
     b.setPath("UserLocationInformationTWIF.tWAP-ID");
-    v.twap_id = try root.decode_TWAP_ID(b);
+    v.twap_id = try internal.decode_TWAP_ID(b);
     b.setPath("UserLocationInformationTWIF.iPAddress");
-    v.ip_address = try root.decode_TransportLayerAddress(b);
+    v.ip_address = try internal.decode_TransportLayerAddress(b);
     if (_p_2) {
         b.setPath("UserLocationInformationTWIF.portNumber");
-        v.port_number = try root.decode_PortNumber(b);
+        v.port_number = try internal.decode_PortNumber(b);
     } else {
         v.port_number = null;
     }
     if (_p_3) {
         b.setPath("UserLocationInformationTWIF.iE-Extensions");
-        v.ie_extensions = try runtime.decodeList(b, root.UserLocationInformationTWIF_ExtIEs, 1, root.maxProtocolExtensions, false, root.decode_UserLocationInformationTWIF_ExtIEs);
+        v.ie_extensions = try runtime.decodeList(b, root.UserLocationInformationTWIF_ExtIEs, 1, root.maxProtocolExtensions, false, internal.decode_UserLocationInformationTWIF_ExtIEs);
     } else {
         v.ie_extensions = null;
     }

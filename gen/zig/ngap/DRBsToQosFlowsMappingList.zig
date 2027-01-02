@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // DRBsToQosFlowsMappingList is a SEQUENCE OF type
 pub const DRBsToQosFlowsMappingList = []root.DRBsToQosFlowsMappingItem;
@@ -11,7 +12,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const DRBsToQosFlowsMappingList) runt
     b.setPath("DRBsToQosFlowsMappingList");
     try runtime.encodeList(b, root.DRBsToQosFlowsMappingItem, v.*, 1, root.maxnoofDRBs, false, struct {
         fn item(enc: *runtime.Encoder, item_val: *const root.DRBsToQosFlowsMappingItem) runtime.Error!void {
-            try root.encode_DRBsToQosFlowsMappingItem(enc, &item_val.*);
+            try internal.encode_DRBsToQosFlowsMappingItem(enc, &item_val.*);
         }
     }.item);
 }
@@ -22,7 +23,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!DRBsToQosFlowsMappingList {
     b.setPath("DRBsToQosFlowsMappingList");
     return try runtime.decodeList(b, root.DRBsToQosFlowsMappingItem, 1, root.maxnoofDRBs, false, struct {
         fn item(dec: *runtime.Decoder) runtime.Error!root.DRBsToQosFlowsMappingItem {
-            return try root.decode_DRBsToQosFlowsMappingItem(dec);
+            return try internal.decode_DRBsToQosFlowsMappingItem(dec);
         }
     }.item);
 }

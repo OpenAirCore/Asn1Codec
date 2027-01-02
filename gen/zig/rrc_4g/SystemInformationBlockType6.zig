@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // SystemInformationBlockType6 is a SEQUENCE type
 pub const SystemInformationBlockType6 = struct {
@@ -19,28 +20,45 @@ pub const SystemInformationBlockType6 = struct {
     carrier_freq_list_utra_tdd_ext_r12: ?root.CarrierFreqListUTRA_TDD_Ext_r12 = null,
     unknown_extension_payloads: []?[]u8 = &.{},
     unknown_extension_raw: runtime.BitString = .{},
-    pub fn setLateNonCriticalExtensionRaw(self: *@This(), data: []const u8) runtime.Error!void { self.late_non_critical_extension_raw = data; self.late_non_critical_extension = null; }
+    pub fn setLateNonCriticalExtensionRaw(self: *@This(), data: []const u8) void { self.late_non_critical_extension_raw = data; self.late_non_critical_extension = null; }
     pub fn getLateNonCriticalExtensionRaw(self: *const @This()) ?[]const u8 { return self.late_non_critical_extension_raw; }
     pub fn useLateNonCriticalExtensionTyped(self: *@This()) void { self.late_non_critical_extension_raw = null; self.late_non_critical_extension_raw_decode_error = null; }
     pub fn LateNonCriticalExtensionDecodeError(self: *const @This()) ?runtime.Error { return self.late_non_critical_extension_raw_decode_error; }
-    pub fn setContainingRaw(self: *@This(), data: []const u8) runtime.Error!void { return self.setLateNonCriticalExtensionRaw(data); }
+    pub fn setContainingRaw(self: *@This(), data: []const u8) void { self.setLateNonCriticalExtensionRaw(data); }
     pub fn getContainingRaw(self: *const @This()) ?[]const u8 { return self.getLateNonCriticalExtensionRaw(); }
     pub fn useTypedExtensions(self: *@This()) void { self.unknown_extension_raw = .{}; }
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
@@ -60,23 +78,23 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const SystemInformationBlockType6) ru
         b.setPath("SystemInformationBlockType6.carrierFreqListUTRA-FDD");
         if (v.carrier_freq_list_utra_fdd) |*val| {
             runtime.ignore(val);
-            try root.encode_CarrierFreqListUTRA_FDD(b, &val.*);
+            try internal.encode_CarrierFreqListUTRA_FDD(b, &val.*);
         }
     }
     if (v.carrier_freq_list_utra_tdd != null) {
         b.setPath("SystemInformationBlockType6.carrierFreqListUTRA-TDD");
         if (v.carrier_freq_list_utra_tdd) |*val| {
             runtime.ignore(val);
-            try root.encode_CarrierFreqListUTRA_TDD(b, &val.*);
+            try internal.encode_CarrierFreqListUTRA_TDD(b, &val.*);
         }
     }
     b.setPath("SystemInformationBlockType6.t-ReselectionUTRA");
-    try root.encode_T_Reselection(b, &v.t_reselection_utra);
+    try internal.encode_T_Reselection(b, &v.t_reselection_utra);
     if (v.t_reselection_utra_sf != null) {
         b.setPath("SystemInformationBlockType6.t-ReselectionUTRA-SF");
         if (v.t_reselection_utra_sf) |*val| {
             runtime.ignore(val);
-            try root.encode_SpeedStateScaleFactors(b, &val.*);
+            try internal.encode_SpeedStateScaleFactors(b, &val.*);
         }
     }
     if (has_extensions) {
@@ -103,7 +121,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const SystemInformationBlockType6) ru
             const group_payload_0 = &group_payload_0_storage;
             group_payload_0.setPath("SystemInformationBlockType6.lateNonCriticalExtension");
             if (v.late_non_critical_extension != null) {
-                try root.encode_SystemInformationBlockType6_v8h0_IEs(group_payload_0, v.late_non_critical_extension.?);
+                try internal.encode_SystemInformationBlockType6_v8h0_IEs(group_payload_0, v.late_non_critical_extension.?);
             } else if (v.late_non_critical_extension_raw) |raw_data| {
                 try group_payload_0.encodeOctetString(raw_data, 0, -1);
             } else {
@@ -130,28 +148,28 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const SystemInformationBlockType6) ru
                 group_payload_1.setPath("SystemInformationBlockType6.carrierFreqListUTRA-FDD-v1250");
                 if (v.carrier_freq_list_utra_fdd_v1250) |*val| {
                     runtime.ignore(val);
-                    try runtime.encodeList(group_payload_1, root.CarrierFreqInfoUTRA_v1250, val.*, 1, 16, false, root.encode_CarrierFreqInfoUTRA_v1250);
+                    try runtime.encodeList(group_payload_1, root.CarrierFreqInfoUTRA_v1250, val.*, 1, 16, false, internal.encode_CarrierFreqInfoUTRA_v1250);
                 }
             }
             if (v.carrier_freq_list_utra_tdd_v1250 != null) {
                 group_payload_1.setPath("SystemInformationBlockType6.carrierFreqListUTRA-TDD-v1250");
                 if (v.carrier_freq_list_utra_tdd_v1250) |*val| {
                     runtime.ignore(val);
-                    try runtime.encodeList(group_payload_1, root.CarrierFreqInfoUTRA_v1250, val.*, 1, 16, false, root.encode_CarrierFreqInfoUTRA_v1250);
+                    try runtime.encodeList(group_payload_1, root.CarrierFreqInfoUTRA_v1250, val.*, 1, 16, false, internal.encode_CarrierFreqInfoUTRA_v1250);
                 }
             }
             if (v.carrier_freq_list_utra_fdd_ext_r12 != null) {
                 group_payload_1.setPath("SystemInformationBlockType6.carrierFreqListUTRA-FDD-Ext-r12");
                 if (v.carrier_freq_list_utra_fdd_ext_r12) |*val| {
                     runtime.ignore(val);
-                    try root.encode_CarrierFreqListUTRA_FDD_Ext_r12(group_payload_1, &val.*);
+                    try internal.encode_CarrierFreqListUTRA_FDD_Ext_r12(group_payload_1, &val.*);
                 }
             }
             if (v.carrier_freq_list_utra_tdd_ext_r12 != null) {
                 group_payload_1.setPath("SystemInformationBlockType6.carrierFreqListUTRA-TDD-Ext-r12");
                 if (v.carrier_freq_list_utra_tdd_ext_r12) |*val| {
                     runtime.ignore(val);
-                    try root.encode_CarrierFreqListUTRA_TDD_Ext_r12(group_payload_1, &val.*);
+                    try internal.encode_CarrierFreqListUTRA_TDD_Ext_r12(group_payload_1, &val.*);
                 }
             }
             const _group_bytes = group_payload_1.bytes();
@@ -184,21 +202,21 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SystemInformationBlockType6
     const _p_3 = try b.decodeBoolean();
     if (_p_0) {
         b.setPath("SystemInformationBlockType6.carrierFreqListUTRA-FDD");
-        v.carrier_freq_list_utra_fdd = try root.decode_CarrierFreqListUTRA_FDD(b);
+        v.carrier_freq_list_utra_fdd = try internal.decode_CarrierFreqListUTRA_FDD(b);
     } else {
         v.carrier_freq_list_utra_fdd = null;
     }
     if (_p_1) {
         b.setPath("SystemInformationBlockType6.carrierFreqListUTRA-TDD");
-        v.carrier_freq_list_utra_tdd = try root.decode_CarrierFreqListUTRA_TDD(b);
+        v.carrier_freq_list_utra_tdd = try internal.decode_CarrierFreqListUTRA_TDD(b);
     } else {
         v.carrier_freq_list_utra_tdd = null;
     }
     b.setPath("SystemInformationBlockType6.t-ReselectionUTRA");
-    v.t_reselection_utra = try root.decode_T_Reselection(b);
+    v.t_reselection_utra = try internal.decode_T_Reselection(b);
     if (_p_3) {
         b.setPath("SystemInformationBlockType6.t-ReselectionUTRA-SF");
-        v.t_reselection_utra_sf = try root.decode_SpeedStateScaleFactors(b);
+        v.t_reselection_utra_sf = try internal.decode_SpeedStateScaleFactors(b);
     } else {
         v.t_reselection_utra_sf = null;
     }
@@ -234,7 +252,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SystemInformationBlockType6
                 0 => {
                     payload.setPath("SystemInformationBlockType6.lateNonCriticalExtension");
                     payload.setPath("SystemInformationBlockType6.lateNonCriticalExtension");
-                    const const_val_late_non_critical_extension = try root.decode_SystemInformationBlockType6_v8h0_IEs(payload);
+                    const const_val_late_non_critical_extension = try internal.decode_SystemInformationBlockType6_v8h0_IEs(payload);
                     const const_val_late_non_critical_extension_ptr = try payload.create(root.SystemInformationBlockType6_v8h0_IEs);
                     const_val_late_non_critical_extension_ptr.* = const_val_late_non_critical_extension;
                     v.late_non_critical_extension = const_val_late_non_critical_extension_ptr;
@@ -247,25 +265,25 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SystemInformationBlockType6
                     const p_3 = try payload.decodeBoolean();
                     if (p_0) {
                         payload.setPath("SystemInformationBlockType6.carrierFreqListUTRA-FDD-v1250");
-                        v.carrier_freq_list_utra_fdd_v1250 = try runtime.decodeList(payload, root.CarrierFreqInfoUTRA_v1250, 1, 16, false, root.decode_CarrierFreqInfoUTRA_v1250);
+                        v.carrier_freq_list_utra_fdd_v1250 = try runtime.decodeList(payload, root.CarrierFreqInfoUTRA_v1250, 1, 16, false, internal.decode_CarrierFreqInfoUTRA_v1250);
                     } else {
                         v.carrier_freq_list_utra_fdd_v1250 = null;
                     }
                     if (p_1) {
                         payload.setPath("SystemInformationBlockType6.carrierFreqListUTRA-TDD-v1250");
-                        v.carrier_freq_list_utra_tdd_v1250 = try runtime.decodeList(payload, root.CarrierFreqInfoUTRA_v1250, 1, 16, false, root.decode_CarrierFreqInfoUTRA_v1250);
+                        v.carrier_freq_list_utra_tdd_v1250 = try runtime.decodeList(payload, root.CarrierFreqInfoUTRA_v1250, 1, 16, false, internal.decode_CarrierFreqInfoUTRA_v1250);
                     } else {
                         v.carrier_freq_list_utra_tdd_v1250 = null;
                     }
                     if (p_2) {
                         payload.setPath("SystemInformationBlockType6.carrierFreqListUTRA-FDD-Ext-r12");
-                        v.carrier_freq_list_utra_fdd_ext_r12 = try root.decode_CarrierFreqListUTRA_FDD_Ext_r12(payload);
+                        v.carrier_freq_list_utra_fdd_ext_r12 = try internal.decode_CarrierFreqListUTRA_FDD_Ext_r12(payload);
                     } else {
                         v.carrier_freq_list_utra_fdd_ext_r12 = null;
                     }
                     if (p_3) {
                         payload.setPath("SystemInformationBlockType6.carrierFreqListUTRA-TDD-Ext-r12");
-                        v.carrier_freq_list_utra_tdd_ext_r12 = try root.decode_CarrierFreqListUTRA_TDD_Ext_r12(payload);
+                        v.carrier_freq_list_utra_tdd_ext_r12 = try internal.decode_CarrierFreqListUTRA_TDD_Ext_r12(payload);
                     } else {
                         v.carrier_freq_list_utra_tdd_ext_r12 = null;
                     }

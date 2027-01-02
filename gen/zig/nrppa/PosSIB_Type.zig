@@ -3,18 +3,78 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // PosSIB_Type is an ENUMERATED type
-pub const PosSIB_Type = i64;
+pub const PosSIB_Type = enum(i64) {
+    pos_sib_type1_1 = 0,
+    pos_sib_type1_2 = 1,
+    pos_sib_type1_3 = 2,
+    pos_sib_type1_4 = 3,
+    pos_sib_type1_5 = 4,
+    pos_sib_type1_6 = 5,
+    pos_sib_type1_7 = 6,
+    pos_sib_type1_8 = 7,
+    pos_sib_type2_1 = 8,
+    pos_sib_type2_2 = 9,
+    pos_sib_type2_3 = 10,
+    pos_sib_type2_4 = 11,
+    pos_sib_type2_5 = 12,
+    pos_sib_type2_6 = 13,
+    pos_sib_type2_7 = 14,
+    pos_sib_type2_8 = 15,
+    pos_sib_type2_9 = 16,
+    pos_sib_type2_10 = 17,
+    pos_sib_type2_11 = 18,
+    pos_sib_type2_12 = 19,
+    pos_sib_type2_13 = 20,
+    pos_sib_type2_14 = 21,
+    pos_sib_type2_15 = 22,
+    pos_sib_type2_16 = 23,
+    pos_sib_type2_17 = 24,
+    pos_sib_type2_18 = 25,
+    pos_sib_type2_19 = 26,
+    pos_sib_type2_20 = 27,
+    pos_sib_type2_21 = 28,
+    pos_sib_type2_22 = 29,
+    pos_sib_type2_23 = 30,
+    pos_sib_type2_24 = 31,
+    pos_sib_type2_25 = 32,
+    pos_sib_type3_1 = 33,
+    pos_sib_type4_1 = 34,
+    pos_sib_type5_1 = 35,
+    pos_sib_type6_1 = 36,
+    pos_sib_type6_2 = 37,
+    pos_sib_type6_3 = 38,
+    pos_sib_type1_9 = 39,
+    pos_sib_type1_10 = 40,
+    pos_sib_type6_4 = 41,
+    pos_sib_type6_5 = 42,
+    pos_sib_type6_6 = 43,
+    pos_sib_type1_11 = 44,
+    pos_sib_type1_12 = 45,
+    pos_sib_type2_17a = 46,
+    pos_sib_type2_18a = 47,
+    pos_sib_type2_20a = 48,
+    pos_sib_type2_26 = 49,
+    pos_sib_type2_27 = 50,
+    pos_sib_type6_7 = 51,
+    pos_sib_type7_1 = 52,
+    pos_sib_type7_2 = 53,
+    pos_sib_type7_3 = 54,
+    pos_sib_type7_4 = 55,
+    _,
+};
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const PosSIB_Type) runtime.Error!void {
     b.setPath("PosSIB_Type");
-    if (v.* < 39) {
+    const _int: i64 = @intFromEnum(v.*);
+    if (_int < 39) {
         try b.encodeBoolean(false);
-        try b.encodeConstrainedInt(v.*, 0, 38);
+        try b.encodeConstrainedInt(_int, 0, 38);
     } else {
         try b.encodeBoolean(true);
-        try b.encodeNormallySmallLength(v.* - 39);
+        try b.encodeNormallySmallLength(_int - 39);
     }
 }
 
@@ -25,9 +85,52 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!PosSIB_Type {
     const ext = try b.decodeBoolean();
     if (ext) {
         const ns = try b.decodeNormallySmallLength();
-        return 39 + ns;
+        const _raw = std.math.add(i64, 39, ns) catch return b.fail(error.ConstraintViolation);
+        return @enumFromInt(_raw);
     }
-    return try b.decodeConstrainedInt(0, 38);
+    const _raw = try b.decodeConstrainedInt(0, 38);
+    return switch (_raw) {
+        0 => .pos_sib_type1_1,
+        1 => .pos_sib_type1_2,
+        2 => .pos_sib_type1_3,
+        3 => .pos_sib_type1_4,
+        4 => .pos_sib_type1_5,
+        5 => .pos_sib_type1_6,
+        6 => .pos_sib_type1_7,
+        7 => .pos_sib_type1_8,
+        8 => .pos_sib_type2_1,
+        9 => .pos_sib_type2_2,
+        10 => .pos_sib_type2_3,
+        11 => .pos_sib_type2_4,
+        12 => .pos_sib_type2_5,
+        13 => .pos_sib_type2_6,
+        14 => .pos_sib_type2_7,
+        15 => .pos_sib_type2_8,
+        16 => .pos_sib_type2_9,
+        17 => .pos_sib_type2_10,
+        18 => .pos_sib_type2_11,
+        19 => .pos_sib_type2_12,
+        20 => .pos_sib_type2_13,
+        21 => .pos_sib_type2_14,
+        22 => .pos_sib_type2_15,
+        23 => .pos_sib_type2_16,
+        24 => .pos_sib_type2_17,
+        25 => .pos_sib_type2_18,
+        26 => .pos_sib_type2_19,
+        27 => .pos_sib_type2_20,
+        28 => .pos_sib_type2_21,
+        29 => .pos_sib_type2_22,
+        30 => .pos_sib_type2_23,
+        31 => .pos_sib_type2_24,
+        32 => .pos_sib_type2_25,
+        33 => .pos_sib_type3_1,
+        34 => .pos_sib_type4_1,
+        35 => .pos_sib_type5_1,
+        36 => .pos_sib_type6_1,
+        37 => .pos_sib_type6_2,
+        38 => .pos_sib_type6_3,
+        else => return b.fail(error.InvalidEnum),
+    };
 }
 
 pub fn validateImpl(v: *const PosSIB_Type) runtime.Error!void { _ = v; }

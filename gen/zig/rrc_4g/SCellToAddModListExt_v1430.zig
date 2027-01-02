@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // SCellToAddModListExt_v1430 is a SEQUENCE OF type
 pub const SCellToAddModListExt_v1430 = []root.SCellToAddModExt_v1430;
@@ -11,7 +12,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const SCellToAddModListExt_v1430) run
     b.setPath("SCellToAddModListExt_v1430");
     try runtime.encodeList(b, root.SCellToAddModExt_v1430, v.*, 1, 31, false, struct {
         fn item(enc: *runtime.Encoder, item_val: *const root.SCellToAddModExt_v1430) runtime.Error!void {
-            try root.encode_SCellToAddModExt_v1430(enc, &item_val.*);
+            try internal.encode_SCellToAddModExt_v1430(enc, &item_val.*);
         }
     }.item);
 }
@@ -22,7 +23,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SCellToAddModListExt_v1430 
     b.setPath("SCellToAddModListExt_v1430");
     return try runtime.decodeList(b, root.SCellToAddModExt_v1430, 1, 31, false, struct {
         fn item(dec: *runtime.Decoder) runtime.Error!root.SCellToAddModExt_v1430 {
-            return try root.decode_SCellToAddModExt_v1430(dec);
+            return try internal.decode_SCellToAddModExt_v1430(dec);
         }
     }.item);
 }

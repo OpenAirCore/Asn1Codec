@@ -3,25 +3,45 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
+
+pub const AntennaInfoDedicated_v1430_Ce_UE_TxAntennaSelection_config_r14 = enum(i64) { on = 0, };
 
 // AntennaInfoDedicated_v1430 is a SEQUENCE type
 pub const AntennaInfoDedicated_v1430 = struct {
-    ce_ue_tx_antenna_selection_config_r14: ?i64 = null,
+    ce_ue_tx_antenna_selection_config_r14: ?AntennaInfoDedicated_v1430_Ce_UE_TxAntennaSelection_config_r14 = null,
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
@@ -32,7 +52,8 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const AntennaInfoDedicated_v1430) run
         b.setPath("AntennaInfoDedicated_v1430.ce-UE-TxAntennaSelection-config-r14");
         if (v.ce_ue_tx_antenna_selection_config_r14) |*val| {
             runtime.ignore(val);
-            try b.encodeEnumerated(@as(i64, val.*), 1);
+            const _enum_int_291: i64 = @intFromEnum(val.*);
+            try b.encodeEnumerated(_enum_int_291, 1);
         }
     }
 }
@@ -45,7 +66,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!AntennaInfoDedicated_v1430 
     const _p_0 = try b.decodeBoolean();
     if (_p_0) {
         b.setPath("AntennaInfoDedicated_v1430.ce-UE-TxAntennaSelection-config-r14");
-        v.ce_ue_tx_antenna_selection_config_r14 = try b.decodeEnumerated(1);
+        v.ce_ue_tx_antenna_selection_config_r14 = @enumFromInt(try b.decodeEnumerated(1));
     } else {
         v.ce_ue_tx_antenna_selection_config_r14 = null;
     }

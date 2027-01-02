@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // PositioningInformationResponse_IEsValue is a CHOICE type for PositioningInformationResponse_IEs values
 pub const PositioningInformationResponse_IEsValue = union(enum) {
@@ -16,20 +17,37 @@ pub const PositioningInformationResponse_IEsValue = union(enum) {
     srs_preconfiguration_list: *root.SRSPreconfiguration_List,
     remote_ue_indication: *root.Remote_UE_Indication,
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
@@ -50,28 +68,28 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const PositioningInformationResponse_
     switch (v.*) {
         .none => {},
         .srs_configuration => |payload| {
-            try root.encode_SRSConfiguration(b, payload);
+            try internal.encode_SRSConfiguration(b, payload);
         },
         .relative_time1900 => |payload| {
-            try root.encode_RelativeTime1900(b, payload);
+            try internal.encode_RelativeTime1900(b, payload);
         },
         .criticality_diagnostics => |payload| {
-            try root.encode_CriticalityDiagnostics(b, payload);
+            try internal.encode_CriticalityDiagnostics(b, payload);
         },
         .ue_tx_teg_association_list => |payload| {
-            try root.encode_UETxTEGAssociationList(b, payload);
+            try internal.encode_UETxTEGAssociationList(b, payload);
         },
         .cgi_nr => |payload| {
-            try root.encode_CGI_NR(b, payload);
+            try internal.encode_CGI_NR(b, payload);
         },
         .pos_validity_area_cell_list => |payload| {
-            try root.encode_PosValidityAreaCellList(b, payload);
+            try internal.encode_PosValidityAreaCellList(b, payload);
         },
         .srs_preconfiguration_list => |payload| {
-            try root.encode_SRSPreconfiguration_List(b, payload);
+            try internal.encode_SRSPreconfiguration_List(b, payload);
         },
         .remote_ue_indication => |payload| {
-            try root.encode_Remote_UE_Indication(b, payload);
+            try internal.encode_Remote_UE_Indication(b, payload);
         },
     }
 }
@@ -85,7 +103,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!PositioningInformationRespo
         0 => {
             if (b.encoding == .aper) b.alignToByte();
             var val_tmp: root.SRSConfiguration = undefined;
-            val_tmp = try root.decode_SRSConfiguration(b);
+            val_tmp = try internal.decode_SRSConfiguration(b);
             const ptr = try b.create(root.SRSConfiguration);
             ptr.* = val_tmp;
             return .{ .srs_configuration = ptr };
@@ -93,7 +111,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!PositioningInformationRespo
         1 => {
             if (b.encoding == .aper) b.alignToByte();
             var val_tmp: root.RelativeTime1900 = undefined;
-            val_tmp = try root.decode_RelativeTime1900(b);
+            val_tmp = try internal.decode_RelativeTime1900(b);
             const ptr = try b.create(root.RelativeTime1900);
             ptr.* = val_tmp;
             return .{ .relative_time1900 = ptr };
@@ -101,7 +119,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!PositioningInformationRespo
         2 => {
             if (b.encoding == .aper) b.alignToByte();
             var val_tmp: root.CriticalityDiagnostics = undefined;
-            val_tmp = try root.decode_CriticalityDiagnostics(b);
+            val_tmp = try internal.decode_CriticalityDiagnostics(b);
             const ptr = try b.create(root.CriticalityDiagnostics);
             ptr.* = val_tmp;
             return .{ .criticality_diagnostics = ptr };
@@ -109,7 +127,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!PositioningInformationRespo
         3 => {
             if (b.encoding == .aper) b.alignToByte();
             var val_tmp: root.UETxTEGAssociationList = undefined;
-            val_tmp = try root.decode_UETxTEGAssociationList(b);
+            val_tmp = try internal.decode_UETxTEGAssociationList(b);
             const ptr = try b.create(root.UETxTEGAssociationList);
             ptr.* = val_tmp;
             return .{ .ue_tx_teg_association_list = ptr };
@@ -117,7 +135,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!PositioningInformationRespo
         4 => {
             if (b.encoding == .aper) b.alignToByte();
             var val_tmp: root.CGI_NR = undefined;
-            val_tmp = try root.decode_CGI_NR(b);
+            val_tmp = try internal.decode_CGI_NR(b);
             const ptr = try b.create(root.CGI_NR);
             ptr.* = val_tmp;
             return .{ .cgi_nr = ptr };
@@ -125,7 +143,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!PositioningInformationRespo
         5 => {
             if (b.encoding == .aper) b.alignToByte();
             var val_tmp: root.PosValidityAreaCellList = undefined;
-            val_tmp = try root.decode_PosValidityAreaCellList(b);
+            val_tmp = try internal.decode_PosValidityAreaCellList(b);
             const ptr = try b.create(root.PosValidityAreaCellList);
             ptr.* = val_tmp;
             return .{ .pos_validity_area_cell_list = ptr };
@@ -133,7 +151,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!PositioningInformationRespo
         6 => {
             if (b.encoding == .aper) b.alignToByte();
             var val_tmp: root.SRSPreconfiguration_List = undefined;
-            val_tmp = try root.decode_SRSPreconfiguration_List(b);
+            val_tmp = try internal.decode_SRSPreconfiguration_List(b);
             const ptr = try b.create(root.SRSPreconfiguration_List);
             ptr.* = val_tmp;
             return .{ .srs_preconfiguration_list = ptr };
@@ -141,7 +159,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!PositioningInformationRespo
         7 => {
             if (b.encoding == .aper) b.alignToByte();
             var val_tmp: root.Remote_UE_Indication = undefined;
-            val_tmp = try root.decode_Remote_UE_Indication(b);
+            val_tmp = try internal.decode_Remote_UE_Indication(b);
             const ptr = try b.create(root.Remote_UE_Indication);
             ptr.* = val_tmp;
             return .{ .remote_ue_indication = ptr };

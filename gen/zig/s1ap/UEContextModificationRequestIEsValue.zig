@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // UEContextModificationRequestIEsValue is a CHOICE type for UEContextModificationRequestIEs values
 pub const UEContextModificationRequestIEsValue = union(enum) {
@@ -32,20 +33,37 @@ pub const UEContextModificationRequestIEsValue = union(enum) {
     ue_radio_capability_id: *root.UERadioCapabilityID,
     time_ref_distribution: *root.TimeRefDistribution,
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
@@ -82,76 +100,76 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const UEContextModificationRequestIEs
     switch (v.*) {
         .none => {},
         .mme_ue_s1_ap_id => |payload| {
-            try root.encode_MME_UE_S1AP_ID(b, payload);
+            try internal.encode_MME_UE_S1AP_ID(b, payload);
         },
         .enb_ue_s1_ap_id => |payload| {
-            try root.encode_ENB_UE_S1AP_ID(b, payload);
+            try internal.encode_ENB_UE_S1AP_ID(b, payload);
         },
         .security_key => |payload| {
-            try root.encode_SecurityKey(b, payload);
+            try internal.encode_SecurityKey(b, payload);
         },
         .subscriber_profile_i_dfor_rfp => |payload| {
-            try root.encode_SubscriberProfileIDforRFP(b, payload);
+            try internal.encode_SubscriberProfileIDforRFP(b, payload);
         },
         .ue_aggregate_maximum_bitrate => |payload| {
-            try root.encode_UEAggregateMaximumBitrate(b, payload);
+            try internal.encode_UEAggregateMaximumBitrate(b, payload);
         },
         .cs_fallback_indicator => |payload| {
-            try root.encode_CSFallbackIndicator(b, payload);
+            try internal.encode_CSFallbackIndicator(b, payload);
         },
         .ue_security_capabilities => |payload| {
-            try root.encode_UESecurityCapabilities(b, payload);
+            try internal.encode_UESecurityCapabilities(b, payload);
         },
         .csg_membership_status => |payload| {
-            try root.encode_CSGMembershipStatus(b, payload);
+            try internal.encode_CSGMembershipStatus(b, payload);
         },
         .lai => |payload| {
-            try root.encode_LAI(b, payload);
+            try internal.encode_LAI(b, payload);
         },
         .additional_cs_fallback_indicator => |payload| {
-            try root.encode_AdditionalCSFallbackIndicator(b, payload);
+            try internal.encode_AdditionalCSFallbackIndicator(b, payload);
         },
         .pro_se_authorized => |payload| {
-            try root.encode_ProSeAuthorized(b, payload);
+            try internal.encode_ProSeAuthorized(b, payload);
         },
         .srvcc_operation_possible => |payload| {
-            try root.encode_SRVCCOperationPossible(b, payload);
+            try internal.encode_SRVCCOperationPossible(b, payload);
         },
         .srvcc_operation_not_possible => |payload| {
-            try root.encode_SRVCCOperationNotPossible(b, payload);
+            try internal.encode_SRVCCOperationNotPossible(b, payload);
         },
         .v2_x_services_authorized => |payload| {
-            try root.encode_V2XServicesAuthorized(b, payload);
+            try internal.encode_V2XServicesAuthorized(b, payload);
         },
         .ue_sidelink_aggregate_maximum_bitrate => |payload| {
-            try root.encode_UESidelinkAggregateMaximumBitrate(b, payload);
+            try internal.encode_UESidelinkAggregateMaximumBitrate(b, payload);
         },
         .nrue_security_capabilities => |payload| {
-            try root.encode_NRUESecurityCapabilities(b, payload);
+            try internal.encode_NRUESecurityCapabilities(b, payload);
         },
         .aerial_u_esubscription_information => |payload| {
-            try root.encode_AerialUEsubscriptionInformation(b, payload);
+            try internal.encode_AerialUEsubscriptionInformation(b, payload);
         },
         .additional_rrm_priority_index => |payload| {
-            try root.encode_AdditionalRRMPriorityIndex(b, payload);
+            try internal.encode_AdditionalRRMPriorityIndex(b, payload);
         },
         .iab_authorized => |payload| {
-            try root.encode_IAB_Authorized(b, payload);
+            try internal.encode_IAB_Authorized(b, payload);
         },
         .nrv2_x_services_authorized => |payload| {
-            try root.encode_NRV2XServicesAuthorized(b, payload);
+            try internal.encode_NRV2XServicesAuthorized(b, payload);
         },
         .nrue_sidelink_aggregate_maximum_bitrate => |payload| {
-            try root.encode_NRUESidelinkAggregateMaximumBitrate(b, payload);
+            try internal.encode_NRUESidelinkAggregateMaximumBitrate(b, payload);
         },
         .pc5_qo_s_parameters => |payload| {
-            try root.encode_PC5QoSParameters(b, payload);
+            try internal.encode_PC5QoSParameters(b, payload);
         },
         .ue_radio_capability_id => |payload| {
-            try root.encode_UERadioCapabilityID(b, payload);
+            try internal.encode_UERadioCapabilityID(b, payload);
         },
         .time_ref_distribution => |payload| {
-            try root.encode_TimeRefDistribution(b, payload);
+            try internal.encode_TimeRefDistribution(b, payload);
         },
     }
 }
@@ -165,7 +183,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!UEContextModificationReques
         0 => {
             if (b.encoding == .aper) b.alignToByte();
             var val_tmp: root.MME_UE_S1AP_ID = undefined;
-            val_tmp = try root.decode_MME_UE_S1AP_ID(b);
+            val_tmp = try internal.decode_MME_UE_S1AP_ID(b);
             const ptr = try b.create(root.MME_UE_S1AP_ID);
             ptr.* = val_tmp;
             return .{ .mme_ue_s1_ap_id = ptr };
@@ -173,7 +191,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!UEContextModificationReques
         1 => {
             if (b.encoding == .aper) b.alignToByte();
             var val_tmp: root.ENB_UE_S1AP_ID = undefined;
-            val_tmp = try root.decode_ENB_UE_S1AP_ID(b);
+            val_tmp = try internal.decode_ENB_UE_S1AP_ID(b);
             const ptr = try b.create(root.ENB_UE_S1AP_ID);
             ptr.* = val_tmp;
             return .{ .enb_ue_s1_ap_id = ptr };
@@ -181,7 +199,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!UEContextModificationReques
         2 => {
             if (b.encoding == .aper) b.alignToByte();
             var val_tmp: root.SecurityKey = undefined;
-            val_tmp = try root.decode_SecurityKey(b);
+            val_tmp = try internal.decode_SecurityKey(b);
             const ptr = try b.create(root.SecurityKey);
             ptr.* = val_tmp;
             return .{ .security_key = ptr };
@@ -189,7 +207,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!UEContextModificationReques
         3 => {
             if (b.encoding == .aper) b.alignToByte();
             var val_tmp: root.SubscriberProfileIDforRFP = undefined;
-            val_tmp = try root.decode_SubscriberProfileIDforRFP(b);
+            val_tmp = try internal.decode_SubscriberProfileIDforRFP(b);
             const ptr = try b.create(root.SubscriberProfileIDforRFP);
             ptr.* = val_tmp;
             return .{ .subscriber_profile_i_dfor_rfp = ptr };
@@ -197,7 +215,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!UEContextModificationReques
         4 => {
             if (b.encoding == .aper) b.alignToByte();
             var val_tmp: root.UEAggregateMaximumBitrate = undefined;
-            val_tmp = try root.decode_UEAggregateMaximumBitrate(b);
+            val_tmp = try internal.decode_UEAggregateMaximumBitrate(b);
             const ptr = try b.create(root.UEAggregateMaximumBitrate);
             ptr.* = val_tmp;
             return .{ .ue_aggregate_maximum_bitrate = ptr };
@@ -205,7 +223,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!UEContextModificationReques
         5 => {
             if (b.encoding == .aper) b.alignToByte();
             var val_tmp: root.CSFallbackIndicator = undefined;
-            val_tmp = try root.decode_CSFallbackIndicator(b);
+            val_tmp = try internal.decode_CSFallbackIndicator(b);
             const ptr = try b.create(root.CSFallbackIndicator);
             ptr.* = val_tmp;
             return .{ .cs_fallback_indicator = ptr };
@@ -213,7 +231,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!UEContextModificationReques
         6 => {
             if (b.encoding == .aper) b.alignToByte();
             var val_tmp: root.UESecurityCapabilities = undefined;
-            val_tmp = try root.decode_UESecurityCapabilities(b);
+            val_tmp = try internal.decode_UESecurityCapabilities(b);
             const ptr = try b.create(root.UESecurityCapabilities);
             ptr.* = val_tmp;
             return .{ .ue_security_capabilities = ptr };
@@ -221,7 +239,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!UEContextModificationReques
         7 => {
             if (b.encoding == .aper) b.alignToByte();
             var val_tmp: root.CSGMembershipStatus = undefined;
-            val_tmp = try root.decode_CSGMembershipStatus(b);
+            val_tmp = try internal.decode_CSGMembershipStatus(b);
             const ptr = try b.create(root.CSGMembershipStatus);
             ptr.* = val_tmp;
             return .{ .csg_membership_status = ptr };
@@ -229,7 +247,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!UEContextModificationReques
         8 => {
             if (b.encoding == .aper) b.alignToByte();
             var val_tmp: root.LAI = undefined;
-            val_tmp = try root.decode_LAI(b);
+            val_tmp = try internal.decode_LAI(b);
             const ptr = try b.create(root.LAI);
             ptr.* = val_tmp;
             return .{ .lai = ptr };
@@ -237,7 +255,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!UEContextModificationReques
         9 => {
             if (b.encoding == .aper) b.alignToByte();
             var val_tmp: root.AdditionalCSFallbackIndicator = undefined;
-            val_tmp = try root.decode_AdditionalCSFallbackIndicator(b);
+            val_tmp = try internal.decode_AdditionalCSFallbackIndicator(b);
             const ptr = try b.create(root.AdditionalCSFallbackIndicator);
             ptr.* = val_tmp;
             return .{ .additional_cs_fallback_indicator = ptr };
@@ -245,7 +263,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!UEContextModificationReques
         10 => {
             if (b.encoding == .aper) b.alignToByte();
             var val_tmp: root.ProSeAuthorized = undefined;
-            val_tmp = try root.decode_ProSeAuthorized(b);
+            val_tmp = try internal.decode_ProSeAuthorized(b);
             const ptr = try b.create(root.ProSeAuthorized);
             ptr.* = val_tmp;
             return .{ .pro_se_authorized = ptr };
@@ -253,7 +271,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!UEContextModificationReques
         11 => {
             if (b.encoding == .aper) b.alignToByte();
             var val_tmp: root.SRVCCOperationPossible = undefined;
-            val_tmp = try root.decode_SRVCCOperationPossible(b);
+            val_tmp = try internal.decode_SRVCCOperationPossible(b);
             const ptr = try b.create(root.SRVCCOperationPossible);
             ptr.* = val_tmp;
             return .{ .srvcc_operation_possible = ptr };
@@ -261,7 +279,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!UEContextModificationReques
         12 => {
             if (b.encoding == .aper) b.alignToByte();
             var val_tmp: root.SRVCCOperationNotPossible = undefined;
-            val_tmp = try root.decode_SRVCCOperationNotPossible(b);
+            val_tmp = try internal.decode_SRVCCOperationNotPossible(b);
             const ptr = try b.create(root.SRVCCOperationNotPossible);
             ptr.* = val_tmp;
             return .{ .srvcc_operation_not_possible = ptr };
@@ -269,7 +287,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!UEContextModificationReques
         13 => {
             if (b.encoding == .aper) b.alignToByte();
             var val_tmp: root.V2XServicesAuthorized = undefined;
-            val_tmp = try root.decode_V2XServicesAuthorized(b);
+            val_tmp = try internal.decode_V2XServicesAuthorized(b);
             const ptr = try b.create(root.V2XServicesAuthorized);
             ptr.* = val_tmp;
             return .{ .v2_x_services_authorized = ptr };
@@ -277,7 +295,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!UEContextModificationReques
         14 => {
             if (b.encoding == .aper) b.alignToByte();
             var val_tmp: root.UESidelinkAggregateMaximumBitrate = undefined;
-            val_tmp = try root.decode_UESidelinkAggregateMaximumBitrate(b);
+            val_tmp = try internal.decode_UESidelinkAggregateMaximumBitrate(b);
             const ptr = try b.create(root.UESidelinkAggregateMaximumBitrate);
             ptr.* = val_tmp;
             return .{ .ue_sidelink_aggregate_maximum_bitrate = ptr };
@@ -285,7 +303,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!UEContextModificationReques
         15 => {
             if (b.encoding == .aper) b.alignToByte();
             var val_tmp: root.NRUESecurityCapabilities = undefined;
-            val_tmp = try root.decode_NRUESecurityCapabilities(b);
+            val_tmp = try internal.decode_NRUESecurityCapabilities(b);
             const ptr = try b.create(root.NRUESecurityCapabilities);
             ptr.* = val_tmp;
             return .{ .nrue_security_capabilities = ptr };
@@ -293,7 +311,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!UEContextModificationReques
         16 => {
             if (b.encoding == .aper) b.alignToByte();
             var val_tmp: root.AerialUEsubscriptionInformation = undefined;
-            val_tmp = try root.decode_AerialUEsubscriptionInformation(b);
+            val_tmp = try internal.decode_AerialUEsubscriptionInformation(b);
             const ptr = try b.create(root.AerialUEsubscriptionInformation);
             ptr.* = val_tmp;
             return .{ .aerial_u_esubscription_information = ptr };
@@ -301,7 +319,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!UEContextModificationReques
         17 => {
             if (b.encoding == .aper) b.alignToByte();
             var val_tmp: root.AdditionalRRMPriorityIndex = undefined;
-            val_tmp = try root.decode_AdditionalRRMPriorityIndex(b);
+            val_tmp = try internal.decode_AdditionalRRMPriorityIndex(b);
             const ptr = try b.create(root.AdditionalRRMPriorityIndex);
             ptr.* = val_tmp;
             return .{ .additional_rrm_priority_index = ptr };
@@ -309,7 +327,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!UEContextModificationReques
         18 => {
             if (b.encoding == .aper) b.alignToByte();
             var val_tmp: root.IAB_Authorized = undefined;
-            val_tmp = try root.decode_IAB_Authorized(b);
+            val_tmp = try internal.decode_IAB_Authorized(b);
             const ptr = try b.create(root.IAB_Authorized);
             ptr.* = val_tmp;
             return .{ .iab_authorized = ptr };
@@ -317,7 +335,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!UEContextModificationReques
         19 => {
             if (b.encoding == .aper) b.alignToByte();
             var val_tmp: root.NRV2XServicesAuthorized = undefined;
-            val_tmp = try root.decode_NRV2XServicesAuthorized(b);
+            val_tmp = try internal.decode_NRV2XServicesAuthorized(b);
             const ptr = try b.create(root.NRV2XServicesAuthorized);
             ptr.* = val_tmp;
             return .{ .nrv2_x_services_authorized = ptr };
@@ -325,7 +343,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!UEContextModificationReques
         20 => {
             if (b.encoding == .aper) b.alignToByte();
             var val_tmp: root.NRUESidelinkAggregateMaximumBitrate = undefined;
-            val_tmp = try root.decode_NRUESidelinkAggregateMaximumBitrate(b);
+            val_tmp = try internal.decode_NRUESidelinkAggregateMaximumBitrate(b);
             const ptr = try b.create(root.NRUESidelinkAggregateMaximumBitrate);
             ptr.* = val_tmp;
             return .{ .nrue_sidelink_aggregate_maximum_bitrate = ptr };
@@ -333,7 +351,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!UEContextModificationReques
         21 => {
             if (b.encoding == .aper) b.alignToByte();
             var val_tmp: root.PC5QoSParameters = undefined;
-            val_tmp = try root.decode_PC5QoSParameters(b);
+            val_tmp = try internal.decode_PC5QoSParameters(b);
             const ptr = try b.create(root.PC5QoSParameters);
             ptr.* = val_tmp;
             return .{ .pc5_qo_s_parameters = ptr };
@@ -341,7 +359,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!UEContextModificationReques
         22 => {
             if (b.encoding == .aper) b.alignToByte();
             var val_tmp: root.UERadioCapabilityID = undefined;
-            val_tmp = try root.decode_UERadioCapabilityID(b);
+            val_tmp = try internal.decode_UERadioCapabilityID(b);
             const ptr = try b.create(root.UERadioCapabilityID);
             ptr.* = val_tmp;
             return .{ .ue_radio_capability_id = ptr };
@@ -349,7 +367,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!UEContextModificationReques
         23 => {
             if (b.encoding == .aper) b.alignToByte();
             var val_tmp: root.TimeRefDistribution = undefined;
-            val_tmp = try root.decode_TimeRefDistribution(b);
+            val_tmp = try internal.decode_TimeRefDistribution(b);
             const ptr = try b.create(root.TimeRefDistribution);
             ptr.* = val_tmp;
             return .{ .time_ref_distribution = ptr };

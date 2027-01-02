@@ -3,26 +3,47 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
+
+pub const MeasAndMobParametersMRDC_Common_v1610_CondPSCellChangeParametersCommon_r16_CondPSCellChangeFDD_TDD_r16 = enum(i64) { supported = 0, };
+pub const MeasAndMobParametersMRDC_Common_v1610_CondPSCellChangeParametersCommon_r16_CondPSCellChangeFR1_FR2_r16 = enum(i64) { supported = 0, };
 
 // MeasAndMobParametersMRDC_Common_v1610_CondPSCellChangeParametersCommon_r16 is a SEQUENCE type
 pub const MeasAndMobParametersMRDC_Common_v1610_CondPSCellChangeParametersCommon_r16 = struct {
-    cond_ps_cell_change_fdd_tdd_r16: ?i64 = null,
-    cond_ps_cell_change_fr1_fr2_r16: ?i64 = null,
+    cond_ps_cell_change_fdd_tdd_r16: ?MeasAndMobParametersMRDC_Common_v1610_CondPSCellChangeParametersCommon_r16_CondPSCellChangeFDD_TDD_r16 = null,
+    cond_ps_cell_change_fr1_fr2_r16: ?MeasAndMobParametersMRDC_Common_v1610_CondPSCellChangeParametersCommon_r16_CondPSCellChangeFR1_FR2_r16 = null,
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
@@ -34,14 +55,16 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const MeasAndMobParametersMRDC_Common
         b.setPath("MeasAndMobParametersMRDC_Common_v1610_CondPSCellChangeParametersCommon_r16.condPSCellChangeFDD-TDD-r16");
         if (v.cond_ps_cell_change_fdd_tdd_r16) |*val| {
             runtime.ignore(val);
-            try b.encodeEnumerated(@as(i64, val.*), 1);
+            const _enum_int_2169: i64 = @intFromEnum(val.*);
+            try b.encodeEnumerated(_enum_int_2169, 1);
         }
     }
     if (v.cond_ps_cell_change_fr1_fr2_r16 != null) {
         b.setPath("MeasAndMobParametersMRDC_Common_v1610_CondPSCellChangeParametersCommon_r16.condPSCellChangeFR1-FR2-r16");
         if (v.cond_ps_cell_change_fr1_fr2_r16) |*val| {
             runtime.ignore(val);
-            try b.encodeEnumerated(@as(i64, val.*), 1);
+            const _enum_int_2170: i64 = @intFromEnum(val.*);
+            try b.encodeEnumerated(_enum_int_2170, 1);
         }
     }
 }
@@ -55,13 +78,13 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!MeasAndMobParametersMRDC_Co
     const _p_1 = try b.decodeBoolean();
     if (_p_0) {
         b.setPath("MeasAndMobParametersMRDC_Common_v1610_CondPSCellChangeParametersCommon_r16.condPSCellChangeFDD-TDD-r16");
-        v.cond_ps_cell_change_fdd_tdd_r16 = try b.decodeEnumerated(1);
+        v.cond_ps_cell_change_fdd_tdd_r16 = @enumFromInt(try b.decodeEnumerated(1));
     } else {
         v.cond_ps_cell_change_fdd_tdd_r16 = null;
     }
     if (_p_1) {
         b.setPath("MeasAndMobParametersMRDC_Common_v1610_CondPSCellChangeParametersCommon_r16.condPSCellChangeFR1-FR2-r16");
-        v.cond_ps_cell_change_fr1_fr2_r16 = try b.decodeEnumerated(1);
+        v.cond_ps_cell_change_fr1_fr2_r16 = @enumFromInt(try b.decodeEnumerated(1));
     } else {
         v.cond_ps_cell_change_fr1_fr2_r16 = null;
     }

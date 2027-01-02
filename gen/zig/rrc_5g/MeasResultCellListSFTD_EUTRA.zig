@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // MeasResultCellListSFTD_EUTRA is a SEQUENCE OF type
 pub const MeasResultCellListSFTD_EUTRA = []root.MeasResultSFTD_EUTRA;
@@ -11,7 +12,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const MeasResultCellListSFTD_EUTRA) r
     b.setPath("MeasResultCellListSFTD_EUTRA");
     try runtime.encodeList(b, root.MeasResultSFTD_EUTRA, v.*, 1, root.maxCellSFTD, false, struct {
         fn item(enc: *runtime.Encoder, item_val: *const root.MeasResultSFTD_EUTRA) runtime.Error!void {
-            try root.encode_MeasResultSFTD_EUTRA(enc, &item_val.*);
+            try internal.encode_MeasResultSFTD_EUTRA(enc, &item_val.*);
         }
     }.item);
 }
@@ -22,7 +23,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!MeasResultCellListSFTD_EUTR
     b.setPath("MeasResultCellListSFTD_EUTRA");
     return try runtime.decodeList(b, root.MeasResultSFTD_EUTRA, 1, root.maxCellSFTD, false, struct {
         fn item(dec: *runtime.Decoder) runtime.Error!root.MeasResultSFTD_EUTRA {
-            return try root.decode_MeasResultSFTD_EUTRA(dec);
+            return try internal.decode_MeasResultSFTD_EUTRA(dec);
         }
     }.item);
 }

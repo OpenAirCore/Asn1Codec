@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // GUMMEIList is a SEQUENCE OF type
 pub const GUMMEIList = []root.GUMMEI;
@@ -11,7 +12,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const GUMMEIList) runtime.Error!void 
     b.setPath("GUMMEIList");
     try runtime.encodeList(b, root.GUMMEI, v.*, 1, root.maxnoofMMECs, false, struct {
         fn item(enc: *runtime.Encoder, item_val: *const root.GUMMEI) runtime.Error!void {
-            try root.encode_GUMMEI(enc, &item_val.*);
+            try internal.encode_GUMMEI(enc, &item_val.*);
         }
     }.item);
 }
@@ -22,7 +23,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!GUMMEIList {
     b.setPath("GUMMEIList");
     return try runtime.decodeList(b, root.GUMMEI, 1, root.maxnoofMMECs, false, struct {
         fn item(dec: *runtime.Decoder) runtime.Error!root.GUMMEI {
-            return try root.decode_GUMMEI(dec);
+            return try internal.decode_GUMMEI(dec);
         }
     }.item);
 }

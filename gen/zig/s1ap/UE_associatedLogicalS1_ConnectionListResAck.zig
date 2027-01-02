@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // UE_associatedLogicalS1_ConnectionListResAck is a SEQUENCE OF type
 pub const UE_associatedLogicalS1_ConnectionListResAck = []root.UE_associatedLogicalS1_ConnectionItemResAck;
@@ -11,7 +12,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const UE_associatedLogicalS1_Connecti
     b.setPath("UE_associatedLogicalS1_ConnectionListResAck");
     try runtime.encodeList(b, root.UE_associatedLogicalS1_ConnectionItemResAck, v.*, 1, root.maxnoofIndividualS1ConnectionsToReset, false, struct {
         fn item(enc: *runtime.Encoder, item_val: *const root.UE_associatedLogicalS1_ConnectionItemResAck) runtime.Error!void {
-            try root.encode_UE_associatedLogicalS1_ConnectionItemResAck(enc, &item_val.*);
+            try internal.encode_UE_associatedLogicalS1_ConnectionItemResAck(enc, &item_val.*);
         }
     }.item);
 }
@@ -22,7 +23,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!UE_associatedLogicalS1_Conn
     b.setPath("UE_associatedLogicalS1_ConnectionListResAck");
     return try runtime.decodeList(b, root.UE_associatedLogicalS1_ConnectionItemResAck, 1, root.maxnoofIndividualS1ConnectionsToReset, false, struct {
         fn item(dec: *runtime.Decoder) runtime.Error!root.UE_associatedLogicalS1_ConnectionItemResAck {
-            return try root.decode_UE_associatedLogicalS1_ConnectionItemResAck(dec);
+            return try internal.decode_UE_associatedLogicalS1_ConnectionItemResAck(dec);
         }
     }.item);
 }

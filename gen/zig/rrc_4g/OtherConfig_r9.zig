@@ -3,6 +3,9 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
+
+pub const OtherConfig_r9_Bw_PreferenceIndicationTimer_r14 = enum(i64) { s0 = 0, s0dot5 = 1, s1 = 2, s2 = 3, s5 = 4, s10 = 5, s20 = 6, s30 = 7, s60 = 8, s90 = 9, s120 = 10, s300 = 11, s600 = 12, spare3 = 13, spare2 = 14, spare1 = 15, };
 
 // OtherConfig_r9 is a SEQUENCE type
 pub const OtherConfig_r9 = struct {
@@ -10,7 +13,7 @@ pub const OtherConfig_r9 = struct {
     idc_config_r11: ?root.IDC_Config_r11 = null,
     power_pref_indication_config_r11: ?root.PowerPrefIndicationConfig_r11 = null,
     obtain_location_config_r11: ?root.ObtainLocationConfig_r11 = null,
-    bw_preference_indication_timer_r14: ?i64 = null,
+    bw_preference_indication_timer_r14: ?OtherConfig_r9_Bw_PreferenceIndicationTimer_r14 = null,
     sps_assistance_info_report_r14: ?bool = null,
     delay_budget_reporting_config_r14: ?root.OtherConfig_r9_DelayBudgetReportingConfig_r14 = null,
     rlm_report_config_r14: ?root.OtherConfig_r9_Rlm_ReportConfig_r14 = null,
@@ -26,20 +29,37 @@ pub const OtherConfig_r9 = struct {
     unknown_extension_raw: runtime.BitString = .{},
     pub fn useTypedExtensions(self: *@This()) void { self.unknown_extension_raw = .{}; }
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
@@ -67,7 +87,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const OtherConfig_r9) runtime.Error!v
         b.setPath("OtherConfig_r9.reportProximityConfig-r9");
         if (v.report_proximity_config_r9) |*val| {
             runtime.ignore(val);
-            try root.encode_ReportProximityConfig_r9(b, &val.*);
+            try internal.encode_ReportProximityConfig_r9(b, &val.*);
         }
     }
     if (has_extensions) {
@@ -99,21 +119,21 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const OtherConfig_r9) runtime.Error!v
                 group_payload_0.setPath("OtherConfig_r9.idc-Config-r11");
                 if (v.idc_config_r11) |*val| {
                     runtime.ignore(val);
-                    try root.encode_IDC_Config_r11(group_payload_0, &val.*);
+                    try internal.encode_IDC_Config_r11(group_payload_0, &val.*);
                 }
             }
             if (v.power_pref_indication_config_r11 != null) {
                 group_payload_0.setPath("OtherConfig_r9.powerPrefIndicationConfig-r11");
                 if (v.power_pref_indication_config_r11) |*val| {
                     runtime.ignore(val);
-                    try root.encode_PowerPrefIndicationConfig_r11(group_payload_0, &val.*);
+                    try internal.encode_PowerPrefIndicationConfig_r11(group_payload_0, &val.*);
                 }
             }
             if (v.obtain_location_config_r11 != null) {
                 group_payload_0.setPath("OtherConfig_r9.obtainLocationConfig-r11");
                 if (v.obtain_location_config_r11) |*val| {
                     runtime.ignore(val);
-                    try root.encode_ObtainLocationConfig_r11(group_payload_0, &val.*);
+                    try internal.encode_ObtainLocationConfig_r11(group_payload_0, &val.*);
                 }
             }
             const _group_bytes = group_payload_0.bytes();
@@ -137,7 +157,8 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const OtherConfig_r9) runtime.Error!v
                 group_payload_1.setPath("OtherConfig_r9.bw-PreferenceIndicationTimer-r14");
                 if (v.bw_preference_indication_timer_r14) |*val| {
                     runtime.ignore(val);
-                    try group_payload_1.encodeEnumerated(@as(i64, val.*), 16);
+                    const _enum_int_635: i64 = @intFromEnum(val.*);
+                    try group_payload_1.encodeEnumerated(_enum_int_635, 16);
                 }
             }
             if (v.sps_assistance_info_report_r14 != null) {
@@ -151,14 +172,14 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const OtherConfig_r9) runtime.Error!v
                 group_payload_1.setPath("OtherConfig_r9.delayBudgetReportingConfig-r14");
                 if (v.delay_budget_reporting_config_r14) |*val| {
                     runtime.ignore(val);
-                    try root.encode_OtherConfig_r9_DelayBudgetReportingConfig_r14(group_payload_1, &val.*);
+                    try internal.encode_OtherConfig_r9_DelayBudgetReportingConfig_r14(group_payload_1, &val.*);
                 }
             }
             if (v.rlm_report_config_r14 != null) {
                 group_payload_1.setPath("OtherConfig_r9.rlm-ReportConfig-r14");
                 if (v.rlm_report_config_r14) |*val| {
                     runtime.ignore(val);
-                    try root.encode_OtherConfig_r9_Rlm_ReportConfig_r14(group_payload_1, &val.*);
+                    try internal.encode_OtherConfig_r9_Rlm_ReportConfig_r14(group_payload_1, &val.*);
                 }
             }
             const _group_bytes = group_payload_1.bytes();
@@ -179,7 +200,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const OtherConfig_r9) runtime.Error!v
                 group_payload_2.setPath("OtherConfig_r9.overheatingAssistanceConfig-r14");
                 if (v.overheating_assistance_config_r14) |*val| {
                     runtime.ignore(val);
-                    try root.encode_OtherConfig_r9_OverheatingAssistanceConfig_r14(group_payload_2, &val.*);
+                    try internal.encode_OtherConfig_r9_OverheatingAssistanceConfig_r14(group_payload_2, &val.*);
                 }
             }
             const _group_bytes = group_payload_2.bytes();
@@ -203,7 +224,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const OtherConfig_r9) runtime.Error!v
                 group_payload_3.setPath("OtherConfig_r9.measConfigAppLayer-r15");
                 if (v.meas_config_app_layer_r15) |*val| {
                     runtime.ignore(val);
-                    try root.encode_OtherConfig_r9_MeasConfigAppLayer_r15(group_payload_3, &val.*);
+                    try internal.encode_OtherConfig_r9_MeasConfigAppLayer_r15(group_payload_3, &val.*);
                 }
             }
             if (v.ailc_bit_config_r15 != null) {
@@ -217,14 +238,14 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const OtherConfig_r9) runtime.Error!v
                 group_payload_3.setPath("OtherConfig_r9.bt-NameListConfig-r15");
                 if (v.bt_name_list_config_r15) |*val| {
                     runtime.ignore(val);
-                    try root.encode_BT_NameListConfig_r15(group_payload_3, &val.*);
+                    try internal.encode_BT_NameListConfig_r15(group_payload_3, &val.*);
                 }
             }
             if (v.wlan_name_list_config_r15 != null) {
                 group_payload_3.setPath("OtherConfig_r9.wlan-NameListConfig-r15");
                 if (v.wlan_name_list_config_r15) |*val| {
                     runtime.ignore(val);
-                    try root.encode_WLAN_NameListConfig_r15(group_payload_3, &val.*);
+                    try internal.encode_WLAN_NameListConfig_r15(group_payload_3, &val.*);
                 }
             }
             const _group_bytes = group_payload_3.bytes();
@@ -274,7 +295,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const OtherConfig_r9) runtime.Error!v
                 group_payload_5.setPath("OtherConfig_r9.scg-DeactivationPreferenceConfig-r17");
                 if (v.scg_deactivation_preference_config_r17) |*val| {
                     runtime.ignore(val);
-                    try root.encode_SetupRelease(group_payload_5, &val.*);
+                    try internal.encode_SetupRelease(group_payload_5, &val.*);
                 }
             }
             const _group_bytes = group_payload_5.bytes();
@@ -305,7 +326,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!OtherConfig_r9 {
     const _p_0 = try b.decodeBoolean();
     if (_p_0) {
         b.setPath("OtherConfig_r9.reportProximityConfig-r9");
-        v.report_proximity_config_r9 = try root.decode_ReportProximityConfig_r9(b);
+        v.report_proximity_config_r9 = try internal.decode_ReportProximityConfig_r9(b);
     } else {
         v.report_proximity_config_r9 = null;
     }
@@ -352,19 +373,19 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!OtherConfig_r9 {
                     const p_2 = try payload.decodeBoolean();
                     if (p_0) {
                         payload.setPath("OtherConfig_r9.idc-Config-r11");
-                        v.idc_config_r11 = try root.decode_IDC_Config_r11(payload);
+                        v.idc_config_r11 = try internal.decode_IDC_Config_r11(payload);
                     } else {
                         v.idc_config_r11 = null;
                     }
                     if (p_1) {
                         payload.setPath("OtherConfig_r9.powerPrefIndicationConfig-r11");
-                        v.power_pref_indication_config_r11 = try root.decode_PowerPrefIndicationConfig_r11(payload);
+                        v.power_pref_indication_config_r11 = try internal.decode_PowerPrefIndicationConfig_r11(payload);
                     } else {
                         v.power_pref_indication_config_r11 = null;
                     }
                     if (p_2) {
                         payload.setPath("OtherConfig_r9.obtainLocationConfig-r11");
-                        v.obtain_location_config_r11 = try root.decode_ObtainLocationConfig_r11(payload);
+                        v.obtain_location_config_r11 = try internal.decode_ObtainLocationConfig_r11(payload);
                     } else {
                         v.obtain_location_config_r11 = null;
                     }
@@ -376,7 +397,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!OtherConfig_r9 {
                     const p_3 = try payload.decodeBoolean();
                     if (p_0) {
                         payload.setPath("OtherConfig_r9.bw-PreferenceIndicationTimer-r14");
-                        v.bw_preference_indication_timer_r14 = try payload.decodeEnumerated(16);
+                        v.bw_preference_indication_timer_r14 = @enumFromInt(try payload.decodeEnumerated(16));
                     } else {
                         v.bw_preference_indication_timer_r14 = null;
                     }
@@ -388,13 +409,13 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!OtherConfig_r9 {
                     }
                     if (p_2) {
                         payload.setPath("OtherConfig_r9.delayBudgetReportingConfig-r14");
-                        v.delay_budget_reporting_config_r14 = try root.decode_OtherConfig_r9_DelayBudgetReportingConfig_r14(payload);
+                        v.delay_budget_reporting_config_r14 = try internal.decode_OtherConfig_r9_DelayBudgetReportingConfig_r14(payload);
                     } else {
                         v.delay_budget_reporting_config_r14 = null;
                     }
                     if (p_3) {
                         payload.setPath("OtherConfig_r9.rlm-ReportConfig-r14");
-                        v.rlm_report_config_r14 = try root.decode_OtherConfig_r9_Rlm_ReportConfig_r14(payload);
+                        v.rlm_report_config_r14 = try internal.decode_OtherConfig_r9_Rlm_ReportConfig_r14(payload);
                     } else {
                         v.rlm_report_config_r14 = null;
                     }
@@ -403,7 +424,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!OtherConfig_r9 {
                     const p_0 = try payload.decodeBoolean();
                     if (p_0) {
                         payload.setPath("OtherConfig_r9.overheatingAssistanceConfig-r14");
-                        v.overheating_assistance_config_r14 = try root.decode_OtherConfig_r9_OverheatingAssistanceConfig_r14(payload);
+                        v.overheating_assistance_config_r14 = try internal.decode_OtherConfig_r9_OverheatingAssistanceConfig_r14(payload);
                     } else {
                         v.overheating_assistance_config_r14 = null;
                     }
@@ -415,7 +436,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!OtherConfig_r9 {
                     const p_3 = try payload.decodeBoolean();
                     if (p_0) {
                         payload.setPath("OtherConfig_r9.measConfigAppLayer-r15");
-                        v.meas_config_app_layer_r15 = try root.decode_OtherConfig_r9_MeasConfigAppLayer_r15(payload);
+                        v.meas_config_app_layer_r15 = try internal.decode_OtherConfig_r9_MeasConfigAppLayer_r15(payload);
                     } else {
                         v.meas_config_app_layer_r15 = null;
                     }
@@ -427,13 +448,13 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!OtherConfig_r9 {
                     }
                     if (p_2) {
                         payload.setPath("OtherConfig_r9.bt-NameListConfig-r15");
-                        v.bt_name_list_config_r15 = try root.decode_BT_NameListConfig_r15(payload);
+                        v.bt_name_list_config_r15 = try internal.decode_BT_NameListConfig_r15(payload);
                     } else {
                         v.bt_name_list_config_r15 = null;
                     }
                     if (p_3) {
                         payload.setPath("OtherConfig_r9.wlan-NameListConfig-r15");
-                        v.wlan_name_list_config_r15 = try root.decode_WLAN_NameListConfig_r15(payload);
+                        v.wlan_name_list_config_r15 = try internal.decode_WLAN_NameListConfig_r15(payload);
                     } else {
                         v.wlan_name_list_config_r15 = null;
                     }
@@ -458,7 +479,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!OtherConfig_r9 {
                     }
                     if (p_1) {
                         payload.setPath("OtherConfig_r9.scg-DeactivationPreferenceConfig-r17");
-                        v.scg_deactivation_preference_config_r17 = try root.decode_SetupRelease(payload);
+                        v.scg_deactivation_preference_config_r17 = try internal.decode_SetupRelease(payload);
                     } else {
                         v.scg_deactivation_preference_config_r17 = null;
                     }

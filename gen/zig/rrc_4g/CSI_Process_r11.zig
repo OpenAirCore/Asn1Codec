@@ -3,6 +3,9 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
+
+pub const CSI_Process_r11_AlternativeCodebookEnabledFor4TXProc_r12 = enum(i64) { true = 0, };
 
 // CSI_Process_r11 is a SEQUENCE type
 pub const CSI_Process_r11 = struct {
@@ -13,7 +16,7 @@ pub const CSI_Process_r11 = struct {
     cqi_report_both_proc_r11: ?root.CQI_ReportBothProc_r11 = null,
     cqi_report_periodic_proc_id_r11: ?i64 = null,
     cqi_report_aperiodic_proc_r11: ?root.CQI_ReportAperiodicProc_r11 = null,
-    alternative_codebook_enabled_for4_tx_proc_r12: ?i64 = null,
+    alternative_codebook_enabled_for4_tx_proc_r12: ?CSI_Process_r11_AlternativeCodebookEnabledFor4TXProc_r12 = null,
     csi_im_config_id_list_r12: ?root.CSI_Process_r11_Csi_IM_ConfigIdList_r12 = null,
     cqi_report_aperiodic_proc2_r12: ?root.CSI_Process_r11_Cqi_ReportAperiodicProc2_r12 = null,
     cqi_report_aperiodic_proc_v1310: ?root.CSI_Process_r11_Cqi_ReportAperiodicProc_v1310 = null,
@@ -29,20 +32,37 @@ pub const CSI_Process_r11 = struct {
     unknown_extension_raw: runtime.BitString = .{},
     pub fn useTypedExtensions(self: *@This()) void { self.unknown_extension_raw = .{}; }
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
@@ -66,18 +86,18 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const CSI_Process_r11) runtime.Error!
     try b.encodeBoolean(v.cqi_report_periodic_proc_id_r11 != null);
     try b.encodeBoolean(v.cqi_report_aperiodic_proc_r11 != null);
     b.setPath("CSI_Process_r11.csi-ProcessId-r11");
-    try root.encode_CSI_ProcessId_r11(b, &v.csi_process_id_r11);
+    try internal.encode_CSI_ProcessId_r11(b, &v.csi_process_id_r11);
     b.setPath("CSI_Process_r11.csi-RS-ConfigNZPId-r11");
-    try root.encode_CSI_RS_ConfigNZPId_r11(b, &v.csi_rs_config_nzp_id_r11);
+    try internal.encode_CSI_RS_ConfigNZPId_r11(b, &v.csi_rs_config_nzp_id_r11);
     b.setPath("CSI_Process_r11.csi-IM-ConfigId-r11");
-    try root.encode_CSI_IM_ConfigId_r11(b, &v.csi_im_config_id_r11);
+    try internal.encode_CSI_IM_ConfigId_r11(b, &v.csi_im_config_id_r11);
     b.setPath("CSI_Process_r11.p-C-AndCBSRList-r11");
-    try root.encode_P_C_AndCBSR_Pair_r13a(b, &v.p_c_and_cbsr_list_r11);
+    try internal.encode_P_C_AndCBSR_Pair_r13a(b, &v.p_c_and_cbsr_list_r11);
     if (v.cqi_report_both_proc_r11 != null) {
         b.setPath("CSI_Process_r11.cqi-ReportBothProc-r11");
         if (v.cqi_report_both_proc_r11) |*val| {
             runtime.ignore(val);
-            try root.encode_CQI_ReportBothProc_r11(b, &val.*);
+            try internal.encode_CQI_ReportBothProc_r11(b, &val.*);
         }
     }
     if (v.cqi_report_periodic_proc_id_r11 != null) {
@@ -91,7 +111,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const CSI_Process_r11) runtime.Error!
         b.setPath("CSI_Process_r11.cqi-ReportAperiodicProc-r11");
         if (v.cqi_report_aperiodic_proc_r11) |*val| {
             runtime.ignore(val);
-            try root.encode_CQI_ReportAperiodicProc_r11(b, &val.*);
+            try internal.encode_CQI_ReportAperiodicProc_r11(b, &val.*);
         }
     }
     if (has_extensions) {
@@ -123,21 +143,22 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const CSI_Process_r11) runtime.Error!
                 group_payload_0.setPath("CSI_Process_r11.alternativeCodebookEnabledFor4TXProc-r12");
                 if (v.alternative_codebook_enabled_for4_tx_proc_r12) |*val| {
                     runtime.ignore(val);
-                    try group_payload_0.encodeEnumerated(@as(i64, val.*), 1);
+                    const _enum_int_318: i64 = @intFromEnum(val.*);
+                    try group_payload_0.encodeEnumerated(_enum_int_318, 1);
                 }
             }
             if (v.csi_im_config_id_list_r12 != null) {
                 group_payload_0.setPath("CSI_Process_r11.csi-IM-ConfigIdList-r12");
                 if (v.csi_im_config_id_list_r12) |*val| {
                     runtime.ignore(val);
-                    try root.encode_CSI_Process_r11_Csi_IM_ConfigIdList_r12(group_payload_0, &val.*);
+                    try internal.encode_CSI_Process_r11_Csi_IM_ConfigIdList_r12(group_payload_0, &val.*);
                 }
             }
             if (v.cqi_report_aperiodic_proc2_r12 != null) {
                 group_payload_0.setPath("CSI_Process_r11.cqi-ReportAperiodicProc2-r12");
                 if (v.cqi_report_aperiodic_proc2_r12) |*val| {
                     runtime.ignore(val);
-                    try root.encode_CSI_Process_r11_Cqi_ReportAperiodicProc2_r12(group_payload_0, &val.*);
+                    try internal.encode_CSI_Process_r11_Cqi_ReportAperiodicProc2_r12(group_payload_0, &val.*);
                 }
             }
             const _group_bytes = group_payload_0.bytes();
@@ -160,21 +181,21 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const CSI_Process_r11) runtime.Error!
                 group_payload_1.setPath("CSI_Process_r11.cqi-ReportAperiodicProc-v1310");
                 if (v.cqi_report_aperiodic_proc_v1310) |*val| {
                     runtime.ignore(val);
-                    try root.encode_CSI_Process_r11_Cqi_ReportAperiodicProc_v1310(group_payload_1, &val.*);
+                    try internal.encode_CSI_Process_r11_Cqi_ReportAperiodicProc_v1310(group_payload_1, &val.*);
                 }
             }
             if (v.cqi_report_aperiodic_proc2_v1310 != null) {
                 group_payload_1.setPath("CSI_Process_r11.cqi-ReportAperiodicProc2-v1310");
                 if (v.cqi_report_aperiodic_proc2_v1310) |*val| {
                     runtime.ignore(val);
-                    try root.encode_CSI_Process_r11_Cqi_ReportAperiodicProc2_v1310(group_payload_1, &val.*);
+                    try internal.encode_CSI_Process_r11_Cqi_ReportAperiodicProc2_v1310(group_payload_1, &val.*);
                 }
             }
             if (v.emimo_type_r13 != null) {
                 group_payload_1.setPath("CSI_Process_r11.eMIMO-Type-r13");
                 if (v.emimo_type_r13) |*val| {
                     runtime.ignore(val);
-                    try root.encode_CSI_RS_ConfigEMIMO_r13(group_payload_1, &val.*);
+                    try internal.encode_CSI_RS_ConfigEMIMO_r13(group_payload_1, &val.*);
                 }
             }
             const _group_bytes = group_payload_1.bytes();
@@ -197,14 +218,14 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const CSI_Process_r11) runtime.Error!
                 group_payload_2.setPath("CSI_Process_r11.dummy");
                 if (v.dummy) |*val| {
                     runtime.ignore(val);
-                    try root.encode_CSI_RS_ConfigEMIMO_v1430(group_payload_2, &val.*);
+                    try internal.encode_CSI_RS_ConfigEMIMO_v1430(group_payload_2, &val.*);
                 }
             }
             if (v.emimo_hybrid_r14 != null) {
                 group_payload_2.setPath("CSI_Process_r11.eMIMO-Hybrid-r14");
                 if (v.emimo_hybrid_r14) |*val| {
                     runtime.ignore(val);
-                    try root.encode_CSI_RS_ConfigEMIMO_Hybrid_r14(group_payload_2, &val.*);
+                    try internal.encode_CSI_RS_ConfigEMIMO_Hybrid_r14(group_payload_2, &val.*);
                 }
             }
             if (v.advanced_codebook_enabled_r14 != null) {
@@ -232,7 +253,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const CSI_Process_r11) runtime.Error!
                 group_payload_3.setPath("CSI_Process_r11.eMIMO-Type-v1480");
                 if (v.emimo_type_v1480) |*val| {
                     runtime.ignore(val);
-                    try root.encode_CSI_RS_ConfigEMIMO_v1480(group_payload_3, &val.*);
+                    try internal.encode_CSI_RS_ConfigEMIMO_v1480(group_payload_3, &val.*);
                 }
             }
             const _group_bytes = group_payload_3.bytes();
@@ -261,7 +282,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const CSI_Process_r11) runtime.Error!
                 group_payload_4.setPath("CSI_Process_r11.eMIMO-Type-v1530");
                 if (v.emimo_type_v1530) |*val| {
                     runtime.ignore(val);
-                    try root.encode_CSI_RS_ConfigEMIMO_v1530(group_payload_4, &val.*);
+                    try internal.encode_CSI_RS_ConfigEMIMO_v1530(group_payload_4, &val.*);
                 }
             }
             const _group_bytes = group_payload_4.bytes();
@@ -293,16 +314,16 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!CSI_Process_r11 {
     const _p_5 = try b.decodeBoolean();
     const _p_6 = try b.decodeBoolean();
     b.setPath("CSI_Process_r11.csi-ProcessId-r11");
-    v.csi_process_id_r11 = try root.decode_CSI_ProcessId_r11(b);
+    v.csi_process_id_r11 = try internal.decode_CSI_ProcessId_r11(b);
     b.setPath("CSI_Process_r11.csi-RS-ConfigNZPId-r11");
-    v.csi_rs_config_nzp_id_r11 = try root.decode_CSI_RS_ConfigNZPId_r11(b);
+    v.csi_rs_config_nzp_id_r11 = try internal.decode_CSI_RS_ConfigNZPId_r11(b);
     b.setPath("CSI_Process_r11.csi-IM-ConfigId-r11");
-    v.csi_im_config_id_r11 = try root.decode_CSI_IM_ConfigId_r11(b);
+    v.csi_im_config_id_r11 = try internal.decode_CSI_IM_ConfigId_r11(b);
     b.setPath("CSI_Process_r11.p-C-AndCBSRList-r11");
-    v.p_c_and_cbsr_list_r11 = try root.decode_P_C_AndCBSR_Pair_r13a(b);
+    v.p_c_and_cbsr_list_r11 = try internal.decode_P_C_AndCBSR_Pair_r13a(b);
     if (_p_4) {
         b.setPath("CSI_Process_r11.cqi-ReportBothProc-r11");
-        v.cqi_report_both_proc_r11 = try root.decode_CQI_ReportBothProc_r11(b);
+        v.cqi_report_both_proc_r11 = try internal.decode_CQI_ReportBothProc_r11(b);
     } else {
         v.cqi_report_both_proc_r11 = null;
     }
@@ -314,7 +335,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!CSI_Process_r11 {
     }
     if (_p_6) {
         b.setPath("CSI_Process_r11.cqi-ReportAperiodicProc-r11");
-        v.cqi_report_aperiodic_proc_r11 = try root.decode_CQI_ReportAperiodicProc_r11(b);
+        v.cqi_report_aperiodic_proc_r11 = try internal.decode_CQI_ReportAperiodicProc_r11(b);
     } else {
         v.cqi_report_aperiodic_proc_r11 = null;
     }
@@ -358,19 +379,19 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!CSI_Process_r11 {
                     const p_2 = try payload.decodeBoolean();
                     if (p_0) {
                         payload.setPath("CSI_Process_r11.alternativeCodebookEnabledFor4TXProc-r12");
-                        v.alternative_codebook_enabled_for4_tx_proc_r12 = try payload.decodeEnumerated(1);
+                        v.alternative_codebook_enabled_for4_tx_proc_r12 = @enumFromInt(try payload.decodeEnumerated(1));
                     } else {
                         v.alternative_codebook_enabled_for4_tx_proc_r12 = null;
                     }
                     if (p_1) {
                         payload.setPath("CSI_Process_r11.csi-IM-ConfigIdList-r12");
-                        v.csi_im_config_id_list_r12 = try root.decode_CSI_Process_r11_Csi_IM_ConfigIdList_r12(payload);
+                        v.csi_im_config_id_list_r12 = try internal.decode_CSI_Process_r11_Csi_IM_ConfigIdList_r12(payload);
                     } else {
                         v.csi_im_config_id_list_r12 = null;
                     }
                     if (p_2) {
                         payload.setPath("CSI_Process_r11.cqi-ReportAperiodicProc2-r12");
-                        v.cqi_report_aperiodic_proc2_r12 = try root.decode_CSI_Process_r11_Cqi_ReportAperiodicProc2_r12(payload);
+                        v.cqi_report_aperiodic_proc2_r12 = try internal.decode_CSI_Process_r11_Cqi_ReportAperiodicProc2_r12(payload);
                     } else {
                         v.cqi_report_aperiodic_proc2_r12 = null;
                     }
@@ -381,19 +402,19 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!CSI_Process_r11 {
                     const p_2 = try payload.decodeBoolean();
                     if (p_0) {
                         payload.setPath("CSI_Process_r11.cqi-ReportAperiodicProc-v1310");
-                        v.cqi_report_aperiodic_proc_v1310 = try root.decode_CSI_Process_r11_Cqi_ReportAperiodicProc_v1310(payload);
+                        v.cqi_report_aperiodic_proc_v1310 = try internal.decode_CSI_Process_r11_Cqi_ReportAperiodicProc_v1310(payload);
                     } else {
                         v.cqi_report_aperiodic_proc_v1310 = null;
                     }
                     if (p_1) {
                         payload.setPath("CSI_Process_r11.cqi-ReportAperiodicProc2-v1310");
-                        v.cqi_report_aperiodic_proc2_v1310 = try root.decode_CSI_Process_r11_Cqi_ReportAperiodicProc2_v1310(payload);
+                        v.cqi_report_aperiodic_proc2_v1310 = try internal.decode_CSI_Process_r11_Cqi_ReportAperiodicProc2_v1310(payload);
                     } else {
                         v.cqi_report_aperiodic_proc2_v1310 = null;
                     }
                     if (p_2) {
                         payload.setPath("CSI_Process_r11.eMIMO-Type-r13");
-                        v.emimo_type_r13 = try root.decode_CSI_RS_ConfigEMIMO_r13(payload);
+                        v.emimo_type_r13 = try internal.decode_CSI_RS_ConfigEMIMO_r13(payload);
                     } else {
                         v.emimo_type_r13 = null;
                     }
@@ -404,13 +425,13 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!CSI_Process_r11 {
                     const p_2 = try payload.decodeBoolean();
                     if (p_0) {
                         payload.setPath("CSI_Process_r11.dummy");
-                        v.dummy = try root.decode_CSI_RS_ConfigEMIMO_v1430(payload);
+                        v.dummy = try internal.decode_CSI_RS_ConfigEMIMO_v1430(payload);
                     } else {
                         v.dummy = null;
                     }
                     if (p_1) {
                         payload.setPath("CSI_Process_r11.eMIMO-Hybrid-r14");
-                        v.emimo_hybrid_r14 = try root.decode_CSI_RS_ConfigEMIMO_Hybrid_r14(payload);
+                        v.emimo_hybrid_r14 = try internal.decode_CSI_RS_ConfigEMIMO_Hybrid_r14(payload);
                     } else {
                         v.emimo_hybrid_r14 = null;
                     }
@@ -425,7 +446,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!CSI_Process_r11 {
                     const p_0 = try payload.decodeBoolean();
                     if (p_0) {
                         payload.setPath("CSI_Process_r11.eMIMO-Type-v1480");
-                        v.emimo_type_v1480 = try root.decode_CSI_RS_ConfigEMIMO_v1480(payload);
+                        v.emimo_type_v1480 = try internal.decode_CSI_RS_ConfigEMIMO_v1480(payload);
                     } else {
                         v.emimo_type_v1480 = null;
                     }
@@ -441,7 +462,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!CSI_Process_r11 {
                     }
                     if (p_1) {
                         payload.setPath("CSI_Process_r11.eMIMO-Type-v1530");
-                        v.emimo_type_v1530 = try root.decode_CSI_RS_ConfigEMIMO_v1530(payload);
+                        v.emimo_type_v1530 = try internal.decode_CSI_RS_ConfigEMIMO_v1530(payload);
                     } else {
                         v.emimo_type_v1530 = null;
                     }

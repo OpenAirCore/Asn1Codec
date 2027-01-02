@@ -3,26 +3,47 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
+
+pub const MAC_MainConfig_SkipUplinkTx_r14_Setup_SkipUplinkTxSPS_r14 = enum(i64) { true = 0, };
+pub const MAC_MainConfig_SkipUplinkTx_r14_Setup_SkipUplinkTxDynamic_r14 = enum(i64) { true = 0, };
 
 // MAC_MainConfig_SkipUplinkTx_r14_Setup is a SEQUENCE type
 pub const MAC_MainConfig_SkipUplinkTx_r14_Setup = struct {
-    skip_uplink_tx_sps_r14: ?i64 = null,
-    skip_uplink_tx_dynamic_r14: ?i64 = null,
+    skip_uplink_tx_sps_r14: ?MAC_MainConfig_SkipUplinkTx_r14_Setup_SkipUplinkTxSPS_r14 = null,
+    skip_uplink_tx_dynamic_r14: ?MAC_MainConfig_SkipUplinkTx_r14_Setup_SkipUplinkTxDynamic_r14 = null,
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
@@ -34,14 +55,16 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const MAC_MainConfig_SkipUplinkTx_r14
         b.setPath("MAC_MainConfig_SkipUplinkTx_r14_Setup.skipUplinkTxSPS-r14");
         if (v.skip_uplink_tx_sps_r14) |*val| {
             runtime.ignore(val);
-            try b.encodeEnumerated(@as(i64, val.*), 1);
+            const _enum_int_2043: i64 = @intFromEnum(val.*);
+            try b.encodeEnumerated(_enum_int_2043, 1);
         }
     }
     if (v.skip_uplink_tx_dynamic_r14 != null) {
         b.setPath("MAC_MainConfig_SkipUplinkTx_r14_Setup.skipUplinkTxDynamic-r14");
         if (v.skip_uplink_tx_dynamic_r14) |*val| {
             runtime.ignore(val);
-            try b.encodeEnumerated(@as(i64, val.*), 1);
+            const _enum_int_2044: i64 = @intFromEnum(val.*);
+            try b.encodeEnumerated(_enum_int_2044, 1);
         }
     }
 }
@@ -55,13 +78,13 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!MAC_MainConfig_SkipUplinkTx
     const _p_1 = try b.decodeBoolean();
     if (_p_0) {
         b.setPath("MAC_MainConfig_SkipUplinkTx_r14_Setup.skipUplinkTxSPS-r14");
-        v.skip_uplink_tx_sps_r14 = try b.decodeEnumerated(1);
+        v.skip_uplink_tx_sps_r14 = @enumFromInt(try b.decodeEnumerated(1));
     } else {
         v.skip_uplink_tx_sps_r14 = null;
     }
     if (_p_1) {
         b.setPath("MAC_MainConfig_SkipUplinkTx_r14_Setup.skipUplinkTxDynamic-r14");
-        v.skip_uplink_tx_dynamic_r14 = try b.decodeEnumerated(1);
+        v.skip_uplink_tx_dynamic_r14 = @enumFromInt(try b.decodeEnumerated(1));
     } else {
         v.skip_uplink_tx_dynamic_r14 = null;
     }

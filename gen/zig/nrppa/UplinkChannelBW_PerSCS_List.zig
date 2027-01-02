@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // UplinkChannelBW_PerSCS_List is a SEQUENCE OF type
 pub const UplinkChannelBW_PerSCS_List = []root.SCS_SpecificCarrier;
@@ -11,7 +12,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const UplinkChannelBW_PerSCS_List) ru
     b.setPath("UplinkChannelBW_PerSCS_List");
     try runtime.encodeList(b, root.SCS_SpecificCarrier, v.*, 1, root.maxnoSCSs, false, struct {
         fn item(enc: *runtime.Encoder, item_val: *const root.SCS_SpecificCarrier) runtime.Error!void {
-            try root.encode_SCS_SpecificCarrier(enc, &item_val.*);
+            try internal.encode_SCS_SpecificCarrier(enc, &item_val.*);
         }
     }.item);
 }
@@ -22,7 +23,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!UplinkChannelBW_PerSCS_List
     b.setPath("UplinkChannelBW_PerSCS_List");
     return try runtime.decodeList(b, root.SCS_SpecificCarrier, 1, root.maxnoSCSs, false, struct {
         fn item(dec: *runtime.Decoder) runtime.Error!root.SCS_SpecificCarrier {
-            return try root.decode_SCS_SpecificCarrier(dec);
+            return try internal.decode_SCS_SpecificCarrier(dec);
         }
     }.item);
 }

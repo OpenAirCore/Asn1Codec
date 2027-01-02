@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // RequestedP_MaxFR2 is an OCTET STRING type
 pub const RequestedP_MaxFR2 = []u8;

@@ -3,20 +3,58 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // OffsetThresholdTA_NB_r17 is an ENUMERATED type
-pub const OffsetThresholdTA_NB_r17 = i64;
+pub const OffsetThresholdTA_NB_r17 = enum(i64) {
+    ms0dot5 = 0,
+    ms1 = 1,
+    ms2 = 2,
+    ms3 = 3,
+    ms4 = 4,
+    ms5 = 5,
+    ms6 = 6,
+    ms7 = 7,
+    ms8 = 8,
+    ms9 = 9,
+    ms10 = 10,
+    ms11 = 11,
+    ms12 = 12,
+    ms13 = 13,
+    ms14 = 14,
+    ms15 = 15,
+};
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const OffsetThresholdTA_NB_r17) runtime.Error!void {
     b.setPath("OffsetThresholdTA_NB_r17");
-    try b.encodeEnumerated(v.*, 16);
+    const _int: i64 = @intFromEnum(v.*);
+    try b.encodeEnumerated(_int, 16);
 }
 
 pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!OffsetThresholdTA_NB_r17 {
     try b.enter();
     defer b.leave();
     b.setPath("OffsetThresholdTA_NB_r17");
-    return try b.decodeEnumerated(16);
+    const _raw = try b.decodeEnumerated(16);
+    return switch (_raw) {
+        0 => .ms0dot5,
+        1 => .ms1,
+        2 => .ms2,
+        3 => .ms3,
+        4 => .ms4,
+        5 => .ms5,
+        6 => .ms6,
+        7 => .ms7,
+        8 => .ms8,
+        9 => .ms9,
+        10 => .ms10,
+        11 => .ms11,
+        12 => .ms12,
+        13 => .ms13,
+        14 => .ms14,
+        15 => .ms15,
+        else => return b.fail(error.InvalidEnum),
+    };
 }
 
 pub fn validateImpl(v: *const OffsetThresholdTA_NB_r17) runtime.Error!void { _ = v; }

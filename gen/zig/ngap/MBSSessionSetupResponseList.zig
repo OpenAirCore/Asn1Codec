@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // MBSSessionSetupResponseList is a SEQUENCE OF type
 pub const MBSSessionSetupResponseList = []root.MBSSessionSetupResponseItem;
@@ -11,7 +12,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const MBSSessionSetupResponseList) ru
     b.setPath("MBSSessionSetupResponseList");
     try runtime.encodeList(b, root.MBSSessionSetupResponseItem, v.*, 1, root.maxnoofMBSSessions, false, struct {
         fn item(enc: *runtime.Encoder, item_val: *const root.MBSSessionSetupResponseItem) runtime.Error!void {
-            try root.encode_MBSSessionSetupResponseItem(enc, &item_val.*);
+            try internal.encode_MBSSessionSetupResponseItem(enc, &item_val.*);
         }
     }.item);
 }
@@ -22,7 +23,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!MBSSessionSetupResponseList
     b.setPath("MBSSessionSetupResponseList");
     return try runtime.decodeList(b, root.MBSSessionSetupResponseItem, 1, root.maxnoofMBSSessions, false, struct {
         fn item(dec: *runtime.Decoder) runtime.Error!root.MBSSessionSetupResponseItem {
-            return try root.decode_MBSSessionSetupResponseItem(dec);
+            return try internal.decode_MBSSessionSetupResponseItem(dec);
         }
     }.item);
 }

@@ -3,35 +3,58 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
+
+pub const PowerRampingParameters_PowerRampingStep = enum(i64) { db0 = 0, db2 = 1, db4 = 2, db6 = 3, };
+pub const PowerRampingParameters_PreambleInitialReceivedTargetPower = enum(i64) { d_bm_120 = 0, d_bm_118 = 1, d_bm_116 = 2, d_bm_114 = 3, d_bm_112 = 4, d_bm_110 = 5, d_bm_108 = 6, d_bm_106 = 7, d_bm_104 = 8, d_bm_102 = 9, d_bm_100 = 10, d_bm_98 = 11, d_bm_96 = 12, d_bm_94 = 13, d_bm_92 = 14, d_bm_90 = 15, };
 
 // PowerRampingParameters is a SEQUENCE type
 pub const PowerRampingParameters = struct {
-    power_ramping_step: i64 = 0,
-    preamble_initial_received_target_power: i64 = 0,
+    power_ramping_step: PowerRampingParameters_PowerRampingStep = @as(PowerRampingParameters_PowerRampingStep, .db0),
+    preamble_initial_received_target_power: PowerRampingParameters_PreambleInitialReceivedTargetPower = @as(PowerRampingParameters_PreambleInitialReceivedTargetPower, .d_bm_120),
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const PowerRampingParameters) runtime.Error!void {
     b.setPath("PowerRampingParameters");
     b.setPath("PowerRampingParameters.powerRampingStep");
-    try b.encodeEnumerated(@as(i64, v.power_ramping_step), 4);
+    const _enum_int_446: i64 = @intFromEnum(v.power_ramping_step);
+    try b.encodeEnumerated(_enum_int_446, 4);
     b.setPath("PowerRampingParameters.preambleInitialReceivedTargetPower");
-    try b.encodeEnumerated(@as(i64, v.preamble_initial_received_target_power), 16);
+    const _enum_int_447: i64 = @intFromEnum(v.preamble_initial_received_target_power);
+    try b.encodeEnumerated(_enum_int_447, 16);
 }
 
 pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!PowerRampingParameters {
@@ -40,9 +63,9 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!PowerRampingParameters {
     b.setPath("PowerRampingParameters");
     var v: PowerRampingParameters = .{};
     b.setPath("PowerRampingParameters.powerRampingStep");
-    v.power_ramping_step = try b.decodeEnumerated(4);
+    v.power_ramping_step = @enumFromInt(try b.decodeEnumerated(4));
     b.setPath("PowerRampingParameters.preambleInitialReceivedTargetPower");
-    v.preamble_initial_received_target_power = try b.decodeEnumerated(16);
+    v.preamble_initial_received_target_power = @enumFromInt(try b.decodeEnumerated(16));
     return v;
 }
 

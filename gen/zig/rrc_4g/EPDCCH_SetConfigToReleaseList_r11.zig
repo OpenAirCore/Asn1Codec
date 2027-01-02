@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // EPDCCH_SetConfigToReleaseList_r11 is a SEQUENCE OF type
 pub const EPDCCH_SetConfigToReleaseList_r11 = []root.EPDCCH_SetConfigId_r11;
@@ -11,7 +12,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const EPDCCH_SetConfigToReleaseList_r
     b.setPath("EPDCCH_SetConfigToReleaseList_r11");
     try runtime.encodeList(b, root.EPDCCH_SetConfigId_r11, v.*, 1, 2, false, struct {
         fn item(enc: *runtime.Encoder, item_val: *const root.EPDCCH_SetConfigId_r11) runtime.Error!void {
-            try root.encode_EPDCCH_SetConfigId_r11(enc, &item_val.*);
+            try internal.encode_EPDCCH_SetConfigId_r11(enc, &item_val.*);
         }
     }.item);
 }
@@ -22,7 +23,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!EPDCCH_SetConfigToReleaseLi
     b.setPath("EPDCCH_SetConfigToReleaseList_r11");
     return try runtime.decodeList(b, root.EPDCCH_SetConfigId_r11, 1, 2, false, struct {
         fn item(dec: *runtime.Decoder) runtime.Error!root.EPDCCH_SetConfigId_r11 {
-            return try root.decode_EPDCCH_SetConfigId_r11(dec);
+            return try internal.decode_EPDCCH_SetConfigId_r11(dec);
         }
     }.item);
 }

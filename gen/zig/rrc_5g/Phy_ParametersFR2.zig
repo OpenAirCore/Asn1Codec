@@ -3,34 +3,60 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
+
+pub const Phy_ParametersFR2_Dummy = enum(i64) { supported = 0, };
+pub const Phy_ParametersFR2_Pdsch_RE_MappingFR2_PerSymbol = enum(i64) { n6 = 0, n20 = 1, };
+pub const Phy_ParametersFR2_PCell_FR2 = enum(i64) { supported = 0, };
+pub const Phy_ParametersFR2_Pdsch_RE_MappingFR2_PerSlot = enum(i64) { n16 = 0, n32 = 1, n48 = 2, n64 = 3, n80 = 4, n96 = 5, n112 = 6, n128 = 7, n144 = 8, n160 = 9, n176 = 10, n192 = 11, n208 = 12, n224 = 13, n240 = 14, n256 = 15, };
+pub const Phy_ParametersFR2_DefaultSpatialRelationPathlossRS_r16 = enum(i64) { supported = 0, };
+pub const Phy_ParametersFR2_SpatialRelationUpdateAP_SRS_r16 = enum(i64) { supported = 0, };
+pub const Phy_ParametersFR2_MaxNumberSRS_PosSpatialRelationsAllServingCells_r16 = enum(i64) { n0 = 0, n1 = 1, n2 = 2, n4 = 3, n8 = 4, n16 = 5, };
 
 // Phy_ParametersFR2 is a SEQUENCE type
 pub const Phy_ParametersFR2 = struct {
-    dummy: ?i64 = null,
-    pdsch_re_mapping_fr2_per_symbol: ?i64 = null,
-    p_cell_fr2: ?i64 = null,
-    pdsch_re_mapping_fr2_per_slot: ?i64 = null,
-    default_spatial_relation_pathloss_rs_r16: ?i64 = null,
-    spatial_relation_update_ap_srs_r16: ?i64 = null,
-    max_number_srs_pos_spatial_relations_all_serving_cells_r16: ?i64 = null,
+    dummy: ?Phy_ParametersFR2_Dummy = null,
+    pdsch_re_mapping_fr2_per_symbol: ?Phy_ParametersFR2_Pdsch_RE_MappingFR2_PerSymbol = null,
+    p_cell_fr2: ?Phy_ParametersFR2_PCell_FR2 = null,
+    pdsch_re_mapping_fr2_per_slot: ?Phy_ParametersFR2_Pdsch_RE_MappingFR2_PerSlot = null,
+    default_spatial_relation_pathloss_rs_r16: ?Phy_ParametersFR2_DefaultSpatialRelationPathlossRS_r16 = null,
+    spatial_relation_update_ap_srs_r16: ?Phy_ParametersFR2_SpatialRelationUpdateAP_SRS_r16 = null,
+    max_number_srs_pos_spatial_relations_all_serving_cells_r16: ?Phy_ParametersFR2_MaxNumberSRS_PosSpatialRelationsAllServingCells_r16 = null,
     unknown_extension_payloads: []?[]u8 = &.{},
     unknown_extension_raw: runtime.BitString = .{},
     pub fn useTypedExtensions(self: *@This()) void { self.unknown_extension_raw = .{}; }
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
@@ -49,14 +75,16 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const Phy_ParametersFR2) runtime.Erro
         b.setPath("Phy_ParametersFR2.dummy");
         if (v.dummy) |*val| {
             runtime.ignore(val);
-            try b.encodeEnumerated(@as(i64, val.*), 1);
+            const _enum_int_1430: i64 = @intFromEnum(val.*);
+            try b.encodeEnumerated(_enum_int_1430, 1);
         }
     }
     if (v.pdsch_re_mapping_fr2_per_symbol != null) {
         b.setPath("Phy_ParametersFR2.pdsch-RE-MappingFR2-PerSymbol");
         if (v.pdsch_re_mapping_fr2_per_symbol) |*val| {
             runtime.ignore(val);
-            try b.encodeEnumerated(@as(i64, val.*), 2);
+            const _enum_int_1431: i64 = @intFromEnum(val.*);
+            try b.encodeEnumerated(_enum_int_1431, 2);
         }
     }
     if (has_extensions) {
@@ -87,14 +115,16 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const Phy_ParametersFR2) runtime.Erro
                 group_payload_0.setPath("Phy_ParametersFR2.pCell-FR2");
                 if (v.p_cell_fr2) |*val| {
                     runtime.ignore(val);
-                    try group_payload_0.encodeEnumerated(@as(i64, val.*), 1);
+                    const _enum_int_1432: i64 = @intFromEnum(val.*);
+                    try group_payload_0.encodeEnumerated(_enum_int_1432, 1);
                 }
             }
             if (v.pdsch_re_mapping_fr2_per_slot != null) {
                 group_payload_0.setPath("Phy_ParametersFR2.pdsch-RE-MappingFR2-PerSlot");
                 if (v.pdsch_re_mapping_fr2_per_slot) |*val| {
                     runtime.ignore(val);
-                    try group_payload_0.encodeEnumerated(@as(i64, val.*), 16);
+                    const _enum_int_1433: i64 = @intFromEnum(val.*);
+                    try group_payload_0.encodeEnumerated(_enum_int_1433, 16);
                 }
             }
             const _group_bytes = group_payload_0.bytes();
@@ -117,21 +147,24 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const Phy_ParametersFR2) runtime.Erro
                 group_payload_1.setPath("Phy_ParametersFR2.defaultSpatialRelationPathlossRS-r16");
                 if (v.default_spatial_relation_pathloss_rs_r16) |*val| {
                     runtime.ignore(val);
-                    try group_payload_1.encodeEnumerated(@as(i64, val.*), 1);
+                    const _enum_int_1434: i64 = @intFromEnum(val.*);
+                    try group_payload_1.encodeEnumerated(_enum_int_1434, 1);
                 }
             }
             if (v.spatial_relation_update_ap_srs_r16 != null) {
                 group_payload_1.setPath("Phy_ParametersFR2.spatialRelationUpdateAP-SRS-r16");
                 if (v.spatial_relation_update_ap_srs_r16) |*val| {
                     runtime.ignore(val);
-                    try group_payload_1.encodeEnumerated(@as(i64, val.*), 1);
+                    const _enum_int_1435: i64 = @intFromEnum(val.*);
+                    try group_payload_1.encodeEnumerated(_enum_int_1435, 1);
                 }
             }
             if (v.max_number_srs_pos_spatial_relations_all_serving_cells_r16 != null) {
                 group_payload_1.setPath("Phy_ParametersFR2.maxNumberSRS-PosSpatialRelationsAllServingCells-r16");
                 if (v.max_number_srs_pos_spatial_relations_all_serving_cells_r16) |*val| {
                     runtime.ignore(val);
-                    try group_payload_1.encodeEnumerated(@as(i64, val.*), 6);
+                    const _enum_int_1436: i64 = @intFromEnum(val.*);
+                    try group_payload_1.encodeEnumerated(_enum_int_1436, 6);
                 }
             }
             const _group_bytes = group_payload_1.bytes();
@@ -163,13 +196,13 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!Phy_ParametersFR2 {
     const _p_1 = try b.decodeBoolean();
     if (_p_0) {
         b.setPath("Phy_ParametersFR2.dummy");
-        v.dummy = try b.decodeEnumerated(1);
+        v.dummy = @enumFromInt(try b.decodeEnumerated(1));
     } else {
         v.dummy = null;
     }
     if (_p_1) {
         b.setPath("Phy_ParametersFR2.pdsch-RE-MappingFR2-PerSymbol");
-        v.pdsch_re_mapping_fr2_per_symbol = try b.decodeEnumerated(2);
+        v.pdsch_re_mapping_fr2_per_symbol = @enumFromInt(try b.decodeEnumerated(2));
     } else {
         v.pdsch_re_mapping_fr2_per_symbol = null;
     }
@@ -205,13 +238,13 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!Phy_ParametersFR2 {
                     const p_1 = try payload.decodeBoolean();
                     if (p_0) {
                         payload.setPath("Phy_ParametersFR2.pCell-FR2");
-                        v.p_cell_fr2 = try payload.decodeEnumerated(1);
+                        v.p_cell_fr2 = @enumFromInt(try payload.decodeEnumerated(1));
                     } else {
                         v.p_cell_fr2 = null;
                     }
                     if (p_1) {
                         payload.setPath("Phy_ParametersFR2.pdsch-RE-MappingFR2-PerSlot");
-                        v.pdsch_re_mapping_fr2_per_slot = try payload.decodeEnumerated(16);
+                        v.pdsch_re_mapping_fr2_per_slot = @enumFromInt(try payload.decodeEnumerated(16));
                     } else {
                         v.pdsch_re_mapping_fr2_per_slot = null;
                     }
@@ -222,19 +255,19 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!Phy_ParametersFR2 {
                     const p_2 = try payload.decodeBoolean();
                     if (p_0) {
                         payload.setPath("Phy_ParametersFR2.defaultSpatialRelationPathlossRS-r16");
-                        v.default_spatial_relation_pathloss_rs_r16 = try payload.decodeEnumerated(1);
+                        v.default_spatial_relation_pathloss_rs_r16 = @enumFromInt(try payload.decodeEnumerated(1));
                     } else {
                         v.default_spatial_relation_pathloss_rs_r16 = null;
                     }
                     if (p_1) {
                         payload.setPath("Phy_ParametersFR2.spatialRelationUpdateAP-SRS-r16");
-                        v.spatial_relation_update_ap_srs_r16 = try payload.decodeEnumerated(1);
+                        v.spatial_relation_update_ap_srs_r16 = @enumFromInt(try payload.decodeEnumerated(1));
                     } else {
                         v.spatial_relation_update_ap_srs_r16 = null;
                     }
                     if (p_2) {
                         payload.setPath("Phy_ParametersFR2.maxNumberSRS-PosSpatialRelationsAllServingCells-r16");
-                        v.max_number_srs_pos_spatial_relations_all_serving_cells_r16 = try payload.decodeEnumerated(6);
+                        v.max_number_srs_pos_spatial_relations_all_serving_cells_r16 = @enumFromInt(try payload.decodeEnumerated(6));
                     } else {
                         v.max_number_srs_pos_spatial_relations_all_serving_cells_r16 = null;
                     }

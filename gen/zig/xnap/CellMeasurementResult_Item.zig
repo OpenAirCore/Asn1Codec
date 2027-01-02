@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // CellMeasurementResult_Item is a SEQUENCE type
 pub const CellMeasurementResult_Item = struct {
@@ -18,20 +19,37 @@ pub const CellMeasurementResult_Item = struct {
     unknown_extension_raw: runtime.BitString = .{},
     pub fn useTypedExtensions(self: *@This()) void { self.unknown_extension_raw = .{}; }
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
@@ -47,54 +65,54 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const CellMeasurementResult_Item) run
     try b.encodeBoolean(v.rrc_connections != null);
     try b.encodeBoolean(v.ie_extensions != null);
     b.setPath("CellMeasurementResult_Item.cell-ID");
-    try root.encode_GlobalNG_RANCell_ID(b, &v.cell_id);
+    try internal.encode_GlobalNG_RANCell_ID(b, &v.cell_id);
     if (v.radio_resource_status != null) {
         b.setPath("CellMeasurementResult_Item.radioResourceStatus");
         if (v.radio_resource_status) |*val| {
             runtime.ignore(val);
-            try root.encode_RadioResourceStatus(b, &val.*);
+            try internal.encode_RadioResourceStatus(b, &val.*);
         }
     }
     if (v.tnl_capacity_indicator != null) {
         b.setPath("CellMeasurementResult_Item.tNLCapacityIndicator");
         if (v.tnl_capacity_indicator) |*val| {
             runtime.ignore(val);
-            try root.encode_TNLCapacityIndicator(b, &val.*);
+            try internal.encode_TNLCapacityIndicator(b, &val.*);
         }
     }
     if (v.composite_available_capacity_group != null) {
         b.setPath("CellMeasurementResult_Item.compositeAvailableCapacityGroup");
         if (v.composite_available_capacity_group) |*val| {
             runtime.ignore(val);
-            try root.encode_CompositeAvailableCapacityGroup(b, &val.*);
+            try internal.encode_CompositeAvailableCapacityGroup(b, &val.*);
         }
     }
     if (v.slice_available_capacity != null) {
         b.setPath("CellMeasurementResult_Item.sliceAvailableCapacity");
         if (v.slice_available_capacity) |*val| {
             runtime.ignore(val);
-            try root.encode_SliceAvailableCapacity(b, &val.*);
+            try internal.encode_SliceAvailableCapacity(b, &val.*);
         }
     }
     if (v.numberof_active_u_es != null) {
         b.setPath("CellMeasurementResult_Item.numberofActiveUEs");
         if (v.numberof_active_u_es) |*val| {
             runtime.ignore(val);
-            try root.encode_NumberofActiveUEs(b, &val.*);
+            try internal.encode_NumberofActiveUEs(b, &val.*);
         }
     }
     if (v.rrc_connections != null) {
         b.setPath("CellMeasurementResult_Item.rRCConnections");
         if (v.rrc_connections) |*val| {
             runtime.ignore(val);
-            try root.encode_RRCConnections(b, &val.*);
+            try internal.encode_RRCConnections(b, &val.*);
         }
     }
     if (v.ie_extensions != null) {
         b.setPath("CellMeasurementResult_Item.iE-Extensions");
         if (v.ie_extensions) |*val| {
             runtime.ignore(val);
-            try runtime.encodeList(b, root.CellMeasurementResult_Item_ExtIEs, val.*, 1, root.maxProtocolExtensions, false, root.encode_CellMeasurementResult_Item_ExtIEs);
+            try runtime.encodeList(b, root.CellMeasurementResult_Item_ExtIEs, val.*, 1, root.maxProtocolExtensions, false, internal.encode_CellMeasurementResult_Item_ExtIEs);
         }
     }
     if (has_extensions) {
@@ -136,46 +154,46 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!CellMeasurementResult_Item 
     const _p_6 = try b.decodeBoolean();
     const _p_7 = try b.decodeBoolean();
     b.setPath("CellMeasurementResult_Item.cell-ID");
-    v.cell_id = try root.decode_GlobalNG_RANCell_ID(b);
+    v.cell_id = try internal.decode_GlobalNG_RANCell_ID(b);
     if (_p_1) {
         b.setPath("CellMeasurementResult_Item.radioResourceStatus");
-        v.radio_resource_status = try root.decode_RadioResourceStatus(b);
+        v.radio_resource_status = try internal.decode_RadioResourceStatus(b);
     } else {
         v.radio_resource_status = null;
     }
     if (_p_2) {
         b.setPath("CellMeasurementResult_Item.tNLCapacityIndicator");
-        v.tnl_capacity_indicator = try root.decode_TNLCapacityIndicator(b);
+        v.tnl_capacity_indicator = try internal.decode_TNLCapacityIndicator(b);
     } else {
         v.tnl_capacity_indicator = null;
     }
     if (_p_3) {
         b.setPath("CellMeasurementResult_Item.compositeAvailableCapacityGroup");
-        v.composite_available_capacity_group = try root.decode_CompositeAvailableCapacityGroup(b);
+        v.composite_available_capacity_group = try internal.decode_CompositeAvailableCapacityGroup(b);
     } else {
         v.composite_available_capacity_group = null;
     }
     if (_p_4) {
         b.setPath("CellMeasurementResult_Item.sliceAvailableCapacity");
-        v.slice_available_capacity = try root.decode_SliceAvailableCapacity(b);
+        v.slice_available_capacity = try internal.decode_SliceAvailableCapacity(b);
     } else {
         v.slice_available_capacity = null;
     }
     if (_p_5) {
         b.setPath("CellMeasurementResult_Item.numberofActiveUEs");
-        v.numberof_active_u_es = try root.decode_NumberofActiveUEs(b);
+        v.numberof_active_u_es = try internal.decode_NumberofActiveUEs(b);
     } else {
         v.numberof_active_u_es = null;
     }
     if (_p_6) {
         b.setPath("CellMeasurementResult_Item.rRCConnections");
-        v.rrc_connections = try root.decode_RRCConnections(b);
+        v.rrc_connections = try internal.decode_RRCConnections(b);
     } else {
         v.rrc_connections = null;
     }
     if (_p_7) {
         b.setPath("CellMeasurementResult_Item.iE-Extensions");
-        v.ie_extensions = try runtime.decodeList(b, root.CellMeasurementResult_Item_ExtIEs, 1, root.maxProtocolExtensions, false, root.decode_CellMeasurementResult_Item_ExtIEs);
+        v.ie_extensions = try runtime.decodeList(b, root.CellMeasurementResult_Item_ExtIEs, 1, root.maxProtocolExtensions, false, internal.decode_CellMeasurementResult_Item_ExtIEs);
     } else {
         v.ie_extensions = null;
     }
@@ -216,7 +234,7 @@ pub fn validateImpl(v: *const CellMeasurementResult_Item) runtime.Error!void {
             for (items[0..item_i]) |prev| {
                 if (prev.id == item.id) return error.ConstraintViolation;
             }
-            root.validate_CellMeasurementResult_Item_ExtIEs(&item) catch return error.ConstraintViolation;
+            internal.validate_CellMeasurementResult_Item_ExtIEs(&item) catch return error.ConstraintViolation;
         }
     }
     return;

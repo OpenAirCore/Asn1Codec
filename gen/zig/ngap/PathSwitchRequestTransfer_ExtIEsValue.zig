@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // PathSwitchRequestTransfer_ExtIEsValue is a CHOICE type for PathSwitchRequestTransfer_ExtIEs values
 pub const PathSwitchRequestTransfer_ExtIEsValue = union(enum) {
@@ -14,20 +15,37 @@ pub const PathSwitchRequestTransfer_ExtIEsValue = union(enum) {
     global_ran_node_id: *root.GlobalRANNodeID,
     mbs_support_indicator: *root.MBS_SupportIndicator,
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
@@ -46,22 +64,22 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const PathSwitchRequestTransfer_ExtIE
     switch (v.*) {
         .none => {},
         .qos_flow_per_tnl_information_list => |payload| {
-            try root.encode_QosFlowPerTNLInformationList(b, payload);
+            try internal.encode_QosFlowPerTNLInformationList(b, payload);
         },
         .up_transport_layer_information => |payload| {
-            try root.encode_UPTransportLayerInformation(b, payload);
+            try internal.encode_UPTransportLayerInformation(b, payload);
         },
         .dl_ngu_tnl_information_reused => |payload| {
-            try root.encode_DL_NGU_TNLInformationReused(b, payload);
+            try internal.encode_DL_NGU_TNLInformationReused(b, payload);
         },
         .redundant_pdu_session_information => |payload| {
-            try root.encode_RedundantPDUSessionInformation(b, payload);
+            try internal.encode_RedundantPDUSessionInformation(b, payload);
         },
         .global_ran_node_id => |payload| {
-            try root.encode_GlobalRANNodeID(b, payload);
+            try internal.encode_GlobalRANNodeID(b, payload);
         },
         .mbs_support_indicator => |payload| {
-            try root.encode_MBS_SupportIndicator(b, payload);
+            try internal.encode_MBS_SupportIndicator(b, payload);
         },
     }
 }
@@ -75,7 +93,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!PathSwitchRequestTransfer_E
         0 => {
             if (b.encoding == .aper) b.alignToByte();
             var val_tmp: root.QosFlowPerTNLInformationList = undefined;
-            val_tmp = try root.decode_QosFlowPerTNLInformationList(b);
+            val_tmp = try internal.decode_QosFlowPerTNLInformationList(b);
             const ptr = try b.create(root.QosFlowPerTNLInformationList);
             ptr.* = val_tmp;
             return .{ .qos_flow_per_tnl_information_list = ptr };
@@ -83,7 +101,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!PathSwitchRequestTransfer_E
         1 => {
             if (b.encoding == .aper) b.alignToByte();
             var val_tmp: root.UPTransportLayerInformation = undefined;
-            val_tmp = try root.decode_UPTransportLayerInformation(b);
+            val_tmp = try internal.decode_UPTransportLayerInformation(b);
             const ptr = try b.create(root.UPTransportLayerInformation);
             ptr.* = val_tmp;
             return .{ .up_transport_layer_information = ptr };
@@ -91,7 +109,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!PathSwitchRequestTransfer_E
         2 => {
             if (b.encoding == .aper) b.alignToByte();
             var val_tmp: root.DL_NGU_TNLInformationReused = undefined;
-            val_tmp = try root.decode_DL_NGU_TNLInformationReused(b);
+            val_tmp = try internal.decode_DL_NGU_TNLInformationReused(b);
             const ptr = try b.create(root.DL_NGU_TNLInformationReused);
             ptr.* = val_tmp;
             return .{ .dl_ngu_tnl_information_reused = ptr };
@@ -99,7 +117,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!PathSwitchRequestTransfer_E
         3 => {
             if (b.encoding == .aper) b.alignToByte();
             var val_tmp: root.RedundantPDUSessionInformation = undefined;
-            val_tmp = try root.decode_RedundantPDUSessionInformation(b);
+            val_tmp = try internal.decode_RedundantPDUSessionInformation(b);
             const ptr = try b.create(root.RedundantPDUSessionInformation);
             ptr.* = val_tmp;
             return .{ .redundant_pdu_session_information = ptr };
@@ -107,7 +125,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!PathSwitchRequestTransfer_E
         4 => {
             if (b.encoding == .aper) b.alignToByte();
             var val_tmp: root.GlobalRANNodeID = undefined;
-            val_tmp = try root.decode_GlobalRANNodeID(b);
+            val_tmp = try internal.decode_GlobalRANNodeID(b);
             const ptr = try b.create(root.GlobalRANNodeID);
             ptr.* = val_tmp;
             return .{ .global_ran_node_id = ptr };
@@ -115,7 +133,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!PathSwitchRequestTransfer_E
         5 => {
             if (b.encoding == .aper) b.alignToByte();
             var val_tmp: root.MBS_SupportIndicator = undefined;
-            val_tmp = try root.decode_MBS_SupportIndicator(b);
+            val_tmp = try internal.decode_MBS_SupportIndicator(b);
             const ptr = try b.create(root.MBS_SupportIndicator);
             ptr.* = val_tmp;
             return .{ .mbs_support_indicator = ptr };

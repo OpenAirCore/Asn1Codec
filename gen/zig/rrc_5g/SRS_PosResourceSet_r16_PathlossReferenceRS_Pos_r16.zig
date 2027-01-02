@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // SRS_PosResourceSet_r16_PathlossReferenceRS_Pos_r16 is a CHOICE type
 pub const SRS_PosResourceSet_r16_PathlossReferenceRS_Pos_r16 = union(enum) {
@@ -11,20 +12,37 @@ pub const SRS_PosResourceSet_r16_PathlossReferenceRS_Pos_r16 = union(enum) {
     ssb_ncell_r16: *root.SSB_InfoNcell_r16,
     dl_prs_r16: *root.DL_PRS_Info_r16,
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
@@ -45,21 +63,21 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const SRS_PosResourceSet_r16_Pathloss
             runtime.ignore(payload);
             try b.encodeEnumerated(0, 3);
             b.setPath("SRS_PosResourceSet_r16_PathlossReferenceRS_Pos_r16.ssb-IndexServing-r16");
-            try root.encode_SSB_Index(b, &payload.*);
+            try internal.encode_SSB_Index(b, &payload.*);
             return;
         },
         .ssb_ncell_r16 => |payload| {
             runtime.ignore(payload);
             try b.encodeEnumerated(1, 3);
             b.setPath("SRS_PosResourceSet_r16_PathlossReferenceRS_Pos_r16.ssb-Ncell-r16");
-            try root.encode_SSB_InfoNcell_r16(b, &payload.*);
+            try internal.encode_SSB_InfoNcell_r16(b, &payload.*);
             return;
         },
         .dl_prs_r16 => |payload| {
             runtime.ignore(payload);
             try b.encodeEnumerated(2, 3);
             b.setPath("SRS_PosResourceSet_r16_PathlossReferenceRS_Pos_r16.dl-PRS-r16");
-            try root.encode_DL_PRS_Info_r16(b, &payload.*);
+            try internal.encode_DL_PRS_Info_r16(b, &payload.*);
             return;
         },
     }
@@ -74,7 +92,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SRS_PosResourceSet_r16_Path
         0 => {
             b.setPath("SRS_PosResourceSet_r16_PathlossReferenceRS_Pos_r16.ssb-IndexServing-r16");
             var _val: root.SSB_Index = undefined;
-            _val = try root.decode_SSB_Index(b);
+            _val = try internal.decode_SSB_Index(b);
             const _ptr = try b.create(root.SSB_Index);
             _ptr.* = _val;
             return .{ .ssb_index_serving_r16 = _ptr };
@@ -82,7 +100,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SRS_PosResourceSet_r16_Path
         1 => {
             b.setPath("SRS_PosResourceSet_r16_PathlossReferenceRS_Pos_r16.ssb-Ncell-r16");
             var _val: root.SSB_InfoNcell_r16 = undefined;
-            _val = try root.decode_SSB_InfoNcell_r16(b);
+            _val = try internal.decode_SSB_InfoNcell_r16(b);
             const _ptr = try b.create(root.SSB_InfoNcell_r16);
             _ptr.* = _val;
             return .{ .ssb_ncell_r16 = _ptr };
@@ -90,7 +108,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SRS_PosResourceSet_r16_Path
         2 => {
             b.setPath("SRS_PosResourceSet_r16_PathlossReferenceRS_Pos_r16.dl-PRS-r16");
             var _val: root.DL_PRS_Info_r16 = undefined;
-            _val = try root.decode_DL_PRS_Info_r16(b);
+            _val = try internal.decode_DL_PRS_Info_r16(b);
             const _ptr = try b.create(root.DL_PRS_Info_r16);
             _ptr.* = _val;
             return .{ .dl_prs_r16 = _ptr };

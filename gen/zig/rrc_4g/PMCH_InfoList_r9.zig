@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // PMCH_InfoList_r9 is a SEQUENCE OF type
 pub const PMCH_InfoList_r9 = []root.PMCH_Info_r9;
@@ -11,7 +12,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const PMCH_InfoList_r9) runtime.Error
     b.setPath("PMCH_InfoList_r9");
     try runtime.encodeList(b, root.PMCH_Info_r9, v.*, 0, 15, false, struct {
         fn item(enc: *runtime.Encoder, item_val: *const root.PMCH_Info_r9) runtime.Error!void {
-            try root.encode_PMCH_Info_r9(enc, &item_val.*);
+            try internal.encode_PMCH_Info_r9(enc, &item_val.*);
         }
     }.item);
 }
@@ -22,7 +23,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!PMCH_InfoList_r9 {
     b.setPath("PMCH_InfoList_r9");
     return try runtime.decodeList(b, root.PMCH_Info_r9, 0, 15, false, struct {
         fn item(dec: *runtime.Decoder) runtime.Error!root.PMCH_Info_r9 {
-            return try root.decode_PMCH_Info_r9(dec);
+            return try internal.decode_PMCH_Info_r9(dec);
         }
     }.item);
 }

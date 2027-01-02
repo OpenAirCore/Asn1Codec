@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // ServingAdditionalPCIIndex_r17 is an INTEGER type
 pub const ServingAdditionalPCIIndex_r17 = i64;

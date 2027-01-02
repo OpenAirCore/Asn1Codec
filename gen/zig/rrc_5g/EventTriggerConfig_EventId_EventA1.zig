@@ -3,41 +3,59 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // EventTriggerConfig_EventId_EventA1 is a SEQUENCE type
 pub const EventTriggerConfig_EventId_EventA1 = struct {
     a1_threshold: root.MeasTriggerQuantity = .{ .none = {} },
     report_on_leave: bool = false,
     hysteresis: root.Hysteresis = 0,
-    time_to_trigger: root.TimeToTrigger = 0,
+    time_to_trigger: root.TimeToTrigger = @as(root.TimeToTrigger, .ms0),
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const EventTriggerConfig_EventId_EventA1) runtime.Error!void {
     b.setPath("EventTriggerConfig_EventId_EventA1");
     b.setPath("EventTriggerConfig_EventId_EventA1.a1-Threshold");
-    try root.encode_MeasTriggerQuantity(b, &v.a1_threshold);
+    try internal.encode_MeasTriggerQuantity(b, &v.a1_threshold);
     b.setPath("EventTriggerConfig_EventId_EventA1.reportOnLeave");
     try b.encodeBoolean(v.report_on_leave);
     b.setPath("EventTriggerConfig_EventId_EventA1.hysteresis");
-    try root.encode_Hysteresis(b, &v.hysteresis);
+    try internal.encode_Hysteresis(b, &v.hysteresis);
     b.setPath("EventTriggerConfig_EventId_EventA1.timeToTrigger");
-    try root.encode_TimeToTrigger(b, &v.time_to_trigger);
+    try internal.encode_TimeToTrigger(b, &v.time_to_trigger);
 }
 
 pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!EventTriggerConfig_EventId_EventA1 {
@@ -46,13 +64,13 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!EventTriggerConfig_EventId_
     b.setPath("EventTriggerConfig_EventId_EventA1");
     var v: EventTriggerConfig_EventId_EventA1 = .{};
     b.setPath("EventTriggerConfig_EventId_EventA1.a1-Threshold");
-    v.a1_threshold = try root.decode_MeasTriggerQuantity(b);
+    v.a1_threshold = try internal.decode_MeasTriggerQuantity(b);
     b.setPath("EventTriggerConfig_EventId_EventA1.reportOnLeave");
     v.report_on_leave = try b.decodeBoolean();
     b.setPath("EventTriggerConfig_EventId_EventA1.hysteresis");
-    v.hysteresis = try root.decode_Hysteresis(b);
+    v.hysteresis = try internal.decode_Hysteresis(b);
     b.setPath("EventTriggerConfig_EventId_EventA1.timeToTrigger");
-    v.time_to_trigger = try root.decode_TimeToTrigger(b);
+    v.time_to_trigger = try internal.decode_TimeToTrigger(b);
     return v;
 }
 

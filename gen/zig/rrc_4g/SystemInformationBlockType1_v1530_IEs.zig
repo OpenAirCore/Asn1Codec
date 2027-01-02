@@ -3,34 +3,57 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
+
+pub const SystemInformationBlockType1_v1530_IEs_Hsdn_Cell_r15 = enum(i64) { true = 0, };
+pub const SystemInformationBlockType1_v1530_IEs_CellBarred_CRS_r15 = enum(i64) { barred = 0, not_barred = 1, };
+pub const SystemInformationBlockType1_v1530_IEs_Ims_EmergencySupport5GC_r15 = enum(i64) { true = 0, };
+pub const SystemInformationBlockType1_v1530_IEs_ECallOverIMS_Support5GC_r15 = enum(i64) { true = 0, };
 
 // SystemInformationBlockType1_v1530_IEs is a SEQUENCE type
 pub const SystemInformationBlockType1_v1530_IEs = struct {
-    hsdn_cell_r15: ?i64 = null,
+    hsdn_cell_r15: ?SystemInformationBlockType1_v1530_IEs_Hsdn_Cell_r15 = null,
     cell_selection_info_ce_v1530: ?root.CellSelectionInfoCE_v1530 = null,
     crs_intf_mitig_config_r15: ?root.SystemInformationBlockType1_v1530_IEs_Crs_IntfMitigConfig_r15 = null,
-    cell_barred_crs_r15: i64 = 0,
+    cell_barred_crs_r15: SystemInformationBlockType1_v1530_IEs_CellBarred_CRS_r15 = @as(SystemInformationBlockType1_v1530_IEs_CellBarred_CRS_r15, .barred),
     plmn_identity_list_v1530: ?root.PLMN_IdentityList_v1530 = null,
     pos_scheduling_info_list_r15: ?root.PosSchedulingInfoList_r15 = null,
     cell_access_related_info_5_gc_r15: ?root.SystemInformationBlockType1_v1530_IEs_CellAccessRelatedInfo_5GC_r15 = null,
-    ims_emergency_support5_gc_r15: ?i64 = null,
-    e_call_over_ims_support5_gc_r15: ?i64 = null,
+    ims_emergency_support5_gc_r15: ?SystemInformationBlockType1_v1530_IEs_Ims_EmergencySupport5GC_r15 = null,
+    e_call_over_ims_support5_gc_r15: ?SystemInformationBlockType1_v1530_IEs_ECallOverIMS_Support5GC_r15 = null,
     non_critical_extension: ?root.SystemInformationBlockType1_v1540_IEs = null,
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
@@ -49,65 +72,69 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const SystemInformationBlockType1_v15
         b.setPath("SystemInformationBlockType1_v1530_IEs.hsdn-Cell-r15");
         if (v.hsdn_cell_r15) |*val| {
             runtime.ignore(val);
-            try b.encodeEnumerated(@as(i64, val.*), 1);
+            const _enum_int_145: i64 = @intFromEnum(val.*);
+            try b.encodeEnumerated(_enum_int_145, 1);
         }
     }
     if (v.cell_selection_info_ce_v1530 != null) {
         b.setPath("SystemInformationBlockType1_v1530_IEs.cellSelectionInfoCE-v1530");
         if (v.cell_selection_info_ce_v1530) |*val| {
             runtime.ignore(val);
-            try root.encode_CellSelectionInfoCE_v1530(b, &val.*);
+            try internal.encode_CellSelectionInfoCE_v1530(b, &val.*);
         }
     }
     if (v.crs_intf_mitig_config_r15 != null) {
         b.setPath("SystemInformationBlockType1_v1530_IEs.crs-IntfMitigConfig-r15");
         if (v.crs_intf_mitig_config_r15) |*val| {
             runtime.ignore(val);
-            try root.encode_SystemInformationBlockType1_v1530_IEs_Crs_IntfMitigConfig_r15(b, &val.*);
+            try internal.encode_SystemInformationBlockType1_v1530_IEs_Crs_IntfMitigConfig_r15(b, &val.*);
         }
     }
     b.setPath("SystemInformationBlockType1_v1530_IEs.cellBarred-CRS-r15");
-    try b.encodeEnumerated(@as(i64, v.cell_barred_crs_r15), 2);
+    const _enum_int_146: i64 = @intFromEnum(v.cell_barred_crs_r15);
+    try b.encodeEnumerated(_enum_int_146, 2);
     if (v.plmn_identity_list_v1530 != null) {
         b.setPath("SystemInformationBlockType1_v1530_IEs.plmn-IdentityList-v1530");
         if (v.plmn_identity_list_v1530) |*val| {
             runtime.ignore(val);
-            try root.encode_PLMN_IdentityList_v1530(b, &val.*);
+            try internal.encode_PLMN_IdentityList_v1530(b, &val.*);
         }
     }
     if (v.pos_scheduling_info_list_r15 != null) {
         b.setPath("SystemInformationBlockType1_v1530_IEs.posSchedulingInfoList-r15");
         if (v.pos_scheduling_info_list_r15) |*val| {
             runtime.ignore(val);
-            try root.encode_PosSchedulingInfoList_r15(b, &val.*);
+            try internal.encode_PosSchedulingInfoList_r15(b, &val.*);
         }
     }
     if (v.cell_access_related_info_5_gc_r15 != null) {
         b.setPath("SystemInformationBlockType1_v1530_IEs.cellAccessRelatedInfo-5GC-r15");
         if (v.cell_access_related_info_5_gc_r15) |*val| {
             runtime.ignore(val);
-            try root.encode_SystemInformationBlockType1_v1530_IEs_CellAccessRelatedInfo_5GC_r15(b, &val.*);
+            try internal.encode_SystemInformationBlockType1_v1530_IEs_CellAccessRelatedInfo_5GC_r15(b, &val.*);
         }
     }
     if (v.ims_emergency_support5_gc_r15 != null) {
         b.setPath("SystemInformationBlockType1_v1530_IEs.ims-EmergencySupport5GC-r15");
         if (v.ims_emergency_support5_gc_r15) |*val| {
             runtime.ignore(val);
-            try b.encodeEnumerated(@as(i64, val.*), 1);
+            const _enum_int_147: i64 = @intFromEnum(val.*);
+            try b.encodeEnumerated(_enum_int_147, 1);
         }
     }
     if (v.e_call_over_ims_support5_gc_r15 != null) {
         b.setPath("SystemInformationBlockType1_v1530_IEs.eCallOverIMS-Support5GC-r15");
         if (v.e_call_over_ims_support5_gc_r15) |*val| {
             runtime.ignore(val);
-            try b.encodeEnumerated(@as(i64, val.*), 1);
+            const _enum_int_148: i64 = @intFromEnum(val.*);
+            try b.encodeEnumerated(_enum_int_148, 1);
         }
     }
     if (v.non_critical_extension != null) {
         b.setPath("SystemInformationBlockType1_v1530_IEs.nonCriticalExtension");
         if (v.non_critical_extension) |*val| {
             runtime.ignore(val);
-            try root.encode_SystemInformationBlockType1_v1540_IEs(b, &val.*);
+            try internal.encode_SystemInformationBlockType1_v1540_IEs(b, &val.*);
         }
     }
 }
@@ -128,57 +155,57 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SystemInformationBlockType1
     const _p_9 = try b.decodeBoolean();
     if (_p_0) {
         b.setPath("SystemInformationBlockType1_v1530_IEs.hsdn-Cell-r15");
-        v.hsdn_cell_r15 = try b.decodeEnumerated(1);
+        v.hsdn_cell_r15 = @enumFromInt(try b.decodeEnumerated(1));
     } else {
         v.hsdn_cell_r15 = null;
     }
     if (_p_1) {
         b.setPath("SystemInformationBlockType1_v1530_IEs.cellSelectionInfoCE-v1530");
-        v.cell_selection_info_ce_v1530 = try root.decode_CellSelectionInfoCE_v1530(b);
+        v.cell_selection_info_ce_v1530 = try internal.decode_CellSelectionInfoCE_v1530(b);
     } else {
         v.cell_selection_info_ce_v1530 = null;
     }
     if (_p_2) {
         b.setPath("SystemInformationBlockType1_v1530_IEs.crs-IntfMitigConfig-r15");
-        v.crs_intf_mitig_config_r15 = try root.decode_SystemInformationBlockType1_v1530_IEs_Crs_IntfMitigConfig_r15(b);
+        v.crs_intf_mitig_config_r15 = try internal.decode_SystemInformationBlockType1_v1530_IEs_Crs_IntfMitigConfig_r15(b);
     } else {
         v.crs_intf_mitig_config_r15 = null;
     }
     b.setPath("SystemInformationBlockType1_v1530_IEs.cellBarred-CRS-r15");
-    v.cell_barred_crs_r15 = try b.decodeEnumerated(2);
+    v.cell_barred_crs_r15 = @enumFromInt(try b.decodeEnumerated(2));
     if (_p_4) {
         b.setPath("SystemInformationBlockType1_v1530_IEs.plmn-IdentityList-v1530");
-        v.plmn_identity_list_v1530 = try root.decode_PLMN_IdentityList_v1530(b);
+        v.plmn_identity_list_v1530 = try internal.decode_PLMN_IdentityList_v1530(b);
     } else {
         v.plmn_identity_list_v1530 = null;
     }
     if (_p_5) {
         b.setPath("SystemInformationBlockType1_v1530_IEs.posSchedulingInfoList-r15");
-        v.pos_scheduling_info_list_r15 = try root.decode_PosSchedulingInfoList_r15(b);
+        v.pos_scheduling_info_list_r15 = try internal.decode_PosSchedulingInfoList_r15(b);
     } else {
         v.pos_scheduling_info_list_r15 = null;
     }
     if (_p_6) {
         b.setPath("SystemInformationBlockType1_v1530_IEs.cellAccessRelatedInfo-5GC-r15");
-        v.cell_access_related_info_5_gc_r15 = try root.decode_SystemInformationBlockType1_v1530_IEs_CellAccessRelatedInfo_5GC_r15(b);
+        v.cell_access_related_info_5_gc_r15 = try internal.decode_SystemInformationBlockType1_v1530_IEs_CellAccessRelatedInfo_5GC_r15(b);
     } else {
         v.cell_access_related_info_5_gc_r15 = null;
     }
     if (_p_7) {
         b.setPath("SystemInformationBlockType1_v1530_IEs.ims-EmergencySupport5GC-r15");
-        v.ims_emergency_support5_gc_r15 = try b.decodeEnumerated(1);
+        v.ims_emergency_support5_gc_r15 = @enumFromInt(try b.decodeEnumerated(1));
     } else {
         v.ims_emergency_support5_gc_r15 = null;
     }
     if (_p_8) {
         b.setPath("SystemInformationBlockType1_v1530_IEs.eCallOverIMS-Support5GC-r15");
-        v.e_call_over_ims_support5_gc_r15 = try b.decodeEnumerated(1);
+        v.e_call_over_ims_support5_gc_r15 = @enumFromInt(try b.decodeEnumerated(1));
     } else {
         v.e_call_over_ims_support5_gc_r15 = null;
     }
     if (_p_9) {
         b.setPath("SystemInformationBlockType1_v1530_IEs.nonCriticalExtension");
-        v.non_critical_extension = try root.decode_SystemInformationBlockType1_v1540_IEs(b);
+        v.non_critical_extension = try internal.decode_SystemInformationBlockType1_v1540_IEs(b);
     } else {
         v.non_critical_extension = null;
     }

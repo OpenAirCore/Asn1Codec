@@ -3,36 +3,59 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
+
+pub const NTN_Config_r17_Ntn_UlSyncValidityDuration_r17 = enum(i64) { s5 = 0, s10 = 1, s15 = 2, s20 = 3, s25 = 4, s30 = 5, s35 = 6, s40 = 7, s45 = 8, s50 = 9, s55 = 10, s60 = 11, s120 = 12, s180 = 13, s240 = 14, s900 = 15, };
+pub const NTN_Config_r17_Ntn_PolarizationDL_r17 = enum(i64) { rhcp = 0, lhcp = 1, linear = 2, };
+pub const NTN_Config_r17_Ntn_PolarizationUL_r17 = enum(i64) { rhcp = 0, lhcp = 1, linear = 2, };
+pub const NTN_Config_r17_Ta_Report_r17 = enum(i64) { enabled = 0, };
 
 // NTN_Config_r17 is a SEQUENCE type
 pub const NTN_Config_r17 = struct {
     epoch_time_r17: ?root.EpochTime_r17 = null,
-    ntn_ul_sync_validity_duration_r17: ?i64 = null,
+    ntn_ul_sync_validity_duration_r17: ?NTN_Config_r17_Ntn_UlSyncValidityDuration_r17 = null,
     cell_specific_koffset_r17: ?i64 = null,
     kmac_r17: ?i64 = null,
     ta_info_r17: ?root.TA_Info_r17 = null,
-    ntn_polarization_dl_r17: ?i64 = null,
-    ntn_polarization_ul_r17: ?i64 = null,
+    ntn_polarization_dl_r17: ?NTN_Config_r17_Ntn_PolarizationDL_r17 = null,
+    ntn_polarization_ul_r17: ?NTN_Config_r17_Ntn_PolarizationUL_r17 = null,
     ephemeris_info_r17: ?root.EphemerisInfo_r17 = null,
-    ta_report_r17: ?i64 = null,
+    ta_report_r17: ?NTN_Config_r17_Ta_Report_r17 = null,
     unknown_extension_payloads: []?[]u8 = &.{},
     unknown_extension_raw: runtime.BitString = .{},
     pub fn useTypedExtensions(self: *@This()) void { self.unknown_extension_raw = .{}; }
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
@@ -53,14 +76,15 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const NTN_Config_r17) runtime.Error!v
         b.setPath("NTN_Config_r17.epochTime-r17");
         if (v.epoch_time_r17) |*val| {
             runtime.ignore(val);
-            try root.encode_EpochTime_r17(b, &val.*);
+            try internal.encode_EpochTime_r17(b, &val.*);
         }
     }
     if (v.ntn_ul_sync_validity_duration_r17 != null) {
         b.setPath("NTN_Config_r17.ntn-UlSyncValidityDuration-r17");
         if (v.ntn_ul_sync_validity_duration_r17) |*val| {
             runtime.ignore(val);
-            try b.encodeEnumerated(@as(i64, val.*), 16);
+            const _enum_int_364: i64 = @intFromEnum(val.*);
+            try b.encodeEnumerated(_enum_int_364, 16);
         }
     }
     if (v.cell_specific_koffset_r17 != null) {
@@ -81,35 +105,38 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const NTN_Config_r17) runtime.Error!v
         b.setPath("NTN_Config_r17.ta-Info-r17");
         if (v.ta_info_r17) |*val| {
             runtime.ignore(val);
-            try root.encode_TA_Info_r17(b, &val.*);
+            try internal.encode_TA_Info_r17(b, &val.*);
         }
     }
     if (v.ntn_polarization_dl_r17 != null) {
         b.setPath("NTN_Config_r17.ntn-PolarizationDL-r17");
         if (v.ntn_polarization_dl_r17) |*val| {
             runtime.ignore(val);
-            try b.encodeEnumerated(@as(i64, val.*), 3);
+            const _enum_int_365: i64 = @intFromEnum(val.*);
+            try b.encodeEnumerated(_enum_int_365, 3);
         }
     }
     if (v.ntn_polarization_ul_r17 != null) {
         b.setPath("NTN_Config_r17.ntn-PolarizationUL-r17");
         if (v.ntn_polarization_ul_r17) |*val| {
             runtime.ignore(val);
-            try b.encodeEnumerated(@as(i64, val.*), 3);
+            const _enum_int_366: i64 = @intFromEnum(val.*);
+            try b.encodeEnumerated(_enum_int_366, 3);
         }
     }
     if (v.ephemeris_info_r17 != null) {
         b.setPath("NTN_Config_r17.ephemerisInfo-r17");
         if (v.ephemeris_info_r17) |*val| {
             runtime.ignore(val);
-            try root.encode_EphemerisInfo_r17(b, &val.*);
+            try internal.encode_EphemerisInfo_r17(b, &val.*);
         }
     }
     if (v.ta_report_r17 != null) {
         b.setPath("NTN_Config_r17.ta-Report-r17");
         if (v.ta_report_r17) |*val| {
             runtime.ignore(val);
-            try b.encodeEnumerated(@as(i64, val.*), 1);
+            const _enum_int_367: i64 = @intFromEnum(val.*);
+            try b.encodeEnumerated(_enum_int_367, 1);
         }
     }
     if (has_extensions) {
@@ -154,13 +181,13 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!NTN_Config_r17 {
     const _p_8 = try b.decodeBoolean();
     if (_p_0) {
         b.setPath("NTN_Config_r17.epochTime-r17");
-        v.epoch_time_r17 = try root.decode_EpochTime_r17(b);
+        v.epoch_time_r17 = try internal.decode_EpochTime_r17(b);
     } else {
         v.epoch_time_r17 = null;
     }
     if (_p_1) {
         b.setPath("NTN_Config_r17.ntn-UlSyncValidityDuration-r17");
-        v.ntn_ul_sync_validity_duration_r17 = try b.decodeEnumerated(16);
+        v.ntn_ul_sync_validity_duration_r17 = @enumFromInt(try b.decodeEnumerated(16));
     } else {
         v.ntn_ul_sync_validity_duration_r17 = null;
     }
@@ -178,31 +205,31 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!NTN_Config_r17 {
     }
     if (_p_4) {
         b.setPath("NTN_Config_r17.ta-Info-r17");
-        v.ta_info_r17 = try root.decode_TA_Info_r17(b);
+        v.ta_info_r17 = try internal.decode_TA_Info_r17(b);
     } else {
         v.ta_info_r17 = null;
     }
     if (_p_5) {
         b.setPath("NTN_Config_r17.ntn-PolarizationDL-r17");
-        v.ntn_polarization_dl_r17 = try b.decodeEnumerated(3);
+        v.ntn_polarization_dl_r17 = @enumFromInt(try b.decodeEnumerated(3));
     } else {
         v.ntn_polarization_dl_r17 = null;
     }
     if (_p_6) {
         b.setPath("NTN_Config_r17.ntn-PolarizationUL-r17");
-        v.ntn_polarization_ul_r17 = try b.decodeEnumerated(3);
+        v.ntn_polarization_ul_r17 = @enumFromInt(try b.decodeEnumerated(3));
     } else {
         v.ntn_polarization_ul_r17 = null;
     }
     if (_p_7) {
         b.setPath("NTN_Config_r17.ephemerisInfo-r17");
-        v.ephemeris_info_r17 = try root.decode_EphemerisInfo_r17(b);
+        v.ephemeris_info_r17 = try internal.decode_EphemerisInfo_r17(b);
     } else {
         v.ephemeris_info_r17 = null;
     }
     if (_p_8) {
         b.setPath("NTN_Config_r17.ta-Report-r17");
-        v.ta_report_r17 = try b.decodeEnumerated(1);
+        v.ta_report_r17 = @enumFromInt(try b.decodeEnumerated(1));
     } else {
         v.ta_report_r17 = null;
     }

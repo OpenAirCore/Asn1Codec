@@ -3,35 +3,58 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
+
+pub const ConnMeasConfig_NB_r17_NeighCellMeasCriteria_r17_S_MeasureDeltaP_r17 = enum(i64) { db6 = 0, db9 = 1, db12 = 2, db15 = 3, };
+pub const ConnMeasConfig_NB_r17_NeighCellMeasCriteria_r17_T_MeasureDeltaP_r17 = enum(i64) { s15 = 0, s30 = 1, s45 = 2, s60 = 3, };
 
 // ConnMeasConfig_NB_r17_NeighCellMeasCriteria_r17 is a SEQUENCE type
 pub const ConnMeasConfig_NB_r17_NeighCellMeasCriteria_r17 = struct {
-    s_measure_delta_p_r17: i64 = 0,
-    t_measure_delta_p_r17: i64 = 0,
+    s_measure_delta_p_r17: ConnMeasConfig_NB_r17_NeighCellMeasCriteria_r17_S_MeasureDeltaP_r17 = @as(ConnMeasConfig_NB_r17_NeighCellMeasCriteria_r17_S_MeasureDeltaP_r17, .db6),
+    t_measure_delta_p_r17: ConnMeasConfig_NB_r17_NeighCellMeasCriteria_r17_T_MeasureDeltaP_r17 = @as(ConnMeasConfig_NB_r17_NeighCellMeasCriteria_r17_T_MeasureDeltaP_r17, .s15),
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const ConnMeasConfig_NB_r17_NeighCellMeasCriteria_r17) runtime.Error!void {
     b.setPath("ConnMeasConfig_NB_r17_NeighCellMeasCriteria_r17");
     b.setPath("ConnMeasConfig_NB_r17_NeighCellMeasCriteria_r17.s-MeasureDeltaP-r17");
-    try b.encodeEnumerated(@as(i64, v.s_measure_delta_p_r17), 4);
+    const _enum_int_1959: i64 = @intFromEnum(v.s_measure_delta_p_r17);
+    try b.encodeEnumerated(_enum_int_1959, 4);
     b.setPath("ConnMeasConfig_NB_r17_NeighCellMeasCriteria_r17.t-MeasureDeltaP-r17");
-    try b.encodeEnumerated(@as(i64, v.t_measure_delta_p_r17), 4);
+    const _enum_int_1960: i64 = @intFromEnum(v.t_measure_delta_p_r17);
+    try b.encodeEnumerated(_enum_int_1960, 4);
 }
 
 pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!ConnMeasConfig_NB_r17_NeighCellMeasCriteria_r17 {
@@ -40,9 +63,9 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!ConnMeasConfig_NB_r17_Neigh
     b.setPath("ConnMeasConfig_NB_r17_NeighCellMeasCriteria_r17");
     var v: ConnMeasConfig_NB_r17_NeighCellMeasCriteria_r17 = .{};
     b.setPath("ConnMeasConfig_NB_r17_NeighCellMeasCriteria_r17.s-MeasureDeltaP-r17");
-    v.s_measure_delta_p_r17 = try b.decodeEnumerated(4);
+    v.s_measure_delta_p_r17 = @enumFromInt(try b.decodeEnumerated(4));
     b.setPath("ConnMeasConfig_NB_r17_NeighCellMeasCriteria_r17.t-MeasureDeltaP-r17");
-    v.t_measure_delta_p_r17 = try b.decodeEnumerated(4);
+    v.t_measure_delta_p_r17 = @enumFromInt(try b.decodeEnumerated(4));
     return v;
 }
 

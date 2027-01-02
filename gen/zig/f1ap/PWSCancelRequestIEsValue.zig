@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // PWSCancelRequestIEsValue is a CHOICE type for PWSCancelRequestIEs values
 pub const PWSCancelRequestIEsValue = union(enum) {
@@ -13,20 +14,37 @@ pub const PWSCancelRequestIEsValue = union(enum) {
     cancel_all_warning_messages_indicator: *root.Cancel_all_Warning_Messages_Indicator,
     notification_information: *root.NotificationInformation,
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
@@ -44,19 +62,19 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const PWSCancelRequestIEsValue) runti
     switch (v.*) {
         .none => {},
         .transaction_id => |payload| {
-            try root.encode_TransactionID(b, payload);
+            try internal.encode_TransactionID(b, payload);
         },
         .numberof_broadcast_request => |payload| {
-            try root.encode_NumberofBroadcastRequest(b, payload);
+            try internal.encode_NumberofBroadcastRequest(b, payload);
         },
         .broadcast_to_be_cancelled_list => |payload| {
-            try root.encode_Broadcast_To_Be_Cancelled_List(b, payload);
+            try internal.encode_Broadcast_To_Be_Cancelled_List(b, payload);
         },
         .cancel_all_warning_messages_indicator => |payload| {
-            try root.encode_Cancel_all_Warning_Messages_Indicator(b, payload);
+            try internal.encode_Cancel_all_Warning_Messages_Indicator(b, payload);
         },
         .notification_information => |payload| {
-            try root.encode_NotificationInformation(b, payload);
+            try internal.encode_NotificationInformation(b, payload);
         },
     }
 }
@@ -70,7 +88,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!PWSCancelRequestIEsValue {
         0 => {
             if (b.encoding == .aper) b.alignToByte();
             var val_tmp: root.TransactionID = undefined;
-            val_tmp = try root.decode_TransactionID(b);
+            val_tmp = try internal.decode_TransactionID(b);
             const ptr = try b.create(root.TransactionID);
             ptr.* = val_tmp;
             return .{ .transaction_id = ptr };
@@ -78,7 +96,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!PWSCancelRequestIEsValue {
         1 => {
             if (b.encoding == .aper) b.alignToByte();
             var val_tmp: root.NumberofBroadcastRequest = undefined;
-            val_tmp = try root.decode_NumberofBroadcastRequest(b);
+            val_tmp = try internal.decode_NumberofBroadcastRequest(b);
             const ptr = try b.create(root.NumberofBroadcastRequest);
             ptr.* = val_tmp;
             return .{ .numberof_broadcast_request = ptr };
@@ -86,7 +104,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!PWSCancelRequestIEsValue {
         2 => {
             if (b.encoding == .aper) b.alignToByte();
             var val_tmp: root.Broadcast_To_Be_Cancelled_List = undefined;
-            val_tmp = try root.decode_Broadcast_To_Be_Cancelled_List(b);
+            val_tmp = try internal.decode_Broadcast_To_Be_Cancelled_List(b);
             const ptr = try b.create(root.Broadcast_To_Be_Cancelled_List);
             ptr.* = val_tmp;
             return .{ .broadcast_to_be_cancelled_list = ptr };
@@ -94,7 +112,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!PWSCancelRequestIEsValue {
         3 => {
             if (b.encoding == .aper) b.alignToByte();
             var val_tmp: root.Cancel_all_Warning_Messages_Indicator = undefined;
-            val_tmp = try root.decode_Cancel_all_Warning_Messages_Indicator(b);
+            val_tmp = try internal.decode_Cancel_all_Warning_Messages_Indicator(b);
             const ptr = try b.create(root.Cancel_all_Warning_Messages_Indicator);
             ptr.* = val_tmp;
             return .{ .cancel_all_warning_messages_indicator = ptr };
@@ -102,7 +120,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!PWSCancelRequestIEsValue {
         4 => {
             if (b.encoding == .aper) b.alignToByte();
             var val_tmp: root.NotificationInformation = undefined;
-            val_tmp = try root.decode_NotificationInformation(b);
+            val_tmp = try internal.decode_NotificationInformation(b);
             const ptr = try b.create(root.NotificationInformation);
             ptr.* = val_tmp;
             return .{ .notification_information = ptr };

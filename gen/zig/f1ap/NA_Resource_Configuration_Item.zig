@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // NA_Resource_Configuration_Item is a SEQUENCE type
 pub const NA_Resource_Configuration_Item = struct {
@@ -11,20 +12,37 @@ pub const NA_Resource_Configuration_Item = struct {
     na_flexible: ?root.NAFlexible = null,
     ie_extensions: ?[]root.NA_Resource_Configuration_Item_ExtIEs = null,
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
@@ -38,28 +56,28 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const NA_Resource_Configuration_Item)
         b.setPath("NA_Resource_Configuration_Item.nADownlink");
         if (v.na_downlink) |*val| {
             runtime.ignore(val);
-            try root.encode_NADownlink(b, &val.*);
+            try internal.encode_NADownlink(b, &val.*);
         }
     }
     if (v.na_uplink != null) {
         b.setPath("NA_Resource_Configuration_Item.nAUplink");
         if (v.na_uplink) |*val| {
             runtime.ignore(val);
-            try root.encode_NAUplink(b, &val.*);
+            try internal.encode_NAUplink(b, &val.*);
         }
     }
     if (v.na_flexible != null) {
         b.setPath("NA_Resource_Configuration_Item.nAFlexible");
         if (v.na_flexible) |*val| {
             runtime.ignore(val);
-            try root.encode_NAFlexible(b, &val.*);
+            try internal.encode_NAFlexible(b, &val.*);
         }
     }
     if (v.ie_extensions != null) {
         b.setPath("NA_Resource_Configuration_Item.iE-Extensions");
         if (v.ie_extensions) |*val| {
             runtime.ignore(val);
-            try runtime.encodeList(b, root.NA_Resource_Configuration_Item_ExtIEs, val.*, 1, root.maxProtocolExtensions, false, root.encode_NA_Resource_Configuration_Item_ExtIEs);
+            try runtime.encodeList(b, root.NA_Resource_Configuration_Item_ExtIEs, val.*, 1, root.maxProtocolExtensions, false, internal.encode_NA_Resource_Configuration_Item_ExtIEs);
         }
     }
 }
@@ -75,25 +93,25 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!NA_Resource_Configuration_I
     const _p_3 = try b.decodeBoolean();
     if (_p_0) {
         b.setPath("NA_Resource_Configuration_Item.nADownlink");
-        v.na_downlink = try root.decode_NADownlink(b);
+        v.na_downlink = try internal.decode_NADownlink(b);
     } else {
         v.na_downlink = null;
     }
     if (_p_1) {
         b.setPath("NA_Resource_Configuration_Item.nAUplink");
-        v.na_uplink = try root.decode_NAUplink(b);
+        v.na_uplink = try internal.decode_NAUplink(b);
     } else {
         v.na_uplink = null;
     }
     if (_p_2) {
         b.setPath("NA_Resource_Configuration_Item.nAFlexible");
-        v.na_flexible = try root.decode_NAFlexible(b);
+        v.na_flexible = try internal.decode_NAFlexible(b);
     } else {
         v.na_flexible = null;
     }
     if (_p_3) {
         b.setPath("NA_Resource_Configuration_Item.iE-Extensions");
-        v.ie_extensions = try runtime.decodeList(b, root.NA_Resource_Configuration_Item_ExtIEs, 1, root.maxProtocolExtensions, false, root.decode_NA_Resource_Configuration_Item_ExtIEs);
+        v.ie_extensions = try runtime.decodeList(b, root.NA_Resource_Configuration_Item_ExtIEs, 1, root.maxProtocolExtensions, false, internal.decode_NA_Resource_Configuration_Item_ExtIEs);
     } else {
         v.ie_extensions = null;
     }

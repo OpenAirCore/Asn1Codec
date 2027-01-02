@@ -3,6 +3,9 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
+
+pub const LTM_PSCell_Prepared_Item_Complete_CandidateConfigurationIndicator = enum(i64) { complete = 0, _, };
 
 // LTM_PSCell_Prepared_Item is a SEQUENCE type
 pub const LTM_PSCell_Prepared_Item = struct {
@@ -14,27 +17,44 @@ pub const LTM_PSCell_Prepared_Item = struct {
     ltmcfra_resource_information: ?root.LTMCFRAResourceInformation = null,
     csi_rs_resource_configuration_for_layer1_measurements: ?root.CSI_RSResourceConfiguration = null,
     csi_rs_resource_configuration_for_early_csi_acquisition: ?root.CSI_RSResourceConfiguration = null,
-    complete_candidate_configuration_indicator: ?i64 = null,
+    complete_candidate_configuration_indicator: ?LTM_PSCell_Prepared_Item_Complete_CandidateConfigurationIndicator = null,
     ltml2_reset_config: ?root.LTML2ResetConfig = null,
     ie_extensions: ?[]root.LTM_PSCell_Prepared_Item_ExtIEs = null,
     unknown_extension_payloads: []?[]u8 = &.{},
     unknown_extension_raw: runtime.BitString = .{},
     pub fn useTypedExtensions(self: *@This()) void { self.unknown_extension_raw = .{}; }
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
@@ -50,51 +70,52 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const LTM_PSCell_Prepared_Item) runti
     try b.encodeBoolean(v.ltml2_reset_config != null);
     try b.encodeBoolean(v.ie_extensions != null);
     b.setPath("LTM_PSCell_Prepared_Item.pscell-id");
-    try root.encode_NR_CGI(b, &v.pscell_id);
+    try internal.encode_NR_CGI(b, &v.pscell_id);
     b.setPath("LTM_PSCell_Prepared_Item.lTM-NoSecurityChangeID");
-    try root.encode_LTM_NoSecurityChangeID(b, &v.ltm_no_security_change_id);
+    try internal.encode_LTM_NoSecurityChangeID(b, &v.ltm_no_security_change_id);
     b.setPath("LTM_PSCell_Prepared_Item.tCI-StatesConfigurationsList");
     try b.encodeOctetString(v.tci_states_configurations_list, 0, -1);
     b.setPath("LTM_PSCell_Prepared_Item.sSBInformation");
-    try root.encode_SSBInformation(b, &v.ssb_information);
+    try internal.encode_SSBInformation(b, &v.ssb_information);
     if (v.early_sync_information != null) {
         b.setPath("LTM_PSCell_Prepared_Item.earlySyncInformation");
         if (v.early_sync_information) |*val| {
             runtime.ignore(val);
-            try root.encode_EarlySyncInformation(b, &val.*);
+            try internal.encode_EarlySyncInformation(b, &val.*);
         }
     }
     if (v.ltmcfra_resource_information != null) {
         b.setPath("LTM_PSCell_Prepared_Item.lTMCFRAResourceInformation");
         if (v.ltmcfra_resource_information) |*val| {
             runtime.ignore(val);
-            try root.encode_LTMCFRAResourceInformation(b, &val.*);
+            try internal.encode_LTMCFRAResourceInformation(b, &val.*);
         }
     }
     if (v.csi_rs_resource_configuration_for_layer1_measurements != null) {
         b.setPath("LTM_PSCell_Prepared_Item.cSI-RSResourceConfigurationForLayer1Measurements");
         if (v.csi_rs_resource_configuration_for_layer1_measurements) |*val| {
             runtime.ignore(val);
-            try root.encode_CSI_RSResourceConfiguration(b, &val.*);
+            try internal.encode_CSI_RSResourceConfiguration(b, &val.*);
         }
     }
     if (v.csi_rs_resource_configuration_for_early_csi_acquisition != null) {
         b.setPath("LTM_PSCell_Prepared_Item.cSI-RSResourceConfigurationForEarlyCSIAcquisition");
         if (v.csi_rs_resource_configuration_for_early_csi_acquisition) |*val| {
             runtime.ignore(val);
-            try root.encode_CSI_RSResourceConfiguration(b, &val.*);
+            try internal.encode_CSI_RSResourceConfiguration(b, &val.*);
         }
     }
     if (v.complete_candidate_configuration_indicator != null) {
         b.setPath("LTM_PSCell_Prepared_Item.complete-CandidateConfigurationIndicator");
         if (v.complete_candidate_configuration_indicator) |*val| {
             runtime.ignore(val);
-            if (val.* < 1) {
+            const _enum_int_111: i64 = @intFromEnum(val.*);
+            if (_enum_int_111 < 1) {
                 try b.encodeBoolean(false);
-                try b.encodeConstrainedInt(@as(i64, val.*), 0, 0);
+                try b.encodeConstrainedInt(_enum_int_111, 0, 0);
             } else {
                 try b.encodeBoolean(true);
-                try b.encodeNormallySmallLength(@as(i64, val.*) - 1);
+                try b.encodeNormallySmallLength(_enum_int_111 - 1);
             }
         }
     }
@@ -102,14 +123,14 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const LTM_PSCell_Prepared_Item) runti
         b.setPath("LTM_PSCell_Prepared_Item.lTML2ResetConfig");
         if (v.ltml2_reset_config) |*val| {
             runtime.ignore(val);
-            try root.encode_LTML2ResetConfig(b, &val.*);
+            try internal.encode_LTML2ResetConfig(b, &val.*);
         }
     }
     if (v.ie_extensions != null) {
         b.setPath("LTM_PSCell_Prepared_Item.iE-Extensions");
         if (v.ie_extensions) |*val| {
             runtime.ignore(val);
-            try runtime.encodeList(b, root.LTM_PSCell_Prepared_Item_ExtIEs, val.*, 1, root.maxProtocolExtensions, false, root.encode_LTM_PSCell_Prepared_Item_ExtIEs);
+            try runtime.encodeList(b, root.LTM_PSCell_Prepared_Item_ExtIEs, val.*, 1, root.maxProtocolExtensions, false, internal.encode_LTM_PSCell_Prepared_Item_ExtIEs);
         }
     }
     if (has_extensions) {
@@ -151,58 +172,59 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!LTM_PSCell_Prepared_Item {
     const _p_9 = try b.decodeBoolean();
     const _p_10 = try b.decodeBoolean();
     b.setPath("LTM_PSCell_Prepared_Item.pscell-id");
-    v.pscell_id = try root.decode_NR_CGI(b);
+    v.pscell_id = try internal.decode_NR_CGI(b);
     b.setPath("LTM_PSCell_Prepared_Item.lTM-NoSecurityChangeID");
-    v.ltm_no_security_change_id = try root.decode_LTM_NoSecurityChangeID(b);
+    v.ltm_no_security_change_id = try internal.decode_LTM_NoSecurityChangeID(b);
     b.setPath("LTM_PSCell_Prepared_Item.tCI-StatesConfigurationsList");
     v.tci_states_configurations_list = try b.decodeOctetString(0, -1);
     b.setPath("LTM_PSCell_Prepared_Item.sSBInformation");
-    v.ssb_information = try root.decode_SSBInformation(b);
+    v.ssb_information = try internal.decode_SSBInformation(b);
     if (_p_4) {
         b.setPath("LTM_PSCell_Prepared_Item.earlySyncInformation");
-        v.early_sync_information = try root.decode_EarlySyncInformation(b);
+        v.early_sync_information = try internal.decode_EarlySyncInformation(b);
     } else {
         v.early_sync_information = null;
     }
     if (_p_5) {
         b.setPath("LTM_PSCell_Prepared_Item.lTMCFRAResourceInformation");
-        v.ltmcfra_resource_information = try root.decode_LTMCFRAResourceInformation(b);
+        v.ltmcfra_resource_information = try internal.decode_LTMCFRAResourceInformation(b);
     } else {
         v.ltmcfra_resource_information = null;
     }
     if (_p_6) {
         b.setPath("LTM_PSCell_Prepared_Item.cSI-RSResourceConfigurationForLayer1Measurements");
-        v.csi_rs_resource_configuration_for_layer1_measurements = try root.decode_CSI_RSResourceConfiguration(b);
+        v.csi_rs_resource_configuration_for_layer1_measurements = try internal.decode_CSI_RSResourceConfiguration(b);
     } else {
         v.csi_rs_resource_configuration_for_layer1_measurements = null;
     }
     if (_p_7) {
         b.setPath("LTM_PSCell_Prepared_Item.cSI-RSResourceConfigurationForEarlyCSIAcquisition");
-        v.csi_rs_resource_configuration_for_early_csi_acquisition = try root.decode_CSI_RSResourceConfiguration(b);
+        v.csi_rs_resource_configuration_for_early_csi_acquisition = try internal.decode_CSI_RSResourceConfiguration(b);
     } else {
         v.csi_rs_resource_configuration_for_early_csi_acquisition = null;
     }
     if (_p_8) {
         b.setPath("LTM_PSCell_Prepared_Item.complete-CandidateConfigurationIndicator");
-        const _ext_val_55 = try b.decodeBoolean();
-        if (_ext_val_55) {
-            const _ns_val_56 = try b.decodeNormallySmallLength();
-            v.complete_candidate_configuration_indicator = 1 + _ns_val_56;
+        const _ext_val_112 = try b.decodeBoolean();
+        if (_ext_val_112) {
+            const _ns_val_113 = try b.decodeNormallySmallLength();
+            const _enum_raw_114 = std.math.add(i64, 1, _ns_val_113) catch return b.fail(error.ConstraintViolation);
+            v.complete_candidate_configuration_indicator = @enumFromInt(_enum_raw_114);
         } else {
-            v.complete_candidate_configuration_indicator = try b.decodeConstrainedInt(0, 0);
+            v.complete_candidate_configuration_indicator = @enumFromInt(try b.decodeConstrainedInt(0, 0));
         }
     } else {
         v.complete_candidate_configuration_indicator = null;
     }
     if (_p_9) {
         b.setPath("LTM_PSCell_Prepared_Item.lTML2ResetConfig");
-        v.ltml2_reset_config = try root.decode_LTML2ResetConfig(b);
+        v.ltml2_reset_config = try internal.decode_LTML2ResetConfig(b);
     } else {
         v.ltml2_reset_config = null;
     }
     if (_p_10) {
         b.setPath("LTM_PSCell_Prepared_Item.iE-Extensions");
-        v.ie_extensions = try runtime.decodeList(b, root.LTM_PSCell_Prepared_Item_ExtIEs, 1, root.maxProtocolExtensions, false, root.decode_LTM_PSCell_Prepared_Item_ExtIEs);
+        v.ie_extensions = try runtime.decodeList(b, root.LTM_PSCell_Prepared_Item_ExtIEs, 1, root.maxProtocolExtensions, false, internal.decode_LTM_PSCell_Prepared_Item_ExtIEs);
     } else {
         v.ie_extensions = null;
     }
@@ -243,7 +265,7 @@ pub fn validateImpl(v: *const LTM_PSCell_Prepared_Item) runtime.Error!void {
             for (items[0..item_i]) |prev| {
                 if (prev.id == item.id) return error.ConstraintViolation;
             }
-            root.validate_LTM_PSCell_Prepared_Item_ExtIEs(&item) catch return error.ConstraintViolation;
+            internal.validate_LTM_PSCell_Prepared_Item_ExtIEs(&item) catch return error.ConstraintViolation;
         }
     }
     return;

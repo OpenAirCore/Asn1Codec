@@ -3,35 +3,56 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
+
+pub const ExcessDelay_DRB_IdentityInfo_r17_DelayThreshold = enum(i64) { ms0dot25 = 0, ms0dot5 = 1, ms1 = 2, ms2 = 3, ms4 = 4, ms5 = 5, ms10 = 6, ms20 = 7, ms30 = 8, ms40 = 9, ms50 = 10, ms60 = 11, ms70 = 12, ms80 = 13, ms90 = 14, ms100 = 15, ms150 = 16, ms300 = 17, ms500 = 18, };
 
 // ExcessDelay_DRB_IdentityInfo_r17 is a SEQUENCE type
 pub const ExcessDelay_DRB_IdentityInfo_r17 = struct {
     drb_identity_list: []root.DRB_Identity = &.{},
-    delay_threshold: i64 = 0,
+    delay_threshold: ExcessDelay_DRB_IdentityInfo_r17_DelayThreshold = @as(ExcessDelay_DRB_IdentityInfo_r17_DelayThreshold, .ms0dot25),
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const ExcessDelay_DRB_IdentityInfo_r17) runtime.Error!void {
     b.setPath("ExcessDelay_DRB_IdentityInfo_r17");
     b.setPath("ExcessDelay_DRB_IdentityInfo_r17.drb-IdentityList");
-    try runtime.encodeList(b, root.DRB_Identity, v.drb_identity_list, 1, root.maxDRB, false, root.encode_DRB_Identity);
+    try runtime.encodeList(b, root.DRB_Identity, v.drb_identity_list, 1, root.maxDRB, false, internal.encode_DRB_Identity);
     b.setPath("ExcessDelay_DRB_IdentityInfo_r17.delayThreshold");
-    try b.encodeEnumerated(@as(i64, v.delay_threshold), 19);
+    const _enum_int_706: i64 = @intFromEnum(v.delay_threshold);
+    try b.encodeEnumerated(_enum_int_706, 19);
 }
 
 pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!ExcessDelay_DRB_IdentityInfo_r17 {
@@ -40,9 +61,9 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!ExcessDelay_DRB_IdentityInf
     b.setPath("ExcessDelay_DRB_IdentityInfo_r17");
     var v: ExcessDelay_DRB_IdentityInfo_r17 = .{};
     b.setPath("ExcessDelay_DRB_IdentityInfo_r17.drb-IdentityList");
-    v.drb_identity_list = try runtime.decodeList(b, root.DRB_Identity, 1, root.maxDRB, false, root.decode_DRB_Identity);
+    v.drb_identity_list = try runtime.decodeList(b, root.DRB_Identity, 1, root.maxDRB, false, internal.decode_DRB_Identity);
     b.setPath("ExcessDelay_DRB_IdentityInfo_r17.delayThreshold");
-    v.delay_threshold = try b.decodeEnumerated(19);
+    v.delay_threshold = @enumFromInt(try b.decodeEnumerated(19));
     return v;
 }
 

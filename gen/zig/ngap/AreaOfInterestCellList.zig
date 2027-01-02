@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // AreaOfInterestCellList is a SEQUENCE OF type
 pub const AreaOfInterestCellList = []root.AreaOfInterestCellItem;
@@ -11,7 +12,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const AreaOfInterestCellList) runtime
     b.setPath("AreaOfInterestCellList");
     try runtime.encodeList(b, root.AreaOfInterestCellItem, v.*, 1, root.maxnoofCellinAoI, false, struct {
         fn item(enc: *runtime.Encoder, item_val: *const root.AreaOfInterestCellItem) runtime.Error!void {
-            try root.encode_AreaOfInterestCellItem(enc, &item_val.*);
+            try internal.encode_AreaOfInterestCellItem(enc, &item_val.*);
         }
     }.item);
 }
@@ -22,7 +23,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!AreaOfInterestCellList {
     b.setPath("AreaOfInterestCellList");
     return try runtime.decodeList(b, root.AreaOfInterestCellItem, 1, root.maxnoofCellinAoI, false, struct {
         fn item(dec: *runtime.Decoder) runtime.Error!root.AreaOfInterestCellItem {
-            return try root.decode_AreaOfInterestCellItem(dec);
+            return try internal.decode_AreaOfInterestCellItem(dec);
         }
     }.item);
 }

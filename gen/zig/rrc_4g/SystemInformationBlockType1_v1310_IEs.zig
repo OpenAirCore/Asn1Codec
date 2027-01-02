@@ -3,29 +3,49 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
+
+pub const SystemInformationBlockType1_v1310_IEs_EDRX_Allowed_r13 = enum(i64) { true = 0, };
 
 // SystemInformationBlockType1_v1310_IEs is a SEQUENCE type
 pub const SystemInformationBlockType1_v1310_IEs = struct {
     hyper_sfn_r13: ?runtime.BitString = null,
-    edrx_allowed_r13: ?i64 = null,
+    edrx_allowed_r13: ?SystemInformationBlockType1_v1310_IEs_EDRX_Allowed_r13 = null,
     cell_selection_info_ce_r13: ?root.CellSelectionInfoCE_r13 = null,
     bandwidth_reduced_access_related_info_r13: ?root.SystemInformationBlockType1_v1310_IEs_BandwidthReducedAccessRelatedInfo_r13 = null,
     non_critical_extension: ?root.SystemInformationBlockType1_v1320_IEs = null,
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
@@ -47,28 +67,29 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const SystemInformationBlockType1_v13
         b.setPath("SystemInformationBlockType1_v1310_IEs.eDRX-Allowed-r13");
         if (v.edrx_allowed_r13) |*val| {
             runtime.ignore(val);
-            try b.encodeEnumerated(@as(i64, val.*), 1);
+            const _enum_int_143: i64 = @intFromEnum(val.*);
+            try b.encodeEnumerated(_enum_int_143, 1);
         }
     }
     if (v.cell_selection_info_ce_r13 != null) {
         b.setPath("SystemInformationBlockType1_v1310_IEs.cellSelectionInfoCE-r13");
         if (v.cell_selection_info_ce_r13) |*val| {
             runtime.ignore(val);
-            try root.encode_CellSelectionInfoCE_r13(b, &val.*);
+            try internal.encode_CellSelectionInfoCE_r13(b, &val.*);
         }
     }
     if (v.bandwidth_reduced_access_related_info_r13 != null) {
         b.setPath("SystemInformationBlockType1_v1310_IEs.bandwidthReducedAccessRelatedInfo-r13");
         if (v.bandwidth_reduced_access_related_info_r13) |*val| {
             runtime.ignore(val);
-            try root.encode_SystemInformationBlockType1_v1310_IEs_BandwidthReducedAccessRelatedInfo_r13(b, &val.*);
+            try internal.encode_SystemInformationBlockType1_v1310_IEs_BandwidthReducedAccessRelatedInfo_r13(b, &val.*);
         }
     }
     if (v.non_critical_extension != null) {
         b.setPath("SystemInformationBlockType1_v1310_IEs.nonCriticalExtension");
         if (v.non_critical_extension) |*val| {
             runtime.ignore(val);
-            try root.encode_SystemInformationBlockType1_v1320_IEs(b, &val.*);
+            try internal.encode_SystemInformationBlockType1_v1320_IEs(b, &val.*);
         }
     }
 }
@@ -91,25 +112,25 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SystemInformationBlockType1
     }
     if (_p_1) {
         b.setPath("SystemInformationBlockType1_v1310_IEs.eDRX-Allowed-r13");
-        v.edrx_allowed_r13 = try b.decodeEnumerated(1);
+        v.edrx_allowed_r13 = @enumFromInt(try b.decodeEnumerated(1));
     } else {
         v.edrx_allowed_r13 = null;
     }
     if (_p_2) {
         b.setPath("SystemInformationBlockType1_v1310_IEs.cellSelectionInfoCE-r13");
-        v.cell_selection_info_ce_r13 = try root.decode_CellSelectionInfoCE_r13(b);
+        v.cell_selection_info_ce_r13 = try internal.decode_CellSelectionInfoCE_r13(b);
     } else {
         v.cell_selection_info_ce_r13 = null;
     }
     if (_p_3) {
         b.setPath("SystemInformationBlockType1_v1310_IEs.bandwidthReducedAccessRelatedInfo-r13");
-        v.bandwidth_reduced_access_related_info_r13 = try root.decode_SystemInformationBlockType1_v1310_IEs_BandwidthReducedAccessRelatedInfo_r13(b);
+        v.bandwidth_reduced_access_related_info_r13 = try internal.decode_SystemInformationBlockType1_v1310_IEs_BandwidthReducedAccessRelatedInfo_r13(b);
     } else {
         v.bandwidth_reduced_access_related_info_r13 = null;
     }
     if (_p_4) {
         b.setPath("SystemInformationBlockType1_v1310_IEs.nonCriticalExtension");
-        v.non_critical_extension = try root.decode_SystemInformationBlockType1_v1320_IEs(b);
+        v.non_critical_extension = try internal.decode_SystemInformationBlockType1_v1320_IEs(b);
     } else {
         v.non_critical_extension = null;
     }

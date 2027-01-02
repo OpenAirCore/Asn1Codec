@@ -3,27 +3,48 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
+
+pub const DRX_Config_v1130_Drx_RetransmissionTimer_v1130 = enum(i64) { psf0_v1130 = 0, };
+pub const DRX_Config_v1130_ShortDRX_Cycle_v1130 = enum(i64) { sf4_v1130 = 0, };
 
 // DRX_Config_v1130 is a SEQUENCE type
 pub const DRX_Config_v1130 = struct {
-    drx_retransmission_timer_v1130: ?i64 = null,
+    drx_retransmission_timer_v1130: ?DRX_Config_v1130_Drx_RetransmissionTimer_v1130 = null,
     long_drx_cycle_start_offset_v1130: ?root.DRX_Config_v1130_LongDRX_CycleStartOffset_v1130 = null,
-    short_drx_cycle_v1130: ?i64 = null,
+    short_drx_cycle_v1130: ?DRX_Config_v1130_ShortDRX_Cycle_v1130 = null,
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
@@ -36,21 +57,23 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const DRX_Config_v1130) runtime.Error
         b.setPath("DRX_Config_v1130.drx-RetransmissionTimer-v1130");
         if (v.drx_retransmission_timer_v1130) |*val| {
             runtime.ignore(val);
-            try b.encodeEnumerated(@as(i64, val.*), 1);
+            const _enum_int_351: i64 = @intFromEnum(val.*);
+            try b.encodeEnumerated(_enum_int_351, 1);
         }
     }
     if (v.long_drx_cycle_start_offset_v1130 != null) {
         b.setPath("DRX_Config_v1130.longDRX-CycleStartOffset-v1130");
         if (v.long_drx_cycle_start_offset_v1130) |*val| {
             runtime.ignore(val);
-            try root.encode_DRX_Config_v1130_LongDRX_CycleStartOffset_v1130(b, &val.*);
+            try internal.encode_DRX_Config_v1130_LongDRX_CycleStartOffset_v1130(b, &val.*);
         }
     }
     if (v.short_drx_cycle_v1130 != null) {
         b.setPath("DRX_Config_v1130.shortDRX-Cycle-v1130");
         if (v.short_drx_cycle_v1130) |*val| {
             runtime.ignore(val);
-            try b.encodeEnumerated(@as(i64, val.*), 1);
+            const _enum_int_352: i64 = @intFromEnum(val.*);
+            try b.encodeEnumerated(_enum_int_352, 1);
         }
     }
 }
@@ -65,19 +88,19 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!DRX_Config_v1130 {
     const _p_2 = try b.decodeBoolean();
     if (_p_0) {
         b.setPath("DRX_Config_v1130.drx-RetransmissionTimer-v1130");
-        v.drx_retransmission_timer_v1130 = try b.decodeEnumerated(1);
+        v.drx_retransmission_timer_v1130 = @enumFromInt(try b.decodeEnumerated(1));
     } else {
         v.drx_retransmission_timer_v1130 = null;
     }
     if (_p_1) {
         b.setPath("DRX_Config_v1130.longDRX-CycleStartOffset-v1130");
-        v.long_drx_cycle_start_offset_v1130 = try root.decode_DRX_Config_v1130_LongDRX_CycleStartOffset_v1130(b);
+        v.long_drx_cycle_start_offset_v1130 = try internal.decode_DRX_Config_v1130_LongDRX_CycleStartOffset_v1130(b);
     } else {
         v.long_drx_cycle_start_offset_v1130 = null;
     }
     if (_p_2) {
         b.setPath("DRX_Config_v1130.shortDRX-Cycle-v1130");
-        v.short_drx_cycle_v1130 = try b.decodeEnumerated(1);
+        v.short_drx_cycle_v1130 = @enumFromInt(try b.decodeEnumerated(1));
     } else {
         v.short_drx_cycle_v1130 = null;
     }

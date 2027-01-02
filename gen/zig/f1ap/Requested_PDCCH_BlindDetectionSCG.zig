@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // Requested_PDCCH_BlindDetectionSCG is an OCTET STRING type
 pub const Requested_PDCCH_BlindDetectionSCG = []u8;

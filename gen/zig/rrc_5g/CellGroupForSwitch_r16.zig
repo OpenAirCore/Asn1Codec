@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // CellGroupForSwitch_r16 is a SEQUENCE OF type
 pub const CellGroupForSwitch_r16 = []root.ServCellIndex;
@@ -11,7 +12,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const CellGroupForSwitch_r16) runtime
     b.setPath("CellGroupForSwitch_r16");
     try runtime.encodeList(b, root.ServCellIndex, v.*, 1, 16, false, struct {
         fn item(enc: *runtime.Encoder, item_val: *const root.ServCellIndex) runtime.Error!void {
-            try root.encode_ServCellIndex(enc, &item_val.*);
+            try internal.encode_ServCellIndex(enc, &item_val.*);
         }
     }.item);
 }
@@ -22,7 +23,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!CellGroupForSwitch_r16 {
     b.setPath("CellGroupForSwitch_r16");
     return try runtime.decodeList(b, root.ServCellIndex, 1, 16, false, struct {
         fn item(dec: *runtime.Decoder) runtime.Error!root.ServCellIndex {
-            return try root.decode_ServCellIndex(dec);
+            return try internal.decode_ServCellIndex(dec);
         }
     }.item);
 }

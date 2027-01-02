@@ -3,26 +3,46 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
+
+pub const PMCH_SoftBufferSizeParameters_r19_ScalingFactorBeta_r19 = enum(i64) { one32nd = 0, one5th = 1, one3rd = 2, three8th = 3, five12th = 4, onehalf = 5, five8th = 6, two3rd = 7, five6th = 8, one = 9, };
 
 // PMCH_SoftBufferSizeParameters_r19 is a SEQUENCE type
 pub const PMCH_SoftBufferSizeParameters_r19 = struct {
     ref_ue_category_dl_r19: i64 = 0,
-    scaling_factor_beta_r19: i64 = 0,
+    scaling_factor_beta_r19: PMCH_SoftBufferSizeParameters_r19_ScalingFactorBeta_r19 = @as(PMCH_SoftBufferSizeParameters_r19_ScalingFactorBeta_r19, .one32nd),
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
@@ -31,7 +51,8 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const PMCH_SoftBufferSizeParameters_r
     b.setPath("PMCH_SoftBufferSizeParameters_r19.refUE-CategoryDL-r19");
     try b.encodeConstrainedInt(@as(i64, v.ref_ue_category_dl_r19), 4, 26);
     b.setPath("PMCH_SoftBufferSizeParameters_r19.scalingFactorBeta-r19");
-    try b.encodeEnumerated(@as(i64, v.scaling_factor_beta_r19), 10);
+    const _enum_int_1269: i64 = @intFromEnum(v.scaling_factor_beta_r19);
+    try b.encodeEnumerated(_enum_int_1269, 10);
 }
 
 pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!PMCH_SoftBufferSizeParameters_r19 {
@@ -42,7 +63,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!PMCH_SoftBufferSizeParamete
     b.setPath("PMCH_SoftBufferSizeParameters_r19.refUE-CategoryDL-r19");
     v.ref_ue_category_dl_r19 = try b.decodeConstrainedInt(4, 26);
     b.setPath("PMCH_SoftBufferSizeParameters_r19.scalingFactorBeta-r19");
-    v.scaling_factor_beta_r19 = try b.decodeEnumerated(10);
+    v.scaling_factor_beta_r19 = @enumFromInt(try b.decodeEnumerated(10));
     return v;
 }
 

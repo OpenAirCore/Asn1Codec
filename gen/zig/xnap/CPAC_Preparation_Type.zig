@@ -3,18 +3,23 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // CPAC_Preparation_Type is an ENUMERATED type
-pub const CPAC_Preparation_Type = i64;
+pub const CPAC_Preparation_Type = enum(i64) {
+    s_cpac = 0,
+    _,
+};
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const CPAC_Preparation_Type) runtime.Error!void {
     b.setPath("CPAC_Preparation_Type");
-    if (v.* < 1) {
+    const _int: i64 = @intFromEnum(v.*);
+    if (_int < 1) {
         try b.encodeBoolean(false);
-        try b.encodeConstrainedInt(v.*, 0, 0);
+        try b.encodeConstrainedInt(_int, 0, 0);
     } else {
         try b.encodeBoolean(true);
-        try b.encodeNormallySmallLength(v.* - 1);
+        try b.encodeNormallySmallLength(_int - 1);
     }
 }
 
@@ -25,9 +30,14 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!CPAC_Preparation_Type {
     const ext = try b.decodeBoolean();
     if (ext) {
         const ns = try b.decodeNormallySmallLength();
-        return 1 + ns;
+        const _raw = std.math.add(i64, 1, ns) catch return b.fail(error.ConstraintViolation);
+        return @enumFromInt(_raw);
     }
-    return try b.decodeConstrainedInt(0, 0);
+    const _raw = try b.decodeConstrainedInt(0, 0);
+    return switch (_raw) {
+        0 => .s_cpac,
+        else => return b.fail(error.InvalidEnum),
+    };
 }
 
 pub fn validateImpl(v: *const CPAC_Preparation_Type) runtime.Error!void { _ = v; }

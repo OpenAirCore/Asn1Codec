@@ -3,11 +3,14 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
+
+pub const CG_ConfigInfo_v1610_IEs_AlignedDRX_Indication = enum(i64) { true = 0, };
 
 // CG_ConfigInfo_v1610_IEs is a SEQUENCE type
 pub const CG_ConfigInfo_v1610_IEs = struct {
     drx_info_mcg2: ?root.DRX_Info2 = null,
-    aligned_drx_indication: ?i64 = null,
+    aligned_drx_indication: ?CG_ConfigInfo_v1610_IEs_AlignedDRX_Indication = null,
     scg_failure_info_r16: ?root.CG_ConfigInfo_v1610_IEs_ScgFailureInfo_r16 = null,
     dummy1: ?root.CG_ConfigInfo_v1610_IEs_Dummy1 = null,
     sidelink_ue_information_nr_r16: ?*root.SidelinkUEInformationNR_r16 = null,
@@ -15,27 +18,44 @@ pub const CG_ConfigInfo_v1610_IEs = struct {
     sidelink_ue_information_nr_r16_raw_decode_error: ?runtime.Error = null,
     sidelink_ue_information_eutra_r16: ?[]u8 = null,
     non_critical_extension: ?root.CG_ConfigInfo_v1620_IEs = null,
-    pub fn setSidelinkUEInformationNR_r16Raw(self: *@This(), data: []const u8) runtime.Error!void { self.sidelink_ue_information_nr_r16_raw = data; self.sidelink_ue_information_nr_r16 = null; }
+    pub fn setSidelinkUEInformationNR_r16Raw(self: *@This(), data: []const u8) void { self.sidelink_ue_information_nr_r16_raw = data; self.sidelink_ue_information_nr_r16 = null; }
     pub fn getSidelinkUEInformationNR_r16Raw(self: *const @This()) ?[]const u8 { return self.sidelink_ue_information_nr_r16_raw; }
     pub fn useSidelinkUEInformationNR_r16Typed(self: *@This()) void { self.sidelink_ue_information_nr_r16_raw = null; self.sidelink_ue_information_nr_r16_raw_decode_error = null; }
     pub fn SidelinkUEInformationNR_r16DecodeError(self: *const @This()) ?runtime.Error { return self.sidelink_ue_information_nr_r16_raw_decode_error; }
-    pub fn setContainingRaw(self: *@This(), data: []const u8) runtime.Error!void { return self.setSidelinkUEInformationNR_r16Raw(data); }
+    pub fn setContainingRaw(self: *@This(), data: []const u8) void { self.setSidelinkUEInformationNR_r16Raw(data); }
     pub fn getContainingRaw(self: *const @This()) ?[]const u8 { return self.getSidelinkUEInformationNR_r16Raw(); }
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
@@ -52,28 +72,29 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const CG_ConfigInfo_v1610_IEs) runtim
         b.setPath("CG_ConfigInfo_v1610_IEs.drx-InfoMCG2");
         if (v.drx_info_mcg2) |*val| {
             runtime.ignore(val);
-            try root.encode_DRX_Info2(b, &val.*);
+            try internal.encode_DRX_Info2(b, &val.*);
         }
     }
     if (v.aligned_drx_indication != null) {
         b.setPath("CG_ConfigInfo_v1610_IEs.alignedDRX-Indication");
         if (v.aligned_drx_indication) |*val| {
             runtime.ignore(val);
-            try b.encodeEnumerated(@as(i64, val.*), 1);
+            const _enum_int_1925: i64 = @intFromEnum(val.*);
+            try b.encodeEnumerated(_enum_int_1925, 1);
         }
     }
     if (v.scg_failure_info_r16 != null) {
         b.setPath("CG_ConfigInfo_v1610_IEs.scgFailureInfo-r16");
         if (v.scg_failure_info_r16) |*val| {
             runtime.ignore(val);
-            try root.encode_CG_ConfigInfo_v1610_IEs_ScgFailureInfo_r16(b, &val.*);
+            try internal.encode_CG_ConfigInfo_v1610_IEs_ScgFailureInfo_r16(b, &val.*);
         }
     }
     if (v.dummy1 != null) {
         b.setPath("CG_ConfigInfo_v1610_IEs.dummy1");
         if (v.dummy1) |*val| {
             runtime.ignore(val);
-            try root.encode_CG_ConfigInfo_v1610_IEs_Dummy1(b, &val.*);
+            try internal.encode_CG_ConfigInfo_v1610_IEs_Dummy1(b, &val.*);
         }
     }
     if ((v.sidelink_ue_information_nr_r16 != null or v.sidelink_ue_information_nr_r16_raw != null)) {
@@ -83,7 +104,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const CG_ConfigInfo_v1610_IEs) runtim
         } else if (v.sidelink_ue_information_nr_r16) |typed_val| {
             var child_sidelink_ue_information_nr_r16 = b.newChild();
             defer child_sidelink_ue_information_nr_r16.deinit();
-            try root.encode_SidelinkUEInformationNR_r16(&child_sidelink_ue_information_nr_r16, typed_val);
+            try internal.encode_SidelinkUEInformationNR_r16(&child_sidelink_ue_information_nr_r16, typed_val);
             try b.encodeOctetString(child_sidelink_ue_information_nr_r16.bytes(), 0, -1);
         } else {
             return b.fail(error.ConstraintViolation);
@@ -100,7 +121,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const CG_ConfigInfo_v1610_IEs) runtim
         b.setPath("CG_ConfigInfo_v1610_IEs.nonCriticalExtension");
         if (v.non_critical_extension) |*val| {
             runtime.ignore(val);
-            try root.encode_CG_ConfigInfo_v1620_IEs(b, &val.*);
+            try internal.encode_CG_ConfigInfo_v1620_IEs(b, &val.*);
         }
     }
 }
@@ -119,25 +140,25 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!CG_ConfigInfo_v1610_IEs {
     const _p_6 = try b.decodeBoolean();
     if (_p_0) {
         b.setPath("CG_ConfigInfo_v1610_IEs.drx-InfoMCG2");
-        v.drx_info_mcg2 = try root.decode_DRX_Info2(b);
+        v.drx_info_mcg2 = try internal.decode_DRX_Info2(b);
     } else {
         v.drx_info_mcg2 = null;
     }
     if (_p_1) {
         b.setPath("CG_ConfigInfo_v1610_IEs.alignedDRX-Indication");
-        v.aligned_drx_indication = try b.decodeEnumerated(1);
+        v.aligned_drx_indication = @enumFromInt(try b.decodeEnumerated(1));
     } else {
         v.aligned_drx_indication = null;
     }
     if (_p_2) {
         b.setPath("CG_ConfigInfo_v1610_IEs.scgFailureInfo-r16");
-        v.scg_failure_info_r16 = try root.decode_CG_ConfigInfo_v1610_IEs_ScgFailureInfo_r16(b);
+        v.scg_failure_info_r16 = try internal.decode_CG_ConfigInfo_v1610_IEs_ScgFailureInfo_r16(b);
     } else {
         v.scg_failure_info_r16 = null;
     }
     if (_p_3) {
         b.setPath("CG_ConfigInfo_v1610_IEs.dummy1");
-        v.dummy1 = try root.decode_CG_ConfigInfo_v1610_IEs_Dummy1(b);
+        v.dummy1 = try internal.decode_CG_ConfigInfo_v1610_IEs_Dummy1(b);
     } else {
         v.dummy1 = null;
     }
@@ -147,7 +168,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!CG_ConfigInfo_v1610_IEs {
         v.sidelink_ue_information_nr_r16_raw = data_sidelink_ue_information_nr_r16;
         v.sidelink_ue_information_nr_r16_raw_decode_error = null;
         var payload_sidelink_ue_information_nr_r16 = b.childNoDiag(data_sidelink_ue_information_nr_r16);
-        const ptr_sidelink_ue_information_nr_r16_val = root.decode_SidelinkUEInformationNR_r16(&payload_sidelink_ue_information_nr_r16) catch |err| blk: {
+        const ptr_sidelink_ue_information_nr_r16_val = internal.decode_SidelinkUEInformationNR_r16(&payload_sidelink_ue_information_nr_r16) catch |err| blk: {
                 v.sidelink_ue_information_nr_r16_raw_decode_error = err;
                 v.sidelink_ue_information_nr_r16 = null;
             break :blk null;
@@ -172,7 +193,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!CG_ConfigInfo_v1610_IEs {
     }
     if (_p_6) {
         b.setPath("CG_ConfigInfo_v1610_IEs.nonCriticalExtension");
-        v.non_critical_extension = try root.decode_CG_ConfigInfo_v1620_IEs(b);
+        v.non_critical_extension = try internal.decode_CG_ConfigInfo_v1620_IEs(b);
     } else {
         v.non_critical_extension = null;
     }

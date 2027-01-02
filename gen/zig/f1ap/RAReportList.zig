@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // RAReportList is a SEQUENCE OF type
 pub const RAReportList = []root.RAReportItem;
@@ -11,7 +12,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const RAReportList) runtime.Error!voi
     b.setPath("RAReportList");
     try runtime.encodeList(b, root.RAReportItem, v.*, 1, root.maxnoofRAReports, false, struct {
         fn item(enc: *runtime.Encoder, item_val: *const root.RAReportItem) runtime.Error!void {
-            try root.encode_RAReportItem(enc, &item_val.*);
+            try internal.encode_RAReportItem(enc, &item_val.*);
         }
     }.item);
 }
@@ -22,7 +23,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!RAReportList {
     b.setPath("RAReportList");
     return try runtime.decodeList(b, root.RAReportItem, 1, root.maxnoofRAReports, false, struct {
         fn item(dec: *runtime.Decoder) runtime.Error!root.RAReportItem {
-            return try root.decode_RAReportItem(dec);
+            return try internal.decode_RAReportItem(dec);
         }
     }.item);
 }

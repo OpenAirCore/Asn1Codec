@@ -3,22 +3,23 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // BandParametersUL_r13 is a reference to CA_MIMO_ParametersUL_r10
 pub const BandParametersUL_r13 = root.CA_MIMO_ParametersUL_r10;
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const BandParametersUL_r13) runtime.Error!void {
     b.setPath("BandParametersUL_r13");
-    return root.encode_CA_MIMO_ParametersUL_r10(b, v);
+    return internal.encode_CA_MIMO_ParametersUL_r10(b, v);
 }
 
 pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!BandParametersUL_r13 {
     try b.enter();
     defer b.leave();
     b.setPath("BandParametersUL_r13");
-    return root.decode_CA_MIMO_ParametersUL_r10(b);
+    return internal.decode_CA_MIMO_ParametersUL_r10(b);
 }
 
 pub fn validateImpl(v: *const BandParametersUL_r13) runtime.Error!void {
-    return root.validate_CA_MIMO_ParametersUL_r10(v);
+    return internal.validate_CA_MIMO_ParametersUL_r10(v);
 }

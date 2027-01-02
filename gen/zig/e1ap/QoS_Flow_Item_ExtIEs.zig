@@ -3,36 +3,54 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // QoS_Flow_Item_ExtIEs is an IE type of CLASS E1AP_PROTOCOL_EXTENSION
 pub const QoS_Flow_Item_ExtIEs = struct {
     id: root.ProtocolIE_ID = 0,
-    criticality: root.Criticality = 0,
+    criticality: root.Criticality = @as(root.Criticality, .reject),
     extension: root.QoS_Flow_Item_ExtIEsValue = .{ .none = {} },
     unknown_value: ?[]u8 = null,
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const QoS_Flow_Item_ExtIEs) runtime.Error!void {
     b.setPath("QoS_Flow_Item_ExtIEs");
-    b.setIeContext(@as(i64, v.id), @as(i64, v.criticality));
-    try root.encode_ProtocolIE_ID(b, &v.id);
-    try root.encode_Criticality(b, &v.criticality);
+    b.setIeContext(@as(i64, v.id), @as(i64, @intFromEnum(v.criticality)));
+    try internal.encode_ProtocolIE_ID(b, &v.id);
+    try internal.encode_Criticality(b, &v.criticality);
     if (v.unknown_value) |data| {
         try b.encodeOctetString(data, 0, -1);
         return;
@@ -44,7 +62,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const QoS_Flow_Item_ExtIEs) runtime.E
             var child_storage = b.newChild();
             defer child_storage.deinit();
             const child = &child_storage;
-            try root.encode_QoS_Flow_Mapping_Indication(child, payload);
+            try internal.encode_QoS_Flow_Mapping_Indication(child, payload);
             if (b.encoding == .aper) b.alignToByte();
             try b.encodeOctetString(child.bytes(), 0, -1);
         },
@@ -53,7 +71,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const QoS_Flow_Item_ExtIEs) runtime.E
             var child_storage = b.newChild();
             defer child_storage.deinit();
             const child = &child_storage;
-            try root.encode_TransportLayerAddress(child, payload);
+            try internal.encode_TransportLayerAddress(child, payload);
             if (b.encoding == .aper) b.alignToByte();
             try b.encodeOctetString(child.bytes(), 0, -1);
         },
@@ -62,7 +80,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const QoS_Flow_Item_ExtIEs) runtime.E
             var child_storage = b.newChild();
             defer child_storage.deinit();
             const child = &child_storage;
-            try root.encode_ECNMarkingorCongestionInformationReportingStatus(child, payload);
+            try internal.encode_ECNMarkingorCongestionInformationReportingStatus(child, payload);
             if (b.encoding == .aper) b.alignToByte();
             try b.encodeOctetString(child.bytes(), 0, -1);
         },
@@ -74,10 +92,10 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!QoS_Flow_Item_ExtIEs {
     defer b.leave();
     b.setPath("QoS_Flow_Item_ExtIEs");
     var v: QoS_Flow_Item_ExtIEs = .{};
-    v.id = try root.decode_ProtocolIE_ID(b);
-    v.criticality = try root.decode_Criticality(b);
-    b.setIeContext(@as(i64, v.id), @as(i64, v.criticality));
-    switch (@as(i64, v.id)) {
+    v.id = try internal.decode_ProtocolIE_ID(b);
+    v.criticality = try internal.decode_Criticality(b);
+    b.setIeContext(@as(i64, v.id), @as(i64, @intFromEnum(v.criticality)));
+    switch (v.id) {
         root.ProtocolIEID_id_QoSFlowMappingIndication => {
             b.setPath("QoS_Flow_Item_ExtIEs.extension.QoS_Flow_Mapping_Indication");
             if (b.encoding == .aper) b.alignToByte();
@@ -85,7 +103,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!QoS_Flow_Item_ExtIEs {
             var child_storage = b.child(data);
             const child = &child_storage;
             var val_tmp: root.QoS_Flow_Mapping_Indication = undefined;
-            val_tmp = try root.decode_QoS_Flow_Mapping_Indication(child);
+            val_tmp = try internal.decode_QoS_Flow_Mapping_Indication(child);
             const ptr = try b.create(root.QoS_Flow_Mapping_Indication);
             ptr.* = val_tmp;
             v.extension = .{ .qo_s_flow_mapping_indication = ptr };
@@ -97,7 +115,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!QoS_Flow_Item_ExtIEs {
             var child_storage = b.child(data);
             const child = &child_storage;
             var val_tmp: root.TransportLayerAddress = undefined;
-            val_tmp = try root.decode_TransportLayerAddress(child);
+            val_tmp = try internal.decode_TransportLayerAddress(child);
             const ptr = try b.create(root.TransportLayerAddress);
             ptr.* = val_tmp;
             v.extension = .{ .transport_layer_address = ptr };
@@ -109,7 +127,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!QoS_Flow_Item_ExtIEs {
             var child_storage = b.child(data);
             const child = &child_storage;
             var val_tmp: root.ECNMarkingorCongestionInformationReportingStatus = undefined;
-            val_tmp = try root.decode_ECNMarkingorCongestionInformationReportingStatus(child);
+            val_tmp = try internal.decode_ECNMarkingorCongestionInformationReportingStatus(child);
             const ptr = try b.create(root.ECNMarkingorCongestionInformationReportingStatus);
             ptr.* = val_tmp;
             v.extension = .{ .ecn_markingor_congestion_information_reporting_status = ptr };
@@ -122,35 +140,35 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!QoS_Flow_Item_ExtIEs {
 }
 
 pub fn validateImpl(v: *const QoS_Flow_Item_ExtIEs) runtime.Error!void {
-    switch (@as(i64, v.id)) {
+    switch (v.id) {
         root.ProtocolIEID_id_QoSFlowMappingIndication => {
             switch (v.extension) {
                 .qo_s_flow_mapping_indication => |payload| {
-                    root.validate_QoS_Flow_Mapping_Indication(payload) catch return error.ConstraintViolation;
+                    internal.validate_QoS_Flow_Mapping_Indication(payload) catch return error.ConstraintViolation;
                 },
                 else => return error.ConstraintViolation,
             }
-            if (@as(i64, v.criticality) != root.CriticalityIgnore) return error.ConstraintViolation;
+            if (v.criticality != root.CriticalityIgnore) return error.ConstraintViolation;
             return;
         },
         root.ProtocolIEID_id_DataForwardingSourceIPAddress => {
             switch (v.extension) {
                 .transport_layer_address => |payload| {
-                    root.validate_TransportLayerAddress(payload) catch return error.ConstraintViolation;
+                    internal.validate_TransportLayerAddress(payload) catch return error.ConstraintViolation;
                 },
                 else => return error.ConstraintViolation,
             }
-            if (@as(i64, v.criticality) != root.CriticalityIgnore) return error.ConstraintViolation;
+            if (v.criticality != root.CriticalityIgnore) return error.ConstraintViolation;
             return;
         },
         root.ProtocolIEID_id_ECNMarkingorCongestionInformationReportingStatus => {
             switch (v.extension) {
                 .ecn_markingor_congestion_information_reporting_status => |payload| {
-                    root.validate_ECNMarkingorCongestionInformationReportingStatus(payload) catch return error.ConstraintViolation;
+                    internal.validate_ECNMarkingorCongestionInformationReportingStatus(payload) catch return error.ConstraintViolation;
                 },
                 else => return error.ConstraintViolation,
             }
-            if (@as(i64, v.criticality) != root.CriticalityIgnore) return error.ConstraintViolation;
+            if (v.criticality != root.CriticalityIgnore) return error.ConstraintViolation;
             return;
         },
         else => {

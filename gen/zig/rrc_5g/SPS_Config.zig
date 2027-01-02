@@ -3,18 +3,23 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
+
+pub const SPS_Config_Periodicity = enum(i64) { ms10 = 0, ms20 = 1, ms32 = 2, ms40 = 3, ms64 = 4, ms80 = 5, ms128 = 6, ms160 = 7, ms320 = 8, ms640 = 9, spare6 = 10, spare5 = 11, spare4 = 12, spare3 = 13, spare2 = 14, spare1 = 15, };
+pub const SPS_Config_Mcs_Table = enum(i64) { qam64_low_se = 0, };
+pub const SPS_Config_Pdsch_AggregationFactor_r16 = enum(i64) { n1 = 0, n2 = 1, n4 = 2, n8 = 3, };
 
 // SPS_Config is a SEQUENCE type
 pub const SPS_Config = struct {
-    periodicity: i64 = 0,
+    periodicity: SPS_Config_Periodicity = @as(SPS_Config_Periodicity, .ms10),
     nrof_harq_processes: i64 = 0,
     n1_pucch_an: ?root.PUCCH_ResourceId = null,
-    mcs_table: ?i64 = null,
+    mcs_table: ?SPS_Config_Mcs_Table = null,
     sps_config_index_r16: ?root.SPS_ConfigIndex_r16 = null,
     harq_proc_id_offset_r16: ?i64 = null,
     periodicity_ext_r16: ?i64 = null,
     harq_codebook_id_r16: ?i64 = null,
-    pdsch_aggregation_factor_r16: ?i64 = null,
+    pdsch_aggregation_factor_r16: ?SPS_Config_Pdsch_AggregationFactor_r16 = null,
     sps_harq_deferral_r17: ?i64 = null,
     n1_pucch_an_pucc_hs_s_cell_r17: ?root.PUCCH_ResourceId = null,
     periodicity_ext_r17: ?i64 = null,
@@ -24,20 +29,37 @@ pub const SPS_Config = struct {
     unknown_extension_raw: runtime.BitString = .{},
     pub fn useTypedExtensions(self: *@This()) void { self.unknown_extension_raw = .{}; }
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
@@ -58,21 +80,23 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const SPS_Config) runtime.Error!void 
     try b.encodeBoolean(v.n1_pucch_an != null);
     try b.encodeBoolean(v.mcs_table != null);
     b.setPath("SPS_Config.periodicity");
-    try b.encodeEnumerated(@as(i64, v.periodicity), 16);
+    const _enum_int_668: i64 = @intFromEnum(v.periodicity);
+    try b.encodeEnumerated(_enum_int_668, 16);
     b.setPath("SPS_Config.nrofHARQ-Processes");
     try b.encodeConstrainedInt(@as(i64, v.nrof_harq_processes), 1, 8);
     if (v.n1_pucch_an != null) {
         b.setPath("SPS_Config.n1PUCCH-AN");
         if (v.n1_pucch_an) |*val| {
             runtime.ignore(val);
-            try root.encode_PUCCH_ResourceId(b, &val.*);
+            try internal.encode_PUCCH_ResourceId(b, &val.*);
         }
     }
     if (v.mcs_table != null) {
         b.setPath("SPS_Config.mcs-Table");
         if (v.mcs_table) |*val| {
             runtime.ignore(val);
-            try b.encodeEnumerated(@as(i64, val.*), 1);
+            const _enum_int_669: i64 = @intFromEnum(val.*);
+            try b.encodeEnumerated(_enum_int_669, 1);
         }
     }
     if (has_extensions) {
@@ -106,7 +130,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const SPS_Config) runtime.Error!void 
                 group_payload_0.setPath("SPS_Config.sps-ConfigIndex-r16");
                 if (v.sps_config_index_r16) |*val| {
                     runtime.ignore(val);
-                    try root.encode_SPS_ConfigIndex_r16(group_payload_0, &val.*);
+                    try internal.encode_SPS_ConfigIndex_r16(group_payload_0, &val.*);
                 }
             }
             if (v.harq_proc_id_offset_r16 != null) {
@@ -134,7 +158,8 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const SPS_Config) runtime.Error!void 
                 group_payload_0.setPath("SPS_Config.pdsch-AggregationFactor-r16");
                 if (v.pdsch_aggregation_factor_r16) |*val| {
                     runtime.ignore(val);
-                    try group_payload_0.encodeEnumerated(@as(i64, val.*), 4);
+                    const _enum_int_670: i64 = @intFromEnum(val.*);
+                    try group_payload_0.encodeEnumerated(_enum_int_670, 4);
                 }
             }
             const _group_bytes = group_payload_0.bytes();
@@ -166,7 +191,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const SPS_Config) runtime.Error!void 
                 group_payload_1.setPath("SPS_Config.n1PUCCH-AN-PUCCHsSCell-r17");
                 if (v.n1_pucch_an_pucc_hs_s_cell_r17) |*val| {
                     runtime.ignore(val);
-                    try root.encode_PUCCH_ResourceId(group_payload_1, &val.*);
+                    try internal.encode_PUCCH_ResourceId(group_payload_1, &val.*);
                 }
             }
             if (v.periodicity_ext_r17 != null) {
@@ -218,18 +243,18 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SPS_Config {
     const _p_2 = try b.decodeBoolean();
     const _p_3 = try b.decodeBoolean();
     b.setPath("SPS_Config.periodicity");
-    v.periodicity = try b.decodeEnumerated(16);
+    v.periodicity = @enumFromInt(try b.decodeEnumerated(16));
     b.setPath("SPS_Config.nrofHARQ-Processes");
     v.nrof_harq_processes = try b.decodeConstrainedInt(1, 8);
     if (_p_2) {
         b.setPath("SPS_Config.n1PUCCH-AN");
-        v.n1_pucch_an = try root.decode_PUCCH_ResourceId(b);
+        v.n1_pucch_an = try internal.decode_PUCCH_ResourceId(b);
     } else {
         v.n1_pucch_an = null;
     }
     if (_p_3) {
         b.setPath("SPS_Config.mcs-Table");
-        v.mcs_table = try b.decodeEnumerated(1);
+        v.mcs_table = @enumFromInt(try b.decodeEnumerated(1));
     } else {
         v.mcs_table = null;
     }
@@ -273,7 +298,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SPS_Config {
                     const p_4 = try payload.decodeBoolean();
                     if (p_0) {
                         payload.setPath("SPS_Config.sps-ConfigIndex-r16");
-                        v.sps_config_index_r16 = try root.decode_SPS_ConfigIndex_r16(payload);
+                        v.sps_config_index_r16 = try internal.decode_SPS_ConfigIndex_r16(payload);
                     } else {
                         v.sps_config_index_r16 = null;
                     }
@@ -297,7 +322,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SPS_Config {
                     }
                     if (p_4) {
                         payload.setPath("SPS_Config.pdsch-AggregationFactor-r16");
-                        v.pdsch_aggregation_factor_r16 = try payload.decodeEnumerated(4);
+                        v.pdsch_aggregation_factor_r16 = @enumFromInt(try payload.decodeEnumerated(4));
                     } else {
                         v.pdsch_aggregation_factor_r16 = null;
                     }
@@ -316,7 +341,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SPS_Config {
                     }
                     if (p_1) {
                         payload.setPath("SPS_Config.n1PUCCH-AN-PUCCHsSCell-r17");
-                        v.n1_pucch_an_pucc_hs_s_cell_r17 = try root.decode_PUCCH_ResourceId(payload);
+                        v.n1_pucch_an_pucc_hs_s_cell_r17 = try internal.decode_PUCCH_ResourceId(payload);
                     } else {
                         v.n1_pucch_an_pucc_hs_s_cell_r17 = null;
                     }

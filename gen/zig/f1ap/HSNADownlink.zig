@@ -3,20 +3,32 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // HSNADownlink is an ENUMERATED type
-pub const HSNADownlink = i64;
+pub const HSNADownlink = enum(i64) {
+    hard = 0,
+    soft = 1,
+    notavailable = 2,
+};
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const HSNADownlink) runtime.Error!void {
     b.setPath("HSNADownlink");
-    try b.encodeEnumerated(v.*, 3);
+    const _int: i64 = @intFromEnum(v.*);
+    try b.encodeEnumerated(_int, 3);
 }
 
 pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!HSNADownlink {
     try b.enter();
     defer b.leave();
     b.setPath("HSNADownlink");
-    return try b.decodeEnumerated(3);
+    const _raw = try b.decodeEnumerated(3);
+    return switch (_raw) {
+        0 => .hard,
+        1 => .soft,
+        2 => .notavailable,
+        else => return b.fail(error.InvalidEnum),
+    };
 }
 
 pub fn validateImpl(v: *const HSNADownlink) runtime.Error!void { _ = v; }

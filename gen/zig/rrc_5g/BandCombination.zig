@@ -3,6 +3,9 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
+
+pub const BandCombination_PowerClass_v1530 = enum(i64) { pc2 = 0, };
 
 // BandCombination is a SEQUENCE type
 pub const BandCombination = struct {
@@ -12,22 +15,39 @@ pub const BandCombination = struct {
     ca_parameters_nr: ?root.CA_ParametersNR = null,
     mrdc_parameters: ?root.MRDC_Parameters = null,
     supported_bandwidth_combination_set: ?runtime.BitString = null,
-    power_class_v1530: ?i64 = null,
+    power_class_v1530: ?BandCombination_PowerClass_v1530 = null,
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
@@ -39,28 +59,28 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const BandCombination) runtime.Error!
     try b.encodeBoolean(v.supported_bandwidth_combination_set != null);
     try b.encodeBoolean(v.power_class_v1530 != null);
     b.setPath("BandCombination.bandList");
-    try runtime.encodeList(b, root.BandParameters, v.band_list, 1, root.maxSimultaneousBands, false, root.encode_BandParameters);
+    try runtime.encodeList(b, root.BandParameters, v.band_list, 1, root.maxSimultaneousBands, false, internal.encode_BandParameters);
     b.setPath("BandCombination.featureSetCombination");
-    try root.encode_FeatureSetCombinationId(b, &v.feature_set_combination);
+    try internal.encode_FeatureSetCombinationId(b, &v.feature_set_combination);
     if (v.ca_parameters_eutra != null) {
         b.setPath("BandCombination.ca-ParametersEUTRA");
         if (v.ca_parameters_eutra) |*val| {
             runtime.ignore(val);
-            try root.encode_CA_ParametersEUTRA(b, &val.*);
+            try internal.encode_CA_ParametersEUTRA(b, &val.*);
         }
     }
     if (v.ca_parameters_nr != null) {
         b.setPath("BandCombination.ca-ParametersNR");
         if (v.ca_parameters_nr) |*val| {
             runtime.ignore(val);
-            try root.encode_CA_ParametersNR(b, &val.*);
+            try internal.encode_CA_ParametersNR(b, &val.*);
         }
     }
     if (v.mrdc_parameters != null) {
         b.setPath("BandCombination.mrdc-Parameters");
         if (v.mrdc_parameters) |*val| {
             runtime.ignore(val);
-            try root.encode_MRDC_Parameters(b, &val.*);
+            try internal.encode_MRDC_Parameters(b, &val.*);
         }
     }
     if (v.supported_bandwidth_combination_set != null) {
@@ -74,7 +94,8 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const BandCombination) runtime.Error!
         b.setPath("BandCombination.powerClass-v1530");
         if (v.power_class_v1530) |*val| {
             runtime.ignore(val);
-            try b.encodeEnumerated(@as(i64, val.*), 1);
+            const _enum_int_719: i64 = @intFromEnum(val.*);
+            try b.encodeEnumerated(_enum_int_719, 1);
         }
     }
 }
@@ -90,24 +111,24 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!BandCombination {
     const _p_5 = try b.decodeBoolean();
     const _p_6 = try b.decodeBoolean();
     b.setPath("BandCombination.bandList");
-    v.band_list = try runtime.decodeList(b, root.BandParameters, 1, root.maxSimultaneousBands, false, root.decode_BandParameters);
+    v.band_list = try runtime.decodeList(b, root.BandParameters, 1, root.maxSimultaneousBands, false, internal.decode_BandParameters);
     b.setPath("BandCombination.featureSetCombination");
-    v.feature_set_combination = try root.decode_FeatureSetCombinationId(b);
+    v.feature_set_combination = try internal.decode_FeatureSetCombinationId(b);
     if (_p_2) {
         b.setPath("BandCombination.ca-ParametersEUTRA");
-        v.ca_parameters_eutra = try root.decode_CA_ParametersEUTRA(b);
+        v.ca_parameters_eutra = try internal.decode_CA_ParametersEUTRA(b);
     } else {
         v.ca_parameters_eutra = null;
     }
     if (_p_3) {
         b.setPath("BandCombination.ca-ParametersNR");
-        v.ca_parameters_nr = try root.decode_CA_ParametersNR(b);
+        v.ca_parameters_nr = try internal.decode_CA_ParametersNR(b);
     } else {
         v.ca_parameters_nr = null;
     }
     if (_p_4) {
         b.setPath("BandCombination.mrdc-Parameters");
-        v.mrdc_parameters = try root.decode_MRDC_Parameters(b);
+        v.mrdc_parameters = try internal.decode_MRDC_Parameters(b);
     } else {
         v.mrdc_parameters = null;
     }
@@ -119,7 +140,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!BandCombination {
     }
     if (_p_6) {
         b.setPath("BandCombination.powerClass-v1530");
-        v.power_class_v1530 = try b.decodeEnumerated(1);
+        v.power_class_v1530 = @enumFromInt(try b.decodeEnumerated(1));
     } else {
         v.power_class_v1530 = null;
     }

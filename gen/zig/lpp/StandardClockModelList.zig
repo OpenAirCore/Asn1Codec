@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // StandardClockModelList is a SEQUENCE OF type
 pub const StandardClockModelList = []root.StandardClockModelElement;
@@ -11,7 +12,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const StandardClockModelList) runtime
     b.setPath("StandardClockModelList");
     try runtime.encodeList(b, root.StandardClockModelElement, v.*, 1, 2, false, struct {
         fn item(enc: *runtime.Encoder, item_val: *const root.StandardClockModelElement) runtime.Error!void {
-            try root.encode_StandardClockModelElement(enc, &item_val.*);
+            try internal.encode_StandardClockModelElement(enc, &item_val.*);
         }
     }.item);
 }
@@ -22,7 +23,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!StandardClockModelList {
     b.setPath("StandardClockModelList");
     return try runtime.decodeList(b, root.StandardClockModelElement, 1, 2, false, struct {
         fn item(dec: *runtime.Decoder) runtime.Error!root.StandardClockModelElement {
-            return try root.decode_StandardClockModelElement(dec);
+            return try internal.decode_StandardClockModelElement(dec);
         }
     }.item);
 }

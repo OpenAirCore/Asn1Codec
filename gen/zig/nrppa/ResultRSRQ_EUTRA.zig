@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // ResultRSRQ_EUTRA is a SEQUENCE OF type
 pub const ResultRSRQ_EUTRA = []root.ResultRSRQ_EUTRA_Item;
@@ -11,7 +12,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const ResultRSRQ_EUTRA) runtime.Error
     b.setPath("ResultRSRQ_EUTRA");
     try runtime.encodeList(b, root.ResultRSRQ_EUTRA_Item, v.*, 1, root.maxCellReport, false, struct {
         fn item(enc: *runtime.Encoder, item_val: *const root.ResultRSRQ_EUTRA_Item) runtime.Error!void {
-            try root.encode_ResultRSRQ_EUTRA_Item(enc, &item_val.*);
+            try internal.encode_ResultRSRQ_EUTRA_Item(enc, &item_val.*);
         }
     }.item);
 }
@@ -22,7 +23,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!ResultRSRQ_EUTRA {
     b.setPath("ResultRSRQ_EUTRA");
     return try runtime.decodeList(b, root.ResultRSRQ_EUTRA_Item, 1, root.maxCellReport, false, struct {
         fn item(dec: *runtime.Decoder) runtime.Error!root.ResultRSRQ_EUTRA_Item {
-            return try root.decode_ResultRSRQ_EUTRA_Item(dec);
+            return try internal.decode_ResultRSRQ_EUTRA_Item(dec);
         }
     }.item);
 }

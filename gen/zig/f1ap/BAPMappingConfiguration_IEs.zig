@@ -3,36 +3,54 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // BAPMappingConfiguration_IEs is an IE type of CLASS F1AP_PROTOCOL_IES
 pub const BAPMappingConfiguration_IEs = struct {
     id: root.ProtocolIE_ID = 0,
-    criticality: root.Criticality = 0,
+    criticality: root.Criticality = @as(root.Criticality, .reject),
     value: root.BAPMappingConfiguration_IEsValue = .{ .none = {} },
     unknown_value: ?[]u8 = null,
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const BAPMappingConfiguration_IEs) runtime.Error!void {
     b.setPath("BAPMappingConfiguration_IEs");
-    b.setIeContext(@as(i64, v.id), @as(i64, v.criticality));
-    try root.encode_ProtocolIE_ID(b, &v.id);
-    try root.encode_Criticality(b, &v.criticality);
+    b.setIeContext(@as(i64, v.id), @as(i64, @intFromEnum(v.criticality)));
+    try internal.encode_ProtocolIE_ID(b, &v.id);
+    try internal.encode_Criticality(b, &v.criticality);
     if (v.unknown_value) |data| {
         try b.encodeOctetString(data, 0, -1);
         return;
@@ -44,7 +62,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const BAPMappingConfiguration_IEs) ru
             var child_storage = b.newChild();
             defer child_storage.deinit();
             const child = &child_storage;
-            try root.encode_TransactionID(child, payload);
+            try internal.encode_TransactionID(child, payload);
             if (b.encoding == .aper) b.alignToByte();
             try b.encodeOctetString(child.bytes(), 0, -1);
         },
@@ -53,7 +71,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const BAPMappingConfiguration_IEs) ru
             var child_storage = b.newChild();
             defer child_storage.deinit();
             const child = &child_storage;
-            try root.encode_BH_Routing_Information_Added_List(child, payload);
+            try internal.encode_BH_Routing_Information_Added_List(child, payload);
             if (b.encoding == .aper) b.alignToByte();
             try b.encodeOctetString(child.bytes(), 0, -1);
         },
@@ -62,7 +80,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const BAPMappingConfiguration_IEs) ru
             var child_storage = b.newChild();
             defer child_storage.deinit();
             const child = &child_storage;
-            try root.encode_BH_Routing_Information_Removed_List(child, payload);
+            try internal.encode_BH_Routing_Information_Removed_List(child, payload);
             if (b.encoding == .aper) b.alignToByte();
             try b.encodeOctetString(child.bytes(), 0, -1);
         },
@@ -71,7 +89,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const BAPMappingConfiguration_IEs) ru
             var child_storage = b.newChild();
             defer child_storage.deinit();
             const child = &child_storage;
-            try root.encode_TrafficMappingInfo(child, payload);
+            try internal.encode_TrafficMappingInfo(child, payload);
             if (b.encoding == .aper) b.alignToByte();
             try b.encodeOctetString(child.bytes(), 0, -1);
         },
@@ -80,7 +98,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const BAPMappingConfiguration_IEs) ru
             var child_storage = b.newChild();
             defer child_storage.deinit();
             const child = &child_storage;
-            try root.encode_BufferSizeThresh(child, payload);
+            try internal.encode_BufferSizeThresh(child, payload);
             if (b.encoding == .aper) b.alignToByte();
             try b.encodeOctetString(child.bytes(), 0, -1);
         },
@@ -89,7 +107,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const BAPMappingConfiguration_IEs) ru
             var child_storage = b.newChild();
             defer child_storage.deinit();
             const child = &child_storage;
-            try root.encode_BAP_Header_Rewriting_Added_List(child, payload);
+            try internal.encode_BAP_Header_Rewriting_Added_List(child, payload);
             if (b.encoding == .aper) b.alignToByte();
             try b.encodeOctetString(child.bytes(), 0, -1);
         },
@@ -98,7 +116,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const BAPMappingConfiguration_IEs) ru
             var child_storage = b.newChild();
             defer child_storage.deinit();
             const child = &child_storage;
-            try root.encode_Re_routingEnableIndicator(child, payload);
+            try internal.encode_Re_routingEnableIndicator(child, payload);
             if (b.encoding == .aper) b.alignToByte();
             try b.encodeOctetString(child.bytes(), 0, -1);
         },
@@ -107,7 +125,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const BAPMappingConfiguration_IEs) ru
             var child_storage = b.newChild();
             defer child_storage.deinit();
             const child = &child_storage;
-            try root.encode_BAP_Header_Rewriting_Removed_List(child, payload);
+            try internal.encode_BAP_Header_Rewriting_Removed_List(child, payload);
             if (b.encoding == .aper) b.alignToByte();
             try b.encodeOctetString(child.bytes(), 0, -1);
         },
@@ -119,10 +137,10 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!BAPMappingConfiguration_IEs
     defer b.leave();
     b.setPath("BAPMappingConfiguration_IEs");
     var v: BAPMappingConfiguration_IEs = .{};
-    v.id = try root.decode_ProtocolIE_ID(b);
-    v.criticality = try root.decode_Criticality(b);
-    b.setIeContext(@as(i64, v.id), @as(i64, v.criticality));
-    switch (@as(i64, v.id)) {
+    v.id = try internal.decode_ProtocolIE_ID(b);
+    v.criticality = try internal.decode_Criticality(b);
+    b.setIeContext(@as(i64, v.id), @as(i64, @intFromEnum(v.criticality)));
+    switch (v.id) {
         root.ProtocolIEID_id_TransactionID => {
             b.setPath("BAPMappingConfiguration_IEs.value.TransactionID");
             if (b.encoding == .aper) b.alignToByte();
@@ -130,7 +148,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!BAPMappingConfiguration_IEs
             var child_storage = b.child(data);
             const child = &child_storage;
             var val_tmp: root.TransactionID = undefined;
-            val_tmp = try root.decode_TransactionID(child);
+            val_tmp = try internal.decode_TransactionID(child);
             const ptr = try b.create(root.TransactionID);
             ptr.* = val_tmp;
             v.value = .{ .transaction_id = ptr };
@@ -142,7 +160,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!BAPMappingConfiguration_IEs
             var child_storage = b.child(data);
             const child = &child_storage;
             var val_tmp: root.BH_Routing_Information_Added_List = undefined;
-            val_tmp = try root.decode_BH_Routing_Information_Added_List(child);
+            val_tmp = try internal.decode_BH_Routing_Information_Added_List(child);
             const ptr = try b.create(root.BH_Routing_Information_Added_List);
             ptr.* = val_tmp;
             v.value = .{ .bh_routing_information_added_list = ptr };
@@ -154,7 +172,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!BAPMappingConfiguration_IEs
             var child_storage = b.child(data);
             const child = &child_storage;
             var val_tmp: root.BH_Routing_Information_Removed_List = undefined;
-            val_tmp = try root.decode_BH_Routing_Information_Removed_List(child);
+            val_tmp = try internal.decode_BH_Routing_Information_Removed_List(child);
             const ptr = try b.create(root.BH_Routing_Information_Removed_List);
             ptr.* = val_tmp;
             v.value = .{ .bh_routing_information_removed_list = ptr };
@@ -166,7 +184,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!BAPMappingConfiguration_IEs
             var child_storage = b.child(data);
             const child = &child_storage;
             var val_tmp: root.TrafficMappingInfo = undefined;
-            val_tmp = try root.decode_TrafficMappingInfo(child);
+            val_tmp = try internal.decode_TrafficMappingInfo(child);
             const ptr = try b.create(root.TrafficMappingInfo);
             ptr.* = val_tmp;
             v.value = .{ .traffic_mapping_info = ptr };
@@ -178,7 +196,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!BAPMappingConfiguration_IEs
             var child_storage = b.child(data);
             const child = &child_storage;
             var val_tmp: root.BufferSizeThresh = undefined;
-            val_tmp = try root.decode_BufferSizeThresh(child);
+            val_tmp = try internal.decode_BufferSizeThresh(child);
             const ptr = try b.create(root.BufferSizeThresh);
             ptr.* = val_tmp;
             v.value = .{ .buffer_size_thresh = ptr };
@@ -190,7 +208,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!BAPMappingConfiguration_IEs
             var child_storage = b.child(data);
             const child = &child_storage;
             var val_tmp: root.BAP_Header_Rewriting_Added_List = undefined;
-            val_tmp = try root.decode_BAP_Header_Rewriting_Added_List(child);
+            val_tmp = try internal.decode_BAP_Header_Rewriting_Added_List(child);
             const ptr = try b.create(root.BAP_Header_Rewriting_Added_List);
             ptr.* = val_tmp;
             v.value = .{ .bap_header_rewriting_added_list = ptr };
@@ -202,7 +220,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!BAPMappingConfiguration_IEs
             var child_storage = b.child(data);
             const child = &child_storage;
             var val_tmp: root.Re_routingEnableIndicator = undefined;
-            val_tmp = try root.decode_Re_routingEnableIndicator(child);
+            val_tmp = try internal.decode_Re_routingEnableIndicator(child);
             const ptr = try b.create(root.Re_routingEnableIndicator);
             ptr.* = val_tmp;
             v.value = .{ .re_routing_enable_indicator = ptr };
@@ -214,7 +232,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!BAPMappingConfiguration_IEs
             var child_storage = b.child(data);
             const child = &child_storage;
             var val_tmp: root.BAP_Header_Rewriting_Removed_List = undefined;
-            val_tmp = try root.decode_BAP_Header_Rewriting_Removed_List(child);
+            val_tmp = try internal.decode_BAP_Header_Rewriting_Removed_List(child);
             const ptr = try b.create(root.BAP_Header_Rewriting_Removed_List);
             ptr.* = val_tmp;
             v.value = .{ .bap_header_rewriting_removed_list = ptr };
@@ -227,85 +245,85 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!BAPMappingConfiguration_IEs
 }
 
 pub fn validateImpl(v: *const BAPMappingConfiguration_IEs) runtime.Error!void {
-    switch (@as(i64, v.id)) {
+    switch (v.id) {
         root.ProtocolIEID_id_TransactionID => {
             switch (v.value) {
                 .transaction_id => |payload| {
-                    root.validate_TransactionID(payload) catch return error.ConstraintViolation;
+                    internal.validate_TransactionID(payload) catch return error.ConstraintViolation;
                 },
                 else => return error.ConstraintViolation,
             }
-            if (@as(i64, v.criticality) != root.CriticalityReject) return error.ConstraintViolation;
+            if (v.criticality != root.CriticalityReject) return error.ConstraintViolation;
             return;
         },
         root.ProtocolIEID_id_BH_Routing_Information_Added_List => {
             switch (v.value) {
                 .bh_routing_information_added_list => |payload| {
-                    root.validate_BH_Routing_Information_Added_List(payload) catch return error.ConstraintViolation;
+                    internal.validate_BH_Routing_Information_Added_List(payload) catch return error.ConstraintViolation;
                 },
                 else => return error.ConstraintViolation,
             }
-            if (@as(i64, v.criticality) != root.CriticalityIgnore) return error.ConstraintViolation;
+            if (v.criticality != root.CriticalityIgnore) return error.ConstraintViolation;
             return;
         },
         root.ProtocolIEID_id_BH_Routing_Information_Removed_List => {
             switch (v.value) {
                 .bh_routing_information_removed_list => |payload| {
-                    root.validate_BH_Routing_Information_Removed_List(payload) catch return error.ConstraintViolation;
+                    internal.validate_BH_Routing_Information_Removed_List(payload) catch return error.ConstraintViolation;
                 },
                 else => return error.ConstraintViolation,
             }
-            if (@as(i64, v.criticality) != root.CriticalityIgnore) return error.ConstraintViolation;
+            if (v.criticality != root.CriticalityIgnore) return error.ConstraintViolation;
             return;
         },
         root.ProtocolIEID_id_TrafficMappingInformation => {
             switch (v.value) {
                 .traffic_mapping_info => |payload| {
-                    root.validate_TrafficMappingInfo(payload) catch return error.ConstraintViolation;
+                    internal.validate_TrafficMappingInfo(payload) catch return error.ConstraintViolation;
                 },
                 else => return error.ConstraintViolation,
             }
-            if (@as(i64, v.criticality) != root.CriticalityIgnore) return error.ConstraintViolation;
+            if (v.criticality != root.CriticalityIgnore) return error.ConstraintViolation;
             return;
         },
         root.ProtocolIEID_id_BufferSizeThresh => {
             switch (v.value) {
                 .buffer_size_thresh => |payload| {
-                    root.validate_BufferSizeThresh(payload) catch return error.ConstraintViolation;
+                    internal.validate_BufferSizeThresh(payload) catch return error.ConstraintViolation;
                 },
                 else => return error.ConstraintViolation,
             }
-            if (@as(i64, v.criticality) != root.CriticalityIgnore) return error.ConstraintViolation;
+            if (v.criticality != root.CriticalityIgnore) return error.ConstraintViolation;
             return;
         },
         root.ProtocolIEID_id_BAP_Header_Rewriting_Added_List => {
             switch (v.value) {
                 .bap_header_rewriting_added_list => |payload| {
-                    root.validate_BAP_Header_Rewriting_Added_List(payload) catch return error.ConstraintViolation;
+                    internal.validate_BAP_Header_Rewriting_Added_List(payload) catch return error.ConstraintViolation;
                 },
                 else => return error.ConstraintViolation,
             }
-            if (@as(i64, v.criticality) != root.CriticalityIgnore) return error.ConstraintViolation;
+            if (v.criticality != root.CriticalityIgnore) return error.ConstraintViolation;
             return;
         },
         root.ProtocolIEID_id_Re_routingEnableIndicator => {
             switch (v.value) {
                 .re_routing_enable_indicator => |payload| {
-                    root.validate_Re_routingEnableIndicator(payload) catch return error.ConstraintViolation;
+                    internal.validate_Re_routingEnableIndicator(payload) catch return error.ConstraintViolation;
                 },
                 else => return error.ConstraintViolation,
             }
-            if (@as(i64, v.criticality) != root.CriticalityIgnore) return error.ConstraintViolation;
+            if (v.criticality != root.CriticalityIgnore) return error.ConstraintViolation;
             return;
         },
         root.ProtocolIEID_id_BAP_Header_Rewriting_Removed_List => {
             switch (v.value) {
                 .bap_header_rewriting_removed_list => |payload| {
-                    root.validate_BAP_Header_Rewriting_Removed_List(payload) catch return error.ConstraintViolation;
+                    internal.validate_BAP_Header_Rewriting_Removed_List(payload) catch return error.ConstraintViolation;
                 },
                 else => return error.ConstraintViolation,
             }
-            if (@as(i64, v.criticality) != root.CriticalityIgnore) return error.ConstraintViolation;
+            if (v.criticality != root.CriticalityIgnore) return error.ConstraintViolation;
             return;
         },
         else => {

@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // CSI_MeasConfig is a SEQUENCE type
 pub const CSI_MeasConfig = struct {
@@ -30,20 +31,37 @@ pub const CSI_MeasConfig = struct {
     unknown_extension_raw: runtime.BitString = .{},
     pub fn useTypedExtensions(self: *@This()) void { self.unknown_extension_raw = .{}; }
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
@@ -75,98 +93,98 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const CSI_MeasConfig) runtime.Error!v
         b.setPath("CSI_MeasConfig.nzp-CSI-RS-ResourceToAddModList");
         if (v.nzp_csi_rs_resource_to_add_mod_list) |*val| {
             runtime.ignore(val);
-            try runtime.encodeList(b, root.NZP_CSI_RS_Resource, val.*, 1, 192, false, root.encode_NZP_CSI_RS_Resource);
+            try runtime.encodeList(b, root.NZP_CSI_RS_Resource, val.*, 1, 192, false, internal.encode_NZP_CSI_RS_Resource);
         }
     }
     if (v.nzp_csi_rs_resource_to_release_list != null) {
         b.setPath("CSI_MeasConfig.nzp-CSI-RS-ResourceToReleaseList");
         if (v.nzp_csi_rs_resource_to_release_list) |*val| {
             runtime.ignore(val);
-            try runtime.encodeList(b, root.NZP_CSI_RS_ResourceId, val.*, 1, 192, false, root.encode_NZP_CSI_RS_ResourceId);
+            try runtime.encodeList(b, root.NZP_CSI_RS_ResourceId, val.*, 1, 192, false, internal.encode_NZP_CSI_RS_ResourceId);
         }
     }
     if (v.nzp_csi_rs_resource_set_to_add_mod_list != null) {
         b.setPath("CSI_MeasConfig.nzp-CSI-RS-ResourceSetToAddModList");
         if (v.nzp_csi_rs_resource_set_to_add_mod_list) |*val| {
             runtime.ignore(val);
-            try runtime.encodeList(b, root.NZP_CSI_RS_ResourceSet, val.*, 1, 64, false, root.encode_NZP_CSI_RS_ResourceSet);
+            try runtime.encodeList(b, root.NZP_CSI_RS_ResourceSet, val.*, 1, 64, false, internal.encode_NZP_CSI_RS_ResourceSet);
         }
     }
     if (v.nzp_csi_rs_resource_set_to_release_list != null) {
         b.setPath("CSI_MeasConfig.nzp-CSI-RS-ResourceSetToReleaseList");
         if (v.nzp_csi_rs_resource_set_to_release_list) |*val| {
             runtime.ignore(val);
-            try runtime.encodeList(b, root.NZP_CSI_RS_ResourceSetId, val.*, 1, 64, false, root.encode_NZP_CSI_RS_ResourceSetId);
+            try runtime.encodeList(b, root.NZP_CSI_RS_ResourceSetId, val.*, 1, 64, false, internal.encode_NZP_CSI_RS_ResourceSetId);
         }
     }
     if (v.csi_im_resource_to_add_mod_list != null) {
         b.setPath("CSI_MeasConfig.csi-IM-ResourceToAddModList");
         if (v.csi_im_resource_to_add_mod_list) |*val| {
             runtime.ignore(val);
-            try runtime.encodeList(b, root.CSI_IM_Resource, val.*, 1, 32, false, root.encode_CSI_IM_Resource);
+            try runtime.encodeList(b, root.CSI_IM_Resource, val.*, 1, 32, false, internal.encode_CSI_IM_Resource);
         }
     }
     if (v.csi_im_resource_to_release_list != null) {
         b.setPath("CSI_MeasConfig.csi-IM-ResourceToReleaseList");
         if (v.csi_im_resource_to_release_list) |*val| {
             runtime.ignore(val);
-            try runtime.encodeList(b, root.CSI_IM_ResourceId, val.*, 1, 32, false, root.encode_CSI_IM_ResourceId);
+            try runtime.encodeList(b, root.CSI_IM_ResourceId, val.*, 1, 32, false, internal.encode_CSI_IM_ResourceId);
         }
     }
     if (v.csi_im_resource_set_to_add_mod_list != null) {
         b.setPath("CSI_MeasConfig.csi-IM-ResourceSetToAddModList");
         if (v.csi_im_resource_set_to_add_mod_list) |*val| {
             runtime.ignore(val);
-            try runtime.encodeList(b, root.CSI_IM_ResourceSet, val.*, 1, 64, false, root.encode_CSI_IM_ResourceSet);
+            try runtime.encodeList(b, root.CSI_IM_ResourceSet, val.*, 1, 64, false, internal.encode_CSI_IM_ResourceSet);
         }
     }
     if (v.csi_im_resource_set_to_release_list != null) {
         b.setPath("CSI_MeasConfig.csi-IM-ResourceSetToReleaseList");
         if (v.csi_im_resource_set_to_release_list) |*val| {
             runtime.ignore(val);
-            try runtime.encodeList(b, root.CSI_IM_ResourceSetId, val.*, 1, 64, false, root.encode_CSI_IM_ResourceSetId);
+            try runtime.encodeList(b, root.CSI_IM_ResourceSetId, val.*, 1, 64, false, internal.encode_CSI_IM_ResourceSetId);
         }
     }
     if (v.csi_ssb_resource_set_to_add_mod_list != null) {
         b.setPath("CSI_MeasConfig.csi-SSB-ResourceSetToAddModList");
         if (v.csi_ssb_resource_set_to_add_mod_list) |*val| {
             runtime.ignore(val);
-            try runtime.encodeList(b, root.CSI_SSB_ResourceSet, val.*, 1, 64, false, root.encode_CSI_SSB_ResourceSet);
+            try runtime.encodeList(b, root.CSI_SSB_ResourceSet, val.*, 1, 64, false, internal.encode_CSI_SSB_ResourceSet);
         }
     }
     if (v.csi_ssb_resource_set_to_release_list != null) {
         b.setPath("CSI_MeasConfig.csi-SSB-ResourceSetToReleaseList");
         if (v.csi_ssb_resource_set_to_release_list) |*val| {
             runtime.ignore(val);
-            try runtime.encodeList(b, root.CSI_SSB_ResourceSetId, val.*, 1, 64, false, root.encode_CSI_SSB_ResourceSetId);
+            try runtime.encodeList(b, root.CSI_SSB_ResourceSetId, val.*, 1, 64, false, internal.encode_CSI_SSB_ResourceSetId);
         }
     }
     if (v.csi_resource_config_to_add_mod_list != null) {
         b.setPath("CSI_MeasConfig.csi-ResourceConfigToAddModList");
         if (v.csi_resource_config_to_add_mod_list) |*val| {
             runtime.ignore(val);
-            try runtime.encodeList(b, root.CSI_ResourceConfig, val.*, 1, 112, false, root.encode_CSI_ResourceConfig);
+            try runtime.encodeList(b, root.CSI_ResourceConfig, val.*, 1, 112, false, internal.encode_CSI_ResourceConfig);
         }
     }
     if (v.csi_resource_config_to_release_list != null) {
         b.setPath("CSI_MeasConfig.csi-ResourceConfigToReleaseList");
         if (v.csi_resource_config_to_release_list) |*val| {
             runtime.ignore(val);
-            try runtime.encodeList(b, root.CSI_ResourceConfigId, val.*, 1, 112, false, root.encode_CSI_ResourceConfigId);
+            try runtime.encodeList(b, root.CSI_ResourceConfigId, val.*, 1, 112, false, internal.encode_CSI_ResourceConfigId);
         }
     }
     if (v.csi_report_config_to_add_mod_list != null) {
         b.setPath("CSI_MeasConfig.csi-ReportConfigToAddModList");
         if (v.csi_report_config_to_add_mod_list) |*val| {
             runtime.ignore(val);
-            try runtime.encodeList(b, root.CSI_ReportConfig, val.*, 1, 48, false, root.encode_CSI_ReportConfig);
+            try runtime.encodeList(b, root.CSI_ReportConfig, val.*, 1, 48, false, internal.encode_CSI_ReportConfig);
         }
     }
     if (v.csi_report_config_to_release_list != null) {
         b.setPath("CSI_MeasConfig.csi-ReportConfigToReleaseList");
         if (v.csi_report_config_to_release_list) |*val| {
             runtime.ignore(val);
-            try runtime.encodeList(b, root.CSI_ReportConfigId, val.*, 1, 48, false, root.encode_CSI_ReportConfigId);
+            try runtime.encodeList(b, root.CSI_ReportConfigId, val.*, 1, 48, false, internal.encode_CSI_ReportConfigId);
         }
     }
     if (v.report_trigger_size != null) {
@@ -180,14 +198,14 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const CSI_MeasConfig) runtime.Error!v
         b.setPath("CSI_MeasConfig.aperiodicTriggerStateList");
         if (v.aperiodic_trigger_state_list) |*val| {
             runtime.ignore(val);
-            try root.encode_SetupRelease(b, &val.*);
+            try internal.encode_SetupRelease(b, &val.*);
         }
     }
     if (v.semi_persistent_on_pusch_trigger_state_list != null) {
         b.setPath("CSI_MeasConfig.semiPersistentOnPUSCH-TriggerStateList");
         if (v.semi_persistent_on_pusch_trigger_state_list) |*val| {
             runtime.ignore(val);
-            try root.encode_SetupRelease(b, &val.*);
+            try internal.encode_SetupRelease(b, &val.*);
         }
     }
     if (has_extensions) {
@@ -239,14 +257,14 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const CSI_MeasConfig) runtime.Error!v
                 group_payload_1.setPath("CSI_MeasConfig.sCellActivationRS-ConfigToAddModList-r17");
                 if (v.s_cell_activation_rs_config_to_add_mod_list_r17) |*val| {
                     runtime.ignore(val);
-                    try runtime.encodeList(group_payload_1, root.SCellActivationRS_Config_r17, val.*, 1, 255, false, root.encode_SCellActivationRS_Config_r17);
+                    try runtime.encodeList(group_payload_1, root.SCellActivationRS_Config_r17, val.*, 1, 255, false, internal.encode_SCellActivationRS_Config_r17);
                 }
             }
             if (v.s_cell_activation_rs_config_to_release_list_r17 != null) {
                 group_payload_1.setPath("CSI_MeasConfig.sCellActivationRS-ConfigToReleaseList-r17");
                 if (v.s_cell_activation_rs_config_to_release_list_r17) |*val| {
                     runtime.ignore(val);
-                    try runtime.encodeList(group_payload_1, root.SCellActivationRS_ConfigId_r17, val.*, 1, 255, false, root.encode_SCellActivationRS_ConfigId_r17);
+                    try runtime.encodeList(group_payload_1, root.SCellActivationRS_ConfigId_r17, val.*, 1, 255, false, internal.encode_SCellActivationRS_ConfigId_r17);
                 }
             }
             const _group_bytes = group_payload_1.bytes();
@@ -293,85 +311,85 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!CSI_MeasConfig {
     const _p_16 = try b.decodeBoolean();
     if (_p_0) {
         b.setPath("CSI_MeasConfig.nzp-CSI-RS-ResourceToAddModList");
-        v.nzp_csi_rs_resource_to_add_mod_list = try runtime.decodeList(b, root.NZP_CSI_RS_Resource, 1, 192, false, root.decode_NZP_CSI_RS_Resource);
+        v.nzp_csi_rs_resource_to_add_mod_list = try runtime.decodeList(b, root.NZP_CSI_RS_Resource, 1, 192, false, internal.decode_NZP_CSI_RS_Resource);
     } else {
         v.nzp_csi_rs_resource_to_add_mod_list = null;
     }
     if (_p_1) {
         b.setPath("CSI_MeasConfig.nzp-CSI-RS-ResourceToReleaseList");
-        v.nzp_csi_rs_resource_to_release_list = try runtime.decodeList(b, root.NZP_CSI_RS_ResourceId, 1, 192, false, root.decode_NZP_CSI_RS_ResourceId);
+        v.nzp_csi_rs_resource_to_release_list = try runtime.decodeList(b, root.NZP_CSI_RS_ResourceId, 1, 192, false, internal.decode_NZP_CSI_RS_ResourceId);
     } else {
         v.nzp_csi_rs_resource_to_release_list = null;
     }
     if (_p_2) {
         b.setPath("CSI_MeasConfig.nzp-CSI-RS-ResourceSetToAddModList");
-        v.nzp_csi_rs_resource_set_to_add_mod_list = try runtime.decodeList(b, root.NZP_CSI_RS_ResourceSet, 1, 64, false, root.decode_NZP_CSI_RS_ResourceSet);
+        v.nzp_csi_rs_resource_set_to_add_mod_list = try runtime.decodeList(b, root.NZP_CSI_RS_ResourceSet, 1, 64, false, internal.decode_NZP_CSI_RS_ResourceSet);
     } else {
         v.nzp_csi_rs_resource_set_to_add_mod_list = null;
     }
     if (_p_3) {
         b.setPath("CSI_MeasConfig.nzp-CSI-RS-ResourceSetToReleaseList");
-        v.nzp_csi_rs_resource_set_to_release_list = try runtime.decodeList(b, root.NZP_CSI_RS_ResourceSetId, 1, 64, false, root.decode_NZP_CSI_RS_ResourceSetId);
+        v.nzp_csi_rs_resource_set_to_release_list = try runtime.decodeList(b, root.NZP_CSI_RS_ResourceSetId, 1, 64, false, internal.decode_NZP_CSI_RS_ResourceSetId);
     } else {
         v.nzp_csi_rs_resource_set_to_release_list = null;
     }
     if (_p_4) {
         b.setPath("CSI_MeasConfig.csi-IM-ResourceToAddModList");
-        v.csi_im_resource_to_add_mod_list = try runtime.decodeList(b, root.CSI_IM_Resource, 1, 32, false, root.decode_CSI_IM_Resource);
+        v.csi_im_resource_to_add_mod_list = try runtime.decodeList(b, root.CSI_IM_Resource, 1, 32, false, internal.decode_CSI_IM_Resource);
     } else {
         v.csi_im_resource_to_add_mod_list = null;
     }
     if (_p_5) {
         b.setPath("CSI_MeasConfig.csi-IM-ResourceToReleaseList");
-        v.csi_im_resource_to_release_list = try runtime.decodeList(b, root.CSI_IM_ResourceId, 1, 32, false, root.decode_CSI_IM_ResourceId);
+        v.csi_im_resource_to_release_list = try runtime.decodeList(b, root.CSI_IM_ResourceId, 1, 32, false, internal.decode_CSI_IM_ResourceId);
     } else {
         v.csi_im_resource_to_release_list = null;
     }
     if (_p_6) {
         b.setPath("CSI_MeasConfig.csi-IM-ResourceSetToAddModList");
-        v.csi_im_resource_set_to_add_mod_list = try runtime.decodeList(b, root.CSI_IM_ResourceSet, 1, 64, false, root.decode_CSI_IM_ResourceSet);
+        v.csi_im_resource_set_to_add_mod_list = try runtime.decodeList(b, root.CSI_IM_ResourceSet, 1, 64, false, internal.decode_CSI_IM_ResourceSet);
     } else {
         v.csi_im_resource_set_to_add_mod_list = null;
     }
     if (_p_7) {
         b.setPath("CSI_MeasConfig.csi-IM-ResourceSetToReleaseList");
-        v.csi_im_resource_set_to_release_list = try runtime.decodeList(b, root.CSI_IM_ResourceSetId, 1, 64, false, root.decode_CSI_IM_ResourceSetId);
+        v.csi_im_resource_set_to_release_list = try runtime.decodeList(b, root.CSI_IM_ResourceSetId, 1, 64, false, internal.decode_CSI_IM_ResourceSetId);
     } else {
         v.csi_im_resource_set_to_release_list = null;
     }
     if (_p_8) {
         b.setPath("CSI_MeasConfig.csi-SSB-ResourceSetToAddModList");
-        v.csi_ssb_resource_set_to_add_mod_list = try runtime.decodeList(b, root.CSI_SSB_ResourceSet, 1, 64, false, root.decode_CSI_SSB_ResourceSet);
+        v.csi_ssb_resource_set_to_add_mod_list = try runtime.decodeList(b, root.CSI_SSB_ResourceSet, 1, 64, false, internal.decode_CSI_SSB_ResourceSet);
     } else {
         v.csi_ssb_resource_set_to_add_mod_list = null;
     }
     if (_p_9) {
         b.setPath("CSI_MeasConfig.csi-SSB-ResourceSetToReleaseList");
-        v.csi_ssb_resource_set_to_release_list = try runtime.decodeList(b, root.CSI_SSB_ResourceSetId, 1, 64, false, root.decode_CSI_SSB_ResourceSetId);
+        v.csi_ssb_resource_set_to_release_list = try runtime.decodeList(b, root.CSI_SSB_ResourceSetId, 1, 64, false, internal.decode_CSI_SSB_ResourceSetId);
     } else {
         v.csi_ssb_resource_set_to_release_list = null;
     }
     if (_p_10) {
         b.setPath("CSI_MeasConfig.csi-ResourceConfigToAddModList");
-        v.csi_resource_config_to_add_mod_list = try runtime.decodeList(b, root.CSI_ResourceConfig, 1, 112, false, root.decode_CSI_ResourceConfig);
+        v.csi_resource_config_to_add_mod_list = try runtime.decodeList(b, root.CSI_ResourceConfig, 1, 112, false, internal.decode_CSI_ResourceConfig);
     } else {
         v.csi_resource_config_to_add_mod_list = null;
     }
     if (_p_11) {
         b.setPath("CSI_MeasConfig.csi-ResourceConfigToReleaseList");
-        v.csi_resource_config_to_release_list = try runtime.decodeList(b, root.CSI_ResourceConfigId, 1, 112, false, root.decode_CSI_ResourceConfigId);
+        v.csi_resource_config_to_release_list = try runtime.decodeList(b, root.CSI_ResourceConfigId, 1, 112, false, internal.decode_CSI_ResourceConfigId);
     } else {
         v.csi_resource_config_to_release_list = null;
     }
     if (_p_12) {
         b.setPath("CSI_MeasConfig.csi-ReportConfigToAddModList");
-        v.csi_report_config_to_add_mod_list = try runtime.decodeList(b, root.CSI_ReportConfig, 1, 48, false, root.decode_CSI_ReportConfig);
+        v.csi_report_config_to_add_mod_list = try runtime.decodeList(b, root.CSI_ReportConfig, 1, 48, false, internal.decode_CSI_ReportConfig);
     } else {
         v.csi_report_config_to_add_mod_list = null;
     }
     if (_p_13) {
         b.setPath("CSI_MeasConfig.csi-ReportConfigToReleaseList");
-        v.csi_report_config_to_release_list = try runtime.decodeList(b, root.CSI_ReportConfigId, 1, 48, false, root.decode_CSI_ReportConfigId);
+        v.csi_report_config_to_release_list = try runtime.decodeList(b, root.CSI_ReportConfigId, 1, 48, false, internal.decode_CSI_ReportConfigId);
     } else {
         v.csi_report_config_to_release_list = null;
     }
@@ -383,13 +401,13 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!CSI_MeasConfig {
     }
     if (_p_15) {
         b.setPath("CSI_MeasConfig.aperiodicTriggerStateList");
-        v.aperiodic_trigger_state_list = try root.decode_SetupRelease(b);
+        v.aperiodic_trigger_state_list = try internal.decode_SetupRelease(b);
     } else {
         v.aperiodic_trigger_state_list = null;
     }
     if (_p_16) {
         b.setPath("CSI_MeasConfig.semiPersistentOnPUSCH-TriggerStateList");
-        v.semi_persistent_on_pusch_trigger_state_list = try root.decode_SetupRelease(b);
+        v.semi_persistent_on_pusch_trigger_state_list = try internal.decode_SetupRelease(b);
     } else {
         v.semi_persistent_on_pusch_trigger_state_list = null;
     }
@@ -432,13 +450,13 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!CSI_MeasConfig {
                     const p_1 = try payload.decodeBoolean();
                     if (p_0) {
                         payload.setPath("CSI_MeasConfig.sCellActivationRS-ConfigToAddModList-r17");
-                        v.s_cell_activation_rs_config_to_add_mod_list_r17 = try runtime.decodeList(payload, root.SCellActivationRS_Config_r17, 1, 255, false, root.decode_SCellActivationRS_Config_r17);
+                        v.s_cell_activation_rs_config_to_add_mod_list_r17 = try runtime.decodeList(payload, root.SCellActivationRS_Config_r17, 1, 255, false, internal.decode_SCellActivationRS_Config_r17);
                     } else {
                         v.s_cell_activation_rs_config_to_add_mod_list_r17 = null;
                     }
                     if (p_1) {
                         payload.setPath("CSI_MeasConfig.sCellActivationRS-ConfigToReleaseList-r17");
-                        v.s_cell_activation_rs_config_to_release_list_r17 = try runtime.decodeList(payload, root.SCellActivationRS_ConfigId_r17, 1, 255, false, root.decode_SCellActivationRS_ConfigId_r17);
+                        v.s_cell_activation_rs_config_to_release_list_r17 = try runtime.decodeList(payload, root.SCellActivationRS_ConfigId_r17, 1, 255, false, internal.decode_SCellActivationRS_ConfigId_r17);
                     } else {
                         v.s_cell_activation_rs_config_to_release_list_r17 = null;
                     }

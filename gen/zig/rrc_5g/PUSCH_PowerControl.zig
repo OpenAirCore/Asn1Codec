@@ -3,34 +3,56 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
+
+pub const PUSCH_PowerControl_Tpc_Accumulation = enum(i64) { disabled = 0, };
+pub const PUSCH_PowerControl_TwoPUSCH_PC_AdjustmentStates = enum(i64) { two_states = 0, };
+pub const PUSCH_PowerControl_DeltaMCS = enum(i64) { enabled = 0, };
 
 // PUSCH_PowerControl is a SEQUENCE type
 pub const PUSCH_PowerControl = struct {
-    tpc_accumulation: ?i64 = null,
+    tpc_accumulation: ?PUSCH_PowerControl_Tpc_Accumulation = null,
     msg3_alpha: ?root.Alpha = null,
     p0_nominal_without_grant: ?i64 = null,
     p0_alpha_sets: ?[]root.P0_PUSCH_AlphaSet = null,
     pathloss_reference_rs_to_add_mod_list: ?[]root.PUSCH_PathlossReferenceRS = null,
     pathloss_reference_rs_to_release_list: ?[]root.PUSCH_PathlossReferenceRS_Id = null,
-    two_pusch_pc_adjustment_states: ?i64 = null,
-    delta_mcs: ?i64 = null,
+    two_pusch_pc_adjustment_states: ?PUSCH_PowerControl_TwoPUSCH_PC_AdjustmentStates = null,
+    delta_mcs: ?PUSCH_PowerControl_DeltaMCS = null,
     sri_pusch_mapping_to_add_mod_list: ?[]root.SRI_PUSCH_PowerControl = null,
     sri_pusch_mapping_to_release_list: ?[]root.SRI_PUSCH_PowerControlId = null,
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
@@ -50,14 +72,15 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const PUSCH_PowerControl) runtime.Err
         b.setPath("PUSCH_PowerControl.tpc-Accumulation");
         if (v.tpc_accumulation) |*val| {
             runtime.ignore(val);
-            try b.encodeEnumerated(@as(i64, val.*), 1);
+            const _enum_int_516: i64 = @intFromEnum(val.*);
+            try b.encodeEnumerated(_enum_int_516, 1);
         }
     }
     if (v.msg3_alpha != null) {
         b.setPath("PUSCH_PowerControl.msg3-Alpha");
         if (v.msg3_alpha) |*val| {
             runtime.ignore(val);
-            try root.encode_Alpha(b, &val.*);
+            try internal.encode_Alpha(b, &val.*);
         }
     }
     if (v.p0_nominal_without_grant != null) {
@@ -71,49 +94,51 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const PUSCH_PowerControl) runtime.Err
         b.setPath("PUSCH_PowerControl.p0-AlphaSets");
         if (v.p0_alpha_sets) |*val| {
             runtime.ignore(val);
-            try runtime.encodeList(b, root.P0_PUSCH_AlphaSet, val.*, 1, 30, false, root.encode_P0_PUSCH_AlphaSet);
+            try runtime.encodeList(b, root.P0_PUSCH_AlphaSet, val.*, 1, 30, false, internal.encode_P0_PUSCH_AlphaSet);
         }
     }
     if (v.pathloss_reference_rs_to_add_mod_list != null) {
         b.setPath("PUSCH_PowerControl.pathlossReferenceRSToAddModList");
         if (v.pathloss_reference_rs_to_add_mod_list) |*val| {
             runtime.ignore(val);
-            try runtime.encodeList(b, root.PUSCH_PathlossReferenceRS, val.*, 1, 4, false, root.encode_PUSCH_PathlossReferenceRS);
+            try runtime.encodeList(b, root.PUSCH_PathlossReferenceRS, val.*, 1, 4, false, internal.encode_PUSCH_PathlossReferenceRS);
         }
     }
     if (v.pathloss_reference_rs_to_release_list != null) {
         b.setPath("PUSCH_PowerControl.pathlossReferenceRSToReleaseList");
         if (v.pathloss_reference_rs_to_release_list) |*val| {
             runtime.ignore(val);
-            try runtime.encodeList(b, root.PUSCH_PathlossReferenceRS_Id, val.*, 1, 4, false, root.encode_PUSCH_PathlossReferenceRS_Id);
+            try runtime.encodeList(b, root.PUSCH_PathlossReferenceRS_Id, val.*, 1, 4, false, internal.encode_PUSCH_PathlossReferenceRS_Id);
         }
     }
     if (v.two_pusch_pc_adjustment_states != null) {
         b.setPath("PUSCH_PowerControl.twoPUSCH-PC-AdjustmentStates");
         if (v.two_pusch_pc_adjustment_states) |*val| {
             runtime.ignore(val);
-            try b.encodeEnumerated(@as(i64, val.*), 1);
+            const _enum_int_517: i64 = @intFromEnum(val.*);
+            try b.encodeEnumerated(_enum_int_517, 1);
         }
     }
     if (v.delta_mcs != null) {
         b.setPath("PUSCH_PowerControl.deltaMCS");
         if (v.delta_mcs) |*val| {
             runtime.ignore(val);
-            try b.encodeEnumerated(@as(i64, val.*), 1);
+            const _enum_int_518: i64 = @intFromEnum(val.*);
+            try b.encodeEnumerated(_enum_int_518, 1);
         }
     }
     if (v.sri_pusch_mapping_to_add_mod_list != null) {
         b.setPath("PUSCH_PowerControl.sri-PUSCH-MappingToAddModList");
         if (v.sri_pusch_mapping_to_add_mod_list) |*val| {
             runtime.ignore(val);
-            try runtime.encodeList(b, root.SRI_PUSCH_PowerControl, val.*, 1, 16, false, root.encode_SRI_PUSCH_PowerControl);
+            try runtime.encodeList(b, root.SRI_PUSCH_PowerControl, val.*, 1, 16, false, internal.encode_SRI_PUSCH_PowerControl);
         }
     }
     if (v.sri_pusch_mapping_to_release_list != null) {
         b.setPath("PUSCH_PowerControl.sri-PUSCH-MappingToReleaseList");
         if (v.sri_pusch_mapping_to_release_list) |*val| {
             runtime.ignore(val);
-            try runtime.encodeList(b, root.SRI_PUSCH_PowerControlId, val.*, 1, 16, false, root.encode_SRI_PUSCH_PowerControlId);
+            try runtime.encodeList(b, root.SRI_PUSCH_PowerControlId, val.*, 1, 16, false, internal.encode_SRI_PUSCH_PowerControlId);
         }
     }
 }
@@ -135,13 +160,13 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!PUSCH_PowerControl {
     const _p_9 = try b.decodeBoolean();
     if (_p_0) {
         b.setPath("PUSCH_PowerControl.tpc-Accumulation");
-        v.tpc_accumulation = try b.decodeEnumerated(1);
+        v.tpc_accumulation = @enumFromInt(try b.decodeEnumerated(1));
     } else {
         v.tpc_accumulation = null;
     }
     if (_p_1) {
         b.setPath("PUSCH_PowerControl.msg3-Alpha");
-        v.msg3_alpha = try root.decode_Alpha(b);
+        v.msg3_alpha = try internal.decode_Alpha(b);
     } else {
         v.msg3_alpha = null;
     }
@@ -153,43 +178,43 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!PUSCH_PowerControl {
     }
     if (_p_3) {
         b.setPath("PUSCH_PowerControl.p0-AlphaSets");
-        v.p0_alpha_sets = try runtime.decodeList(b, root.P0_PUSCH_AlphaSet, 1, 30, false, root.decode_P0_PUSCH_AlphaSet);
+        v.p0_alpha_sets = try runtime.decodeList(b, root.P0_PUSCH_AlphaSet, 1, 30, false, internal.decode_P0_PUSCH_AlphaSet);
     } else {
         v.p0_alpha_sets = null;
     }
     if (_p_4) {
         b.setPath("PUSCH_PowerControl.pathlossReferenceRSToAddModList");
-        v.pathloss_reference_rs_to_add_mod_list = try runtime.decodeList(b, root.PUSCH_PathlossReferenceRS, 1, 4, false, root.decode_PUSCH_PathlossReferenceRS);
+        v.pathloss_reference_rs_to_add_mod_list = try runtime.decodeList(b, root.PUSCH_PathlossReferenceRS, 1, 4, false, internal.decode_PUSCH_PathlossReferenceRS);
     } else {
         v.pathloss_reference_rs_to_add_mod_list = null;
     }
     if (_p_5) {
         b.setPath("PUSCH_PowerControl.pathlossReferenceRSToReleaseList");
-        v.pathloss_reference_rs_to_release_list = try runtime.decodeList(b, root.PUSCH_PathlossReferenceRS_Id, 1, 4, false, root.decode_PUSCH_PathlossReferenceRS_Id);
+        v.pathloss_reference_rs_to_release_list = try runtime.decodeList(b, root.PUSCH_PathlossReferenceRS_Id, 1, 4, false, internal.decode_PUSCH_PathlossReferenceRS_Id);
     } else {
         v.pathloss_reference_rs_to_release_list = null;
     }
     if (_p_6) {
         b.setPath("PUSCH_PowerControl.twoPUSCH-PC-AdjustmentStates");
-        v.two_pusch_pc_adjustment_states = try b.decodeEnumerated(1);
+        v.two_pusch_pc_adjustment_states = @enumFromInt(try b.decodeEnumerated(1));
     } else {
         v.two_pusch_pc_adjustment_states = null;
     }
     if (_p_7) {
         b.setPath("PUSCH_PowerControl.deltaMCS");
-        v.delta_mcs = try b.decodeEnumerated(1);
+        v.delta_mcs = @enumFromInt(try b.decodeEnumerated(1));
     } else {
         v.delta_mcs = null;
     }
     if (_p_8) {
         b.setPath("PUSCH_PowerControl.sri-PUSCH-MappingToAddModList");
-        v.sri_pusch_mapping_to_add_mod_list = try runtime.decodeList(b, root.SRI_PUSCH_PowerControl, 1, 16, false, root.decode_SRI_PUSCH_PowerControl);
+        v.sri_pusch_mapping_to_add_mod_list = try runtime.decodeList(b, root.SRI_PUSCH_PowerControl, 1, 16, false, internal.decode_SRI_PUSCH_PowerControl);
     } else {
         v.sri_pusch_mapping_to_add_mod_list = null;
     }
     if (_p_9) {
         b.setPath("PUSCH_PowerControl.sri-PUSCH-MappingToReleaseList");
-        v.sri_pusch_mapping_to_release_list = try runtime.decodeList(b, root.SRI_PUSCH_PowerControlId, 1, 16, false, root.decode_SRI_PUSCH_PowerControlId);
+        v.sri_pusch_mapping_to_release_list = try runtime.decodeList(b, root.SRI_PUSCH_PowerControlId, 1, 16, false, internal.decode_SRI_PUSCH_PowerControlId);
     } else {
         v.sri_pusch_mapping_to_release_list = null;
     }

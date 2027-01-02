@@ -3,6 +3,9 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
+
+pub const SystemInformationBlockType1_MBMS_r14_Si_WindowLength_r14 = enum(i64) { ms1 = 0, ms2 = 1, ms5 = 2, ms10 = 3, ms15 = 4, ms20 = 5, ms40 = 6, ms80 = 7, };
 
 // SystemInformationBlockType1_MBMS_r14 is a SEQUENCE type
 pub const SystemInformationBlockType1_MBMS_r14 = struct {
@@ -10,7 +13,7 @@ pub const SystemInformationBlockType1_MBMS_r14 = struct {
     freq_band_indicator_r14: root.FreqBandIndicator_r11 = 0,
     multi_band_info_list_r14: ?root.MultiBandInfoList_r11 = null,
     scheduling_info_list_mbms_r14: root.SchedulingInfoList_MBMS_r14 = &.{},
-    si_window_length_r14: i64 = 0,
+    si_window_length_r14: SystemInformationBlockType1_MBMS_r14_Si_WindowLength_r14 = @as(SystemInformationBlockType1_MBMS_r14_Si_WindowLength_r14, .ms1),
     system_info_value_tag_r14: i64 = 0,
     non_mbsfn_subframe_config_r14: ?root.NonMBSFN_SubframeConfig_r14 = null,
     pdsch_config_common_r14: root.PDSCH_ConfigCommon = .{},
@@ -19,20 +22,37 @@ pub const SystemInformationBlockType1_MBMS_r14 = struct {
     non_critical_extension: ?root.SystemInformationBlockType1_MBMS_v1900 = null,
     non_critical_extension_trailing_raw: ?runtime.BitString = null,
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
@@ -44,43 +64,44 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const SystemInformationBlockType1_MBM
     try b.encodeBoolean(v.cell_access_related_info_list_r14 != null);
     try b.encodeBoolean(v.non_critical_extension_trailing_raw != null);
     b.setPath("SystemInformationBlockType1_MBMS_r14.cellAccessRelatedInfo-r14");
-    try root.encode_SystemInformationBlockType1_MBMS_r14_CellAccessRelatedInfo_r14(b, &v.cell_access_related_info_r14);
+    try internal.encode_SystemInformationBlockType1_MBMS_r14_CellAccessRelatedInfo_r14(b, &v.cell_access_related_info_r14);
     b.setPath("SystemInformationBlockType1_MBMS_r14.freqBandIndicator-r14");
-    try root.encode_FreqBandIndicator_r11(b, &v.freq_band_indicator_r14);
+    try internal.encode_FreqBandIndicator_r11(b, &v.freq_band_indicator_r14);
     if (v.multi_band_info_list_r14 != null) {
         b.setPath("SystemInformationBlockType1_MBMS_r14.multiBandInfoList-r14");
         if (v.multi_band_info_list_r14) |*val| {
             runtime.ignore(val);
-            try root.encode_MultiBandInfoList_r11(b, &val.*);
+            try internal.encode_MultiBandInfoList_r11(b, &val.*);
         }
     }
     b.setPath("SystemInformationBlockType1_MBMS_r14.schedulingInfoList-MBMS-r14");
-    try root.encode_SchedulingInfoList_MBMS_r14(b, &v.scheduling_info_list_mbms_r14);
+    try internal.encode_SchedulingInfoList_MBMS_r14(b, &v.scheduling_info_list_mbms_r14);
     b.setPath("SystemInformationBlockType1_MBMS_r14.si-WindowLength-r14");
-    try b.encodeEnumerated(@as(i64, v.si_window_length_r14), 8);
+    const _enum_int_168: i64 = @intFromEnum(v.si_window_length_r14);
+    try b.encodeEnumerated(_enum_int_168, 8);
     b.setPath("SystemInformationBlockType1_MBMS_r14.systemInfoValueTag-r14");
     try b.encodeConstrainedInt(@as(i64, v.system_info_value_tag_r14), 0, 31);
     if (v.non_mbsfn_subframe_config_r14 != null) {
         b.setPath("SystemInformationBlockType1_MBMS_r14.nonMBSFN-SubframeConfig-r14");
         if (v.non_mbsfn_subframe_config_r14) |*val| {
             runtime.ignore(val);
-            try root.encode_NonMBSFN_SubframeConfig_r14(b, &val.*);
+            try internal.encode_NonMBSFN_SubframeConfig_r14(b, &val.*);
         }
     }
     b.setPath("SystemInformationBlockType1_MBMS_r14.pdsch-ConfigCommon-r14");
-    try root.encode_PDSCH_ConfigCommon(b, &v.pdsch_config_common_r14);
+    try internal.encode_PDSCH_ConfigCommon(b, &v.pdsch_config_common_r14);
     if (v.system_information_block_type13_r14 != null) {
         b.setPath("SystemInformationBlockType1_MBMS_r14.systemInformationBlockType13-r14");
         if (v.system_information_block_type13_r14) |*val| {
             runtime.ignore(val);
-            try root.encode_SystemInformationBlockType13_r9(b, &val.*);
+            try internal.encode_SystemInformationBlockType13_r9(b, &val.*);
         }
     }
     if (v.cell_access_related_info_list_r14 != null) {
         b.setPath("SystemInformationBlockType1_MBMS_r14.cellAccessRelatedInfoList-r14");
         if (v.cell_access_related_info_list_r14) |*val| {
             runtime.ignore(val);
-            try runtime.encodeList(b, root.CellAccessRelatedInfo_r14, val.*, 1, 5, false, root.encode_CellAccessRelatedInfo_r14);
+            try runtime.encodeList(b, root.CellAccessRelatedInfo_r14, val.*, 1, 5, false, internal.encode_CellAccessRelatedInfo_r14);
         }
     }
     if (v.non_critical_extension_trailing_raw != null) {
@@ -102,38 +123,38 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SystemInformationBlockType1
     const _p_9 = try b.decodeBoolean();
     const _p_10 = try b.decodeBoolean();
     b.setPath("SystemInformationBlockType1_MBMS_r14.cellAccessRelatedInfo-r14");
-    v.cell_access_related_info_r14 = try root.decode_SystemInformationBlockType1_MBMS_r14_CellAccessRelatedInfo_r14(b);
+    v.cell_access_related_info_r14 = try internal.decode_SystemInformationBlockType1_MBMS_r14_CellAccessRelatedInfo_r14(b);
     b.setPath("SystemInformationBlockType1_MBMS_r14.freqBandIndicator-r14");
-    v.freq_band_indicator_r14 = try root.decode_FreqBandIndicator_r11(b);
+    v.freq_band_indicator_r14 = try internal.decode_FreqBandIndicator_r11(b);
     if (_p_2) {
         b.setPath("SystemInformationBlockType1_MBMS_r14.multiBandInfoList-r14");
-        v.multi_band_info_list_r14 = try root.decode_MultiBandInfoList_r11(b);
+        v.multi_band_info_list_r14 = try internal.decode_MultiBandInfoList_r11(b);
     } else {
         v.multi_band_info_list_r14 = null;
     }
     b.setPath("SystemInformationBlockType1_MBMS_r14.schedulingInfoList-MBMS-r14");
-    v.scheduling_info_list_mbms_r14 = try root.decode_SchedulingInfoList_MBMS_r14(b);
+    v.scheduling_info_list_mbms_r14 = try internal.decode_SchedulingInfoList_MBMS_r14(b);
     b.setPath("SystemInformationBlockType1_MBMS_r14.si-WindowLength-r14");
-    v.si_window_length_r14 = try b.decodeEnumerated(8);
+    v.si_window_length_r14 = @enumFromInt(try b.decodeEnumerated(8));
     b.setPath("SystemInformationBlockType1_MBMS_r14.systemInfoValueTag-r14");
     v.system_info_value_tag_r14 = try b.decodeConstrainedInt(0, 31);
     if (_p_6) {
         b.setPath("SystemInformationBlockType1_MBMS_r14.nonMBSFN-SubframeConfig-r14");
-        v.non_mbsfn_subframe_config_r14 = try root.decode_NonMBSFN_SubframeConfig_r14(b);
+        v.non_mbsfn_subframe_config_r14 = try internal.decode_NonMBSFN_SubframeConfig_r14(b);
     } else {
         v.non_mbsfn_subframe_config_r14 = null;
     }
     b.setPath("SystemInformationBlockType1_MBMS_r14.pdsch-ConfigCommon-r14");
-    v.pdsch_config_common_r14 = try root.decode_PDSCH_ConfigCommon(b);
+    v.pdsch_config_common_r14 = try internal.decode_PDSCH_ConfigCommon(b);
     if (_p_8) {
         b.setPath("SystemInformationBlockType1_MBMS_r14.systemInformationBlockType13-r14");
-        v.system_information_block_type13_r14 = try root.decode_SystemInformationBlockType13_r9(b);
+        v.system_information_block_type13_r14 = try internal.decode_SystemInformationBlockType13_r9(b);
     } else {
         v.system_information_block_type13_r14 = null;
     }
     if (_p_9) {
         b.setPath("SystemInformationBlockType1_MBMS_r14.cellAccessRelatedInfoList-r14");
-        v.cell_access_related_info_list_r14 = try runtime.decodeList(b, root.CellAccessRelatedInfo_r14, 1, 5, false, root.decode_CellAccessRelatedInfo_r14);
+        v.cell_access_related_info_list_r14 = try runtime.decodeList(b, root.CellAccessRelatedInfo_r14, 1, 5, false, internal.decode_CellAccessRelatedInfo_r14);
     } else {
         v.cell_access_related_info_list_r14 = null;
     }

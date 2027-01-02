@@ -3,20 +3,34 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // SSB_PositionQCL_RelationNR_r16 is an ENUMERATED type
-pub const SSB_PositionQCL_RelationNR_r16 = i64;
+pub const SSB_PositionQCL_RelationNR_r16 = enum(i64) {
+    n1 = 0,
+    n2 = 1,
+    n4 = 2,
+    n8 = 3,
+};
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const SSB_PositionQCL_RelationNR_r16) runtime.Error!void {
     b.setPath("SSB_PositionQCL_RelationNR_r16");
-    try b.encodeEnumerated(v.*, 4);
+    const _int: i64 = @intFromEnum(v.*);
+    try b.encodeEnumerated(_int, 4);
 }
 
 pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SSB_PositionQCL_RelationNR_r16 {
     try b.enter();
     defer b.leave();
     b.setPath("SSB_PositionQCL_RelationNR_r16");
-    return try b.decodeEnumerated(4);
+    const _raw = try b.decodeEnumerated(4);
+    return switch (_raw) {
+        0 => .n1,
+        1 => .n2,
+        2 => .n4,
+        3 => .n8,
+        else => return b.fail(error.InvalidEnum),
+    };
 }
 
 pub fn validateImpl(v: *const SSB_PositionQCL_RelationNR_r16) runtime.Error!void { _ = v; }

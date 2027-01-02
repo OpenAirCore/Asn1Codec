@@ -3,20 +3,58 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // TimeToTrigger is an ENUMERATED type
-pub const TimeToTrigger = i64;
+pub const TimeToTrigger = enum(i64) {
+    ms0 = 0,
+    ms40 = 1,
+    ms64 = 2,
+    ms80 = 3,
+    ms100 = 4,
+    ms128 = 5,
+    ms160 = 6,
+    ms256 = 7,
+    ms320 = 8,
+    ms480 = 9,
+    ms512 = 10,
+    ms640 = 11,
+    ms1024 = 12,
+    ms1280 = 13,
+    ms2560 = 14,
+    ms5120 = 15,
+};
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const TimeToTrigger) runtime.Error!void {
     b.setPath("TimeToTrigger");
-    try b.encodeEnumerated(v.*, 16);
+    const _int: i64 = @intFromEnum(v.*);
+    try b.encodeEnumerated(_int, 16);
 }
 
 pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!TimeToTrigger {
     try b.enter();
     defer b.leave();
     b.setPath("TimeToTrigger");
-    return try b.decodeEnumerated(16);
+    const _raw = try b.decodeEnumerated(16);
+    return switch (_raw) {
+        0 => .ms0,
+        1 => .ms40,
+        2 => .ms64,
+        3 => .ms80,
+        4 => .ms100,
+        5 => .ms128,
+        6 => .ms160,
+        7 => .ms256,
+        8 => .ms320,
+        9 => .ms480,
+        10 => .ms512,
+        11 => .ms640,
+        12 => .ms1024,
+        13 => .ms1280,
+        14 => .ms2560,
+        15 => .ms5120,
+        else => return b.fail(error.InvalidEnum),
+    };
 }
 
 pub fn validateImpl(v: *const TimeToTrigger) runtime.Error!void { _ = v; }

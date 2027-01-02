@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // Neighbour_Cell_Information_ItemExtIEsValue is a CHOICE type for Neighbour_Cell_Information_ItemExtIEs values
 pub const Neighbour_Cell_Information_ItemExtIEsValue = union(enum) {
@@ -13,20 +14,37 @@ pub const Neighbour_Cell_Information_ItemExtIEsValue = union(enum) {
     tdd_ul_dl_config_common_nr: *root.TDD_UL_DLConfigCommonNR,
     nr_carrier_list: *root.NRCarrierList,
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
@@ -44,19 +62,19 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const Neighbour_Cell_Information_Item
     switch (v.*) {
         .none => {},
         .ssb_resource_config => |payload| {
-            try root.encode_SSB_resource_config(b, payload);
+            try internal.encode_SSB_resource_config(b, payload);
         },
         .nzp_csi_rs_resources_config => |payload| {
-            try root.encode_NZP_CSI_RS_Resources_Config(b, payload);
+            try internal.encode_NZP_CSI_RS_Resources_Config(b, payload);
         },
         .srs_resource_configuration => |payload| {
-            try root.encode_SRS_Resource_Configuration(b, payload);
+            try internal.encode_SRS_Resource_Configuration(b, payload);
         },
         .tdd_ul_dl_config_common_nr => |payload| {
-            try root.encode_TDD_UL_DLConfigCommonNR(b, payload);
+            try internal.encode_TDD_UL_DLConfigCommonNR(b, payload);
         },
         .nr_carrier_list => |payload| {
-            try root.encode_NRCarrierList(b, payload);
+            try internal.encode_NRCarrierList(b, payload);
         },
     }
 }
@@ -70,7 +88,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!Neighbour_Cell_Information_
         0 => {
             if (b.encoding == .aper) b.alignToByte();
             var val_tmp: root.SSB_resource_config = undefined;
-            val_tmp = try root.decode_SSB_resource_config(b);
+            val_tmp = try internal.decode_SSB_resource_config(b);
             const ptr = try b.create(root.SSB_resource_config);
             ptr.* = val_tmp;
             return .{ .ssb_resource_config = ptr };
@@ -78,7 +96,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!Neighbour_Cell_Information_
         1 => {
             if (b.encoding == .aper) b.alignToByte();
             var val_tmp: root.NZP_CSI_RS_Resources_Config = undefined;
-            val_tmp = try root.decode_NZP_CSI_RS_Resources_Config(b);
+            val_tmp = try internal.decode_NZP_CSI_RS_Resources_Config(b);
             const ptr = try b.create(root.NZP_CSI_RS_Resources_Config);
             ptr.* = val_tmp;
             return .{ .nzp_csi_rs_resources_config = ptr };
@@ -86,7 +104,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!Neighbour_Cell_Information_
         2 => {
             if (b.encoding == .aper) b.alignToByte();
             var val_tmp: root.SRS_Resource_Configuration = undefined;
-            val_tmp = try root.decode_SRS_Resource_Configuration(b);
+            val_tmp = try internal.decode_SRS_Resource_Configuration(b);
             const ptr = try b.create(root.SRS_Resource_Configuration);
             ptr.* = val_tmp;
             return .{ .srs_resource_configuration = ptr };
@@ -94,7 +112,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!Neighbour_Cell_Information_
         3 => {
             if (b.encoding == .aper) b.alignToByte();
             var val_tmp: root.TDD_UL_DLConfigCommonNR = undefined;
-            val_tmp = try root.decode_TDD_UL_DLConfigCommonNR(b);
+            val_tmp = try internal.decode_TDD_UL_DLConfigCommonNR(b);
             const ptr = try b.create(root.TDD_UL_DLConfigCommonNR);
             ptr.* = val_tmp;
             return .{ .tdd_ul_dl_config_common_nr = ptr };
@@ -102,7 +120,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!Neighbour_Cell_Information_
         4 => {
             if (b.encoding == .aper) b.alignToByte();
             var val_tmp: root.NRCarrierList = undefined;
-            val_tmp = try root.decode_NRCarrierList(b);
+            val_tmp = try internal.decode_NRCarrierList(b);
             const ptr = try b.create(root.NRCarrierList);
             ptr.* = val_tmp;
             return .{ .nr_carrier_list = ptr };

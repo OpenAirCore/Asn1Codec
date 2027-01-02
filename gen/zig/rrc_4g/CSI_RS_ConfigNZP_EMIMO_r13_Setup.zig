@@ -3,26 +3,46 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
+
+pub const CSI_RS_ConfigNZP_EMIMO_r13_Setup_CdmType_r13 = enum(i64) { cdm2 = 0, cdm4 = 1, };
 
 // CSI_RS_ConfigNZP_EMIMO_r13_Setup is a SEQUENCE type
 pub const CSI_RS_ConfigNZP_EMIMO_r13_Setup = struct {
     nzp_resource_config_list_r13: []root.NZP_ResourceConfig_r13 = &.{},
-    cdm_type_r13: ?i64 = null,
+    cdm_type_r13: ?CSI_RS_ConfigNZP_EMIMO_r13_Setup_CdmType_r13 = null,
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
@@ -30,12 +50,13 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const CSI_RS_ConfigNZP_EMIMO_r13_Setu
     b.setPath("CSI_RS_ConfigNZP_EMIMO_r13_Setup");
     try b.encodeBoolean(v.cdm_type_r13 != null);
     b.setPath("CSI_RS_ConfigNZP_EMIMO_r13_Setup.nzp-resourceConfigList-r13");
-    try runtime.encodeList(b, root.NZP_ResourceConfig_r13, v.nzp_resource_config_list_r13, 1, 2, false, root.encode_NZP_ResourceConfig_r13);
+    try runtime.encodeList(b, root.NZP_ResourceConfig_r13, v.nzp_resource_config_list_r13, 1, 2, false, internal.encode_NZP_ResourceConfig_r13);
     if (v.cdm_type_r13 != null) {
         b.setPath("CSI_RS_ConfigNZP_EMIMO_r13_Setup.cdmType-r13");
         if (v.cdm_type_r13) |*val| {
             runtime.ignore(val);
-            try b.encodeEnumerated(@as(i64, val.*), 2);
+            const _enum_int_1691: i64 = @intFromEnum(val.*);
+            try b.encodeEnumerated(_enum_int_1691, 2);
         }
     }
 }
@@ -47,10 +68,10 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!CSI_RS_ConfigNZP_EMIMO_r13_
     var v: CSI_RS_ConfigNZP_EMIMO_r13_Setup = .{};
     const _p_1 = try b.decodeBoolean();
     b.setPath("CSI_RS_ConfigNZP_EMIMO_r13_Setup.nzp-resourceConfigList-r13");
-    v.nzp_resource_config_list_r13 = try runtime.decodeList(b, root.NZP_ResourceConfig_r13, 1, 2, false, root.decode_NZP_ResourceConfig_r13);
+    v.nzp_resource_config_list_r13 = try runtime.decodeList(b, root.NZP_ResourceConfig_r13, 1, 2, false, internal.decode_NZP_ResourceConfig_r13);
     if (_p_1) {
         b.setPath("CSI_RS_ConfigNZP_EMIMO_r13_Setup.cdmType-r13");
-        v.cdm_type_r13 = try b.decodeEnumerated(2);
+        v.cdm_type_r13 = @enumFromInt(try b.decodeEnumerated(2));
     } else {
         v.cdm_type_r13 = null;
     }

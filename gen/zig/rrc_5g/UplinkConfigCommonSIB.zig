@@ -3,38 +3,56 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // UplinkConfigCommonSIB is a SEQUENCE type
 pub const UplinkConfigCommonSIB = struct {
     frequency_info_ul: root.FrequencyInfoUL_SIB = .{},
     initial_uplink_bwp: root.BWP_UplinkCommon = .{},
-    time_alignment_timer_common: root.TimeAlignmentTimer = 0,
+    time_alignment_timer_common: root.TimeAlignmentTimer = @as(root.TimeAlignmentTimer, .ms500),
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const UplinkConfigCommonSIB) runtime.Error!void {
     b.setPath("UplinkConfigCommonSIB");
     b.setPath("UplinkConfigCommonSIB.frequencyInfoUL");
-    try root.encode_FrequencyInfoUL_SIB(b, &v.frequency_info_ul);
+    try internal.encode_FrequencyInfoUL_SIB(b, &v.frequency_info_ul);
     b.setPath("UplinkConfigCommonSIB.initialUplinkBWP");
-    try root.encode_BWP_UplinkCommon(b, &v.initial_uplink_bwp);
+    try internal.encode_BWP_UplinkCommon(b, &v.initial_uplink_bwp);
     b.setPath("UplinkConfigCommonSIB.timeAlignmentTimerCommon");
-    try root.encode_TimeAlignmentTimer(b, &v.time_alignment_timer_common);
+    try internal.encode_TimeAlignmentTimer(b, &v.time_alignment_timer_common);
 }
 
 pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!UplinkConfigCommonSIB {
@@ -43,11 +61,11 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!UplinkConfigCommonSIB {
     b.setPath("UplinkConfigCommonSIB");
     var v: UplinkConfigCommonSIB = .{};
     b.setPath("UplinkConfigCommonSIB.frequencyInfoUL");
-    v.frequency_info_ul = try root.decode_FrequencyInfoUL_SIB(b);
+    v.frequency_info_ul = try internal.decode_FrequencyInfoUL_SIB(b);
     b.setPath("UplinkConfigCommonSIB.initialUplinkBWP");
-    v.initial_uplink_bwp = try root.decode_BWP_UplinkCommon(b);
+    v.initial_uplink_bwp = try internal.decode_BWP_UplinkCommon(b);
     b.setPath("UplinkConfigCommonSIB.timeAlignmentTimerCommon");
-    v.time_alignment_timer_common = try root.decode_TimeAlignmentTimer(b);
+    v.time_alignment_timer_common = try internal.decode_TimeAlignmentTimer(b);
     return v;
 }
 

@@ -3,44 +3,69 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
+
+pub const MBSFN_AreaInfo_r9_Mcch_Config_r9_Mcch_RepetitionPeriod_r9 = enum(i64) { rf32 = 0, rf64 = 1, rf128 = 2, rf256 = 3, };
+pub const MBSFN_AreaInfo_r9_Mcch_Config_r9_Mcch_ModificationPeriod_r9 = enum(i64) { rf512 = 0, rf1024 = 1, };
+pub const MBSFN_AreaInfo_r9_Mcch_Config_r9_SignallingMCS_r9 = enum(i64) { n2 = 0, n7 = 1, n13 = 2, n19 = 3, };
 
 // MBSFN_AreaInfo_r9_Mcch_Config_r9 is a SEQUENCE type
 pub const MBSFN_AreaInfo_r9_Mcch_Config_r9 = struct {
-    mcch_repetition_period_r9: i64 = 0,
+    mcch_repetition_period_r9: MBSFN_AreaInfo_r9_Mcch_Config_r9_Mcch_RepetitionPeriod_r9 = @as(MBSFN_AreaInfo_r9_Mcch_Config_r9_Mcch_RepetitionPeriod_r9, .rf32),
     mcch_offset_r9: i64 = 0,
-    mcch_modification_period_r9: i64 = 0,
+    mcch_modification_period_r9: MBSFN_AreaInfo_r9_Mcch_Config_r9_Mcch_ModificationPeriod_r9 = @as(MBSFN_AreaInfo_r9_Mcch_Config_r9_Mcch_ModificationPeriod_r9, .rf512),
     sf_alloc_info_r9: runtime.BitString = .{},
-    signalling_mcs_r9: i64 = 0,
+    signalling_mcs_r9: MBSFN_AreaInfo_r9_Mcch_Config_r9_SignallingMCS_r9 = @as(MBSFN_AreaInfo_r9_Mcch_Config_r9_SignallingMCS_r9, .n2),
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const MBSFN_AreaInfo_r9_Mcch_Config_r9) runtime.Error!void {
     b.setPath("MBSFN_AreaInfo_r9_Mcch_Config_r9");
     b.setPath("MBSFN_AreaInfo_r9_Mcch_Config_r9.mcch-RepetitionPeriod-r9");
-    try b.encodeEnumerated(@as(i64, v.mcch_repetition_period_r9), 4);
+    const _enum_int_1929: i64 = @intFromEnum(v.mcch_repetition_period_r9);
+    try b.encodeEnumerated(_enum_int_1929, 4);
     b.setPath("MBSFN_AreaInfo_r9_Mcch_Config_r9.mcch-Offset-r9");
     try b.encodeConstrainedInt(@as(i64, v.mcch_offset_r9), 0, 10);
     b.setPath("MBSFN_AreaInfo_r9_Mcch_Config_r9.mcch-ModificationPeriod-r9");
-    try b.encodeEnumerated(@as(i64, v.mcch_modification_period_r9), 2);
+    const _enum_int_1930: i64 = @intFromEnum(v.mcch_modification_period_r9);
+    try b.encodeEnumerated(_enum_int_1930, 2);
     b.setPath("MBSFN_AreaInfo_r9_Mcch_Config_r9.sf-AllocInfo-r9");
     try b.encodeBitString((v.sf_alloc_info_r9).data, 6, 6, 6);
     b.setPath("MBSFN_AreaInfo_r9_Mcch_Config_r9.signallingMCS-r9");
-    try b.encodeEnumerated(@as(i64, v.signalling_mcs_r9), 4);
+    const _enum_int_1931: i64 = @intFromEnum(v.signalling_mcs_r9);
+    try b.encodeEnumerated(_enum_int_1931, 4);
 }
 
 pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!MBSFN_AreaInfo_r9_Mcch_Config_r9 {
@@ -49,15 +74,15 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!MBSFN_AreaInfo_r9_Mcch_Conf
     b.setPath("MBSFN_AreaInfo_r9_Mcch_Config_r9");
     var v: MBSFN_AreaInfo_r9_Mcch_Config_r9 = .{};
     b.setPath("MBSFN_AreaInfo_r9_Mcch_Config_r9.mcch-RepetitionPeriod-r9");
-    v.mcch_repetition_period_r9 = try b.decodeEnumerated(4);
+    v.mcch_repetition_period_r9 = @enumFromInt(try b.decodeEnumerated(4));
     b.setPath("MBSFN_AreaInfo_r9_Mcch_Config_r9.mcch-Offset-r9");
     v.mcch_offset_r9 = try b.decodeConstrainedInt(0, 10);
     b.setPath("MBSFN_AreaInfo_r9_Mcch_Config_r9.mcch-ModificationPeriod-r9");
-    v.mcch_modification_period_r9 = try b.decodeEnumerated(2);
+    v.mcch_modification_period_r9 = @enumFromInt(try b.decodeEnumerated(2));
     b.setPath("MBSFN_AreaInfo_r9_Mcch_Config_r9.sf-AllocInfo-r9");
     v.sf_alloc_info_r9 = try b.decodeBitString(6, 6);
     b.setPath("MBSFN_AreaInfo_r9_Mcch_Config_r9.signallingMCS-r9");
-    v.signalling_mcs_r9 = try b.decodeEnumerated(4);
+    v.signalling_mcs_r9 = @enumFromInt(try b.decodeEnumerated(4));
     return v;
 }
 

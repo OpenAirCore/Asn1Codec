@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // Threshold_RSRP is an INTEGER type
 pub const Threshold_RSRP = i64;

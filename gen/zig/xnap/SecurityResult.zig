@@ -3,30 +3,51 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
+
+pub const SecurityResult_IntegrityProtectionResult = enum(i64) { performed = 0, not_performed = 1, _, };
+pub const SecurityResult_ConfidentialityProtectionResult = enum(i64) { performed = 0, not_performed = 1, _, };
 
 // SecurityResult is a SEQUENCE type
 pub const SecurityResult = struct {
-    integrity_protection_result: i64 = 0,
-    confidentiality_protection_result: i64 = 0,
+    integrity_protection_result: SecurityResult_IntegrityProtectionResult = @as(SecurityResult_IntegrityProtectionResult, .performed),
+    confidentiality_protection_result: SecurityResult_ConfidentialityProtectionResult = @as(SecurityResult_ConfidentialityProtectionResult, .performed),
     ie_extensions: ?[]root.SecurityResult_ExtIEs = null,
     unknown_extension_payloads: []?[]u8 = &.{},
     unknown_extension_raw: runtime.BitString = .{},
     pub fn useTypedExtensions(self: *@This()) void { self.unknown_extension_raw = .{}; }
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
@@ -36,26 +57,28 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const SecurityResult) runtime.Error!v
     try b.encodeBoolean(has_extensions);
     try b.encodeBoolean(v.ie_extensions != null);
     b.setPath("SecurityResult.integrityProtectionResult");
-    if (v.integrity_protection_result < 2) {
+    const _enum_int_286: i64 = @intFromEnum(v.integrity_protection_result);
+    if (_enum_int_286 < 2) {
         try b.encodeBoolean(false);
-        try b.encodeConstrainedInt(@as(i64, v.integrity_protection_result), 0, 1);
+        try b.encodeConstrainedInt(_enum_int_286, 0, 1);
     } else {
         try b.encodeBoolean(true);
-        try b.encodeNormallySmallLength(@as(i64, v.integrity_protection_result) - 2);
+        try b.encodeNormallySmallLength(_enum_int_286 - 2);
     }
     b.setPath("SecurityResult.confidentialityProtectionResult");
-    if (v.confidentiality_protection_result < 2) {
+    const _enum_int_287: i64 = @intFromEnum(v.confidentiality_protection_result);
+    if (_enum_int_287 < 2) {
         try b.encodeBoolean(false);
-        try b.encodeConstrainedInt(@as(i64, v.confidentiality_protection_result), 0, 1);
+        try b.encodeConstrainedInt(_enum_int_287, 0, 1);
     } else {
         try b.encodeBoolean(true);
-        try b.encodeNormallySmallLength(@as(i64, v.confidentiality_protection_result) - 2);
+        try b.encodeNormallySmallLength(_enum_int_287 - 2);
     }
     if (v.ie_extensions != null) {
         b.setPath("SecurityResult.iE-Extensions");
         if (v.ie_extensions) |*val| {
             runtime.ignore(val);
-            try runtime.encodeList(b, root.SecurityResult_ExtIEs, val.*, 1, root.maxProtocolExtensions, false, root.encode_SecurityResult_ExtIEs);
+            try runtime.encodeList(b, root.SecurityResult_ExtIEs, val.*, 1, root.maxProtocolExtensions, false, internal.encode_SecurityResult_ExtIEs);
         }
     }
     if (has_extensions) {
@@ -91,24 +114,26 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SecurityResult {
     const has_extensions = try b.decodeBoolean();
     const _p_2 = try b.decodeBoolean();
     b.setPath("SecurityResult.integrityProtectionResult");
-    const _ext_val_141 = try b.decodeBoolean();
-    if (_ext_val_141) {
-        const _ns_val_142 = try b.decodeNormallySmallLength();
-        v.integrity_protection_result = 2 + _ns_val_142;
+    const _ext_val_288 = try b.decodeBoolean();
+    if (_ext_val_288) {
+        const _ns_val_289 = try b.decodeNormallySmallLength();
+        const _enum_raw_290 = std.math.add(i64, 2, _ns_val_289) catch return b.fail(error.ConstraintViolation);
+        v.integrity_protection_result = @enumFromInt(_enum_raw_290);
     } else {
-        v.integrity_protection_result = try b.decodeConstrainedInt(0, 1);
+        v.integrity_protection_result = @enumFromInt(try b.decodeConstrainedInt(0, 1));
     }
     b.setPath("SecurityResult.confidentialityProtectionResult");
-    const _ext_val_143 = try b.decodeBoolean();
-    if (_ext_val_143) {
-        const _ns_val_144 = try b.decodeNormallySmallLength();
-        v.confidentiality_protection_result = 2 + _ns_val_144;
+    const _ext_val_291 = try b.decodeBoolean();
+    if (_ext_val_291) {
+        const _ns_val_292 = try b.decodeNormallySmallLength();
+        const _enum_raw_293 = std.math.add(i64, 2, _ns_val_292) catch return b.fail(error.ConstraintViolation);
+        v.confidentiality_protection_result = @enumFromInt(_enum_raw_293);
     } else {
-        v.confidentiality_protection_result = try b.decodeConstrainedInt(0, 1);
+        v.confidentiality_protection_result = @enumFromInt(try b.decodeConstrainedInt(0, 1));
     }
     if (_p_2) {
         b.setPath("SecurityResult.iE-Extensions");
-        v.ie_extensions = try runtime.decodeList(b, root.SecurityResult_ExtIEs, 1, root.maxProtocolExtensions, false, root.decode_SecurityResult_ExtIEs);
+        v.ie_extensions = try runtime.decodeList(b, root.SecurityResult_ExtIEs, 1, root.maxProtocolExtensions, false, internal.decode_SecurityResult_ExtIEs);
     } else {
         v.ie_extensions = null;
     }

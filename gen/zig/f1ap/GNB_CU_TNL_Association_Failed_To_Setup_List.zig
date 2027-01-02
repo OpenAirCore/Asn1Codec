@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // GNB_CU_TNL_Association_Failed_To_Setup_List is a SEQUENCE OF type
 pub const GNB_CU_TNL_Association_Failed_To_Setup_List = []root.GNB_CU_TNL_Association_Failed_To_Setup_ItemIEs;
@@ -11,7 +12,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const GNB_CU_TNL_Association_Failed_T
     b.setPath("GNB_CU_TNL_Association_Failed_To_Setup_List");
     try runtime.encodeList(b, root.GNB_CU_TNL_Association_Failed_To_Setup_ItemIEs, v.*, 1, root.maxnoofTNLAssociations, false, struct {
         fn item(enc: *runtime.Encoder, item_val: *const root.GNB_CU_TNL_Association_Failed_To_Setup_ItemIEs) runtime.Error!void {
-            try root.encode_GNB_CU_TNL_Association_Failed_To_Setup_ItemIEs(enc, &item_val.*);
+            try internal.encode_GNB_CU_TNL_Association_Failed_To_Setup_ItemIEs(enc, &item_val.*);
         }
     }.item);
 }
@@ -22,7 +23,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!GNB_CU_TNL_Association_Fail
     b.setPath("GNB_CU_TNL_Association_Failed_To_Setup_List");
     return try runtime.decodeList(b, root.GNB_CU_TNL_Association_Failed_To_Setup_ItemIEs, 1, root.maxnoofTNLAssociations, false, struct {
         fn item(dec: *runtime.Decoder) runtime.Error!root.GNB_CU_TNL_Association_Failed_To_Setup_ItemIEs {
-            return try root.decode_GNB_CU_TNL_Association_Failed_To_Setup_ItemIEs(dec);
+            return try internal.decode_GNB_CU_TNL_Association_Failed_To_Setup_ItemIEs(dec);
         }
     }.item);
 }

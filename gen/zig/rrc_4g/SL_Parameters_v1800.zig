@@ -3,26 +3,46 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
+
+pub const SL_Parameters_v1800_Sl_A2X_Service_r18 = enum(i64) { brid = 0, daa = 1, brid_and_daa = 2, };
 
 // SL_Parameters_v1800 is a SEQUENCE type
 pub const SL_Parameters_v1800 = struct {
     sl_a2_x_supported_band_combination_list_r18: ?root.SL_A2X_SupportedBandCombination_r18 = null,
-    sl_a2_x_service_r18: ?i64 = null,
+    sl_a2_x_service_r18: ?SL_Parameters_v1800_Sl_A2X_Service_r18 = null,
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
@@ -34,14 +54,15 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const SL_Parameters_v1800) runtime.Er
         b.setPath("SL_Parameters_v1800.sl-A2X-SupportedBandCombinationList-r18");
         if (v.sl_a2_x_supported_band_combination_list_r18) |*val| {
             runtime.ignore(val);
-            try root.encode_SL_A2X_SupportedBandCombination_r18(b, &val.*);
+            try internal.encode_SL_A2X_SupportedBandCombination_r18(b, &val.*);
         }
     }
     if (v.sl_a2_x_service_r18 != null) {
         b.setPath("SL_Parameters_v1800.sl-A2X-Service-r18");
         if (v.sl_a2_x_service_r18) |*val| {
             runtime.ignore(val);
-            try b.encodeEnumerated(@as(i64, val.*), 3);
+            const _enum_int_1217: i64 = @intFromEnum(val.*);
+            try b.encodeEnumerated(_enum_int_1217, 3);
         }
     }
 }
@@ -55,13 +76,13 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SL_Parameters_v1800 {
     const _p_1 = try b.decodeBoolean();
     if (_p_0) {
         b.setPath("SL_Parameters_v1800.sl-A2X-SupportedBandCombinationList-r18");
-        v.sl_a2_x_supported_band_combination_list_r18 = try root.decode_SL_A2X_SupportedBandCombination_r18(b);
+        v.sl_a2_x_supported_band_combination_list_r18 = try internal.decode_SL_A2X_SupportedBandCombination_r18(b);
     } else {
         v.sl_a2_x_supported_band_combination_list_r18 = null;
     }
     if (_p_1) {
         b.setPath("SL_Parameters_v1800.sl-A2X-Service-r18");
-        v.sl_a2_x_service_r18 = try b.decodeEnumerated(3);
+        v.sl_a2_x_service_r18 = @enumFromInt(try b.decodeEnumerated(3));
     } else {
         v.sl_a2_x_service_r18 = null;
     }

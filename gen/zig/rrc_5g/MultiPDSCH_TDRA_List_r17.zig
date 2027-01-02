@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // MultiPDSCH_TDRA_List_r17 is a SEQUENCE OF type
 pub const MultiPDSCH_TDRA_List_r17 = []root.MultiPDSCH_TDRA_r17;
@@ -11,7 +12,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const MultiPDSCH_TDRA_List_r17) runti
     b.setPath("MultiPDSCH_TDRA_List_r17");
     try runtime.encodeList(b, root.MultiPDSCH_TDRA_r17, v.*, 1, 16, false, struct {
         fn item(enc: *runtime.Encoder, item_val: *const root.MultiPDSCH_TDRA_r17) runtime.Error!void {
-            try root.encode_MultiPDSCH_TDRA_r17(enc, &item_val.*);
+            try internal.encode_MultiPDSCH_TDRA_r17(enc, &item_val.*);
         }
     }.item);
 }
@@ -22,7 +23,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!MultiPDSCH_TDRA_List_r17 {
     b.setPath("MultiPDSCH_TDRA_List_r17");
     return try runtime.decodeList(b, root.MultiPDSCH_TDRA_r17, 1, 16, false, struct {
         fn item(dec: *runtime.Decoder) runtime.Error!root.MultiPDSCH_TDRA_r17 {
-            return try root.decode_MultiPDSCH_TDRA_r17(dec);
+            return try internal.decode_MultiPDSCH_TDRA_r17(dec);
         }
     }.item);
 }

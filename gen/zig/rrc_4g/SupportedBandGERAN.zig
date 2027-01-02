@@ -3,18 +3,38 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // SupportedBandGERAN is an ENUMERATED type
-pub const SupportedBandGERAN = i64;
+pub const SupportedBandGERAN = enum(i64) {
+    gsm450 = 0,
+    gsm480 = 1,
+    gsm710 = 2,
+    gsm750 = 3,
+    gsm810 = 4,
+    gsm850 = 5,
+    gsm900_p = 6,
+    gsm900_e = 7,
+    gsm900_r = 8,
+    gsm1800 = 9,
+    gsm1900 = 10,
+    spare5 = 11,
+    spare4 = 12,
+    spare3 = 13,
+    spare2 = 14,
+    spare1 = 15,
+    _,
+};
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const SupportedBandGERAN) runtime.Error!void {
     b.setPath("SupportedBandGERAN");
-    if (v.* < 16) {
+    const _int: i64 = @intFromEnum(v.*);
+    if (_int < 16) {
         try b.encodeBoolean(false);
-        try b.encodeConstrainedInt(v.*, 0, 15);
+        try b.encodeConstrainedInt(_int, 0, 15);
     } else {
         try b.encodeBoolean(true);
-        try b.encodeNormallySmallLength(v.* - 16);
+        try b.encodeNormallySmallLength(_int - 16);
     }
 }
 
@@ -25,9 +45,29 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SupportedBandGERAN {
     const ext = try b.decodeBoolean();
     if (ext) {
         const ns = try b.decodeNormallySmallLength();
-        return 16 + ns;
+        const _raw = std.math.add(i64, 16, ns) catch return b.fail(error.ConstraintViolation);
+        return @enumFromInt(_raw);
     }
-    return try b.decodeConstrainedInt(0, 15);
+    const _raw = try b.decodeConstrainedInt(0, 15);
+    return switch (_raw) {
+        0 => .gsm450,
+        1 => .gsm480,
+        2 => .gsm710,
+        3 => .gsm750,
+        4 => .gsm810,
+        5 => .gsm850,
+        6 => .gsm900_p,
+        7 => .gsm900_e,
+        8 => .gsm900_r,
+        9 => .gsm1800,
+        10 => .gsm1900,
+        11 => .spare5,
+        12 => .spare4,
+        13 => .spare3,
+        14 => .spare2,
+        15 => .spare1,
+        else => return b.fail(error.InvalidEnum),
+    };
 }
 
 pub fn validateImpl(v: *const SupportedBandGERAN) runtime.Error!void { _ = v; }

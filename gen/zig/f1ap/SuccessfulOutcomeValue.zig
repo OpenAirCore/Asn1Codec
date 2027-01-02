@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // SuccessfulOutcomeValue is a CHOICE type
 pub const SuccessfulOutcomeValue = union(enum) {
@@ -46,20 +47,37 @@ pub const SuccessfulOutcomeValue = union(enum) {
     ducucsirs_coordination_response: *root.DUCUCSIRSCoordinationResponse,
     cuducsirs_coordination_response: *root.CUDUCSIRSCoordinationResponse,
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
@@ -114,118 +132,118 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const SuccessfulOutcomeValue) runtime
     switch (v.*) {
         .none => {},
         .reset_acknowledge => |payload| {
-            try root.encode_ResetAcknowledge(b, payload);
+            try internal.encode_ResetAcknowledge(b, payload);
         },
         .f1_setup_response => |payload| {
-            try root.encode_F1SetupResponse(b, payload);
+            try internal.encode_F1SetupResponse(b, payload);
         },
         .gnbdu_configuration_update_acknowledge => |payload| {
-            try root.encode_GNBDUConfigurationUpdateAcknowledge(b, payload);
+            try internal.encode_GNBDUConfigurationUpdateAcknowledge(b, payload);
         },
         .gnbcu_configuration_update_acknowledge => |payload| {
-            try root.encode_GNBCUConfigurationUpdateAcknowledge(b, payload);
+            try internal.encode_GNBCUConfigurationUpdateAcknowledge(b, payload);
         },
         .ue_context_setup_response => |payload| {
-            try root.encode_UEContextSetupResponse(b, payload);
+            try internal.encode_UEContextSetupResponse(b, payload);
         },
         .ue_context_release_complete => |payload| {
-            try root.encode_UEContextReleaseComplete(b, payload);
+            try internal.encode_UEContextReleaseComplete(b, payload);
         },
         .ue_context_modification_response => |payload| {
-            try root.encode_UEContextModificationResponse(b, payload);
+            try internal.encode_UEContextModificationResponse(b, payload);
         },
         .ue_context_modification_confirm => |payload| {
-            try root.encode_UEContextModificationConfirm(b, payload);
+            try internal.encode_UEContextModificationConfirm(b, payload);
         },
         .write_replace_warning_response => |payload| {
-            try root.encode_WriteReplaceWarningResponse(b, payload);
+            try internal.encode_WriteReplaceWarningResponse(b, payload);
         },
         .pws_cancel_response => |payload| {
-            try root.encode_PWSCancelResponse(b, payload);
+            try internal.encode_PWSCancelResponse(b, payload);
         },
         .gnbdu_resource_coordination_response => |payload| {
-            try root.encode_GNBDUResourceCoordinationResponse(b, payload);
+            try internal.encode_GNBDUResourceCoordinationResponse(b, payload);
         },
         .f1_removal_response => |payload| {
-            try root.encode_F1RemovalResponse(b, payload);
+            try internal.encode_F1RemovalResponse(b, payload);
         },
         .bap_mapping_configuration_acknowledge => |payload| {
-            try root.encode_BAPMappingConfigurationAcknowledge(b, payload);
+            try internal.encode_BAPMappingConfigurationAcknowledge(b, payload);
         },
         .gnbdu_resource_configuration_acknowledge => |payload| {
-            try root.encode_GNBDUResourceConfigurationAcknowledge(b, payload);
+            try internal.encode_GNBDUResourceConfigurationAcknowledge(b, payload);
         },
         .iabtnl_address_response => |payload| {
-            try root.encode_IABTNLAddressResponse(b, payload);
+            try internal.encode_IABTNLAddressResponse(b, payload);
         },
         .iabup_configuration_update_response => |payload| {
-            try root.encode_IABUPConfigurationUpdateResponse(b, payload);
+            try internal.encode_IABUPConfigurationUpdateResponse(b, payload);
         },
         .resource_status_response => |payload| {
-            try root.encode_ResourceStatusResponse(b, payload);
+            try internal.encode_ResourceStatusResponse(b, payload);
         },
         .positioning_measurement_response => |payload| {
-            try root.encode_PositioningMeasurementResponse(b, payload);
+            try internal.encode_PositioningMeasurementResponse(b, payload);
         },
         .trp_information_response => |payload| {
-            try root.encode_TRPInformationResponse(b, payload);
+            try internal.encode_TRPInformationResponse(b, payload);
         },
         .positioning_information_response => |payload| {
-            try root.encode_PositioningInformationResponse(b, payload);
+            try internal.encode_PositioningInformationResponse(b, payload);
         },
         .positioning_activation_response => |payload| {
-            try root.encode_PositioningActivationResponse(b, payload);
+            try internal.encode_PositioningActivationResponse(b, payload);
         },
         .e_cid_measurement_initiation_response => |payload| {
-            try root.encode_E_CIDMeasurementInitiationResponse(b, payload);
+            try internal.encode_E_CIDMeasurementInitiationResponse(b, payload);
         },
         .broadcast_context_setup_response => |payload| {
-            try root.encode_BroadcastContextSetupResponse(b, payload);
+            try internal.encode_BroadcastContextSetupResponse(b, payload);
         },
         .broadcast_context_release_complete => |payload| {
-            try root.encode_BroadcastContextReleaseComplete(b, payload);
+            try internal.encode_BroadcastContextReleaseComplete(b, payload);
         },
         .broadcast_context_modification_response => |payload| {
-            try root.encode_BroadcastContextModificationResponse(b, payload);
+            try internal.encode_BroadcastContextModificationResponse(b, payload);
         },
         .multicast_context_setup_response => |payload| {
-            try root.encode_MulticastContextSetupResponse(b, payload);
+            try internal.encode_MulticastContextSetupResponse(b, payload);
         },
         .multicast_context_release_complete => |payload| {
-            try root.encode_MulticastContextReleaseComplete(b, payload);
+            try internal.encode_MulticastContextReleaseComplete(b, payload);
         },
         .multicast_context_modification_response => |payload| {
-            try root.encode_MulticastContextModificationResponse(b, payload);
+            try internal.encode_MulticastContextModificationResponse(b, payload);
         },
         .multicast_distribution_setup_response => |payload| {
-            try root.encode_MulticastDistributionSetupResponse(b, payload);
+            try internal.encode_MulticastDistributionSetupResponse(b, payload);
         },
         .multicast_distribution_release_complete => |payload| {
-            try root.encode_MulticastDistributionReleaseComplete(b, payload);
+            try internal.encode_MulticastDistributionReleaseComplete(b, payload);
         },
         .pdc_measurement_initiation_response => |payload| {
-            try root.encode_PDCMeasurementInitiationResponse(b, payload);
+            try internal.encode_PDCMeasurementInitiationResponse(b, payload);
         },
         .prs_configuration_response => |payload| {
-            try root.encode_PRSConfigurationResponse(b, payload);
+            try internal.encode_PRSConfigurationResponse(b, payload);
         },
         .measurement_preconfiguration_confirm => |payload| {
-            try root.encode_MeasurementPreconfigurationConfirm(b, payload);
+            try internal.encode_MeasurementPreconfigurationConfirm(b, payload);
         },
         .timing_synchronisation_status_response => |payload| {
-            try root.encode_TimingSynchronisationStatusResponse(b, payload);
+            try internal.encode_TimingSynchronisationStatusResponse(b, payload);
         },
         .multicast_context_notification_confirm => |payload| {
-            try root.encode_MulticastContextNotificationConfirm(b, payload);
+            try internal.encode_MulticastContextNotificationConfirm(b, payload);
         },
         .multicast_common_configuration_response => |payload| {
-            try root.encode_MulticastCommonConfigurationResponse(b, payload);
+            try internal.encode_MulticastCommonConfigurationResponse(b, payload);
         },
         .ducucsirs_coordination_response => |payload| {
-            try root.encode_DUCUCSIRSCoordinationResponse(b, payload);
+            try internal.encode_DUCUCSIRSCoordinationResponse(b, payload);
         },
         .cuducsirs_coordination_response => |payload| {
-            try root.encode_CUDUCSIRSCoordinationResponse(b, payload);
+            try internal.encode_CUDUCSIRSCoordinationResponse(b, payload);
         },
     }
 }
@@ -238,266 +256,266 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SuccessfulOutcomeValue {
     switch (idx) {
         0 => {
             var val_tmp: root.ResetAcknowledge = undefined;
-            val_tmp = try root.decode_ResetAcknowledge(b);
+            val_tmp = try internal.decode_ResetAcknowledge(b);
             const ptr = try b.create(root.ResetAcknowledge);
             ptr.* = val_tmp;
             return .{ .reset_acknowledge = ptr };
         },
         1 => {
             var val_tmp: root.F1SetupResponse = undefined;
-            val_tmp = try root.decode_F1SetupResponse(b);
+            val_tmp = try internal.decode_F1SetupResponse(b);
             const ptr = try b.create(root.F1SetupResponse);
             ptr.* = val_tmp;
             return .{ .f1_setup_response = ptr };
         },
         2 => {
             var val_tmp: root.GNBDUConfigurationUpdateAcknowledge = undefined;
-            val_tmp = try root.decode_GNBDUConfigurationUpdateAcknowledge(b);
+            val_tmp = try internal.decode_GNBDUConfigurationUpdateAcknowledge(b);
             const ptr = try b.create(root.GNBDUConfigurationUpdateAcknowledge);
             ptr.* = val_tmp;
             return .{ .gnbdu_configuration_update_acknowledge = ptr };
         },
         3 => {
             var val_tmp: root.GNBCUConfigurationUpdateAcknowledge = undefined;
-            val_tmp = try root.decode_GNBCUConfigurationUpdateAcknowledge(b);
+            val_tmp = try internal.decode_GNBCUConfigurationUpdateAcknowledge(b);
             const ptr = try b.create(root.GNBCUConfigurationUpdateAcknowledge);
             ptr.* = val_tmp;
             return .{ .gnbcu_configuration_update_acknowledge = ptr };
         },
         4 => {
             var val_tmp: root.UEContextSetupResponse = undefined;
-            val_tmp = try root.decode_UEContextSetupResponse(b);
+            val_tmp = try internal.decode_UEContextSetupResponse(b);
             const ptr = try b.create(root.UEContextSetupResponse);
             ptr.* = val_tmp;
             return .{ .ue_context_setup_response = ptr };
         },
         5 => {
             var val_tmp: root.UEContextReleaseComplete = undefined;
-            val_tmp = try root.decode_UEContextReleaseComplete(b);
+            val_tmp = try internal.decode_UEContextReleaseComplete(b);
             const ptr = try b.create(root.UEContextReleaseComplete);
             ptr.* = val_tmp;
             return .{ .ue_context_release_complete = ptr };
         },
         6 => {
             var val_tmp: root.UEContextModificationResponse = undefined;
-            val_tmp = try root.decode_UEContextModificationResponse(b);
+            val_tmp = try internal.decode_UEContextModificationResponse(b);
             const ptr = try b.create(root.UEContextModificationResponse);
             ptr.* = val_tmp;
             return .{ .ue_context_modification_response = ptr };
         },
         7 => {
             var val_tmp: root.UEContextModificationConfirm = undefined;
-            val_tmp = try root.decode_UEContextModificationConfirm(b);
+            val_tmp = try internal.decode_UEContextModificationConfirm(b);
             const ptr = try b.create(root.UEContextModificationConfirm);
             ptr.* = val_tmp;
             return .{ .ue_context_modification_confirm = ptr };
         },
         8 => {
             var val_tmp: root.WriteReplaceWarningResponse = undefined;
-            val_tmp = try root.decode_WriteReplaceWarningResponse(b);
+            val_tmp = try internal.decode_WriteReplaceWarningResponse(b);
             const ptr = try b.create(root.WriteReplaceWarningResponse);
             ptr.* = val_tmp;
             return .{ .write_replace_warning_response = ptr };
         },
         9 => {
             var val_tmp: root.PWSCancelResponse = undefined;
-            val_tmp = try root.decode_PWSCancelResponse(b);
+            val_tmp = try internal.decode_PWSCancelResponse(b);
             const ptr = try b.create(root.PWSCancelResponse);
             ptr.* = val_tmp;
             return .{ .pws_cancel_response = ptr };
         },
         10 => {
             var val_tmp: root.GNBDUResourceCoordinationResponse = undefined;
-            val_tmp = try root.decode_GNBDUResourceCoordinationResponse(b);
+            val_tmp = try internal.decode_GNBDUResourceCoordinationResponse(b);
             const ptr = try b.create(root.GNBDUResourceCoordinationResponse);
             ptr.* = val_tmp;
             return .{ .gnbdu_resource_coordination_response = ptr };
         },
         11 => {
             var val_tmp: root.F1RemovalResponse = undefined;
-            val_tmp = try root.decode_F1RemovalResponse(b);
+            val_tmp = try internal.decode_F1RemovalResponse(b);
             const ptr = try b.create(root.F1RemovalResponse);
             ptr.* = val_tmp;
             return .{ .f1_removal_response = ptr };
         },
         12 => {
             var val_tmp: root.BAPMappingConfigurationAcknowledge = undefined;
-            val_tmp = try root.decode_BAPMappingConfigurationAcknowledge(b);
+            val_tmp = try internal.decode_BAPMappingConfigurationAcknowledge(b);
             const ptr = try b.create(root.BAPMappingConfigurationAcknowledge);
             ptr.* = val_tmp;
             return .{ .bap_mapping_configuration_acknowledge = ptr };
         },
         13 => {
             var val_tmp: root.GNBDUResourceConfigurationAcknowledge = undefined;
-            val_tmp = try root.decode_GNBDUResourceConfigurationAcknowledge(b);
+            val_tmp = try internal.decode_GNBDUResourceConfigurationAcknowledge(b);
             const ptr = try b.create(root.GNBDUResourceConfigurationAcknowledge);
             ptr.* = val_tmp;
             return .{ .gnbdu_resource_configuration_acknowledge = ptr };
         },
         14 => {
             var val_tmp: root.IABTNLAddressResponse = undefined;
-            val_tmp = try root.decode_IABTNLAddressResponse(b);
+            val_tmp = try internal.decode_IABTNLAddressResponse(b);
             const ptr = try b.create(root.IABTNLAddressResponse);
             ptr.* = val_tmp;
             return .{ .iabtnl_address_response = ptr };
         },
         15 => {
             var val_tmp: root.IABUPConfigurationUpdateResponse = undefined;
-            val_tmp = try root.decode_IABUPConfigurationUpdateResponse(b);
+            val_tmp = try internal.decode_IABUPConfigurationUpdateResponse(b);
             const ptr = try b.create(root.IABUPConfigurationUpdateResponse);
             ptr.* = val_tmp;
             return .{ .iabup_configuration_update_response = ptr };
         },
         16 => {
             var val_tmp: root.ResourceStatusResponse = undefined;
-            val_tmp = try root.decode_ResourceStatusResponse(b);
+            val_tmp = try internal.decode_ResourceStatusResponse(b);
             const ptr = try b.create(root.ResourceStatusResponse);
             ptr.* = val_tmp;
             return .{ .resource_status_response = ptr };
         },
         17 => {
             var val_tmp: root.PositioningMeasurementResponse = undefined;
-            val_tmp = try root.decode_PositioningMeasurementResponse(b);
+            val_tmp = try internal.decode_PositioningMeasurementResponse(b);
             const ptr = try b.create(root.PositioningMeasurementResponse);
             ptr.* = val_tmp;
             return .{ .positioning_measurement_response = ptr };
         },
         18 => {
             var val_tmp: root.TRPInformationResponse = undefined;
-            val_tmp = try root.decode_TRPInformationResponse(b);
+            val_tmp = try internal.decode_TRPInformationResponse(b);
             const ptr = try b.create(root.TRPInformationResponse);
             ptr.* = val_tmp;
             return .{ .trp_information_response = ptr };
         },
         19 => {
             var val_tmp: root.PositioningInformationResponse = undefined;
-            val_tmp = try root.decode_PositioningInformationResponse(b);
+            val_tmp = try internal.decode_PositioningInformationResponse(b);
             const ptr = try b.create(root.PositioningInformationResponse);
             ptr.* = val_tmp;
             return .{ .positioning_information_response = ptr };
         },
         20 => {
             var val_tmp: root.PositioningActivationResponse = undefined;
-            val_tmp = try root.decode_PositioningActivationResponse(b);
+            val_tmp = try internal.decode_PositioningActivationResponse(b);
             const ptr = try b.create(root.PositioningActivationResponse);
             ptr.* = val_tmp;
             return .{ .positioning_activation_response = ptr };
         },
         21 => {
             var val_tmp: root.E_CIDMeasurementInitiationResponse = undefined;
-            val_tmp = try root.decode_E_CIDMeasurementInitiationResponse(b);
+            val_tmp = try internal.decode_E_CIDMeasurementInitiationResponse(b);
             const ptr = try b.create(root.E_CIDMeasurementInitiationResponse);
             ptr.* = val_tmp;
             return .{ .e_cid_measurement_initiation_response = ptr };
         },
         22 => {
             var val_tmp: root.BroadcastContextSetupResponse = undefined;
-            val_tmp = try root.decode_BroadcastContextSetupResponse(b);
+            val_tmp = try internal.decode_BroadcastContextSetupResponse(b);
             const ptr = try b.create(root.BroadcastContextSetupResponse);
             ptr.* = val_tmp;
             return .{ .broadcast_context_setup_response = ptr };
         },
         23 => {
             var val_tmp: root.BroadcastContextReleaseComplete = undefined;
-            val_tmp = try root.decode_BroadcastContextReleaseComplete(b);
+            val_tmp = try internal.decode_BroadcastContextReleaseComplete(b);
             const ptr = try b.create(root.BroadcastContextReleaseComplete);
             ptr.* = val_tmp;
             return .{ .broadcast_context_release_complete = ptr };
         },
         24 => {
             var val_tmp: root.BroadcastContextModificationResponse = undefined;
-            val_tmp = try root.decode_BroadcastContextModificationResponse(b);
+            val_tmp = try internal.decode_BroadcastContextModificationResponse(b);
             const ptr = try b.create(root.BroadcastContextModificationResponse);
             ptr.* = val_tmp;
             return .{ .broadcast_context_modification_response = ptr };
         },
         25 => {
             var val_tmp: root.MulticastContextSetupResponse = undefined;
-            val_tmp = try root.decode_MulticastContextSetupResponse(b);
+            val_tmp = try internal.decode_MulticastContextSetupResponse(b);
             const ptr = try b.create(root.MulticastContextSetupResponse);
             ptr.* = val_tmp;
             return .{ .multicast_context_setup_response = ptr };
         },
         26 => {
             var val_tmp: root.MulticastContextReleaseComplete = undefined;
-            val_tmp = try root.decode_MulticastContextReleaseComplete(b);
+            val_tmp = try internal.decode_MulticastContextReleaseComplete(b);
             const ptr = try b.create(root.MulticastContextReleaseComplete);
             ptr.* = val_tmp;
             return .{ .multicast_context_release_complete = ptr };
         },
         27 => {
             var val_tmp: root.MulticastContextModificationResponse = undefined;
-            val_tmp = try root.decode_MulticastContextModificationResponse(b);
+            val_tmp = try internal.decode_MulticastContextModificationResponse(b);
             const ptr = try b.create(root.MulticastContextModificationResponse);
             ptr.* = val_tmp;
             return .{ .multicast_context_modification_response = ptr };
         },
         28 => {
             var val_tmp: root.MulticastDistributionSetupResponse = undefined;
-            val_tmp = try root.decode_MulticastDistributionSetupResponse(b);
+            val_tmp = try internal.decode_MulticastDistributionSetupResponse(b);
             const ptr = try b.create(root.MulticastDistributionSetupResponse);
             ptr.* = val_tmp;
             return .{ .multicast_distribution_setup_response = ptr };
         },
         29 => {
             var val_tmp: root.MulticastDistributionReleaseComplete = undefined;
-            val_tmp = try root.decode_MulticastDistributionReleaseComplete(b);
+            val_tmp = try internal.decode_MulticastDistributionReleaseComplete(b);
             const ptr = try b.create(root.MulticastDistributionReleaseComplete);
             ptr.* = val_tmp;
             return .{ .multicast_distribution_release_complete = ptr };
         },
         30 => {
             var val_tmp: root.PDCMeasurementInitiationResponse = undefined;
-            val_tmp = try root.decode_PDCMeasurementInitiationResponse(b);
+            val_tmp = try internal.decode_PDCMeasurementInitiationResponse(b);
             const ptr = try b.create(root.PDCMeasurementInitiationResponse);
             ptr.* = val_tmp;
             return .{ .pdc_measurement_initiation_response = ptr };
         },
         31 => {
             var val_tmp: root.PRSConfigurationResponse = undefined;
-            val_tmp = try root.decode_PRSConfigurationResponse(b);
+            val_tmp = try internal.decode_PRSConfigurationResponse(b);
             const ptr = try b.create(root.PRSConfigurationResponse);
             ptr.* = val_tmp;
             return .{ .prs_configuration_response = ptr };
         },
         32 => {
             var val_tmp: root.MeasurementPreconfigurationConfirm = undefined;
-            val_tmp = try root.decode_MeasurementPreconfigurationConfirm(b);
+            val_tmp = try internal.decode_MeasurementPreconfigurationConfirm(b);
             const ptr = try b.create(root.MeasurementPreconfigurationConfirm);
             ptr.* = val_tmp;
             return .{ .measurement_preconfiguration_confirm = ptr };
         },
         33 => {
             var val_tmp: root.TimingSynchronisationStatusResponse = undefined;
-            val_tmp = try root.decode_TimingSynchronisationStatusResponse(b);
+            val_tmp = try internal.decode_TimingSynchronisationStatusResponse(b);
             const ptr = try b.create(root.TimingSynchronisationStatusResponse);
             ptr.* = val_tmp;
             return .{ .timing_synchronisation_status_response = ptr };
         },
         34 => {
             var val_tmp: root.MulticastContextNotificationConfirm = undefined;
-            val_tmp = try root.decode_MulticastContextNotificationConfirm(b);
+            val_tmp = try internal.decode_MulticastContextNotificationConfirm(b);
             const ptr = try b.create(root.MulticastContextNotificationConfirm);
             ptr.* = val_tmp;
             return .{ .multicast_context_notification_confirm = ptr };
         },
         35 => {
             var val_tmp: root.MulticastCommonConfigurationResponse = undefined;
-            val_tmp = try root.decode_MulticastCommonConfigurationResponse(b);
+            val_tmp = try internal.decode_MulticastCommonConfigurationResponse(b);
             const ptr = try b.create(root.MulticastCommonConfigurationResponse);
             ptr.* = val_tmp;
             return .{ .multicast_common_configuration_response = ptr };
         },
         36 => {
             var val_tmp: root.DUCUCSIRSCoordinationResponse = undefined;
-            val_tmp = try root.decode_DUCUCSIRSCoordinationResponse(b);
+            val_tmp = try internal.decode_DUCUCSIRSCoordinationResponse(b);
             const ptr = try b.create(root.DUCUCSIRSCoordinationResponse);
             ptr.* = val_tmp;
             return .{ .ducucsirs_coordination_response = ptr };
         },
         37 => {
             var val_tmp: root.CUDUCSIRSCoordinationResponse = undefined;
-            val_tmp = try root.decode_CUDUCSIRSCoordinationResponse(b);
+            val_tmp = try internal.decode_CUDUCSIRSCoordinationResponse(b);
             const ptr = try b.create(root.CUDUCSIRSCoordinationResponse);
             ptr.* = val_tmp;
             return .{ .cuducsirs_coordination_response = ptr };

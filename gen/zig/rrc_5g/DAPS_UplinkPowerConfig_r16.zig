@@ -3,38 +3,59 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
+
+pub const DAPS_UplinkPowerConfig_r16_UplinkPowerSharingDAPS_Mode_r16 = enum(i64) { semi_static_mode1 = 0, semi_static_mode2 = 1, dynamic = 2, };
 
 // DAPS_UplinkPowerConfig_r16 is a SEQUENCE type
 pub const DAPS_UplinkPowerConfig_r16 = struct {
     p_daps_source_r16: root.P_Max = 0,
     p_daps_target_r16: root.P_Max = 0,
-    uplink_power_sharing_daps_mode_r16: i64 = 0,
+    uplink_power_sharing_daps_mode_r16: DAPS_UplinkPowerConfig_r16_UplinkPowerSharingDAPS_Mode_r16 = @as(DAPS_UplinkPowerConfig_r16_UplinkPowerSharingDAPS_Mode_r16, .semi_static_mode1),
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const DAPS_UplinkPowerConfig_r16) runtime.Error!void {
     b.setPath("DAPS_UplinkPowerConfig_r16");
     b.setPath("DAPS_UplinkPowerConfig_r16.p-DAPS-Source-r16");
-    try root.encode_P_Max(b, &v.p_daps_source_r16);
+    try internal.encode_P_Max(b, &v.p_daps_source_r16);
     b.setPath("DAPS_UplinkPowerConfig_r16.p-DAPS-Target-r16");
-    try root.encode_P_Max(b, &v.p_daps_target_r16);
+    try internal.encode_P_Max(b, &v.p_daps_target_r16);
     b.setPath("DAPS_UplinkPowerConfig_r16.uplinkPowerSharingDAPS-Mode-r16");
-    try b.encodeEnumerated(@as(i64, v.uplink_power_sharing_daps_mode_r16), 3);
+    const _enum_int_196: i64 = @intFromEnum(v.uplink_power_sharing_daps_mode_r16);
+    try b.encodeEnumerated(_enum_int_196, 3);
 }
 
 pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!DAPS_UplinkPowerConfig_r16 {
@@ -43,11 +64,11 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!DAPS_UplinkPowerConfig_r16 
     b.setPath("DAPS_UplinkPowerConfig_r16");
     var v: DAPS_UplinkPowerConfig_r16 = .{};
     b.setPath("DAPS_UplinkPowerConfig_r16.p-DAPS-Source-r16");
-    v.p_daps_source_r16 = try root.decode_P_Max(b);
+    v.p_daps_source_r16 = try internal.decode_P_Max(b);
     b.setPath("DAPS_UplinkPowerConfig_r16.p-DAPS-Target-r16");
-    v.p_daps_target_r16 = try root.decode_P_Max(b);
+    v.p_daps_target_r16 = try internal.decode_P_Max(b);
     b.setPath("DAPS_UplinkPowerConfig_r16.uplinkPowerSharingDAPS-Mode-r16");
-    v.uplink_power_sharing_daps_mode_r16 = try b.decodeEnumerated(3);
+    v.uplink_power_sharing_daps_mode_r16 = @enumFromInt(try b.decodeEnumerated(3));
     return v;
 }
 

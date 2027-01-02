@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // UnavailableGUAMIList is a SEQUENCE OF type
 pub const UnavailableGUAMIList = []root.UnavailableGUAMIItem;
@@ -11,7 +12,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const UnavailableGUAMIList) runtime.E
     b.setPath("UnavailableGUAMIList");
     try runtime.encodeList(b, root.UnavailableGUAMIItem, v.*, 1, root.maxnoofServedGUAMIs, false, struct {
         fn item(enc: *runtime.Encoder, item_val: *const root.UnavailableGUAMIItem) runtime.Error!void {
-            try root.encode_UnavailableGUAMIItem(enc, &item_val.*);
+            try internal.encode_UnavailableGUAMIItem(enc, &item_val.*);
         }
     }.item);
 }
@@ -22,7 +23,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!UnavailableGUAMIList {
     b.setPath("UnavailableGUAMIList");
     return try runtime.decodeList(b, root.UnavailableGUAMIItem, 1, root.maxnoofServedGUAMIs, false, struct {
         fn item(dec: *runtime.Decoder) runtime.Error!root.UnavailableGUAMIItem {
-            return try root.decode_UnavailableGUAMIItem(dec);
+            return try internal.decode_UnavailableGUAMIItem(dec);
         }
     }.item);
 }

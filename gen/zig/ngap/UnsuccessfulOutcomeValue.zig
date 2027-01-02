@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // UnsuccessfulOutcomeValue is a CHOICE type
 pub const UnsuccessfulOutcomeValue = union(enum) {
@@ -23,20 +24,37 @@ pub const UnsuccessfulOutcomeValue = union(enum) {
     ue_context_resume_failure: *root.UEContextResumeFailure,
     ue_context_suspend_failure: *root.UEContextSuspendFailure,
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
@@ -68,49 +86,49 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const UnsuccessfulOutcomeValue) runti
     switch (v.*) {
         .none => {},
         .amf_configuration_update_failure => |payload| {
-            try root.encode_AMFConfigurationUpdateFailure(b, payload);
+            try internal.encode_AMFConfigurationUpdateFailure(b, payload);
         },
         .broadcast_session_modification_failure => |payload| {
-            try root.encode_BroadcastSessionModificationFailure(b, payload);
+            try internal.encode_BroadcastSessionModificationFailure(b, payload);
         },
         .broadcast_session_setup_failure => |payload| {
-            try root.encode_BroadcastSessionSetupFailure(b, payload);
+            try internal.encode_BroadcastSessionSetupFailure(b, payload);
         },
         .distribution_setup_failure => |payload| {
-            try root.encode_DistributionSetupFailure(b, payload);
+            try internal.encode_DistributionSetupFailure(b, payload);
         },
         .handover_preparation_failure => |payload| {
-            try root.encode_HandoverPreparationFailure(b, payload);
+            try internal.encode_HandoverPreparationFailure(b, payload);
         },
         .handover_failure => |payload| {
-            try root.encode_HandoverFailure(b, payload);
+            try internal.encode_HandoverFailure(b, payload);
         },
         .initial_context_setup_failure => |payload| {
-            try root.encode_InitialContextSetupFailure(b, payload);
+            try internal.encode_InitialContextSetupFailure(b, payload);
         },
         .multicast_session_activation_failure => |payload| {
-            try root.encode_MulticastSessionActivationFailure(b, payload);
+            try internal.encode_MulticastSessionActivationFailure(b, payload);
         },
         .multicast_session_update_failure => |payload| {
-            try root.encode_MulticastSessionUpdateFailure(b, payload);
+            try internal.encode_MulticastSessionUpdateFailure(b, payload);
         },
         .ng_setup_failure => |payload| {
-            try root.encode_NGSetupFailure(b, payload);
+            try internal.encode_NGSetupFailure(b, payload);
         },
         .path_switch_request_failure => |payload| {
-            try root.encode_PathSwitchRequestFailure(b, payload);
+            try internal.encode_PathSwitchRequestFailure(b, payload);
         },
         .ran_configuration_update_failure => |payload| {
-            try root.encode_RANConfigurationUpdateFailure(b, payload);
+            try internal.encode_RANConfigurationUpdateFailure(b, payload);
         },
         .ue_context_modification_failure => |payload| {
-            try root.encode_UEContextModificationFailure(b, payload);
+            try internal.encode_UEContextModificationFailure(b, payload);
         },
         .ue_context_resume_failure => |payload| {
-            try root.encode_UEContextResumeFailure(b, payload);
+            try internal.encode_UEContextResumeFailure(b, payload);
         },
         .ue_context_suspend_failure => |payload| {
-            try root.encode_UEContextSuspendFailure(b, payload);
+            try internal.encode_UEContextSuspendFailure(b, payload);
         },
     }
 }
@@ -123,105 +141,105 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!UnsuccessfulOutcomeValue {
     switch (idx) {
         0 => {
             var val_tmp: root.AMFConfigurationUpdateFailure = undefined;
-            val_tmp = try root.decode_AMFConfigurationUpdateFailure(b);
+            val_tmp = try internal.decode_AMFConfigurationUpdateFailure(b);
             const ptr = try b.create(root.AMFConfigurationUpdateFailure);
             ptr.* = val_tmp;
             return .{ .amf_configuration_update_failure = ptr };
         },
         1 => {
             var val_tmp: root.BroadcastSessionModificationFailure = undefined;
-            val_tmp = try root.decode_BroadcastSessionModificationFailure(b);
+            val_tmp = try internal.decode_BroadcastSessionModificationFailure(b);
             const ptr = try b.create(root.BroadcastSessionModificationFailure);
             ptr.* = val_tmp;
             return .{ .broadcast_session_modification_failure = ptr };
         },
         2 => {
             var val_tmp: root.BroadcastSessionSetupFailure = undefined;
-            val_tmp = try root.decode_BroadcastSessionSetupFailure(b);
+            val_tmp = try internal.decode_BroadcastSessionSetupFailure(b);
             const ptr = try b.create(root.BroadcastSessionSetupFailure);
             ptr.* = val_tmp;
             return .{ .broadcast_session_setup_failure = ptr };
         },
         3 => {
             var val_tmp: root.DistributionSetupFailure = undefined;
-            val_tmp = try root.decode_DistributionSetupFailure(b);
+            val_tmp = try internal.decode_DistributionSetupFailure(b);
             const ptr = try b.create(root.DistributionSetupFailure);
             ptr.* = val_tmp;
             return .{ .distribution_setup_failure = ptr };
         },
         4 => {
             var val_tmp: root.HandoverPreparationFailure = undefined;
-            val_tmp = try root.decode_HandoverPreparationFailure(b);
+            val_tmp = try internal.decode_HandoverPreparationFailure(b);
             const ptr = try b.create(root.HandoverPreparationFailure);
             ptr.* = val_tmp;
             return .{ .handover_preparation_failure = ptr };
         },
         5 => {
             var val_tmp: root.HandoverFailure = undefined;
-            val_tmp = try root.decode_HandoverFailure(b);
+            val_tmp = try internal.decode_HandoverFailure(b);
             const ptr = try b.create(root.HandoverFailure);
             ptr.* = val_tmp;
             return .{ .handover_failure = ptr };
         },
         6 => {
             var val_tmp: root.InitialContextSetupFailure = undefined;
-            val_tmp = try root.decode_InitialContextSetupFailure(b);
+            val_tmp = try internal.decode_InitialContextSetupFailure(b);
             const ptr = try b.create(root.InitialContextSetupFailure);
             ptr.* = val_tmp;
             return .{ .initial_context_setup_failure = ptr };
         },
         7 => {
             var val_tmp: root.MulticastSessionActivationFailure = undefined;
-            val_tmp = try root.decode_MulticastSessionActivationFailure(b);
+            val_tmp = try internal.decode_MulticastSessionActivationFailure(b);
             const ptr = try b.create(root.MulticastSessionActivationFailure);
             ptr.* = val_tmp;
             return .{ .multicast_session_activation_failure = ptr };
         },
         8 => {
             var val_tmp: root.MulticastSessionUpdateFailure = undefined;
-            val_tmp = try root.decode_MulticastSessionUpdateFailure(b);
+            val_tmp = try internal.decode_MulticastSessionUpdateFailure(b);
             const ptr = try b.create(root.MulticastSessionUpdateFailure);
             ptr.* = val_tmp;
             return .{ .multicast_session_update_failure = ptr };
         },
         9 => {
             var val_tmp: root.NGSetupFailure = undefined;
-            val_tmp = try root.decode_NGSetupFailure(b);
+            val_tmp = try internal.decode_NGSetupFailure(b);
             const ptr = try b.create(root.NGSetupFailure);
             ptr.* = val_tmp;
             return .{ .ng_setup_failure = ptr };
         },
         10 => {
             var val_tmp: root.PathSwitchRequestFailure = undefined;
-            val_tmp = try root.decode_PathSwitchRequestFailure(b);
+            val_tmp = try internal.decode_PathSwitchRequestFailure(b);
             const ptr = try b.create(root.PathSwitchRequestFailure);
             ptr.* = val_tmp;
             return .{ .path_switch_request_failure = ptr };
         },
         11 => {
             var val_tmp: root.RANConfigurationUpdateFailure = undefined;
-            val_tmp = try root.decode_RANConfigurationUpdateFailure(b);
+            val_tmp = try internal.decode_RANConfigurationUpdateFailure(b);
             const ptr = try b.create(root.RANConfigurationUpdateFailure);
             ptr.* = val_tmp;
             return .{ .ran_configuration_update_failure = ptr };
         },
         12 => {
             var val_tmp: root.UEContextModificationFailure = undefined;
-            val_tmp = try root.decode_UEContextModificationFailure(b);
+            val_tmp = try internal.decode_UEContextModificationFailure(b);
             const ptr = try b.create(root.UEContextModificationFailure);
             ptr.* = val_tmp;
             return .{ .ue_context_modification_failure = ptr };
         },
         13 => {
             var val_tmp: root.UEContextResumeFailure = undefined;
-            val_tmp = try root.decode_UEContextResumeFailure(b);
+            val_tmp = try internal.decode_UEContextResumeFailure(b);
             const ptr = try b.create(root.UEContextResumeFailure);
             ptr.* = val_tmp;
             return .{ .ue_context_resume_failure = ptr };
         },
         14 => {
             var val_tmp: root.UEContextSuspendFailure = undefined;
-            val_tmp = try root.decode_UEContextSuspendFailure(b);
+            val_tmp = try internal.decode_UEContextSuspendFailure(b);
             const ptr = try b.create(root.UEContextSuspendFailure);
             ptr.* = val_tmp;
             return .{ .ue_context_suspend_failure = ptr };

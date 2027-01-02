@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // FiveGProSePC5QoSFlowList is a SEQUENCE OF type
 pub const FiveGProSePC5QoSFlowList = []root.FiveGProSePC5QoSFlowItem;
@@ -11,7 +12,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const FiveGProSePC5QoSFlowList) runti
     b.setPath("FiveGProSePC5QoSFlowList");
     try runtime.encodeList(b, root.FiveGProSePC5QoSFlowItem, v.*, 1, root.maxnoofPC5QoSFlows, false, struct {
         fn item(enc: *runtime.Encoder, item_val: *const root.FiveGProSePC5QoSFlowItem) runtime.Error!void {
-            try root.encode_FiveGProSePC5QoSFlowItem(enc, &item_val.*);
+            try internal.encode_FiveGProSePC5QoSFlowItem(enc, &item_val.*);
         }
     }.item);
 }
@@ -22,7 +23,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!FiveGProSePC5QoSFlowList {
     b.setPath("FiveGProSePC5QoSFlowList");
     return try runtime.decodeList(b, root.FiveGProSePC5QoSFlowItem, 1, root.maxnoofPC5QoSFlows, false, struct {
         fn item(dec: *runtime.Decoder) runtime.Error!root.FiveGProSePC5QoSFlowItem {
-            return try root.decode_FiveGProSePC5QoSFlowItem(dec);
+            return try internal.decode_FiveGProSePC5QoSFlowItem(dec);
         }
     }.item);
 }

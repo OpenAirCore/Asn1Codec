@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // GNB_CU_CP_MBS_E1AP_ID is an INTEGER type
 pub const GNB_CU_CP_MBS_E1AP_ID = i64;

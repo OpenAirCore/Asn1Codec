@@ -3,50 +3,89 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
+
+pub const FR2_2_AccessParamsPerBand_r17_Dl_FR2_2_SCS_120kHz_r17 = enum(i64) { supported = 0, };
+pub const FR2_2_AccessParamsPerBand_r17_Ul_FR2_2_SCS_120kHz_r17 = enum(i64) { supported = 0, };
+pub const FR2_2_AccessParamsPerBand_r17_InitialAccessSSB_120kHz_r17 = enum(i64) { supported = 0, };
+pub const FR2_2_AccessParamsPerBand_r17_WidebandPRACH_SCS_120kHz_r17 = enum(i64) { supported = 0, };
+pub const FR2_2_AccessParamsPerBand_r17_MultiRB_PUCCH_SCS_120kHz_r17 = enum(i64) { supported = 0, };
+pub const FR2_2_AccessParamsPerBand_r17_MultiPDSCH_SingleDCI_FR2_2_SCS_120kHz_r17 = enum(i64) { supported = 0, };
+pub const FR2_2_AccessParamsPerBand_r17_MultiPUSCH_SingleDCI_FR2_2_SCS_120kHz_r17 = enum(i64) { supported = 0, };
+pub const FR2_2_AccessParamsPerBand_r17_Dl_FR2_2_SCS_480kHz_r17 = enum(i64) { supported = 0, };
+pub const FR2_2_AccessParamsPerBand_r17_Ul_FR2_2_SCS_480kHz_r17 = enum(i64) { supported = 0, };
+pub const FR2_2_AccessParamsPerBand_r17_InitialAccessSSB_480kHz_r17 = enum(i64) { supported = 0, };
+pub const FR2_2_AccessParamsPerBand_r17_WidebandPRACH_SCS_480kHz_r17 = enum(i64) { supported = 0, };
+pub const FR2_2_AccessParamsPerBand_r17_MultiRB_PUCCH_SCS_480kHz_r17 = enum(i64) { supported = 0, };
+pub const FR2_2_AccessParamsPerBand_r17_EnhancedPDCCH_monitoringSCS_480kHz_r17 = enum(i64) { supported = 0, };
+pub const FR2_2_AccessParamsPerBand_r17_Dl_FR2_2_SCS_960kHz_r17 = enum(i64) { supported = 0, };
+pub const FR2_2_AccessParamsPerBand_r17_Ul_FR2_2_SCS_960kHz_r17 = enum(i64) { supported = 0, };
+pub const FR2_2_AccessParamsPerBand_r17_MultiRB_PUCCH_SCS_960kHz_r17 = enum(i64) { supported = 0, };
+pub const FR2_2_AccessParamsPerBand_r17_Type1_ChannelAccess_FR2_2_r17 = enum(i64) { supported = 0, };
+pub const FR2_2_AccessParamsPerBand_r17_Type2_ChannelAccess_FR2_2_r17 = enum(i64) { supported = 0, };
+pub const FR2_2_AccessParamsPerBand_r17_Reduced_BeamSwitchTiming_FR2_2_r17 = enum(i64) { supported = 0, };
+pub const FR2_2_AccessParamsPerBand_r17_Modulation64_QAM_PUSCH_FR2_2_r17 = enum(i64) { supported = 0, };
 
 // FR2_2_AccessParamsPerBand_r17 is a SEQUENCE type
 pub const FR2_2_AccessParamsPerBand_r17 = struct {
-    dl_fr2_2_scs_120k_hz_r17: ?i64 = null,
-    ul_fr2_2_scs_120k_hz_r17: ?i64 = null,
-    initial_access_ssb_120k_hz_r17: ?i64 = null,
-    wideband_prach_scs_120k_hz_r17: ?i64 = null,
-    multi_rb_pucch_scs_120k_hz_r17: ?i64 = null,
-    multi_pdsch_single_dci_fr2_2_scs_120k_hz_r17: ?i64 = null,
-    multi_pusch_single_dci_fr2_2_scs_120k_hz_r17: ?i64 = null,
-    dl_fr2_2_scs_480k_hz_r17: ?i64 = null,
-    ul_fr2_2_scs_480k_hz_r17: ?i64 = null,
-    initial_access_ssb_480k_hz_r17: ?i64 = null,
-    wideband_prach_scs_480k_hz_r17: ?i64 = null,
-    multi_rb_pucch_scs_480k_hz_r17: ?i64 = null,
-    enhanced_pdcch_monitoring_scs_480k_hz_r17: ?i64 = null,
-    dl_fr2_2_scs_960k_hz_r17: ?i64 = null,
-    ul_fr2_2_scs_960k_hz_r17: ?i64 = null,
-    multi_rb_pucch_scs_960k_hz_r17: ?i64 = null,
+    dl_fr2_2_scs_120k_hz_r17: ?FR2_2_AccessParamsPerBand_r17_Dl_FR2_2_SCS_120kHz_r17 = null,
+    ul_fr2_2_scs_120k_hz_r17: ?FR2_2_AccessParamsPerBand_r17_Ul_FR2_2_SCS_120kHz_r17 = null,
+    initial_access_ssb_120k_hz_r17: ?FR2_2_AccessParamsPerBand_r17_InitialAccessSSB_120kHz_r17 = null,
+    wideband_prach_scs_120k_hz_r17: ?FR2_2_AccessParamsPerBand_r17_WidebandPRACH_SCS_120kHz_r17 = null,
+    multi_rb_pucch_scs_120k_hz_r17: ?FR2_2_AccessParamsPerBand_r17_MultiRB_PUCCH_SCS_120kHz_r17 = null,
+    multi_pdsch_single_dci_fr2_2_scs_120k_hz_r17: ?FR2_2_AccessParamsPerBand_r17_MultiPDSCH_SingleDCI_FR2_2_SCS_120kHz_r17 = null,
+    multi_pusch_single_dci_fr2_2_scs_120k_hz_r17: ?FR2_2_AccessParamsPerBand_r17_MultiPUSCH_SingleDCI_FR2_2_SCS_120kHz_r17 = null,
+    dl_fr2_2_scs_480k_hz_r17: ?FR2_2_AccessParamsPerBand_r17_Dl_FR2_2_SCS_480kHz_r17 = null,
+    ul_fr2_2_scs_480k_hz_r17: ?FR2_2_AccessParamsPerBand_r17_Ul_FR2_2_SCS_480kHz_r17 = null,
+    initial_access_ssb_480k_hz_r17: ?FR2_2_AccessParamsPerBand_r17_InitialAccessSSB_480kHz_r17 = null,
+    wideband_prach_scs_480k_hz_r17: ?FR2_2_AccessParamsPerBand_r17_WidebandPRACH_SCS_480kHz_r17 = null,
+    multi_rb_pucch_scs_480k_hz_r17: ?FR2_2_AccessParamsPerBand_r17_MultiRB_PUCCH_SCS_480kHz_r17 = null,
+    enhanced_pdcch_monitoring_scs_480k_hz_r17: ?FR2_2_AccessParamsPerBand_r17_EnhancedPDCCH_monitoringSCS_480kHz_r17 = null,
+    dl_fr2_2_scs_960k_hz_r17: ?FR2_2_AccessParamsPerBand_r17_Dl_FR2_2_SCS_960kHz_r17 = null,
+    ul_fr2_2_scs_960k_hz_r17: ?FR2_2_AccessParamsPerBand_r17_Ul_FR2_2_SCS_960kHz_r17 = null,
+    multi_rb_pucch_scs_960k_hz_r17: ?FR2_2_AccessParamsPerBand_r17_MultiRB_PUCCH_SCS_960kHz_r17 = null,
     enhanced_pdcch_monitoring_scs_960k_hz_r17: ?root.FR2_2_AccessParamsPerBand_r17_EnhancedPDCCH_monitoringSCS_960kHz_r17 = null,
-    type1_channel_access_fr2_2_r17: ?i64 = null,
-    type2_channel_access_fr2_2_r17: ?i64 = null,
-    reduced_beam_switch_timing_fr2_2_r17: ?i64 = null,
+    type1_channel_access_fr2_2_r17: ?FR2_2_AccessParamsPerBand_r17_Type1_ChannelAccess_FR2_2_r17 = null,
+    type2_channel_access_fr2_2_r17: ?FR2_2_AccessParamsPerBand_r17_Type2_ChannelAccess_FR2_2_r17 = null,
+    reduced_beam_switch_timing_fr2_2_r17: ?FR2_2_AccessParamsPerBand_r17_Reduced_BeamSwitchTiming_FR2_2_r17 = null,
     support32_dl_harq_process_per_scs_r17: ?root.FR2_2_AccessParamsPerBand_r17_Support32_DL_HARQ_ProcessPerSCS_r17 = null,
     support32_ul_harq_process_per_scs_r17: ?root.FR2_2_AccessParamsPerBand_r17_Support32_UL_HARQ_ProcessPerSCS_r17 = null,
-    modulation64_qam_pusch_fr2_2_r17: ?i64 = null,
+    modulation64_qam_pusch_fr2_2_r17: ?FR2_2_AccessParamsPerBand_r17_Modulation64_QAM_PUSCH_FR2_2_r17 = null,
     unknown_extension_payloads: []?[]u8 = &.{},
     unknown_extension_raw: runtime.BitString = .{},
     pub fn useTypedExtensions(self: *@This()) void { self.unknown_extension_raw = .{}; }
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
@@ -81,154 +120,173 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const FR2_2_AccessParamsPerBand_r17) 
         b.setPath("FR2_2_AccessParamsPerBand_r17.dl-FR2-2-SCS-120kHz-r17");
         if (v.dl_fr2_2_scs_120k_hz_r17) |*val| {
             runtime.ignore(val);
-            try b.encodeEnumerated(@as(i64, val.*), 1);
+            const _enum_int_949: i64 = @intFromEnum(val.*);
+            try b.encodeEnumerated(_enum_int_949, 1);
         }
     }
     if (v.ul_fr2_2_scs_120k_hz_r17 != null) {
         b.setPath("FR2_2_AccessParamsPerBand_r17.ul-FR2-2-SCS-120kHz-r17");
         if (v.ul_fr2_2_scs_120k_hz_r17) |*val| {
             runtime.ignore(val);
-            try b.encodeEnumerated(@as(i64, val.*), 1);
+            const _enum_int_950: i64 = @intFromEnum(val.*);
+            try b.encodeEnumerated(_enum_int_950, 1);
         }
     }
     if (v.initial_access_ssb_120k_hz_r17 != null) {
         b.setPath("FR2_2_AccessParamsPerBand_r17.initialAccessSSB-120kHz-r17");
         if (v.initial_access_ssb_120k_hz_r17) |*val| {
             runtime.ignore(val);
-            try b.encodeEnumerated(@as(i64, val.*), 1);
+            const _enum_int_951: i64 = @intFromEnum(val.*);
+            try b.encodeEnumerated(_enum_int_951, 1);
         }
     }
     if (v.wideband_prach_scs_120k_hz_r17 != null) {
         b.setPath("FR2_2_AccessParamsPerBand_r17.widebandPRACH-SCS-120kHz-r17");
         if (v.wideband_prach_scs_120k_hz_r17) |*val| {
             runtime.ignore(val);
-            try b.encodeEnumerated(@as(i64, val.*), 1);
+            const _enum_int_952: i64 = @intFromEnum(val.*);
+            try b.encodeEnumerated(_enum_int_952, 1);
         }
     }
     if (v.multi_rb_pucch_scs_120k_hz_r17 != null) {
         b.setPath("FR2_2_AccessParamsPerBand_r17.multiRB-PUCCH-SCS-120kHz-r17");
         if (v.multi_rb_pucch_scs_120k_hz_r17) |*val| {
             runtime.ignore(val);
-            try b.encodeEnumerated(@as(i64, val.*), 1);
+            const _enum_int_953: i64 = @intFromEnum(val.*);
+            try b.encodeEnumerated(_enum_int_953, 1);
         }
     }
     if (v.multi_pdsch_single_dci_fr2_2_scs_120k_hz_r17 != null) {
         b.setPath("FR2_2_AccessParamsPerBand_r17.multiPDSCH-SingleDCI-FR2-2-SCS-120kHz-r17");
         if (v.multi_pdsch_single_dci_fr2_2_scs_120k_hz_r17) |*val| {
             runtime.ignore(val);
-            try b.encodeEnumerated(@as(i64, val.*), 1);
+            const _enum_int_954: i64 = @intFromEnum(val.*);
+            try b.encodeEnumerated(_enum_int_954, 1);
         }
     }
     if (v.multi_pusch_single_dci_fr2_2_scs_120k_hz_r17 != null) {
         b.setPath("FR2_2_AccessParamsPerBand_r17.multiPUSCH-SingleDCI-FR2-2-SCS-120kHz-r17");
         if (v.multi_pusch_single_dci_fr2_2_scs_120k_hz_r17) |*val| {
             runtime.ignore(val);
-            try b.encodeEnumerated(@as(i64, val.*), 1);
+            const _enum_int_955: i64 = @intFromEnum(val.*);
+            try b.encodeEnumerated(_enum_int_955, 1);
         }
     }
     if (v.dl_fr2_2_scs_480k_hz_r17 != null) {
         b.setPath("FR2_2_AccessParamsPerBand_r17.dl-FR2-2-SCS-480kHz-r17");
         if (v.dl_fr2_2_scs_480k_hz_r17) |*val| {
             runtime.ignore(val);
-            try b.encodeEnumerated(@as(i64, val.*), 1);
+            const _enum_int_956: i64 = @intFromEnum(val.*);
+            try b.encodeEnumerated(_enum_int_956, 1);
         }
     }
     if (v.ul_fr2_2_scs_480k_hz_r17 != null) {
         b.setPath("FR2_2_AccessParamsPerBand_r17.ul-FR2-2-SCS-480kHz-r17");
         if (v.ul_fr2_2_scs_480k_hz_r17) |*val| {
             runtime.ignore(val);
-            try b.encodeEnumerated(@as(i64, val.*), 1);
+            const _enum_int_957: i64 = @intFromEnum(val.*);
+            try b.encodeEnumerated(_enum_int_957, 1);
         }
     }
     if (v.initial_access_ssb_480k_hz_r17 != null) {
         b.setPath("FR2_2_AccessParamsPerBand_r17.initialAccessSSB-480kHz-r17");
         if (v.initial_access_ssb_480k_hz_r17) |*val| {
             runtime.ignore(val);
-            try b.encodeEnumerated(@as(i64, val.*), 1);
+            const _enum_int_958: i64 = @intFromEnum(val.*);
+            try b.encodeEnumerated(_enum_int_958, 1);
         }
     }
     if (v.wideband_prach_scs_480k_hz_r17 != null) {
         b.setPath("FR2_2_AccessParamsPerBand_r17.widebandPRACH-SCS-480kHz-r17");
         if (v.wideband_prach_scs_480k_hz_r17) |*val| {
             runtime.ignore(val);
-            try b.encodeEnumerated(@as(i64, val.*), 1);
+            const _enum_int_959: i64 = @intFromEnum(val.*);
+            try b.encodeEnumerated(_enum_int_959, 1);
         }
     }
     if (v.multi_rb_pucch_scs_480k_hz_r17 != null) {
         b.setPath("FR2_2_AccessParamsPerBand_r17.multiRB-PUCCH-SCS-480kHz-r17");
         if (v.multi_rb_pucch_scs_480k_hz_r17) |*val| {
             runtime.ignore(val);
-            try b.encodeEnumerated(@as(i64, val.*), 1);
+            const _enum_int_960: i64 = @intFromEnum(val.*);
+            try b.encodeEnumerated(_enum_int_960, 1);
         }
     }
     if (v.enhanced_pdcch_monitoring_scs_480k_hz_r17 != null) {
         b.setPath("FR2_2_AccessParamsPerBand_r17.enhancedPDCCH-monitoringSCS-480kHz-r17");
         if (v.enhanced_pdcch_monitoring_scs_480k_hz_r17) |*val| {
             runtime.ignore(val);
-            try b.encodeEnumerated(@as(i64, val.*), 1);
+            const _enum_int_961: i64 = @intFromEnum(val.*);
+            try b.encodeEnumerated(_enum_int_961, 1);
         }
     }
     if (v.dl_fr2_2_scs_960k_hz_r17 != null) {
         b.setPath("FR2_2_AccessParamsPerBand_r17.dl-FR2-2-SCS-960kHz-r17");
         if (v.dl_fr2_2_scs_960k_hz_r17) |*val| {
             runtime.ignore(val);
-            try b.encodeEnumerated(@as(i64, val.*), 1);
+            const _enum_int_962: i64 = @intFromEnum(val.*);
+            try b.encodeEnumerated(_enum_int_962, 1);
         }
     }
     if (v.ul_fr2_2_scs_960k_hz_r17 != null) {
         b.setPath("FR2_2_AccessParamsPerBand_r17.ul-FR2-2-SCS-960kHz-r17");
         if (v.ul_fr2_2_scs_960k_hz_r17) |*val| {
             runtime.ignore(val);
-            try b.encodeEnumerated(@as(i64, val.*), 1);
+            const _enum_int_963: i64 = @intFromEnum(val.*);
+            try b.encodeEnumerated(_enum_int_963, 1);
         }
     }
     if (v.multi_rb_pucch_scs_960k_hz_r17 != null) {
         b.setPath("FR2_2_AccessParamsPerBand_r17.multiRB-PUCCH-SCS-960kHz-r17");
         if (v.multi_rb_pucch_scs_960k_hz_r17) |*val| {
             runtime.ignore(val);
-            try b.encodeEnumerated(@as(i64, val.*), 1);
+            const _enum_int_964: i64 = @intFromEnum(val.*);
+            try b.encodeEnumerated(_enum_int_964, 1);
         }
     }
     if (v.enhanced_pdcch_monitoring_scs_960k_hz_r17 != null) {
         b.setPath("FR2_2_AccessParamsPerBand_r17.enhancedPDCCH-monitoringSCS-960kHz-r17");
         if (v.enhanced_pdcch_monitoring_scs_960k_hz_r17) |*val| {
             runtime.ignore(val);
-            try root.encode_FR2_2_AccessParamsPerBand_r17_EnhancedPDCCH_monitoringSCS_960kHz_r17(b, &val.*);
+            try internal.encode_FR2_2_AccessParamsPerBand_r17_EnhancedPDCCH_monitoringSCS_960kHz_r17(b, &val.*);
         }
     }
     if (v.type1_channel_access_fr2_2_r17 != null) {
         b.setPath("FR2_2_AccessParamsPerBand_r17.type1-ChannelAccess-FR2-2-r17");
         if (v.type1_channel_access_fr2_2_r17) |*val| {
             runtime.ignore(val);
-            try b.encodeEnumerated(@as(i64, val.*), 1);
+            const _enum_int_965: i64 = @intFromEnum(val.*);
+            try b.encodeEnumerated(_enum_int_965, 1);
         }
     }
     if (v.type2_channel_access_fr2_2_r17 != null) {
         b.setPath("FR2_2_AccessParamsPerBand_r17.type2-ChannelAccess-FR2-2-r17");
         if (v.type2_channel_access_fr2_2_r17) |*val| {
             runtime.ignore(val);
-            try b.encodeEnumerated(@as(i64, val.*), 1);
+            const _enum_int_966: i64 = @intFromEnum(val.*);
+            try b.encodeEnumerated(_enum_int_966, 1);
         }
     }
     if (v.reduced_beam_switch_timing_fr2_2_r17 != null) {
         b.setPath("FR2_2_AccessParamsPerBand_r17.reduced-BeamSwitchTiming-FR2-2-r17");
         if (v.reduced_beam_switch_timing_fr2_2_r17) |*val| {
             runtime.ignore(val);
-            try b.encodeEnumerated(@as(i64, val.*), 1);
+            const _enum_int_967: i64 = @intFromEnum(val.*);
+            try b.encodeEnumerated(_enum_int_967, 1);
         }
     }
     if (v.support32_dl_harq_process_per_scs_r17 != null) {
         b.setPath("FR2_2_AccessParamsPerBand_r17.support32-DL-HARQ-ProcessPerSCS-r17");
         if (v.support32_dl_harq_process_per_scs_r17) |*val| {
             runtime.ignore(val);
-            try root.encode_FR2_2_AccessParamsPerBand_r17_Support32_DL_HARQ_ProcessPerSCS_r17(b, &val.*);
+            try internal.encode_FR2_2_AccessParamsPerBand_r17_Support32_DL_HARQ_ProcessPerSCS_r17(b, &val.*);
         }
     }
     if (v.support32_ul_harq_process_per_scs_r17 != null) {
         b.setPath("FR2_2_AccessParamsPerBand_r17.support32-UL-HARQ-ProcessPerSCS-r17");
         if (v.support32_ul_harq_process_per_scs_r17) |*val| {
             runtime.ignore(val);
-            try root.encode_FR2_2_AccessParamsPerBand_r17_Support32_UL_HARQ_ProcessPerSCS_r17(b, &val.*);
+            try internal.encode_FR2_2_AccessParamsPerBand_r17_Support32_UL_HARQ_ProcessPerSCS_r17(b, &val.*);
         }
     }
     if (has_extensions) {
@@ -258,7 +316,8 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const FR2_2_AccessParamsPerBand_r17) 
                 group_payload_0.setPath("FR2_2_AccessParamsPerBand_r17.modulation64-QAM-PUSCH-FR2-2-r17");
                 if (v.modulation64_qam_pusch_fr2_2_r17) |*val| {
                     runtime.ignore(val);
-                    try group_payload_0.encodeEnumerated(@as(i64, val.*), 1);
+                    const _enum_int_968: i64 = @intFromEnum(val.*);
+                    try group_payload_0.encodeEnumerated(_enum_int_968, 1);
                 }
             }
             const _group_bytes = group_payload_0.bytes();
@@ -310,133 +369,133 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!FR2_2_AccessParamsPerBand_r
     const _p_21 = try b.decodeBoolean();
     if (_p_0) {
         b.setPath("FR2_2_AccessParamsPerBand_r17.dl-FR2-2-SCS-120kHz-r17");
-        v.dl_fr2_2_scs_120k_hz_r17 = try b.decodeEnumerated(1);
+        v.dl_fr2_2_scs_120k_hz_r17 = @enumFromInt(try b.decodeEnumerated(1));
     } else {
         v.dl_fr2_2_scs_120k_hz_r17 = null;
     }
     if (_p_1) {
         b.setPath("FR2_2_AccessParamsPerBand_r17.ul-FR2-2-SCS-120kHz-r17");
-        v.ul_fr2_2_scs_120k_hz_r17 = try b.decodeEnumerated(1);
+        v.ul_fr2_2_scs_120k_hz_r17 = @enumFromInt(try b.decodeEnumerated(1));
     } else {
         v.ul_fr2_2_scs_120k_hz_r17 = null;
     }
     if (_p_2) {
         b.setPath("FR2_2_AccessParamsPerBand_r17.initialAccessSSB-120kHz-r17");
-        v.initial_access_ssb_120k_hz_r17 = try b.decodeEnumerated(1);
+        v.initial_access_ssb_120k_hz_r17 = @enumFromInt(try b.decodeEnumerated(1));
     } else {
         v.initial_access_ssb_120k_hz_r17 = null;
     }
     if (_p_3) {
         b.setPath("FR2_2_AccessParamsPerBand_r17.widebandPRACH-SCS-120kHz-r17");
-        v.wideband_prach_scs_120k_hz_r17 = try b.decodeEnumerated(1);
+        v.wideband_prach_scs_120k_hz_r17 = @enumFromInt(try b.decodeEnumerated(1));
     } else {
         v.wideband_prach_scs_120k_hz_r17 = null;
     }
     if (_p_4) {
         b.setPath("FR2_2_AccessParamsPerBand_r17.multiRB-PUCCH-SCS-120kHz-r17");
-        v.multi_rb_pucch_scs_120k_hz_r17 = try b.decodeEnumerated(1);
+        v.multi_rb_pucch_scs_120k_hz_r17 = @enumFromInt(try b.decodeEnumerated(1));
     } else {
         v.multi_rb_pucch_scs_120k_hz_r17 = null;
     }
     if (_p_5) {
         b.setPath("FR2_2_AccessParamsPerBand_r17.multiPDSCH-SingleDCI-FR2-2-SCS-120kHz-r17");
-        v.multi_pdsch_single_dci_fr2_2_scs_120k_hz_r17 = try b.decodeEnumerated(1);
+        v.multi_pdsch_single_dci_fr2_2_scs_120k_hz_r17 = @enumFromInt(try b.decodeEnumerated(1));
     } else {
         v.multi_pdsch_single_dci_fr2_2_scs_120k_hz_r17 = null;
     }
     if (_p_6) {
         b.setPath("FR2_2_AccessParamsPerBand_r17.multiPUSCH-SingleDCI-FR2-2-SCS-120kHz-r17");
-        v.multi_pusch_single_dci_fr2_2_scs_120k_hz_r17 = try b.decodeEnumerated(1);
+        v.multi_pusch_single_dci_fr2_2_scs_120k_hz_r17 = @enumFromInt(try b.decodeEnumerated(1));
     } else {
         v.multi_pusch_single_dci_fr2_2_scs_120k_hz_r17 = null;
     }
     if (_p_7) {
         b.setPath("FR2_2_AccessParamsPerBand_r17.dl-FR2-2-SCS-480kHz-r17");
-        v.dl_fr2_2_scs_480k_hz_r17 = try b.decodeEnumerated(1);
+        v.dl_fr2_2_scs_480k_hz_r17 = @enumFromInt(try b.decodeEnumerated(1));
     } else {
         v.dl_fr2_2_scs_480k_hz_r17 = null;
     }
     if (_p_8) {
         b.setPath("FR2_2_AccessParamsPerBand_r17.ul-FR2-2-SCS-480kHz-r17");
-        v.ul_fr2_2_scs_480k_hz_r17 = try b.decodeEnumerated(1);
+        v.ul_fr2_2_scs_480k_hz_r17 = @enumFromInt(try b.decodeEnumerated(1));
     } else {
         v.ul_fr2_2_scs_480k_hz_r17 = null;
     }
     if (_p_9) {
         b.setPath("FR2_2_AccessParamsPerBand_r17.initialAccessSSB-480kHz-r17");
-        v.initial_access_ssb_480k_hz_r17 = try b.decodeEnumerated(1);
+        v.initial_access_ssb_480k_hz_r17 = @enumFromInt(try b.decodeEnumerated(1));
     } else {
         v.initial_access_ssb_480k_hz_r17 = null;
     }
     if (_p_10) {
         b.setPath("FR2_2_AccessParamsPerBand_r17.widebandPRACH-SCS-480kHz-r17");
-        v.wideband_prach_scs_480k_hz_r17 = try b.decodeEnumerated(1);
+        v.wideband_prach_scs_480k_hz_r17 = @enumFromInt(try b.decodeEnumerated(1));
     } else {
         v.wideband_prach_scs_480k_hz_r17 = null;
     }
     if (_p_11) {
         b.setPath("FR2_2_AccessParamsPerBand_r17.multiRB-PUCCH-SCS-480kHz-r17");
-        v.multi_rb_pucch_scs_480k_hz_r17 = try b.decodeEnumerated(1);
+        v.multi_rb_pucch_scs_480k_hz_r17 = @enumFromInt(try b.decodeEnumerated(1));
     } else {
         v.multi_rb_pucch_scs_480k_hz_r17 = null;
     }
     if (_p_12) {
         b.setPath("FR2_2_AccessParamsPerBand_r17.enhancedPDCCH-monitoringSCS-480kHz-r17");
-        v.enhanced_pdcch_monitoring_scs_480k_hz_r17 = try b.decodeEnumerated(1);
+        v.enhanced_pdcch_monitoring_scs_480k_hz_r17 = @enumFromInt(try b.decodeEnumerated(1));
     } else {
         v.enhanced_pdcch_monitoring_scs_480k_hz_r17 = null;
     }
     if (_p_13) {
         b.setPath("FR2_2_AccessParamsPerBand_r17.dl-FR2-2-SCS-960kHz-r17");
-        v.dl_fr2_2_scs_960k_hz_r17 = try b.decodeEnumerated(1);
+        v.dl_fr2_2_scs_960k_hz_r17 = @enumFromInt(try b.decodeEnumerated(1));
     } else {
         v.dl_fr2_2_scs_960k_hz_r17 = null;
     }
     if (_p_14) {
         b.setPath("FR2_2_AccessParamsPerBand_r17.ul-FR2-2-SCS-960kHz-r17");
-        v.ul_fr2_2_scs_960k_hz_r17 = try b.decodeEnumerated(1);
+        v.ul_fr2_2_scs_960k_hz_r17 = @enumFromInt(try b.decodeEnumerated(1));
     } else {
         v.ul_fr2_2_scs_960k_hz_r17 = null;
     }
     if (_p_15) {
         b.setPath("FR2_2_AccessParamsPerBand_r17.multiRB-PUCCH-SCS-960kHz-r17");
-        v.multi_rb_pucch_scs_960k_hz_r17 = try b.decodeEnumerated(1);
+        v.multi_rb_pucch_scs_960k_hz_r17 = @enumFromInt(try b.decodeEnumerated(1));
     } else {
         v.multi_rb_pucch_scs_960k_hz_r17 = null;
     }
     if (_p_16) {
         b.setPath("FR2_2_AccessParamsPerBand_r17.enhancedPDCCH-monitoringSCS-960kHz-r17");
-        v.enhanced_pdcch_monitoring_scs_960k_hz_r17 = try root.decode_FR2_2_AccessParamsPerBand_r17_EnhancedPDCCH_monitoringSCS_960kHz_r17(b);
+        v.enhanced_pdcch_monitoring_scs_960k_hz_r17 = try internal.decode_FR2_2_AccessParamsPerBand_r17_EnhancedPDCCH_monitoringSCS_960kHz_r17(b);
     } else {
         v.enhanced_pdcch_monitoring_scs_960k_hz_r17 = null;
     }
     if (_p_17) {
         b.setPath("FR2_2_AccessParamsPerBand_r17.type1-ChannelAccess-FR2-2-r17");
-        v.type1_channel_access_fr2_2_r17 = try b.decodeEnumerated(1);
+        v.type1_channel_access_fr2_2_r17 = @enumFromInt(try b.decodeEnumerated(1));
     } else {
         v.type1_channel_access_fr2_2_r17 = null;
     }
     if (_p_18) {
         b.setPath("FR2_2_AccessParamsPerBand_r17.type2-ChannelAccess-FR2-2-r17");
-        v.type2_channel_access_fr2_2_r17 = try b.decodeEnumerated(1);
+        v.type2_channel_access_fr2_2_r17 = @enumFromInt(try b.decodeEnumerated(1));
     } else {
         v.type2_channel_access_fr2_2_r17 = null;
     }
     if (_p_19) {
         b.setPath("FR2_2_AccessParamsPerBand_r17.reduced-BeamSwitchTiming-FR2-2-r17");
-        v.reduced_beam_switch_timing_fr2_2_r17 = try b.decodeEnumerated(1);
+        v.reduced_beam_switch_timing_fr2_2_r17 = @enumFromInt(try b.decodeEnumerated(1));
     } else {
         v.reduced_beam_switch_timing_fr2_2_r17 = null;
     }
     if (_p_20) {
         b.setPath("FR2_2_AccessParamsPerBand_r17.support32-DL-HARQ-ProcessPerSCS-r17");
-        v.support32_dl_harq_process_per_scs_r17 = try root.decode_FR2_2_AccessParamsPerBand_r17_Support32_DL_HARQ_ProcessPerSCS_r17(b);
+        v.support32_dl_harq_process_per_scs_r17 = try internal.decode_FR2_2_AccessParamsPerBand_r17_Support32_DL_HARQ_ProcessPerSCS_r17(b);
     } else {
         v.support32_dl_harq_process_per_scs_r17 = null;
     }
     if (_p_21) {
         b.setPath("FR2_2_AccessParamsPerBand_r17.support32-UL-HARQ-ProcessPerSCS-r17");
-        v.support32_ul_harq_process_per_scs_r17 = try root.decode_FR2_2_AccessParamsPerBand_r17_Support32_UL_HARQ_ProcessPerSCS_r17(b);
+        v.support32_ul_harq_process_per_scs_r17 = try internal.decode_FR2_2_AccessParamsPerBand_r17_Support32_UL_HARQ_ProcessPerSCS_r17(b);
     } else {
         v.support32_ul_harq_process_per_scs_r17 = null;
     }
@@ -467,7 +526,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!FR2_2_AccessParamsPerBand_r
                     const p_0 = try payload.decodeBoolean();
                     if (p_0) {
                         payload.setPath("FR2_2_AccessParamsPerBand_r17.modulation64-QAM-PUSCH-FR2-2-r17");
-                        v.modulation64_qam_pusch_fr2_2_r17 = try payload.decodeEnumerated(1);
+                        v.modulation64_qam_pusch_fr2_2_r17 = @enumFromInt(try payload.decodeEnumerated(1));
                     } else {
                         v.modulation64_qam_pusch_fr2_2_r17 = null;
                     }

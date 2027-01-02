@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // UEContextModificationResponseIEsValue is a CHOICE type for UEContextModificationResponseIEs values
 pub const UEContextModificationResponseIEsValue = union(enum) {
@@ -52,20 +53,37 @@ pub const UEContextModificationResponseIEsValue = union(enum) {
     s_cpac_configuration: *root.S_CPAC_Configuration,
     ta_remaining_info_list: *root.TARemainingInfoList,
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
@@ -122,136 +140,136 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const UEContextModificationResponseIE
     switch (v.*) {
         .none => {},
         .gnb_cu_ue_f1_ap_id => |payload| {
-            try root.encode_GNB_CU_UE_F1AP_ID(b, payload);
+            try internal.encode_GNB_CU_UE_F1AP_ID(b, payload);
         },
         .gnb_du_ue_f1_ap_id => |payload| {
-            try root.encode_GNB_DU_UE_F1AP_ID(b, payload);
+            try internal.encode_GNB_DU_UE_F1AP_ID(b, payload);
         },
         .resource_coordination_transfer_container => |payload| {
-            try root.encode_ResourceCoordinationTransferContainer(b, payload);
+            try internal.encode_ResourceCoordinationTransferContainer(b, payload);
         },
         .d_uto_currc_information => |payload| {
-            try root.encode_DUtoCURRCInformation(b, payload);
+            try internal.encode_DUtoCURRCInformation(b, payload);
         },
         .dr_bs_setup_mod_list => |payload| {
-            try root.encode_DRBs_SetupMod_List(b, payload);
+            try internal.encode_DRBs_SetupMod_List(b, payload);
         },
         .dr_bs_modified_list => |payload| {
-            try root.encode_DRBs_Modified_List(b, payload);
+            try internal.encode_DRBs_Modified_List(b, payload);
         },
         .sr_bs_failed_to_be_setup_mod_list => |payload| {
-            try root.encode_SRBs_FailedToBeSetupMod_List(b, payload);
+            try internal.encode_SRBs_FailedToBeSetupMod_List(b, payload);
         },
         .dr_bs_failed_to_be_setup_mod_list => |payload| {
-            try root.encode_DRBs_FailedToBeSetupMod_List(b, payload);
+            try internal.encode_DRBs_FailedToBeSetupMod_List(b, payload);
         },
         .s_cell_failedto_setup_mod_list => |payload| {
-            try root.encode_SCell_FailedtoSetupMod_List(b, payload);
+            try internal.encode_SCell_FailedtoSetupMod_List(b, payload);
         },
         .dr_bs_failed_to_be_modified_list => |payload| {
-            try root.encode_DRBs_FailedToBeModified_List(b, payload);
+            try internal.encode_DRBs_FailedToBeModified_List(b, payload);
         },
         .inactivity_monitoring_response => |payload| {
-            try root.encode_InactivityMonitoringResponse(b, payload);
+            try internal.encode_InactivityMonitoringResponse(b, payload);
         },
         .criticality_diagnostics => |payload| {
-            try root.encode_CriticalityDiagnostics(b, payload);
+            try internal.encode_CriticalityDiagnostics(b, payload);
         },
         .c_rnti => |payload| {
-            try root.encode_C_RNTI(b, payload);
+            try internal.encode_C_RNTI(b, payload);
         },
         .associated_s_cell_list => |payload| {
-            try root.encode_Associated_SCell_List(b, payload);
+            try internal.encode_Associated_SCell_List(b, payload);
         },
         .sr_bs_setup_mod_list => |payload| {
-            try root.encode_SRBs_SetupMod_List(b, payload);
+            try internal.encode_SRBs_SetupMod_List(b, payload);
         },
         .sr_bs_modified_list => |payload| {
-            try root.encode_SRBs_Modified_List(b, payload);
+            try internal.encode_SRBs_Modified_List(b, payload);
         },
         .full_configuration => |payload| {
-            try root.encode_FullConfiguration(b, payload);
+            try internal.encode_FullConfiguration(b, payload);
         },
         .bh_channels_setup_mod_list => |payload| {
-            try root.encode_BHChannels_SetupMod_List(b, payload);
+            try internal.encode_BHChannels_SetupMod_List(b, payload);
         },
         .bh_channels_modified_list => |payload| {
-            try root.encode_BHChannels_Modified_List(b, payload);
+            try internal.encode_BHChannels_Modified_List(b, payload);
         },
         .bh_channels_failed_to_be_setup_mod_list => |payload| {
-            try root.encode_BHChannels_FailedToBeSetupMod_List(b, payload);
+            try internal.encode_BHChannels_FailedToBeSetupMod_List(b, payload);
         },
         .bh_channels_failed_to_be_modified_list => |payload| {
-            try root.encode_BHChannels_FailedToBeModified_List(b, payload);
+            try internal.encode_BHChannels_FailedToBeModified_List(b, payload);
         },
         .sldr_bs_setup_mod_list => |payload| {
-            try root.encode_SLDRBs_SetupMod_List(b, payload);
+            try internal.encode_SLDRBs_SetupMod_List(b, payload);
         },
         .sldr_bs_modified_list => |payload| {
-            try root.encode_SLDRBs_Modified_List(b, payload);
+            try internal.encode_SLDRBs_Modified_List(b, payload);
         },
         .sldr_bs_failed_to_be_setup_mod_list => |payload| {
-            try root.encode_SLDRBs_FailedToBeSetupMod_List(b, payload);
+            try internal.encode_SLDRBs_FailedToBeSetupMod_List(b, payload);
         },
         .sldr_bs_failed_to_be_modified_list => |payload| {
-            try root.encode_SLDRBs_FailedToBeModified_List(b, payload);
+            try internal.encode_SLDRBs_FailedToBeModified_List(b, payload);
         },
         .nrcgi => |payload| {
-            try root.encode_NRCGI(b, payload);
+            try internal.encode_NRCGI(b, payload);
         },
         .scg_activation_status => |payload| {
-            try root.encode_SCGActivationStatus(b, payload);
+            try internal.encode_SCGActivationStatus(b, payload);
         },
         .uu_rlc_channel_setup_list => |payload| {
-            try root.encode_UuRLCChannelSetupList(b, payload);
+            try internal.encode_UuRLCChannelSetupList(b, payload);
         },
         .uu_rlc_channel_failed_to_be_setup_list => |payload| {
-            try root.encode_UuRLCChannelFailedToBeSetupList(b, payload);
+            try internal.encode_UuRLCChannelFailedToBeSetupList(b, payload);
         },
         .uu_rlc_channel_modified_list => |payload| {
-            try root.encode_UuRLCChannelModifiedList(b, payload);
+            try internal.encode_UuRLCChannelModifiedList(b, payload);
         },
         .uu_rlc_channel_failed_to_be_modified_list => |payload| {
-            try root.encode_UuRLCChannelFailedToBeModifiedList(b, payload);
+            try internal.encode_UuRLCChannelFailedToBeModifiedList(b, payload);
         },
         .pc5_rlc_channel_setup_list => |payload| {
-            try root.encode_PC5RLCChannelSetupList(b, payload);
+            try internal.encode_PC5RLCChannelSetupList(b, payload);
         },
         .pc5_rlc_channel_failed_to_be_setup_list => |payload| {
-            try root.encode_PC5RLCChannelFailedToBeSetupList(b, payload);
+            try internal.encode_PC5RLCChannelFailedToBeSetupList(b, payload);
         },
         .pc5_rlc_channel_modified_list => |payload| {
-            try root.encode_PC5RLCChannelModifiedList(b, payload);
+            try internal.encode_PC5RLCChannelModifiedList(b, payload);
         },
         .pc5_rlc_channel_failed_to_be_modified_list => |payload| {
-            try root.encode_PC5RLCChannelFailedToBeModifiedList(b, payload);
+            try internal.encode_PC5RLCChannelFailedToBeModifiedList(b, payload);
         },
         .sdt_bearer_configuration_info => |payload| {
-            try root.encode_SDTBearerConfigurationInfo(b, payload);
+            try internal.encode_SDTBearerConfigurationInfo(b, payload);
         },
         .ue_multicast_mr_bs_setup_list => |payload| {
-            try root.encode_UE_MulticastMRBs_Setup_List(b, payload);
+            try internal.encode_UE_MulticastMRBs_Setup_List(b, payload);
         },
         .serving_cell_mo_encoded_in_cgc_list => |payload| {
-            try root.encode_ServingCellMO_encoded_in_CGC_List(b, payload);
+            try internal.encode_ServingCellMO_encoded_in_CGC_List(b, payload);
         },
         .dedicated_si_delivery_indication => |payload| {
-            try root.encode_DedicatedSIDeliveryIndication(b, payload);
+            try internal.encode_DedicatedSIDeliveryIndication(b, payload);
         },
         .configured_bwp_list => |payload| {
-            try root.encode_Configured_BWP_List(b, payload);
+            try internal.encode_Configured_BWP_List(b, payload);
         },
         .early_sync_information => |payload| {
-            try root.encode_EarlySyncInformation(b, payload);
+            try internal.encode_EarlySyncInformation(b, payload);
         },
         .ltm_configuration => |payload| {
-            try root.encode_LTMConfiguration(b, payload);
+            try internal.encode_LTMConfiguration(b, payload);
         },
         .s_cpac_configuration => |payload| {
-            try root.encode_S_CPAC_Configuration(b, payload);
+            try internal.encode_S_CPAC_Configuration(b, payload);
         },
         .ta_remaining_info_list => |payload| {
-            try root.encode_TARemainingInfoList(b, payload);
+            try internal.encode_TARemainingInfoList(b, payload);
         },
     }
 }
@@ -265,7 +283,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!UEContextModificationRespon
         0 => {
             if (b.encoding == .aper) b.alignToByte();
             var val_tmp: root.GNB_CU_UE_F1AP_ID = undefined;
-            val_tmp = try root.decode_GNB_CU_UE_F1AP_ID(b);
+            val_tmp = try internal.decode_GNB_CU_UE_F1AP_ID(b);
             const ptr = try b.create(root.GNB_CU_UE_F1AP_ID);
             ptr.* = val_tmp;
             return .{ .gnb_cu_ue_f1_ap_id = ptr };
@@ -273,7 +291,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!UEContextModificationRespon
         1 => {
             if (b.encoding == .aper) b.alignToByte();
             var val_tmp: root.GNB_DU_UE_F1AP_ID = undefined;
-            val_tmp = try root.decode_GNB_DU_UE_F1AP_ID(b);
+            val_tmp = try internal.decode_GNB_DU_UE_F1AP_ID(b);
             const ptr = try b.create(root.GNB_DU_UE_F1AP_ID);
             ptr.* = val_tmp;
             return .{ .gnb_du_ue_f1_ap_id = ptr };
@@ -281,7 +299,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!UEContextModificationRespon
         2 => {
             if (b.encoding == .aper) b.alignToByte();
             var val_tmp: root.ResourceCoordinationTransferContainer = undefined;
-            val_tmp = try root.decode_ResourceCoordinationTransferContainer(b);
+            val_tmp = try internal.decode_ResourceCoordinationTransferContainer(b);
             const ptr = try b.create(root.ResourceCoordinationTransferContainer);
             ptr.* = val_tmp;
             return .{ .resource_coordination_transfer_container = ptr };
@@ -289,7 +307,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!UEContextModificationRespon
         3 => {
             if (b.encoding == .aper) b.alignToByte();
             var val_tmp: root.DUtoCURRCInformation = undefined;
-            val_tmp = try root.decode_DUtoCURRCInformation(b);
+            val_tmp = try internal.decode_DUtoCURRCInformation(b);
             const ptr = try b.create(root.DUtoCURRCInformation);
             ptr.* = val_tmp;
             return .{ .d_uto_currc_information = ptr };
@@ -297,7 +315,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!UEContextModificationRespon
         4 => {
             if (b.encoding == .aper) b.alignToByte();
             var val_tmp: root.DRBs_SetupMod_List = undefined;
-            val_tmp = try root.decode_DRBs_SetupMod_List(b);
+            val_tmp = try internal.decode_DRBs_SetupMod_List(b);
             const ptr = try b.create(root.DRBs_SetupMod_List);
             ptr.* = val_tmp;
             return .{ .dr_bs_setup_mod_list = ptr };
@@ -305,7 +323,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!UEContextModificationRespon
         5 => {
             if (b.encoding == .aper) b.alignToByte();
             var val_tmp: root.DRBs_Modified_List = undefined;
-            val_tmp = try root.decode_DRBs_Modified_List(b);
+            val_tmp = try internal.decode_DRBs_Modified_List(b);
             const ptr = try b.create(root.DRBs_Modified_List);
             ptr.* = val_tmp;
             return .{ .dr_bs_modified_list = ptr };
@@ -313,7 +331,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!UEContextModificationRespon
         6 => {
             if (b.encoding == .aper) b.alignToByte();
             var val_tmp: root.SRBs_FailedToBeSetupMod_List = undefined;
-            val_tmp = try root.decode_SRBs_FailedToBeSetupMod_List(b);
+            val_tmp = try internal.decode_SRBs_FailedToBeSetupMod_List(b);
             const ptr = try b.create(root.SRBs_FailedToBeSetupMod_List);
             ptr.* = val_tmp;
             return .{ .sr_bs_failed_to_be_setup_mod_list = ptr };
@@ -321,7 +339,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!UEContextModificationRespon
         7 => {
             if (b.encoding == .aper) b.alignToByte();
             var val_tmp: root.DRBs_FailedToBeSetupMod_List = undefined;
-            val_tmp = try root.decode_DRBs_FailedToBeSetupMod_List(b);
+            val_tmp = try internal.decode_DRBs_FailedToBeSetupMod_List(b);
             const ptr = try b.create(root.DRBs_FailedToBeSetupMod_List);
             ptr.* = val_tmp;
             return .{ .dr_bs_failed_to_be_setup_mod_list = ptr };
@@ -329,7 +347,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!UEContextModificationRespon
         8 => {
             if (b.encoding == .aper) b.alignToByte();
             var val_tmp: root.SCell_FailedtoSetupMod_List = undefined;
-            val_tmp = try root.decode_SCell_FailedtoSetupMod_List(b);
+            val_tmp = try internal.decode_SCell_FailedtoSetupMod_List(b);
             const ptr = try b.create(root.SCell_FailedtoSetupMod_List);
             ptr.* = val_tmp;
             return .{ .s_cell_failedto_setup_mod_list = ptr };
@@ -337,7 +355,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!UEContextModificationRespon
         9 => {
             if (b.encoding == .aper) b.alignToByte();
             var val_tmp: root.DRBs_FailedToBeModified_List = undefined;
-            val_tmp = try root.decode_DRBs_FailedToBeModified_List(b);
+            val_tmp = try internal.decode_DRBs_FailedToBeModified_List(b);
             const ptr = try b.create(root.DRBs_FailedToBeModified_List);
             ptr.* = val_tmp;
             return .{ .dr_bs_failed_to_be_modified_list = ptr };
@@ -345,7 +363,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!UEContextModificationRespon
         10 => {
             if (b.encoding == .aper) b.alignToByte();
             var val_tmp: root.InactivityMonitoringResponse = undefined;
-            val_tmp = try root.decode_InactivityMonitoringResponse(b);
+            val_tmp = try internal.decode_InactivityMonitoringResponse(b);
             const ptr = try b.create(root.InactivityMonitoringResponse);
             ptr.* = val_tmp;
             return .{ .inactivity_monitoring_response = ptr };
@@ -353,7 +371,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!UEContextModificationRespon
         11 => {
             if (b.encoding == .aper) b.alignToByte();
             var val_tmp: root.CriticalityDiagnostics = undefined;
-            val_tmp = try root.decode_CriticalityDiagnostics(b);
+            val_tmp = try internal.decode_CriticalityDiagnostics(b);
             const ptr = try b.create(root.CriticalityDiagnostics);
             ptr.* = val_tmp;
             return .{ .criticality_diagnostics = ptr };
@@ -361,7 +379,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!UEContextModificationRespon
         12 => {
             if (b.encoding == .aper) b.alignToByte();
             var val_tmp: root.C_RNTI = undefined;
-            val_tmp = try root.decode_C_RNTI(b);
+            val_tmp = try internal.decode_C_RNTI(b);
             const ptr = try b.create(root.C_RNTI);
             ptr.* = val_tmp;
             return .{ .c_rnti = ptr };
@@ -369,7 +387,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!UEContextModificationRespon
         13 => {
             if (b.encoding == .aper) b.alignToByte();
             var val_tmp: root.Associated_SCell_List = undefined;
-            val_tmp = try root.decode_Associated_SCell_List(b);
+            val_tmp = try internal.decode_Associated_SCell_List(b);
             const ptr = try b.create(root.Associated_SCell_List);
             ptr.* = val_tmp;
             return .{ .associated_s_cell_list = ptr };
@@ -377,7 +395,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!UEContextModificationRespon
         14 => {
             if (b.encoding == .aper) b.alignToByte();
             var val_tmp: root.SRBs_SetupMod_List = undefined;
-            val_tmp = try root.decode_SRBs_SetupMod_List(b);
+            val_tmp = try internal.decode_SRBs_SetupMod_List(b);
             const ptr = try b.create(root.SRBs_SetupMod_List);
             ptr.* = val_tmp;
             return .{ .sr_bs_setup_mod_list = ptr };
@@ -385,7 +403,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!UEContextModificationRespon
         15 => {
             if (b.encoding == .aper) b.alignToByte();
             var val_tmp: root.SRBs_Modified_List = undefined;
-            val_tmp = try root.decode_SRBs_Modified_List(b);
+            val_tmp = try internal.decode_SRBs_Modified_List(b);
             const ptr = try b.create(root.SRBs_Modified_List);
             ptr.* = val_tmp;
             return .{ .sr_bs_modified_list = ptr };
@@ -393,7 +411,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!UEContextModificationRespon
         16 => {
             if (b.encoding == .aper) b.alignToByte();
             var val_tmp: root.FullConfiguration = undefined;
-            val_tmp = try root.decode_FullConfiguration(b);
+            val_tmp = try internal.decode_FullConfiguration(b);
             const ptr = try b.create(root.FullConfiguration);
             ptr.* = val_tmp;
             return .{ .full_configuration = ptr };
@@ -401,7 +419,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!UEContextModificationRespon
         17 => {
             if (b.encoding == .aper) b.alignToByte();
             var val_tmp: root.BHChannels_SetupMod_List = undefined;
-            val_tmp = try root.decode_BHChannels_SetupMod_List(b);
+            val_tmp = try internal.decode_BHChannels_SetupMod_List(b);
             const ptr = try b.create(root.BHChannels_SetupMod_List);
             ptr.* = val_tmp;
             return .{ .bh_channels_setup_mod_list = ptr };
@@ -409,7 +427,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!UEContextModificationRespon
         18 => {
             if (b.encoding == .aper) b.alignToByte();
             var val_tmp: root.BHChannels_Modified_List = undefined;
-            val_tmp = try root.decode_BHChannels_Modified_List(b);
+            val_tmp = try internal.decode_BHChannels_Modified_List(b);
             const ptr = try b.create(root.BHChannels_Modified_List);
             ptr.* = val_tmp;
             return .{ .bh_channels_modified_list = ptr };
@@ -417,7 +435,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!UEContextModificationRespon
         19 => {
             if (b.encoding == .aper) b.alignToByte();
             var val_tmp: root.BHChannels_FailedToBeSetupMod_List = undefined;
-            val_tmp = try root.decode_BHChannels_FailedToBeSetupMod_List(b);
+            val_tmp = try internal.decode_BHChannels_FailedToBeSetupMod_List(b);
             const ptr = try b.create(root.BHChannels_FailedToBeSetupMod_List);
             ptr.* = val_tmp;
             return .{ .bh_channels_failed_to_be_setup_mod_list = ptr };
@@ -425,7 +443,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!UEContextModificationRespon
         20 => {
             if (b.encoding == .aper) b.alignToByte();
             var val_tmp: root.BHChannels_FailedToBeModified_List = undefined;
-            val_tmp = try root.decode_BHChannels_FailedToBeModified_List(b);
+            val_tmp = try internal.decode_BHChannels_FailedToBeModified_List(b);
             const ptr = try b.create(root.BHChannels_FailedToBeModified_List);
             ptr.* = val_tmp;
             return .{ .bh_channels_failed_to_be_modified_list = ptr };
@@ -433,7 +451,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!UEContextModificationRespon
         21 => {
             if (b.encoding == .aper) b.alignToByte();
             var val_tmp: root.SLDRBs_SetupMod_List = undefined;
-            val_tmp = try root.decode_SLDRBs_SetupMod_List(b);
+            val_tmp = try internal.decode_SLDRBs_SetupMod_List(b);
             const ptr = try b.create(root.SLDRBs_SetupMod_List);
             ptr.* = val_tmp;
             return .{ .sldr_bs_setup_mod_list = ptr };
@@ -441,7 +459,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!UEContextModificationRespon
         22 => {
             if (b.encoding == .aper) b.alignToByte();
             var val_tmp: root.SLDRBs_Modified_List = undefined;
-            val_tmp = try root.decode_SLDRBs_Modified_List(b);
+            val_tmp = try internal.decode_SLDRBs_Modified_List(b);
             const ptr = try b.create(root.SLDRBs_Modified_List);
             ptr.* = val_tmp;
             return .{ .sldr_bs_modified_list = ptr };
@@ -449,7 +467,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!UEContextModificationRespon
         23 => {
             if (b.encoding == .aper) b.alignToByte();
             var val_tmp: root.SLDRBs_FailedToBeSetupMod_List = undefined;
-            val_tmp = try root.decode_SLDRBs_FailedToBeSetupMod_List(b);
+            val_tmp = try internal.decode_SLDRBs_FailedToBeSetupMod_List(b);
             const ptr = try b.create(root.SLDRBs_FailedToBeSetupMod_List);
             ptr.* = val_tmp;
             return .{ .sldr_bs_failed_to_be_setup_mod_list = ptr };
@@ -457,7 +475,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!UEContextModificationRespon
         24 => {
             if (b.encoding == .aper) b.alignToByte();
             var val_tmp: root.SLDRBs_FailedToBeModified_List = undefined;
-            val_tmp = try root.decode_SLDRBs_FailedToBeModified_List(b);
+            val_tmp = try internal.decode_SLDRBs_FailedToBeModified_List(b);
             const ptr = try b.create(root.SLDRBs_FailedToBeModified_List);
             ptr.* = val_tmp;
             return .{ .sldr_bs_failed_to_be_modified_list = ptr };
@@ -465,7 +483,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!UEContextModificationRespon
         25 => {
             if (b.encoding == .aper) b.alignToByte();
             var val_tmp: root.NRCGI = undefined;
-            val_tmp = try root.decode_NRCGI(b);
+            val_tmp = try internal.decode_NRCGI(b);
             const ptr = try b.create(root.NRCGI);
             ptr.* = val_tmp;
             return .{ .nrcgi = ptr };
@@ -473,7 +491,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!UEContextModificationRespon
         26 => {
             if (b.encoding == .aper) b.alignToByte();
             var val_tmp: root.SCGActivationStatus = undefined;
-            val_tmp = try root.decode_SCGActivationStatus(b);
+            val_tmp = try internal.decode_SCGActivationStatus(b);
             const ptr = try b.create(root.SCGActivationStatus);
             ptr.* = val_tmp;
             return .{ .scg_activation_status = ptr };
@@ -481,7 +499,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!UEContextModificationRespon
         27 => {
             if (b.encoding == .aper) b.alignToByte();
             var val_tmp: root.UuRLCChannelSetupList = undefined;
-            val_tmp = try root.decode_UuRLCChannelSetupList(b);
+            val_tmp = try internal.decode_UuRLCChannelSetupList(b);
             const ptr = try b.create(root.UuRLCChannelSetupList);
             ptr.* = val_tmp;
             return .{ .uu_rlc_channel_setup_list = ptr };
@@ -489,7 +507,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!UEContextModificationRespon
         28 => {
             if (b.encoding == .aper) b.alignToByte();
             var val_tmp: root.UuRLCChannelFailedToBeSetupList = undefined;
-            val_tmp = try root.decode_UuRLCChannelFailedToBeSetupList(b);
+            val_tmp = try internal.decode_UuRLCChannelFailedToBeSetupList(b);
             const ptr = try b.create(root.UuRLCChannelFailedToBeSetupList);
             ptr.* = val_tmp;
             return .{ .uu_rlc_channel_failed_to_be_setup_list = ptr };
@@ -497,7 +515,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!UEContextModificationRespon
         29 => {
             if (b.encoding == .aper) b.alignToByte();
             var val_tmp: root.UuRLCChannelModifiedList = undefined;
-            val_tmp = try root.decode_UuRLCChannelModifiedList(b);
+            val_tmp = try internal.decode_UuRLCChannelModifiedList(b);
             const ptr = try b.create(root.UuRLCChannelModifiedList);
             ptr.* = val_tmp;
             return .{ .uu_rlc_channel_modified_list = ptr };
@@ -505,7 +523,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!UEContextModificationRespon
         30 => {
             if (b.encoding == .aper) b.alignToByte();
             var val_tmp: root.UuRLCChannelFailedToBeModifiedList = undefined;
-            val_tmp = try root.decode_UuRLCChannelFailedToBeModifiedList(b);
+            val_tmp = try internal.decode_UuRLCChannelFailedToBeModifiedList(b);
             const ptr = try b.create(root.UuRLCChannelFailedToBeModifiedList);
             ptr.* = val_tmp;
             return .{ .uu_rlc_channel_failed_to_be_modified_list = ptr };
@@ -513,7 +531,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!UEContextModificationRespon
         31 => {
             if (b.encoding == .aper) b.alignToByte();
             var val_tmp: root.PC5RLCChannelSetupList = undefined;
-            val_tmp = try root.decode_PC5RLCChannelSetupList(b);
+            val_tmp = try internal.decode_PC5RLCChannelSetupList(b);
             const ptr = try b.create(root.PC5RLCChannelSetupList);
             ptr.* = val_tmp;
             return .{ .pc5_rlc_channel_setup_list = ptr };
@@ -521,7 +539,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!UEContextModificationRespon
         32 => {
             if (b.encoding == .aper) b.alignToByte();
             var val_tmp: root.PC5RLCChannelFailedToBeSetupList = undefined;
-            val_tmp = try root.decode_PC5RLCChannelFailedToBeSetupList(b);
+            val_tmp = try internal.decode_PC5RLCChannelFailedToBeSetupList(b);
             const ptr = try b.create(root.PC5RLCChannelFailedToBeSetupList);
             ptr.* = val_tmp;
             return .{ .pc5_rlc_channel_failed_to_be_setup_list = ptr };
@@ -529,7 +547,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!UEContextModificationRespon
         33 => {
             if (b.encoding == .aper) b.alignToByte();
             var val_tmp: root.PC5RLCChannelModifiedList = undefined;
-            val_tmp = try root.decode_PC5RLCChannelModifiedList(b);
+            val_tmp = try internal.decode_PC5RLCChannelModifiedList(b);
             const ptr = try b.create(root.PC5RLCChannelModifiedList);
             ptr.* = val_tmp;
             return .{ .pc5_rlc_channel_modified_list = ptr };
@@ -537,7 +555,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!UEContextModificationRespon
         34 => {
             if (b.encoding == .aper) b.alignToByte();
             var val_tmp: root.PC5RLCChannelFailedToBeModifiedList = undefined;
-            val_tmp = try root.decode_PC5RLCChannelFailedToBeModifiedList(b);
+            val_tmp = try internal.decode_PC5RLCChannelFailedToBeModifiedList(b);
             const ptr = try b.create(root.PC5RLCChannelFailedToBeModifiedList);
             ptr.* = val_tmp;
             return .{ .pc5_rlc_channel_failed_to_be_modified_list = ptr };
@@ -545,7 +563,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!UEContextModificationRespon
         35 => {
             if (b.encoding == .aper) b.alignToByte();
             var val_tmp: root.SDTBearerConfigurationInfo = undefined;
-            val_tmp = try root.decode_SDTBearerConfigurationInfo(b);
+            val_tmp = try internal.decode_SDTBearerConfigurationInfo(b);
             const ptr = try b.create(root.SDTBearerConfigurationInfo);
             ptr.* = val_tmp;
             return .{ .sdt_bearer_configuration_info = ptr };
@@ -553,7 +571,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!UEContextModificationRespon
         36 => {
             if (b.encoding == .aper) b.alignToByte();
             var val_tmp: root.UE_MulticastMRBs_Setup_List = undefined;
-            val_tmp = try root.decode_UE_MulticastMRBs_Setup_List(b);
+            val_tmp = try internal.decode_UE_MulticastMRBs_Setup_List(b);
             const ptr = try b.create(root.UE_MulticastMRBs_Setup_List);
             ptr.* = val_tmp;
             return .{ .ue_multicast_mr_bs_setup_list = ptr };
@@ -561,7 +579,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!UEContextModificationRespon
         37 => {
             if (b.encoding == .aper) b.alignToByte();
             var val_tmp: root.ServingCellMO_encoded_in_CGC_List = undefined;
-            val_tmp = try root.decode_ServingCellMO_encoded_in_CGC_List(b);
+            val_tmp = try internal.decode_ServingCellMO_encoded_in_CGC_List(b);
             const ptr = try b.create(root.ServingCellMO_encoded_in_CGC_List);
             ptr.* = val_tmp;
             return .{ .serving_cell_mo_encoded_in_cgc_list = ptr };
@@ -569,7 +587,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!UEContextModificationRespon
         38 => {
             if (b.encoding == .aper) b.alignToByte();
             var val_tmp: root.DedicatedSIDeliveryIndication = undefined;
-            val_tmp = try root.decode_DedicatedSIDeliveryIndication(b);
+            val_tmp = try internal.decode_DedicatedSIDeliveryIndication(b);
             const ptr = try b.create(root.DedicatedSIDeliveryIndication);
             ptr.* = val_tmp;
             return .{ .dedicated_si_delivery_indication = ptr };
@@ -577,7 +595,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!UEContextModificationRespon
         39 => {
             if (b.encoding == .aper) b.alignToByte();
             var val_tmp: root.Configured_BWP_List = undefined;
-            val_tmp = try root.decode_Configured_BWP_List(b);
+            val_tmp = try internal.decode_Configured_BWP_List(b);
             const ptr = try b.create(root.Configured_BWP_List);
             ptr.* = val_tmp;
             return .{ .configured_bwp_list = ptr };
@@ -585,7 +603,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!UEContextModificationRespon
         40 => {
             if (b.encoding == .aper) b.alignToByte();
             var val_tmp: root.EarlySyncInformation = undefined;
-            val_tmp = try root.decode_EarlySyncInformation(b);
+            val_tmp = try internal.decode_EarlySyncInformation(b);
             const ptr = try b.create(root.EarlySyncInformation);
             ptr.* = val_tmp;
             return .{ .early_sync_information = ptr };
@@ -593,7 +611,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!UEContextModificationRespon
         41 => {
             if (b.encoding == .aper) b.alignToByte();
             var val_tmp: root.LTMConfiguration = undefined;
-            val_tmp = try root.decode_LTMConfiguration(b);
+            val_tmp = try internal.decode_LTMConfiguration(b);
             const ptr = try b.create(root.LTMConfiguration);
             ptr.* = val_tmp;
             return .{ .ltm_configuration = ptr };
@@ -601,7 +619,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!UEContextModificationRespon
         42 => {
             if (b.encoding == .aper) b.alignToByte();
             var val_tmp: root.S_CPAC_Configuration = undefined;
-            val_tmp = try root.decode_S_CPAC_Configuration(b);
+            val_tmp = try internal.decode_S_CPAC_Configuration(b);
             const ptr = try b.create(root.S_CPAC_Configuration);
             ptr.* = val_tmp;
             return .{ .s_cpac_configuration = ptr };
@@ -609,7 +627,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!UEContextModificationRespon
         43 => {
             if (b.encoding == .aper) b.alignToByte();
             var val_tmp: root.TARemainingInfoList = undefined;
-            val_tmp = try root.decode_TARemainingInfoList(b);
+            val_tmp = try internal.decode_TARemainingInfoList(b);
             const ptr = try b.create(root.TARemainingInfoList);
             ptr.* = val_tmp;
             return .{ .ta_remaining_info_list = ptr };

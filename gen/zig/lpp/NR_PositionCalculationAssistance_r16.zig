@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // NR_PositionCalculationAssistance_r16 is a SEQUENCE type
 pub const NR_PositionCalculationAssistance_r16 = struct {
@@ -25,20 +26,37 @@ pub const NR_PositionCalculationAssistance_r16 = struct {
     unknown_extension_raw: runtime.BitString = .{},
     pub fn useTypedExtensions(self: *@This()) void { self.unknown_extension_raw = .{}; }
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
@@ -65,21 +83,21 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const NR_PositionCalculationAssistanc
         b.setPath("NR_PositionCalculationAssistance_r16.nr-TRP-LocationInfo-r16");
         if (v.nr_trp_location_info_r16) |*val| {
             runtime.ignore(val);
-            try root.encode_NR_TRP_LocationInfo_r16(b, &val.*);
+            try internal.encode_NR_TRP_LocationInfo_r16(b, &val.*);
         }
     }
     if (v.nr_dl_prs_beam_info_r16 != null) {
         b.setPath("NR_PositionCalculationAssistance_r16.nr-DL-PRS-BeamInfo-r16");
         if (v.nr_dl_prs_beam_info_r16) |*val| {
             runtime.ignore(val);
-            try root.encode_NR_DL_PRS_BeamInfo_r16(b, &val.*);
+            try internal.encode_NR_DL_PRS_BeamInfo_r16(b, &val.*);
         }
     }
     if (v.nr_rtd_info_r16 != null) {
         b.setPath("NR_PositionCalculationAssistance_r16.nr-RTD-Info-r16");
         if (v.nr_rtd_info_r16) |*val| {
             runtime.ignore(val);
-            try root.encode_NR_RTD_Info_r16(b, &val.*);
+            try internal.encode_NR_RTD_Info_r16(b, &val.*);
         }
     }
     if (has_extensions) {
@@ -111,21 +129,21 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const NR_PositionCalculationAssistanc
                 group_payload_0.setPath("NR_PositionCalculationAssistance_r16.nr-TRP-BeamAntennaInfo-r17");
                 if (v.nr_trp_beam_antenna_info_r17) |*val| {
                     runtime.ignore(val);
-                    try root.encode_NR_TRP_BeamAntennaInfo_r17(group_payload_0, &val.*);
+                    try internal.encode_NR_TRP_BeamAntennaInfo_r17(group_payload_0, &val.*);
                 }
             }
             if (v.nr_dl_prs_expected_los_nlos_assistance_r17 != null) {
                 group_payload_0.setPath("NR_PositionCalculationAssistance_r16.nr-DL-PRS-Expected-LOS-NLOS-Assistance-r17");
                 if (v.nr_dl_prs_expected_los_nlos_assistance_r17) |*val| {
                     runtime.ignore(val);
-                    try root.encode_NR_DL_PRS_ExpectedLOS_NLOS_Assistance_r17(group_payload_0, &val.*);
+                    try internal.encode_NR_DL_PRS_ExpectedLOS_NLOS_Assistance_r17(group_payload_0, &val.*);
                 }
             }
             if (v.nr_dl_prs_trp_teg_info_r17 != null) {
                 group_payload_0.setPath("NR_PositionCalculationAssistance_r16.nr-DL-PRS-TRP-TEG-Info-r17");
                 if (v.nr_dl_prs_trp_teg_info_r17) |*val| {
                     runtime.ignore(val);
-                    try root.encode_NR_DL_PRS_TRP_TEG_Info_r17(group_payload_0, &val.*);
+                    try internal.encode_NR_DL_PRS_TRP_TEG_Info_r17(group_payload_0, &val.*);
                 }
             }
             const _group_bytes = group_payload_0.bytes();
@@ -153,56 +171,56 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const NR_PositionCalculationAssistanc
                 group_payload_1.setPath("NR_PositionCalculationAssistance_r16.nr-IntegrityServiceParameters-r18");
                 if (v.nr_integrity_service_parameters_r18) |*val| {
                     runtime.ignore(val);
-                    try root.encode_NR_IntegrityServiceParameters_r18(group_payload_1, &val.*);
+                    try internal.encode_NR_IntegrityServiceParameters_r18(group_payload_1, &val.*);
                 }
             }
             if (v.nr_integrity_service_alert_r18 != null) {
                 group_payload_1.setPath("NR_PositionCalculationAssistance_r16.nr-IntegrityServiceAlert-r18");
                 if (v.nr_integrity_service_alert_r18) |*val| {
                     runtime.ignore(val);
-                    try root.encode_NR_IntegrityServiceAlert_r18(group_payload_1, &val.*);
+                    try internal.encode_NR_IntegrityServiceAlert_r18(group_payload_1, &val.*);
                 }
             }
             if (v.nr_integrity_risk_parameters_r18 != null) {
                 group_payload_1.setPath("NR_PositionCalculationAssistance_r16.nr-IntegrityRiskParameters-r18");
                 if (v.nr_integrity_risk_parameters_r18) |*val| {
                     runtime.ignore(val);
-                    try root.encode_NR_IntegrityRiskParameters_r18(group_payload_1, &val.*);
+                    try internal.encode_NR_IntegrityRiskParameters_r18(group_payload_1, &val.*);
                 }
             }
             if (v.nr_integrity_parameters_trp_location_info_r18 != null) {
                 group_payload_1.setPath("NR_PositionCalculationAssistance_r16.nr-IntegrityParametersTRP-LocationInfo-r18");
                 if (v.nr_integrity_parameters_trp_location_info_r18) |*val| {
                     runtime.ignore(val);
-                    try root.encode_NR_IntegrityParametersTRP_LocationInfo_r18(group_payload_1, &val.*);
+                    try internal.encode_NR_IntegrityParametersTRP_LocationInfo_r18(group_payload_1, &val.*);
                 }
             }
             if (v.nr_integrity_parameters_dl_prs_beam_info_r18 != null) {
                 group_payload_1.setPath("NR_PositionCalculationAssistance_r16.nr-IntegrityParametersDL-PRS-BeamInfo-r18");
                 if (v.nr_integrity_parameters_dl_prs_beam_info_r18) |*val| {
                     runtime.ignore(val);
-                    try root.encode_NR_IntegrityParametersDL_PRS_BeamInfo_r18(group_payload_1, &val.*);
+                    try internal.encode_NR_IntegrityParametersDL_PRS_BeamInfo_r18(group_payload_1, &val.*);
                 }
             }
             if (v.nr_integrity_parameters_rtd_info_r18 != null) {
                 group_payload_1.setPath("NR_PositionCalculationAssistance_r16.nr-IntegrityParametersRTD-Info-r18");
                 if (v.nr_integrity_parameters_rtd_info_r18) |*val| {
                     runtime.ignore(val);
-                    try root.encode_NR_IntegrityParametersRTD_Info_r18(group_payload_1, &val.*);
+                    try internal.encode_NR_IntegrityParametersRTD_Info_r18(group_payload_1, &val.*);
                 }
             }
             if (v.nr_integrity_parameters_trp_beam_antenna_info_r18 != null) {
                 group_payload_1.setPath("NR_PositionCalculationAssistance_r16.nr-IntegrityParametersTRP-BeamAntennaInfo-r18");
                 if (v.nr_integrity_parameters_trp_beam_antenna_info_r18) |*val| {
                     runtime.ignore(val);
-                    try root.encode_NR_IntegrityParametersTRP_BeamAntennaInfo_r18(group_payload_1, &val.*);
+                    try internal.encode_NR_IntegrityParametersTRP_BeamAntennaInfo_r18(group_payload_1, &val.*);
                 }
             }
             if (v.nr_pru_dl_info_r18 != null) {
                 group_payload_1.setPath("NR_PositionCalculationAssistance_r16.nr-PRU-DL-Info-r18");
                 if (v.nr_pru_dl_info_r18) |*val| {
                     runtime.ignore(val);
-                    try root.encode_NR_PRU_DL_Info_r18(group_payload_1, &val.*);
+                    try internal.encode_NR_PRU_DL_Info_r18(group_payload_1, &val.*);
                 }
             }
             const _group_bytes = group_payload_1.bytes();
@@ -223,7 +241,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const NR_PositionCalculationAssistanc
                 group_payload_2.setPath("NR_PositionCalculationAssistance_r16.nr-TRP-LocationInfo-Implicit-r19");
                 if (v.nr_trp_location_info_implicit_r19) |*val| {
                     runtime.ignore(val);
-                    try root.encode_NR_TRP_LocationInfo_Implicit_r19(group_payload_2, &val.*);
+                    try internal.encode_NR_TRP_LocationInfo_Implicit_r19(group_payload_2, &val.*);
                 }
             }
             const _group_bytes = group_payload_2.bytes();
@@ -256,19 +274,19 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!NR_PositionCalculationAssis
     const _p_2 = try b.decodeBoolean();
     if (_p_0) {
         b.setPath("NR_PositionCalculationAssistance_r16.nr-TRP-LocationInfo-r16");
-        v.nr_trp_location_info_r16 = try root.decode_NR_TRP_LocationInfo_r16(b);
+        v.nr_trp_location_info_r16 = try internal.decode_NR_TRP_LocationInfo_r16(b);
     } else {
         v.nr_trp_location_info_r16 = null;
     }
     if (_p_1) {
         b.setPath("NR_PositionCalculationAssistance_r16.nr-DL-PRS-BeamInfo-r16");
-        v.nr_dl_prs_beam_info_r16 = try root.decode_NR_DL_PRS_BeamInfo_r16(b);
+        v.nr_dl_prs_beam_info_r16 = try internal.decode_NR_DL_PRS_BeamInfo_r16(b);
     } else {
         v.nr_dl_prs_beam_info_r16 = null;
     }
     if (_p_2) {
         b.setPath("NR_PositionCalculationAssistance_r16.nr-RTD-Info-r16");
-        v.nr_rtd_info_r16 = try root.decode_NR_RTD_Info_r16(b);
+        v.nr_rtd_info_r16 = try internal.decode_NR_RTD_Info_r16(b);
     } else {
         v.nr_rtd_info_r16 = null;
     }
@@ -312,19 +330,19 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!NR_PositionCalculationAssis
                     const p_2 = try payload.decodeBoolean();
                     if (p_0) {
                         payload.setPath("NR_PositionCalculationAssistance_r16.nr-TRP-BeamAntennaInfo-r17");
-                        v.nr_trp_beam_antenna_info_r17 = try root.decode_NR_TRP_BeamAntennaInfo_r17(payload);
+                        v.nr_trp_beam_antenna_info_r17 = try internal.decode_NR_TRP_BeamAntennaInfo_r17(payload);
                     } else {
                         v.nr_trp_beam_antenna_info_r17 = null;
                     }
                     if (p_1) {
                         payload.setPath("NR_PositionCalculationAssistance_r16.nr-DL-PRS-Expected-LOS-NLOS-Assistance-r17");
-                        v.nr_dl_prs_expected_los_nlos_assistance_r17 = try root.decode_NR_DL_PRS_ExpectedLOS_NLOS_Assistance_r17(payload);
+                        v.nr_dl_prs_expected_los_nlos_assistance_r17 = try internal.decode_NR_DL_PRS_ExpectedLOS_NLOS_Assistance_r17(payload);
                     } else {
                         v.nr_dl_prs_expected_los_nlos_assistance_r17 = null;
                     }
                     if (p_2) {
                         payload.setPath("NR_PositionCalculationAssistance_r16.nr-DL-PRS-TRP-TEG-Info-r17");
-                        v.nr_dl_prs_trp_teg_info_r17 = try root.decode_NR_DL_PRS_TRP_TEG_Info_r17(payload);
+                        v.nr_dl_prs_trp_teg_info_r17 = try internal.decode_NR_DL_PRS_TRP_TEG_Info_r17(payload);
                     } else {
                         v.nr_dl_prs_trp_teg_info_r17 = null;
                     }
@@ -340,49 +358,49 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!NR_PositionCalculationAssis
                     const p_7 = try payload.decodeBoolean();
                     if (p_0) {
                         payload.setPath("NR_PositionCalculationAssistance_r16.nr-IntegrityServiceParameters-r18");
-                        v.nr_integrity_service_parameters_r18 = try root.decode_NR_IntegrityServiceParameters_r18(payload);
+                        v.nr_integrity_service_parameters_r18 = try internal.decode_NR_IntegrityServiceParameters_r18(payload);
                     } else {
                         v.nr_integrity_service_parameters_r18 = null;
                     }
                     if (p_1) {
                         payload.setPath("NR_PositionCalculationAssistance_r16.nr-IntegrityServiceAlert-r18");
-                        v.nr_integrity_service_alert_r18 = try root.decode_NR_IntegrityServiceAlert_r18(payload);
+                        v.nr_integrity_service_alert_r18 = try internal.decode_NR_IntegrityServiceAlert_r18(payload);
                     } else {
                         v.nr_integrity_service_alert_r18 = null;
                     }
                     if (p_2) {
                         payload.setPath("NR_PositionCalculationAssistance_r16.nr-IntegrityRiskParameters-r18");
-                        v.nr_integrity_risk_parameters_r18 = try root.decode_NR_IntegrityRiskParameters_r18(payload);
+                        v.nr_integrity_risk_parameters_r18 = try internal.decode_NR_IntegrityRiskParameters_r18(payload);
                     } else {
                         v.nr_integrity_risk_parameters_r18 = null;
                     }
                     if (p_3) {
                         payload.setPath("NR_PositionCalculationAssistance_r16.nr-IntegrityParametersTRP-LocationInfo-r18");
-                        v.nr_integrity_parameters_trp_location_info_r18 = try root.decode_NR_IntegrityParametersTRP_LocationInfo_r18(payload);
+                        v.nr_integrity_parameters_trp_location_info_r18 = try internal.decode_NR_IntegrityParametersTRP_LocationInfo_r18(payload);
                     } else {
                         v.nr_integrity_parameters_trp_location_info_r18 = null;
                     }
                     if (p_4) {
                         payload.setPath("NR_PositionCalculationAssistance_r16.nr-IntegrityParametersDL-PRS-BeamInfo-r18");
-                        v.nr_integrity_parameters_dl_prs_beam_info_r18 = try root.decode_NR_IntegrityParametersDL_PRS_BeamInfo_r18(payload);
+                        v.nr_integrity_parameters_dl_prs_beam_info_r18 = try internal.decode_NR_IntegrityParametersDL_PRS_BeamInfo_r18(payload);
                     } else {
                         v.nr_integrity_parameters_dl_prs_beam_info_r18 = null;
                     }
                     if (p_5) {
                         payload.setPath("NR_PositionCalculationAssistance_r16.nr-IntegrityParametersRTD-Info-r18");
-                        v.nr_integrity_parameters_rtd_info_r18 = try root.decode_NR_IntegrityParametersRTD_Info_r18(payload);
+                        v.nr_integrity_parameters_rtd_info_r18 = try internal.decode_NR_IntegrityParametersRTD_Info_r18(payload);
                     } else {
                         v.nr_integrity_parameters_rtd_info_r18 = null;
                     }
                     if (p_6) {
                         payload.setPath("NR_PositionCalculationAssistance_r16.nr-IntegrityParametersTRP-BeamAntennaInfo-r18");
-                        v.nr_integrity_parameters_trp_beam_antenna_info_r18 = try root.decode_NR_IntegrityParametersTRP_BeamAntennaInfo_r18(payload);
+                        v.nr_integrity_parameters_trp_beam_antenna_info_r18 = try internal.decode_NR_IntegrityParametersTRP_BeamAntennaInfo_r18(payload);
                     } else {
                         v.nr_integrity_parameters_trp_beam_antenna_info_r18 = null;
                     }
                     if (p_7) {
                         payload.setPath("NR_PositionCalculationAssistance_r16.nr-PRU-DL-Info-r18");
-                        v.nr_pru_dl_info_r18 = try root.decode_NR_PRU_DL_Info_r18(payload);
+                        v.nr_pru_dl_info_r18 = try internal.decode_NR_PRU_DL_Info_r18(payload);
                     } else {
                         v.nr_pru_dl_info_r18 = null;
                     }
@@ -391,7 +409,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!NR_PositionCalculationAssis
                     const p_0 = try payload.decodeBoolean();
                     if (p_0) {
                         payload.setPath("NR_PositionCalculationAssistance_r16.nr-TRP-LocationInfo-Implicit-r19");
-                        v.nr_trp_location_info_implicit_r19 = try root.decode_NR_TRP_LocationInfo_Implicit_r19(payload);
+                        v.nr_trp_location_info_implicit_r19 = try internal.decode_NR_TRP_LocationInfo_Implicit_r19(payload);
                     } else {
                         v.nr_trp_location_info_implicit_r19 = null;
                     }

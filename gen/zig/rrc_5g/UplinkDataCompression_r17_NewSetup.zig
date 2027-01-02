@@ -3,26 +3,47 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
+
+pub const UplinkDataCompression_r17_NewSetup_BufferSize_r17 = enum(i64) { kbyte2 = 0, kbyte4 = 1, kbyte8 = 2, spare1 = 3, };
+pub const UplinkDataCompression_r17_NewSetup_Dictionary_r17 = enum(i64) { sip_sdp = 0, operator = 1, };
 
 // UplinkDataCompression_r17_NewSetup is a SEQUENCE type
 pub const UplinkDataCompression_r17_NewSetup = struct {
-    buffer_size_r17: i64 = 0,
-    dictionary_r17: ?i64 = null,
+    buffer_size_r17: UplinkDataCompression_r17_NewSetup_BufferSize_r17 = @as(UplinkDataCompression_r17_NewSetup_BufferSize_r17, .kbyte2),
+    dictionary_r17: ?UplinkDataCompression_r17_NewSetup_Dictionary_r17 = null,
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
@@ -30,12 +51,14 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const UplinkDataCompression_r17_NewSe
     b.setPath("UplinkDataCompression_r17_NewSetup");
     try b.encodeBoolean(v.dictionary_r17 != null);
     b.setPath("UplinkDataCompression_r17_NewSetup.bufferSize-r17");
-    try b.encodeEnumerated(@as(i64, v.buffer_size_r17), 4);
+    const _enum_int_2010: i64 = @intFromEnum(v.buffer_size_r17);
+    try b.encodeEnumerated(_enum_int_2010, 4);
     if (v.dictionary_r17 != null) {
         b.setPath("UplinkDataCompression_r17_NewSetup.dictionary-r17");
         if (v.dictionary_r17) |*val| {
             runtime.ignore(val);
-            try b.encodeEnumerated(@as(i64, val.*), 2);
+            const _enum_int_2011: i64 = @intFromEnum(val.*);
+            try b.encodeEnumerated(_enum_int_2011, 2);
         }
     }
 }
@@ -47,10 +70,10 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!UplinkDataCompression_r17_N
     var v: UplinkDataCompression_r17_NewSetup = .{};
     const _p_1 = try b.decodeBoolean();
     b.setPath("UplinkDataCompression_r17_NewSetup.bufferSize-r17");
-    v.buffer_size_r17 = try b.decodeEnumerated(4);
+    v.buffer_size_r17 = @enumFromInt(try b.decodeEnumerated(4));
     if (_p_1) {
         b.setPath("UplinkDataCompression_r17_NewSetup.dictionary-r17");
-        v.dictionary_r17 = try b.decodeEnumerated(2);
+        v.dictionary_r17 = @enumFromInt(try b.decodeEnumerated(2));
     } else {
         v.dictionary_r17 = null;
     }

@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // SystemInformationBlockType19_r12_DiscConfig_r12 is a SEQUENCE type
 pub const SystemInformationBlockType19_r12_DiscConfig_r12 = struct {
@@ -11,20 +12,37 @@ pub const SystemInformationBlockType19_r12_DiscConfig_r12 = struct {
     disc_tx_power_info_r12: ?root.SL_DiscTxPowerInfoList_r12 = null,
     disc_sync_config_r12: ?root.SL_SyncConfigList_r12 = null,
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
@@ -34,26 +52,26 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const SystemInformationBlockType19_r1
     try b.encodeBoolean(v.disc_tx_power_info_r12 != null);
     try b.encodeBoolean(v.disc_sync_config_r12 != null);
     b.setPath("SystemInformationBlockType19_r12_DiscConfig_r12.discRxPool-r12");
-    try root.encode_SL_DiscRxPoolList_r12(b, &v.disc_rx_pool_r12);
+    try internal.encode_SL_DiscRxPoolList_r12(b, &v.disc_rx_pool_r12);
     if (v.disc_tx_pool_common_r12 != null) {
         b.setPath("SystemInformationBlockType19_r12_DiscConfig_r12.discTxPoolCommon-r12");
         if (v.disc_tx_pool_common_r12) |*val| {
             runtime.ignore(val);
-            try root.encode_SL_DiscTxPoolList_r12(b, &val.*);
+            try internal.encode_SL_DiscTxPoolList_r12(b, &val.*);
         }
     }
     if (v.disc_tx_power_info_r12 != null) {
         b.setPath("SystemInformationBlockType19_r12_DiscConfig_r12.discTxPowerInfo-r12");
         if (v.disc_tx_power_info_r12) |*val| {
             runtime.ignore(val);
-            try root.encode_SL_DiscTxPowerInfoList_r12(b, &val.*);
+            try internal.encode_SL_DiscTxPowerInfoList_r12(b, &val.*);
         }
     }
     if (v.disc_sync_config_r12 != null) {
         b.setPath("SystemInformationBlockType19_r12_DiscConfig_r12.discSyncConfig-r12");
         if (v.disc_sync_config_r12) |*val| {
             runtime.ignore(val);
-            try root.encode_SL_SyncConfigList_r12(b, &val.*);
+            try internal.encode_SL_SyncConfigList_r12(b, &val.*);
         }
     }
 }
@@ -67,22 +85,22 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SystemInformationBlockType1
     const _p_2 = try b.decodeBoolean();
     const _p_3 = try b.decodeBoolean();
     b.setPath("SystemInformationBlockType19_r12_DiscConfig_r12.discRxPool-r12");
-    v.disc_rx_pool_r12 = try root.decode_SL_DiscRxPoolList_r12(b);
+    v.disc_rx_pool_r12 = try internal.decode_SL_DiscRxPoolList_r12(b);
     if (_p_1) {
         b.setPath("SystemInformationBlockType19_r12_DiscConfig_r12.discTxPoolCommon-r12");
-        v.disc_tx_pool_common_r12 = try root.decode_SL_DiscTxPoolList_r12(b);
+        v.disc_tx_pool_common_r12 = try internal.decode_SL_DiscTxPoolList_r12(b);
     } else {
         v.disc_tx_pool_common_r12 = null;
     }
     if (_p_2) {
         b.setPath("SystemInformationBlockType19_r12_DiscConfig_r12.discTxPowerInfo-r12");
-        v.disc_tx_power_info_r12 = try root.decode_SL_DiscTxPowerInfoList_r12(b);
+        v.disc_tx_power_info_r12 = try internal.decode_SL_DiscTxPowerInfoList_r12(b);
     } else {
         v.disc_tx_power_info_r12 = null;
     }
     if (_p_3) {
         b.setPath("SystemInformationBlockType19_r12_DiscConfig_r12.discSyncConfig-r12");
-        v.disc_sync_config_r12 = try root.decode_SL_SyncConfigList_r12(b);
+        v.disc_sync_config_r12 = try internal.decode_SL_SyncConfigList_r12(b);
     } else {
         v.disc_sync_config_r12 = null;
     }

@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // PosMeasurementResultList_Item is a SEQUENCE type
 pub const PosMeasurementResultList_Item = struct {
@@ -10,20 +11,37 @@ pub const PosMeasurementResultList_Item = struct {
     trpid: root.TRPID = 0,
     ie_extensions: ?[]root.PosMeasurementResultList_ItemExtIEs = null,
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
@@ -31,14 +49,14 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const PosMeasurementResultList_Item) 
     b.setPath("PosMeasurementResultList_Item");
     try b.encodeBoolean(v.ie_extensions != null);
     b.setPath("PosMeasurementResultList_Item.posMeasurementResult");
-    try root.encode_PosMeasurementResult(b, &v.pos_measurement_result);
+    try internal.encode_PosMeasurementResult(b, &v.pos_measurement_result);
     b.setPath("PosMeasurementResultList_Item.tRPID");
-    try root.encode_TRPID(b, &v.trpid);
+    try internal.encode_TRPID(b, &v.trpid);
     if (v.ie_extensions != null) {
         b.setPath("PosMeasurementResultList_Item.iE-Extensions");
         if (v.ie_extensions) |*val| {
             runtime.ignore(val);
-            try runtime.encodeList(b, root.PosMeasurementResultList_ItemExtIEs, val.*, 1, root.maxProtocolExtensions, false, root.encode_PosMeasurementResultList_ItemExtIEs);
+            try runtime.encodeList(b, root.PosMeasurementResultList_ItemExtIEs, val.*, 1, root.maxProtocolExtensions, false, internal.encode_PosMeasurementResultList_ItemExtIEs);
         }
     }
 }
@@ -50,12 +68,12 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!PosMeasurementResultList_It
     var v: PosMeasurementResultList_Item = .{};
     const _p_2 = try b.decodeBoolean();
     b.setPath("PosMeasurementResultList_Item.posMeasurementResult");
-    v.pos_measurement_result = try root.decode_PosMeasurementResult(b);
+    v.pos_measurement_result = try internal.decode_PosMeasurementResult(b);
     b.setPath("PosMeasurementResultList_Item.tRPID");
-    v.trpid = try root.decode_TRPID(b);
+    v.trpid = try internal.decode_TRPID(b);
     if (_p_2) {
         b.setPath("PosMeasurementResultList_Item.iE-Extensions");
-        v.ie_extensions = try runtime.decodeList(b, root.PosMeasurementResultList_ItemExtIEs, 1, root.maxProtocolExtensions, false, root.decode_PosMeasurementResultList_ItemExtIEs);
+        v.ie_extensions = try runtime.decodeList(b, root.PosMeasurementResultList_ItemExtIEs, 1, root.maxProtocolExtensions, false, internal.decode_PosMeasurementResultList_ItemExtIEs);
     } else {
         v.ie_extensions = null;
     }
@@ -69,7 +87,7 @@ pub fn validateImpl(v: *const PosMeasurementResultList_Item) runtime.Error!void 
             for (items[0..item_i]) |prev| {
                 if (prev.id == item.id) return error.ConstraintViolation;
             }
-            root.validate_PosMeasurementResultList_ItemExtIEs(&item) catch return error.ConstraintViolation;
+            internal.validate_PosMeasurementResultList_ItemExtIEs(&item) catch return error.ConstraintViolation;
         }
     }
     return;

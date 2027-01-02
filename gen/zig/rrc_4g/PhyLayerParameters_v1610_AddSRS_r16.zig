@@ -3,27 +3,49 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
+
+pub const PhyLayerParameters_v1610_AddSRS_r16_AddSRS_FrequencyHopping_r16 = enum(i64) { supported = 0, };
+pub const PhyLayerParameters_v1610_AddSRS_r16_AddSRS_AntennaSwitching_r16 = enum(i64) { use_basic = 0, };
+pub const PhyLayerParameters_v1610_AddSRS_r16_AddSRS_CarrierSwitching_r16 = enum(i64) { supported = 0, };
 
 // PhyLayerParameters_v1610_AddSRS_r16 is a SEQUENCE type
 pub const PhyLayerParameters_v1610_AddSRS_r16 = struct {
-    add_srs_frequency_hopping_r16: ?i64 = null,
-    add_srs_antenna_switching_r16: ?i64 = null,
-    add_srs_carrier_switching_r16: ?i64 = null,
+    add_srs_frequency_hopping_r16: ?PhyLayerParameters_v1610_AddSRS_r16_AddSRS_FrequencyHopping_r16 = null,
+    add_srs_antenna_switching_r16: ?PhyLayerParameters_v1610_AddSRS_r16_AddSRS_AntennaSwitching_r16 = null,
+    add_srs_carrier_switching_r16: ?PhyLayerParameters_v1610_AddSRS_r16_AddSRS_CarrierSwitching_r16 = null,
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
@@ -36,21 +58,24 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const PhyLayerParameters_v1610_AddSRS
         b.setPath("PhyLayerParameters_v1610_AddSRS_r16.addSRS-FrequencyHopping-r16");
         if (v.add_srs_frequency_hopping_r16) |*val| {
             runtime.ignore(val);
-            try b.encodeEnumerated(@as(i64, val.*), 1);
+            const _enum_int_1894: i64 = @intFromEnum(val.*);
+            try b.encodeEnumerated(_enum_int_1894, 1);
         }
     }
     if (v.add_srs_antenna_switching_r16 != null) {
         b.setPath("PhyLayerParameters_v1610_AddSRS_r16.addSRS-AntennaSwitching-r16");
         if (v.add_srs_antenna_switching_r16) |*val| {
             runtime.ignore(val);
-            try b.encodeEnumerated(@as(i64, val.*), 1);
+            const _enum_int_1895: i64 = @intFromEnum(val.*);
+            try b.encodeEnumerated(_enum_int_1895, 1);
         }
     }
     if (v.add_srs_carrier_switching_r16 != null) {
         b.setPath("PhyLayerParameters_v1610_AddSRS_r16.addSRS-CarrierSwitching-r16");
         if (v.add_srs_carrier_switching_r16) |*val| {
             runtime.ignore(val);
-            try b.encodeEnumerated(@as(i64, val.*), 1);
+            const _enum_int_1896: i64 = @intFromEnum(val.*);
+            try b.encodeEnumerated(_enum_int_1896, 1);
         }
     }
 }
@@ -65,19 +90,19 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!PhyLayerParameters_v1610_Ad
     const _p_2 = try b.decodeBoolean();
     if (_p_0) {
         b.setPath("PhyLayerParameters_v1610_AddSRS_r16.addSRS-FrequencyHopping-r16");
-        v.add_srs_frequency_hopping_r16 = try b.decodeEnumerated(1);
+        v.add_srs_frequency_hopping_r16 = @enumFromInt(try b.decodeEnumerated(1));
     } else {
         v.add_srs_frequency_hopping_r16 = null;
     }
     if (_p_1) {
         b.setPath("PhyLayerParameters_v1610_AddSRS_r16.addSRS-AntennaSwitching-r16");
-        v.add_srs_antenna_switching_r16 = try b.decodeEnumerated(1);
+        v.add_srs_antenna_switching_r16 = @enumFromInt(try b.decodeEnumerated(1));
     } else {
         v.add_srs_antenna_switching_r16 = null;
     }
     if (_p_2) {
         b.setPath("PhyLayerParameters_v1610_AddSRS_r16.addSRS-CarrierSwitching-r16");
-        v.add_srs_carrier_switching_r16 = try b.decodeEnumerated(1);
+        v.add_srs_carrier_switching_r16 = @enumFromInt(try b.decodeEnumerated(1));
     } else {
         v.add_srs_carrier_switching_r16 = null;
     }

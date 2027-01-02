@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // ProtectedE_UTRAResourceList is a SEQUENCE OF type
 pub const ProtectedE_UTRAResourceList = []root.ProtectedE_UTRAResource_Item;
@@ -11,7 +12,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const ProtectedE_UTRAResourceList) ru
     b.setPath("ProtectedE_UTRAResourceList");
     try runtime.encodeList(b, root.ProtectedE_UTRAResource_Item, v.*, 1, root.maxnoofProtectedResourcePatterns, false, struct {
         fn item(enc: *runtime.Encoder, item_val: *const root.ProtectedE_UTRAResource_Item) runtime.Error!void {
-            try root.encode_ProtectedE_UTRAResource_Item(enc, &item_val.*);
+            try internal.encode_ProtectedE_UTRAResource_Item(enc, &item_val.*);
         }
     }.item);
 }
@@ -22,7 +23,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!ProtectedE_UTRAResourceList
     b.setPath("ProtectedE_UTRAResourceList");
     return try runtime.decodeList(b, root.ProtectedE_UTRAResource_Item, 1, root.maxnoofProtectedResourcePatterns, false, struct {
         fn item(dec: *runtime.Decoder) runtime.Error!root.ProtectedE_UTRAResource_Item {
-            return try root.decode_ProtectedE_UTRAResource_Item(dec);
+            return try internal.decode_ProtectedE_UTRAResource_Item(dec);
         }
     }.item);
 }

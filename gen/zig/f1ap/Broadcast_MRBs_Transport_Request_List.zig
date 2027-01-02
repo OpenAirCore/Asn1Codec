@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // Broadcast_MRBs_Transport_Request_List is a SEQUENCE OF type
 pub const Broadcast_MRBs_Transport_Request_List = []root.Broadcast_MRBs_Transport_Request_ItemIEs;
@@ -11,7 +12,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const Broadcast_MRBs_Transport_Reques
     b.setPath("Broadcast_MRBs_Transport_Request_List");
     try runtime.encodeList(b, root.Broadcast_MRBs_Transport_Request_ItemIEs, v.*, 1, root.maxnoofMRBs, false, struct {
         fn item(enc: *runtime.Encoder, item_val: *const root.Broadcast_MRBs_Transport_Request_ItemIEs) runtime.Error!void {
-            try root.encode_Broadcast_MRBs_Transport_Request_ItemIEs(enc, &item_val.*);
+            try internal.encode_Broadcast_MRBs_Transport_Request_ItemIEs(enc, &item_val.*);
         }
     }.item);
 }
@@ -22,7 +23,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!Broadcast_MRBs_Transport_Re
     b.setPath("Broadcast_MRBs_Transport_Request_List");
     return try runtime.decodeList(b, root.Broadcast_MRBs_Transport_Request_ItemIEs, 1, root.maxnoofMRBs, false, struct {
         fn item(dec: *runtime.Decoder) runtime.Error!root.Broadcast_MRBs_Transport_Request_ItemIEs {
-            return try root.decode_Broadcast_MRBs_Transport_Request_ItemIEs(dec);
+            return try internal.decode_Broadcast_MRBs_Transport_Request_ItemIEs(dec);
         }
     }.item);
 }

@@ -3,35 +3,56 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
+
+pub const SPS_ConfigSL_r14_SemiPersistSchedIntervalSL_r14 = enum(i64) { sf20 = 0, sf50 = 1, sf100 = 2, sf200 = 3, sf300 = 4, sf400 = 5, sf500 = 6, sf600 = 7, sf700 = 8, sf800 = 9, sf900 = 10, sf1000 = 11, spare4 = 12, spare3 = 13, spare2 = 14, spare1 = 15, };
 
 // SPS_ConfigSL_r14 is a SEQUENCE type
 pub const SPS_ConfigSL_r14 = struct {
     sps_config_index_r14: root.SPS_ConfigIndex_r14 = 0,
-    semi_persist_sched_interval_sl_r14: i64 = 0,
+    semi_persist_sched_interval_sl_r14: SPS_ConfigSL_r14_SemiPersistSchedIntervalSL_r14 = @as(SPS_ConfigSL_r14_SemiPersistSchedIntervalSL_r14, .sf20),
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const SPS_ConfigSL_r14) runtime.Error!void {
     b.setPath("SPS_ConfigSL_r14");
     b.setPath("SPS_ConfigSL_r14.sps-ConfigIndex-r14");
-    try root.encode_SPS_ConfigIndex_r14(b, &v.sps_config_index_r14);
+    try internal.encode_SPS_ConfigIndex_r14(b, &v.sps_config_index_r14);
     b.setPath("SPS_ConfigSL_r14.semiPersistSchedIntervalSL-r14");
-    try b.encodeEnumerated(@as(i64, v.semi_persist_sched_interval_sl_r14), 16);
+    const _enum_int_501: i64 = @intFromEnum(v.semi_persist_sched_interval_sl_r14);
+    try b.encodeEnumerated(_enum_int_501, 16);
 }
 
 pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SPS_ConfigSL_r14 {
@@ -40,9 +61,9 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SPS_ConfigSL_r14 {
     b.setPath("SPS_ConfigSL_r14");
     var v: SPS_ConfigSL_r14 = .{};
     b.setPath("SPS_ConfigSL_r14.sps-ConfigIndex-r14");
-    v.sps_config_index_r14 = try root.decode_SPS_ConfigIndex_r14(b);
+    v.sps_config_index_r14 = try internal.decode_SPS_ConfigIndex_r14(b);
     b.setPath("SPS_ConfigSL_r14.semiPersistSchedIntervalSL-r14");
-    v.semi_persist_sched_interval_sl_r14 = try b.decodeEnumerated(16);
+    v.semi_persist_sched_interval_sl_r14 = @enumFromInt(try b.decodeEnumerated(16));
     return v;
 }
 

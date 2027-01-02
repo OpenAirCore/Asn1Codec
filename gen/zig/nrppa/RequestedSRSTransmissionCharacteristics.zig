@@ -3,11 +3,14 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
+
+pub const RequestedSRSTransmissionCharacteristics_ResourceType = enum(i64) { periodic = 0, semi_persistent = 1, aperiodic = 2, _, };
 
 // RequestedSRSTransmissionCharacteristics is a SEQUENCE type
 pub const RequestedSRSTransmissionCharacteristics = struct {
     number_of_transmissions: ?i64 = null,
-    resource_type: i64 = 0,
+    resource_type: RequestedSRSTransmissionCharacteristics_ResourceType = @as(RequestedSRSTransmissionCharacteristics_ResourceType, .periodic),
     bandwidth: root.BandwidthSRS = .{ .none = {} },
     list_of_srs_resource_set: ?[]root.SRSResourceSet_Item = null,
     ssb_information: ?root.SSBInfo = null,
@@ -16,20 +19,37 @@ pub const RequestedSRSTransmissionCharacteristics = struct {
     unknown_extension_raw: runtime.BitString = .{},
     pub fn useTypedExtensions(self: *@This()) void { self.unknown_extension_raw = .{}; }
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
@@ -49,34 +69,35 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const RequestedSRSTransmissionCharact
         }
     }
     b.setPath("RequestedSRSTransmissionCharacteristics.resourceType");
-    if (v.resource_type < 3) {
+    const _enum_int_111: i64 = @intFromEnum(v.resource_type);
+    if (_enum_int_111 < 3) {
         try b.encodeBoolean(false);
-        try b.encodeConstrainedInt(@as(i64, v.resource_type), 0, 2);
+        try b.encodeConstrainedInt(_enum_int_111, 0, 2);
     } else {
         try b.encodeBoolean(true);
-        try b.encodeNormallySmallLength(@as(i64, v.resource_type) - 3);
+        try b.encodeNormallySmallLength(_enum_int_111 - 3);
     }
     b.setPath("RequestedSRSTransmissionCharacteristics.bandwidth");
-    try root.encode_BandwidthSRS(b, &v.bandwidth);
+    try internal.encode_BandwidthSRS(b, &v.bandwidth);
     if (v.list_of_srs_resource_set != null) {
         b.setPath("RequestedSRSTransmissionCharacteristics.listOfSRSResourceSet");
         if (v.list_of_srs_resource_set) |*val| {
             runtime.ignore(val);
-            try runtime.encodeList(b, root.SRSResourceSet_Item, val.*, 1, 16, false, root.encode_SRSResourceSet_Item);
+            try runtime.encodeList(b, root.SRSResourceSet_Item, val.*, 1, 16, false, internal.encode_SRSResourceSet_Item);
         }
     }
     if (v.ssb_information != null) {
         b.setPath("RequestedSRSTransmissionCharacteristics.sSBInformation");
         if (v.ssb_information) |*val| {
             runtime.ignore(val);
-            try root.encode_SSBInfo(b, &val.*);
+            try internal.encode_SSBInfo(b, &val.*);
         }
     }
     if (v.ie_extensions != null) {
         b.setPath("RequestedSRSTransmissionCharacteristics.iE-Extensions");
         if (v.ie_extensions) |*val| {
             runtime.ignore(val);
-            try runtime.encodeList(b, root.RequestedSRSTransmissionCharacteristics_ExtIEs, val.*, 1, root.maxProtocolExtensions, false, root.encode_RequestedSRSTransmissionCharacteristics_ExtIEs);
+            try runtime.encodeList(b, root.RequestedSRSTransmissionCharacteristics_ExtIEs, val.*, 1, root.maxProtocolExtensions, false, internal.encode_RequestedSRSTransmissionCharacteristics_ExtIEs);
         }
     }
     if (has_extensions) {
@@ -121,30 +142,31 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!RequestedSRSTransmissionCha
         v.number_of_transmissions = null;
     }
     b.setPath("RequestedSRSTransmissionCharacteristics.resourceType");
-    const _ext_val_53 = try b.decodeBoolean();
-    if (_ext_val_53) {
-        const _ns_val_54 = try b.decodeNormallySmallLength();
-        v.resource_type = 3 + _ns_val_54;
+    const _ext_val_112 = try b.decodeBoolean();
+    if (_ext_val_112) {
+        const _ns_val_113 = try b.decodeNormallySmallLength();
+        const _enum_raw_114 = std.math.add(i64, 3, _ns_val_113) catch return b.fail(error.ConstraintViolation);
+        v.resource_type = @enumFromInt(_enum_raw_114);
     } else {
-        v.resource_type = try b.decodeConstrainedInt(0, 2);
+        v.resource_type = @enumFromInt(try b.decodeConstrainedInt(0, 2));
     }
     b.setPath("RequestedSRSTransmissionCharacteristics.bandwidth");
-    v.bandwidth = try root.decode_BandwidthSRS(b);
+    v.bandwidth = try internal.decode_BandwidthSRS(b);
     if (_p_3) {
         b.setPath("RequestedSRSTransmissionCharacteristics.listOfSRSResourceSet");
-        v.list_of_srs_resource_set = try runtime.decodeList(b, root.SRSResourceSet_Item, 1, 16, false, root.decode_SRSResourceSet_Item);
+        v.list_of_srs_resource_set = try runtime.decodeList(b, root.SRSResourceSet_Item, 1, 16, false, internal.decode_SRSResourceSet_Item);
     } else {
         v.list_of_srs_resource_set = null;
     }
     if (_p_4) {
         b.setPath("RequestedSRSTransmissionCharacteristics.sSBInformation");
-        v.ssb_information = try root.decode_SSBInfo(b);
+        v.ssb_information = try internal.decode_SSBInfo(b);
     } else {
         v.ssb_information = null;
     }
     if (_p_5) {
         b.setPath("RequestedSRSTransmissionCharacteristics.iE-Extensions");
-        v.ie_extensions = try runtime.decodeList(b, root.RequestedSRSTransmissionCharacteristics_ExtIEs, 1, root.maxProtocolExtensions, false, root.decode_RequestedSRSTransmissionCharacteristics_ExtIEs);
+        v.ie_extensions = try runtime.decodeList(b, root.RequestedSRSTransmissionCharacteristics_ExtIEs, 1, root.maxProtocolExtensions, false, internal.decode_RequestedSRSTransmissionCharacteristics_ExtIEs);
     } else {
         v.ie_extensions = null;
     }
@@ -185,7 +207,7 @@ pub fn validateImpl(v: *const RequestedSRSTransmissionCharacteristics) runtime.E
             for (items[0..item_i]) |prev| {
                 if (prev.id == item.id) return error.ConstraintViolation;
             }
-            root.validate_RequestedSRSTransmissionCharacteristics_ExtIEs(&item) catch return error.ConstraintViolation;
+            internal.validate_RequestedSRSTransmissionCharacteristics_ExtIEs(&item) catch return error.ConstraintViolation;
         }
     }
     return;

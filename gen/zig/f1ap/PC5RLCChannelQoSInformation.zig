@@ -3,28 +3,48 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
+
+pub const PC5RLCChannelQoSInformation_PC5ControlPlaneTrafficType = enum(i64) { srb1 = 0, srb2 = 1, srb0 = 2, _, };
 
 // PC5RLCChannelQoSInformation is a CHOICE type
 pub const PC5RLCChannelQoSInformation = union(enum) {
     none: void,
     pc5_rlc_channel_qo_s: *root.QoSFlowLevelQoSParameters,
-    pc5_control_plane_traffic_type: i64,
+    pc5_control_plane_traffic_type: PC5RLCChannelQoSInformation_PC5ControlPlaneTrafficType,
     choice_extension: []root.PC5RLCChannelQoSInformation_ExtIEs,
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
@@ -45,19 +65,20 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const PC5RLCChannelQoSInformation) ru
             runtime.ignore(payload);
             try b.encodeEnumerated(0, 3);
             b.setPath("PC5RLCChannelQoSInformation.pC5RLCChannelQoS");
-            try root.encode_QoSFlowLevelQoSParameters(b, &payload.*);
+            try internal.encode_QoSFlowLevelQoSParameters(b, &payload.*);
             return;
         },
         .pc5_control_plane_traffic_type => |payload| {
             runtime.ignore(payload);
             try b.encodeEnumerated(1, 3);
             b.setPath("PC5RLCChannelQoSInformation.pC5ControlPlaneTrafficType");
-            if (payload < 2) {
+            const _enum_int_116: i64 = @intFromEnum(payload);
+            if (_enum_int_116 < 2) {
                 try b.encodeBoolean(false);
-                try b.encodeConstrainedInt(@as(i64, payload), 0, 1);
+                try b.encodeConstrainedInt(_enum_int_116, 0, 1);
             } else {
                 try b.encodeBoolean(true);
-                try b.encodeNormallySmallLength(@as(i64, payload) - 2);
+                try b.encodeNormallySmallLength(_enum_int_116 - 2);
             }
             return;
         },
@@ -65,7 +86,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const PC5RLCChannelQoSInformation) ru
             runtime.ignore(payload);
             try b.encodeEnumerated(2, 3);
             b.setPath("PC5RLCChannelQoSInformation.choice-extension");
-            try runtime.encodeList(b, root.PC5RLCChannelQoSInformation_ExtIEs, payload, 0, -1, false, root.encode_PC5RLCChannelQoSInformation_ExtIEs);
+            try runtime.encodeList(b, root.PC5RLCChannelQoSInformation_ExtIEs, payload, 0, -1, false, internal.encode_PC5RLCChannelQoSInformation_ExtIEs);
             return;
         },
     }
@@ -80,27 +101,28 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!PC5RLCChannelQoSInformation
         0 => {
             b.setPath("PC5RLCChannelQoSInformation.pC5RLCChannelQoS");
             var _val: root.QoSFlowLevelQoSParameters = undefined;
-            _val = try root.decode_QoSFlowLevelQoSParameters(b);
+            _val = try internal.decode_QoSFlowLevelQoSParameters(b);
             const _ptr = try b.create(root.QoSFlowLevelQoSParameters);
             _ptr.* = _val;
             return .{ .pc5_rlc_channel_qo_s = _ptr };
         },
         1 => {
             b.setPath("PC5RLCChannelQoSInformation.pC5ControlPlaneTrafficType");
-            var _val: i64 = undefined;
-            const _ext_val_55 = try b.decodeBoolean();
-            if (_ext_val_55) {
-                const _ns_val_56 = try b.decodeNormallySmallLength();
-                _val = 2 + _ns_val_56;
+            var _val: PC5RLCChannelQoSInformation_PC5ControlPlaneTrafficType = undefined;
+            const _ext_val_117 = try b.decodeBoolean();
+            if (_ext_val_117) {
+                const _ns_val_118 = try b.decodeNormallySmallLength();
+                const _enum_raw_119 = std.math.add(i64, 2, _ns_val_118) catch return b.fail(error.ConstraintViolation);
+                _val = @enumFromInt(_enum_raw_119);
             } else {
-                _val = try b.decodeConstrainedInt(0, 1);
+                _val = @enumFromInt(try b.decodeConstrainedInt(0, 1));
             }
             return .{ .pc5_control_plane_traffic_type = _val };
         },
         2 => {
             b.setPath("PC5RLCChannelQoSInformation.choice-extension");
             var _val: []root.PC5RLCChannelQoSInformation_ExtIEs = undefined;
-            _val = try runtime.decodeList(b, root.PC5RLCChannelQoSInformation_ExtIEs, 0, -1, false, root.decode_PC5RLCChannelQoSInformation_ExtIEs);
+            _val = try runtime.decodeList(b, root.PC5RLCChannelQoSInformation_ExtIEs, 0, -1, false, internal.decode_PC5RLCChannelQoSInformation_ExtIEs);
             return .{ .choice_extension = _val };
         },
         else => return b.fail(error.ConstraintViolation),

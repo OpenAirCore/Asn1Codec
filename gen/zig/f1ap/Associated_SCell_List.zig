@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // Associated_SCell_List is a SEQUENCE OF type
 pub const Associated_SCell_List = []root.Associated_SCell_ItemIEs;
@@ -11,7 +12,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const Associated_SCell_List) runtime.
     b.setPath("Associated_SCell_List");
     try runtime.encodeList(b, root.Associated_SCell_ItemIEs, v.*, 1, root.maxnoofSCells, false, struct {
         fn item(enc: *runtime.Encoder, item_val: *const root.Associated_SCell_ItemIEs) runtime.Error!void {
-            try root.encode_Associated_SCell_ItemIEs(enc, &item_val.*);
+            try internal.encode_Associated_SCell_ItemIEs(enc, &item_val.*);
         }
     }.item);
 }
@@ -22,7 +23,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!Associated_SCell_List {
     b.setPath("Associated_SCell_List");
     return try runtime.decodeList(b, root.Associated_SCell_ItemIEs, 1, root.maxnoofSCells, false, struct {
         fn item(dec: *runtime.Decoder) runtime.Error!root.Associated_SCell_ItemIEs {
-            return try root.decode_Associated_SCell_ItemIEs(dec);
+            return try internal.decode_Associated_SCell_ItemIEs(dec);
         }
     }.item);
 }

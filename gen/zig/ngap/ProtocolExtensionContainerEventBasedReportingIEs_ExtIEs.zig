@@ -3,14 +3,15 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 pub const ProtocolExtensionContainerEventBasedReportingIEs_ExtIEs = root.ProtocolExtensionContainer;
 pub fn encodeImpl(b: *runtime.Encoder, v: *const ProtocolExtensionContainerEventBasedReportingIEs_ExtIEs) runtime.Error!void {
-    return root.encode_ProtocolExtensionContainer(b, v);
+    return internal.encode_ProtocolExtensionContainer(b, v);
 }
 pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!ProtocolExtensionContainerEventBasedReportingIEs_ExtIEs {
-    return root.decode_ProtocolExtensionContainer(b);
+    return internal.decode_ProtocolExtensionContainer(b);
 }
 pub fn validateImpl(v: *const ProtocolExtensionContainerEventBasedReportingIEs_ExtIEs) runtime.Error!void {
-    return root.validate_ProtocolExtensionContainer(v);
+    return internal.validate_ProtocolExtensionContainer(v);
 }

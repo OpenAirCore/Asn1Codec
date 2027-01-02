@@ -3,30 +3,50 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
+
+pub const SL_GapPattern_r13_GapPeriod_r13 = enum(i64) { sf40 = 0, sf60 = 1, sf70 = 2, sf80 = 3, sf120 = 4, sf140 = 5, sf160 = 6, sf240 = 7, sf280 = 8, sf320 = 9, sf640 = 10, sf1280 = 11, sf2560 = 12, sf5120 = 13, sf10240 = 14, };
 
 // SL_GapPattern_r13 is a SEQUENCE type
 pub const SL_GapPattern_r13 = struct {
-    gap_period_r13: i64 = 0,
+    gap_period_r13: SL_GapPattern_r13_GapPeriod_r13 = @as(SL_GapPattern_r13_GapPeriod_r13, .sf40),
     gap_offset_r12: root.SL_OffsetIndicator_r12 = .{ .none = {} },
     gap_subframe_bitmap_r13: runtime.BitString = .{},
     unknown_extension_payloads: []?[]u8 = &.{},
     unknown_extension_raw: runtime.BitString = .{},
     pub fn useTypedExtensions(self: *@This()) void { self.unknown_extension_raw = .{}; }
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
@@ -35,9 +55,10 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const SL_GapPattern_r13) runtime.Erro
     const has_extensions: bool = v.unknown_extension_payloads.len > 0 or v.unknown_extension_raw.bit_len > 0;
     try b.encodeBoolean(has_extensions);
     b.setPath("SL_GapPattern_r13.gapPeriod-r13");
-    try b.encodeEnumerated(@as(i64, v.gap_period_r13), 15);
+    const _enum_int_1287: i64 = @intFromEnum(v.gap_period_r13);
+    try b.encodeEnumerated(_enum_int_1287, 15);
     b.setPath("SL_GapPattern_r13.gapOffset-r12");
-    try root.encode_SL_OffsetIndicator_r12(b, &v.gap_offset_r12);
+    try internal.encode_SL_OffsetIndicator_r12(b, &v.gap_offset_r12);
     b.setPath("SL_GapPattern_r13.gapSubframeBitmap-r13");
     try b.encodeBitString((v.gap_subframe_bitmap_r13).data, @intCast((v.gap_subframe_bitmap_r13).bit_len), 1, 10240);
     if (has_extensions) {
@@ -72,9 +93,9 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SL_GapPattern_r13 {
     var v: SL_GapPattern_r13 = .{};
     const has_extensions = try b.decodeBoolean();
     b.setPath("SL_GapPattern_r13.gapPeriod-r13");
-    v.gap_period_r13 = try b.decodeEnumerated(15);
+    v.gap_period_r13 = @enumFromInt(try b.decodeEnumerated(15));
     b.setPath("SL_GapPattern_r13.gapOffset-r12");
-    v.gap_offset_r12 = try root.decode_SL_OffsetIndicator_r12(b);
+    v.gap_offset_r12 = try internal.decode_SL_OffsetIndicator_r12(b);
     b.setPath("SL_GapPattern_r13.gapSubframeBitmap-r13");
     v.gap_subframe_bitmap_r13 = try b.decodeBitString(1, 10240);
     v.unknown_extension_payloads = &.{};

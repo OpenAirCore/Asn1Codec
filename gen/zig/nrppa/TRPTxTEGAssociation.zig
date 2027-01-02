@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // TRPTxTEGAssociation is a SEQUENCE OF type
 pub const TRPTxTEGAssociation = []root.TRPTEGItem;
@@ -11,7 +12,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const TRPTxTEGAssociation) runtime.Er
     b.setPath("TRPTxTEGAssociation");
     try runtime.encodeList(b, root.TRPTEGItem, v.*, 1, root.maxnoTRPTEGs, false, struct {
         fn item(enc: *runtime.Encoder, item_val: *const root.TRPTEGItem) runtime.Error!void {
-            try root.encode_TRPTEGItem(enc, &item_val.*);
+            try internal.encode_TRPTEGItem(enc, &item_val.*);
         }
     }.item);
 }
@@ -22,7 +23,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!TRPTxTEGAssociation {
     b.setPath("TRPTxTEGAssociation");
     return try runtime.decodeList(b, root.TRPTEGItem, 1, root.maxnoTRPTEGs, false, struct {
         fn item(dec: *runtime.Decoder) runtime.Error!root.TRPTEGItem {
-            return try root.decode_TRPTEGItem(dec);
+            return try internal.decode_TRPTEGItem(dec);
         }
     }.item);
 }

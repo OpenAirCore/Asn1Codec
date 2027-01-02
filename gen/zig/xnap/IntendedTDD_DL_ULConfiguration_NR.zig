@@ -3,32 +3,50 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // IntendedTDD_DL_ULConfiguration_NR is a SEQUENCE type
 pub const IntendedTDD_DL_ULConfiguration_NR = struct {
-    nrscs: root.NRSCS = 0,
-    nr_cyclic_prefix: root.NRCyclicPrefix = 0,
-    nr_dl_ul_transmission_periodicity: root.NRDL_ULTransmissionPeriodicity = 0,
+    nrscs: root.NRSCS = @as(root.NRSCS, .scs15),
+    nr_cyclic_prefix: root.NRCyclicPrefix = @as(root.NRCyclicPrefix, .normal),
+    nr_dl_ul_transmission_periodicity: root.NRDL_ULTransmissionPeriodicity = @as(root.NRDL_ULTransmissionPeriodicity, .ms0p5),
     slot_configuration_list: root.SlotConfiguration_List = &.{},
     ie_extensions: ?[]root.IntendedTDD_DL_ULConfiguration_NR_ExtIEs = null,
     unknown_extension_payloads: []?[]u8 = &.{},
     unknown_extension_raw: runtime.BitString = .{},
     pub fn useTypedExtensions(self: *@This()) void { self.unknown_extension_raw = .{}; }
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
@@ -38,18 +56,18 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const IntendedTDD_DL_ULConfiguration_
     try b.encodeBoolean(has_extensions);
     try b.encodeBoolean(v.ie_extensions != null);
     b.setPath("IntendedTDD_DL_ULConfiguration_NR.nrscs");
-    try root.encode_NRSCS(b, &v.nrscs);
+    try internal.encode_NRSCS(b, &v.nrscs);
     b.setPath("IntendedTDD_DL_ULConfiguration_NR.nrCyclicPrefix");
-    try root.encode_NRCyclicPrefix(b, &v.nr_cyclic_prefix);
+    try internal.encode_NRCyclicPrefix(b, &v.nr_cyclic_prefix);
     b.setPath("IntendedTDD_DL_ULConfiguration_NR.nrDL-ULTransmissionPeriodicity");
-    try root.encode_NRDL_ULTransmissionPeriodicity(b, &v.nr_dl_ul_transmission_periodicity);
+    try internal.encode_NRDL_ULTransmissionPeriodicity(b, &v.nr_dl_ul_transmission_periodicity);
     b.setPath("IntendedTDD_DL_ULConfiguration_NR.slotConfiguration-List");
-    try root.encode_SlotConfiguration_List(b, &v.slot_configuration_list);
+    try internal.encode_SlotConfiguration_List(b, &v.slot_configuration_list);
     if (v.ie_extensions != null) {
         b.setPath("IntendedTDD_DL_ULConfiguration_NR.iE-Extensions");
         if (v.ie_extensions) |*val| {
             runtime.ignore(val);
-            try runtime.encodeList(b, root.IntendedTDD_DL_ULConfiguration_NR_ExtIEs, val.*, 1, root.maxProtocolExtensions, false, root.encode_IntendedTDD_DL_ULConfiguration_NR_ExtIEs);
+            try runtime.encodeList(b, root.IntendedTDD_DL_ULConfiguration_NR_ExtIEs, val.*, 1, root.maxProtocolExtensions, false, internal.encode_IntendedTDD_DL_ULConfiguration_NR_ExtIEs);
         }
     }
     if (has_extensions) {
@@ -85,16 +103,16 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!IntendedTDD_DL_ULConfigurat
     const has_extensions = try b.decodeBoolean();
     const _p_4 = try b.decodeBoolean();
     b.setPath("IntendedTDD_DL_ULConfiguration_NR.nrscs");
-    v.nrscs = try root.decode_NRSCS(b);
+    v.nrscs = try internal.decode_NRSCS(b);
     b.setPath("IntendedTDD_DL_ULConfiguration_NR.nrCyclicPrefix");
-    v.nr_cyclic_prefix = try root.decode_NRCyclicPrefix(b);
+    v.nr_cyclic_prefix = try internal.decode_NRCyclicPrefix(b);
     b.setPath("IntendedTDD_DL_ULConfiguration_NR.nrDL-ULTransmissionPeriodicity");
-    v.nr_dl_ul_transmission_periodicity = try root.decode_NRDL_ULTransmissionPeriodicity(b);
+    v.nr_dl_ul_transmission_periodicity = try internal.decode_NRDL_ULTransmissionPeriodicity(b);
     b.setPath("IntendedTDD_DL_ULConfiguration_NR.slotConfiguration-List");
-    v.slot_configuration_list = try root.decode_SlotConfiguration_List(b);
+    v.slot_configuration_list = try internal.decode_SlotConfiguration_List(b);
     if (_p_4) {
         b.setPath("IntendedTDD_DL_ULConfiguration_NR.iE-Extensions");
-        v.ie_extensions = try runtime.decodeList(b, root.IntendedTDD_DL_ULConfiguration_NR_ExtIEs, 1, root.maxProtocolExtensions, false, root.decode_IntendedTDD_DL_ULConfiguration_NR_ExtIEs);
+        v.ie_extensions = try runtime.decodeList(b, root.IntendedTDD_DL_ULConfiguration_NR_ExtIEs, 1, root.maxProtocolExtensions, false, internal.decode_IntendedTDD_DL_ULConfiguration_NR_ExtIEs);
     } else {
         v.ie_extensions = null;
     }

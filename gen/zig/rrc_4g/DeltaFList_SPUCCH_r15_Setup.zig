@@ -3,37 +3,66 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
+
+pub const DeltaFList_SPUCCH_r15_Setup_DeltaF_slotSPUCCH_Format1_r15 = enum(i64) { delta_f_1 = 0, delta_f0 = 1, delta_f1 = 2, delta_f2 = 3, delta_f3 = 4, delta_f4 = 5, delta_f5 = 6, delta_f6 = 7, };
+pub const DeltaFList_SPUCCH_r15_Setup_DeltaF_slotSPUCCH_Format1a_r15 = enum(i64) { delta_f1 = 0, delta_f2 = 1, delta_f3 = 2, delta_f4 = 3, delta_f5 = 4, delta_f6 = 5, delta_f7 = 6, delta_f8 = 7, };
+pub const DeltaFList_SPUCCH_r15_Setup_DeltaF_slotSPUCCH_Format1b_r15 = enum(i64) { delta_f3 = 0, delta_f4 = 1, delta_f5 = 2, delta_f6 = 3, delta_f7 = 4, delta_f8 = 5, delta_f9 = 6, delta_f10 = 7, };
+pub const DeltaFList_SPUCCH_r15_Setup_DeltaF_slotSPUCCH_Format3_r15 = enum(i64) { delta_f4 = 0, delta_f5 = 1, delta_f6 = 2, delta_f7 = 3, delta_f8 = 4, delta_f9 = 5, delta_f10 = 6, delta_f11 = 7, };
+pub const DeltaFList_SPUCCH_r15_Setup_DeltaF_slotSPUCCH_RM_Format4_r15 = enum(i64) { delta_f13 = 0, delta_f14 = 1, delta_f15 = 2, delta_f16 = 3, delta_f17 = 4, delta_f18 = 5, delta_f19 = 6, delta_f20 = 7, };
+pub const DeltaFList_SPUCCH_r15_Setup_DeltaF_slotSPUCCH_TBCC_Format4_r15 = enum(i64) { delta_f10 = 0, delta_f11 = 1, delta_f12 = 2, delta_f13 = 3, delta_f14 = 4, delta_f15 = 5, delta_f16 = 6, delta_f17 = 7, };
+pub const DeltaFList_SPUCCH_r15_Setup_DeltaF_subslotSPUCCH_Format1and1a_r15 = enum(i64) { delta_f5 = 0, delta_f6 = 1, delta_f7 = 2, delta_f8 = 3, delta_f9 = 4, delta_f10 = 5, delta_f11 = 6, delta_f12 = 7, };
+pub const DeltaFList_SPUCCH_r15_Setup_DeltaF_subslotSPUCCH_Format1b_r15 = enum(i64) { delta_f6 = 0, delta_f7 = 1, delta_f8 = 2, delta_f9 = 3, delta_f10 = 4, delta_f11 = 5, delta_f12 = 6, delta_f13 = 7, };
+pub const DeltaFList_SPUCCH_r15_Setup_DeltaF_subslotSPUCCH_RM_Format4_r15 = enum(i64) { delta_f15 = 0, delta_f16 = 1, delta_f17 = 2, delta_f18 = 3, delta_f19 = 4, delta_f20 = 5, delta_f21 = 6, delta_f22 = 7, };
+pub const DeltaFList_SPUCCH_r15_Setup_DeltaF_subslotSPUCCH_TBCC_Format4_r15 = enum(i64) { delta_f10 = 0, delta_f11 = 1, delta_f12 = 2, delta_f13 = 3, delta_f14 = 4, delta_f15 = 5, delta_f16 = 6, delta_f17 = 7, };
 
 // DeltaFList_SPUCCH_r15_Setup is a SEQUENCE type
 pub const DeltaFList_SPUCCH_r15_Setup = struct {
-    delta_f_slot_spucch_format1_r15: ?i64 = null,
-    delta_f_slot_spucch_format1a_r15: ?i64 = null,
-    delta_f_slot_spucch_format1b_r15: ?i64 = null,
-    delta_f_slot_spucch_format3_r15: ?i64 = null,
-    delta_f_slot_spucch_rm_format4_r15: ?i64 = null,
-    delta_f_slot_spucch_tbcc_format4_r15: ?i64 = null,
-    delta_f_subslot_spucch_format1and1a_r15: ?i64 = null,
-    delta_f_subslot_spucch_format1b_r15: ?i64 = null,
-    delta_f_subslot_spucch_rm_format4_r15: ?i64 = null,
-    delta_f_subslot_spucch_tbcc_format4_r15: ?i64 = null,
+    delta_f_slot_spucch_format1_r15: ?DeltaFList_SPUCCH_r15_Setup_DeltaF_slotSPUCCH_Format1_r15 = null,
+    delta_f_slot_spucch_format1a_r15: ?DeltaFList_SPUCCH_r15_Setup_DeltaF_slotSPUCCH_Format1a_r15 = null,
+    delta_f_slot_spucch_format1b_r15: ?DeltaFList_SPUCCH_r15_Setup_DeltaF_slotSPUCCH_Format1b_r15 = null,
+    delta_f_slot_spucch_format3_r15: ?DeltaFList_SPUCCH_r15_Setup_DeltaF_slotSPUCCH_Format3_r15 = null,
+    delta_f_slot_spucch_rm_format4_r15: ?DeltaFList_SPUCCH_r15_Setup_DeltaF_slotSPUCCH_RM_Format4_r15 = null,
+    delta_f_slot_spucch_tbcc_format4_r15: ?DeltaFList_SPUCCH_r15_Setup_DeltaF_slotSPUCCH_TBCC_Format4_r15 = null,
+    delta_f_subslot_spucch_format1and1a_r15: ?DeltaFList_SPUCCH_r15_Setup_DeltaF_subslotSPUCCH_Format1and1a_r15 = null,
+    delta_f_subslot_spucch_format1b_r15: ?DeltaFList_SPUCCH_r15_Setup_DeltaF_subslotSPUCCH_Format1b_r15 = null,
+    delta_f_subslot_spucch_rm_format4_r15: ?DeltaFList_SPUCCH_r15_Setup_DeltaF_subslotSPUCCH_RM_Format4_r15 = null,
+    delta_f_subslot_spucch_tbcc_format4_r15: ?DeltaFList_SPUCCH_r15_Setup_DeltaF_subslotSPUCCH_TBCC_Format4_r15 = null,
     unknown_extension_payloads: []?[]u8 = &.{},
     unknown_extension_raw: runtime.BitString = .{},
     pub fn useTypedExtensions(self: *@This()) void { self.unknown_extension_raw = .{}; }
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
@@ -55,70 +84,80 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const DeltaFList_SPUCCH_r15_Setup) ru
         b.setPath("DeltaFList_SPUCCH_r15_Setup.deltaF-slotSPUCCH-Format1-r15");
         if (v.delta_f_slot_spucch_format1_r15) |*val| {
             runtime.ignore(val);
-            try b.encodeEnumerated(@as(i64, val.*), 8);
+            const _enum_int_1808: i64 = @intFromEnum(val.*);
+            try b.encodeEnumerated(_enum_int_1808, 8);
         }
     }
     if (v.delta_f_slot_spucch_format1a_r15 != null) {
         b.setPath("DeltaFList_SPUCCH_r15_Setup.deltaF-slotSPUCCH-Format1a-r15");
         if (v.delta_f_slot_spucch_format1a_r15) |*val| {
             runtime.ignore(val);
-            try b.encodeEnumerated(@as(i64, val.*), 8);
+            const _enum_int_1809: i64 = @intFromEnum(val.*);
+            try b.encodeEnumerated(_enum_int_1809, 8);
         }
     }
     if (v.delta_f_slot_spucch_format1b_r15 != null) {
         b.setPath("DeltaFList_SPUCCH_r15_Setup.deltaF-slotSPUCCH-Format1b-r15");
         if (v.delta_f_slot_spucch_format1b_r15) |*val| {
             runtime.ignore(val);
-            try b.encodeEnumerated(@as(i64, val.*), 8);
+            const _enum_int_1810: i64 = @intFromEnum(val.*);
+            try b.encodeEnumerated(_enum_int_1810, 8);
         }
     }
     if (v.delta_f_slot_spucch_format3_r15 != null) {
         b.setPath("DeltaFList_SPUCCH_r15_Setup.deltaF-slotSPUCCH-Format3-r15");
         if (v.delta_f_slot_spucch_format3_r15) |*val| {
             runtime.ignore(val);
-            try b.encodeEnumerated(@as(i64, val.*), 8);
+            const _enum_int_1811: i64 = @intFromEnum(val.*);
+            try b.encodeEnumerated(_enum_int_1811, 8);
         }
     }
     if (v.delta_f_slot_spucch_rm_format4_r15 != null) {
         b.setPath("DeltaFList_SPUCCH_r15_Setup.deltaF-slotSPUCCH-RM-Format4-r15");
         if (v.delta_f_slot_spucch_rm_format4_r15) |*val| {
             runtime.ignore(val);
-            try b.encodeEnumerated(@as(i64, val.*), 8);
+            const _enum_int_1812: i64 = @intFromEnum(val.*);
+            try b.encodeEnumerated(_enum_int_1812, 8);
         }
     }
     if (v.delta_f_slot_spucch_tbcc_format4_r15 != null) {
         b.setPath("DeltaFList_SPUCCH_r15_Setup.deltaF-slotSPUCCH-TBCC-Format4-r15");
         if (v.delta_f_slot_spucch_tbcc_format4_r15) |*val| {
             runtime.ignore(val);
-            try b.encodeEnumerated(@as(i64, val.*), 8);
+            const _enum_int_1813: i64 = @intFromEnum(val.*);
+            try b.encodeEnumerated(_enum_int_1813, 8);
         }
     }
     if (v.delta_f_subslot_spucch_format1and1a_r15 != null) {
         b.setPath("DeltaFList_SPUCCH_r15_Setup.deltaF-subslotSPUCCH-Format1and1a-r15");
         if (v.delta_f_subslot_spucch_format1and1a_r15) |*val| {
             runtime.ignore(val);
-            try b.encodeEnumerated(@as(i64, val.*), 8);
+            const _enum_int_1814: i64 = @intFromEnum(val.*);
+            try b.encodeEnumerated(_enum_int_1814, 8);
         }
     }
     if (v.delta_f_subslot_spucch_format1b_r15 != null) {
         b.setPath("DeltaFList_SPUCCH_r15_Setup.deltaF-subslotSPUCCH-Format1b-r15");
         if (v.delta_f_subslot_spucch_format1b_r15) |*val| {
             runtime.ignore(val);
-            try b.encodeEnumerated(@as(i64, val.*), 8);
+            const _enum_int_1815: i64 = @intFromEnum(val.*);
+            try b.encodeEnumerated(_enum_int_1815, 8);
         }
     }
     if (v.delta_f_subslot_spucch_rm_format4_r15 != null) {
         b.setPath("DeltaFList_SPUCCH_r15_Setup.deltaF-subslotSPUCCH-RM-Format4-r15");
         if (v.delta_f_subslot_spucch_rm_format4_r15) |*val| {
             runtime.ignore(val);
-            try b.encodeEnumerated(@as(i64, val.*), 8);
+            const _enum_int_1816: i64 = @intFromEnum(val.*);
+            try b.encodeEnumerated(_enum_int_1816, 8);
         }
     }
     if (v.delta_f_subslot_spucch_tbcc_format4_r15 != null) {
         b.setPath("DeltaFList_SPUCCH_r15_Setup.deltaF-subslotSPUCCH-TBCC-Format4-r15");
         if (v.delta_f_subslot_spucch_tbcc_format4_r15) |*val| {
             runtime.ignore(val);
-            try b.encodeEnumerated(@as(i64, val.*), 8);
+            const _enum_int_1817: i64 = @intFromEnum(val.*);
+            try b.encodeEnumerated(_enum_int_1817, 8);
         }
     }
     if (has_extensions) {
@@ -164,61 +203,61 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!DeltaFList_SPUCCH_r15_Setup
     const _p_9 = try b.decodeBoolean();
     if (_p_0) {
         b.setPath("DeltaFList_SPUCCH_r15_Setup.deltaF-slotSPUCCH-Format1-r15");
-        v.delta_f_slot_spucch_format1_r15 = try b.decodeEnumerated(8);
+        v.delta_f_slot_spucch_format1_r15 = @enumFromInt(try b.decodeEnumerated(8));
     } else {
         v.delta_f_slot_spucch_format1_r15 = null;
     }
     if (_p_1) {
         b.setPath("DeltaFList_SPUCCH_r15_Setup.deltaF-slotSPUCCH-Format1a-r15");
-        v.delta_f_slot_spucch_format1a_r15 = try b.decodeEnumerated(8);
+        v.delta_f_slot_spucch_format1a_r15 = @enumFromInt(try b.decodeEnumerated(8));
     } else {
         v.delta_f_slot_spucch_format1a_r15 = null;
     }
     if (_p_2) {
         b.setPath("DeltaFList_SPUCCH_r15_Setup.deltaF-slotSPUCCH-Format1b-r15");
-        v.delta_f_slot_spucch_format1b_r15 = try b.decodeEnumerated(8);
+        v.delta_f_slot_spucch_format1b_r15 = @enumFromInt(try b.decodeEnumerated(8));
     } else {
         v.delta_f_slot_spucch_format1b_r15 = null;
     }
     if (_p_3) {
         b.setPath("DeltaFList_SPUCCH_r15_Setup.deltaF-slotSPUCCH-Format3-r15");
-        v.delta_f_slot_spucch_format3_r15 = try b.decodeEnumerated(8);
+        v.delta_f_slot_spucch_format3_r15 = @enumFromInt(try b.decodeEnumerated(8));
     } else {
         v.delta_f_slot_spucch_format3_r15 = null;
     }
     if (_p_4) {
         b.setPath("DeltaFList_SPUCCH_r15_Setup.deltaF-slotSPUCCH-RM-Format4-r15");
-        v.delta_f_slot_spucch_rm_format4_r15 = try b.decodeEnumerated(8);
+        v.delta_f_slot_spucch_rm_format4_r15 = @enumFromInt(try b.decodeEnumerated(8));
     } else {
         v.delta_f_slot_spucch_rm_format4_r15 = null;
     }
     if (_p_5) {
         b.setPath("DeltaFList_SPUCCH_r15_Setup.deltaF-slotSPUCCH-TBCC-Format4-r15");
-        v.delta_f_slot_spucch_tbcc_format4_r15 = try b.decodeEnumerated(8);
+        v.delta_f_slot_spucch_tbcc_format4_r15 = @enumFromInt(try b.decodeEnumerated(8));
     } else {
         v.delta_f_slot_spucch_tbcc_format4_r15 = null;
     }
     if (_p_6) {
         b.setPath("DeltaFList_SPUCCH_r15_Setup.deltaF-subslotSPUCCH-Format1and1a-r15");
-        v.delta_f_subslot_spucch_format1and1a_r15 = try b.decodeEnumerated(8);
+        v.delta_f_subslot_spucch_format1and1a_r15 = @enumFromInt(try b.decodeEnumerated(8));
     } else {
         v.delta_f_subslot_spucch_format1and1a_r15 = null;
     }
     if (_p_7) {
         b.setPath("DeltaFList_SPUCCH_r15_Setup.deltaF-subslotSPUCCH-Format1b-r15");
-        v.delta_f_subslot_spucch_format1b_r15 = try b.decodeEnumerated(8);
+        v.delta_f_subslot_spucch_format1b_r15 = @enumFromInt(try b.decodeEnumerated(8));
     } else {
         v.delta_f_subslot_spucch_format1b_r15 = null;
     }
     if (_p_8) {
         b.setPath("DeltaFList_SPUCCH_r15_Setup.deltaF-subslotSPUCCH-RM-Format4-r15");
-        v.delta_f_subslot_spucch_rm_format4_r15 = try b.decodeEnumerated(8);
+        v.delta_f_subslot_spucch_rm_format4_r15 = @enumFromInt(try b.decodeEnumerated(8));
     } else {
         v.delta_f_subslot_spucch_rm_format4_r15 = null;
     }
     if (_p_9) {
         b.setPath("DeltaFList_SPUCCH_r15_Setup.deltaF-subslotSPUCCH-TBCC-Format4-r15");
-        v.delta_f_subslot_spucch_tbcc_format4_r15 = try b.decodeEnumerated(8);
+        v.delta_f_subslot_spucch_tbcc_format4_r15 = @enumFromInt(try b.decodeEnumerated(8));
     } else {
         v.delta_f_subslot_spucch_tbcc_format4_r15 = null;
     }

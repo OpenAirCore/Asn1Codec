@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // CondReconfigurationAddMod_r16 is a SEQUENCE type
 pub const CondReconfigurationAddMod_r16 = struct {
@@ -14,28 +15,45 @@ pub const CondReconfigurationAddMod_r16 = struct {
     trigger_condition_sn_r17: ?[]u8 = null,
     unknown_extension_payloads: []?[]u8 = &.{},
     unknown_extension_raw: runtime.BitString = .{},
-    pub fn setCondReconfigurationToApply_r16Raw(self: *@This(), data: []const u8) runtime.Error!void { self.cond_reconfiguration_to_apply_r16_raw = data; self.cond_reconfiguration_to_apply_r16 = null; }
+    pub fn setCondReconfigurationToApply_r16Raw(self: *@This(), data: []const u8) void { self.cond_reconfiguration_to_apply_r16_raw = data; self.cond_reconfiguration_to_apply_r16 = null; }
     pub fn getCondReconfigurationToApply_r16Raw(self: *const @This()) ?[]const u8 { return self.cond_reconfiguration_to_apply_r16_raw; }
     pub fn useCondReconfigurationToApply_r16Typed(self: *@This()) void { self.cond_reconfiguration_to_apply_r16_raw = null; self.cond_reconfiguration_to_apply_r16_raw_decode_error = null; }
     pub fn CondReconfigurationToApply_r16DecodeError(self: *const @This()) ?runtime.Error { return self.cond_reconfiguration_to_apply_r16_raw_decode_error; }
-    pub fn setContainingRaw(self: *@This(), data: []const u8) runtime.Error!void { return self.setCondReconfigurationToApply_r16Raw(data); }
+    pub fn setContainingRaw(self: *@This(), data: []const u8) void { self.setCondReconfigurationToApply_r16Raw(data); }
     pub fn getContainingRaw(self: *const @This()) ?[]const u8 { return self.getCondReconfigurationToApply_r16Raw(); }
     pub fn useTypedExtensions(self: *@This()) void { self.unknown_extension_raw = .{}; }
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
@@ -47,12 +65,12 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const CondReconfigurationAddMod_r16) 
     try b.encodeBoolean(v.trigger_condition_r16 != null);
     try b.encodeBoolean((v.cond_reconfiguration_to_apply_r16 != null or v.cond_reconfiguration_to_apply_r16_raw != null));
     b.setPath("CondReconfigurationAddMod_r16.condReconfigurationId-r16");
-    try root.encode_CondReconfigurationId_r16(b, &v.cond_reconfiguration_id_r16);
+    try internal.encode_CondReconfigurationId_r16(b, &v.cond_reconfiguration_id_r16);
     if (v.trigger_condition_r16 != null) {
         b.setPath("CondReconfigurationAddMod_r16.triggerCondition-r16");
         if (v.trigger_condition_r16) |*val| {
             runtime.ignore(val);
-            try runtime.encodeList(b, root.MeasId, val.*, 1, 2, false, root.encode_MeasId);
+            try runtime.encodeList(b, root.MeasId, val.*, 1, 2, false, internal.encode_MeasId);
         }
     }
     if ((v.cond_reconfiguration_to_apply_r16 != null or v.cond_reconfiguration_to_apply_r16_raw != null)) {
@@ -62,7 +80,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const CondReconfigurationAddMod_r16) 
         } else if (v.cond_reconfiguration_to_apply_r16) |typed_val| {
             var child_cond_reconfiguration_to_apply_r16 = b.newChild();
             defer child_cond_reconfiguration_to_apply_r16.deinit();
-            try root.encode_RRCConnectionReconfiguration(&child_cond_reconfiguration_to_apply_r16, typed_val);
+            try internal.encode_RRCConnectionReconfiguration(&child_cond_reconfiguration_to_apply_r16, typed_val);
             try b.encodeOctetString(child_cond_reconfiguration_to_apply_r16.bytes(), 0, -1);
         } else {
             return b.fail(error.ConstraintViolation);
@@ -126,10 +144,10 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!CondReconfigurationAddMod_r
     const _p_1 = try b.decodeBoolean();
     const _p_2 = try b.decodeBoolean();
     b.setPath("CondReconfigurationAddMod_r16.condReconfigurationId-r16");
-    v.cond_reconfiguration_id_r16 = try root.decode_CondReconfigurationId_r16(b);
+    v.cond_reconfiguration_id_r16 = try internal.decode_CondReconfigurationId_r16(b);
     if (_p_1) {
         b.setPath("CondReconfigurationAddMod_r16.triggerCondition-r16");
-        v.trigger_condition_r16 = try runtime.decodeList(b, root.MeasId, 1, 2, false, root.decode_MeasId);
+        v.trigger_condition_r16 = try runtime.decodeList(b, root.MeasId, 1, 2, false, internal.decode_MeasId);
     } else {
         v.trigger_condition_r16 = null;
     }
@@ -139,7 +157,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!CondReconfigurationAddMod_r
         v.cond_reconfiguration_to_apply_r16_raw = data_cond_reconfiguration_to_apply_r16;
         v.cond_reconfiguration_to_apply_r16_raw_decode_error = null;
         var payload_cond_reconfiguration_to_apply_r16 = b.childNoDiag(data_cond_reconfiguration_to_apply_r16);
-        const ptr_cond_reconfiguration_to_apply_r16_val = root.decode_RRCConnectionReconfiguration(&payload_cond_reconfiguration_to_apply_r16) catch |err| blk: {
+        const ptr_cond_reconfiguration_to_apply_r16_val = internal.decode_RRCConnectionReconfiguration(&payload_cond_reconfiguration_to_apply_r16) catch |err| blk: {
                 v.cond_reconfiguration_to_apply_r16_raw_decode_error = err;
                 v.cond_reconfiguration_to_apply_r16 = null;
             break :blk null;

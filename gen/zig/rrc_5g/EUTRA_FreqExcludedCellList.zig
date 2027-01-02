@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // EUTRA_FreqExcludedCellList is a SEQUENCE OF type
 pub const EUTRA_FreqExcludedCellList = []root.EUTRA_PhysCellIdRange;
@@ -11,7 +12,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const EUTRA_FreqExcludedCellList) run
     b.setPath("EUTRA_FreqExcludedCellList");
     try runtime.encodeList(b, root.EUTRA_PhysCellIdRange, v.*, 1, 16, false, struct {
         fn item(enc: *runtime.Encoder, item_val: *const root.EUTRA_PhysCellIdRange) runtime.Error!void {
-            try root.encode_EUTRA_PhysCellIdRange(enc, &item_val.*);
+            try internal.encode_EUTRA_PhysCellIdRange(enc, &item_val.*);
         }
     }.item);
 }
@@ -22,7 +23,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!EUTRA_FreqExcludedCellList 
     b.setPath("EUTRA_FreqExcludedCellList");
     return try runtime.decodeList(b, root.EUTRA_PhysCellIdRange, 1, 16, false, struct {
         fn item(dec: *runtime.Decoder) runtime.Error!root.EUTRA_PhysCellIdRange {
-            return try root.decode_EUTRA_PhysCellIdRange(dec);
+            return try internal.decode_EUTRA_PhysCellIdRange(dec);
         }
     }.item);
 }

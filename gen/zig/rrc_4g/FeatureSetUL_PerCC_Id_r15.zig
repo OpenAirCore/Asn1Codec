@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // FeatureSetUL_PerCC_Id_r15 is an INTEGER type
 pub const FeatureSetUL_PerCC_Id_r15 = i64;

@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // XnExtTLAs is a SEQUENCE OF type
 pub const XnExtTLAs = []root.XnExtTLA_Item;
@@ -11,7 +12,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const XnExtTLAs) runtime.Error!void {
     b.setPath("XnExtTLAs");
     try runtime.encodeList(b, root.XnExtTLA_Item, v.*, 1, root.maxnoofXnExtTLAs, false, struct {
         fn item(enc: *runtime.Encoder, item_val: *const root.XnExtTLA_Item) runtime.Error!void {
-            try root.encode_XnExtTLA_Item(enc, &item_val.*);
+            try internal.encode_XnExtTLA_Item(enc, &item_val.*);
         }
     }.item);
 }
@@ -22,7 +23,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!XnExtTLAs {
     b.setPath("XnExtTLAs");
     return try runtime.decodeList(b, root.XnExtTLA_Item, 1, root.maxnoofXnExtTLAs, false, struct {
         fn item(dec: *runtime.Decoder) runtime.Error!root.XnExtTLA_Item {
-            return try root.decode_XnExtTLA_Item(dec);
+            return try internal.decode_XnExtTLA_Item(dec);
         }
     }.item);
 }

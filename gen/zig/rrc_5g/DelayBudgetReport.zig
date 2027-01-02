@@ -3,6 +3,9 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
+
+pub const DelayBudgetReport_Type1 = enum(i64) { ms_minus1280 = 0, ms_minus640 = 1, ms_minus320 = 2, ms_minus160 = 3, ms_minus80 = 4, ms_minus60 = 5, ms_minus40 = 6, ms_minus20 = 7, ms0 = 8, ms20 = 9, ms40 = 10, ms60 = 11, ms80 = 12, ms160 = 13, ms320 = 14, ms640 = 15, ms1280 = 16, };
 
 // DelayBudgetReport is a CHOICE type
 pub const DelayBudgetReportUnknownExtension = struct {
@@ -12,23 +15,40 @@ pub const DelayBudgetReportUnknownExtension = struct {
 
 pub const DelayBudgetReport = union(enum) {
     none: void,
-    type1: i64,
+    type1: DelayBudgetReport_Type1,
     unknown_extension: DelayBudgetReportUnknownExtension,
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
@@ -55,7 +75,8 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const DelayBudgetReport) runtime.Erro
             try b.encodeBoolean(false);
             try b.encodeEnumerated(0, 1);
             b.setPath("DelayBudgetReport.type1");
-            try b.encodeEnumerated(@as(i64, payload), 17);
+            const _enum_int_85: i64 = @intFromEnum(payload);
+            try b.encodeEnumerated(_enum_int_85, 17);
             return;
         },
     }
@@ -75,8 +96,8 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!DelayBudgetReport {
     switch (idx) {
         0 => {
             b.setPath("DelayBudgetReport.type1");
-            var _val: i64 = undefined;
-            _val = try b.decodeEnumerated(17);
+            var _val: DelayBudgetReport_Type1 = undefined;
+            _val = @enumFromInt(try b.decodeEnumerated(17));
             return .{ .type1 = _val };
         },
         else => return b.fail(error.ConstraintViolation),

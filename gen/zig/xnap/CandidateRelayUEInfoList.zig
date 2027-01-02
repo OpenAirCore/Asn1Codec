@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // CandidateRelayUEInfoList is a SEQUENCE OF type
 pub const CandidateRelayUEInfoList = []root.CandidateRelayUEInfoItem;
@@ -11,7 +12,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const CandidateRelayUEInfoList) runti
     b.setPath("CandidateRelayUEInfoList");
     try runtime.encodeList(b, root.CandidateRelayUEInfoItem, v.*, 1, root.maxnoofCandidateRelayUEs, false, struct {
         fn item(enc: *runtime.Encoder, item_val: *const root.CandidateRelayUEInfoItem) runtime.Error!void {
-            try root.encode_CandidateRelayUEInfoItem(enc, &item_val.*);
+            try internal.encode_CandidateRelayUEInfoItem(enc, &item_val.*);
         }
     }.item);
 }
@@ -22,7 +23,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!CandidateRelayUEInfoList {
     b.setPath("CandidateRelayUEInfoList");
     return try runtime.decodeList(b, root.CandidateRelayUEInfoItem, 1, root.maxnoofCandidateRelayUEs, false, struct {
         fn item(dec: *runtime.Decoder) runtime.Error!root.CandidateRelayUEInfoItem {
-            return try root.decode_CandidateRelayUEInfoItem(dec);
+            return try internal.decode_CandidateRelayUEInfoItem(dec);
         }
     }.item);
 }

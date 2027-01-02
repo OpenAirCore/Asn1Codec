@@ -3,32 +3,55 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
+
+pub const NPRS_Info_r14_PartB_r14_Nprs_Period_r14 = enum(i64) { ms160 = 0, ms320 = 1, ms640 = 2, ms1280 = 3, ms2560_v1510 = 4, _, };
+pub const NPRS_Info_r14_PartB_r14_Nprs_startSF_r14 = enum(i64) { zero = 0, one_eighth = 1, two_eighths = 2, three_eighths = 3, four_eighths = 4, five_eighths = 5, six_eighths = 6, seven_eighths = 7, _, };
+pub const NPRS_Info_r14_PartB_r14_Nprs_NumSF_r14 = enum(i64) { sf10 = 0, sf20 = 1, sf40 = 2, sf80 = 3, sf160 = 4, sf320 = 5, sf640 = 6, sf1280 = 7, sf2560_v1510 = 8, _, };
+pub const NPRS_Info_r14_PartB_r14_Sib1_SF_TDD_r15 = enum(i64) { sf0 = 0, sf4 = 1, sf0and5 = 2, };
 
 // NPRS_Info_r14_PartB_r14 is a SEQUENCE type
 pub const NPRS_Info_r14_PartB_r14 = struct {
-    nprs_period_r14: i64 = 0,
-    nprs_start_sf_r14: i64 = 0,
-    nprs_num_sf_r14: i64 = 0,
+    nprs_period_r14: NPRS_Info_r14_PartB_r14_Nprs_Period_r14 = @as(NPRS_Info_r14_PartB_r14_Nprs_Period_r14, .ms160),
+    nprs_start_sf_r14: NPRS_Info_r14_PartB_r14_Nprs_startSF_r14 = @as(NPRS_Info_r14_PartB_r14_Nprs_startSF_r14, .zero),
+    nprs_num_sf_r14: NPRS_Info_r14_PartB_r14_Nprs_NumSF_r14 = @as(NPRS_Info_r14_PartB_r14_Nprs_NumSF_r14, .sf10),
     nprs_muting_info_b_r14: ?root.NPRS_Info_r14_PartB_r14_Nprs_MutingInfoB_r14 = null,
-    sib1_sf_tdd_r15: ?i64 = null,
+    sib1_sf_tdd_r15: ?NPRS_Info_r14_PartB_r14_Sib1_SF_TDD_r15 = null,
     unknown_extension_payloads: []?[]u8 = &.{},
     unknown_extension_raw: runtime.BitString = .{},
     pub fn useTypedExtensions(self: *@This()) void { self.unknown_extension_raw = .{}; }
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
@@ -39,34 +62,37 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const NPRS_Info_r14_PartB_r14) runtim
     try b.encodeBoolean(has_extensions);
     try b.encodeBoolean(v.nprs_muting_info_b_r14 != null);
     b.setPath("NPRS_Info_r14_PartB_r14.nprs-Period-r14");
-    if (v.nprs_period_r14 < 4) {
+    const _enum_int_850: i64 = @intFromEnum(v.nprs_period_r14);
+    if (_enum_int_850 < 4) {
         try b.encodeBoolean(false);
-        try b.encodeConstrainedInt(@as(i64, v.nprs_period_r14), 0, 3);
+        try b.encodeConstrainedInt(_enum_int_850, 0, 3);
     } else {
         try b.encodeBoolean(true);
-        try b.encodeNormallySmallLength(@as(i64, v.nprs_period_r14) - 4);
+        try b.encodeNormallySmallLength(_enum_int_850 - 4);
     }
     b.setPath("NPRS_Info_r14_PartB_r14.nprs-startSF-r14");
-    if (v.nprs_start_sf_r14 < 8) {
+    const _enum_int_851: i64 = @intFromEnum(v.nprs_start_sf_r14);
+    if (_enum_int_851 < 8) {
         try b.encodeBoolean(false);
-        try b.encodeConstrainedInt(@as(i64, v.nprs_start_sf_r14), 0, 7);
+        try b.encodeConstrainedInt(_enum_int_851, 0, 7);
     } else {
         try b.encodeBoolean(true);
-        try b.encodeNormallySmallLength(@as(i64, v.nprs_start_sf_r14) - 8);
+        try b.encodeNormallySmallLength(_enum_int_851 - 8);
     }
     b.setPath("NPRS_Info_r14_PartB_r14.nprs-NumSF-r14");
-    if (v.nprs_num_sf_r14 < 8) {
+    const _enum_int_852: i64 = @intFromEnum(v.nprs_num_sf_r14);
+    if (_enum_int_852 < 8) {
         try b.encodeBoolean(false);
-        try b.encodeConstrainedInt(@as(i64, v.nprs_num_sf_r14), 0, 7);
+        try b.encodeConstrainedInt(_enum_int_852, 0, 7);
     } else {
         try b.encodeBoolean(true);
-        try b.encodeNormallySmallLength(@as(i64, v.nprs_num_sf_r14) - 8);
+        try b.encodeNormallySmallLength(_enum_int_852 - 8);
     }
     if (v.nprs_muting_info_b_r14 != null) {
         b.setPath("NPRS_Info_r14_PartB_r14.nprs-MutingInfoB-r14");
         if (v.nprs_muting_info_b_r14) |*val| {
             runtime.ignore(val);
-            try root.encode_NPRS_Info_r14_PartB_r14_Nprs_MutingInfoB_r14(b, &val.*);
+            try internal.encode_NPRS_Info_r14_PartB_r14_Nprs_MutingInfoB_r14(b, &val.*);
         }
     }
     if (has_extensions) {
@@ -96,7 +122,8 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const NPRS_Info_r14_PartB_r14) runtim
                 group_payload_0.setPath("NPRS_Info_r14_PartB_r14.sib1-SF-TDD-r15");
                 if (v.sib1_sf_tdd_r15) |*val| {
                     runtime.ignore(val);
-                    try group_payload_0.encodeEnumerated(@as(i64, val.*), 3);
+                    const _enum_int_853: i64 = @intFromEnum(val.*);
+                    try group_payload_0.encodeEnumerated(_enum_int_853, 3);
                 }
             }
             const _group_bytes = group_payload_0.bytes();
@@ -126,32 +153,35 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!NPRS_Info_r14_PartB_r14 {
     const has_extensions = try b.decodeBoolean();
     const _p_3 = try b.decodeBoolean();
     b.setPath("NPRS_Info_r14_PartB_r14.nprs-Period-r14");
-    const _ext_val_199 = try b.decodeBoolean();
-    if (_ext_val_199) {
-        const _ns_val_200 = try b.decodeNormallySmallLength();
-        v.nprs_period_r14 = 4 + _ns_val_200;
+    const _ext_val_854 = try b.decodeBoolean();
+    if (_ext_val_854) {
+        const _ns_val_855 = try b.decodeNormallySmallLength();
+        const _enum_raw_856 = std.math.add(i64, 4, _ns_val_855) catch return b.fail(error.ConstraintViolation);
+        v.nprs_period_r14 = @enumFromInt(_enum_raw_856);
     } else {
-        v.nprs_period_r14 = try b.decodeConstrainedInt(0, 3);
+        v.nprs_period_r14 = @enumFromInt(try b.decodeConstrainedInt(0, 3));
     }
     b.setPath("NPRS_Info_r14_PartB_r14.nprs-startSF-r14");
-    const _ext_val_201 = try b.decodeBoolean();
-    if (_ext_val_201) {
-        const _ns_val_202 = try b.decodeNormallySmallLength();
-        v.nprs_start_sf_r14 = 8 + _ns_val_202;
+    const _ext_val_857 = try b.decodeBoolean();
+    if (_ext_val_857) {
+        const _ns_val_858 = try b.decodeNormallySmallLength();
+        const _enum_raw_859 = std.math.add(i64, 8, _ns_val_858) catch return b.fail(error.ConstraintViolation);
+        v.nprs_start_sf_r14 = @enumFromInt(_enum_raw_859);
     } else {
-        v.nprs_start_sf_r14 = try b.decodeConstrainedInt(0, 7);
+        v.nprs_start_sf_r14 = @enumFromInt(try b.decodeConstrainedInt(0, 7));
     }
     b.setPath("NPRS_Info_r14_PartB_r14.nprs-NumSF-r14");
-    const _ext_val_203 = try b.decodeBoolean();
-    if (_ext_val_203) {
-        const _ns_val_204 = try b.decodeNormallySmallLength();
-        v.nprs_num_sf_r14 = 8 + _ns_val_204;
+    const _ext_val_860 = try b.decodeBoolean();
+    if (_ext_val_860) {
+        const _ns_val_861 = try b.decodeNormallySmallLength();
+        const _enum_raw_862 = std.math.add(i64, 8, _ns_val_861) catch return b.fail(error.ConstraintViolation);
+        v.nprs_num_sf_r14 = @enumFromInt(_enum_raw_862);
     } else {
-        v.nprs_num_sf_r14 = try b.decodeConstrainedInt(0, 7);
+        v.nprs_num_sf_r14 = @enumFromInt(try b.decodeConstrainedInt(0, 7));
     }
     if (_p_3) {
         b.setPath("NPRS_Info_r14_PartB_r14.nprs-MutingInfoB-r14");
-        v.nprs_muting_info_b_r14 = try root.decode_NPRS_Info_r14_PartB_r14_Nprs_MutingInfoB_r14(b);
+        v.nprs_muting_info_b_r14 = try internal.decode_NPRS_Info_r14_PartB_r14_Nprs_MutingInfoB_r14(b);
     } else {
         v.nprs_muting_info_b_r14 = null;
     }
@@ -182,7 +212,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!NPRS_Info_r14_PartB_r14 {
                     const p_0 = try payload.decodeBoolean();
                     if (p_0) {
                         payload.setPath("NPRS_Info_r14_PartB_r14.sib1-SF-TDD-r15");
-                        v.sib1_sf_tdd_r15 = try payload.decodeEnumerated(3);
+                        v.sib1_sf_tdd_r15 = @enumFromInt(try payload.decodeEnumerated(3));
                     } else {
                         v.sib1_sf_tdd_r15 = null;
                     }

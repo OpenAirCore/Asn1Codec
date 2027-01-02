@@ -3,30 +3,48 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // PRSFrequencyHoppingConfiguration_EUTRA is a SEQUENCE type
 pub const PRSFrequencyHoppingConfiguration_EUTRA = struct {
-    no_of_freq_hopping_bands: root.NumberOfFrequencyHoppingBands = 0,
+    no_of_freq_hopping_bands: root.NumberOfFrequencyHoppingBands = @as(root.NumberOfFrequencyHoppingBands, .twobands),
     band_positions: []root.NarrowBandIndex = &.{},
     ie_extensions: ?[]root.PRSFrequencyHoppingConfiguration_EUTRA_Item_IEs = null,
     unknown_extension_payloads: []?[]u8 = &.{},
     unknown_extension_raw: runtime.BitString = .{},
     pub fn useTypedExtensions(self: *@This()) void { self.unknown_extension_raw = .{}; }
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
@@ -36,14 +54,14 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const PRSFrequencyHoppingConfiguratio
     try b.encodeBoolean(has_extensions);
     try b.encodeBoolean(v.ie_extensions != null);
     b.setPath("PRSFrequencyHoppingConfiguration_EUTRA.noOfFreqHoppingBands");
-    try root.encode_NumberOfFrequencyHoppingBands(b, &v.no_of_freq_hopping_bands);
+    try internal.encode_NumberOfFrequencyHoppingBands(b, &v.no_of_freq_hopping_bands);
     b.setPath("PRSFrequencyHoppingConfiguration_EUTRA.bandPositions");
-    try runtime.encodeList(b, root.NarrowBandIndex, v.band_positions, 1, root.maxnoFreqHoppingBandsMinusOne, false, root.encode_NarrowBandIndex);
+    try runtime.encodeList(b, root.NarrowBandIndex, v.band_positions, 1, root.maxnoFreqHoppingBandsMinusOne, false, internal.encode_NarrowBandIndex);
     if (v.ie_extensions != null) {
         b.setPath("PRSFrequencyHoppingConfiguration_EUTRA.iE-Extensions");
         if (v.ie_extensions) |*val| {
             runtime.ignore(val);
-            try runtime.encodeList(b, root.PRSFrequencyHoppingConfiguration_EUTRA_Item_IEs, val.*, 1, root.maxProtocolExtensions, false, root.encode_PRSFrequencyHoppingConfiguration_EUTRA_Item_IEs);
+            try runtime.encodeList(b, root.PRSFrequencyHoppingConfiguration_EUTRA_Item_IEs, val.*, 1, root.maxProtocolExtensions, false, internal.encode_PRSFrequencyHoppingConfiguration_EUTRA_Item_IEs);
         }
     }
     if (has_extensions) {
@@ -79,12 +97,12 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!PRSFrequencyHoppingConfigur
     const has_extensions = try b.decodeBoolean();
     const _p_2 = try b.decodeBoolean();
     b.setPath("PRSFrequencyHoppingConfiguration_EUTRA.noOfFreqHoppingBands");
-    v.no_of_freq_hopping_bands = try root.decode_NumberOfFrequencyHoppingBands(b);
+    v.no_of_freq_hopping_bands = try internal.decode_NumberOfFrequencyHoppingBands(b);
     b.setPath("PRSFrequencyHoppingConfiguration_EUTRA.bandPositions");
-    v.band_positions = try runtime.decodeList(b, root.NarrowBandIndex, 1, root.maxnoFreqHoppingBandsMinusOne, false, root.decode_NarrowBandIndex);
+    v.band_positions = try runtime.decodeList(b, root.NarrowBandIndex, 1, root.maxnoFreqHoppingBandsMinusOne, false, internal.decode_NarrowBandIndex);
     if (_p_2) {
         b.setPath("PRSFrequencyHoppingConfiguration_EUTRA.iE-Extensions");
-        v.ie_extensions = try runtime.decodeList(b, root.PRSFrequencyHoppingConfiguration_EUTRA_Item_IEs, 1, root.maxProtocolExtensions, false, root.decode_PRSFrequencyHoppingConfiguration_EUTRA_Item_IEs);
+        v.ie_extensions = try runtime.decodeList(b, root.PRSFrequencyHoppingConfiguration_EUTRA_Item_IEs, 1, root.maxProtocolExtensions, false, internal.decode_PRSFrequencyHoppingConfiguration_EUTRA_Item_IEs);
     } else {
         v.ie_extensions = null;
     }

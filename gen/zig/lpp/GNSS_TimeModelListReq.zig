@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // GNSS_TimeModelListReq is a SEQUENCE OF type
 pub const GNSS_TimeModelListReq = []root.GNSS_TimeModelElementReq;
@@ -11,7 +12,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const GNSS_TimeModelListReq) runtime.
     b.setPath("GNSS_TimeModelListReq");
     try runtime.encodeList(b, root.GNSS_TimeModelElementReq, v.*, 1, 15, false, struct {
         fn item(enc: *runtime.Encoder, item_val: *const root.GNSS_TimeModelElementReq) runtime.Error!void {
-            try root.encode_GNSS_TimeModelElementReq(enc, &item_val.*);
+            try internal.encode_GNSS_TimeModelElementReq(enc, &item_val.*);
         }
     }.item);
 }
@@ -22,7 +23,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!GNSS_TimeModelListReq {
     b.setPath("GNSS_TimeModelListReq");
     return try runtime.decodeList(b, root.GNSS_TimeModelElementReq, 1, 15, false, struct {
         fn item(dec: *runtime.Decoder) runtime.Error!root.GNSS_TimeModelElementReq {
-            return try root.decode_GNSS_TimeModelElementReq(dec);
+            return try internal.decode_GNSS_TimeModelElementReq(dec);
         }
     }.item);
 }

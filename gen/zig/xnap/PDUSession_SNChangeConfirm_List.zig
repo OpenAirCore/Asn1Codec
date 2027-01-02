@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // PDUSession_SNChangeConfirm_List is a SEQUENCE OF type
 pub const PDUSession_SNChangeConfirm_List = []root.PDUSession_SNChangeConfirm_Item;
@@ -11,7 +12,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const PDUSession_SNChangeConfirm_List
     b.setPath("PDUSession_SNChangeConfirm_List");
     try runtime.encodeList(b, root.PDUSession_SNChangeConfirm_Item, v.*, 1, root.maxnoofPDUSessions, false, struct {
         fn item(enc: *runtime.Encoder, item_val: *const root.PDUSession_SNChangeConfirm_Item) runtime.Error!void {
-            try root.encode_PDUSession_SNChangeConfirm_Item(enc, &item_val.*);
+            try internal.encode_PDUSession_SNChangeConfirm_Item(enc, &item_val.*);
         }
     }.item);
 }
@@ -22,7 +23,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!PDUSession_SNChangeConfirm_
     b.setPath("PDUSession_SNChangeConfirm_List");
     return try runtime.decodeList(b, root.PDUSession_SNChangeConfirm_Item, 1, root.maxnoofPDUSessions, false, struct {
         fn item(dec: *runtime.Decoder) runtime.Error!root.PDUSession_SNChangeConfirm_Item {
-            return try root.decode_PDUSession_SNChangeConfirm_Item(dec);
+            return try internal.decode_PDUSession_SNChangeConfirm_Item(dec);
         }
     }.item);
 }

@@ -3,30 +3,52 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
+
+pub const SL_PDCP_Config_r16_Sl_DiscardTimer_r16 = enum(i64) { ms3 = 0, ms10 = 1, ms20 = 2, ms25 = 3, ms30 = 4, ms40 = 5, ms50 = 6, ms60 = 7, ms75 = 8, ms100 = 9, ms150 = 10, ms200 = 11, ms250 = 12, ms300 = 13, ms500 = 14, ms750 = 15, ms1500 = 16, infinity = 17, };
+pub const SL_PDCP_Config_r16_Sl_PDCP_SN_Size_r16 = enum(i64) { len12bits = 0, len18bits = 1, };
+pub const SL_PDCP_Config_r16_Sl_OutOfOrderDelivery = enum(i64) { true = 0, };
 
 // SL_PDCP_Config_r16 is a SEQUENCE type
 pub const SL_PDCP_Config_r16 = struct {
-    sl_discard_timer_r16: ?i64 = null,
-    sl_pdcp_sn_size_r16: ?i64 = null,
-    sl_out_of_order_delivery: ?i64 = null,
+    sl_discard_timer_r16: ?SL_PDCP_Config_r16_Sl_DiscardTimer_r16 = null,
+    sl_pdcp_sn_size_r16: ?SL_PDCP_Config_r16_Sl_PDCP_SN_Size_r16 = null,
+    sl_out_of_order_delivery: ?SL_PDCP_Config_r16_Sl_OutOfOrderDelivery = null,
     unknown_extension_payloads: []?[]u8 = &.{},
     unknown_extension_raw: runtime.BitString = .{},
     pub fn useTypedExtensions(self: *@This()) void { self.unknown_extension_raw = .{}; }
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
@@ -41,21 +63,24 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const SL_PDCP_Config_r16) runtime.Err
         b.setPath("SL_PDCP_Config_r16.sl-DiscardTimer-r16");
         if (v.sl_discard_timer_r16) |*val| {
             runtime.ignore(val);
-            try b.encodeEnumerated(@as(i64, val.*), 18);
+            const _enum_int_1836: i64 = @intFromEnum(val.*);
+            try b.encodeEnumerated(_enum_int_1836, 18);
         }
     }
     if (v.sl_pdcp_sn_size_r16 != null) {
         b.setPath("SL_PDCP_Config_r16.sl-PDCP-SN-Size-r16");
         if (v.sl_pdcp_sn_size_r16) |*val| {
             runtime.ignore(val);
-            try b.encodeEnumerated(@as(i64, val.*), 2);
+            const _enum_int_1837: i64 = @intFromEnum(val.*);
+            try b.encodeEnumerated(_enum_int_1837, 2);
         }
     }
     if (v.sl_out_of_order_delivery != null) {
         b.setPath("SL_PDCP_Config_r16.sl-OutOfOrderDelivery");
         if (v.sl_out_of_order_delivery) |*val| {
             runtime.ignore(val);
-            try b.encodeEnumerated(@as(i64, val.*), 1);
+            const _enum_int_1838: i64 = @intFromEnum(val.*);
+            try b.encodeEnumerated(_enum_int_1838, 1);
         }
     }
     if (has_extensions) {
@@ -94,19 +119,19 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SL_PDCP_Config_r16 {
     const _p_2 = try b.decodeBoolean();
     if (_p_0) {
         b.setPath("SL_PDCP_Config_r16.sl-DiscardTimer-r16");
-        v.sl_discard_timer_r16 = try b.decodeEnumerated(18);
+        v.sl_discard_timer_r16 = @enumFromInt(try b.decodeEnumerated(18));
     } else {
         v.sl_discard_timer_r16 = null;
     }
     if (_p_1) {
         b.setPath("SL_PDCP_Config_r16.sl-PDCP-SN-Size-r16");
-        v.sl_pdcp_sn_size_r16 = try b.decodeEnumerated(2);
+        v.sl_pdcp_sn_size_r16 = @enumFromInt(try b.decodeEnumerated(2));
     } else {
         v.sl_pdcp_sn_size_r16 = null;
     }
     if (_p_2) {
         b.setPath("SL_PDCP_Config_r16.sl-OutOfOrderDelivery");
-        v.sl_out_of_order_delivery = try b.decodeEnumerated(1);
+        v.sl_out_of_order_delivery = @enumFromInt(try b.decodeEnumerated(1));
     } else {
         v.sl_out_of_order_delivery = null;
     }

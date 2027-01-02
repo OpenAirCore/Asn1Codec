@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // RRCTransfer_IEsValue is a CHOICE type for RRCTransfer_IEs values
 pub const RRCTransfer_IEsValue = union(enum) {
@@ -14,20 +15,37 @@ pub const RRCTransfer_IEsValue = union(enum) {
     sdt_srb_between_new_node_old_node: *root.SDT_SRB_between_NewNode_OldNode,
     qo_e_measurement_results: *root.QoE_Measurement_Results,
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
@@ -46,22 +64,22 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const RRCTransfer_IEsValue) runtime.E
     switch (v.*) {
         .none => {},
         .ng_ra_nnode_ue_xn_apid => |payload| {
-            try root.encode_NG_RANnodeUEXnAPID(b, payload);
+            try internal.encode_NG_RANnodeUEXnAPID(b, payload);
         },
         .split_srb_rrc_transfer => |payload| {
-            try root.encode_SplitSRB_RRCTransfer(b, payload);
+            try internal.encode_SplitSRB_RRCTransfer(b, payload);
         },
         .ue_report_rrc_transfer => |payload| {
-            try root.encode_UEReportRRCTransfer(b, payload);
+            try internal.encode_UEReportRRCTransfer(b, payload);
         },
         .fast_mcg_recovery_rrc_transfer => |payload| {
-            try root.encode_FastMCGRecoveryRRCTransfer(b, payload);
+            try internal.encode_FastMCGRecoveryRRCTransfer(b, payload);
         },
         .sdt_srb_between_new_node_old_node => |payload| {
-            try root.encode_SDT_SRB_between_NewNode_OldNode(b, payload);
+            try internal.encode_SDT_SRB_between_NewNode_OldNode(b, payload);
         },
         .qo_e_measurement_results => |payload| {
-            try root.encode_QoE_Measurement_Results(b, payload);
+            try internal.encode_QoE_Measurement_Results(b, payload);
         },
     }
 }
@@ -75,7 +93,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!RRCTransfer_IEsValue {
         0 => {
             if (b.encoding == .aper) b.alignToByte();
             var val_tmp: root.NG_RANnodeUEXnAPID = undefined;
-            val_tmp = try root.decode_NG_RANnodeUEXnAPID(b);
+            val_tmp = try internal.decode_NG_RANnodeUEXnAPID(b);
             const ptr = try b.create(root.NG_RANnodeUEXnAPID);
             ptr.* = val_tmp;
             return .{ .ng_ra_nnode_ue_xn_apid = ptr };
@@ -83,7 +101,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!RRCTransfer_IEsValue {
         1 => {
             if (b.encoding == .aper) b.alignToByte();
             var val_tmp: root.SplitSRB_RRCTransfer = undefined;
-            val_tmp = try root.decode_SplitSRB_RRCTransfer(b);
+            val_tmp = try internal.decode_SplitSRB_RRCTransfer(b);
             const ptr = try b.create(root.SplitSRB_RRCTransfer);
             ptr.* = val_tmp;
             return .{ .split_srb_rrc_transfer = ptr };
@@ -91,7 +109,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!RRCTransfer_IEsValue {
         2 => {
             if (b.encoding == .aper) b.alignToByte();
             var val_tmp: root.UEReportRRCTransfer = undefined;
-            val_tmp = try root.decode_UEReportRRCTransfer(b);
+            val_tmp = try internal.decode_UEReportRRCTransfer(b);
             const ptr = try b.create(root.UEReportRRCTransfer);
             ptr.* = val_tmp;
             return .{ .ue_report_rrc_transfer = ptr };
@@ -99,7 +117,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!RRCTransfer_IEsValue {
         3 => {
             if (b.encoding == .aper) b.alignToByte();
             var val_tmp: root.FastMCGRecoveryRRCTransfer = undefined;
-            val_tmp = try root.decode_FastMCGRecoveryRRCTransfer(b);
+            val_tmp = try internal.decode_FastMCGRecoveryRRCTransfer(b);
             const ptr = try b.create(root.FastMCGRecoveryRRCTransfer);
             ptr.* = val_tmp;
             return .{ .fast_mcg_recovery_rrc_transfer = ptr };
@@ -107,7 +125,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!RRCTransfer_IEsValue {
         4 => {
             if (b.encoding == .aper) b.alignToByte();
             var val_tmp: root.SDT_SRB_between_NewNode_OldNode = undefined;
-            val_tmp = try root.decode_SDT_SRB_between_NewNode_OldNode(b);
+            val_tmp = try internal.decode_SDT_SRB_between_NewNode_OldNode(b);
             const ptr = try b.create(root.SDT_SRB_between_NewNode_OldNode);
             ptr.* = val_tmp;
             return .{ .sdt_srb_between_new_node_old_node = ptr };
@@ -115,7 +133,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!RRCTransfer_IEsValue {
         5 => {
             if (b.encoding == .aper) b.alignToByte();
             var val_tmp: root.QoE_Measurement_Results = undefined;
-            val_tmp = try root.decode_QoE_Measurement_Results(b);
+            val_tmp = try internal.decode_QoE_Measurement_Results(b);
             const ptr = try b.create(root.QoE_Measurement_Results);
             ptr.* = val_tmp;
             return .{ .qo_e_measurement_results = ptr };

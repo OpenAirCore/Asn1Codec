@@ -3,37 +3,58 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
+
+pub const MeasResultEUTRA_MeasResult_PrimaryPLMN_Suitable_r12 = enum(i64) { true = 0, };
+pub const MeasResultEUTRA_MeasResult_Hsdn_Cell_r19 = enum(i64) { true = 0, };
 
 // MeasResultEUTRA_MeasResult is a SEQUENCE type
 pub const MeasResultEUTRA_MeasResult = struct {
     rsrp_result: ?root.RSRP_Range = null,
     rsrq_result: ?root.RSRQ_Range = null,
     additional_si_info_r9: ?root.AdditionalSI_Info_r9 = null,
-    primary_plmn_suitable_r12: ?i64 = null,
+    primary_plmn_suitable_r12: ?MeasResultEUTRA_MeasResult_PrimaryPLMN_Suitable_r12 = null,
     meas_result_v1250: ?root.RSRQ_Range_v1250 = null,
     rs_sinr_result_r13: ?root.RS_SINR_Range_r13 = null,
     cgi_info_v1310: ?root.MeasResultEUTRA_MeasResult_Cgi_Info_v1310 = null,
     meas_result_v1360: ?root.RSRP_Range_v1360 = null,
     cgi_info_5_gc_r15: ?[]root.CellAccessRelatedInfo_5GC_r15 = null,
-    hsdn_cell_r19: ?i64 = null,
+    hsdn_cell_r19: ?MeasResultEUTRA_MeasResult_Hsdn_Cell_r19 = null,
     unknown_extension_payloads: []?[]u8 = &.{},
     unknown_extension_raw: runtime.BitString = .{},
     pub fn useTypedExtensions(self: *@This()) void { self.unknown_extension_raw = .{}; }
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
@@ -55,14 +76,14 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const MeasResultEUTRA_MeasResult) run
         b.setPath("MeasResultEUTRA_MeasResult.rsrpResult");
         if (v.rsrp_result) |*val| {
             runtime.ignore(val);
-            try root.encode_RSRP_Range(b, &val.*);
+            try internal.encode_RSRP_Range(b, &val.*);
         }
     }
     if (v.rsrq_result != null) {
         b.setPath("MeasResultEUTRA_MeasResult.rsrqResult");
         if (v.rsrq_result) |*val| {
             runtime.ignore(val);
-            try root.encode_RSRQ_Range(b, &val.*);
+            try internal.encode_RSRQ_Range(b, &val.*);
         }
     }
     if (has_extensions) {
@@ -92,7 +113,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const MeasResultEUTRA_MeasResult) run
                 group_payload_0.setPath("MeasResultEUTRA_MeasResult.additionalSI-Info-r9");
                 if (v.additional_si_info_r9) |*val| {
                     runtime.ignore(val);
-                    try root.encode_AdditionalSI_Info_r9(group_payload_0, &val.*);
+                    try internal.encode_AdditionalSI_Info_r9(group_payload_0, &val.*);
                 }
             }
             const _group_bytes = group_payload_0.bytes();
@@ -114,14 +135,15 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const MeasResultEUTRA_MeasResult) run
                 group_payload_1.setPath("MeasResultEUTRA_MeasResult.primaryPLMN-Suitable-r12");
                 if (v.primary_plmn_suitable_r12) |*val| {
                     runtime.ignore(val);
-                    try group_payload_1.encodeEnumerated(@as(i64, val.*), 1);
+                    const _enum_int_1823: i64 = @intFromEnum(val.*);
+                    try group_payload_1.encodeEnumerated(_enum_int_1823, 1);
                 }
             }
             if (v.meas_result_v1250 != null) {
                 group_payload_1.setPath("MeasResultEUTRA_MeasResult.measResult-v1250");
                 if (v.meas_result_v1250) |*val| {
                     runtime.ignore(val);
-                    try root.encode_RSRQ_Range_v1250(group_payload_1, &val.*);
+                    try internal.encode_RSRQ_Range_v1250(group_payload_1, &val.*);
                 }
             }
             const _group_bytes = group_payload_1.bytes();
@@ -143,14 +165,14 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const MeasResultEUTRA_MeasResult) run
                 group_payload_2.setPath("MeasResultEUTRA_MeasResult.rs-sinr-Result-r13");
                 if (v.rs_sinr_result_r13) |*val| {
                     runtime.ignore(val);
-                    try root.encode_RS_SINR_Range_r13(group_payload_2, &val.*);
+                    try internal.encode_RS_SINR_Range_r13(group_payload_2, &val.*);
                 }
             }
             if (v.cgi_info_v1310 != null) {
                 group_payload_2.setPath("MeasResultEUTRA_MeasResult.cgi-Info-v1310");
                 if (v.cgi_info_v1310) |*val| {
                     runtime.ignore(val);
-                    try root.encode_MeasResultEUTRA_MeasResult_Cgi_Info_v1310(group_payload_2, &val.*);
+                    try internal.encode_MeasResultEUTRA_MeasResult_Cgi_Info_v1310(group_payload_2, &val.*);
                 }
             }
             const _group_bytes = group_payload_2.bytes();
@@ -171,7 +193,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const MeasResultEUTRA_MeasResult) run
                 group_payload_3.setPath("MeasResultEUTRA_MeasResult.measResult-v1360");
                 if (v.meas_result_v1360) |*val| {
                     runtime.ignore(val);
-                    try root.encode_RSRP_Range_v1360(group_payload_3, &val.*);
+                    try internal.encode_RSRP_Range_v1360(group_payload_3, &val.*);
                 }
             }
             const _group_bytes = group_payload_3.bytes();
@@ -192,7 +214,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const MeasResultEUTRA_MeasResult) run
                 group_payload_4.setPath("MeasResultEUTRA_MeasResult.cgi-Info-5GC-r15");
                 if (v.cgi_info_5_gc_r15) |*val| {
                     runtime.ignore(val);
-                    try runtime.encodeList(group_payload_4, root.CellAccessRelatedInfo_5GC_r15, val.*, 1, 6, false, root.encode_CellAccessRelatedInfo_5GC_r15);
+                    try runtime.encodeList(group_payload_4, root.CellAccessRelatedInfo_5GC_r15, val.*, 1, 6, false, internal.encode_CellAccessRelatedInfo_5GC_r15);
                 }
             }
             const _group_bytes = group_payload_4.bytes();
@@ -213,7 +235,8 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const MeasResultEUTRA_MeasResult) run
                 group_payload_5.setPath("MeasResultEUTRA_MeasResult.hsdn-Cell-r19");
                 if (v.hsdn_cell_r19) |*val| {
                     runtime.ignore(val);
-                    try group_payload_5.encodeEnumerated(@as(i64, val.*), 1);
+                    const _enum_int_1824: i64 = @intFromEnum(val.*);
+                    try group_payload_5.encodeEnumerated(_enum_int_1824, 1);
                 }
             }
             const _group_bytes = group_payload_5.bytes();
@@ -245,13 +268,13 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!MeasResultEUTRA_MeasResult 
     const _p_1 = try b.decodeBoolean();
     if (_p_0) {
         b.setPath("MeasResultEUTRA_MeasResult.rsrpResult");
-        v.rsrp_result = try root.decode_RSRP_Range(b);
+        v.rsrp_result = try internal.decode_RSRP_Range(b);
     } else {
         v.rsrp_result = null;
     }
     if (_p_1) {
         b.setPath("MeasResultEUTRA_MeasResult.rsrqResult");
-        v.rsrq_result = try root.decode_RSRQ_Range(b);
+        v.rsrq_result = try internal.decode_RSRQ_Range(b);
     } else {
         v.rsrq_result = null;
     }
@@ -289,7 +312,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!MeasResultEUTRA_MeasResult 
                     const p_0 = try payload.decodeBoolean();
                     if (p_0) {
                         payload.setPath("MeasResultEUTRA_MeasResult.additionalSI-Info-r9");
-                        v.additional_si_info_r9 = try root.decode_AdditionalSI_Info_r9(payload);
+                        v.additional_si_info_r9 = try internal.decode_AdditionalSI_Info_r9(payload);
                     } else {
                         v.additional_si_info_r9 = null;
                     }
@@ -299,13 +322,13 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!MeasResultEUTRA_MeasResult 
                     const p_1 = try payload.decodeBoolean();
                     if (p_0) {
                         payload.setPath("MeasResultEUTRA_MeasResult.primaryPLMN-Suitable-r12");
-                        v.primary_plmn_suitable_r12 = try payload.decodeEnumerated(1);
+                        v.primary_plmn_suitable_r12 = @enumFromInt(try payload.decodeEnumerated(1));
                     } else {
                         v.primary_plmn_suitable_r12 = null;
                     }
                     if (p_1) {
                         payload.setPath("MeasResultEUTRA_MeasResult.measResult-v1250");
-                        v.meas_result_v1250 = try root.decode_RSRQ_Range_v1250(payload);
+                        v.meas_result_v1250 = try internal.decode_RSRQ_Range_v1250(payload);
                     } else {
                         v.meas_result_v1250 = null;
                     }
@@ -315,13 +338,13 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!MeasResultEUTRA_MeasResult 
                     const p_1 = try payload.decodeBoolean();
                     if (p_0) {
                         payload.setPath("MeasResultEUTRA_MeasResult.rs-sinr-Result-r13");
-                        v.rs_sinr_result_r13 = try root.decode_RS_SINR_Range_r13(payload);
+                        v.rs_sinr_result_r13 = try internal.decode_RS_SINR_Range_r13(payload);
                     } else {
                         v.rs_sinr_result_r13 = null;
                     }
                     if (p_1) {
                         payload.setPath("MeasResultEUTRA_MeasResult.cgi-Info-v1310");
-                        v.cgi_info_v1310 = try root.decode_MeasResultEUTRA_MeasResult_Cgi_Info_v1310(payload);
+                        v.cgi_info_v1310 = try internal.decode_MeasResultEUTRA_MeasResult_Cgi_Info_v1310(payload);
                     } else {
                         v.cgi_info_v1310 = null;
                     }
@@ -330,7 +353,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!MeasResultEUTRA_MeasResult 
                     const p_0 = try payload.decodeBoolean();
                     if (p_0) {
                         payload.setPath("MeasResultEUTRA_MeasResult.measResult-v1360");
-                        v.meas_result_v1360 = try root.decode_RSRP_Range_v1360(payload);
+                        v.meas_result_v1360 = try internal.decode_RSRP_Range_v1360(payload);
                     } else {
                         v.meas_result_v1360 = null;
                     }
@@ -339,7 +362,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!MeasResultEUTRA_MeasResult 
                     const p_0 = try payload.decodeBoolean();
                     if (p_0) {
                         payload.setPath("MeasResultEUTRA_MeasResult.cgi-Info-5GC-r15");
-                        v.cgi_info_5_gc_r15 = try runtime.decodeList(payload, root.CellAccessRelatedInfo_5GC_r15, 1, 6, false, root.decode_CellAccessRelatedInfo_5GC_r15);
+                        v.cgi_info_5_gc_r15 = try runtime.decodeList(payload, root.CellAccessRelatedInfo_5GC_r15, 1, 6, false, internal.decode_CellAccessRelatedInfo_5GC_r15);
                     } else {
                         v.cgi_info_5_gc_r15 = null;
                     }
@@ -348,7 +371,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!MeasResultEUTRA_MeasResult 
                     const p_0 = try payload.decodeBoolean();
                     if (p_0) {
                         payload.setPath("MeasResultEUTRA_MeasResult.hsdn-Cell-r19");
-                        v.hsdn_cell_r19 = try payload.decodeEnumerated(1);
+                        v.hsdn_cell_r19 = @enumFromInt(try payload.decodeEnumerated(1));
                     } else {
                         v.hsdn_cell_r19 = null;
                     }

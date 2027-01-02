@@ -3,28 +3,48 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
+
+pub const NPUSCH_ConfigCommon_NB_r13_Srs_SubframeConfig_r13 = enum(i64) { sc0 = 0, sc1 = 1, sc2 = 2, sc3 = 3, sc4 = 4, sc5 = 5, sc6 = 6, sc7 = 7, sc8 = 8, sc9 = 9, sc10 = 10, sc11 = 11, sc12 = 12, sc13 = 13, sc14 = 14, sc15 = 15, };
 
 // NPUSCH_ConfigCommon_NB_r13 is a SEQUENCE type
 pub const NPUSCH_ConfigCommon_NB_r13 = struct {
     ack_nack_num_repetitions_msg4_r13: []root.ACK_NACK_NumRepetitions_NB_r13 = &.{},
-    srs_subframe_config_r13: ?i64 = null,
+    srs_subframe_config_r13: ?NPUSCH_ConfigCommon_NB_r13_Srs_SubframeConfig_r13 = null,
     dmrs_config_r13: ?root.NPUSCH_ConfigCommon_NB_r13_Dmrs_Config_r13 = null,
     ul_reference_signals_npusch_r13: root.UL_ReferenceSignalsNPUSCH_NB_r13 = .{},
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
@@ -33,23 +53,24 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const NPUSCH_ConfigCommon_NB_r13) run
     try b.encodeBoolean(v.srs_subframe_config_r13 != null);
     try b.encodeBoolean(v.dmrs_config_r13 != null);
     b.setPath("NPUSCH_ConfigCommon_NB_r13.ack-NACK-NumRepetitions-Msg4-r13");
-    try runtime.encodeList(b, root.ACK_NACK_NumRepetitions_NB_r13, v.ack_nack_num_repetitions_msg4_r13, 1, 3, false, root.encode_ACK_NACK_NumRepetitions_NB_r13);
+    try runtime.encodeList(b, root.ACK_NACK_NumRepetitions_NB_r13, v.ack_nack_num_repetitions_msg4_r13, 1, 3, false, internal.encode_ACK_NACK_NumRepetitions_NB_r13);
     if (v.srs_subframe_config_r13 != null) {
         b.setPath("NPUSCH_ConfigCommon_NB_r13.srs-SubframeConfig-r13");
         if (v.srs_subframe_config_r13) |*val| {
             runtime.ignore(val);
-            try b.encodeEnumerated(@as(i64, val.*), 16);
+            const _enum_int_1462: i64 = @intFromEnum(val.*);
+            try b.encodeEnumerated(_enum_int_1462, 16);
         }
     }
     if (v.dmrs_config_r13 != null) {
         b.setPath("NPUSCH_ConfigCommon_NB_r13.dmrs-Config-r13");
         if (v.dmrs_config_r13) |*val| {
             runtime.ignore(val);
-            try root.encode_NPUSCH_ConfigCommon_NB_r13_Dmrs_Config_r13(b, &val.*);
+            try internal.encode_NPUSCH_ConfigCommon_NB_r13_Dmrs_Config_r13(b, &val.*);
         }
     }
     b.setPath("NPUSCH_ConfigCommon_NB_r13.ul-ReferenceSignalsNPUSCH-r13");
-    try root.encode_UL_ReferenceSignalsNPUSCH_NB_r13(b, &v.ul_reference_signals_npusch_r13);
+    try internal.encode_UL_ReferenceSignalsNPUSCH_NB_r13(b, &v.ul_reference_signals_npusch_r13);
 }
 
 pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!NPUSCH_ConfigCommon_NB_r13 {
@@ -60,21 +81,21 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!NPUSCH_ConfigCommon_NB_r13 
     const _p_1 = try b.decodeBoolean();
     const _p_2 = try b.decodeBoolean();
     b.setPath("NPUSCH_ConfigCommon_NB_r13.ack-NACK-NumRepetitions-Msg4-r13");
-    v.ack_nack_num_repetitions_msg4_r13 = try runtime.decodeList(b, root.ACK_NACK_NumRepetitions_NB_r13, 1, 3, false, root.decode_ACK_NACK_NumRepetitions_NB_r13);
+    v.ack_nack_num_repetitions_msg4_r13 = try runtime.decodeList(b, root.ACK_NACK_NumRepetitions_NB_r13, 1, 3, false, internal.decode_ACK_NACK_NumRepetitions_NB_r13);
     if (_p_1) {
         b.setPath("NPUSCH_ConfigCommon_NB_r13.srs-SubframeConfig-r13");
-        v.srs_subframe_config_r13 = try b.decodeEnumerated(16);
+        v.srs_subframe_config_r13 = @enumFromInt(try b.decodeEnumerated(16));
     } else {
         v.srs_subframe_config_r13 = null;
     }
     if (_p_2) {
         b.setPath("NPUSCH_ConfigCommon_NB_r13.dmrs-Config-r13");
-        v.dmrs_config_r13 = try root.decode_NPUSCH_ConfigCommon_NB_r13_Dmrs_Config_r13(b);
+        v.dmrs_config_r13 = try internal.decode_NPUSCH_ConfigCommon_NB_r13_Dmrs_Config_r13(b);
     } else {
         v.dmrs_config_r13 = null;
     }
     b.setPath("NPUSCH_ConfigCommon_NB_r13.ul-ReferenceSignalsNPUSCH-r13");
-    v.ul_reference_signals_npusch_r13 = try root.decode_UL_ReferenceSignalsNPUSCH_NB_r13(b);
+    v.ul_reference_signals_npusch_r13 = try internal.decode_UL_ReferenceSignalsNPUSCH_NB_r13(b);
     return v;
 }
 

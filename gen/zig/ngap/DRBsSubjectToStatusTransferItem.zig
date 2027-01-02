@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // DRBsSubjectToStatusTransferItem is a SEQUENCE type
 pub const DRBsSubjectToStatusTransferItem = struct {
@@ -14,20 +15,37 @@ pub const DRBsSubjectToStatusTransferItem = struct {
     unknown_extension_raw: runtime.BitString = .{},
     pub fn useTypedExtensions(self: *@This()) void { self.unknown_extension_raw = .{}; }
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
@@ -37,16 +55,16 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const DRBsSubjectToStatusTransferItem
     try b.encodeBoolean(has_extensions);
     try b.encodeBoolean(v.ie_extension != null);
     b.setPath("DRBsSubjectToStatusTransferItem.dRB-ID");
-    try root.encode_DRB_ID(b, &v.drb_id);
+    try internal.encode_DRB_ID(b, &v.drb_id);
     b.setPath("DRBsSubjectToStatusTransferItem.dRBStatusUL");
-    try root.encode_DRBStatusUL(b, &v.drb_status_ul);
+    try internal.encode_DRBStatusUL(b, &v.drb_status_ul);
     b.setPath("DRBsSubjectToStatusTransferItem.dRBStatusDL");
-    try root.encode_DRBStatusDL(b, &v.drb_status_dl);
+    try internal.encode_DRBStatusDL(b, &v.drb_status_dl);
     if (v.ie_extension != null) {
         b.setPath("DRBsSubjectToStatusTransferItem.iE-Extension");
         if (v.ie_extension) |*val| {
             runtime.ignore(val);
-            try runtime.encodeList(b, root.DRBsSubjectToStatusTransferItem_ExtIEs, val.*, 1, root.maxProtocolExtensions, false, root.encode_DRBsSubjectToStatusTransferItem_ExtIEs);
+            try runtime.encodeList(b, root.DRBsSubjectToStatusTransferItem_ExtIEs, val.*, 1, root.maxProtocolExtensions, false, internal.encode_DRBsSubjectToStatusTransferItem_ExtIEs);
         }
     }
     if (has_extensions) {
@@ -82,14 +100,14 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!DRBsSubjectToStatusTransfer
     const has_extensions = try b.decodeBoolean();
     const _p_3 = try b.decodeBoolean();
     b.setPath("DRBsSubjectToStatusTransferItem.dRB-ID");
-    v.drb_id = try root.decode_DRB_ID(b);
+    v.drb_id = try internal.decode_DRB_ID(b);
     b.setPath("DRBsSubjectToStatusTransferItem.dRBStatusUL");
-    v.drb_status_ul = try root.decode_DRBStatusUL(b);
+    v.drb_status_ul = try internal.decode_DRBStatusUL(b);
     b.setPath("DRBsSubjectToStatusTransferItem.dRBStatusDL");
-    v.drb_status_dl = try root.decode_DRBStatusDL(b);
+    v.drb_status_dl = try internal.decode_DRBStatusDL(b);
     if (_p_3) {
         b.setPath("DRBsSubjectToStatusTransferItem.iE-Extension");
-        v.ie_extension = try runtime.decodeList(b, root.DRBsSubjectToStatusTransferItem_ExtIEs, 1, root.maxProtocolExtensions, false, root.decode_DRBsSubjectToStatusTransferItem_ExtIEs);
+        v.ie_extension = try runtime.decodeList(b, root.DRBsSubjectToStatusTransferItem_ExtIEs, 1, root.maxProtocolExtensions, false, internal.decode_DRBsSubjectToStatusTransferItem_ExtIEs);
     } else {
         v.ie_extension = null;
     }
@@ -130,7 +148,7 @@ pub fn validateImpl(v: *const DRBsSubjectToStatusTransferItem) runtime.Error!voi
             for (items[0..item_i]) |prev| {
                 if (prev.id == item.id) return error.ConstraintViolation;
             }
-            root.validate_DRBsSubjectToStatusTransferItem_ExtIEs(&item) catch return error.ConstraintViolation;
+            internal.validate_DRBsSubjectToStatusTransferItem_ExtIEs(&item) catch return error.ConstraintViolation;
         }
     }
     return;

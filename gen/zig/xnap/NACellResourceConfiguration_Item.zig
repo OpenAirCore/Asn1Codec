@@ -3,31 +3,53 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
+
+pub const NACellResourceConfiguration_Item_NAdownlink = enum(i64) { true = 0, false = 1, _, };
+pub const NACellResourceConfiguration_Item_NAuplink = enum(i64) { true = 0, false = 1, _, };
+pub const NACellResourceConfiguration_Item_NAflexible = enum(i64) { true = 0, false = 1, _, };
 
 // NACellResourceConfiguration_Item is a SEQUENCE type
 pub const NACellResourceConfiguration_Item = struct {
-    n_adownlink: ?i64 = null,
-    n_auplink: ?i64 = null,
-    n_aflexible: ?i64 = null,
+    n_adownlink: ?NACellResourceConfiguration_Item_NAdownlink = null,
+    n_auplink: ?NACellResourceConfiguration_Item_NAuplink = null,
+    n_aflexible: ?NACellResourceConfiguration_Item_NAflexible = null,
     ie_extensions: ?[]root.NACellResourceConfiguration_Item_ExtIEs = null,
     unknown_extension_payloads: []?[]u8 = &.{},
     unknown_extension_raw: runtime.BitString = .{},
     pub fn useTypedExtensions(self: *@This()) void { self.unknown_extension_raw = .{}; }
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
@@ -43,12 +65,13 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const NACellResourceConfiguration_Ite
         b.setPath("NACellResourceConfiguration_Item.nAdownlink");
         if (v.n_adownlink) |*val| {
             runtime.ignore(val);
-            if (val.* < 2) {
+            const _enum_int_123: i64 = @intFromEnum(val.*);
+            if (_enum_int_123 < 2) {
                 try b.encodeBoolean(false);
-                try b.encodeConstrainedInt(@as(i64, val.*), 0, 1);
+                try b.encodeConstrainedInt(_enum_int_123, 0, 1);
             } else {
                 try b.encodeBoolean(true);
-                try b.encodeNormallySmallLength(@as(i64, val.*) - 2);
+                try b.encodeNormallySmallLength(_enum_int_123 - 2);
             }
         }
     }
@@ -56,12 +79,13 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const NACellResourceConfiguration_Ite
         b.setPath("NACellResourceConfiguration_Item.nAuplink");
         if (v.n_auplink) |*val| {
             runtime.ignore(val);
-            if (val.* < 2) {
+            const _enum_int_124: i64 = @intFromEnum(val.*);
+            if (_enum_int_124 < 2) {
                 try b.encodeBoolean(false);
-                try b.encodeConstrainedInt(@as(i64, val.*), 0, 1);
+                try b.encodeConstrainedInt(_enum_int_124, 0, 1);
             } else {
                 try b.encodeBoolean(true);
-                try b.encodeNormallySmallLength(@as(i64, val.*) - 2);
+                try b.encodeNormallySmallLength(_enum_int_124 - 2);
             }
         }
     }
@@ -69,12 +93,13 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const NACellResourceConfiguration_Ite
         b.setPath("NACellResourceConfiguration_Item.nAflexible");
         if (v.n_aflexible) |*val| {
             runtime.ignore(val);
-            if (val.* < 2) {
+            const _enum_int_125: i64 = @intFromEnum(val.*);
+            if (_enum_int_125 < 2) {
                 try b.encodeBoolean(false);
-                try b.encodeConstrainedInt(@as(i64, val.*), 0, 1);
+                try b.encodeConstrainedInt(_enum_int_125, 0, 1);
             } else {
                 try b.encodeBoolean(true);
-                try b.encodeNormallySmallLength(@as(i64, val.*) - 2);
+                try b.encodeNormallySmallLength(_enum_int_125 - 2);
             }
         }
     }
@@ -82,7 +107,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const NACellResourceConfiguration_Ite
         b.setPath("NACellResourceConfiguration_Item.iE-Extensions");
         if (v.ie_extensions) |*val| {
             runtime.ignore(val);
-            try runtime.encodeList(b, root.NACellResourceConfiguration_Item_ExtIEs, val.*, 1, root.maxProtocolExtensions, false, root.encode_NACellResourceConfiguration_Item_ExtIEs);
+            try runtime.encodeList(b, root.NACellResourceConfiguration_Item_ExtIEs, val.*, 1, root.maxProtocolExtensions, false, internal.encode_NACellResourceConfiguration_Item_ExtIEs);
         }
     }
     if (has_extensions) {
@@ -122,43 +147,46 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!NACellResourceConfiguration
     const _p_3 = try b.decodeBoolean();
     if (_p_0) {
         b.setPath("NACellResourceConfiguration_Item.nAdownlink");
-        const _ext_val_61 = try b.decodeBoolean();
-        if (_ext_val_61) {
-            const _ns_val_62 = try b.decodeNormallySmallLength();
-            v.n_adownlink = 2 + _ns_val_62;
+        const _ext_val_126 = try b.decodeBoolean();
+        if (_ext_val_126) {
+            const _ns_val_127 = try b.decodeNormallySmallLength();
+            const _enum_raw_128 = std.math.add(i64, 2, _ns_val_127) catch return b.fail(error.ConstraintViolation);
+            v.n_adownlink = @enumFromInt(_enum_raw_128);
         } else {
-            v.n_adownlink = try b.decodeConstrainedInt(0, 1);
+            v.n_adownlink = @enumFromInt(try b.decodeConstrainedInt(0, 1));
         }
     } else {
         v.n_adownlink = null;
     }
     if (_p_1) {
         b.setPath("NACellResourceConfiguration_Item.nAuplink");
-        const _ext_val_63 = try b.decodeBoolean();
-        if (_ext_val_63) {
-            const _ns_val_64 = try b.decodeNormallySmallLength();
-            v.n_auplink = 2 + _ns_val_64;
+        const _ext_val_129 = try b.decodeBoolean();
+        if (_ext_val_129) {
+            const _ns_val_130 = try b.decodeNormallySmallLength();
+            const _enum_raw_131 = std.math.add(i64, 2, _ns_val_130) catch return b.fail(error.ConstraintViolation);
+            v.n_auplink = @enumFromInt(_enum_raw_131);
         } else {
-            v.n_auplink = try b.decodeConstrainedInt(0, 1);
+            v.n_auplink = @enumFromInt(try b.decodeConstrainedInt(0, 1));
         }
     } else {
         v.n_auplink = null;
     }
     if (_p_2) {
         b.setPath("NACellResourceConfiguration_Item.nAflexible");
-        const _ext_val_65 = try b.decodeBoolean();
-        if (_ext_val_65) {
-            const _ns_val_66 = try b.decodeNormallySmallLength();
-            v.n_aflexible = 2 + _ns_val_66;
+        const _ext_val_132 = try b.decodeBoolean();
+        if (_ext_val_132) {
+            const _ns_val_133 = try b.decodeNormallySmallLength();
+            const _enum_raw_134 = std.math.add(i64, 2, _ns_val_133) catch return b.fail(error.ConstraintViolation);
+            v.n_aflexible = @enumFromInt(_enum_raw_134);
         } else {
-            v.n_aflexible = try b.decodeConstrainedInt(0, 1);
+            v.n_aflexible = @enumFromInt(try b.decodeConstrainedInt(0, 1));
         }
     } else {
         v.n_aflexible = null;
     }
     if (_p_3) {
         b.setPath("NACellResourceConfiguration_Item.iE-Extensions");
-        v.ie_extensions = try runtime.decodeList(b, root.NACellResourceConfiguration_Item_ExtIEs, 1, root.maxProtocolExtensions, false, root.decode_NACellResourceConfiguration_Item_ExtIEs);
+        v.ie_extensions = try runtime.decodeList(b, root.NACellResourceConfiguration_Item_ExtIEs, 1, root.maxProtocolExtensions, false, internal.decode_NACellResourceConfiguration_Item_ExtIEs);
     } else {
         v.ie_extensions = null;
     }

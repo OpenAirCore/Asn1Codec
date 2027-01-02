@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // PSCellList is a SEQUENCE OF type
 pub const PSCellList = []root.PSCellList_Item;
@@ -11,7 +12,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const PSCellList) runtime.Error!void 
     b.setPath("PSCellList");
     try runtime.encodeList(b, root.PSCellList_Item, v.*, 1, root.maxnoofCHOcells, false, struct {
         fn item(enc: *runtime.Encoder, item_val: *const root.PSCellList_Item) runtime.Error!void {
-            try root.encode_PSCellList_Item(enc, &item_val.*);
+            try internal.encode_PSCellList_Item(enc, &item_val.*);
         }
     }.item);
 }
@@ -22,7 +23,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!PSCellList {
     b.setPath("PSCellList");
     return try runtime.decodeList(b, root.PSCellList_Item, 1, root.maxnoofCHOcells, false, struct {
         fn item(dec: *runtime.Decoder) runtime.Error!root.PSCellList_Item {
-            return try root.decode_PSCellList_Item(dec);
+            return try internal.decode_PSCellList_Item(dec);
         }
     }.item);
 }

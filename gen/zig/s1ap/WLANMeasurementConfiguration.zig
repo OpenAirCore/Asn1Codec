@@ -3,32 +3,53 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
+
+pub const WLANMeasurementConfiguration_Wlan_rssi = enum(i64) { true = 0, _, };
+pub const WLANMeasurementConfiguration_Wlan_rtt = enum(i64) { true = 0, _, };
 
 // WLANMeasurementConfiguration is a SEQUENCE type
 pub const WLANMeasurementConfiguration = struct {
-    wlan_meas_config: root.WLANMeasConfig = 0,
+    wlan_meas_config: root.WLANMeasConfig = @as(root.WLANMeasConfig, .setup),
     wlan_meas_config_name_list: ?root.WLANMeasConfigNameList = null,
-    wlan_rssi: ?i64 = null,
-    wlan_rtt: ?i64 = null,
+    wlan_rssi: ?WLANMeasurementConfiguration_Wlan_rssi = null,
+    wlan_rtt: ?WLANMeasurementConfiguration_Wlan_rtt = null,
     ie_extensions: ?[]root.WLANMeasurementConfiguration_ExtIEs = null,
     unknown_extension_payloads: []?[]u8 = &.{},
     unknown_extension_raw: runtime.BitString = .{},
     pub fn useTypedExtensions(self: *@This()) void { self.unknown_extension_raw = .{}; }
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
@@ -41,24 +62,25 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const WLANMeasurementConfiguration) r
     try b.encodeBoolean(v.wlan_rtt != null);
     try b.encodeBoolean(v.ie_extensions != null);
     b.setPath("WLANMeasurementConfiguration.wlanMeasConfig");
-    try root.encode_WLANMeasConfig(b, &v.wlan_meas_config);
+    try internal.encode_WLANMeasConfig(b, &v.wlan_meas_config);
     if (v.wlan_meas_config_name_list != null) {
         b.setPath("WLANMeasurementConfiguration.wlanMeasConfigNameList");
         if (v.wlan_meas_config_name_list) |*val| {
             runtime.ignore(val);
-            try root.encode_WLANMeasConfigNameList(b, &val.*);
+            try internal.encode_WLANMeasConfigNameList(b, &val.*);
         }
     }
     if (v.wlan_rssi != null) {
         b.setPath("WLANMeasurementConfiguration.wlan-rssi");
         if (v.wlan_rssi) |*val| {
             runtime.ignore(val);
-            if (val.* < 1) {
+            const _enum_int_49: i64 = @intFromEnum(val.*);
+            if (_enum_int_49 < 1) {
                 try b.encodeBoolean(false);
-                try b.encodeConstrainedInt(@as(i64, val.*), 0, 0);
+                try b.encodeConstrainedInt(_enum_int_49, 0, 0);
             } else {
                 try b.encodeBoolean(true);
-                try b.encodeNormallySmallLength(@as(i64, val.*) - 1);
+                try b.encodeNormallySmallLength(_enum_int_49 - 1);
             }
         }
     }
@@ -66,12 +88,13 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const WLANMeasurementConfiguration) r
         b.setPath("WLANMeasurementConfiguration.wlan-rtt");
         if (v.wlan_rtt) |*val| {
             runtime.ignore(val);
-            if (val.* < 1) {
+            const _enum_int_50: i64 = @intFromEnum(val.*);
+            if (_enum_int_50 < 1) {
                 try b.encodeBoolean(false);
-                try b.encodeConstrainedInt(@as(i64, val.*), 0, 0);
+                try b.encodeConstrainedInt(_enum_int_50, 0, 0);
             } else {
                 try b.encodeBoolean(true);
-                try b.encodeNormallySmallLength(@as(i64, val.*) - 1);
+                try b.encodeNormallySmallLength(_enum_int_50 - 1);
             }
         }
     }
@@ -79,7 +102,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const WLANMeasurementConfiguration) r
         b.setPath("WLANMeasurementConfiguration.iE-Extensions");
         if (v.ie_extensions) |*val| {
             runtime.ignore(val);
-            try runtime.encodeList(b, root.WLANMeasurementConfiguration_ExtIEs, val.*, 1, root.maxProtocolExtensions, false, root.encode_WLANMeasurementConfiguration_ExtIEs);
+            try runtime.encodeList(b, root.WLANMeasurementConfiguration_ExtIEs, val.*, 1, root.maxProtocolExtensions, false, internal.encode_WLANMeasurementConfiguration_ExtIEs);
         }
     }
     if (has_extensions) {
@@ -118,40 +141,42 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!WLANMeasurementConfiguratio
     const _p_3 = try b.decodeBoolean();
     const _p_4 = try b.decodeBoolean();
     b.setPath("WLANMeasurementConfiguration.wlanMeasConfig");
-    v.wlan_meas_config = try root.decode_WLANMeasConfig(b);
+    v.wlan_meas_config = try internal.decode_WLANMeasConfig(b);
     if (_p_1) {
         b.setPath("WLANMeasurementConfiguration.wlanMeasConfigNameList");
-        v.wlan_meas_config_name_list = try root.decode_WLANMeasConfigNameList(b);
+        v.wlan_meas_config_name_list = try internal.decode_WLANMeasConfigNameList(b);
     } else {
         v.wlan_meas_config_name_list = null;
     }
     if (_p_2) {
         b.setPath("WLANMeasurementConfiguration.wlan-rssi");
-        const _ext_val_25 = try b.decodeBoolean();
-        if (_ext_val_25) {
-            const _ns_val_26 = try b.decodeNormallySmallLength();
-            v.wlan_rssi = 1 + _ns_val_26;
+        const _ext_val_51 = try b.decodeBoolean();
+        if (_ext_val_51) {
+            const _ns_val_52 = try b.decodeNormallySmallLength();
+            const _enum_raw_53 = std.math.add(i64, 1, _ns_val_52) catch return b.fail(error.ConstraintViolation);
+            v.wlan_rssi = @enumFromInt(_enum_raw_53);
         } else {
-            v.wlan_rssi = try b.decodeConstrainedInt(0, 0);
+            v.wlan_rssi = @enumFromInt(try b.decodeConstrainedInt(0, 0));
         }
     } else {
         v.wlan_rssi = null;
     }
     if (_p_3) {
         b.setPath("WLANMeasurementConfiguration.wlan-rtt");
-        const _ext_val_27 = try b.decodeBoolean();
-        if (_ext_val_27) {
-            const _ns_val_28 = try b.decodeNormallySmallLength();
-            v.wlan_rtt = 1 + _ns_val_28;
+        const _ext_val_54 = try b.decodeBoolean();
+        if (_ext_val_54) {
+            const _ns_val_55 = try b.decodeNormallySmallLength();
+            const _enum_raw_56 = std.math.add(i64, 1, _ns_val_55) catch return b.fail(error.ConstraintViolation);
+            v.wlan_rtt = @enumFromInt(_enum_raw_56);
         } else {
-            v.wlan_rtt = try b.decodeConstrainedInt(0, 0);
+            v.wlan_rtt = @enumFromInt(try b.decodeConstrainedInt(0, 0));
         }
     } else {
         v.wlan_rtt = null;
     }
     if (_p_4) {
         b.setPath("WLANMeasurementConfiguration.iE-Extensions");
-        v.ie_extensions = try runtime.decodeList(b, root.WLANMeasurementConfiguration_ExtIEs, 1, root.maxProtocolExtensions, false, root.decode_WLANMeasurementConfiguration_ExtIEs);
+        v.ie_extensions = try runtime.decodeList(b, root.WLANMeasurementConfiguration_ExtIEs, 1, root.maxProtocolExtensions, false, internal.decode_WLANMeasurementConfiguration_ExtIEs);
     } else {
         v.ie_extensions = null;
     }

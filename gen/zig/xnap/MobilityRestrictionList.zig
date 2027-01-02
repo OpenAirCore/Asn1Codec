@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // MobilityRestrictionList is a SEQUENCE type
 pub const MobilityRestrictionList = struct {
@@ -16,20 +17,37 @@ pub const MobilityRestrictionList = struct {
     unknown_extension_raw: runtime.BitString = .{},
     pub fn useTypedExtensions(self: *@This()) void { self.unknown_extension_raw = .{}; }
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
@@ -43,40 +61,40 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const MobilityRestrictionList) runtim
     try b.encodeBoolean(v.service_area_information != null);
     try b.encodeBoolean(v.ie_extensions != null);
     b.setPath("MobilityRestrictionList.serving-PLMN");
-    try root.encode_PLMN_Identity(b, &v.serving_plmn);
+    try internal.encode_PLMN_Identity(b, &v.serving_plmn);
     if (v.equivalent_plm_ns != null) {
         b.setPath("MobilityRestrictionList.equivalent-PLMNs");
         if (v.equivalent_plm_ns) |*val| {
             runtime.ignore(val);
-            try runtime.encodeList(b, root.PLMN_Identity, val.*, 1, root.maxnoofEPLMNs, false, root.encode_PLMN_Identity);
+            try runtime.encodeList(b, root.PLMN_Identity, val.*, 1, root.maxnoofEPLMNs, false, internal.encode_PLMN_Identity);
         }
     }
     if (v.rat_restrictions != null) {
         b.setPath("MobilityRestrictionList.rat-Restrictions");
         if (v.rat_restrictions) |*val| {
             runtime.ignore(val);
-            try root.encode_RAT_RestrictionsList(b, &val.*);
+            try internal.encode_RAT_RestrictionsList(b, &val.*);
         }
     }
     if (v.forbidden_area_information != null) {
         b.setPath("MobilityRestrictionList.forbiddenAreaInformation");
         if (v.forbidden_area_information) |*val| {
             runtime.ignore(val);
-            try root.encode_ForbiddenAreaList(b, &val.*);
+            try internal.encode_ForbiddenAreaList(b, &val.*);
         }
     }
     if (v.service_area_information != null) {
         b.setPath("MobilityRestrictionList.serviceAreaInformation");
         if (v.service_area_information) |*val| {
             runtime.ignore(val);
-            try root.encode_ServiceAreaList(b, &val.*);
+            try internal.encode_ServiceAreaList(b, &val.*);
         }
     }
     if (v.ie_extensions != null) {
         b.setPath("MobilityRestrictionList.iE-Extensions");
         if (v.ie_extensions) |*val| {
             runtime.ignore(val);
-            try runtime.encodeList(b, root.MobilityRestrictionList_ExtIEs, val.*, 1, root.maxProtocolExtensions, false, root.encode_MobilityRestrictionList_ExtIEs);
+            try runtime.encodeList(b, root.MobilityRestrictionList_ExtIEs, val.*, 1, root.maxProtocolExtensions, false, internal.encode_MobilityRestrictionList_ExtIEs);
         }
     }
     if (has_extensions) {
@@ -116,34 +134,34 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!MobilityRestrictionList {
     const _p_4 = try b.decodeBoolean();
     const _p_5 = try b.decodeBoolean();
     b.setPath("MobilityRestrictionList.serving-PLMN");
-    v.serving_plmn = try root.decode_PLMN_Identity(b);
+    v.serving_plmn = try internal.decode_PLMN_Identity(b);
     if (_p_1) {
         b.setPath("MobilityRestrictionList.equivalent-PLMNs");
-        v.equivalent_plm_ns = try runtime.decodeList(b, root.PLMN_Identity, 1, root.maxnoofEPLMNs, false, root.decode_PLMN_Identity);
+        v.equivalent_plm_ns = try runtime.decodeList(b, root.PLMN_Identity, 1, root.maxnoofEPLMNs, false, internal.decode_PLMN_Identity);
     } else {
         v.equivalent_plm_ns = null;
     }
     if (_p_2) {
         b.setPath("MobilityRestrictionList.rat-Restrictions");
-        v.rat_restrictions = try root.decode_RAT_RestrictionsList(b);
+        v.rat_restrictions = try internal.decode_RAT_RestrictionsList(b);
     } else {
         v.rat_restrictions = null;
     }
     if (_p_3) {
         b.setPath("MobilityRestrictionList.forbiddenAreaInformation");
-        v.forbidden_area_information = try root.decode_ForbiddenAreaList(b);
+        v.forbidden_area_information = try internal.decode_ForbiddenAreaList(b);
     } else {
         v.forbidden_area_information = null;
     }
     if (_p_4) {
         b.setPath("MobilityRestrictionList.serviceAreaInformation");
-        v.service_area_information = try root.decode_ServiceAreaList(b);
+        v.service_area_information = try internal.decode_ServiceAreaList(b);
     } else {
         v.service_area_information = null;
     }
     if (_p_5) {
         b.setPath("MobilityRestrictionList.iE-Extensions");
-        v.ie_extensions = try runtime.decodeList(b, root.MobilityRestrictionList_ExtIEs, 1, root.maxProtocolExtensions, false, root.decode_MobilityRestrictionList_ExtIEs);
+        v.ie_extensions = try runtime.decodeList(b, root.MobilityRestrictionList_ExtIEs, 1, root.maxProtocolExtensions, false, internal.decode_MobilityRestrictionList_ExtIEs);
     } else {
         v.ie_extensions = null;
     }
@@ -184,7 +202,7 @@ pub fn validateImpl(v: *const MobilityRestrictionList) runtime.Error!void {
             for (items[0..item_i]) |prev| {
                 if (prev.id == item.id) return error.ConstraintViolation;
             }
-            root.validate_MobilityRestrictionList_ExtIEs(&item) catch return error.ConstraintViolation;
+            internal.validate_MobilityRestrictionList_ExtIEs(&item) catch return error.ConstraintViolation;
         }
     }
     return;

@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // SIB_MappingInfo is a SEQUENCE OF type
 pub const SIB_MappingInfo = []root.SIB_Type;
@@ -11,7 +12,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const SIB_MappingInfo) runtime.Error!
     b.setPath("SIB_MappingInfo");
     try runtime.encodeList(b, root.SIB_Type, v.*, 0, 31, false, struct {
         fn item(enc: *runtime.Encoder, item_val: *const root.SIB_Type) runtime.Error!void {
-            try root.encode_SIB_Type(enc, &item_val.*);
+            try internal.encode_SIB_Type(enc, &item_val.*);
         }
     }.item);
 }
@@ -22,7 +23,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SIB_MappingInfo {
     b.setPath("SIB_MappingInfo");
     return try runtime.decodeList(b, root.SIB_Type, 0, 31, false, struct {
         fn item(dec: *runtime.Decoder) runtime.Error!root.SIB_Type {
-            return try root.decode_SIB_Type(dec);
+            return try internal.decode_SIB_Type(dec);
         }
     }.item);
 }

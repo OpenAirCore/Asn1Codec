@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // IAB_Donor_CU_UPPSKInfo is a SEQUENCE OF type
 pub const IAB_Donor_CU_UPPSKInfo = []root.IAB_Donor_CU_UPPSKInfo_Item;
@@ -11,7 +12,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const IAB_Donor_CU_UPPSKInfo) runtime
     b.setPath("IAB_Donor_CU_UPPSKInfo");
     try runtime.encodeList(b, root.IAB_Donor_CU_UPPSKInfo_Item, v.*, 1, root.maxnoofPSKs, false, struct {
         fn item(enc: *runtime.Encoder, item_val: *const root.IAB_Donor_CU_UPPSKInfo_Item) runtime.Error!void {
-            try root.encode_IAB_Donor_CU_UPPSKInfo_Item(enc, &item_val.*);
+            try internal.encode_IAB_Donor_CU_UPPSKInfo_Item(enc, &item_val.*);
         }
     }.item);
 }
@@ -22,7 +23,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!IAB_Donor_CU_UPPSKInfo {
     b.setPath("IAB_Donor_CU_UPPSKInfo");
     return try runtime.decodeList(b, root.IAB_Donor_CU_UPPSKInfo_Item, 1, root.maxnoofPSKs, false, struct {
         fn item(dec: *runtime.Decoder) runtime.Error!root.IAB_Donor_CU_UPPSKInfo_Item {
-            return try root.decode_IAB_Donor_CU_UPPSKInfo_Item(dec);
+            return try internal.decode_IAB_Donor_CU_UPPSKInfo_Item(dec);
         }
     }.item);
 }

@@ -3,6 +3,11 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
+
+pub const SidelinkPreconfigNR_r16_T400_r16 = enum(i64) { ms100 = 0, ms200 = 1, ms300 = 2, ms400 = 3, ms600 = 4, ms1000 = 5, ms1500 = 6, ms2000 = 7, };
+pub const SidelinkPreconfigNR_r16_Sl_MaxNumConsecutiveDTX_r16 = enum(i64) { n1 = 0, n2 = 1, n3 = 2, n4 = 3, n6 = 4, n8 = 5, n16 = 6, n32 = 7, };
+pub const SidelinkPreconfigNR_r16_Sl_CSI_Acquisition_r16 = enum(i64) { enabled = 0, };
 
 // SidelinkPreconfigNR_r16 is a SEQUENCE type
 pub const SidelinkPreconfigNR_r16 = struct {
@@ -13,12 +18,12 @@ pub const SidelinkPreconfigNR_r16 = struct {
     sl_rlc_bearer_pre_config_list_r16: ?[]root.SL_RLC_BearerConfig_r16 = null,
     sl_meas_pre_config_r16: ?root.SL_MeasConfigCommon_r16 = null,
     sl_offset_dfn_r16: ?i64 = null,
-    t400_r16: ?i64 = null,
-    sl_max_num_consecutive_dtx_r16: ?i64 = null,
+    t400_r16: ?SidelinkPreconfigNR_r16_T400_r16 = null,
+    sl_max_num_consecutive_dtx_r16: ?SidelinkPreconfigNR_r16_Sl_MaxNumConsecutiveDTX_r16 = null,
     sl_ssb_priority_nr_r16: ?i64 = null,
     sl_preconfig_general_r16: ?root.SL_PreconfigGeneral_r16 = null,
     sl_ue_selected_pre_config_r16: ?root.SL_UE_SelectedConfig_r16 = null,
-    sl_csi_acquisition_r16: ?i64 = null,
+    sl_csi_acquisition_r16: ?SidelinkPreconfigNR_r16_Sl_CSI_Acquisition_r16 = null,
     sl_ro_hc_profiles_r16: ?root.SL_RoHC_Profiles_r16 = null,
     sl_max_cid_r16: i64 = @as(i64, 15),
     sl_drx_pre_config_gc_bc_r17: ?root.SL_DRX_ConfigGC_BC_r17 = null,
@@ -28,20 +33,37 @@ pub const SidelinkPreconfigNR_r16 = struct {
     unknown_extension_raw: runtime.BitString = .{},
     pub fn useTypedExtensions(self: *@This()) void { self.unknown_extension_raw = .{}; }
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
@@ -71,42 +93,42 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const SidelinkPreconfigNR_r16) runtim
         b.setPath("SidelinkPreconfigNR_r16.sl-PreconfigFreqInfoList-r16");
         if (v.sl_preconfig_freq_info_list_r16) |*val| {
             runtime.ignore(val);
-            try runtime.encodeList(b, root.SL_FreqConfigCommon_r16, val.*, 1, 8, false, root.encode_SL_FreqConfigCommon_r16);
+            try runtime.encodeList(b, root.SL_FreqConfigCommon_r16, val.*, 1, 8, false, internal.encode_SL_FreqConfigCommon_r16);
         }
     }
     if (v.sl_preconfig_nr_anchor_carrier_freq_list_r16 != null) {
         b.setPath("SidelinkPreconfigNR_r16.sl-PreconfigNR-AnchorCarrierFreqList-r16");
         if (v.sl_preconfig_nr_anchor_carrier_freq_list_r16) |*val| {
             runtime.ignore(val);
-            try root.encode_SL_NR_AnchorCarrierFreqList_r16(b, &val.*);
+            try internal.encode_SL_NR_AnchorCarrierFreqList_r16(b, &val.*);
         }
     }
     if (v.sl_preconfig_eutra_anchor_carrier_freq_list_r16 != null) {
         b.setPath("SidelinkPreconfigNR_r16.sl-PreconfigEUTRA-AnchorCarrierFreqList-r16");
         if (v.sl_preconfig_eutra_anchor_carrier_freq_list_r16) |*val| {
             runtime.ignore(val);
-            try root.encode_SL_EUTRA_AnchorCarrierFreqList_r16(b, &val.*);
+            try internal.encode_SL_EUTRA_AnchorCarrierFreqList_r16(b, &val.*);
         }
     }
     if (v.sl_radio_bearer_pre_config_list_r16 != null) {
         b.setPath("SidelinkPreconfigNR_r16.sl-RadioBearerPreConfigList-r16");
         if (v.sl_radio_bearer_pre_config_list_r16) |*val| {
             runtime.ignore(val);
-            try runtime.encodeList(b, root.SL_RadioBearerConfig_r16, val.*, 1, 512, false, root.encode_SL_RadioBearerConfig_r16);
+            try runtime.encodeList(b, root.SL_RadioBearerConfig_r16, val.*, 1, 512, false, internal.encode_SL_RadioBearerConfig_r16);
         }
     }
     if (v.sl_rlc_bearer_pre_config_list_r16 != null) {
         b.setPath("SidelinkPreconfigNR_r16.sl-RLC-BearerPreConfigList-r16");
         if (v.sl_rlc_bearer_pre_config_list_r16) |*val| {
             runtime.ignore(val);
-            try runtime.encodeList(b, root.SL_RLC_BearerConfig_r16, val.*, 1, 512, false, root.encode_SL_RLC_BearerConfig_r16);
+            try runtime.encodeList(b, root.SL_RLC_BearerConfig_r16, val.*, 1, 512, false, internal.encode_SL_RLC_BearerConfig_r16);
         }
     }
     if (v.sl_meas_pre_config_r16 != null) {
         b.setPath("SidelinkPreconfigNR_r16.sl-MeasPreConfig-r16");
         if (v.sl_meas_pre_config_r16) |*val| {
             runtime.ignore(val);
-            try root.encode_SL_MeasConfigCommon_r16(b, &val.*);
+            try internal.encode_SL_MeasConfigCommon_r16(b, &val.*);
         }
     }
     if (v.sl_offset_dfn_r16 != null) {
@@ -120,14 +142,16 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const SidelinkPreconfigNR_r16) runtim
         b.setPath("SidelinkPreconfigNR_r16.t400-r16");
         if (v.t400_r16) |*val| {
             runtime.ignore(val);
-            try b.encodeEnumerated(@as(i64, val.*), 8);
+            const _enum_int_1915: i64 = @intFromEnum(val.*);
+            try b.encodeEnumerated(_enum_int_1915, 8);
         }
     }
     if (v.sl_max_num_consecutive_dtx_r16 != null) {
         b.setPath("SidelinkPreconfigNR_r16.sl-MaxNumConsecutiveDTX-r16");
         if (v.sl_max_num_consecutive_dtx_r16) |*val| {
             runtime.ignore(val);
-            try b.encodeEnumerated(@as(i64, val.*), 8);
+            const _enum_int_1916: i64 = @intFromEnum(val.*);
+            try b.encodeEnumerated(_enum_int_1916, 8);
         }
     }
     if (v.sl_ssb_priority_nr_r16 != null) {
@@ -141,28 +165,29 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const SidelinkPreconfigNR_r16) runtim
         b.setPath("SidelinkPreconfigNR_r16.sl-PreconfigGeneral-r16");
         if (v.sl_preconfig_general_r16) |*val| {
             runtime.ignore(val);
-            try root.encode_SL_PreconfigGeneral_r16(b, &val.*);
+            try internal.encode_SL_PreconfigGeneral_r16(b, &val.*);
         }
     }
     if (v.sl_ue_selected_pre_config_r16 != null) {
         b.setPath("SidelinkPreconfigNR_r16.sl-UE-SelectedPreConfig-r16");
         if (v.sl_ue_selected_pre_config_r16) |*val| {
             runtime.ignore(val);
-            try root.encode_SL_UE_SelectedConfig_r16(b, &val.*);
+            try internal.encode_SL_UE_SelectedConfig_r16(b, &val.*);
         }
     }
     if (v.sl_csi_acquisition_r16 != null) {
         b.setPath("SidelinkPreconfigNR_r16.sl-CSI-Acquisition-r16");
         if (v.sl_csi_acquisition_r16) |*val| {
             runtime.ignore(val);
-            try b.encodeEnumerated(@as(i64, val.*), 1);
+            const _enum_int_1917: i64 = @intFromEnum(val.*);
+            try b.encodeEnumerated(_enum_int_1917, 1);
         }
     }
     if (v.sl_ro_hc_profiles_r16 != null) {
         b.setPath("SidelinkPreconfigNR_r16.sl-RoHC-Profiles-r16");
         if (v.sl_ro_hc_profiles_r16) |*val| {
             runtime.ignore(val);
-            try root.encode_SL_RoHC_Profiles_r16(b, &val.*);
+            try internal.encode_SL_RoHC_Profiles_r16(b, &val.*);
         }
     }
     if (v.sl_max_cid_r16 != @as(i64, 15)) {
@@ -198,21 +223,21 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const SidelinkPreconfigNR_r16) runtim
                 group_payload_0.setPath("SidelinkPreconfigNR_r16.sl-DRX-PreConfigGC-BC-r17");
                 if (v.sl_drx_pre_config_gc_bc_r17) |*val| {
                     runtime.ignore(val);
-                    try root.encode_SL_DRX_ConfigGC_BC_r17(group_payload_0, &val.*);
+                    try internal.encode_SL_DRX_ConfigGC_BC_r17(group_payload_0, &val.*);
                 }
             }
             if (v.sl_tx_profile_list_r17 != null) {
                 group_payload_0.setPath("SidelinkPreconfigNR_r16.sl-TxProfileList-r17");
                 if (v.sl_tx_profile_list_r17) |*val| {
                     runtime.ignore(val);
-                    try root.encode_SL_TxProfileList_r17(group_payload_0, &val.*);
+                    try internal.encode_SL_TxProfileList_r17(group_payload_0, &val.*);
                 }
             }
             if (v.sl_preconfig_disc_config_r17 != null) {
                 group_payload_0.setPath("SidelinkPreconfigNR_r16.sl-PreconfigDiscConfig-r17");
                 if (v.sl_preconfig_disc_config_r17) |*val| {
                     runtime.ignore(val);
-                    try root.encode_SL_RemoteUE_Config_r17(group_payload_0, &val.*);
+                    try internal.encode_SL_RemoteUE_Config_r17(group_payload_0, &val.*);
                 }
             }
             const _group_bytes = group_payload_0.bytes();
@@ -257,37 +282,37 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SidelinkPreconfigNR_r16 {
     const _p_14 = try b.decodeBoolean();
     if (_p_0) {
         b.setPath("SidelinkPreconfigNR_r16.sl-PreconfigFreqInfoList-r16");
-        v.sl_preconfig_freq_info_list_r16 = try runtime.decodeList(b, root.SL_FreqConfigCommon_r16, 1, 8, false, root.decode_SL_FreqConfigCommon_r16);
+        v.sl_preconfig_freq_info_list_r16 = try runtime.decodeList(b, root.SL_FreqConfigCommon_r16, 1, 8, false, internal.decode_SL_FreqConfigCommon_r16);
     } else {
         v.sl_preconfig_freq_info_list_r16 = null;
     }
     if (_p_1) {
         b.setPath("SidelinkPreconfigNR_r16.sl-PreconfigNR-AnchorCarrierFreqList-r16");
-        v.sl_preconfig_nr_anchor_carrier_freq_list_r16 = try root.decode_SL_NR_AnchorCarrierFreqList_r16(b);
+        v.sl_preconfig_nr_anchor_carrier_freq_list_r16 = try internal.decode_SL_NR_AnchorCarrierFreqList_r16(b);
     } else {
         v.sl_preconfig_nr_anchor_carrier_freq_list_r16 = null;
     }
     if (_p_2) {
         b.setPath("SidelinkPreconfigNR_r16.sl-PreconfigEUTRA-AnchorCarrierFreqList-r16");
-        v.sl_preconfig_eutra_anchor_carrier_freq_list_r16 = try root.decode_SL_EUTRA_AnchorCarrierFreqList_r16(b);
+        v.sl_preconfig_eutra_anchor_carrier_freq_list_r16 = try internal.decode_SL_EUTRA_AnchorCarrierFreqList_r16(b);
     } else {
         v.sl_preconfig_eutra_anchor_carrier_freq_list_r16 = null;
     }
     if (_p_3) {
         b.setPath("SidelinkPreconfigNR_r16.sl-RadioBearerPreConfigList-r16");
-        v.sl_radio_bearer_pre_config_list_r16 = try runtime.decodeList(b, root.SL_RadioBearerConfig_r16, 1, 512, false, root.decode_SL_RadioBearerConfig_r16);
+        v.sl_radio_bearer_pre_config_list_r16 = try runtime.decodeList(b, root.SL_RadioBearerConfig_r16, 1, 512, false, internal.decode_SL_RadioBearerConfig_r16);
     } else {
         v.sl_radio_bearer_pre_config_list_r16 = null;
     }
     if (_p_4) {
         b.setPath("SidelinkPreconfigNR_r16.sl-RLC-BearerPreConfigList-r16");
-        v.sl_rlc_bearer_pre_config_list_r16 = try runtime.decodeList(b, root.SL_RLC_BearerConfig_r16, 1, 512, false, root.decode_SL_RLC_BearerConfig_r16);
+        v.sl_rlc_bearer_pre_config_list_r16 = try runtime.decodeList(b, root.SL_RLC_BearerConfig_r16, 1, 512, false, internal.decode_SL_RLC_BearerConfig_r16);
     } else {
         v.sl_rlc_bearer_pre_config_list_r16 = null;
     }
     if (_p_5) {
         b.setPath("SidelinkPreconfigNR_r16.sl-MeasPreConfig-r16");
-        v.sl_meas_pre_config_r16 = try root.decode_SL_MeasConfigCommon_r16(b);
+        v.sl_meas_pre_config_r16 = try internal.decode_SL_MeasConfigCommon_r16(b);
     } else {
         v.sl_meas_pre_config_r16 = null;
     }
@@ -299,13 +324,13 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SidelinkPreconfigNR_r16 {
     }
     if (_p_7) {
         b.setPath("SidelinkPreconfigNR_r16.t400-r16");
-        v.t400_r16 = try b.decodeEnumerated(8);
+        v.t400_r16 = @enumFromInt(try b.decodeEnumerated(8));
     } else {
         v.t400_r16 = null;
     }
     if (_p_8) {
         b.setPath("SidelinkPreconfigNR_r16.sl-MaxNumConsecutiveDTX-r16");
-        v.sl_max_num_consecutive_dtx_r16 = try b.decodeEnumerated(8);
+        v.sl_max_num_consecutive_dtx_r16 = @enumFromInt(try b.decodeEnumerated(8));
     } else {
         v.sl_max_num_consecutive_dtx_r16 = null;
     }
@@ -317,25 +342,25 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SidelinkPreconfigNR_r16 {
     }
     if (_p_10) {
         b.setPath("SidelinkPreconfigNR_r16.sl-PreconfigGeneral-r16");
-        v.sl_preconfig_general_r16 = try root.decode_SL_PreconfigGeneral_r16(b);
+        v.sl_preconfig_general_r16 = try internal.decode_SL_PreconfigGeneral_r16(b);
     } else {
         v.sl_preconfig_general_r16 = null;
     }
     if (_p_11) {
         b.setPath("SidelinkPreconfigNR_r16.sl-UE-SelectedPreConfig-r16");
-        v.sl_ue_selected_pre_config_r16 = try root.decode_SL_UE_SelectedConfig_r16(b);
+        v.sl_ue_selected_pre_config_r16 = try internal.decode_SL_UE_SelectedConfig_r16(b);
     } else {
         v.sl_ue_selected_pre_config_r16 = null;
     }
     if (_p_12) {
         b.setPath("SidelinkPreconfigNR_r16.sl-CSI-Acquisition-r16");
-        v.sl_csi_acquisition_r16 = try b.decodeEnumerated(1);
+        v.sl_csi_acquisition_r16 = @enumFromInt(try b.decodeEnumerated(1));
     } else {
         v.sl_csi_acquisition_r16 = null;
     }
     if (_p_13) {
         b.setPath("SidelinkPreconfigNR_r16.sl-RoHC-Profiles-r16");
-        v.sl_ro_hc_profiles_r16 = try root.decode_SL_RoHC_Profiles_r16(b);
+        v.sl_ro_hc_profiles_r16 = try internal.decode_SL_RoHC_Profiles_r16(b);
     } else {
         v.sl_ro_hc_profiles_r16 = null;
     }
@@ -376,19 +401,19 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SidelinkPreconfigNR_r16 {
                     const p_2 = try payload.decodeBoolean();
                     if (p_0) {
                         payload.setPath("SidelinkPreconfigNR_r16.sl-DRX-PreConfigGC-BC-r17");
-                        v.sl_drx_pre_config_gc_bc_r17 = try root.decode_SL_DRX_ConfigGC_BC_r17(payload);
+                        v.sl_drx_pre_config_gc_bc_r17 = try internal.decode_SL_DRX_ConfigGC_BC_r17(payload);
                     } else {
                         v.sl_drx_pre_config_gc_bc_r17 = null;
                     }
                     if (p_1) {
                         payload.setPath("SidelinkPreconfigNR_r16.sl-TxProfileList-r17");
-                        v.sl_tx_profile_list_r17 = try root.decode_SL_TxProfileList_r17(payload);
+                        v.sl_tx_profile_list_r17 = try internal.decode_SL_TxProfileList_r17(payload);
                     } else {
                         v.sl_tx_profile_list_r17 = null;
                     }
                     if (p_2) {
                         payload.setPath("SidelinkPreconfigNR_r16.sl-PreconfigDiscConfig-r17");
-                        v.sl_preconfig_disc_config_r17 = try root.decode_SL_RemoteUE_Config_r17(payload);
+                        v.sl_preconfig_disc_config_r17 = try internal.decode_SL_RemoteUE_Config_r17(payload);
                     } else {
                         v.sl_preconfig_disc_config_r17 = null;
                     }

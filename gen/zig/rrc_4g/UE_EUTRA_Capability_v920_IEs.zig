@@ -3,6 +3,9 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
+
+pub const UE_EUTRA_Capability_v920_IEs_DeviceType_r9 = enum(i64) { no_ben_from_bat_consump_opt = 0, };
 
 // UE_EUTRA_Capability_v920_IEs is a SEQUENCE type
 pub const UE_EUTRA_Capability_v920_IEs = struct {
@@ -10,26 +13,43 @@ pub const UE_EUTRA_Capability_v920_IEs = struct {
     inter_rat_parameters_geran_v920: root.IRAT_ParametersGERAN_v920 = .{},
     inter_rat_parameters_utra_v920: ?root.IRAT_ParametersUTRA_v920 = null,
     inter_rat_parameters_cdma2000_v920: ?root.IRAT_ParametersCDMA2000_1XRTT_v920 = null,
-    device_type_r9: ?i64 = null,
+    device_type_r9: ?UE_EUTRA_Capability_v920_IEs_DeviceType_r9 = null,
     csg_proximity_indication_parameters_r9: root.CSG_ProximityIndicationParameters_r9 = .{},
     neigh_cell_si_acquisition_parameters_r9: root.NeighCellSI_AcquisitionParameters_r9 = .{},
     son_parameters_r9: root.SON_Parameters_r9 = .{},
     non_critical_extension: ?root.UE_EUTRA_Capability_v940_IEs = null,
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
@@ -40,41 +60,42 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const UE_EUTRA_Capability_v920_IEs) r
     try b.encodeBoolean(v.device_type_r9 != null);
     try b.encodeBoolean(v.non_critical_extension != null);
     b.setPath("UE_EUTRA_Capability_v920_IEs.phyLayerParameters-v920");
-    try root.encode_PhyLayerParameters_v920(b, &v.phy_layer_parameters_v920);
+    try internal.encode_PhyLayerParameters_v920(b, &v.phy_layer_parameters_v920);
     b.setPath("UE_EUTRA_Capability_v920_IEs.interRAT-ParametersGERAN-v920");
-    try root.encode_IRAT_ParametersGERAN_v920(b, &v.inter_rat_parameters_geran_v920);
+    try internal.encode_IRAT_ParametersGERAN_v920(b, &v.inter_rat_parameters_geran_v920);
     if (v.inter_rat_parameters_utra_v920 != null) {
         b.setPath("UE_EUTRA_Capability_v920_IEs.interRAT-ParametersUTRA-v920");
         if (v.inter_rat_parameters_utra_v920) |*val| {
             runtime.ignore(val);
-            try root.encode_IRAT_ParametersUTRA_v920(b, &val.*);
+            try internal.encode_IRAT_ParametersUTRA_v920(b, &val.*);
         }
     }
     if (v.inter_rat_parameters_cdma2000_v920 != null) {
         b.setPath("UE_EUTRA_Capability_v920_IEs.interRAT-ParametersCDMA2000-v920");
         if (v.inter_rat_parameters_cdma2000_v920) |*val| {
             runtime.ignore(val);
-            try root.encode_IRAT_ParametersCDMA2000_1XRTT_v920(b, &val.*);
+            try internal.encode_IRAT_ParametersCDMA2000_1XRTT_v920(b, &val.*);
         }
     }
     if (v.device_type_r9 != null) {
         b.setPath("UE_EUTRA_Capability_v920_IEs.deviceType-r9");
         if (v.device_type_r9) |*val| {
             runtime.ignore(val);
-            try b.encodeEnumerated(@as(i64, val.*), 1);
+            const _enum_int_648: i64 = @intFromEnum(val.*);
+            try b.encodeEnumerated(_enum_int_648, 1);
         }
     }
     b.setPath("UE_EUTRA_Capability_v920_IEs.csg-ProximityIndicationParameters-r9");
-    try root.encode_CSG_ProximityIndicationParameters_r9(b, &v.csg_proximity_indication_parameters_r9);
+    try internal.encode_CSG_ProximityIndicationParameters_r9(b, &v.csg_proximity_indication_parameters_r9);
     b.setPath("UE_EUTRA_Capability_v920_IEs.neighCellSI-AcquisitionParameters-r9");
-    try root.encode_NeighCellSI_AcquisitionParameters_r9(b, &v.neigh_cell_si_acquisition_parameters_r9);
+    try internal.encode_NeighCellSI_AcquisitionParameters_r9(b, &v.neigh_cell_si_acquisition_parameters_r9);
     b.setPath("UE_EUTRA_Capability_v920_IEs.son-Parameters-r9");
-    try root.encode_SON_Parameters_r9(b, &v.son_parameters_r9);
+    try internal.encode_SON_Parameters_r9(b, &v.son_parameters_r9);
     if (v.non_critical_extension != null) {
         b.setPath("UE_EUTRA_Capability_v920_IEs.nonCriticalExtension");
         if (v.non_critical_extension) |*val| {
             runtime.ignore(val);
-            try root.encode_UE_EUTRA_Capability_v940_IEs(b, &val.*);
+            try internal.encode_UE_EUTRA_Capability_v940_IEs(b, &val.*);
         }
     }
 }
@@ -89,36 +110,36 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!UE_EUTRA_Capability_v920_IE
     const _p_4 = try b.decodeBoolean();
     const _p_8 = try b.decodeBoolean();
     b.setPath("UE_EUTRA_Capability_v920_IEs.phyLayerParameters-v920");
-    v.phy_layer_parameters_v920 = try root.decode_PhyLayerParameters_v920(b);
+    v.phy_layer_parameters_v920 = try internal.decode_PhyLayerParameters_v920(b);
     b.setPath("UE_EUTRA_Capability_v920_IEs.interRAT-ParametersGERAN-v920");
-    v.inter_rat_parameters_geran_v920 = try root.decode_IRAT_ParametersGERAN_v920(b);
+    v.inter_rat_parameters_geran_v920 = try internal.decode_IRAT_ParametersGERAN_v920(b);
     if (_p_2) {
         b.setPath("UE_EUTRA_Capability_v920_IEs.interRAT-ParametersUTRA-v920");
-        v.inter_rat_parameters_utra_v920 = try root.decode_IRAT_ParametersUTRA_v920(b);
+        v.inter_rat_parameters_utra_v920 = try internal.decode_IRAT_ParametersUTRA_v920(b);
     } else {
         v.inter_rat_parameters_utra_v920 = null;
     }
     if (_p_3) {
         b.setPath("UE_EUTRA_Capability_v920_IEs.interRAT-ParametersCDMA2000-v920");
-        v.inter_rat_parameters_cdma2000_v920 = try root.decode_IRAT_ParametersCDMA2000_1XRTT_v920(b);
+        v.inter_rat_parameters_cdma2000_v920 = try internal.decode_IRAT_ParametersCDMA2000_1XRTT_v920(b);
     } else {
         v.inter_rat_parameters_cdma2000_v920 = null;
     }
     if (_p_4) {
         b.setPath("UE_EUTRA_Capability_v920_IEs.deviceType-r9");
-        v.device_type_r9 = try b.decodeEnumerated(1);
+        v.device_type_r9 = @enumFromInt(try b.decodeEnumerated(1));
     } else {
         v.device_type_r9 = null;
     }
     b.setPath("UE_EUTRA_Capability_v920_IEs.csg-ProximityIndicationParameters-r9");
-    v.csg_proximity_indication_parameters_r9 = try root.decode_CSG_ProximityIndicationParameters_r9(b);
+    v.csg_proximity_indication_parameters_r9 = try internal.decode_CSG_ProximityIndicationParameters_r9(b);
     b.setPath("UE_EUTRA_Capability_v920_IEs.neighCellSI-AcquisitionParameters-r9");
-    v.neigh_cell_si_acquisition_parameters_r9 = try root.decode_NeighCellSI_AcquisitionParameters_r9(b);
+    v.neigh_cell_si_acquisition_parameters_r9 = try internal.decode_NeighCellSI_AcquisitionParameters_r9(b);
     b.setPath("UE_EUTRA_Capability_v920_IEs.son-Parameters-r9");
-    v.son_parameters_r9 = try root.decode_SON_Parameters_r9(b);
+    v.son_parameters_r9 = try internal.decode_SON_Parameters_r9(b);
     if (_p_8) {
         b.setPath("UE_EUTRA_Capability_v920_IEs.nonCriticalExtension");
-        v.non_critical_extension = try root.decode_UE_EUTRA_Capability_v940_IEs(b);
+        v.non_critical_extension = try internal.decode_UE_EUTRA_Capability_v940_IEs(b);
     } else {
         v.non_critical_extension = null;
     }

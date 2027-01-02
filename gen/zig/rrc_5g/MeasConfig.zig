@@ -3,6 +3,9 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
+
+pub const MeasConfig_InterFrequencyConfig_NoGap_r16 = enum(i64) { true = 0, };
 
 // MeasConfig is a SEQUENCE type
 pub const MeasConfig = struct {
@@ -16,25 +19,42 @@ pub const MeasConfig = struct {
     quantity_config: ?root.QuantityConfig = null,
     meas_gap_config: ?root.MeasGapConfig = null,
     meas_gap_sharing_config: ?root.MeasGapSharingConfig = null,
-    inter_frequency_config_no_gap_r16: ?i64 = null,
+    inter_frequency_config_no_gap_r16: ?MeasConfig_InterFrequencyConfig_NoGap_r16 = null,
     unknown_extension_payloads: []?[]u8 = &.{},
     unknown_extension_raw: runtime.BitString = .{},
     pub fn useTypedExtensions(self: *@This()) void { self.unknown_extension_raw = .{}; }
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
@@ -57,70 +77,70 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const MeasConfig) runtime.Error!void 
         b.setPath("MeasConfig.measObjectToRemoveList");
         if (v.meas_object_to_remove_list) |*val| {
             runtime.ignore(val);
-            try root.encode_MeasObjectToRemoveList(b, &val.*);
+            try internal.encode_MeasObjectToRemoveList(b, &val.*);
         }
     }
     if (v.meas_object_to_add_mod_list != null) {
         b.setPath("MeasConfig.measObjectToAddModList");
         if (v.meas_object_to_add_mod_list) |*val| {
             runtime.ignore(val);
-            try root.encode_MeasObjectToAddModList(b, &val.*);
+            try internal.encode_MeasObjectToAddModList(b, &val.*);
         }
     }
     if (v.report_config_to_remove_list != null) {
         b.setPath("MeasConfig.reportConfigToRemoveList");
         if (v.report_config_to_remove_list) |*val| {
             runtime.ignore(val);
-            try root.encode_ReportConfigToRemoveList(b, &val.*);
+            try internal.encode_ReportConfigToRemoveList(b, &val.*);
         }
     }
     if (v.report_config_to_add_mod_list != null) {
         b.setPath("MeasConfig.reportConfigToAddModList");
         if (v.report_config_to_add_mod_list) |*val| {
             runtime.ignore(val);
-            try root.encode_ReportConfigToAddModList(b, &val.*);
+            try internal.encode_ReportConfigToAddModList(b, &val.*);
         }
     }
     if (v.meas_id_to_remove_list != null) {
         b.setPath("MeasConfig.measIdToRemoveList");
         if (v.meas_id_to_remove_list) |*val| {
             runtime.ignore(val);
-            try root.encode_MeasIdToRemoveList(b, &val.*);
+            try internal.encode_MeasIdToRemoveList(b, &val.*);
         }
     }
     if (v.meas_id_to_add_mod_list != null) {
         b.setPath("MeasConfig.measIdToAddModList");
         if (v.meas_id_to_add_mod_list) |*val| {
             runtime.ignore(val);
-            try root.encode_MeasIdToAddModList(b, &val.*);
+            try internal.encode_MeasIdToAddModList(b, &val.*);
         }
     }
     if (v.s_measure_config != null) {
         b.setPath("MeasConfig.s-MeasureConfig");
         if (v.s_measure_config) |*val| {
             runtime.ignore(val);
-            try root.encode_MeasConfig_S_MeasureConfig(b, &val.*);
+            try internal.encode_MeasConfig_S_MeasureConfig(b, &val.*);
         }
     }
     if (v.quantity_config != null) {
         b.setPath("MeasConfig.quantityConfig");
         if (v.quantity_config) |*val| {
             runtime.ignore(val);
-            try root.encode_QuantityConfig(b, &val.*);
+            try internal.encode_QuantityConfig(b, &val.*);
         }
     }
     if (v.meas_gap_config != null) {
         b.setPath("MeasConfig.measGapConfig");
         if (v.meas_gap_config) |*val| {
             runtime.ignore(val);
-            try root.encode_MeasGapConfig(b, &val.*);
+            try internal.encode_MeasGapConfig(b, &val.*);
         }
     }
     if (v.meas_gap_sharing_config != null) {
         b.setPath("MeasConfig.measGapSharingConfig");
         if (v.meas_gap_sharing_config) |*val| {
             runtime.ignore(val);
-            try root.encode_MeasGapSharingConfig(b, &val.*);
+            try internal.encode_MeasGapSharingConfig(b, &val.*);
         }
     }
     if (has_extensions) {
@@ -150,7 +170,8 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const MeasConfig) runtime.Error!void 
                 group_payload_0.setPath("MeasConfig.interFrequencyConfig-NoGap-r16");
                 if (v.inter_frequency_config_no_gap_r16) |*val| {
                     runtime.ignore(val);
-                    try group_payload_0.encodeEnumerated(@as(i64, val.*), 1);
+                    const _enum_int_307: i64 = @intFromEnum(val.*);
+                    try group_payload_0.encodeEnumerated(_enum_int_307, 1);
                 }
             }
             const _group_bytes = group_payload_0.bytes();
@@ -190,61 +211,61 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!MeasConfig {
     const _p_9 = try b.decodeBoolean();
     if (_p_0) {
         b.setPath("MeasConfig.measObjectToRemoveList");
-        v.meas_object_to_remove_list = try root.decode_MeasObjectToRemoveList(b);
+        v.meas_object_to_remove_list = try internal.decode_MeasObjectToRemoveList(b);
     } else {
         v.meas_object_to_remove_list = null;
     }
     if (_p_1) {
         b.setPath("MeasConfig.measObjectToAddModList");
-        v.meas_object_to_add_mod_list = try root.decode_MeasObjectToAddModList(b);
+        v.meas_object_to_add_mod_list = try internal.decode_MeasObjectToAddModList(b);
     } else {
         v.meas_object_to_add_mod_list = null;
     }
     if (_p_2) {
         b.setPath("MeasConfig.reportConfigToRemoveList");
-        v.report_config_to_remove_list = try root.decode_ReportConfigToRemoveList(b);
+        v.report_config_to_remove_list = try internal.decode_ReportConfigToRemoveList(b);
     } else {
         v.report_config_to_remove_list = null;
     }
     if (_p_3) {
         b.setPath("MeasConfig.reportConfigToAddModList");
-        v.report_config_to_add_mod_list = try root.decode_ReportConfigToAddModList(b);
+        v.report_config_to_add_mod_list = try internal.decode_ReportConfigToAddModList(b);
     } else {
         v.report_config_to_add_mod_list = null;
     }
     if (_p_4) {
         b.setPath("MeasConfig.measIdToRemoveList");
-        v.meas_id_to_remove_list = try root.decode_MeasIdToRemoveList(b);
+        v.meas_id_to_remove_list = try internal.decode_MeasIdToRemoveList(b);
     } else {
         v.meas_id_to_remove_list = null;
     }
     if (_p_5) {
         b.setPath("MeasConfig.measIdToAddModList");
-        v.meas_id_to_add_mod_list = try root.decode_MeasIdToAddModList(b);
+        v.meas_id_to_add_mod_list = try internal.decode_MeasIdToAddModList(b);
     } else {
         v.meas_id_to_add_mod_list = null;
     }
     if (_p_6) {
         b.setPath("MeasConfig.s-MeasureConfig");
-        v.s_measure_config = try root.decode_MeasConfig_S_MeasureConfig(b);
+        v.s_measure_config = try internal.decode_MeasConfig_S_MeasureConfig(b);
     } else {
         v.s_measure_config = null;
     }
     if (_p_7) {
         b.setPath("MeasConfig.quantityConfig");
-        v.quantity_config = try root.decode_QuantityConfig(b);
+        v.quantity_config = try internal.decode_QuantityConfig(b);
     } else {
         v.quantity_config = null;
     }
     if (_p_8) {
         b.setPath("MeasConfig.measGapConfig");
-        v.meas_gap_config = try root.decode_MeasGapConfig(b);
+        v.meas_gap_config = try internal.decode_MeasGapConfig(b);
     } else {
         v.meas_gap_config = null;
     }
     if (_p_9) {
         b.setPath("MeasConfig.measGapSharingConfig");
-        v.meas_gap_sharing_config = try root.decode_MeasGapSharingConfig(b);
+        v.meas_gap_sharing_config = try internal.decode_MeasGapSharingConfig(b);
     } else {
         v.meas_gap_sharing_config = null;
     }
@@ -275,7 +296,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!MeasConfig {
                     const p_0 = try payload.decodeBoolean();
                     if (p_0) {
                         payload.setPath("MeasConfig.interFrequencyConfig-NoGap-r16");
-                        v.inter_frequency_config_no_gap_r16 = try payload.decodeEnumerated(1);
+                        v.inter_frequency_config_no_gap_r16 = @enumFromInt(try payload.decodeEnumerated(1));
                     } else {
                         v.inter_frequency_config_no_gap_r16 = null;
                     }

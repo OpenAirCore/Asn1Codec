@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // ReceiveStatusOfULPDCPSDUsPDCP_SNlength18 is a BIT STRING type
 pub const ReceiveStatusOfULPDCPSDUsPDCP_SNlength18 = runtime.BitString;

@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // TDD_UL_DL_SlotIndex is an INTEGER type
 pub const TDD_UL_DL_SlotIndex = i64;

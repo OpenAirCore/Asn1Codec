@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // SLRB_PC5_ConfigIndex_r16 is an INTEGER type
 pub const SLRB_PC5_ConfigIndex_r16 = i64;

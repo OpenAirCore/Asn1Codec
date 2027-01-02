@@ -3,29 +3,50 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
+
+pub const NR_DL_AIML_TargetDeviceErrorCauses_r19_Cause_r19 = enum(i64) { undefined = 0, assistance_data_missing = 1, unable_to_measure_any_trp = 2, attempted_but_unable_to_measure_some_neighbour_tr_ps = 3, there_were_not_enough_signals_received = 4, location_calculation_assistance_data_missing = 5, dl_aiml_positioning_not_available = 6, _, };
+pub const NR_DL_AIML_TargetDeviceErrorCauses_r19_RemoteUE_Indication_r19 = enum(i64) { true = 0, };
 
 // NR_DL_AIML_TargetDeviceErrorCauses_r19 is a SEQUENCE type
 pub const NR_DL_AIML_TargetDeviceErrorCauses_r19 = struct {
-    cause_r19: i64 = 0,
-    remote_ue_indication_r19: ?i64 = null,
+    cause_r19: NR_DL_AIML_TargetDeviceErrorCauses_r19_Cause_r19 = @as(NR_DL_AIML_TargetDeviceErrorCauses_r19_Cause_r19, .undefined),
+    remote_ue_indication_r19: ?NR_DL_AIML_TargetDeviceErrorCauses_r19_RemoteUE_Indication_r19 = null,
     unknown_extension_payloads: []?[]u8 = &.{},
     unknown_extension_raw: runtime.BitString = .{},
     pub fn useTypedExtensions(self: *@This()) void { self.unknown_extension_raw = .{}; }
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
@@ -35,18 +56,20 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const NR_DL_AIML_TargetDeviceErrorCau
     try b.encodeBoolean(has_extensions);
     try b.encodeBoolean(v.remote_ue_indication_r19 != null);
     b.setPath("NR_DL_AIML_TargetDeviceErrorCauses_r19.cause-r19");
-    if (v.cause_r19 < 7) {
+    const _enum_int_784: i64 = @intFromEnum(v.cause_r19);
+    if (_enum_int_784 < 7) {
         try b.encodeBoolean(false);
-        try b.encodeConstrainedInt(@as(i64, v.cause_r19), 0, 6);
+        try b.encodeConstrainedInt(_enum_int_784, 0, 6);
     } else {
         try b.encodeBoolean(true);
-        try b.encodeNormallySmallLength(@as(i64, v.cause_r19) - 7);
+        try b.encodeNormallySmallLength(_enum_int_784 - 7);
     }
     if (v.remote_ue_indication_r19 != null) {
         b.setPath("NR_DL_AIML_TargetDeviceErrorCauses_r19.remoteUE-Indication-r19");
         if (v.remote_ue_indication_r19) |*val| {
             runtime.ignore(val);
-            try b.encodeEnumerated(@as(i64, val.*), 1);
+            const _enum_int_785: i64 = @intFromEnum(val.*);
+            try b.encodeEnumerated(_enum_int_785, 1);
         }
     }
     if (has_extensions) {
@@ -82,16 +105,17 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!NR_DL_AIML_TargetDeviceErro
     const has_extensions = try b.decodeBoolean();
     const _p_1 = try b.decodeBoolean();
     b.setPath("NR_DL_AIML_TargetDeviceErrorCauses_r19.cause-r19");
-    const _ext_val_197 = try b.decodeBoolean();
-    if (_ext_val_197) {
-        const _ns_val_198 = try b.decodeNormallySmallLength();
-        v.cause_r19 = 7 + _ns_val_198;
+    const _ext_val_786 = try b.decodeBoolean();
+    if (_ext_val_786) {
+        const _ns_val_787 = try b.decodeNormallySmallLength();
+        const _enum_raw_788 = std.math.add(i64, 7, _ns_val_787) catch return b.fail(error.ConstraintViolation);
+        v.cause_r19 = @enumFromInt(_enum_raw_788);
     } else {
-        v.cause_r19 = try b.decodeConstrainedInt(0, 6);
+        v.cause_r19 = @enumFromInt(try b.decodeConstrainedInt(0, 6));
     }
     if (_p_1) {
         b.setPath("NR_DL_AIML_TargetDeviceErrorCauses_r19.remoteUE-Indication-r19");
-        v.remote_ue_indication_r19 = try b.decodeEnumerated(1);
+        v.remote_ue_indication_r19 = @enumFromInt(try b.decodeEnumerated(1));
     } else {
         v.remote_ue_indication_r19 = null;
     }

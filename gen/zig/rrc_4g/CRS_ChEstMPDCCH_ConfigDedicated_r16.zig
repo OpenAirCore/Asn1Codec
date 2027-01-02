@@ -3,43 +3,66 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
+
+pub const CRS_ChEstMPDCCH_ConfigDedicated_r16_PowerRatio_r16 = enum(i64) { db_4dot77 = 0, db_3 = 1, db_1dot77 = 2, db0 = 3, db1 = 4, db2 = 5, db3 = 6, db4dot77 = 7, };
+pub const CRS_ChEstMPDCCH_ConfigDedicated_r16_LocalizedMappingType_r16 = enum(i64) { predefined = 0, csi_based = 1, reciprocity_based = 2, };
 
 // CRS_ChEstMPDCCH_ConfigDedicated_r16 is a SEQUENCE type
 pub const CRS_ChEstMPDCCH_ConfigDedicated_r16 = struct {
-    power_ratio_r16: ?i64 = null,
-    localized_mapping_type_r16: i64 = @as(i64, 0),
+    power_ratio_r16: ?CRS_ChEstMPDCCH_ConfigDedicated_r16_PowerRatio_r16 = null,
+    localized_mapping_type_r16: CRS_ChEstMPDCCH_ConfigDedicated_r16_LocalizedMappingType_r16 = @as(CRS_ChEstMPDCCH_ConfigDedicated_r16_LocalizedMappingType_r16, .predefined),
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const CRS_ChEstMPDCCH_ConfigDedicated_r16) runtime.Error!void {
     b.setPath("CRS_ChEstMPDCCH_ConfigDedicated_r16");
     try b.encodeBoolean(v.power_ratio_r16 != null);
-    try b.encodeBoolean(v.localized_mapping_type_r16 != @as(i64, 0));
+    try b.encodeBoolean(v.localized_mapping_type_r16 != @as(CRS_ChEstMPDCCH_ConfigDedicated_r16_LocalizedMappingType_r16, .predefined));
     if (v.power_ratio_r16 != null) {
         b.setPath("CRS_ChEstMPDCCH_ConfigDedicated_r16.powerRatio-r16");
         if (v.power_ratio_r16) |*val| {
             runtime.ignore(val);
-            try b.encodeEnumerated(@as(i64, val.*), 8);
+            const _enum_int_316: i64 = @intFromEnum(val.*);
+            try b.encodeEnumerated(_enum_int_316, 8);
         }
     }
-    if (v.localized_mapping_type_r16 != @as(i64, 0)) {
+    if (v.localized_mapping_type_r16 != @as(CRS_ChEstMPDCCH_ConfigDedicated_r16_LocalizedMappingType_r16, .predefined)) {
         b.setPath("CRS_ChEstMPDCCH_ConfigDedicated_r16.localizedMappingType-r16");
-        try b.encodeEnumerated(@as(i64, v.localized_mapping_type_r16), 3);
+        const _enum_int_317: i64 = @intFromEnum(v.localized_mapping_type_r16);
+        try b.encodeEnumerated(_enum_int_317, 3);
     }
 }
 
@@ -52,15 +75,15 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!CRS_ChEstMPDCCH_ConfigDedic
     const _p_1 = try b.decodeBoolean();
     if (_p_0) {
         b.setPath("CRS_ChEstMPDCCH_ConfigDedicated_r16.powerRatio-r16");
-        v.power_ratio_r16 = try b.decodeEnumerated(8);
+        v.power_ratio_r16 = @enumFromInt(try b.decodeEnumerated(8));
     } else {
         v.power_ratio_r16 = null;
     }
     if (_p_1) {
         b.setPath("CRS_ChEstMPDCCH_ConfigDedicated_r16.localizedMappingType-r16");
-        v.localized_mapping_type_r16 = try b.decodeEnumerated(3);
+        v.localized_mapping_type_r16 = @enumFromInt(try b.decodeEnumerated(3));
     } else {
-        v.localized_mapping_type_r16 = @as(i64, 0);
+        v.localized_mapping_type_r16 = @as(CRS_ChEstMPDCCH_ConfigDedicated_r16_LocalizedMappingType_r16, .predefined);
     }
     return v;
 }

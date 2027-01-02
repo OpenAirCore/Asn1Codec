@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // NR_DL_AIML_ProvideLocationInformation_r19 is a SEQUENCE type
 pub const NR_DL_AIML_ProvideLocationInformation_r19 = struct {
@@ -13,20 +14,37 @@ pub const NR_DL_AIML_ProvideLocationInformation_r19 = struct {
     unknown_extension_raw: runtime.BitString = .{},
     pub fn useTypedExtensions(self: *@This()) void { self.unknown_extension_raw = .{}; }
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
@@ -41,21 +59,21 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const NR_DL_AIML_ProvideLocationInfor
         b.setPath("NR_DL_AIML_ProvideLocationInformation_r19.nr-DL-AIML-LocationInformation-r19");
         if (v.nr_dl_aiml_location_information_r19) |*val| {
             runtime.ignore(val);
-            try root.encode_NR_DL_AIML_LocationInformation_r19(b, &val.*);
+            try internal.encode_NR_DL_AIML_LocationInformation_r19(b, &val.*);
         }
     }
     if (v.nr_dl_aiml_location_information_instances_r19 != null) {
         b.setPath("NR_DL_AIML_ProvideLocationInformation_r19.nr-DL-AIML-LocationInformationInstances-r19");
         if (v.nr_dl_aiml_location_information_instances_r19) |*val| {
             runtime.ignore(val);
-            try runtime.encodeList(b, root.NR_DL_AIML_LocationInformation_r19, val.*, 1, 32, false, root.encode_NR_DL_AIML_LocationInformation_r19);
+            try runtime.encodeList(b, root.NR_DL_AIML_LocationInformation_r19, val.*, 1, 32, false, internal.encode_NR_DL_AIML_LocationInformation_r19);
         }
     }
     if (v.nr_dl_aiml_positioning_error_r19 != null) {
         b.setPath("NR_DL_AIML_ProvideLocationInformation_r19.nr-DL-AIML-Positioning-Error-r19");
         if (v.nr_dl_aiml_positioning_error_r19) |*val| {
             runtime.ignore(val);
-            try root.encode_NR_DL_AIML_Positioning_Error_r19(b, &val.*);
+            try internal.encode_NR_DL_AIML_Positioning_Error_r19(b, &val.*);
         }
     }
     if (has_extensions) {
@@ -94,19 +112,19 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!NR_DL_AIML_ProvideLocationI
     const _p_2 = try b.decodeBoolean();
     if (_p_0) {
         b.setPath("NR_DL_AIML_ProvideLocationInformation_r19.nr-DL-AIML-LocationInformation-r19");
-        v.nr_dl_aiml_location_information_r19 = try root.decode_NR_DL_AIML_LocationInformation_r19(b);
+        v.nr_dl_aiml_location_information_r19 = try internal.decode_NR_DL_AIML_LocationInformation_r19(b);
     } else {
         v.nr_dl_aiml_location_information_r19 = null;
     }
     if (_p_1) {
         b.setPath("NR_DL_AIML_ProvideLocationInformation_r19.nr-DL-AIML-LocationInformationInstances-r19");
-        v.nr_dl_aiml_location_information_instances_r19 = try runtime.decodeList(b, root.NR_DL_AIML_LocationInformation_r19, 1, 32, false, root.decode_NR_DL_AIML_LocationInformation_r19);
+        v.nr_dl_aiml_location_information_instances_r19 = try runtime.decodeList(b, root.NR_DL_AIML_LocationInformation_r19, 1, 32, false, internal.decode_NR_DL_AIML_LocationInformation_r19);
     } else {
         v.nr_dl_aiml_location_information_instances_r19 = null;
     }
     if (_p_2) {
         b.setPath("NR_DL_AIML_ProvideLocationInformation_r19.nr-DL-AIML-Positioning-Error-r19");
-        v.nr_dl_aiml_positioning_error_r19 = try root.decode_NR_DL_AIML_Positioning_Error_r19(b);
+        v.nr_dl_aiml_positioning_error_r19 = try internal.decode_NR_DL_AIML_Positioning_Error_r19(b);
     } else {
         v.nr_dl_aiml_positioning_error_r19 = null;
     }

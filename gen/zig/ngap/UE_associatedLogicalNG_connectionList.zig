@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // UE_associatedLogicalNG_connectionList is a SEQUENCE OF type
 pub const UE_associatedLogicalNG_connectionList = []root.UE_associatedLogicalNG_connectionItem;
@@ -11,7 +12,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const UE_associatedLogicalNG_connecti
     b.setPath("UE_associatedLogicalNG_connectionList");
     try runtime.encodeList(b, root.UE_associatedLogicalNG_connectionItem, v.*, 1, root.maxnoofNGConnectionsToReset, false, struct {
         fn item(enc: *runtime.Encoder, item_val: *const root.UE_associatedLogicalNG_connectionItem) runtime.Error!void {
-            try root.encode_UE_associatedLogicalNG_connectionItem(enc, &item_val.*);
+            try internal.encode_UE_associatedLogicalNG_connectionItem(enc, &item_val.*);
         }
     }.item);
 }
@@ -22,7 +23,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!UE_associatedLogicalNG_conn
     b.setPath("UE_associatedLogicalNG_connectionList");
     return try runtime.decodeList(b, root.UE_associatedLogicalNG_connectionItem, 1, root.maxnoofNGConnectionsToReset, false, struct {
         fn item(dec: *runtime.Decoder) runtime.Error!root.UE_associatedLogicalNG_connectionItem {
-            return try root.decode_UE_associatedLogicalNG_connectionItem(dec);
+            return try internal.decode_UE_associatedLogicalNG_connectionItem(dec);
         }
     }.item);
 }

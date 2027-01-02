@@ -3,36 +3,59 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
+
+pub const OtherConfig_v1700_Ul_GapFR2_PreferenceConfig_r17 = enum(i64) { true = 0, };
+pub const OtherConfig_v1700_MaxBW_PreferenceConfigFR2_2_r17 = enum(i64) { true = 0, };
+pub const OtherConfig_v1700_MaxMIMO_LayerPreferenceConfigFR2_2_r17 = enum(i64) { true = 0, };
+pub const OtherConfig_v1700_MinSchedulingOffsetPreferenceConfigExt_r17 = enum(i64) { true = 0, };
 
 // OtherConfig_v1700 is a SEQUENCE type
 pub const OtherConfig_v1700 = struct {
-    ul_gap_fr2_preference_config_r17: ?i64 = null,
+    ul_gap_fr2_preference_config_r17: ?OtherConfig_v1700_Ul_GapFR2_PreferenceConfig_r17 = null,
     musim_gap_assistance_config_r17: ?root.SetupRelease = null,
     musim_leave_assistance_config_r17: ?root.SetupRelease = null,
     success_ho_config_r17: ?root.SetupRelease = null,
-    max_bw_preference_config_fr2_2_r17: ?i64 = null,
-    max_mimo_layer_preference_config_fr2_2_r17: ?i64 = null,
-    min_scheduling_offset_preference_config_ext_r17: ?i64 = null,
+    max_bw_preference_config_fr2_2_r17: ?OtherConfig_v1700_MaxBW_PreferenceConfigFR2_2_r17 = null,
+    max_mimo_layer_preference_config_fr2_2_r17: ?OtherConfig_v1700_MaxMIMO_LayerPreferenceConfigFR2_2_r17 = null,
+    min_scheduling_offset_preference_config_ext_r17: ?OtherConfig_v1700_MinSchedulingOffsetPreferenceConfigExt_r17 = null,
     rlm_relaxation_reporting_config_r17: ?root.SetupRelease = null,
     bfd_relaxation_reporting_config_r17: ?root.SetupRelease = null,
     scg_deactivation_preference_config_r17: ?root.SetupRelease = null,
     rrm_meas_relaxation_reporting_config_r17: ?root.SetupRelease = null,
     prop_delay_diff_report_config_r17: ?root.SetupRelease = null,
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
@@ -54,84 +77,88 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const OtherConfig_v1700) runtime.Erro
         b.setPath("OtherConfig_v1700.ul-GapFR2-PreferenceConfig-r17");
         if (v.ul_gap_fr2_preference_config_r17) |*val| {
             runtime.ignore(val);
-            try b.encodeEnumerated(@as(i64, val.*), 1);
+            const _enum_int_1765: i64 = @intFromEnum(val.*);
+            try b.encodeEnumerated(_enum_int_1765, 1);
         }
     }
     if (v.musim_gap_assistance_config_r17 != null) {
         b.setPath("OtherConfig_v1700.musim-GapAssistanceConfig-r17");
         if (v.musim_gap_assistance_config_r17) |*val| {
             runtime.ignore(val);
-            try root.encode_SetupRelease(b, &val.*);
+            try internal.encode_SetupRelease(b, &val.*);
         }
     }
     if (v.musim_leave_assistance_config_r17 != null) {
         b.setPath("OtherConfig_v1700.musim-LeaveAssistanceConfig-r17");
         if (v.musim_leave_assistance_config_r17) |*val| {
             runtime.ignore(val);
-            try root.encode_SetupRelease(b, &val.*);
+            try internal.encode_SetupRelease(b, &val.*);
         }
     }
     if (v.success_ho_config_r17 != null) {
         b.setPath("OtherConfig_v1700.successHO-Config-r17");
         if (v.success_ho_config_r17) |*val| {
             runtime.ignore(val);
-            try root.encode_SetupRelease(b, &val.*);
+            try internal.encode_SetupRelease(b, &val.*);
         }
     }
     if (v.max_bw_preference_config_fr2_2_r17 != null) {
         b.setPath("OtherConfig_v1700.maxBW-PreferenceConfigFR2-2-r17");
         if (v.max_bw_preference_config_fr2_2_r17) |*val| {
             runtime.ignore(val);
-            try b.encodeEnumerated(@as(i64, val.*), 1);
+            const _enum_int_1766: i64 = @intFromEnum(val.*);
+            try b.encodeEnumerated(_enum_int_1766, 1);
         }
     }
     if (v.max_mimo_layer_preference_config_fr2_2_r17 != null) {
         b.setPath("OtherConfig_v1700.maxMIMO-LayerPreferenceConfigFR2-2-r17");
         if (v.max_mimo_layer_preference_config_fr2_2_r17) |*val| {
             runtime.ignore(val);
-            try b.encodeEnumerated(@as(i64, val.*), 1);
+            const _enum_int_1767: i64 = @intFromEnum(val.*);
+            try b.encodeEnumerated(_enum_int_1767, 1);
         }
     }
     if (v.min_scheduling_offset_preference_config_ext_r17 != null) {
         b.setPath("OtherConfig_v1700.minSchedulingOffsetPreferenceConfigExt-r17");
         if (v.min_scheduling_offset_preference_config_ext_r17) |*val| {
             runtime.ignore(val);
-            try b.encodeEnumerated(@as(i64, val.*), 1);
+            const _enum_int_1768: i64 = @intFromEnum(val.*);
+            try b.encodeEnumerated(_enum_int_1768, 1);
         }
     }
     if (v.rlm_relaxation_reporting_config_r17 != null) {
         b.setPath("OtherConfig_v1700.rlm-RelaxationReportingConfig-r17");
         if (v.rlm_relaxation_reporting_config_r17) |*val| {
             runtime.ignore(val);
-            try root.encode_SetupRelease(b, &val.*);
+            try internal.encode_SetupRelease(b, &val.*);
         }
     }
     if (v.bfd_relaxation_reporting_config_r17 != null) {
         b.setPath("OtherConfig_v1700.bfd-RelaxationReportingConfig-r17");
         if (v.bfd_relaxation_reporting_config_r17) |*val| {
             runtime.ignore(val);
-            try root.encode_SetupRelease(b, &val.*);
+            try internal.encode_SetupRelease(b, &val.*);
         }
     }
     if (v.scg_deactivation_preference_config_r17 != null) {
         b.setPath("OtherConfig_v1700.scg-DeactivationPreferenceConfig-r17");
         if (v.scg_deactivation_preference_config_r17) |*val| {
             runtime.ignore(val);
-            try root.encode_SetupRelease(b, &val.*);
+            try internal.encode_SetupRelease(b, &val.*);
         }
     }
     if (v.rrm_meas_relaxation_reporting_config_r17 != null) {
         b.setPath("OtherConfig_v1700.rrm-MeasRelaxationReportingConfig-r17");
         if (v.rrm_meas_relaxation_reporting_config_r17) |*val| {
             runtime.ignore(val);
-            try root.encode_SetupRelease(b, &val.*);
+            try internal.encode_SetupRelease(b, &val.*);
         }
     }
     if (v.prop_delay_diff_report_config_r17 != null) {
         b.setPath("OtherConfig_v1700.propDelayDiffReportConfig-r17");
         if (v.prop_delay_diff_report_config_r17) |*val| {
             runtime.ignore(val);
-            try root.encode_SetupRelease(b, &val.*);
+            try internal.encode_SetupRelease(b, &val.*);
         }
     }
 }
@@ -155,73 +182,73 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!OtherConfig_v1700 {
     const _p_11 = try b.decodeBoolean();
     if (_p_0) {
         b.setPath("OtherConfig_v1700.ul-GapFR2-PreferenceConfig-r17");
-        v.ul_gap_fr2_preference_config_r17 = try b.decodeEnumerated(1);
+        v.ul_gap_fr2_preference_config_r17 = @enumFromInt(try b.decodeEnumerated(1));
     } else {
         v.ul_gap_fr2_preference_config_r17 = null;
     }
     if (_p_1) {
         b.setPath("OtherConfig_v1700.musim-GapAssistanceConfig-r17");
-        v.musim_gap_assistance_config_r17 = try root.decode_SetupRelease(b);
+        v.musim_gap_assistance_config_r17 = try internal.decode_SetupRelease(b);
     } else {
         v.musim_gap_assistance_config_r17 = null;
     }
     if (_p_2) {
         b.setPath("OtherConfig_v1700.musim-LeaveAssistanceConfig-r17");
-        v.musim_leave_assistance_config_r17 = try root.decode_SetupRelease(b);
+        v.musim_leave_assistance_config_r17 = try internal.decode_SetupRelease(b);
     } else {
         v.musim_leave_assistance_config_r17 = null;
     }
     if (_p_3) {
         b.setPath("OtherConfig_v1700.successHO-Config-r17");
-        v.success_ho_config_r17 = try root.decode_SetupRelease(b);
+        v.success_ho_config_r17 = try internal.decode_SetupRelease(b);
     } else {
         v.success_ho_config_r17 = null;
     }
     if (_p_4) {
         b.setPath("OtherConfig_v1700.maxBW-PreferenceConfigFR2-2-r17");
-        v.max_bw_preference_config_fr2_2_r17 = try b.decodeEnumerated(1);
+        v.max_bw_preference_config_fr2_2_r17 = @enumFromInt(try b.decodeEnumerated(1));
     } else {
         v.max_bw_preference_config_fr2_2_r17 = null;
     }
     if (_p_5) {
         b.setPath("OtherConfig_v1700.maxMIMO-LayerPreferenceConfigFR2-2-r17");
-        v.max_mimo_layer_preference_config_fr2_2_r17 = try b.decodeEnumerated(1);
+        v.max_mimo_layer_preference_config_fr2_2_r17 = @enumFromInt(try b.decodeEnumerated(1));
     } else {
         v.max_mimo_layer_preference_config_fr2_2_r17 = null;
     }
     if (_p_6) {
         b.setPath("OtherConfig_v1700.minSchedulingOffsetPreferenceConfigExt-r17");
-        v.min_scheduling_offset_preference_config_ext_r17 = try b.decodeEnumerated(1);
+        v.min_scheduling_offset_preference_config_ext_r17 = @enumFromInt(try b.decodeEnumerated(1));
     } else {
         v.min_scheduling_offset_preference_config_ext_r17 = null;
     }
     if (_p_7) {
         b.setPath("OtherConfig_v1700.rlm-RelaxationReportingConfig-r17");
-        v.rlm_relaxation_reporting_config_r17 = try root.decode_SetupRelease(b);
+        v.rlm_relaxation_reporting_config_r17 = try internal.decode_SetupRelease(b);
     } else {
         v.rlm_relaxation_reporting_config_r17 = null;
     }
     if (_p_8) {
         b.setPath("OtherConfig_v1700.bfd-RelaxationReportingConfig-r17");
-        v.bfd_relaxation_reporting_config_r17 = try root.decode_SetupRelease(b);
+        v.bfd_relaxation_reporting_config_r17 = try internal.decode_SetupRelease(b);
     } else {
         v.bfd_relaxation_reporting_config_r17 = null;
     }
     if (_p_9) {
         b.setPath("OtherConfig_v1700.scg-DeactivationPreferenceConfig-r17");
-        v.scg_deactivation_preference_config_r17 = try root.decode_SetupRelease(b);
+        v.scg_deactivation_preference_config_r17 = try internal.decode_SetupRelease(b);
     } else {
         v.scg_deactivation_preference_config_r17 = null;
     }
     if (_p_10) {
         b.setPath("OtherConfig_v1700.rrm-MeasRelaxationReportingConfig-r17");
-        v.rrm_meas_relaxation_reporting_config_r17 = try root.decode_SetupRelease(b);
+        v.rrm_meas_relaxation_reporting_config_r17 = try internal.decode_SetupRelease(b);
     } else {
         v.rrm_meas_relaxation_reporting_config_r17 = null;
     }
     if (_p_11) {
         b.setPath("OtherConfig_v1700.propDelayDiffReportConfig-r17");
-        v.prop_delay_diff_report_config_r17 = try root.decode_SetupRelease(b);
+        v.prop_delay_diff_report_config_r17 = try internal.decode_SetupRelease(b);
     } else {
         v.prop_delay_diff_report_config_r17 = null;
     }

@@ -3,20 +3,90 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // WLAN_backhaulRate_r12 is an ENUMERATED type
-pub const WLAN_backhaulRate_r12 = i64;
+pub const WLAN_backhaulRate_r12 = enum(i64) {
+    r0 = 0,
+    r4 = 1,
+    r8 = 2,
+    r16 = 3,
+    r32 = 4,
+    r64 = 5,
+    r128 = 6,
+    r256 = 7,
+    r512 = 8,
+    r1024 = 9,
+    r2048 = 10,
+    r4096 = 11,
+    r8192 = 12,
+    r16384 = 13,
+    r32768 = 14,
+    r65536 = 15,
+    r131072 = 16,
+    r262144 = 17,
+    r524288 = 18,
+    r1048576 = 19,
+    r2097152 = 20,
+    r4194304 = 21,
+    r8388608 = 22,
+    r16777216 = 23,
+    r33554432 = 24,
+    r67108864 = 25,
+    r134217728 = 26,
+    r268435456 = 27,
+    r536870912 = 28,
+    r1073741824 = 29,
+    r2147483648 = 30,
+    r4294967296 = 31,
+};
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const WLAN_backhaulRate_r12) runtime.Error!void {
     b.setPath("WLAN_backhaulRate_r12");
-    try b.encodeEnumerated(v.*, 32);
+    const _int: i64 = @intFromEnum(v.*);
+    try b.encodeEnumerated(_int, 32);
 }
 
 pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!WLAN_backhaulRate_r12 {
     try b.enter();
     defer b.leave();
     b.setPath("WLAN_backhaulRate_r12");
-    return try b.decodeEnumerated(32);
+    const _raw = try b.decodeEnumerated(32);
+    return switch (_raw) {
+        0 => .r0,
+        1 => .r4,
+        2 => .r8,
+        3 => .r16,
+        4 => .r32,
+        5 => .r64,
+        6 => .r128,
+        7 => .r256,
+        8 => .r512,
+        9 => .r1024,
+        10 => .r2048,
+        11 => .r4096,
+        12 => .r8192,
+        13 => .r16384,
+        14 => .r32768,
+        15 => .r65536,
+        16 => .r131072,
+        17 => .r262144,
+        18 => .r524288,
+        19 => .r1048576,
+        20 => .r2097152,
+        21 => .r4194304,
+        22 => .r8388608,
+        23 => .r16777216,
+        24 => .r33554432,
+        25 => .r67108864,
+        26 => .r134217728,
+        27 => .r268435456,
+        28 => .r536870912,
+        29 => .r1073741824,
+        30 => .r2147483648,
+        31 => .r4294967296,
+        else => return b.fail(error.InvalidEnum),
+    };
 }
 
 pub fn validateImpl(v: *const WLAN_backhaulRate_r12) runtime.Error!void { _ = v; }

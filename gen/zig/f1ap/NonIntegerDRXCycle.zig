@@ -3,10 +3,11 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // NonIntegerDRXCycle is a SEQUENCE type
 pub const NonIntegerDRXCycle = struct {
-    long_non_integer_drx_cycle_length: root.LongNonIntegerDRXCycleLength = 0,
+    long_non_integer_drx_cycle_length: root.LongNonIntegerDRXCycleLength = @as(root.LongNonIntegerDRXCycleLength, .ms1001over240),
     short_non_integer_drx_cycle_length: ?root.ShortNonIntegerDRXCycleLength = null,
     short_drx_cycle_timer: ?root.ShortDRXCycleTimer = null,
     ie_extensions: ?[]root.NonIntegerDRXCycle_ExtIEs = null,
@@ -14,20 +15,37 @@ pub const NonIntegerDRXCycle = struct {
     unknown_extension_raw: runtime.BitString = .{},
     pub fn useTypedExtensions(self: *@This()) void { self.unknown_extension_raw = .{}; }
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
@@ -39,26 +57,26 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const NonIntegerDRXCycle) runtime.Err
     try b.encodeBoolean(v.short_drx_cycle_timer != null);
     try b.encodeBoolean(v.ie_extensions != null);
     b.setPath("NonIntegerDRXCycle.longNonIntegerDRXCycleLength");
-    try root.encode_LongNonIntegerDRXCycleLength(b, &v.long_non_integer_drx_cycle_length);
+    try internal.encode_LongNonIntegerDRXCycleLength(b, &v.long_non_integer_drx_cycle_length);
     if (v.short_non_integer_drx_cycle_length != null) {
         b.setPath("NonIntegerDRXCycle.shortNonIntegerDRXCycleLength");
         if (v.short_non_integer_drx_cycle_length) |*val| {
             runtime.ignore(val);
-            try root.encode_ShortNonIntegerDRXCycleLength(b, &val.*);
+            try internal.encode_ShortNonIntegerDRXCycleLength(b, &val.*);
         }
     }
     if (v.short_drx_cycle_timer != null) {
         b.setPath("NonIntegerDRXCycle.shortDRXCycleTimer");
         if (v.short_drx_cycle_timer) |*val| {
             runtime.ignore(val);
-            try root.encode_ShortDRXCycleTimer(b, &val.*);
+            try internal.encode_ShortDRXCycleTimer(b, &val.*);
         }
     }
     if (v.ie_extensions != null) {
         b.setPath("NonIntegerDRXCycle.iE-Extensions");
         if (v.ie_extensions) |*val| {
             runtime.ignore(val);
-            try runtime.encodeList(b, root.NonIntegerDRXCycle_ExtIEs, val.*, 1, root.maxProtocolExtensions, false, root.encode_NonIntegerDRXCycle_ExtIEs);
+            try runtime.encodeList(b, root.NonIntegerDRXCycle_ExtIEs, val.*, 1, root.maxProtocolExtensions, false, internal.encode_NonIntegerDRXCycle_ExtIEs);
         }
     }
     if (has_extensions) {
@@ -96,22 +114,22 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!NonIntegerDRXCycle {
     const _p_2 = try b.decodeBoolean();
     const _p_3 = try b.decodeBoolean();
     b.setPath("NonIntegerDRXCycle.longNonIntegerDRXCycleLength");
-    v.long_non_integer_drx_cycle_length = try root.decode_LongNonIntegerDRXCycleLength(b);
+    v.long_non_integer_drx_cycle_length = try internal.decode_LongNonIntegerDRXCycleLength(b);
     if (_p_1) {
         b.setPath("NonIntegerDRXCycle.shortNonIntegerDRXCycleLength");
-        v.short_non_integer_drx_cycle_length = try root.decode_ShortNonIntegerDRXCycleLength(b);
+        v.short_non_integer_drx_cycle_length = try internal.decode_ShortNonIntegerDRXCycleLength(b);
     } else {
         v.short_non_integer_drx_cycle_length = null;
     }
     if (_p_2) {
         b.setPath("NonIntegerDRXCycle.shortDRXCycleTimer");
-        v.short_drx_cycle_timer = try root.decode_ShortDRXCycleTimer(b);
+        v.short_drx_cycle_timer = try internal.decode_ShortDRXCycleTimer(b);
     } else {
         v.short_drx_cycle_timer = null;
     }
     if (_p_3) {
         b.setPath("NonIntegerDRXCycle.iE-Extensions");
-        v.ie_extensions = try runtime.decodeList(b, root.NonIntegerDRXCycle_ExtIEs, 1, root.maxProtocolExtensions, false, root.decode_NonIntegerDRXCycle_ExtIEs);
+        v.ie_extensions = try runtime.decodeList(b, root.NonIntegerDRXCycle_ExtIEs, 1, root.maxProtocolExtensions, false, internal.decode_NonIntegerDRXCycle_ExtIEs);
     } else {
         v.ie_extensions = null;
     }

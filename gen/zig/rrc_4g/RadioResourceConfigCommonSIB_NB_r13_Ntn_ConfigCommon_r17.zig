@@ -3,29 +3,50 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
+
+pub const RadioResourceConfigCommonSIB_NB_r13_Ntn_ConfigCommon_r17_Ta_Report_r17 = enum(i64) { enabled = 0, };
+pub const RadioResourceConfigCommonSIB_NB_r13_Ntn_ConfigCommon_r17_T318_r17 = enum(i64) { ms0 = 0, ms200 = 1, ms500 = 2, ms1000 = 3, ms2000 = 4, ms4000 = 5, ms8000 = 6, };
 
 // RadioResourceConfigCommonSIB_NB_r13_Ntn_ConfigCommon_r17 is a SEQUENCE type
 pub const RadioResourceConfigCommonSIB_NB_r13_Ntn_ConfigCommon_r17 = struct {
-    ta_report_r17: ?i64 = null,
-    t318_r17: i64 = 0,
+    ta_report_r17: ?RadioResourceConfigCommonSIB_NB_r13_Ntn_ConfigCommon_r17_Ta_Report_r17 = null,
+    t318_r17: RadioResourceConfigCommonSIB_NB_r13_Ntn_ConfigCommon_r17_T318_r17 = @as(RadioResourceConfigCommonSIB_NB_r13_Ntn_ConfigCommon_r17_T318_r17, .ms0),
     nprach_tx_duration_fmt01_r17: ?root.NPRACH_TxDurationFmt01_NB_r17 = null,
     nprach_tx_duration_fmt2_r17: ?root.NPRACH_TxDurationFmt2_NB_r17 = null,
     npusch_tx_duration_r17: ?root.NPUSCH_TxDuration_NB_r17 = null,
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
@@ -39,30 +60,32 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const RadioResourceConfigCommonSIB_NB
         b.setPath("RadioResourceConfigCommonSIB_NB_r13_Ntn_ConfigCommon_r17.ta-Report-r17");
         if (v.ta_report_r17) |*val| {
             runtime.ignore(val);
-            try b.encodeEnumerated(@as(i64, val.*), 1);
+            const _enum_int_2009: i64 = @intFromEnum(val.*);
+            try b.encodeEnumerated(_enum_int_2009, 1);
         }
     }
     b.setPath("RadioResourceConfigCommonSIB_NB_r13_Ntn_ConfigCommon_r17.t318-r17");
-    try b.encodeEnumerated(@as(i64, v.t318_r17), 7);
+    const _enum_int_2010: i64 = @intFromEnum(v.t318_r17);
+    try b.encodeEnumerated(_enum_int_2010, 7);
     if (v.nprach_tx_duration_fmt01_r17 != null) {
         b.setPath("RadioResourceConfigCommonSIB_NB_r13_Ntn_ConfigCommon_r17.nprach-TxDurationFmt01-r17");
         if (v.nprach_tx_duration_fmt01_r17) |*val| {
             runtime.ignore(val);
-            try root.encode_NPRACH_TxDurationFmt01_NB_r17(b, &val.*);
+            try internal.encode_NPRACH_TxDurationFmt01_NB_r17(b, &val.*);
         }
     }
     if (v.nprach_tx_duration_fmt2_r17 != null) {
         b.setPath("RadioResourceConfigCommonSIB_NB_r13_Ntn_ConfigCommon_r17.nprach-TxDurationFmt2-r17");
         if (v.nprach_tx_duration_fmt2_r17) |*val| {
             runtime.ignore(val);
-            try root.encode_NPRACH_TxDurationFmt2_NB_r17(b, &val.*);
+            try internal.encode_NPRACH_TxDurationFmt2_NB_r17(b, &val.*);
         }
     }
     if (v.npusch_tx_duration_r17 != null) {
         b.setPath("RadioResourceConfigCommonSIB_NB_r13_Ntn_ConfigCommon_r17.npusch-TxDuration-r17");
         if (v.npusch_tx_duration_r17) |*val| {
             runtime.ignore(val);
-            try root.encode_NPUSCH_TxDuration_NB_r17(b, &val.*);
+            try internal.encode_NPUSCH_TxDuration_NB_r17(b, &val.*);
         }
     }
 }
@@ -78,27 +101,27 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!RadioResourceConfigCommonSI
     const _p_4 = try b.decodeBoolean();
     if (_p_0) {
         b.setPath("RadioResourceConfigCommonSIB_NB_r13_Ntn_ConfigCommon_r17.ta-Report-r17");
-        v.ta_report_r17 = try b.decodeEnumerated(1);
+        v.ta_report_r17 = @enumFromInt(try b.decodeEnumerated(1));
     } else {
         v.ta_report_r17 = null;
     }
     b.setPath("RadioResourceConfigCommonSIB_NB_r13_Ntn_ConfigCommon_r17.t318-r17");
-    v.t318_r17 = try b.decodeEnumerated(7);
+    v.t318_r17 = @enumFromInt(try b.decodeEnumerated(7));
     if (_p_2) {
         b.setPath("RadioResourceConfigCommonSIB_NB_r13_Ntn_ConfigCommon_r17.nprach-TxDurationFmt01-r17");
-        v.nprach_tx_duration_fmt01_r17 = try root.decode_NPRACH_TxDurationFmt01_NB_r17(b);
+        v.nprach_tx_duration_fmt01_r17 = try internal.decode_NPRACH_TxDurationFmt01_NB_r17(b);
     } else {
         v.nprach_tx_duration_fmt01_r17 = null;
     }
     if (_p_3) {
         b.setPath("RadioResourceConfigCommonSIB_NB_r13_Ntn_ConfigCommon_r17.nprach-TxDurationFmt2-r17");
-        v.nprach_tx_duration_fmt2_r17 = try root.decode_NPRACH_TxDurationFmt2_NB_r17(b);
+        v.nprach_tx_duration_fmt2_r17 = try internal.decode_NPRACH_TxDurationFmt2_NB_r17(b);
     } else {
         v.nprach_tx_duration_fmt2_r17 = null;
     }
     if (_p_4) {
         b.setPath("RadioResourceConfigCommonSIB_NB_r13_Ntn_ConfigCommon_r17.npusch-TxDuration-r17");
-        v.npusch_tx_duration_r17 = try root.decode_NPUSCH_TxDuration_NB_r17(b);
+        v.npusch_tx_duration_r17 = try internal.decode_NPUSCH_TxDuration_NB_r17(b);
     } else {
         v.npusch_tx_duration_r17 = null;
     }

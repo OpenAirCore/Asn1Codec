@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // Cells_Failed_to_be_Activated_List is a SEQUENCE OF type
 pub const Cells_Failed_to_be_Activated_List = []root.Cells_Failed_to_be_Activated_List_ItemIEs;
@@ -11,7 +12,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const Cells_Failed_to_be_Activated_Li
     b.setPath("Cells_Failed_to_be_Activated_List");
     try runtime.encodeList(b, root.Cells_Failed_to_be_Activated_List_ItemIEs, v.*, 1, root.maxCellingNBDU, false, struct {
         fn item(enc: *runtime.Encoder, item_val: *const root.Cells_Failed_to_be_Activated_List_ItemIEs) runtime.Error!void {
-            try root.encode_Cells_Failed_to_be_Activated_List_ItemIEs(enc, &item_val.*);
+            try internal.encode_Cells_Failed_to_be_Activated_List_ItemIEs(enc, &item_val.*);
         }
     }.item);
 }
@@ -22,7 +23,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!Cells_Failed_to_be_Activate
     b.setPath("Cells_Failed_to_be_Activated_List");
     return try runtime.decodeList(b, root.Cells_Failed_to_be_Activated_List_ItemIEs, 1, root.maxCellingNBDU, false, struct {
         fn item(dec: *runtime.Decoder) runtime.Error!root.Cells_Failed_to_be_Activated_List_ItemIEs {
-            return try root.decode_Cells_Failed_to_be_Activated_List_ItemIEs(dec);
+            return try internal.decode_Cells_Failed_to_be_Activated_List_ItemIEs(dec);
         }
     }.item);
 }

@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // TP_ID_EUTRA is an INTEGER type
 pub const TP_ID_EUTRA = i64;

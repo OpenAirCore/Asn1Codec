@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // CriticalityDiagnostics_IE_List is a SEQUENCE OF type
 pub const CriticalityDiagnostics_IE_List = []root.CriticalityDiagnostics_IE_Item;
@@ -11,7 +12,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const CriticalityDiagnostics_IE_List)
     b.setPath("CriticalityDiagnostics_IE_List");
     try runtime.encodeList(b, root.CriticalityDiagnostics_IE_Item, v.*, 1, root.maxnoofErrors, false, struct {
         fn item(enc: *runtime.Encoder, item_val: *const root.CriticalityDiagnostics_IE_Item) runtime.Error!void {
-            try root.encode_CriticalityDiagnostics_IE_Item(enc, &item_val.*);
+            try internal.encode_CriticalityDiagnostics_IE_Item(enc, &item_val.*);
         }
     }.item);
 }
@@ -22,7 +23,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!CriticalityDiagnostics_IE_L
     b.setPath("CriticalityDiagnostics_IE_List");
     return try runtime.decodeList(b, root.CriticalityDiagnostics_IE_Item, 1, root.maxnoofErrors, false, struct {
         fn item(dec: *runtime.Decoder) runtime.Error!root.CriticalityDiagnostics_IE_Item {
-            return try root.decode_CriticalityDiagnostics_IE_Item(dec);
+            return try internal.decode_CriticalityDiagnostics_IE_Item(dec);
         }
     }.item);
 }

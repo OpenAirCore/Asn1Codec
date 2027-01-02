@@ -3,28 +3,46 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // MeasTiming_FrequencyAndTiming is a SEQUENCE type
 pub const MeasTiming_FrequencyAndTiming = struct {
     carrier_freq: root.ARFCN_ValueNR = 0,
-    ssb_subcarrier_spacing: root.SubcarrierSpacing = 0,
+    ssb_subcarrier_spacing: root.SubcarrierSpacing = @as(root.SubcarrierSpacing, .k_hz15),
     ssb_measurement_timing_configuration: root.SSB_MTC = .{},
     ss_rssi_measurement: ?root.SS_RSSI_Measurement = null,
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
@@ -32,16 +50,16 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const MeasTiming_FrequencyAndTiming) 
     b.setPath("MeasTiming_FrequencyAndTiming");
     try b.encodeBoolean(v.ss_rssi_measurement != null);
     b.setPath("MeasTiming_FrequencyAndTiming.carrierFreq");
-    try root.encode_ARFCN_ValueNR(b, &v.carrier_freq);
+    try internal.encode_ARFCN_ValueNR(b, &v.carrier_freq);
     b.setPath("MeasTiming_FrequencyAndTiming.ssbSubcarrierSpacing");
-    try root.encode_SubcarrierSpacing(b, &v.ssb_subcarrier_spacing);
+    try internal.encode_SubcarrierSpacing(b, &v.ssb_subcarrier_spacing);
     b.setPath("MeasTiming_FrequencyAndTiming.ssb-MeasurementTimingConfiguration");
-    try root.encode_SSB_MTC(b, &v.ssb_measurement_timing_configuration);
+    try internal.encode_SSB_MTC(b, &v.ssb_measurement_timing_configuration);
     if (v.ss_rssi_measurement != null) {
         b.setPath("MeasTiming_FrequencyAndTiming.ss-RSSI-Measurement");
         if (v.ss_rssi_measurement) |*val| {
             runtime.ignore(val);
-            try root.encode_SS_RSSI_Measurement(b, &val.*);
+            try internal.encode_SS_RSSI_Measurement(b, &val.*);
         }
     }
 }
@@ -53,14 +71,14 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!MeasTiming_FrequencyAndTimi
     var v: MeasTiming_FrequencyAndTiming = .{};
     const _p_3 = try b.decodeBoolean();
     b.setPath("MeasTiming_FrequencyAndTiming.carrierFreq");
-    v.carrier_freq = try root.decode_ARFCN_ValueNR(b);
+    v.carrier_freq = try internal.decode_ARFCN_ValueNR(b);
     b.setPath("MeasTiming_FrequencyAndTiming.ssbSubcarrierSpacing");
-    v.ssb_subcarrier_spacing = try root.decode_SubcarrierSpacing(b);
+    v.ssb_subcarrier_spacing = try internal.decode_SubcarrierSpacing(b);
     b.setPath("MeasTiming_FrequencyAndTiming.ssb-MeasurementTimingConfiguration");
-    v.ssb_measurement_timing_configuration = try root.decode_SSB_MTC(b);
+    v.ssb_measurement_timing_configuration = try internal.decode_SSB_MTC(b);
     if (_p_3) {
         b.setPath("MeasTiming_FrequencyAndTiming.ss-RSSI-Measurement");
-        v.ss_rssi_measurement = try root.decode_SS_RSSI_Measurement(b);
+        v.ss_rssi_measurement = try internal.decode_SS_RSSI_Measurement(b);
     } else {
         v.ss_rssi_measurement = null;
     }

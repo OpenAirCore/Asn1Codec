@@ -3,27 +3,47 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
+
+pub const PhaseQuality_PhaseQualityResolution = enum(i64) { deg0dot1 = 0, deg1 = 1, _, };
 
 // PhaseQuality is a SEQUENCE type
 pub const PhaseQuality = struct {
     phase_quality_index: i64 = 0,
-    phase_quality_resolution: i64 = 0,
+    phase_quality_resolution: PhaseQuality_PhaseQualityResolution = @as(PhaseQuality_PhaseQualityResolution, .deg0dot1),
     ie_extensions: ?[]root.PhaseQuality_ExtIEs = null,
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
@@ -33,18 +53,19 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const PhaseQuality) runtime.Error!voi
     b.setPath("PhaseQuality.phaseQualityIndex");
     try b.encodeConstrainedInt(@as(i64, v.phase_quality_index), 0, 179);
     b.setPath("PhaseQuality.phaseQualityResolution");
-    if (v.phase_quality_resolution < 2) {
+    const _enum_int_304: i64 = @intFromEnum(v.phase_quality_resolution);
+    if (_enum_int_304 < 2) {
         try b.encodeBoolean(false);
-        try b.encodeConstrainedInt(@as(i64, v.phase_quality_resolution), 0, 1);
+        try b.encodeConstrainedInt(_enum_int_304, 0, 1);
     } else {
         try b.encodeBoolean(true);
-        try b.encodeNormallySmallLength(@as(i64, v.phase_quality_resolution) - 2);
+        try b.encodeNormallySmallLength(_enum_int_304 - 2);
     }
     if (v.ie_extensions != null) {
         b.setPath("PhaseQuality.iE-Extensions");
         if (v.ie_extensions) |*val| {
             runtime.ignore(val);
-            try runtime.encodeList(b, root.PhaseQuality_ExtIEs, val.*, 1, root.maxProtocolExtensions, false, root.encode_PhaseQuality_ExtIEs);
+            try runtime.encodeList(b, root.PhaseQuality_ExtIEs, val.*, 1, root.maxProtocolExtensions, false, internal.encode_PhaseQuality_ExtIEs);
         }
     }
 }
@@ -58,16 +79,17 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!PhaseQuality {
     b.setPath("PhaseQuality.phaseQualityIndex");
     v.phase_quality_index = try b.decodeConstrainedInt(0, 179);
     b.setPath("PhaseQuality.phaseQualityResolution");
-    const _ext_val_145 = try b.decodeBoolean();
-    if (_ext_val_145) {
-        const _ns_val_146 = try b.decodeNormallySmallLength();
-        v.phase_quality_resolution = 2 + _ns_val_146;
+    const _ext_val_305 = try b.decodeBoolean();
+    if (_ext_val_305) {
+        const _ns_val_306 = try b.decodeNormallySmallLength();
+        const _enum_raw_307 = std.math.add(i64, 2, _ns_val_306) catch return b.fail(error.ConstraintViolation);
+        v.phase_quality_resolution = @enumFromInt(_enum_raw_307);
     } else {
-        v.phase_quality_resolution = try b.decodeConstrainedInt(0, 1);
+        v.phase_quality_resolution = @enumFromInt(try b.decodeConstrainedInt(0, 1));
     }
     if (_p_2) {
         b.setPath("PhaseQuality.iE-Extensions");
-        v.ie_extensions = try runtime.decodeList(b, root.PhaseQuality_ExtIEs, 1, root.maxProtocolExtensions, false, root.decode_PhaseQuality_ExtIEs);
+        v.ie_extensions = try runtime.decodeList(b, root.PhaseQuality_ExtIEs, 1, root.maxProtocolExtensions, false, internal.decode_PhaseQuality_ExtIEs);
     } else {
         v.ie_extensions = null;
     }

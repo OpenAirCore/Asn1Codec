@@ -3,18 +3,39 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // CA_BandwidthClassNR is an ENUMERATED type
-pub const CA_BandwidthClassNR = i64;
+pub const CA_BandwidthClassNR = enum(i64) {
+    a = 0,
+    b = 1,
+    c = 2,
+    d = 3,
+    e = 4,
+    f = 5,
+    g = 6,
+    h = 7,
+    i = 8,
+    j = 9,
+    k = 10,
+    l = 11,
+    m = 12,
+    n = 13,
+    o = 14,
+    p = 15,
+    q = 16,
+    _,
+};
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const CA_BandwidthClassNR) runtime.Error!void {
     b.setPath("CA_BandwidthClassNR");
-    if (v.* < 17) {
+    const _int: i64 = @intFromEnum(v.*);
+    if (_int < 17) {
         try b.encodeBoolean(false);
-        try b.encodeConstrainedInt(v.*, 0, 16);
+        try b.encodeConstrainedInt(_int, 0, 16);
     } else {
         try b.encodeBoolean(true);
-        try b.encodeNormallySmallLength(v.* - 17);
+        try b.encodeNormallySmallLength(_int - 17);
     }
 }
 
@@ -25,9 +46,30 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!CA_BandwidthClassNR {
     const ext = try b.decodeBoolean();
     if (ext) {
         const ns = try b.decodeNormallySmallLength();
-        return 17 + ns;
+        const _raw = std.math.add(i64, 17, ns) catch return b.fail(error.ConstraintViolation);
+        return @enumFromInt(_raw);
     }
-    return try b.decodeConstrainedInt(0, 16);
+    const _raw = try b.decodeConstrainedInt(0, 16);
+    return switch (_raw) {
+        0 => .a,
+        1 => .b,
+        2 => .c,
+        3 => .d,
+        4 => .e,
+        5 => .f,
+        6 => .g,
+        7 => .h,
+        8 => .i,
+        9 => .j,
+        10 => .k,
+        11 => .l,
+        12 => .m,
+        13 => .n,
+        14 => .o,
+        15 => .p,
+        16 => .q,
+        else => return b.fail(error.InvalidEnum),
+    };
 }
 
 pub fn validateImpl(v: *const CA_BandwidthClassNR) runtime.Error!void { _ = v; }

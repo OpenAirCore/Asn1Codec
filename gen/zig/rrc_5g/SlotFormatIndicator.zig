@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // SlotFormatIndicator is a SEQUENCE type
 pub const SlotFormatIndicator = struct {
@@ -23,20 +24,37 @@ pub const SlotFormatIndicator = struct {
     unknown_extension_raw: runtime.BitString = .{},
     pub fn useTypedExtensions(self: *@This()) void { self.unknown_extension_raw = .{}; }
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
@@ -56,21 +74,21 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const SlotFormatIndicator) runtime.Er
     try b.encodeBoolean(v.slot_format_comb_to_add_mod_list != null);
     try b.encodeBoolean(v.slot_format_comb_to_release_list != null);
     b.setPath("SlotFormatIndicator.sfi-RNTI");
-    try root.encode_RNTI_Value(b, &v.sfi_rnti);
+    try internal.encode_RNTI_Value(b, &v.sfi_rnti);
     b.setPath("SlotFormatIndicator.dci-PayloadSize");
     try b.encodeConstrainedInt(@as(i64, v.dci_payload_size), 1, 128);
     if (v.slot_format_comb_to_add_mod_list != null) {
         b.setPath("SlotFormatIndicator.slotFormatCombToAddModList");
         if (v.slot_format_comb_to_add_mod_list) |*val| {
             runtime.ignore(val);
-            try runtime.encodeList(b, root.SlotFormatCombinationsPerCell, val.*, 1, root.maxNrofAggregatedCellsPerCellGroup, false, root.encode_SlotFormatCombinationsPerCell);
+            try runtime.encodeList(b, root.SlotFormatCombinationsPerCell, val.*, 1, root.maxNrofAggregatedCellsPerCellGroup, false, internal.encode_SlotFormatCombinationsPerCell);
         }
     }
     if (v.slot_format_comb_to_release_list != null) {
         b.setPath("SlotFormatIndicator.slotFormatCombToReleaseList");
         if (v.slot_format_comb_to_release_list) |*val| {
             runtime.ignore(val);
-            try runtime.encodeList(b, root.ServCellIndex, val.*, 1, root.maxNrofAggregatedCellsPerCellGroup, false, root.encode_ServCellIndex);
+            try runtime.encodeList(b, root.ServCellIndex, val.*, 1, root.maxNrofAggregatedCellsPerCellGroup, false, internal.encode_ServCellIndex);
         }
     }
     if (has_extensions) {
@@ -105,42 +123,42 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const SlotFormatIndicator) runtime.Er
                 group_payload_0.setPath("SlotFormatIndicator.availableRB-SetsToAddModList-r16");
                 if (v.available_rb_sets_to_add_mod_list_r16) |*val| {
                     runtime.ignore(val);
-                    try runtime.encodeList(group_payload_0, root.AvailableRB_SetsPerCell_r16, val.*, 1, root.maxNrofAggregatedCellsPerCellGroup, false, root.encode_AvailableRB_SetsPerCell_r16);
+                    try runtime.encodeList(group_payload_0, root.AvailableRB_SetsPerCell_r16, val.*, 1, root.maxNrofAggregatedCellsPerCellGroup, false, internal.encode_AvailableRB_SetsPerCell_r16);
                 }
             }
             if (v.available_rb_sets_to_release_list_r16 != null) {
                 group_payload_0.setPath("SlotFormatIndicator.availableRB-SetsToReleaseList-r16");
                 if (v.available_rb_sets_to_release_list_r16) |*val| {
                     runtime.ignore(val);
-                    try runtime.encodeList(group_payload_0, root.ServCellIndex, val.*, 1, root.maxNrofAggregatedCellsPerCellGroup, false, root.encode_ServCellIndex);
+                    try runtime.encodeList(group_payload_0, root.ServCellIndex, val.*, 1, root.maxNrofAggregatedCellsPerCellGroup, false, internal.encode_ServCellIndex);
                 }
             }
             if (v.switch_trigger_to_add_mod_list_r16 != null) {
                 group_payload_0.setPath("SlotFormatIndicator.switchTriggerToAddModList-r16");
                 if (v.switch_trigger_to_add_mod_list_r16) |*val| {
                     runtime.ignore(val);
-                    try runtime.encodeList(group_payload_0, root.SearchSpaceSwitchTrigger_r16, val.*, 1, 4, false, root.encode_SearchSpaceSwitchTrigger_r16);
+                    try runtime.encodeList(group_payload_0, root.SearchSpaceSwitchTrigger_r16, val.*, 1, 4, false, internal.encode_SearchSpaceSwitchTrigger_r16);
                 }
             }
             if (v.switch_trigger_to_release_list_r16 != null) {
                 group_payload_0.setPath("SlotFormatIndicator.switchTriggerToReleaseList-r16");
                 if (v.switch_trigger_to_release_list_r16) |*val| {
                     runtime.ignore(val);
-                    try runtime.encodeList(group_payload_0, root.ServCellIndex, val.*, 1, 4, false, root.encode_ServCellIndex);
+                    try runtime.encodeList(group_payload_0, root.ServCellIndex, val.*, 1, 4, false, internal.encode_ServCellIndex);
                 }
             }
             if (v.co_durations_per_cell_to_add_mod_list_r16 != null) {
                 group_payload_0.setPath("SlotFormatIndicator.co-DurationsPerCellToAddModList-r16");
                 if (v.co_durations_per_cell_to_add_mod_list_r16) |*val| {
                     runtime.ignore(val);
-                    try runtime.encodeList(group_payload_0, root.CO_DurationsPerCell_r16, val.*, 1, root.maxNrofAggregatedCellsPerCellGroup, false, root.encode_CO_DurationsPerCell_r16);
+                    try runtime.encodeList(group_payload_0, root.CO_DurationsPerCell_r16, val.*, 1, root.maxNrofAggregatedCellsPerCellGroup, false, internal.encode_CO_DurationsPerCell_r16);
                 }
             }
             if (v.co_durations_per_cell_to_release_list_r16 != null) {
                 group_payload_0.setPath("SlotFormatIndicator.co-DurationsPerCellToReleaseList-r16");
                 if (v.co_durations_per_cell_to_release_list_r16) |*val| {
                     runtime.ignore(val);
-                    try runtime.encodeList(group_payload_0, root.ServCellIndex, val.*, 1, root.maxNrofAggregatedCellsPerCellGroup, false, root.encode_ServCellIndex);
+                    try runtime.encodeList(group_payload_0, root.ServCellIndex, val.*, 1, root.maxNrofAggregatedCellsPerCellGroup, false, internal.encode_ServCellIndex);
                 }
             }
             const _group_bytes = group_payload_0.bytes();
@@ -162,14 +180,14 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const SlotFormatIndicator) runtime.Er
                 group_payload_1.setPath("SlotFormatIndicator.switchTriggerToAddModListSizeExt-r16");
                 if (v.switch_trigger_to_add_mod_list_size_ext_r16) |*val| {
                     runtime.ignore(val);
-                    try runtime.encodeList(group_payload_1, root.SearchSpaceSwitchTrigger_r16, val.*, 1, 12, false, root.encode_SearchSpaceSwitchTrigger_r16);
+                    try runtime.encodeList(group_payload_1, root.SearchSpaceSwitchTrigger_r16, val.*, 1, 12, false, internal.encode_SearchSpaceSwitchTrigger_r16);
                 }
             }
             if (v.switch_trigger_to_release_list_size_ext_r16 != null) {
                 group_payload_1.setPath("SlotFormatIndicator.switchTriggerToReleaseListSizeExt-r16");
                 if (v.switch_trigger_to_release_list_size_ext_r16) |*val| {
                     runtime.ignore(val);
-                    try runtime.encodeList(group_payload_1, root.ServCellIndex, val.*, 1, 12, false, root.encode_ServCellIndex);
+                    try runtime.encodeList(group_payload_1, root.ServCellIndex, val.*, 1, 12, false, internal.encode_ServCellIndex);
                 }
             }
             const _group_bytes = group_payload_1.bytes();
@@ -190,7 +208,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const SlotFormatIndicator) runtime.Er
                 group_payload_2.setPath("SlotFormatIndicator.co-DurationsPerCellToAddModList-r17");
                 if (v.co_durations_per_cell_to_add_mod_list_r17) |*val| {
                     runtime.ignore(val);
-                    try runtime.encodeList(group_payload_2, root.CO_DurationsPerCell_r17, val.*, 1, root.maxNrofAggregatedCellsPerCellGroup, false, root.encode_CO_DurationsPerCell_r17);
+                    try runtime.encodeList(group_payload_2, root.CO_DurationsPerCell_r17, val.*, 1, root.maxNrofAggregatedCellsPerCellGroup, false, internal.encode_CO_DurationsPerCell_r17);
                 }
             }
             const _group_bytes = group_payload_2.bytes();
@@ -221,18 +239,18 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SlotFormatIndicator {
     const _p_2 = try b.decodeBoolean();
     const _p_3 = try b.decodeBoolean();
     b.setPath("SlotFormatIndicator.sfi-RNTI");
-    v.sfi_rnti = try root.decode_RNTI_Value(b);
+    v.sfi_rnti = try internal.decode_RNTI_Value(b);
     b.setPath("SlotFormatIndicator.dci-PayloadSize");
     v.dci_payload_size = try b.decodeConstrainedInt(1, 128);
     if (_p_2) {
         b.setPath("SlotFormatIndicator.slotFormatCombToAddModList");
-        v.slot_format_comb_to_add_mod_list = try runtime.decodeList(b, root.SlotFormatCombinationsPerCell, 1, root.maxNrofAggregatedCellsPerCellGroup, false, root.decode_SlotFormatCombinationsPerCell);
+        v.slot_format_comb_to_add_mod_list = try runtime.decodeList(b, root.SlotFormatCombinationsPerCell, 1, root.maxNrofAggregatedCellsPerCellGroup, false, internal.decode_SlotFormatCombinationsPerCell);
     } else {
         v.slot_format_comb_to_add_mod_list = null;
     }
     if (_p_3) {
         b.setPath("SlotFormatIndicator.slotFormatCombToReleaseList");
-        v.slot_format_comb_to_release_list = try runtime.decodeList(b, root.ServCellIndex, 1, root.maxNrofAggregatedCellsPerCellGroup, false, root.decode_ServCellIndex);
+        v.slot_format_comb_to_release_list = try runtime.decodeList(b, root.ServCellIndex, 1, root.maxNrofAggregatedCellsPerCellGroup, false, internal.decode_ServCellIndex);
     } else {
         v.slot_format_comb_to_release_list = null;
     }
@@ -276,37 +294,37 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SlotFormatIndicator {
                     const p_5 = try payload.decodeBoolean();
                     if (p_0) {
                         payload.setPath("SlotFormatIndicator.availableRB-SetsToAddModList-r16");
-                        v.available_rb_sets_to_add_mod_list_r16 = try runtime.decodeList(payload, root.AvailableRB_SetsPerCell_r16, 1, root.maxNrofAggregatedCellsPerCellGroup, false, root.decode_AvailableRB_SetsPerCell_r16);
+                        v.available_rb_sets_to_add_mod_list_r16 = try runtime.decodeList(payload, root.AvailableRB_SetsPerCell_r16, 1, root.maxNrofAggregatedCellsPerCellGroup, false, internal.decode_AvailableRB_SetsPerCell_r16);
                     } else {
                         v.available_rb_sets_to_add_mod_list_r16 = null;
                     }
                     if (p_1) {
                         payload.setPath("SlotFormatIndicator.availableRB-SetsToReleaseList-r16");
-                        v.available_rb_sets_to_release_list_r16 = try runtime.decodeList(payload, root.ServCellIndex, 1, root.maxNrofAggregatedCellsPerCellGroup, false, root.decode_ServCellIndex);
+                        v.available_rb_sets_to_release_list_r16 = try runtime.decodeList(payload, root.ServCellIndex, 1, root.maxNrofAggregatedCellsPerCellGroup, false, internal.decode_ServCellIndex);
                     } else {
                         v.available_rb_sets_to_release_list_r16 = null;
                     }
                     if (p_2) {
                         payload.setPath("SlotFormatIndicator.switchTriggerToAddModList-r16");
-                        v.switch_trigger_to_add_mod_list_r16 = try runtime.decodeList(payload, root.SearchSpaceSwitchTrigger_r16, 1, 4, false, root.decode_SearchSpaceSwitchTrigger_r16);
+                        v.switch_trigger_to_add_mod_list_r16 = try runtime.decodeList(payload, root.SearchSpaceSwitchTrigger_r16, 1, 4, false, internal.decode_SearchSpaceSwitchTrigger_r16);
                     } else {
                         v.switch_trigger_to_add_mod_list_r16 = null;
                     }
                     if (p_3) {
                         payload.setPath("SlotFormatIndicator.switchTriggerToReleaseList-r16");
-                        v.switch_trigger_to_release_list_r16 = try runtime.decodeList(payload, root.ServCellIndex, 1, 4, false, root.decode_ServCellIndex);
+                        v.switch_trigger_to_release_list_r16 = try runtime.decodeList(payload, root.ServCellIndex, 1, 4, false, internal.decode_ServCellIndex);
                     } else {
                         v.switch_trigger_to_release_list_r16 = null;
                     }
                     if (p_4) {
                         payload.setPath("SlotFormatIndicator.co-DurationsPerCellToAddModList-r16");
-                        v.co_durations_per_cell_to_add_mod_list_r16 = try runtime.decodeList(payload, root.CO_DurationsPerCell_r16, 1, root.maxNrofAggregatedCellsPerCellGroup, false, root.decode_CO_DurationsPerCell_r16);
+                        v.co_durations_per_cell_to_add_mod_list_r16 = try runtime.decodeList(payload, root.CO_DurationsPerCell_r16, 1, root.maxNrofAggregatedCellsPerCellGroup, false, internal.decode_CO_DurationsPerCell_r16);
                     } else {
                         v.co_durations_per_cell_to_add_mod_list_r16 = null;
                     }
                     if (p_5) {
                         payload.setPath("SlotFormatIndicator.co-DurationsPerCellToReleaseList-r16");
-                        v.co_durations_per_cell_to_release_list_r16 = try runtime.decodeList(payload, root.ServCellIndex, 1, root.maxNrofAggregatedCellsPerCellGroup, false, root.decode_ServCellIndex);
+                        v.co_durations_per_cell_to_release_list_r16 = try runtime.decodeList(payload, root.ServCellIndex, 1, root.maxNrofAggregatedCellsPerCellGroup, false, internal.decode_ServCellIndex);
                     } else {
                         v.co_durations_per_cell_to_release_list_r16 = null;
                     }
@@ -316,13 +334,13 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SlotFormatIndicator {
                     const p_1 = try payload.decodeBoolean();
                     if (p_0) {
                         payload.setPath("SlotFormatIndicator.switchTriggerToAddModListSizeExt-r16");
-                        v.switch_trigger_to_add_mod_list_size_ext_r16 = try runtime.decodeList(payload, root.SearchSpaceSwitchTrigger_r16, 1, 12, false, root.decode_SearchSpaceSwitchTrigger_r16);
+                        v.switch_trigger_to_add_mod_list_size_ext_r16 = try runtime.decodeList(payload, root.SearchSpaceSwitchTrigger_r16, 1, 12, false, internal.decode_SearchSpaceSwitchTrigger_r16);
                     } else {
                         v.switch_trigger_to_add_mod_list_size_ext_r16 = null;
                     }
                     if (p_1) {
                         payload.setPath("SlotFormatIndicator.switchTriggerToReleaseListSizeExt-r16");
-                        v.switch_trigger_to_release_list_size_ext_r16 = try runtime.decodeList(payload, root.ServCellIndex, 1, 12, false, root.decode_ServCellIndex);
+                        v.switch_trigger_to_release_list_size_ext_r16 = try runtime.decodeList(payload, root.ServCellIndex, 1, 12, false, internal.decode_ServCellIndex);
                     } else {
                         v.switch_trigger_to_release_list_size_ext_r16 = null;
                     }
@@ -331,7 +349,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SlotFormatIndicator {
                     const p_0 = try payload.decodeBoolean();
                     if (p_0) {
                         payload.setPath("SlotFormatIndicator.co-DurationsPerCellToAddModList-r17");
-                        v.co_durations_per_cell_to_add_mod_list_r17 = try runtime.decodeList(payload, root.CO_DurationsPerCell_r17, 1, root.maxNrofAggregatedCellsPerCellGroup, false, root.decode_CO_DurationsPerCell_r17);
+                        v.co_durations_per_cell_to_add_mod_list_r17 = try runtime.decodeList(payload, root.CO_DurationsPerCell_r17, 1, root.maxNrofAggregatedCellsPerCellGroup, false, internal.decode_CO_DurationsPerCell_r17);
                     } else {
                         v.co_durations_per_cell_to_add_mod_list_r17 = null;
                     }

@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // N1SPUCCH_AN_PersistentList_r15 is a SEQUENCE OF type
 pub const N1SPUCCH_AN_PersistentList_r15 = []i64;

@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // LTMConfig_to_Modify_List is a SEQUENCE OF type
 pub const LTMConfig_to_Modify_List = []root.LTMConfig_to_Modify_Item;
@@ -11,7 +12,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const LTMConfig_to_Modify_List) runti
     b.setPath("LTMConfig_to_Modify_List");
     try runtime.encodeList(b, root.LTMConfig_to_Modify_Item, v.*, 1, root.maxnoofLTMCells, false, struct {
         fn item(enc: *runtime.Encoder, item_val: *const root.LTMConfig_to_Modify_Item) runtime.Error!void {
-            try root.encode_LTMConfig_to_Modify_Item(enc, &item_val.*);
+            try internal.encode_LTMConfig_to_Modify_Item(enc, &item_val.*);
         }
     }.item);
 }
@@ -22,7 +23,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!LTMConfig_to_Modify_List {
     b.setPath("LTMConfig_to_Modify_List");
     return try runtime.decodeList(b, root.LTMConfig_to_Modify_Item, 1, root.maxnoofLTMCells, false, struct {
         fn item(dec: *runtime.Decoder) runtime.Error!root.LTMConfig_to_Modify_Item {
-            return try root.decode_LTMConfig_to_Modify_Item(dec);
+            return try internal.decode_LTMConfig_to_Modify_Item(dec);
         }
     }.item);
 }

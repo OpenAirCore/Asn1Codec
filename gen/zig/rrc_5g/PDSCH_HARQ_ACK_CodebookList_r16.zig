@@ -3,15 +3,19 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
+
+pub const PDSCH_HARQ_ACK_CodebookList_r16_Item = enum(i64) { semi_static = 0, dynamic = 1, };
 
 // PDSCH_HARQ_ACK_CodebookList_r16 is a SEQUENCE OF type
-pub const PDSCH_HARQ_ACK_CodebookList_r16 = []i64;
+pub const PDSCH_HARQ_ACK_CodebookList_r16 = []PDSCH_HARQ_ACK_CodebookList_r16_Item;
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const PDSCH_HARQ_ACK_CodebookList_r16) runtime.Error!void {
     b.setPath("PDSCH_HARQ_ACK_CodebookList_r16");
-    try runtime.encodeList(b, i64, v.*, 1, 2, false, struct {
-        fn item(enc: *runtime.Encoder, item_val: *const i64) runtime.Error!void {
-            try enc.encodeEnumerated(@as(i64, item_val.*), 2);
+    try runtime.encodeList(b, PDSCH_HARQ_ACK_CodebookList_r16_Item, v.*, 1, 2, false, struct {
+        fn item(enc: *runtime.Encoder, item_val: *const PDSCH_HARQ_ACK_CodebookList_r16_Item) runtime.Error!void {
+            const _enum_int_459: i64 = @intFromEnum(item_val.*);
+            try enc.encodeEnumerated(_enum_int_459, 2);
         }
     }.item);
 }
@@ -20,9 +24,9 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!PDSCH_HARQ_ACK_CodebookList
     try b.enter();
     defer b.leave();
     b.setPath("PDSCH_HARQ_ACK_CodebookList_r16");
-    return try runtime.decodeList(b, i64, 1, 2, false, struct {
-        fn item(dec: *runtime.Decoder) runtime.Error!i64 {
-            return try dec.decodeEnumerated(2);
+    return try runtime.decodeList(b, PDSCH_HARQ_ACK_CodebookList_r16_Item, 1, 2, false, struct {
+        fn item(dec: *runtime.Decoder) runtime.Error!PDSCH_HARQ_ACK_CodebookList_r16_Item {
+            return @enumFromInt(try dec.decodeEnumerated(2));
         }
     }.item);
 }

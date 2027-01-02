@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // RSPPQoSFlowList is a SEQUENCE OF type
 pub const RSPPQoSFlowList = []root.RSPPQoSFlowItem;
@@ -11,7 +12,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const RSPPQoSFlowList) runtime.Error!
     b.setPath("RSPPQoSFlowList");
     try runtime.encodeList(b, root.RSPPQoSFlowItem, v.*, 1, root.maxnoofRSPPQoSFlows, false, struct {
         fn item(enc: *runtime.Encoder, item_val: *const root.RSPPQoSFlowItem) runtime.Error!void {
-            try root.encode_RSPPQoSFlowItem(enc, &item_val.*);
+            try internal.encode_RSPPQoSFlowItem(enc, &item_val.*);
         }
     }.item);
 }
@@ -22,7 +23,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!RSPPQoSFlowList {
     b.setPath("RSPPQoSFlowList");
     return try runtime.decodeList(b, root.RSPPQoSFlowItem, 1, root.maxnoofRSPPQoSFlows, false, struct {
         fn item(dec: *runtime.Decoder) runtime.Error!root.RSPPQoSFlowItem {
-            return try root.decode_RSPPQoSFlowItem(dec);
+            return try internal.decode_RSPPQoSFlowItem(dec);
         }
     }.item);
 }

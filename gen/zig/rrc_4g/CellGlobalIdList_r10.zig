@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // CellGlobalIdList_r10 is a SEQUENCE OF type
 pub const CellGlobalIdList_r10 = []root.CellGlobalIdEUTRA;
@@ -11,7 +12,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const CellGlobalIdList_r10) runtime.E
     b.setPath("CellGlobalIdList_r10");
     try runtime.encodeList(b, root.CellGlobalIdEUTRA, v.*, 1, 32, false, struct {
         fn item(enc: *runtime.Encoder, item_val: *const root.CellGlobalIdEUTRA) runtime.Error!void {
-            try root.encode_CellGlobalIdEUTRA(enc, &item_val.*);
+            try internal.encode_CellGlobalIdEUTRA(enc, &item_val.*);
         }
     }.item);
 }
@@ -22,7 +23,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!CellGlobalIdList_r10 {
     b.setPath("CellGlobalIdList_r10");
     return try runtime.decodeList(b, root.CellGlobalIdEUTRA, 1, 32, false, struct {
         fn item(dec: *runtime.Decoder) runtime.Error!root.CellGlobalIdEUTRA {
-            return try root.decode_CellGlobalIdEUTRA(dec);
+            return try internal.decode_CellGlobalIdEUTRA(dec);
         }
     }.item);
 }

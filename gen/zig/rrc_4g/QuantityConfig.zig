@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // QuantityConfig is a SEQUENCE type
 pub const QuantityConfig = struct {
@@ -19,20 +20,37 @@ pub const QuantityConfig = struct {
     unknown_extension_raw: runtime.BitString = .{},
     pub fn useTypedExtensions(self: *@This()) void { self.unknown_extension_raw = .{}; }
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
@@ -53,28 +71,28 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const QuantityConfig) runtime.Error!v
         b.setPath("QuantityConfig.quantityConfigEUTRA");
         if (v.quantity_config_eutra) |*val| {
             runtime.ignore(val);
-            try root.encode_QuantityConfigEUTRA(b, &val.*);
+            try internal.encode_QuantityConfigEUTRA(b, &val.*);
         }
     }
     if (v.quantity_config_utra != null) {
         b.setPath("QuantityConfig.quantityConfigUTRA");
         if (v.quantity_config_utra) |*val| {
             runtime.ignore(val);
-            try root.encode_QuantityConfigUTRA(b, &val.*);
+            try internal.encode_QuantityConfigUTRA(b, &val.*);
         }
     }
     if (v.quantity_config_geran != null) {
         b.setPath("QuantityConfig.quantityConfigGERAN");
         if (v.quantity_config_geran) |*val| {
             runtime.ignore(val);
-            try root.encode_QuantityConfigGERAN(b, &val.*);
+            try internal.encode_QuantityConfigGERAN(b, &val.*);
         }
     }
     if (v.quantity_config_cdma2000 != null) {
         b.setPath("QuantityConfig.quantityConfigCDMA2000");
         if (v.quantity_config_cdma2000) |*val| {
             runtime.ignore(val);
-            try root.encode_QuantityConfigCDMA2000(b, &val.*);
+            try internal.encode_QuantityConfigCDMA2000(b, &val.*);
         }
     }
     if (has_extensions) {
@@ -104,7 +122,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const QuantityConfig) runtime.Error!v
                 group_payload_0.setPath("QuantityConfig.quantityConfigUTRA-v1020");
                 if (v.quantity_config_utra_v1020) |*val| {
                     runtime.ignore(val);
-                    try root.encode_QuantityConfigUTRA_v1020(group_payload_0, &val.*);
+                    try internal.encode_QuantityConfigUTRA_v1020(group_payload_0, &val.*);
                 }
             }
             const _group_bytes = group_payload_0.bytes();
@@ -125,7 +143,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const QuantityConfig) runtime.Error!v
                 group_payload_1.setPath("QuantityConfig.quantityConfigEUTRA-v1250");
                 if (v.quantity_config_eutra_v1250) |*val| {
                     runtime.ignore(val);
-                    try root.encode_QuantityConfigEUTRA_v1250(group_payload_1, &val.*);
+                    try internal.encode_QuantityConfigEUTRA_v1250(group_payload_1, &val.*);
                 }
             }
             const _group_bytes = group_payload_1.bytes();
@@ -147,14 +165,14 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const QuantityConfig) runtime.Error!v
                 group_payload_2.setPath("QuantityConfig.quantityConfigEUTRA-v1310");
                 if (v.quantity_config_eutra_v1310) |*val| {
                     runtime.ignore(val);
-                    try root.encode_QuantityConfigEUTRA_v1310(group_payload_2, &val.*);
+                    try internal.encode_QuantityConfigEUTRA_v1310(group_payload_2, &val.*);
                 }
             }
             if (v.quantity_config_wlan_r13 != null) {
                 group_payload_2.setPath("QuantityConfig.quantityConfigWLAN-r13");
                 if (v.quantity_config_wlan_r13) |*val| {
                     runtime.ignore(val);
-                    try root.encode_QuantityConfigWLAN_r13(group_payload_2, &val.*);
+                    try internal.encode_QuantityConfigWLAN_r13(group_payload_2, &val.*);
                 }
             }
             const _group_bytes = group_payload_2.bytes();
@@ -175,7 +193,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const QuantityConfig) runtime.Error!v
                 group_payload_3.setPath("QuantityConfig.quantityConfigNRList-r15");
                 if (v.quantity_config_nr_list_r15) |*val| {
                     runtime.ignore(val);
-                    try root.encode_QuantityConfigNRList_r15(group_payload_3, &val.*);
+                    try internal.encode_QuantityConfigNRList_r15(group_payload_3, &val.*);
                 }
             }
             const _group_bytes = group_payload_3.bytes();
@@ -209,25 +227,25 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!QuantityConfig {
     const _p_3 = try b.decodeBoolean();
     if (_p_0) {
         b.setPath("QuantityConfig.quantityConfigEUTRA");
-        v.quantity_config_eutra = try root.decode_QuantityConfigEUTRA(b);
+        v.quantity_config_eutra = try internal.decode_QuantityConfigEUTRA(b);
     } else {
         v.quantity_config_eutra = null;
     }
     if (_p_1) {
         b.setPath("QuantityConfig.quantityConfigUTRA");
-        v.quantity_config_utra = try root.decode_QuantityConfigUTRA(b);
+        v.quantity_config_utra = try internal.decode_QuantityConfigUTRA(b);
     } else {
         v.quantity_config_utra = null;
     }
     if (_p_2) {
         b.setPath("QuantityConfig.quantityConfigGERAN");
-        v.quantity_config_geran = try root.decode_QuantityConfigGERAN(b);
+        v.quantity_config_geran = try internal.decode_QuantityConfigGERAN(b);
     } else {
         v.quantity_config_geran = null;
     }
     if (_p_3) {
         b.setPath("QuantityConfig.quantityConfigCDMA2000");
-        v.quantity_config_cdma2000 = try root.decode_QuantityConfigCDMA2000(b);
+        v.quantity_config_cdma2000 = try internal.decode_QuantityConfigCDMA2000(b);
     } else {
         v.quantity_config_cdma2000 = null;
     }
@@ -262,7 +280,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!QuantityConfig {
                     const p_0 = try payload.decodeBoolean();
                     if (p_0) {
                         payload.setPath("QuantityConfig.quantityConfigUTRA-v1020");
-                        v.quantity_config_utra_v1020 = try root.decode_QuantityConfigUTRA_v1020(payload);
+                        v.quantity_config_utra_v1020 = try internal.decode_QuantityConfigUTRA_v1020(payload);
                     } else {
                         v.quantity_config_utra_v1020 = null;
                     }
@@ -271,7 +289,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!QuantityConfig {
                     const p_0 = try payload.decodeBoolean();
                     if (p_0) {
                         payload.setPath("QuantityConfig.quantityConfigEUTRA-v1250");
-                        v.quantity_config_eutra_v1250 = try root.decode_QuantityConfigEUTRA_v1250(payload);
+                        v.quantity_config_eutra_v1250 = try internal.decode_QuantityConfigEUTRA_v1250(payload);
                     } else {
                         v.quantity_config_eutra_v1250 = null;
                     }
@@ -281,13 +299,13 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!QuantityConfig {
                     const p_1 = try payload.decodeBoolean();
                     if (p_0) {
                         payload.setPath("QuantityConfig.quantityConfigEUTRA-v1310");
-                        v.quantity_config_eutra_v1310 = try root.decode_QuantityConfigEUTRA_v1310(payload);
+                        v.quantity_config_eutra_v1310 = try internal.decode_QuantityConfigEUTRA_v1310(payload);
                     } else {
                         v.quantity_config_eutra_v1310 = null;
                     }
                     if (p_1) {
                         payload.setPath("QuantityConfig.quantityConfigWLAN-r13");
-                        v.quantity_config_wlan_r13 = try root.decode_QuantityConfigWLAN_r13(payload);
+                        v.quantity_config_wlan_r13 = try internal.decode_QuantityConfigWLAN_r13(payload);
                     } else {
                         v.quantity_config_wlan_r13 = null;
                     }
@@ -296,7 +314,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!QuantityConfig {
                     const p_0 = try payload.decodeBoolean();
                     if (p_0) {
                         payload.setPath("QuantityConfig.quantityConfigNRList-r15");
-                        v.quantity_config_nr_list_r15 = try root.decode_QuantityConfigNRList_r15(payload);
+                        v.quantity_config_nr_list_r15 = try internal.decode_QuantityConfigNRList_r15(payload);
                     } else {
                         v.quantity_config_nr_list_r15 = null;
                     }

@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // NR_CGI_List_For_Restart_List is a SEQUENCE OF type
 pub const NR_CGI_List_For_Restart_List = []root.NR_CGI_List_For_Restart_List_ItemIEs;
@@ -11,7 +12,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const NR_CGI_List_For_Restart_List) r
     b.setPath("NR_CGI_List_For_Restart_List");
     try runtime.encodeList(b, root.NR_CGI_List_For_Restart_List_ItemIEs, v.*, 1, root.maxCellingNBDU, false, struct {
         fn item(enc: *runtime.Encoder, item_val: *const root.NR_CGI_List_For_Restart_List_ItemIEs) runtime.Error!void {
-            try root.encode_NR_CGI_List_For_Restart_List_ItemIEs(enc, &item_val.*);
+            try internal.encode_NR_CGI_List_For_Restart_List_ItemIEs(enc, &item_val.*);
         }
     }.item);
 }
@@ -22,7 +23,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!NR_CGI_List_For_Restart_Lis
     b.setPath("NR_CGI_List_For_Restart_List");
     return try runtime.decodeList(b, root.NR_CGI_List_For_Restart_List_ItemIEs, 1, root.maxCellingNBDU, false, struct {
         fn item(dec: *runtime.Decoder) runtime.Error!root.NR_CGI_List_For_Restart_List_ItemIEs {
-            return try root.decode_NR_CGI_List_For_Restart_List_ItemIEs(dec);
+            return try internal.decode_NR_CGI_List_For_Restart_List_ItemIEs(dec);
         }
     }.item);
 }

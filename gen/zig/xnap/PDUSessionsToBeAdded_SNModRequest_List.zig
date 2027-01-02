@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // PDUSessionsToBeAdded_SNModRequest_List is a SEQUENCE OF type
 pub const PDUSessionsToBeAdded_SNModRequest_List = []root.PDUSessionsToBeAdded_SNModRequest_Item;
@@ -11,7 +12,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const PDUSessionsToBeAdded_SNModReque
     b.setPath("PDUSessionsToBeAdded_SNModRequest_List");
     try runtime.encodeList(b, root.PDUSessionsToBeAdded_SNModRequest_Item, v.*, 1, root.maxnoofPDUSessions, false, struct {
         fn item(enc: *runtime.Encoder, item_val: *const root.PDUSessionsToBeAdded_SNModRequest_Item) runtime.Error!void {
-            try root.encode_PDUSessionsToBeAdded_SNModRequest_Item(enc, &item_val.*);
+            try internal.encode_PDUSessionsToBeAdded_SNModRequest_Item(enc, &item_val.*);
         }
     }.item);
 }
@@ -22,7 +23,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!PDUSessionsToBeAdded_SNModR
     b.setPath("PDUSessionsToBeAdded_SNModRequest_List");
     return try runtime.decodeList(b, root.PDUSessionsToBeAdded_SNModRequest_Item, 1, root.maxnoofPDUSessions, false, struct {
         fn item(dec: *runtime.Decoder) runtime.Error!root.PDUSessionsToBeAdded_SNModRequest_Item {
-            return try root.decode_PDUSessionsToBeAdded_SNModRequest_Item(dec);
+            return try internal.decode_PDUSessionsToBeAdded_SNModRequest_Item(dec);
         }
     }.item);
 }

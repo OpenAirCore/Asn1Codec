@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // UuRLCChannelRequiredToBeReleasedList is a SEQUENCE OF type
 pub const UuRLCChannelRequiredToBeReleasedList = []root.UuRLCChannelRequiredToBeReleasedItem;
@@ -11,7 +12,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const UuRLCChannelRequiredToBeRelease
     b.setPath("UuRLCChannelRequiredToBeReleasedList");
     try runtime.encodeList(b, root.UuRLCChannelRequiredToBeReleasedItem, v.*, 1, root.maxnoofUuRLCChannels, false, struct {
         fn item(enc: *runtime.Encoder, item_val: *const root.UuRLCChannelRequiredToBeReleasedItem) runtime.Error!void {
-            try root.encode_UuRLCChannelRequiredToBeReleasedItem(enc, &item_val.*);
+            try internal.encode_UuRLCChannelRequiredToBeReleasedItem(enc, &item_val.*);
         }
     }.item);
 }
@@ -22,7 +23,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!UuRLCChannelRequiredToBeRel
     b.setPath("UuRLCChannelRequiredToBeReleasedList");
     return try runtime.decodeList(b, root.UuRLCChannelRequiredToBeReleasedItem, 1, root.maxnoofUuRLCChannels, false, struct {
         fn item(dec: *runtime.Decoder) runtime.Error!root.UuRLCChannelRequiredToBeReleasedItem {
-            return try root.decode_UuRLCChannelRequiredToBeReleasedItem(dec);
+            return try internal.decode_UuRLCChannelRequiredToBeReleasedItem(dec);
         }
     }.item);
 }

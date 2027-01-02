@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // FlowsMappedToSLDRB_List is a SEQUENCE OF type
 pub const FlowsMappedToSLDRB_List = []root.FlowsMappedToSLDRB_Item;
@@ -11,7 +12,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const FlowsMappedToSLDRB_List) runtim
     b.setPath("FlowsMappedToSLDRB_List");
     try runtime.encodeList(b, root.FlowsMappedToSLDRB_Item, v.*, 1, root.maxnoofPC5QoSFlows, false, struct {
         fn item(enc: *runtime.Encoder, item_val: *const root.FlowsMappedToSLDRB_Item) runtime.Error!void {
-            try root.encode_FlowsMappedToSLDRB_Item(enc, &item_val.*);
+            try internal.encode_FlowsMappedToSLDRB_Item(enc, &item_val.*);
         }
     }.item);
 }
@@ -22,7 +23,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!FlowsMappedToSLDRB_List {
     b.setPath("FlowsMappedToSLDRB_List");
     return try runtime.decodeList(b, root.FlowsMappedToSLDRB_Item, 1, root.maxnoofPC5QoSFlows, false, struct {
         fn item(dec: *runtime.Decoder) runtime.Error!root.FlowsMappedToSLDRB_Item {
-            return try root.decode_FlowsMappedToSLDRB_Item(dec);
+            return try internal.decode_FlowsMappedToSLDRB_Item(dec);
         }
     }.item);
 }

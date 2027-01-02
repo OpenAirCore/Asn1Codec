@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // SliceOverloadList is a SEQUENCE OF type
 pub const SliceOverloadList = []root.SliceOverloadItem;
@@ -11,7 +12,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const SliceOverloadList) runtime.Erro
     b.setPath("SliceOverloadList");
     try runtime.encodeList(b, root.SliceOverloadItem, v.*, 1, root.maxnoofSliceItems, false, struct {
         fn item(enc: *runtime.Encoder, item_val: *const root.SliceOverloadItem) runtime.Error!void {
-            try root.encode_SliceOverloadItem(enc, &item_val.*);
+            try internal.encode_SliceOverloadItem(enc, &item_val.*);
         }
     }.item);
 }
@@ -22,7 +23,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SliceOverloadList {
     b.setPath("SliceOverloadList");
     return try runtime.decodeList(b, root.SliceOverloadItem, 1, root.maxnoofSliceItems, false, struct {
         fn item(dec: *runtime.Decoder) runtime.Error!root.SliceOverloadItem {
-            return try root.decode_SliceOverloadItem(dec);
+            return try internal.decode_SliceOverloadItem(dec);
         }
     }.item);
 }

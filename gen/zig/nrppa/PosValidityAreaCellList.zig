@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // PosValidityAreaCellList is a SEQUENCE OF type
 pub const PosValidityAreaCellList = []root.PosValidityAreaCell_Item;
@@ -11,7 +12,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const PosValidityAreaCellList) runtim
     b.setPath("PosValidityAreaCellList");
     try runtime.encodeList(b, root.PosValidityAreaCell_Item, v.*, 1, root.maxnoVACell, false, struct {
         fn item(enc: *runtime.Encoder, item_val: *const root.PosValidityAreaCell_Item) runtime.Error!void {
-            try root.encode_PosValidityAreaCell_Item(enc, &item_val.*);
+            try internal.encode_PosValidityAreaCell_Item(enc, &item_val.*);
         }
     }.item);
 }
@@ -22,7 +23,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!PosValidityAreaCellList {
     b.setPath("PosValidityAreaCellList");
     return try runtime.decodeList(b, root.PosValidityAreaCell_Item, 1, root.maxnoVACell, false, struct {
         fn item(dec: *runtime.Decoder) runtime.Error!root.PosValidityAreaCell_Item {
-            return try root.decode_PosValidityAreaCell_Item(dec);
+            return try internal.decode_PosValidityAreaCell_Item(dec);
         }
     }.item);
 }

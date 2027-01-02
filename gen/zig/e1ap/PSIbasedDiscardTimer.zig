@@ -3,18 +3,38 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // PSIbasedDiscardTimer is an ENUMERATED type
-pub const PSIbasedDiscardTimer = i64;
+pub const PSIbasedDiscardTimer = enum(i64) {
+    ms0 = 0,
+    ms2 = 1,
+    ms4 = 2,
+    ms6 = 3,
+    ms8 = 4,
+    ms10 = 5,
+    ms12 = 6,
+    ms14 = 7,
+    ms18 = 8,
+    ms22 = 9,
+    ms26 = 10,
+    ms30 = 11,
+    ms40 = 12,
+    ms50 = 13,
+    ms75 = 14,
+    ms100 = 15,
+    _,
+};
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const PSIbasedDiscardTimer) runtime.Error!void {
     b.setPath("PSIbasedDiscardTimer");
-    if (v.* < 16) {
+    const _int: i64 = @intFromEnum(v.*);
+    if (_int < 16) {
         try b.encodeBoolean(false);
-        try b.encodeConstrainedInt(v.*, 0, 15);
+        try b.encodeConstrainedInt(_int, 0, 15);
     } else {
         try b.encodeBoolean(true);
-        try b.encodeNormallySmallLength(v.* - 16);
+        try b.encodeNormallySmallLength(_int - 16);
     }
 }
 
@@ -25,9 +45,29 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!PSIbasedDiscardTimer {
     const ext = try b.decodeBoolean();
     if (ext) {
         const ns = try b.decodeNormallySmallLength();
-        return 16 + ns;
+        const _raw = std.math.add(i64, 16, ns) catch return b.fail(error.ConstraintViolation);
+        return @enumFromInt(_raw);
     }
-    return try b.decodeConstrainedInt(0, 15);
+    const _raw = try b.decodeConstrainedInt(0, 15);
+    return switch (_raw) {
+        0 => .ms0,
+        1 => .ms2,
+        2 => .ms4,
+        3 => .ms6,
+        4 => .ms8,
+        5 => .ms10,
+        6 => .ms12,
+        7 => .ms14,
+        8 => .ms18,
+        9 => .ms22,
+        10 => .ms26,
+        11 => .ms30,
+        12 => .ms40,
+        13 => .ms50,
+        14 => .ms75,
+        15 => .ms100,
+        else => return b.fail(error.InvalidEnum),
+    };
 }
 
 pub fn validateImpl(v: *const PSIbasedDiscardTimer) runtime.Error!void { _ = v; }

@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // ResultSS_RSRQ is a SEQUENCE OF type
 pub const ResultSS_RSRQ = []root.ResultSS_RSRQ_Item;
@@ -11,7 +12,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const ResultSS_RSRQ) runtime.Error!vo
     b.setPath("ResultSS_RSRQ");
     try runtime.encodeList(b, root.ResultSS_RSRQ_Item, v.*, 1, root.maxCellReportNR, false, struct {
         fn item(enc: *runtime.Encoder, item_val: *const root.ResultSS_RSRQ_Item) runtime.Error!void {
-            try root.encode_ResultSS_RSRQ_Item(enc, &item_val.*);
+            try internal.encode_ResultSS_RSRQ_Item(enc, &item_val.*);
         }
     }.item);
 }
@@ -22,7 +23,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!ResultSS_RSRQ {
     b.setPath("ResultSS_RSRQ");
     return try runtime.decodeList(b, root.ResultSS_RSRQ_Item, 1, root.maxCellReportNR, false, struct {
         fn item(dec: *runtime.Decoder) runtime.Error!root.ResultSS_RSRQ_Item {
-            return try root.decode_ResultSS_RSRQ_Item(dec);
+            return try internal.decode_ResultSS_RSRQ_Item(dec);
         }
     }.item);
 }

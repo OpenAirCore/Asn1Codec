@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // Polygon is a SEQUENCE OF type
 pub const Polygon = []root.PolygonPoints;
@@ -11,7 +12,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const Polygon) runtime.Error!void {
     b.setPath("Polygon");
     try runtime.encodeList(b, root.PolygonPoints, v.*, 3, 15, false, struct {
         fn item(enc: *runtime.Encoder, item_val: *const root.PolygonPoints) runtime.Error!void {
-            try root.encode_PolygonPoints(enc, &item_val.*);
+            try internal.encode_PolygonPoints(enc, &item_val.*);
         }
     }.item);
 }
@@ -22,7 +23,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!Polygon {
     b.setPath("Polygon");
     return try runtime.decodeList(b, root.PolygonPoints, 3, 15, false, struct {
         fn item(dec: *runtime.Decoder) runtime.Error!root.PolygonPoints {
-            return try root.decode_PolygonPoints(dec);
+            return try internal.decode_PolygonPoints(dec);
         }
     }.item);
 }

@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // Number_of_tunnels is an INTEGER type
 pub const Number_of_tunnels = i64;

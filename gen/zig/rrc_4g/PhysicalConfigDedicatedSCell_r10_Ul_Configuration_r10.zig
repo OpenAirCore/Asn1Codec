@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // PhysicalConfigDedicatedSCell_r10_Ul_Configuration_r10 is a SEQUENCE type
 pub const PhysicalConfigDedicatedSCell_r10_Ul_Configuration_r10 = struct {
@@ -14,20 +15,37 @@ pub const PhysicalConfigDedicatedSCell_r10_Ul_Configuration_r10 = struct {
     sounding_rs_ul_config_dedicated_v1020: ?root.SoundingRS_UL_ConfigDedicated_v1020 = null,
     sounding_rs_ul_config_dedicated_aperiodic_r10: ?root.SoundingRS_UL_ConfigDedicatedAperiodic_r10 = null,
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
@@ -44,49 +62,49 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const PhysicalConfigDedicatedSCell_r1
         b.setPath("PhysicalConfigDedicatedSCell_r10_Ul_Configuration_r10.antennaInfoUL-r10");
         if (v.antenna_info_ul_r10) |*val| {
             runtime.ignore(val);
-            try root.encode_AntennaInfoUL_r10(b, &val.*);
+            try internal.encode_AntennaInfoUL_r10(b, &val.*);
         }
     }
     if (v.pusch_config_dedicated_s_cell_r10 != null) {
         b.setPath("PhysicalConfigDedicatedSCell_r10_Ul_Configuration_r10.pusch-ConfigDedicatedSCell-r10");
         if (v.pusch_config_dedicated_s_cell_r10) |*val| {
             runtime.ignore(val);
-            try root.encode_PUSCH_ConfigDedicatedSCell_r10(b, &val.*);
+            try internal.encode_PUSCH_ConfigDedicatedSCell_r10(b, &val.*);
         }
     }
     if (v.uplink_power_control_dedicated_s_cell_r10 != null) {
         b.setPath("PhysicalConfigDedicatedSCell_r10_Ul_Configuration_r10.uplinkPowerControlDedicatedSCell-r10");
         if (v.uplink_power_control_dedicated_s_cell_r10) |*val| {
             runtime.ignore(val);
-            try root.encode_UplinkPowerControlDedicatedSCell_r10(b, &val.*);
+            try internal.encode_UplinkPowerControlDedicatedSCell_r10(b, &val.*);
         }
     }
     if (v.cqi_report_config_s_cell_r10 != null) {
         b.setPath("PhysicalConfigDedicatedSCell_r10_Ul_Configuration_r10.cqi-ReportConfigSCell-r10");
         if (v.cqi_report_config_s_cell_r10) |*val| {
             runtime.ignore(val);
-            try root.encode_CQI_ReportConfigSCell_r10(b, &val.*);
+            try internal.encode_CQI_ReportConfigSCell_r10(b, &val.*);
         }
     }
     if (v.sounding_rs_ul_config_dedicated_r10 != null) {
         b.setPath("PhysicalConfigDedicatedSCell_r10_Ul_Configuration_r10.soundingRS-UL-ConfigDedicated-r10");
         if (v.sounding_rs_ul_config_dedicated_r10) |*val| {
             runtime.ignore(val);
-            try root.encode_SoundingRS_UL_ConfigDedicated(b, &val.*);
+            try internal.encode_SoundingRS_UL_ConfigDedicated(b, &val.*);
         }
     }
     if (v.sounding_rs_ul_config_dedicated_v1020 != null) {
         b.setPath("PhysicalConfigDedicatedSCell_r10_Ul_Configuration_r10.soundingRS-UL-ConfigDedicated-v1020");
         if (v.sounding_rs_ul_config_dedicated_v1020) |*val| {
             runtime.ignore(val);
-            try root.encode_SoundingRS_UL_ConfigDedicated_v1020(b, &val.*);
+            try internal.encode_SoundingRS_UL_ConfigDedicated_v1020(b, &val.*);
         }
     }
     if (v.sounding_rs_ul_config_dedicated_aperiodic_r10 != null) {
         b.setPath("PhysicalConfigDedicatedSCell_r10_Ul_Configuration_r10.soundingRS-UL-ConfigDedicatedAperiodic-r10");
         if (v.sounding_rs_ul_config_dedicated_aperiodic_r10) |*val| {
             runtime.ignore(val);
-            try root.encode_SoundingRS_UL_ConfigDedicatedAperiodic_r10(b, &val.*);
+            try internal.encode_SoundingRS_UL_ConfigDedicatedAperiodic_r10(b, &val.*);
         }
     }
 }
@@ -105,43 +123,43 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!PhysicalConfigDedicatedSCel
     const _p_6 = try b.decodeBoolean();
     if (_p_0) {
         b.setPath("PhysicalConfigDedicatedSCell_r10_Ul_Configuration_r10.antennaInfoUL-r10");
-        v.antenna_info_ul_r10 = try root.decode_AntennaInfoUL_r10(b);
+        v.antenna_info_ul_r10 = try internal.decode_AntennaInfoUL_r10(b);
     } else {
         v.antenna_info_ul_r10 = null;
     }
     if (_p_1) {
         b.setPath("PhysicalConfigDedicatedSCell_r10_Ul_Configuration_r10.pusch-ConfigDedicatedSCell-r10");
-        v.pusch_config_dedicated_s_cell_r10 = try root.decode_PUSCH_ConfigDedicatedSCell_r10(b);
+        v.pusch_config_dedicated_s_cell_r10 = try internal.decode_PUSCH_ConfigDedicatedSCell_r10(b);
     } else {
         v.pusch_config_dedicated_s_cell_r10 = null;
     }
     if (_p_2) {
         b.setPath("PhysicalConfigDedicatedSCell_r10_Ul_Configuration_r10.uplinkPowerControlDedicatedSCell-r10");
-        v.uplink_power_control_dedicated_s_cell_r10 = try root.decode_UplinkPowerControlDedicatedSCell_r10(b);
+        v.uplink_power_control_dedicated_s_cell_r10 = try internal.decode_UplinkPowerControlDedicatedSCell_r10(b);
     } else {
         v.uplink_power_control_dedicated_s_cell_r10 = null;
     }
     if (_p_3) {
         b.setPath("PhysicalConfigDedicatedSCell_r10_Ul_Configuration_r10.cqi-ReportConfigSCell-r10");
-        v.cqi_report_config_s_cell_r10 = try root.decode_CQI_ReportConfigSCell_r10(b);
+        v.cqi_report_config_s_cell_r10 = try internal.decode_CQI_ReportConfigSCell_r10(b);
     } else {
         v.cqi_report_config_s_cell_r10 = null;
     }
     if (_p_4) {
         b.setPath("PhysicalConfigDedicatedSCell_r10_Ul_Configuration_r10.soundingRS-UL-ConfigDedicated-r10");
-        v.sounding_rs_ul_config_dedicated_r10 = try root.decode_SoundingRS_UL_ConfigDedicated(b);
+        v.sounding_rs_ul_config_dedicated_r10 = try internal.decode_SoundingRS_UL_ConfigDedicated(b);
     } else {
         v.sounding_rs_ul_config_dedicated_r10 = null;
     }
     if (_p_5) {
         b.setPath("PhysicalConfigDedicatedSCell_r10_Ul_Configuration_r10.soundingRS-UL-ConfigDedicated-v1020");
-        v.sounding_rs_ul_config_dedicated_v1020 = try root.decode_SoundingRS_UL_ConfigDedicated_v1020(b);
+        v.sounding_rs_ul_config_dedicated_v1020 = try internal.decode_SoundingRS_UL_ConfigDedicated_v1020(b);
     } else {
         v.sounding_rs_ul_config_dedicated_v1020 = null;
     }
     if (_p_6) {
         b.setPath("PhysicalConfigDedicatedSCell_r10_Ul_Configuration_r10.soundingRS-UL-ConfigDedicatedAperiodic-r10");
-        v.sounding_rs_ul_config_dedicated_aperiodic_r10 = try root.decode_SoundingRS_UL_ConfigDedicatedAperiodic_r10(b);
+        v.sounding_rs_ul_config_dedicated_aperiodic_r10 = try internal.decode_SoundingRS_UL_ConfigDedicatedAperiodic_r10(b);
     } else {
         v.sounding_rs_ul_config_dedicated_aperiodic_r10 = null;
     }

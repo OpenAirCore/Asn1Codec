@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // CSI_IM_ConfigToAddModListExt_r13 is a SEQUENCE OF type
 pub const CSI_IM_ConfigToAddModListExt_r13 = []root.CSI_IM_ConfigExt_r12;
@@ -11,7 +12,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const CSI_IM_ConfigToAddModListExt_r1
     b.setPath("CSI_IM_ConfigToAddModListExt_r13");
     try runtime.encodeList(b, root.CSI_IM_ConfigExt_r12, v.*, 1, 20, false, struct {
         fn item(enc: *runtime.Encoder, item_val: *const root.CSI_IM_ConfigExt_r12) runtime.Error!void {
-            try root.encode_CSI_IM_ConfigExt_r12(enc, &item_val.*);
+            try internal.encode_CSI_IM_ConfigExt_r12(enc, &item_val.*);
         }
     }.item);
 }
@@ -22,7 +23,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!CSI_IM_ConfigToAddModListEx
     b.setPath("CSI_IM_ConfigToAddModListExt_r13");
     return try runtime.decodeList(b, root.CSI_IM_ConfigExt_r12, 1, 20, false, struct {
         fn item(dec: *runtime.Decoder) runtime.Error!root.CSI_IM_ConfigExt_r12 {
-            return try root.decode_CSI_IM_ConfigExt_r12(dec);
+            return try internal.decode_CSI_IM_ConfigExt_r12(dec);
         }
     }.item);
 }

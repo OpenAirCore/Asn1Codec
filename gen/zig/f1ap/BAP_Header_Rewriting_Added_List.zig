@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // BAP_Header_Rewriting_Added_List is a SEQUENCE OF type
 pub const BAP_Header_Rewriting_Added_List = []root.BAP_Header_Rewriting_Added_List_ItemIEs;
@@ -11,7 +12,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const BAP_Header_Rewriting_Added_List
     b.setPath("BAP_Header_Rewriting_Added_List");
     try runtime.encodeList(b, root.BAP_Header_Rewriting_Added_List_ItemIEs, v.*, 1, root.maxnoofRoutingEntries, false, struct {
         fn item(enc: *runtime.Encoder, item_val: *const root.BAP_Header_Rewriting_Added_List_ItemIEs) runtime.Error!void {
-            try root.encode_BAP_Header_Rewriting_Added_List_ItemIEs(enc, &item_val.*);
+            try internal.encode_BAP_Header_Rewriting_Added_List_ItemIEs(enc, &item_val.*);
         }
     }.item);
 }
@@ -22,7 +23,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!BAP_Header_Rewriting_Added_
     b.setPath("BAP_Header_Rewriting_Added_List");
     return try runtime.decodeList(b, root.BAP_Header_Rewriting_Added_List_ItemIEs, 1, root.maxnoofRoutingEntries, false, struct {
         fn item(dec: *runtime.Decoder) runtime.Error!root.BAP_Header_Rewriting_Added_List_ItemIEs {
-            return try root.decode_BAP_Header_Rewriting_Added_List_ItemIEs(dec);
+            return try internal.decode_BAP_Header_Rewriting_Added_List_ItemIEs(dec);
         }
     }.item);
 }

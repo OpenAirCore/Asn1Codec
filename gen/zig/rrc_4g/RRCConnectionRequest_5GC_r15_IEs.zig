@@ -3,36 +3,54 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // RRCConnectionRequest_5GC_r15_IEs is a SEQUENCE type
 pub const RRCConnectionRequest_5GC_r15_IEs = struct {
     ue_identity_r15: root.InitialUE_Identity_5GC_r15 = .{ .none = {} },
-    establishment_cause_r15: root.EstablishmentCause_5GC_r15 = 0,
+    establishment_cause_r15: root.EstablishmentCause_5GC_r15 = @as(root.EstablishmentCause_5GC_r15, .emergency),
     spare: runtime.BitString = .{},
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const RRCConnectionRequest_5GC_r15_IEs) runtime.Error!void {
     b.setPath("RRCConnectionRequest_5GC_r15_IEs");
     b.setPath("RRCConnectionRequest_5GC_r15_IEs.ue-Identity-r15");
-    try root.encode_InitialUE_Identity_5GC_r15(b, &v.ue_identity_r15);
+    try internal.encode_InitialUE_Identity_5GC_r15(b, &v.ue_identity_r15);
     b.setPath("RRCConnectionRequest_5GC_r15_IEs.establishmentCause-r15");
-    try root.encode_EstablishmentCause_5GC_r15(b, &v.establishment_cause_r15);
+    try internal.encode_EstablishmentCause_5GC_r15(b, &v.establishment_cause_r15);
     b.setPath("RRCConnectionRequest_5GC_r15_IEs.spare");
     try b.encodeBitString((v.spare).data, 1, 1, 1);
 }
@@ -43,9 +61,9 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!RRCConnectionRequest_5GC_r1
     b.setPath("RRCConnectionRequest_5GC_r15_IEs");
     var v: RRCConnectionRequest_5GC_r15_IEs = .{};
     b.setPath("RRCConnectionRequest_5GC_r15_IEs.ue-Identity-r15");
-    v.ue_identity_r15 = try root.decode_InitialUE_Identity_5GC_r15(b);
+    v.ue_identity_r15 = try internal.decode_InitialUE_Identity_5GC_r15(b);
     b.setPath("RRCConnectionRequest_5GC_r15_IEs.establishmentCause-r15");
-    v.establishment_cause_r15 = try root.decode_EstablishmentCause_5GC_r15(b);
+    v.establishment_cause_r15 = try internal.decode_EstablishmentCause_5GC_r15(b);
     b.setPath("RRCConnectionRequest_5GC_r15_IEs.spare");
     v.spare = try b.decodeBitString(1, 1);
     return v;

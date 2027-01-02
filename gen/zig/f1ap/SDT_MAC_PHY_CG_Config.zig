@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // SDT_MAC_PHY_CG_Config is an OCTET STRING type
 pub const SDT_MAC_PHY_CG_Config = []u8;

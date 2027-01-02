@@ -3,28 +3,50 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
+
+pub const SoundingRS_UL_ConfigCommon_Setup_Srs_BandwidthConfig = enum(i64) { bw0 = 0, bw1 = 1, bw2 = 2, bw3 = 3, bw4 = 4, bw5 = 5, bw6 = 6, bw7 = 7, };
+pub const SoundingRS_UL_ConfigCommon_Setup_Srs_SubframeConfig = enum(i64) { sc0 = 0, sc1 = 1, sc2 = 2, sc3 = 3, sc4 = 4, sc5 = 5, sc6 = 6, sc7 = 7, sc8 = 8, sc9 = 9, sc10 = 10, sc11 = 11, sc12 = 12, sc13 = 13, sc14 = 14, sc15 = 15, };
+pub const SoundingRS_UL_ConfigCommon_Setup_Srs_MaxUpPts = enum(i64) { true = 0, };
 
 // SoundingRS_UL_ConfigCommon_Setup is a SEQUENCE type
 pub const SoundingRS_UL_ConfigCommon_Setup = struct {
-    srs_bandwidth_config: i64 = 0,
-    srs_subframe_config: i64 = 0,
+    srs_bandwidth_config: SoundingRS_UL_ConfigCommon_Setup_Srs_BandwidthConfig = @as(SoundingRS_UL_ConfigCommon_Setup_Srs_BandwidthConfig, .bw0),
+    srs_subframe_config: SoundingRS_UL_ConfigCommon_Setup_Srs_SubframeConfig = @as(SoundingRS_UL_ConfigCommon_Setup_Srs_SubframeConfig, .sc0),
     ack_nack_srs_simultaneous_transmission: bool = false,
-    srs_max_up_pts: ?i64 = null,
+    srs_max_up_pts: ?SoundingRS_UL_ConfigCommon_Setup_Srs_MaxUpPts = null,
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
@@ -32,16 +54,19 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const SoundingRS_UL_ConfigCommon_Setu
     b.setPath("SoundingRS_UL_ConfigCommon_Setup");
     try b.encodeBoolean(v.srs_max_up_pts != null);
     b.setPath("SoundingRS_UL_ConfigCommon_Setup.srs-BandwidthConfig");
-    try b.encodeEnumerated(@as(i64, v.srs_bandwidth_config), 8);
+    const _enum_int_1771: i64 = @intFromEnum(v.srs_bandwidth_config);
+    try b.encodeEnumerated(_enum_int_1771, 8);
     b.setPath("SoundingRS_UL_ConfigCommon_Setup.srs-SubframeConfig");
-    try b.encodeEnumerated(@as(i64, v.srs_subframe_config), 16);
+    const _enum_int_1772: i64 = @intFromEnum(v.srs_subframe_config);
+    try b.encodeEnumerated(_enum_int_1772, 16);
     b.setPath("SoundingRS_UL_ConfigCommon_Setup.ackNackSRS-SimultaneousTransmission");
     try b.encodeBoolean(v.ack_nack_srs_simultaneous_transmission);
     if (v.srs_max_up_pts != null) {
         b.setPath("SoundingRS_UL_ConfigCommon_Setup.srs-MaxUpPts");
         if (v.srs_max_up_pts) |*val| {
             runtime.ignore(val);
-            try b.encodeEnumerated(@as(i64, val.*), 1);
+            const _enum_int_1773: i64 = @intFromEnum(val.*);
+            try b.encodeEnumerated(_enum_int_1773, 1);
         }
     }
 }
@@ -53,14 +78,14 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SoundingRS_UL_ConfigCommon_
     var v: SoundingRS_UL_ConfigCommon_Setup = .{};
     const _p_3 = try b.decodeBoolean();
     b.setPath("SoundingRS_UL_ConfigCommon_Setup.srs-BandwidthConfig");
-    v.srs_bandwidth_config = try b.decodeEnumerated(8);
+    v.srs_bandwidth_config = @enumFromInt(try b.decodeEnumerated(8));
     b.setPath("SoundingRS_UL_ConfigCommon_Setup.srs-SubframeConfig");
-    v.srs_subframe_config = try b.decodeEnumerated(16);
+    v.srs_subframe_config = @enumFromInt(try b.decodeEnumerated(16));
     b.setPath("SoundingRS_UL_ConfigCommon_Setup.ackNackSRS-SimultaneousTransmission");
     v.ack_nack_srs_simultaneous_transmission = try b.decodeBoolean();
     if (_p_3) {
         b.setPath("SoundingRS_UL_ConfigCommon_Setup.srs-MaxUpPts");
-        v.srs_max_up_pts = try b.decodeEnumerated(1);
+        v.srs_max_up_pts = @enumFromInt(try b.decodeEnumerated(1));
     } else {
         v.srs_max_up_pts = null;
     }

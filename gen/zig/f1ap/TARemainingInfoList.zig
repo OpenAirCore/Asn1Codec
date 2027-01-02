@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // TARemainingInfoList is a SEQUENCE OF type
 pub const TARemainingInfoList = []root.TARemainingInfo_Item;
@@ -11,7 +12,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const TARemainingInfoList) runtime.Er
     b.setPath("TARemainingInfoList");
     try runtime.encodeList(b, root.TARemainingInfo_Item, v.*, 1, root.maxnoofLTMCells, false, struct {
         fn item(enc: *runtime.Encoder, item_val: *const root.TARemainingInfo_Item) runtime.Error!void {
-            try root.encode_TARemainingInfo_Item(enc, &item_val.*);
+            try internal.encode_TARemainingInfo_Item(enc, &item_val.*);
         }
     }.item);
 }
@@ -22,7 +23,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!TARemainingInfoList {
     b.setPath("TARemainingInfoList");
     return try runtime.decodeList(b, root.TARemainingInfo_Item, 1, root.maxnoofLTMCells, false, struct {
         fn item(dec: *runtime.Decoder) runtime.Error!root.TARemainingInfo_Item {
-            return try root.decode_TARemainingInfo_Item(dec);
+            return try internal.decode_TARemainingInfo_Item(dec);
         }
     }.item);
 }

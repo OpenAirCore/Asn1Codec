@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // ExplicitListOfARFCNs is a SEQUENCE OF type
 pub const ExplicitListOfARFCNs = []root.ARFCN_ValueGERAN;
@@ -11,7 +12,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const ExplicitListOfARFCNs) runtime.E
     b.setPath("ExplicitListOfARFCNs");
     try runtime.encodeList(b, root.ARFCN_ValueGERAN, v.*, 0, 31, false, struct {
         fn item(enc: *runtime.Encoder, item_val: *const root.ARFCN_ValueGERAN) runtime.Error!void {
-            try root.encode_ARFCN_ValueGERAN(enc, &item_val.*);
+            try internal.encode_ARFCN_ValueGERAN(enc, &item_val.*);
         }
     }.item);
 }
@@ -22,7 +23,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!ExplicitListOfARFCNs {
     b.setPath("ExplicitListOfARFCNs");
     return try runtime.decodeList(b, root.ARFCN_ValueGERAN, 0, 31, false, struct {
         fn item(dec: *runtime.Decoder) runtime.Error!root.ARFCN_ValueGERAN {
-            return try root.decode_ARFCN_ValueGERAN(dec);
+            return try internal.decode_ARFCN_ValueGERAN(dec);
         }
     }.item);
 }

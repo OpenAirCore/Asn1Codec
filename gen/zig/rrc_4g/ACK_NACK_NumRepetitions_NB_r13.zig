@@ -3,20 +3,42 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // ACK_NACK_NumRepetitions_NB_r13 is an ENUMERATED type
-pub const ACK_NACK_NumRepetitions_NB_r13 = i64;
+pub const ACK_NACK_NumRepetitions_NB_r13 = enum(i64) {
+    r1 = 0,
+    r2 = 1,
+    r4 = 2,
+    r8 = 3,
+    r16 = 4,
+    r32 = 5,
+    r64 = 6,
+    r128 = 7,
+};
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const ACK_NACK_NumRepetitions_NB_r13) runtime.Error!void {
     b.setPath("ACK_NACK_NumRepetitions_NB_r13");
-    try b.encodeEnumerated(v.*, 8);
+    const _int: i64 = @intFromEnum(v.*);
+    try b.encodeEnumerated(_int, 8);
 }
 
 pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!ACK_NACK_NumRepetitions_NB_r13 {
     try b.enter();
     defer b.leave();
     b.setPath("ACK_NACK_NumRepetitions_NB_r13");
-    return try b.decodeEnumerated(8);
+    const _raw = try b.decodeEnumerated(8);
+    return switch (_raw) {
+        0 => .r1,
+        1 => .r2,
+        2 => .r4,
+        3 => .r8,
+        4 => .r16,
+        5 => .r32,
+        6 => .r64,
+        7 => .r128,
+        else => return b.fail(error.InvalidEnum),
+    };
 }
 
 pub fn validateImpl(v: *const ACK_NACK_NumRepetitions_NB_r13) runtime.Error!void { _ = v; }

@@ -3,31 +3,51 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
+
+pub const SL_RadioBearerConfig_r16_Sl_TransRange_r16 = enum(i64) { m20 = 0, m50 = 1, m80 = 2, m100 = 3, m120 = 4, m150 = 5, m180 = 6, m200 = 7, m220 = 8, m250 = 9, m270 = 10, m300 = 11, m350 = 12, m370 = 13, m400 = 14, m420 = 15, m450 = 16, m480 = 17, m500 = 18, m550 = 19, m600 = 20, m700 = 21, m1000 = 22, spare9 = 23, spare8 = 24, spare7 = 25, spare6 = 26, spare5 = 27, spare4 = 28, spare3 = 29, spare2 = 30, spare1 = 31, };
 
 // SL_RadioBearerConfig_r16 is a SEQUENCE type
 pub const SL_RadioBearerConfig_r16 = struct {
     slrb_uu_config_index_r16: root.SLRB_Uu_ConfigIndex_r16 = 0,
     sl_sdap_config_r16: ?root.SL_SDAP_Config_r16 = null,
     sl_pdcp_config_r16: ?root.SL_PDCP_Config_r16 = null,
-    sl_trans_range_r16: ?i64 = null,
+    sl_trans_range_r16: ?SL_RadioBearerConfig_r16_Sl_TransRange_r16 = null,
     unknown_extension_payloads: []?[]u8 = &.{},
     unknown_extension_raw: runtime.BitString = .{},
     pub fn useTypedExtensions(self: *@This()) void { self.unknown_extension_raw = .{}; }
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
@@ -39,26 +59,27 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const SL_RadioBearerConfig_r16) runti
     try b.encodeBoolean(v.sl_pdcp_config_r16 != null);
     try b.encodeBoolean(v.sl_trans_range_r16 != null);
     b.setPath("SL_RadioBearerConfig_r16.slrb-Uu-ConfigIndex-r16");
-    try root.encode_SLRB_Uu_ConfigIndex_r16(b, &v.slrb_uu_config_index_r16);
+    try internal.encode_SLRB_Uu_ConfigIndex_r16(b, &v.slrb_uu_config_index_r16);
     if (v.sl_sdap_config_r16 != null) {
         b.setPath("SL_RadioBearerConfig_r16.sl-SDAP-Config-r16");
         if (v.sl_sdap_config_r16) |*val| {
             runtime.ignore(val);
-            try root.encode_SL_SDAP_Config_r16(b, &val.*);
+            try internal.encode_SL_SDAP_Config_r16(b, &val.*);
         }
     }
     if (v.sl_pdcp_config_r16 != null) {
         b.setPath("SL_RadioBearerConfig_r16.sl-PDCP-Config-r16");
         if (v.sl_pdcp_config_r16) |*val| {
             runtime.ignore(val);
-            try root.encode_SL_PDCP_Config_r16(b, &val.*);
+            try internal.encode_SL_PDCP_Config_r16(b, &val.*);
         }
     }
     if (v.sl_trans_range_r16 != null) {
         b.setPath("SL_RadioBearerConfig_r16.sl-TransRange-r16");
         if (v.sl_trans_range_r16) |*val| {
             runtime.ignore(val);
-            try b.encodeEnumerated(@as(i64, val.*), 32);
+            const _enum_int_1841: i64 = @intFromEnum(val.*);
+            try b.encodeEnumerated(_enum_int_1841, 32);
         }
     }
     if (has_extensions) {
@@ -96,22 +117,22 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SL_RadioBearerConfig_r16 {
     const _p_2 = try b.decodeBoolean();
     const _p_3 = try b.decodeBoolean();
     b.setPath("SL_RadioBearerConfig_r16.slrb-Uu-ConfigIndex-r16");
-    v.slrb_uu_config_index_r16 = try root.decode_SLRB_Uu_ConfigIndex_r16(b);
+    v.slrb_uu_config_index_r16 = try internal.decode_SLRB_Uu_ConfigIndex_r16(b);
     if (_p_1) {
         b.setPath("SL_RadioBearerConfig_r16.sl-SDAP-Config-r16");
-        v.sl_sdap_config_r16 = try root.decode_SL_SDAP_Config_r16(b);
+        v.sl_sdap_config_r16 = try internal.decode_SL_SDAP_Config_r16(b);
     } else {
         v.sl_sdap_config_r16 = null;
     }
     if (_p_2) {
         b.setPath("SL_RadioBearerConfig_r16.sl-PDCP-Config-r16");
-        v.sl_pdcp_config_r16 = try root.decode_SL_PDCP_Config_r16(b);
+        v.sl_pdcp_config_r16 = try internal.decode_SL_PDCP_Config_r16(b);
     } else {
         v.sl_pdcp_config_r16 = null;
     }
     if (_p_3) {
         b.setPath("SL_RadioBearerConfig_r16.sl-TransRange-r16");
-        v.sl_trans_range_r16 = try b.decodeEnumerated(32);
+        v.sl_trans_range_r16 = @enumFromInt(try b.decodeEnumerated(32));
     } else {
         v.sl_trans_range_r16 = null;
     }

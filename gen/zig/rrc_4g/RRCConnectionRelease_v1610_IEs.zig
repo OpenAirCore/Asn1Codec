@@ -3,6 +3,11 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
+
+pub const RRCConnectionRelease_v1610_IEs_ReleaseIdleMeasConfig_r16 = enum(i64) { true = 0, };
+pub const RRCConnectionRelease_v1610_IEs_AltFreqPriorities_r16 = enum(i64) { true = 0, };
+pub const RRCConnectionRelease_v1610_IEs_T323_r16 = enum(i64) { min5 = 0, min10 = 1, min20 = 2, min30 = 3, min60 = 4, min120 = 5, min180 = 6, min720 = 7, };
 
 // RRCConnectionRelease_v1610_IEs is a SEQUENCE type
 pub const RRCConnectionRelease_v1610_IEs = struct {
@@ -10,25 +15,42 @@ pub const RRCConnectionRelease_v1610_IEs = struct {
     short_i_rnti_r16: ?root.ShortI_RNTI_r15 = null,
     pur_config_r16: ?root.SetupRelease = null,
     rrc_inactive_config_v1610: ?root.RRC_InactiveConfig_v1610 = null,
-    release_idle_meas_config_r16: ?i64 = null,
-    alt_freq_priorities_r16: ?i64 = null,
-    t323_r16: ?i64 = null,
+    release_idle_meas_config_r16: ?RRCConnectionRelease_v1610_IEs_ReleaseIdleMeasConfig_r16 = null,
+    alt_freq_priorities_r16: ?RRCConnectionRelease_v1610_IEs_AltFreqPriorities_r16 = null,
+    t323_r16: ?RRCConnectionRelease_v1610_IEs_T323_r16 = null,
     non_critical_extension: ?root.RRCConnectionRelease_v1650_IEs = null,
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
@@ -46,56 +68,59 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const RRCConnectionRelease_v1610_IEs)
         b.setPath("RRCConnectionRelease_v1610_IEs.fullI-RNTI-r16");
         if (v.full_i_rnti_r16) |*val| {
             runtime.ignore(val);
-            try root.encode_I_RNTI_r15(b, &val.*);
+            try internal.encode_I_RNTI_r15(b, &val.*);
         }
     }
     if (v.short_i_rnti_r16 != null) {
         b.setPath("RRCConnectionRelease_v1610_IEs.shortI-RNTI-r16");
         if (v.short_i_rnti_r16) |*val| {
             runtime.ignore(val);
-            try root.encode_ShortI_RNTI_r15(b, &val.*);
+            try internal.encode_ShortI_RNTI_r15(b, &val.*);
         }
     }
     if (v.pur_config_r16 != null) {
         b.setPath("RRCConnectionRelease_v1610_IEs.pur-Config-r16");
         if (v.pur_config_r16) |*val| {
             runtime.ignore(val);
-            try root.encode_SetupRelease(b, &val.*);
+            try internal.encode_SetupRelease(b, &val.*);
         }
     }
     if (v.rrc_inactive_config_v1610 != null) {
         b.setPath("RRCConnectionRelease_v1610_IEs.rrc-InactiveConfig-v1610");
         if (v.rrc_inactive_config_v1610) |*val| {
             runtime.ignore(val);
-            try root.encode_RRC_InactiveConfig_v1610(b, &val.*);
+            try internal.encode_RRC_InactiveConfig_v1610(b, &val.*);
         }
     }
     if (v.release_idle_meas_config_r16 != null) {
         b.setPath("RRCConnectionRelease_v1610_IEs.releaseIdleMeasConfig-r16");
         if (v.release_idle_meas_config_r16) |*val| {
             runtime.ignore(val);
-            try b.encodeEnumerated(@as(i64, val.*), 1);
+            const _enum_int_75: i64 = @intFromEnum(val.*);
+            try b.encodeEnumerated(_enum_int_75, 1);
         }
     }
     if (v.alt_freq_priorities_r16 != null) {
         b.setPath("RRCConnectionRelease_v1610_IEs.altFreqPriorities-r16");
         if (v.alt_freq_priorities_r16) |*val| {
             runtime.ignore(val);
-            try b.encodeEnumerated(@as(i64, val.*), 1);
+            const _enum_int_76: i64 = @intFromEnum(val.*);
+            try b.encodeEnumerated(_enum_int_76, 1);
         }
     }
     if (v.t323_r16 != null) {
         b.setPath("RRCConnectionRelease_v1610_IEs.t323-r16");
         if (v.t323_r16) |*val| {
             runtime.ignore(val);
-            try b.encodeEnumerated(@as(i64, val.*), 8);
+            const _enum_int_77: i64 = @intFromEnum(val.*);
+            try b.encodeEnumerated(_enum_int_77, 8);
         }
     }
     if (v.non_critical_extension != null) {
         b.setPath("RRCConnectionRelease_v1610_IEs.nonCriticalExtension");
         if (v.non_critical_extension) |*val| {
             runtime.ignore(val);
-            try root.encode_RRCConnectionRelease_v1650_IEs(b, &val.*);
+            try internal.encode_RRCConnectionRelease_v1650_IEs(b, &val.*);
         }
     }
 }
@@ -115,49 +140,49 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!RRCConnectionRelease_v1610_
     const _p_7 = try b.decodeBoolean();
     if (_p_0) {
         b.setPath("RRCConnectionRelease_v1610_IEs.fullI-RNTI-r16");
-        v.full_i_rnti_r16 = try root.decode_I_RNTI_r15(b);
+        v.full_i_rnti_r16 = try internal.decode_I_RNTI_r15(b);
     } else {
         v.full_i_rnti_r16 = null;
     }
     if (_p_1) {
         b.setPath("RRCConnectionRelease_v1610_IEs.shortI-RNTI-r16");
-        v.short_i_rnti_r16 = try root.decode_ShortI_RNTI_r15(b);
+        v.short_i_rnti_r16 = try internal.decode_ShortI_RNTI_r15(b);
     } else {
         v.short_i_rnti_r16 = null;
     }
     if (_p_2) {
         b.setPath("RRCConnectionRelease_v1610_IEs.pur-Config-r16");
-        v.pur_config_r16 = try root.decode_SetupRelease(b);
+        v.pur_config_r16 = try internal.decode_SetupRelease(b);
     } else {
         v.pur_config_r16 = null;
     }
     if (_p_3) {
         b.setPath("RRCConnectionRelease_v1610_IEs.rrc-InactiveConfig-v1610");
-        v.rrc_inactive_config_v1610 = try root.decode_RRC_InactiveConfig_v1610(b);
+        v.rrc_inactive_config_v1610 = try internal.decode_RRC_InactiveConfig_v1610(b);
     } else {
         v.rrc_inactive_config_v1610 = null;
     }
     if (_p_4) {
         b.setPath("RRCConnectionRelease_v1610_IEs.releaseIdleMeasConfig-r16");
-        v.release_idle_meas_config_r16 = try b.decodeEnumerated(1);
+        v.release_idle_meas_config_r16 = @enumFromInt(try b.decodeEnumerated(1));
     } else {
         v.release_idle_meas_config_r16 = null;
     }
     if (_p_5) {
         b.setPath("RRCConnectionRelease_v1610_IEs.altFreqPriorities-r16");
-        v.alt_freq_priorities_r16 = try b.decodeEnumerated(1);
+        v.alt_freq_priorities_r16 = @enumFromInt(try b.decodeEnumerated(1));
     } else {
         v.alt_freq_priorities_r16 = null;
     }
     if (_p_6) {
         b.setPath("RRCConnectionRelease_v1610_IEs.t323-r16");
-        v.t323_r16 = try b.decodeEnumerated(8);
+        v.t323_r16 = @enumFromInt(try b.decodeEnumerated(8));
     } else {
         v.t323_r16 = null;
     }
     if (_p_7) {
         b.setPath("RRCConnectionRelease_v1610_IEs.nonCriticalExtension");
-        v.non_critical_extension = try root.decode_RRCConnectionRelease_v1650_IEs(b);
+        v.non_critical_extension = try internal.decode_RRCConnectionRelease_v1650_IEs(b);
     } else {
         v.non_critical_extension = null;
     }

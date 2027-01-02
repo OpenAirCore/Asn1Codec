@@ -3,38 +3,63 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
+
+pub const DummyG_MaxNumberSSB_CSI_RS_ResourceOneTx = enum(i64) { n8 = 0, n16 = 1, n32 = 2, n64 = 3, };
+pub const DummyG_MaxNumberSSB_CSI_RS_ResourceTwoTx = enum(i64) { n0 = 0, n4 = 1, n8 = 2, n16 = 3, n32 = 4, n64 = 5, };
+pub const DummyG_SupportedCSI_RS_Density = enum(i64) { one = 0, three = 1, one_and_three = 2, };
 
 // DummyG is a SEQUENCE type
 pub const DummyG = struct {
-    max_number_ssb_csi_rs_resource_one_tx: i64 = 0,
-    max_number_ssb_csi_rs_resource_two_tx: i64 = 0,
-    supported_csi_rs_density: i64 = 0,
+    max_number_ssb_csi_rs_resource_one_tx: DummyG_MaxNumberSSB_CSI_RS_ResourceOneTx = @as(DummyG_MaxNumberSSB_CSI_RS_ResourceOneTx, .n8),
+    max_number_ssb_csi_rs_resource_two_tx: DummyG_MaxNumberSSB_CSI_RS_ResourceTwoTx = @as(DummyG_MaxNumberSSB_CSI_RS_ResourceTwoTx, .n0),
+    supported_csi_rs_density: DummyG_SupportedCSI_RS_Density = @as(DummyG_SupportedCSI_RS_Density, .one),
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const DummyG) runtime.Error!void {
     b.setPath("DummyG");
     b.setPath("DummyG.maxNumberSSB-CSI-RS-ResourceOneTx");
-    try b.encodeEnumerated(@as(i64, v.max_number_ssb_csi_rs_resource_one_tx), 4);
+    const _enum_int_1209: i64 = @intFromEnum(v.max_number_ssb_csi_rs_resource_one_tx);
+    try b.encodeEnumerated(_enum_int_1209, 4);
     b.setPath("DummyG.maxNumberSSB-CSI-RS-ResourceTwoTx");
-    try b.encodeEnumerated(@as(i64, v.max_number_ssb_csi_rs_resource_two_tx), 6);
+    const _enum_int_1210: i64 = @intFromEnum(v.max_number_ssb_csi_rs_resource_two_tx);
+    try b.encodeEnumerated(_enum_int_1210, 6);
     b.setPath("DummyG.supportedCSI-RS-Density");
-    try b.encodeEnumerated(@as(i64, v.supported_csi_rs_density), 3);
+    const _enum_int_1211: i64 = @intFromEnum(v.supported_csi_rs_density);
+    try b.encodeEnumerated(_enum_int_1211, 3);
 }
 
 pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!DummyG {
@@ -43,11 +68,11 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!DummyG {
     b.setPath("DummyG");
     var v: DummyG = .{};
     b.setPath("DummyG.maxNumberSSB-CSI-RS-ResourceOneTx");
-    v.max_number_ssb_csi_rs_resource_one_tx = try b.decodeEnumerated(4);
+    v.max_number_ssb_csi_rs_resource_one_tx = @enumFromInt(try b.decodeEnumerated(4));
     b.setPath("DummyG.maxNumberSSB-CSI-RS-ResourceTwoTx");
-    v.max_number_ssb_csi_rs_resource_two_tx = try b.decodeEnumerated(6);
+    v.max_number_ssb_csi_rs_resource_two_tx = @enumFromInt(try b.decodeEnumerated(6));
     b.setPath("DummyG.supportedCSI-RS-Density");
-    v.supported_csi_rs_density = try b.decodeEnumerated(3);
+    v.supported_csi_rs_density = @enumFromInt(try b.decodeEnumerated(3));
     return v;
 }
 

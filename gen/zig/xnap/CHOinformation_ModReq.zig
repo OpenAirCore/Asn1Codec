@@ -3,30 +3,50 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
+
+pub const CHOinformation_ModReq_ConditionalReconfig = enum(i64) { intra_mn_cho = 0, _, };
 
 // CHOinformation_ModReq is a SEQUENCE type
 pub const CHOinformation_ModReq = struct {
-    conditional_reconfig: i64 = 0,
+    conditional_reconfig: CHOinformation_ModReq_ConditionalReconfig = @as(CHOinformation_ModReq_ConditionalReconfig, .intra_mn_cho),
     cho_estimated_arrival_probability: ?root.CHO_Probability = null,
     ie_extensions: ?[]root.CHOinformation_ModReq_ExtIEs = null,
     unknown_extension_payloads: []?[]u8 = &.{},
     unknown_extension_raw: runtime.BitString = .{},
     pub fn useTypedExtensions(self: *@This()) void { self.unknown_extension_raw = .{}; }
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
@@ -37,25 +57,26 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const CHOinformation_ModReq) runtime.
     try b.encodeBoolean(v.cho_estimated_arrival_probability != null);
     try b.encodeBoolean(v.ie_extensions != null);
     b.setPath("CHOinformation_ModReq.conditionalReconfig");
-    if (v.conditional_reconfig < 1) {
+    const _enum_int_57: i64 = @intFromEnum(v.conditional_reconfig);
+    if (_enum_int_57 < 1) {
         try b.encodeBoolean(false);
-        try b.encodeConstrainedInt(@as(i64, v.conditional_reconfig), 0, 0);
+        try b.encodeConstrainedInt(_enum_int_57, 0, 0);
     } else {
         try b.encodeBoolean(true);
-        try b.encodeNormallySmallLength(@as(i64, v.conditional_reconfig) - 1);
+        try b.encodeNormallySmallLength(_enum_int_57 - 1);
     }
     if (v.cho_estimated_arrival_probability != null) {
         b.setPath("CHOinformation_ModReq.cHO-EstimatedArrivalProbability");
         if (v.cho_estimated_arrival_probability) |*val| {
             runtime.ignore(val);
-            try root.encode_CHO_Probability(b, &val.*);
+            try internal.encode_CHO_Probability(b, &val.*);
         }
     }
     if (v.ie_extensions != null) {
         b.setPath("CHOinformation_ModReq.iE-Extensions");
         if (v.ie_extensions) |*val| {
             runtime.ignore(val);
-            try runtime.encodeList(b, root.CHOinformation_ModReq_ExtIEs, val.*, 1, root.maxProtocolExtensions, false, root.encode_CHOinformation_ModReq_ExtIEs);
+            try runtime.encodeList(b, root.CHOinformation_ModReq_ExtIEs, val.*, 1, root.maxProtocolExtensions, false, internal.encode_CHOinformation_ModReq_ExtIEs);
         }
     }
     if (has_extensions) {
@@ -92,22 +113,23 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!CHOinformation_ModReq {
     const _p_1 = try b.decodeBoolean();
     const _p_2 = try b.decodeBoolean();
     b.setPath("CHOinformation_ModReq.conditionalReconfig");
-    const _ext_val_29 = try b.decodeBoolean();
-    if (_ext_val_29) {
-        const _ns_val_30 = try b.decodeNormallySmallLength();
-        v.conditional_reconfig = 1 + _ns_val_30;
+    const _ext_val_58 = try b.decodeBoolean();
+    if (_ext_val_58) {
+        const _ns_val_59 = try b.decodeNormallySmallLength();
+        const _enum_raw_60 = std.math.add(i64, 1, _ns_val_59) catch return b.fail(error.ConstraintViolation);
+        v.conditional_reconfig = @enumFromInt(_enum_raw_60);
     } else {
-        v.conditional_reconfig = try b.decodeConstrainedInt(0, 0);
+        v.conditional_reconfig = @enumFromInt(try b.decodeConstrainedInt(0, 0));
     }
     if (_p_1) {
         b.setPath("CHOinformation_ModReq.cHO-EstimatedArrivalProbability");
-        v.cho_estimated_arrival_probability = try root.decode_CHO_Probability(b);
+        v.cho_estimated_arrival_probability = try internal.decode_CHO_Probability(b);
     } else {
         v.cho_estimated_arrival_probability = null;
     }
     if (_p_2) {
         b.setPath("CHOinformation_ModReq.iE-Extensions");
-        v.ie_extensions = try runtime.decodeList(b, root.CHOinformation_ModReq_ExtIEs, 1, root.maxProtocolExtensions, false, root.decode_CHOinformation_ModReq_ExtIEs);
+        v.ie_extensions = try runtime.decodeList(b, root.CHOinformation_ModReq_ExtIEs, 1, root.maxProtocolExtensions, false, internal.decode_CHOinformation_ModReq_ExtIEs);
     } else {
         v.ie_extensions = null;
     }

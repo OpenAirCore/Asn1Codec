@@ -3,30 +3,51 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
+
+pub const PDCPSNLength_UlPDCPSNLength = enum(i64) { v12bits = 0, v18bits = 1, _, };
+pub const PDCPSNLength_DlPDCPSNLength = enum(i64) { v12bits = 0, v18bits = 1, _, };
 
 // PDCPSNLength is a SEQUENCE type
 pub const PDCPSNLength = struct {
-    ul_pdcpsn_length: i64 = 0,
-    dl_pdcpsn_length: i64 = 0,
+    ul_pdcpsn_length: PDCPSNLength_UlPDCPSNLength = @as(PDCPSNLength_UlPDCPSNLength, .v12bits),
+    dl_pdcpsn_length: PDCPSNLength_DlPDCPSNLength = @as(PDCPSNLength_DlPDCPSNLength, .v12bits),
     ie_extension: ?[]root.PDCPSNLength_ExtIEs = null,
     unknown_extension_payloads: []?[]u8 = &.{},
     unknown_extension_raw: runtime.BitString = .{},
     pub fn useTypedExtensions(self: *@This()) void { self.unknown_extension_raw = .{}; }
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
@@ -36,26 +57,28 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const PDCPSNLength) runtime.Error!voi
     try b.encodeBoolean(has_extensions);
     try b.encodeBoolean(v.ie_extension != null);
     b.setPath("PDCPSNLength.ulPDCPSNLength");
-    if (v.ul_pdcpsn_length < 2) {
+    const _enum_int_144: i64 = @intFromEnum(v.ul_pdcpsn_length);
+    if (_enum_int_144 < 2) {
         try b.encodeBoolean(false);
-        try b.encodeConstrainedInt(@as(i64, v.ul_pdcpsn_length), 0, 1);
+        try b.encodeConstrainedInt(_enum_int_144, 0, 1);
     } else {
         try b.encodeBoolean(true);
-        try b.encodeNormallySmallLength(@as(i64, v.ul_pdcpsn_length) - 2);
+        try b.encodeNormallySmallLength(_enum_int_144 - 2);
     }
     b.setPath("PDCPSNLength.dlPDCPSNLength");
-    if (v.dl_pdcpsn_length < 2) {
+    const _enum_int_145: i64 = @intFromEnum(v.dl_pdcpsn_length);
+    if (_enum_int_145 < 2) {
         try b.encodeBoolean(false);
-        try b.encodeConstrainedInt(@as(i64, v.dl_pdcpsn_length), 0, 1);
+        try b.encodeConstrainedInt(_enum_int_145, 0, 1);
     } else {
         try b.encodeBoolean(true);
-        try b.encodeNormallySmallLength(@as(i64, v.dl_pdcpsn_length) - 2);
+        try b.encodeNormallySmallLength(_enum_int_145 - 2);
     }
     if (v.ie_extension != null) {
         b.setPath("PDCPSNLength.iE-Extension");
         if (v.ie_extension) |*val| {
             runtime.ignore(val);
-            try runtime.encodeList(b, root.PDCPSNLength_ExtIEs, val.*, 1, root.maxProtocolExtensions, false, root.encode_PDCPSNLength_ExtIEs);
+            try runtime.encodeList(b, root.PDCPSNLength_ExtIEs, val.*, 1, root.maxProtocolExtensions, false, internal.encode_PDCPSNLength_ExtIEs);
         }
     }
     if (has_extensions) {
@@ -91,24 +114,26 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!PDCPSNLength {
     const has_extensions = try b.decodeBoolean();
     const _p_2 = try b.decodeBoolean();
     b.setPath("PDCPSNLength.ulPDCPSNLength");
-    const _ext_val_71 = try b.decodeBoolean();
-    if (_ext_val_71) {
-        const _ns_val_72 = try b.decodeNormallySmallLength();
-        v.ul_pdcpsn_length = 2 + _ns_val_72;
+    const _ext_val_146 = try b.decodeBoolean();
+    if (_ext_val_146) {
+        const _ns_val_147 = try b.decodeNormallySmallLength();
+        const _enum_raw_148 = std.math.add(i64, 2, _ns_val_147) catch return b.fail(error.ConstraintViolation);
+        v.ul_pdcpsn_length = @enumFromInt(_enum_raw_148);
     } else {
-        v.ul_pdcpsn_length = try b.decodeConstrainedInt(0, 1);
+        v.ul_pdcpsn_length = @enumFromInt(try b.decodeConstrainedInt(0, 1));
     }
     b.setPath("PDCPSNLength.dlPDCPSNLength");
-    const _ext_val_73 = try b.decodeBoolean();
-    if (_ext_val_73) {
-        const _ns_val_74 = try b.decodeNormallySmallLength();
-        v.dl_pdcpsn_length = 2 + _ns_val_74;
+    const _ext_val_149 = try b.decodeBoolean();
+    if (_ext_val_149) {
+        const _ns_val_150 = try b.decodeNormallySmallLength();
+        const _enum_raw_151 = std.math.add(i64, 2, _ns_val_150) catch return b.fail(error.ConstraintViolation);
+        v.dl_pdcpsn_length = @enumFromInt(_enum_raw_151);
     } else {
-        v.dl_pdcpsn_length = try b.decodeConstrainedInt(0, 1);
+        v.dl_pdcpsn_length = @enumFromInt(try b.decodeConstrainedInt(0, 1));
     }
     if (_p_2) {
         b.setPath("PDCPSNLength.iE-Extension");
-        v.ie_extension = try runtime.decodeList(b, root.PDCPSNLength_ExtIEs, 1, root.maxProtocolExtensions, false, root.decode_PDCPSNLength_ExtIEs);
+        v.ie_extension = try runtime.decodeList(b, root.PDCPSNLength_ExtIEs, 1, root.maxProtocolExtensions, false, internal.decode_PDCPSNLength_ExtIEs);
     } else {
         v.ie_extension = null;
     }

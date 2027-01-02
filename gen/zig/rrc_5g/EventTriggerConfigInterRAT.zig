@@ -3,17 +3,21 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
+
+pub const EventTriggerConfigInterRAT_ReportAmount = enum(i64) { r1 = 0, r2 = 1, r4 = 2, r8 = 3, r16 = 4, r32 = 5, r64 = 6, infinity = 7, };
+pub const EventTriggerConfigInterRAT_IncludeCommonLocationInfo_r16 = enum(i64) { true = 0, };
 
 // EventTriggerConfigInterRAT is a SEQUENCE type
 pub const EventTriggerConfigInterRAT = struct {
     event_id: root.EventTriggerConfigInterRAT_EventId = .{ .none = {} },
-    rs_type: root.NR_RS_Type = 0,
-    report_interval: root.ReportInterval = 0,
-    report_amount: i64 = 0,
+    rs_type: root.NR_RS_Type = @as(root.NR_RS_Type, .ssb),
+    report_interval: root.ReportInterval = @as(root.ReportInterval, .ms120),
+    report_amount: EventTriggerConfigInterRAT_ReportAmount = @as(EventTriggerConfigInterRAT_ReportAmount, .r1),
     report_quantity: root.MeasReportQuantity = .{},
     max_report_cells: i64 = 0,
     report_quantity_utra_fdd_r16: ?root.MeasReportQuantityUTRA_FDD_r16 = null,
-    include_common_location_info_r16: ?i64 = null,
+    include_common_location_info_r16: ?EventTriggerConfigInterRAT_IncludeCommonLocationInfo_r16 = null,
     include_bt_meas_r16: ?root.SetupRelease = null,
     include_wlan_meas_r16: ?root.SetupRelease = null,
     include_sensor_meas_r16: ?root.SetupRelease = null,
@@ -22,20 +26,37 @@ pub const EventTriggerConfigInterRAT = struct {
     unknown_extension_raw: runtime.BitString = .{},
     pub fn useTypedExtensions(self: *@This()) void { self.unknown_extension_raw = .{}; }
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
@@ -50,15 +71,16 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const EventTriggerConfigInterRAT) run
     if (!has_extensions) has_extensions = v.report_quantity_relay_r17 != null;
     try b.encodeBoolean(has_extensions);
     b.setPath("EventTriggerConfigInterRAT.eventId");
-    try root.encode_EventTriggerConfigInterRAT_EventId(b, &v.event_id);
+    try internal.encode_EventTriggerConfigInterRAT_EventId(b, &v.event_id);
     b.setPath("EventTriggerConfigInterRAT.rsType");
-    try root.encode_NR_RS_Type(b, &v.rs_type);
+    try internal.encode_NR_RS_Type(b, &v.rs_type);
     b.setPath("EventTriggerConfigInterRAT.reportInterval");
-    try root.encode_ReportInterval(b, &v.report_interval);
+    try internal.encode_ReportInterval(b, &v.report_interval);
     b.setPath("EventTriggerConfigInterRAT.reportAmount");
-    try b.encodeEnumerated(@as(i64, v.report_amount), 8);
+    const _enum_int_576: i64 = @intFromEnum(v.report_amount);
+    try b.encodeEnumerated(_enum_int_576, 8);
     b.setPath("EventTriggerConfigInterRAT.reportQuantity");
-    try root.encode_MeasReportQuantity(b, &v.report_quantity);
+    try internal.encode_MeasReportQuantity(b, &v.report_quantity);
     b.setPath("EventTriggerConfigInterRAT.maxReportCells");
     try b.encodeConstrainedInt(@as(i64, v.max_report_cells), 1, root.maxCellReport);
     if (has_extensions) {
@@ -88,7 +110,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const EventTriggerConfigInterRAT) run
                 group_payload_0.setPath("EventTriggerConfigInterRAT.reportQuantityUTRA-FDD-r16");
                 if (v.report_quantity_utra_fdd_r16) |*val| {
                     runtime.ignore(val);
-                    try root.encode_MeasReportQuantityUTRA_FDD_r16(group_payload_0, &val.*);
+                    try internal.encode_MeasReportQuantityUTRA_FDD_r16(group_payload_0, &val.*);
                 }
             }
             const _group_bytes = group_payload_0.bytes();
@@ -112,28 +134,29 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const EventTriggerConfigInterRAT) run
                 group_payload_1.setPath("EventTriggerConfigInterRAT.includeCommonLocationInfo-r16");
                 if (v.include_common_location_info_r16) |*val| {
                     runtime.ignore(val);
-                    try group_payload_1.encodeEnumerated(@as(i64, val.*), 1);
+                    const _enum_int_577: i64 = @intFromEnum(val.*);
+                    try group_payload_1.encodeEnumerated(_enum_int_577, 1);
                 }
             }
             if (v.include_bt_meas_r16 != null) {
                 group_payload_1.setPath("EventTriggerConfigInterRAT.includeBT-Meas-r16");
                 if (v.include_bt_meas_r16) |*val| {
                     runtime.ignore(val);
-                    try root.encode_SetupRelease(group_payload_1, &val.*);
+                    try internal.encode_SetupRelease(group_payload_1, &val.*);
                 }
             }
             if (v.include_wlan_meas_r16 != null) {
                 group_payload_1.setPath("EventTriggerConfigInterRAT.includeWLAN-Meas-r16");
                 if (v.include_wlan_meas_r16) |*val| {
                     runtime.ignore(val);
-                    try root.encode_SetupRelease(group_payload_1, &val.*);
+                    try internal.encode_SetupRelease(group_payload_1, &val.*);
                 }
             }
             if (v.include_sensor_meas_r16 != null) {
                 group_payload_1.setPath("EventTriggerConfigInterRAT.includeSensor-Meas-r16");
                 if (v.include_sensor_meas_r16) |*val| {
                     runtime.ignore(val);
-                    try root.encode_SetupRelease(group_payload_1, &val.*);
+                    try internal.encode_SetupRelease(group_payload_1, &val.*);
                 }
             }
             const _group_bytes = group_payload_1.bytes();
@@ -154,7 +177,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const EventTriggerConfigInterRAT) run
                 group_payload_2.setPath("EventTriggerConfigInterRAT.reportQuantityRelay-r17");
                 if (v.report_quantity_relay_r17) |*val| {
                     runtime.ignore(val);
-                    try root.encode_SL_MeasReportQuantity_r16(group_payload_2, &val.*);
+                    try internal.encode_SL_MeasReportQuantity_r16(group_payload_2, &val.*);
                 }
             }
             const _group_bytes = group_payload_2.bytes();
@@ -183,15 +206,15 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!EventTriggerConfigInterRAT 
     var v: EventTriggerConfigInterRAT = .{};
     const has_extensions = try b.decodeBoolean();
     b.setPath("EventTriggerConfigInterRAT.eventId");
-    v.event_id = try root.decode_EventTriggerConfigInterRAT_EventId(b);
+    v.event_id = try internal.decode_EventTriggerConfigInterRAT_EventId(b);
     b.setPath("EventTriggerConfigInterRAT.rsType");
-    v.rs_type = try root.decode_NR_RS_Type(b);
+    v.rs_type = try internal.decode_NR_RS_Type(b);
     b.setPath("EventTriggerConfigInterRAT.reportInterval");
-    v.report_interval = try root.decode_ReportInterval(b);
+    v.report_interval = try internal.decode_ReportInterval(b);
     b.setPath("EventTriggerConfigInterRAT.reportAmount");
-    v.report_amount = try b.decodeEnumerated(8);
+    v.report_amount = @enumFromInt(try b.decodeEnumerated(8));
     b.setPath("EventTriggerConfigInterRAT.reportQuantity");
-    v.report_quantity = try root.decode_MeasReportQuantity(b);
+    v.report_quantity = try internal.decode_MeasReportQuantity(b);
     b.setPath("EventTriggerConfigInterRAT.maxReportCells");
     v.max_report_cells = try b.decodeConstrainedInt(1, root.maxCellReport);
     v.unknown_extension_payloads = &.{};
@@ -226,7 +249,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!EventTriggerConfigInterRAT 
                     const p_0 = try payload.decodeBoolean();
                     if (p_0) {
                         payload.setPath("EventTriggerConfigInterRAT.reportQuantityUTRA-FDD-r16");
-                        v.report_quantity_utra_fdd_r16 = try root.decode_MeasReportQuantityUTRA_FDD_r16(payload);
+                        v.report_quantity_utra_fdd_r16 = try internal.decode_MeasReportQuantityUTRA_FDD_r16(payload);
                     } else {
                         v.report_quantity_utra_fdd_r16 = null;
                     }
@@ -238,25 +261,25 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!EventTriggerConfigInterRAT 
                     const p_3 = try payload.decodeBoolean();
                     if (p_0) {
                         payload.setPath("EventTriggerConfigInterRAT.includeCommonLocationInfo-r16");
-                        v.include_common_location_info_r16 = try payload.decodeEnumerated(1);
+                        v.include_common_location_info_r16 = @enumFromInt(try payload.decodeEnumerated(1));
                     } else {
                         v.include_common_location_info_r16 = null;
                     }
                     if (p_1) {
                         payload.setPath("EventTriggerConfigInterRAT.includeBT-Meas-r16");
-                        v.include_bt_meas_r16 = try root.decode_SetupRelease(payload);
+                        v.include_bt_meas_r16 = try internal.decode_SetupRelease(payload);
                     } else {
                         v.include_bt_meas_r16 = null;
                     }
                     if (p_2) {
                         payload.setPath("EventTriggerConfigInterRAT.includeWLAN-Meas-r16");
-                        v.include_wlan_meas_r16 = try root.decode_SetupRelease(payload);
+                        v.include_wlan_meas_r16 = try internal.decode_SetupRelease(payload);
                     } else {
                         v.include_wlan_meas_r16 = null;
                     }
                     if (p_3) {
                         payload.setPath("EventTriggerConfigInterRAT.includeSensor-Meas-r16");
-                        v.include_sensor_meas_r16 = try root.decode_SetupRelease(payload);
+                        v.include_sensor_meas_r16 = try internal.decode_SetupRelease(payload);
                     } else {
                         v.include_sensor_meas_r16 = null;
                     }
@@ -265,7 +288,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!EventTriggerConfigInterRAT 
                     const p_0 = try payload.decodeBoolean();
                     if (p_0) {
                         payload.setPath("EventTriggerConfigInterRAT.reportQuantityRelay-r17");
-                        v.report_quantity_relay_r17 = try root.decode_SL_MeasReportQuantity_r16(payload);
+                        v.report_quantity_relay_r17 = try internal.decode_SL_MeasReportQuantity_r16(payload);
                     } else {
                         v.report_quantity_relay_r17 = null;
                     }

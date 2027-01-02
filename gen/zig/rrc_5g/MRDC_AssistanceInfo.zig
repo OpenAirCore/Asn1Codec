@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // MRDC_AssistanceInfo is a SEQUENCE type
 pub const MRDC_AssistanceInfo = struct {
@@ -15,30 +16,47 @@ pub const MRDC_AssistanceInfo = struct {
     overheating_assistance_scg_fr2_2_r17_raw_decode_error: ?runtime.Error = null,
     unknown_extension_payloads: []?[]u8 = &.{},
     unknown_extension_raw: runtime.BitString = .{},
-    pub fn setOverheatingAssistanceSCG_r16Raw(self: *@This(), data: []const u8) runtime.Error!void { self.overheating_assistance_scg_r16_raw = data; self.overheating_assistance_scg_r16 = null; }
+    pub fn setOverheatingAssistanceSCG_r16Raw(self: *@This(), data: []const u8) void { self.overheating_assistance_scg_r16_raw = data; self.overheating_assistance_scg_r16 = null; }
     pub fn getOverheatingAssistanceSCG_r16Raw(self: *const @This()) ?[]const u8 { return self.overheating_assistance_scg_r16_raw; }
     pub fn useOverheatingAssistanceSCG_r16Typed(self: *@This()) void { self.overheating_assistance_scg_r16_raw = null; self.overheating_assistance_scg_r16_raw_decode_error = null; }
     pub fn OverheatingAssistanceSCG_r16DecodeError(self: *const @This()) ?runtime.Error { return self.overheating_assistance_scg_r16_raw_decode_error; }
-    pub fn setOverheatingAssistanceSCG_FR2_2_r17Raw(self: *@This(), data: []const u8) runtime.Error!void { self.overheating_assistance_scg_fr2_2_r17_raw = data; self.overheating_assistance_scg_fr2_2_r17 = null; }
+    pub fn setOverheatingAssistanceSCG_FR2_2_r17Raw(self: *@This(), data: []const u8) void { self.overheating_assistance_scg_fr2_2_r17_raw = data; self.overheating_assistance_scg_fr2_2_r17 = null; }
     pub fn getOverheatingAssistanceSCG_FR2_2_r17Raw(self: *const @This()) ?[]const u8 { return self.overheating_assistance_scg_fr2_2_r17_raw; }
     pub fn useOverheatingAssistanceSCG_FR2_2_r17Typed(self: *@This()) void { self.overheating_assistance_scg_fr2_2_r17_raw = null; self.overheating_assistance_scg_fr2_2_r17_raw_decode_error = null; }
     pub fn OverheatingAssistanceSCG_FR2_2_r17DecodeError(self: *const @This()) ?runtime.Error { return self.overheating_assistance_scg_fr2_2_r17_raw_decode_error; }
     pub fn useTypedExtensions(self: *@This()) void { self.unknown_extension_raw = .{}; }
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
@@ -49,7 +67,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const MRDC_AssistanceInfo) runtime.Er
     if (!has_extensions) has_extensions = (v.overheating_assistance_scg_fr2_2_r17 != null or v.overheating_assistance_scg_fr2_2_r17_raw != null);
     try b.encodeBoolean(has_extensions);
     b.setPath("MRDC_AssistanceInfo.affectedCarrierFreqCombInfoListMRDC");
-    try runtime.encodeList(b, root.AffectedCarrierFreqCombInfoMRDC, v.affected_carrier_freq_comb_info_list_mrdc, 1, root.maxNrofCombIDC, false, root.encode_AffectedCarrierFreqCombInfoMRDC);
+    try runtime.encodeList(b, root.AffectedCarrierFreqCombInfoMRDC, v.affected_carrier_freq_comb_info_list_mrdc, 1, root.maxNrofCombIDC, false, internal.encode_AffectedCarrierFreqCombInfoMRDC);
     if (has_extensions) {
         var ext_count: usize = 2;
         if (v.unknown_extension_payloads.len > ext_count) ext_count = v.unknown_extension_payloads.len;
@@ -76,7 +94,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const MRDC_AssistanceInfo) runtime.Er
             if ((v.overheating_assistance_scg_r16 != null or v.overheating_assistance_scg_r16_raw != null)) {
                 group_payload_0.setPath("MRDC_AssistanceInfo.overheatingAssistanceSCG-r16");
                 if (v.overheating_assistance_scg_r16 != null) {
-                    try root.encode_OverheatingAssistance(group_payload_0, v.overheating_assistance_scg_r16.?);
+                    try internal.encode_OverheatingAssistance(group_payload_0, v.overheating_assistance_scg_r16.?);
                 } else if (v.overheating_assistance_scg_r16_raw) |raw_data| {
                     try group_payload_0.encodeOctetString(raw_data, 0, -1);
                 } else {
@@ -100,7 +118,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const MRDC_AssistanceInfo) runtime.Er
             if ((v.overheating_assistance_scg_fr2_2_r17 != null or v.overheating_assistance_scg_fr2_2_r17_raw != null)) {
                 group_payload_1.setPath("MRDC_AssistanceInfo.overheatingAssistanceSCG-FR2-2-r17");
                 if (v.overheating_assistance_scg_fr2_2_r17 != null) {
-                    try root.encode_OverheatingAssistance_r17(group_payload_1, v.overheating_assistance_scg_fr2_2_r17.?);
+                    try internal.encode_OverheatingAssistance_r17(group_payload_1, v.overheating_assistance_scg_fr2_2_r17.?);
                 } else if (v.overheating_assistance_scg_fr2_2_r17_raw) |raw_data| {
                     try group_payload_1.encodeOctetString(raw_data, 0, -1);
                 } else {
@@ -133,7 +151,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!MRDC_AssistanceInfo {
     var v: MRDC_AssistanceInfo = .{};
     const has_extensions = try b.decodeBoolean();
     b.setPath("MRDC_AssistanceInfo.affectedCarrierFreqCombInfoListMRDC");
-    v.affected_carrier_freq_comb_info_list_mrdc = try runtime.decodeList(b, root.AffectedCarrierFreqCombInfoMRDC, 1, root.maxNrofCombIDC, false, root.decode_AffectedCarrierFreqCombInfoMRDC);
+    v.affected_carrier_freq_comb_info_list_mrdc = try runtime.decodeList(b, root.AffectedCarrierFreqCombInfoMRDC, 1, root.maxNrofCombIDC, false, internal.decode_AffectedCarrierFreqCombInfoMRDC);
     v.unknown_extension_payloads = &.{};
     v.unknown_extension_raw = .{};
     v.overheating_assistance_scg_r16 = null;
@@ -167,7 +185,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!MRDC_AssistanceInfo {
                     if (p_0) {
                         payload.setPath("MRDC_AssistanceInfo.overheatingAssistanceSCG-r16");
                         payload.setPath("MRDC_AssistanceInfo.overheatingAssistanceSCG-r16");
-                        const const_val_overheating_assistance_scg_r16 = try root.decode_OverheatingAssistance(payload);
+                        const const_val_overheating_assistance_scg_r16 = try internal.decode_OverheatingAssistance(payload);
                         const const_val_overheating_assistance_scg_r16_ptr = try payload.create(root.OverheatingAssistance);
                         const_val_overheating_assistance_scg_r16_ptr.* = const_val_overheating_assistance_scg_r16;
                         v.overheating_assistance_scg_r16 = const_val_overheating_assistance_scg_r16_ptr;
@@ -181,7 +199,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!MRDC_AssistanceInfo {
                     if (p_0) {
                         payload.setPath("MRDC_AssistanceInfo.overheatingAssistanceSCG-FR2-2-r17");
                         payload.setPath("MRDC_AssistanceInfo.overheatingAssistanceSCG-FR2-2-r17");
-                        const const_val_overheating_assistance_scg_fr2_2_r17 = try root.decode_OverheatingAssistance_r17(payload);
+                        const const_val_overheating_assistance_scg_fr2_2_r17 = try internal.decode_OverheatingAssistance_r17(payload);
                         const const_val_overheating_assistance_scg_fr2_2_r17_ptr = try payload.create(root.OverheatingAssistance_r17);
                         const_val_overheating_assistance_scg_fr2_2_r17_ptr.* = const_val_overheating_assistance_scg_fr2_2_r17;
                         v.overheating_assistance_scg_fr2_2_r17 = const_val_overheating_assistance_scg_fr2_2_r17_ptr;

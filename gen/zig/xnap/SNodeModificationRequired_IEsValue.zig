@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // SNodeModificationRequired_IEsValue is a CHOICE type for SNodeModificationRequired_IEs values
 pub const SNodeModificationRequired_IEsValue = union(enum) {
@@ -31,20 +32,37 @@ pub const SNodeModificationRequired_IEsValue = union(enum) {
     pdu_sessions_list_to_be_released_up_error: *root.PDUSessionsListToBeReleased_UPError,
     ltmps_cell_information_update_required: *root.LTMPSCellInformation_UpdateRequired,
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
@@ -80,73 +98,73 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const SNodeModificationRequired_IEsVa
     switch (v.*) {
         .none => {},
         .ng_ra_nnode_ue_xn_apid => |payload| {
-            try root.encode_NG_RANnodeUEXnAPID(b, payload);
+            try internal.encode_NG_RANnodeUEXnAPID(b, payload);
         },
         .cause => |payload| {
-            try root.encode_Cause(b, payload);
+            try internal.encode_Cause(b, payload);
         },
         .pdcp_change_indication => |payload| {
-            try root.encode_PDCPChangeIndication(b, payload);
+            try internal.encode_PDCPChangeIndication(b, payload);
         },
         .pdu_session_to_be_modified_sn_mod_required => |payload| {
-            try root.encode_PDUSessionToBeModifiedSNModRequired(b, payload);
+            try internal.encode_PDUSessionToBeModifiedSNModRequired(b, payload);
         },
         .pdu_session_to_be_released_sn_mod_required => |payload| {
-            try root.encode_PDUSessionToBeReleasedSNModRequired(b, payload);
+            try internal.encode_PDUSessionToBeReleasedSNModRequired(b, payload);
         },
         .octet_string => |payload| {
             try b.encodeOctetString(payload, 0, -1);
         },
         .drb_list => |payload| {
-            try root.encode_DRB_List(b, payload);
+            try internal.encode_DRB_List(b, payload);
         },
         .drb_number => |payload| {
-            try root.encode_DRB_Number(b, payload);
+            try internal.encode_DRB_Number(b, payload);
         },
         .target_cgi => |payload| {
-            try root.encode_Target_CGI(b, payload);
+            try internal.encode_Target_CGI(b, payload);
         },
         .mr_dc_resource_coordination_info => |payload| {
-            try root.encode_MR_DC_ResourceCoordinationInfo(b, payload);
+            try internal.encode_MR_DC_ResourceCoordinationInfo(b, payload);
         },
         .rrc_config_indication => |payload| {
-            try root.encode_RRCConfigIndication(b, payload);
+            try internal.encode_RRCConfigIndication(b, payload);
         },
         .available_fast_mcg_recovery_via_srb3 => |payload| {
-            try root.encode_AvailableFastMCGRecoveryViaSRB3(b, payload);
+            try internal.encode_AvailableFastMCGRecoveryViaSRB3(b, payload);
         },
         .release_fast_mcg_recovery_via_srb3 => |payload| {
-            try root.encode_ReleaseFastMCGRecoveryViaSRB3(b, payload);
+            try internal.encode_ReleaseFastMCGRecoveryViaSRB3(b, payload);
         },
         .scg_indicator => |payload| {
-            try root.encode_SCGIndicator(b, payload);
+            try internal.encode_SCGIndicator(b, payload);
         },
         .scgue_history_information => |payload| {
-            try root.encode_SCGUEHistoryInformation(b, payload);
+            try internal.encode_SCGUEHistoryInformation(b, payload);
         },
         .scg_activation_request => |payload| {
-            try root.encode_SCGActivationRequest(b, payload);
+            try internal.encode_SCGActivationRequest(b, payload);
         },
         .cpac_information_mod_required => |payload| {
-            try root.encode_CPACInformationModRequired(b, payload);
+            try internal.encode_CPACInformationModRequired(b, payload);
         },
         .sc_greconfig_notification => |payload| {
-            try root.encode_SCGreconfigNotification(b, payload);
+            try internal.encode_SCGreconfigNotification(b, payload);
         },
         .spr_availability => |payload| {
-            try root.encode_SPRAvailability(b, payload);
+            try internal.encode_SPRAvailability(b, payload);
         },
         .qmc_coordination_request => |payload| {
-            try root.encode_QMCCoordinationRequest(b, payload);
+            try internal.encode_QMCCoordinationRequest(b, payload);
         },
         .s_cpac_request => |payload| {
-            try root.encode_S_CPAC_Request(b, payload);
+            try internal.encode_S_CPAC_Request(b, payload);
         },
         .pdu_sessions_list_to_be_released_up_error => |payload| {
-            try root.encode_PDUSessionsListToBeReleased_UPError(b, payload);
+            try internal.encode_PDUSessionsListToBeReleased_UPError(b, payload);
         },
         .ltmps_cell_information_update_required => |payload| {
-            try root.encode_LTMPSCellInformation_UpdateRequired(b, payload);
+            try internal.encode_LTMPSCellInformation_UpdateRequired(b, payload);
         },
     }
 }
@@ -160,7 +178,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SNodeModificationRequired_I
         0 => {
             if (b.encoding == .aper) b.alignToByte();
             var val_tmp: root.NG_RANnodeUEXnAPID = undefined;
-            val_tmp = try root.decode_NG_RANnodeUEXnAPID(b);
+            val_tmp = try internal.decode_NG_RANnodeUEXnAPID(b);
             const ptr = try b.create(root.NG_RANnodeUEXnAPID);
             ptr.* = val_tmp;
             return .{ .ng_ra_nnode_ue_xn_apid = ptr };
@@ -168,7 +186,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SNodeModificationRequired_I
         1 => {
             if (b.encoding == .aper) b.alignToByte();
             var val_tmp: root.Cause = undefined;
-            val_tmp = try root.decode_Cause(b);
+            val_tmp = try internal.decode_Cause(b);
             const ptr = try b.create(root.Cause);
             ptr.* = val_tmp;
             return .{ .cause = ptr };
@@ -176,7 +194,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SNodeModificationRequired_I
         2 => {
             if (b.encoding == .aper) b.alignToByte();
             var val_tmp: root.PDCPChangeIndication = undefined;
-            val_tmp = try root.decode_PDCPChangeIndication(b);
+            val_tmp = try internal.decode_PDCPChangeIndication(b);
             const ptr = try b.create(root.PDCPChangeIndication);
             ptr.* = val_tmp;
             return .{ .pdcp_change_indication = ptr };
@@ -184,7 +202,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SNodeModificationRequired_I
         3 => {
             if (b.encoding == .aper) b.alignToByte();
             var val_tmp: root.PDUSessionToBeModifiedSNModRequired = undefined;
-            val_tmp = try root.decode_PDUSessionToBeModifiedSNModRequired(b);
+            val_tmp = try internal.decode_PDUSessionToBeModifiedSNModRequired(b);
             const ptr = try b.create(root.PDUSessionToBeModifiedSNModRequired);
             ptr.* = val_tmp;
             return .{ .pdu_session_to_be_modified_sn_mod_required = ptr };
@@ -192,7 +210,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SNodeModificationRequired_I
         4 => {
             if (b.encoding == .aper) b.alignToByte();
             var val_tmp: root.PDUSessionToBeReleasedSNModRequired = undefined;
-            val_tmp = try root.decode_PDUSessionToBeReleasedSNModRequired(b);
+            val_tmp = try internal.decode_PDUSessionToBeReleasedSNModRequired(b);
             const ptr = try b.create(root.PDUSessionToBeReleasedSNModRequired);
             ptr.* = val_tmp;
             return .{ .pdu_session_to_be_released_sn_mod_required = ptr };
@@ -203,7 +221,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SNodeModificationRequired_I
         6 => {
             if (b.encoding == .aper) b.alignToByte();
             var val_tmp: root.DRB_List = undefined;
-            val_tmp = try root.decode_DRB_List(b);
+            val_tmp = try internal.decode_DRB_List(b);
             const ptr = try b.create(root.DRB_List);
             ptr.* = val_tmp;
             return .{ .drb_list = ptr };
@@ -211,7 +229,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SNodeModificationRequired_I
         7 => {
             if (b.encoding == .aper) b.alignToByte();
             var val_tmp: root.DRB_Number = undefined;
-            val_tmp = try root.decode_DRB_Number(b);
+            val_tmp = try internal.decode_DRB_Number(b);
             const ptr = try b.create(root.DRB_Number);
             ptr.* = val_tmp;
             return .{ .drb_number = ptr };
@@ -219,7 +237,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SNodeModificationRequired_I
         8 => {
             if (b.encoding == .aper) b.alignToByte();
             var val_tmp: root.Target_CGI = undefined;
-            val_tmp = try root.decode_Target_CGI(b);
+            val_tmp = try internal.decode_Target_CGI(b);
             const ptr = try b.create(root.Target_CGI);
             ptr.* = val_tmp;
             return .{ .target_cgi = ptr };
@@ -227,7 +245,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SNodeModificationRequired_I
         9 => {
             if (b.encoding == .aper) b.alignToByte();
             var val_tmp: root.MR_DC_ResourceCoordinationInfo = undefined;
-            val_tmp = try root.decode_MR_DC_ResourceCoordinationInfo(b);
+            val_tmp = try internal.decode_MR_DC_ResourceCoordinationInfo(b);
             const ptr = try b.create(root.MR_DC_ResourceCoordinationInfo);
             ptr.* = val_tmp;
             return .{ .mr_dc_resource_coordination_info = ptr };
@@ -235,7 +253,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SNodeModificationRequired_I
         10 => {
             if (b.encoding == .aper) b.alignToByte();
             var val_tmp: root.RRCConfigIndication = undefined;
-            val_tmp = try root.decode_RRCConfigIndication(b);
+            val_tmp = try internal.decode_RRCConfigIndication(b);
             const ptr = try b.create(root.RRCConfigIndication);
             ptr.* = val_tmp;
             return .{ .rrc_config_indication = ptr };
@@ -243,7 +261,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SNodeModificationRequired_I
         11 => {
             if (b.encoding == .aper) b.alignToByte();
             var val_tmp: root.AvailableFastMCGRecoveryViaSRB3 = undefined;
-            val_tmp = try root.decode_AvailableFastMCGRecoveryViaSRB3(b);
+            val_tmp = try internal.decode_AvailableFastMCGRecoveryViaSRB3(b);
             const ptr = try b.create(root.AvailableFastMCGRecoveryViaSRB3);
             ptr.* = val_tmp;
             return .{ .available_fast_mcg_recovery_via_srb3 = ptr };
@@ -251,7 +269,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SNodeModificationRequired_I
         12 => {
             if (b.encoding == .aper) b.alignToByte();
             var val_tmp: root.ReleaseFastMCGRecoveryViaSRB3 = undefined;
-            val_tmp = try root.decode_ReleaseFastMCGRecoveryViaSRB3(b);
+            val_tmp = try internal.decode_ReleaseFastMCGRecoveryViaSRB3(b);
             const ptr = try b.create(root.ReleaseFastMCGRecoveryViaSRB3);
             ptr.* = val_tmp;
             return .{ .release_fast_mcg_recovery_via_srb3 = ptr };
@@ -259,7 +277,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SNodeModificationRequired_I
         13 => {
             if (b.encoding == .aper) b.alignToByte();
             var val_tmp: root.SCGIndicator = undefined;
-            val_tmp = try root.decode_SCGIndicator(b);
+            val_tmp = try internal.decode_SCGIndicator(b);
             const ptr = try b.create(root.SCGIndicator);
             ptr.* = val_tmp;
             return .{ .scg_indicator = ptr };
@@ -267,7 +285,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SNodeModificationRequired_I
         14 => {
             if (b.encoding == .aper) b.alignToByte();
             var val_tmp: root.SCGUEHistoryInformation = undefined;
-            val_tmp = try root.decode_SCGUEHistoryInformation(b);
+            val_tmp = try internal.decode_SCGUEHistoryInformation(b);
             const ptr = try b.create(root.SCGUEHistoryInformation);
             ptr.* = val_tmp;
             return .{ .scgue_history_information = ptr };
@@ -275,7 +293,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SNodeModificationRequired_I
         15 => {
             if (b.encoding == .aper) b.alignToByte();
             var val_tmp: root.SCGActivationRequest = undefined;
-            val_tmp = try root.decode_SCGActivationRequest(b);
+            val_tmp = try internal.decode_SCGActivationRequest(b);
             const ptr = try b.create(root.SCGActivationRequest);
             ptr.* = val_tmp;
             return .{ .scg_activation_request = ptr };
@@ -283,7 +301,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SNodeModificationRequired_I
         16 => {
             if (b.encoding == .aper) b.alignToByte();
             var val_tmp: root.CPACInformationModRequired = undefined;
-            val_tmp = try root.decode_CPACInformationModRequired(b);
+            val_tmp = try internal.decode_CPACInformationModRequired(b);
             const ptr = try b.create(root.CPACInformationModRequired);
             ptr.* = val_tmp;
             return .{ .cpac_information_mod_required = ptr };
@@ -291,7 +309,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SNodeModificationRequired_I
         17 => {
             if (b.encoding == .aper) b.alignToByte();
             var val_tmp: root.SCGreconfigNotification = undefined;
-            val_tmp = try root.decode_SCGreconfigNotification(b);
+            val_tmp = try internal.decode_SCGreconfigNotification(b);
             const ptr = try b.create(root.SCGreconfigNotification);
             ptr.* = val_tmp;
             return .{ .sc_greconfig_notification = ptr };
@@ -299,7 +317,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SNodeModificationRequired_I
         18 => {
             if (b.encoding == .aper) b.alignToByte();
             var val_tmp: root.SPRAvailability = undefined;
-            val_tmp = try root.decode_SPRAvailability(b);
+            val_tmp = try internal.decode_SPRAvailability(b);
             const ptr = try b.create(root.SPRAvailability);
             ptr.* = val_tmp;
             return .{ .spr_availability = ptr };
@@ -307,7 +325,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SNodeModificationRequired_I
         19 => {
             if (b.encoding == .aper) b.alignToByte();
             var val_tmp: root.QMCCoordinationRequest = undefined;
-            val_tmp = try root.decode_QMCCoordinationRequest(b);
+            val_tmp = try internal.decode_QMCCoordinationRequest(b);
             const ptr = try b.create(root.QMCCoordinationRequest);
             ptr.* = val_tmp;
             return .{ .qmc_coordination_request = ptr };
@@ -315,7 +333,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SNodeModificationRequired_I
         20 => {
             if (b.encoding == .aper) b.alignToByte();
             var val_tmp: root.S_CPAC_Request = undefined;
-            val_tmp = try root.decode_S_CPAC_Request(b);
+            val_tmp = try internal.decode_S_CPAC_Request(b);
             const ptr = try b.create(root.S_CPAC_Request);
             ptr.* = val_tmp;
             return .{ .s_cpac_request = ptr };
@@ -323,7 +341,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SNodeModificationRequired_I
         21 => {
             if (b.encoding == .aper) b.alignToByte();
             var val_tmp: root.PDUSessionsListToBeReleased_UPError = undefined;
-            val_tmp = try root.decode_PDUSessionsListToBeReleased_UPError(b);
+            val_tmp = try internal.decode_PDUSessionsListToBeReleased_UPError(b);
             const ptr = try b.create(root.PDUSessionsListToBeReleased_UPError);
             ptr.* = val_tmp;
             return .{ .pdu_sessions_list_to_be_released_up_error = ptr };
@@ -331,7 +349,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SNodeModificationRequired_I
         22 => {
             if (b.encoding == .aper) b.alignToByte();
             var val_tmp: root.LTMPSCellInformation_UpdateRequired = undefined;
-            val_tmp = try root.decode_LTMPSCellInformation_UpdateRequired(b);
+            val_tmp = try internal.decode_LTMPSCellInformation_UpdateRequired(b);
             const ptr = try b.create(root.LTMPSCellInformation_UpdateRequired);
             ptr.* = val_tmp;
             return .{ .ltmps_cell_information_update_required = ptr };

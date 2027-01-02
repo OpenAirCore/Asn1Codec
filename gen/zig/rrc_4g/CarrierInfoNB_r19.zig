@@ -3,38 +3,59 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
+
+pub const CarrierInfoNB_r19_CarrierFreqOffset_r19 = enum(i64) { v_10 = 0, v_9 = 1, v_8 = 2, v_7 = 3, v_6 = 4, v_5 = 5, v_4 = 6, v_3 = 7, v_2 = 8, v_1 = 9, v_0dot5 = 10, v0 = 11, v1 = 12, v2 = 13, v3 = 14, v4 = 15, v5 = 16, v6 = 17, v7 = 18, v8 = 19, v9 = 20, };
 
 // CarrierInfoNB_r19 is a SEQUENCE type
 pub const CarrierInfoNB_r19 = struct {
     carrier_freq_r19: root.ARFCN_ValueEUTRA_r9 = 0,
-    carrier_freq_offset_r19: i64 = 0,
+    carrier_freq_offset_r19: CarrierInfoNB_r19_CarrierFreqOffset_r19 = @as(CarrierInfoNB_r19_CarrierFreqOffset_r19, .v_10),
     sat_assistance_info_list_r19: []root.SatelliteId_r18 = &.{},
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const CarrierInfoNB_r19) runtime.Error!void {
     b.setPath("CarrierInfoNB_r19");
     b.setPath("CarrierInfoNB_r19.carrierFreq-r19");
-    try root.encode_ARFCN_ValueEUTRA_r9(b, &v.carrier_freq_r19);
+    try internal.encode_ARFCN_ValueEUTRA_r9(b, &v.carrier_freq_r19);
     b.setPath("CarrierInfoNB_r19.carrierFreqOffset-r19");
-    try b.encodeEnumerated(@as(i64, v.carrier_freq_offset_r19), 21);
+    const _enum_int_86: i64 = @intFromEnum(v.carrier_freq_offset_r19);
+    try b.encodeEnumerated(_enum_int_86, 21);
     b.setPath("CarrierInfoNB_r19.satAssistanceInfoList-r19");
-    try runtime.encodeList(b, root.SatelliteId_r18, v.sat_assistance_info_list_r19, 1, 4, false, root.encode_SatelliteId_r18);
+    try runtime.encodeList(b, root.SatelliteId_r18, v.sat_assistance_info_list_r19, 1, 4, false, internal.encode_SatelliteId_r18);
 }
 
 pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!CarrierInfoNB_r19 {
@@ -43,11 +64,11 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!CarrierInfoNB_r19 {
     b.setPath("CarrierInfoNB_r19");
     var v: CarrierInfoNB_r19 = .{};
     b.setPath("CarrierInfoNB_r19.carrierFreq-r19");
-    v.carrier_freq_r19 = try root.decode_ARFCN_ValueEUTRA_r9(b);
+    v.carrier_freq_r19 = try internal.decode_ARFCN_ValueEUTRA_r9(b);
     b.setPath("CarrierInfoNB_r19.carrierFreqOffset-r19");
-    v.carrier_freq_offset_r19 = try b.decodeEnumerated(21);
+    v.carrier_freq_offset_r19 = @enumFromInt(try b.decodeEnumerated(21));
     b.setPath("CarrierInfoNB_r19.satAssistanceInfoList-r19");
-    v.sat_assistance_info_list_r19 = try runtime.decodeList(b, root.SatelliteId_r18, 1, 4, false, root.decode_SatelliteId_r18);
+    v.sat_assistance_info_list_r19 = try runtime.decodeList(b, root.SatelliteId_r18, 1, 4, false, internal.decode_SatelliteId_r18);
     return v;
 }
 

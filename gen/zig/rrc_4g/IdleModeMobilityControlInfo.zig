@@ -3,6 +3,9 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
+
+pub const IdleModeMobilityControlInfo_T320 = enum(i64) { min5 = 0, min10 = 1, min20 = 2, min30 = 3, min60 = 4, min120 = 5, min180 = 6, spare1 = 7, };
 
 // IdleModeMobilityControlInfo is a SEQUENCE type
 pub const IdleModeMobilityControlInfo = struct {
@@ -12,7 +15,7 @@ pub const IdleModeMobilityControlInfo = struct {
     freq_priority_list_utra_tdd: ?root.FreqPriorityListUTRA_TDD = null,
     band_class_priority_list_hrpd: ?root.BandClassPriorityListHRPD = null,
     band_class_priority_list1_xrtt: ?root.BandClassPriorityList1XRTT = null,
-    t320: ?i64 = null,
+    t320: ?IdleModeMobilityControlInfo_T320 = null,
     freq_priority_list_ext_eutra_r12: ?root.FreqPriorityListExtEUTRA_r12 = null,
     freq_priority_list_eutra_v1310: ?root.FreqPriorityListEUTRA_v1310 = null,
     freq_priority_list_ext_eutra_v1310: ?root.FreqPriorityListExtEUTRA_v1310 = null,
@@ -21,20 +24,37 @@ pub const IdleModeMobilityControlInfo = struct {
     unknown_extension_raw: runtime.BitString = .{},
     pub fn useTypedExtensions(self: *@This()) void { self.unknown_extension_raw = .{}; }
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
@@ -57,49 +77,50 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const IdleModeMobilityControlInfo) ru
         b.setPath("IdleModeMobilityControlInfo.freqPriorityListEUTRA");
         if (v.freq_priority_list_eutra) |*val| {
             runtime.ignore(val);
-            try root.encode_FreqPriorityListEUTRA(b, &val.*);
+            try internal.encode_FreqPriorityListEUTRA(b, &val.*);
         }
     }
     if (v.freq_priority_list_geran != null) {
         b.setPath("IdleModeMobilityControlInfo.freqPriorityListGERAN");
         if (v.freq_priority_list_geran) |*val| {
             runtime.ignore(val);
-            try root.encode_FreqsPriorityListGERAN(b, &val.*);
+            try internal.encode_FreqsPriorityListGERAN(b, &val.*);
         }
     }
     if (v.freq_priority_list_utra_fdd != null) {
         b.setPath("IdleModeMobilityControlInfo.freqPriorityListUTRA-FDD");
         if (v.freq_priority_list_utra_fdd) |*val| {
             runtime.ignore(val);
-            try root.encode_FreqPriorityListUTRA_FDD(b, &val.*);
+            try internal.encode_FreqPriorityListUTRA_FDD(b, &val.*);
         }
     }
     if (v.freq_priority_list_utra_tdd != null) {
         b.setPath("IdleModeMobilityControlInfo.freqPriorityListUTRA-TDD");
         if (v.freq_priority_list_utra_tdd) |*val| {
             runtime.ignore(val);
-            try root.encode_FreqPriorityListUTRA_TDD(b, &val.*);
+            try internal.encode_FreqPriorityListUTRA_TDD(b, &val.*);
         }
     }
     if (v.band_class_priority_list_hrpd != null) {
         b.setPath("IdleModeMobilityControlInfo.bandClassPriorityListHRPD");
         if (v.band_class_priority_list_hrpd) |*val| {
             runtime.ignore(val);
-            try root.encode_BandClassPriorityListHRPD(b, &val.*);
+            try internal.encode_BandClassPriorityListHRPD(b, &val.*);
         }
     }
     if (v.band_class_priority_list1_xrtt != null) {
         b.setPath("IdleModeMobilityControlInfo.bandClassPriorityList1XRTT");
         if (v.band_class_priority_list1_xrtt) |*val| {
             runtime.ignore(val);
-            try root.encode_BandClassPriorityList1XRTT(b, &val.*);
+            try internal.encode_BandClassPriorityList1XRTT(b, &val.*);
         }
     }
     if (v.t320 != null) {
         b.setPath("IdleModeMobilityControlInfo.t320");
         if (v.t320) |*val| {
             runtime.ignore(val);
-            try b.encodeEnumerated(@as(i64, val.*), 8);
+            const _enum_int_82: i64 = @intFromEnum(val.*);
+            try b.encodeEnumerated(_enum_int_82, 8);
         }
     }
     if (has_extensions) {
@@ -129,7 +150,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const IdleModeMobilityControlInfo) ru
                 group_payload_0.setPath("IdleModeMobilityControlInfo.freqPriorityListExtEUTRA-r12");
                 if (v.freq_priority_list_ext_eutra_r12) |*val| {
                     runtime.ignore(val);
-                    try root.encode_FreqPriorityListExtEUTRA_r12(group_payload_0, &val.*);
+                    try internal.encode_FreqPriorityListExtEUTRA_r12(group_payload_0, &val.*);
                 }
             }
             const _group_bytes = group_payload_0.bytes();
@@ -151,14 +172,14 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const IdleModeMobilityControlInfo) ru
                 group_payload_1.setPath("IdleModeMobilityControlInfo.freqPriorityListEUTRA-v1310");
                 if (v.freq_priority_list_eutra_v1310) |*val| {
                     runtime.ignore(val);
-                    try root.encode_FreqPriorityListEUTRA_v1310(group_payload_1, &val.*);
+                    try internal.encode_FreqPriorityListEUTRA_v1310(group_payload_1, &val.*);
                 }
             }
             if (v.freq_priority_list_ext_eutra_v1310 != null) {
                 group_payload_1.setPath("IdleModeMobilityControlInfo.freqPriorityListExtEUTRA-v1310");
                 if (v.freq_priority_list_ext_eutra_v1310) |*val| {
                     runtime.ignore(val);
-                    try root.encode_FreqPriorityListExtEUTRA_v1310(group_payload_1, &val.*);
+                    try internal.encode_FreqPriorityListExtEUTRA_v1310(group_payload_1, &val.*);
                 }
             }
             const _group_bytes = group_payload_1.bytes();
@@ -179,7 +200,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const IdleModeMobilityControlInfo) ru
                 group_payload_2.setPath("IdleModeMobilityControlInfo.freqPriorityListNR-r15");
                 if (v.freq_priority_list_nr_r15) |*val| {
                     runtime.ignore(val);
-                    try root.encode_FreqPriorityListNR_r15(group_payload_2, &val.*);
+                    try internal.encode_FreqPriorityListNR_r15(group_payload_2, &val.*);
                 }
             }
             const _group_bytes = group_payload_2.bytes();
@@ -216,43 +237,43 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!IdleModeMobilityControlInfo
     const _p_6 = try b.decodeBoolean();
     if (_p_0) {
         b.setPath("IdleModeMobilityControlInfo.freqPriorityListEUTRA");
-        v.freq_priority_list_eutra = try root.decode_FreqPriorityListEUTRA(b);
+        v.freq_priority_list_eutra = try internal.decode_FreqPriorityListEUTRA(b);
     } else {
         v.freq_priority_list_eutra = null;
     }
     if (_p_1) {
         b.setPath("IdleModeMobilityControlInfo.freqPriorityListGERAN");
-        v.freq_priority_list_geran = try root.decode_FreqsPriorityListGERAN(b);
+        v.freq_priority_list_geran = try internal.decode_FreqsPriorityListGERAN(b);
     } else {
         v.freq_priority_list_geran = null;
     }
     if (_p_2) {
         b.setPath("IdleModeMobilityControlInfo.freqPriorityListUTRA-FDD");
-        v.freq_priority_list_utra_fdd = try root.decode_FreqPriorityListUTRA_FDD(b);
+        v.freq_priority_list_utra_fdd = try internal.decode_FreqPriorityListUTRA_FDD(b);
     } else {
         v.freq_priority_list_utra_fdd = null;
     }
     if (_p_3) {
         b.setPath("IdleModeMobilityControlInfo.freqPriorityListUTRA-TDD");
-        v.freq_priority_list_utra_tdd = try root.decode_FreqPriorityListUTRA_TDD(b);
+        v.freq_priority_list_utra_tdd = try internal.decode_FreqPriorityListUTRA_TDD(b);
     } else {
         v.freq_priority_list_utra_tdd = null;
     }
     if (_p_4) {
         b.setPath("IdleModeMobilityControlInfo.bandClassPriorityListHRPD");
-        v.band_class_priority_list_hrpd = try root.decode_BandClassPriorityListHRPD(b);
+        v.band_class_priority_list_hrpd = try internal.decode_BandClassPriorityListHRPD(b);
     } else {
         v.band_class_priority_list_hrpd = null;
     }
     if (_p_5) {
         b.setPath("IdleModeMobilityControlInfo.bandClassPriorityList1XRTT");
-        v.band_class_priority_list1_xrtt = try root.decode_BandClassPriorityList1XRTT(b);
+        v.band_class_priority_list1_xrtt = try internal.decode_BandClassPriorityList1XRTT(b);
     } else {
         v.band_class_priority_list1_xrtt = null;
     }
     if (_p_6) {
         b.setPath("IdleModeMobilityControlInfo.t320");
-        v.t320 = try b.decodeEnumerated(8);
+        v.t320 = @enumFromInt(try b.decodeEnumerated(8));
     } else {
         v.t320 = null;
     }
@@ -286,7 +307,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!IdleModeMobilityControlInfo
                     const p_0 = try payload.decodeBoolean();
                     if (p_0) {
                         payload.setPath("IdleModeMobilityControlInfo.freqPriorityListExtEUTRA-r12");
-                        v.freq_priority_list_ext_eutra_r12 = try root.decode_FreqPriorityListExtEUTRA_r12(payload);
+                        v.freq_priority_list_ext_eutra_r12 = try internal.decode_FreqPriorityListExtEUTRA_r12(payload);
                     } else {
                         v.freq_priority_list_ext_eutra_r12 = null;
                     }
@@ -296,13 +317,13 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!IdleModeMobilityControlInfo
                     const p_1 = try payload.decodeBoolean();
                     if (p_0) {
                         payload.setPath("IdleModeMobilityControlInfo.freqPriorityListEUTRA-v1310");
-                        v.freq_priority_list_eutra_v1310 = try root.decode_FreqPriorityListEUTRA_v1310(payload);
+                        v.freq_priority_list_eutra_v1310 = try internal.decode_FreqPriorityListEUTRA_v1310(payload);
                     } else {
                         v.freq_priority_list_eutra_v1310 = null;
                     }
                     if (p_1) {
                         payload.setPath("IdleModeMobilityControlInfo.freqPriorityListExtEUTRA-v1310");
-                        v.freq_priority_list_ext_eutra_v1310 = try root.decode_FreqPriorityListExtEUTRA_v1310(payload);
+                        v.freq_priority_list_ext_eutra_v1310 = try internal.decode_FreqPriorityListExtEUTRA_v1310(payload);
                     } else {
                         v.freq_priority_list_ext_eutra_v1310 = null;
                     }
@@ -311,7 +332,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!IdleModeMobilityControlInfo
                     const p_0 = try payload.decodeBoolean();
                     if (p_0) {
                         payload.setPath("IdleModeMobilityControlInfo.freqPriorityListNR-r15");
-                        v.freq_priority_list_nr_r15 = try root.decode_FreqPriorityListNR_r15(payload);
+                        v.freq_priority_list_nr_r15 = try internal.decode_FreqPriorityListNR_r15(payload);
                     } else {
                         v.freq_priority_list_nr_r15 = null;
                     }

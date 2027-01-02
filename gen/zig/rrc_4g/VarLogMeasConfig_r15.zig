@@ -3,31 +3,49 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // VarLogMeasConfig_r15 is a SEQUENCE type
 pub const VarLogMeasConfig_r15 = struct {
     area_configuration_r10: ?root.AreaConfiguration_r10 = null,
     area_configuration_v1130: ?root.AreaConfiguration_v1130 = null,
-    logging_duration_r10: root.LoggingDuration_r10 = 0,
-    logging_interval_r10: root.LoggingInterval_r10 = 0,
+    logging_duration_r10: root.LoggingDuration_r10 = @as(root.LoggingDuration_r10, .min10),
+    logging_interval_r10: root.LoggingInterval_r10 = @as(root.LoggingInterval_r10, .ms1280),
     target_mbsfn_area_list_r12: ?root.TargetMBSFN_AreaList_r12 = null,
     bt_name_list_r15: ?root.BT_NameList_r15 = null,
     wlan_name_list_r15: ?root.WLAN_NameList_r15 = null,
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
@@ -42,39 +60,39 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const VarLogMeasConfig_r15) runtime.E
         b.setPath("VarLogMeasConfig_r15.areaConfiguration-r10");
         if (v.area_configuration_r10) |*val| {
             runtime.ignore(val);
-            try root.encode_AreaConfiguration_r10(b, &val.*);
+            try internal.encode_AreaConfiguration_r10(b, &val.*);
         }
     }
     if (v.area_configuration_v1130 != null) {
         b.setPath("VarLogMeasConfig_r15.areaConfiguration-v1130");
         if (v.area_configuration_v1130) |*val| {
             runtime.ignore(val);
-            try root.encode_AreaConfiguration_v1130(b, &val.*);
+            try internal.encode_AreaConfiguration_v1130(b, &val.*);
         }
     }
     b.setPath("VarLogMeasConfig_r15.loggingDuration-r10");
-    try root.encode_LoggingDuration_r10(b, &v.logging_duration_r10);
+    try internal.encode_LoggingDuration_r10(b, &v.logging_duration_r10);
     b.setPath("VarLogMeasConfig_r15.loggingInterval-r10");
-    try root.encode_LoggingInterval_r10(b, &v.logging_interval_r10);
+    try internal.encode_LoggingInterval_r10(b, &v.logging_interval_r10);
     if (v.target_mbsfn_area_list_r12 != null) {
         b.setPath("VarLogMeasConfig_r15.targetMBSFN-AreaList-r12");
         if (v.target_mbsfn_area_list_r12) |*val| {
             runtime.ignore(val);
-            try root.encode_TargetMBSFN_AreaList_r12(b, &val.*);
+            try internal.encode_TargetMBSFN_AreaList_r12(b, &val.*);
         }
     }
     if (v.bt_name_list_r15 != null) {
         b.setPath("VarLogMeasConfig_r15.bt-NameList-r15");
         if (v.bt_name_list_r15) |*val| {
             runtime.ignore(val);
-            try root.encode_BT_NameList_r15(b, &val.*);
+            try internal.encode_BT_NameList_r15(b, &val.*);
         }
     }
     if (v.wlan_name_list_r15 != null) {
         b.setPath("VarLogMeasConfig_r15.wlan-NameList-r15");
         if (v.wlan_name_list_r15) |*val| {
             runtime.ignore(val);
-            try root.encode_WLAN_NameList_r15(b, &val.*);
+            try internal.encode_WLAN_NameList_r15(b, &val.*);
         }
     }
 }
@@ -91,35 +109,35 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!VarLogMeasConfig_r15 {
     const _p_6 = try b.decodeBoolean();
     if (_p_0) {
         b.setPath("VarLogMeasConfig_r15.areaConfiguration-r10");
-        v.area_configuration_r10 = try root.decode_AreaConfiguration_r10(b);
+        v.area_configuration_r10 = try internal.decode_AreaConfiguration_r10(b);
     } else {
         v.area_configuration_r10 = null;
     }
     if (_p_1) {
         b.setPath("VarLogMeasConfig_r15.areaConfiguration-v1130");
-        v.area_configuration_v1130 = try root.decode_AreaConfiguration_v1130(b);
+        v.area_configuration_v1130 = try internal.decode_AreaConfiguration_v1130(b);
     } else {
         v.area_configuration_v1130 = null;
     }
     b.setPath("VarLogMeasConfig_r15.loggingDuration-r10");
-    v.logging_duration_r10 = try root.decode_LoggingDuration_r10(b);
+    v.logging_duration_r10 = try internal.decode_LoggingDuration_r10(b);
     b.setPath("VarLogMeasConfig_r15.loggingInterval-r10");
-    v.logging_interval_r10 = try root.decode_LoggingInterval_r10(b);
+    v.logging_interval_r10 = try internal.decode_LoggingInterval_r10(b);
     if (_p_4) {
         b.setPath("VarLogMeasConfig_r15.targetMBSFN-AreaList-r12");
-        v.target_mbsfn_area_list_r12 = try root.decode_TargetMBSFN_AreaList_r12(b);
+        v.target_mbsfn_area_list_r12 = try internal.decode_TargetMBSFN_AreaList_r12(b);
     } else {
         v.target_mbsfn_area_list_r12 = null;
     }
     if (_p_5) {
         b.setPath("VarLogMeasConfig_r15.bt-NameList-r15");
-        v.bt_name_list_r15 = try root.decode_BT_NameList_r15(b);
+        v.bt_name_list_r15 = try internal.decode_BT_NameList_r15(b);
     } else {
         v.bt_name_list_r15 = null;
     }
     if (_p_6) {
         b.setPath("VarLogMeasConfig_r15.wlan-NameList-r15");
-        v.wlan_name_list_r15 = try root.decode_WLAN_NameList_r15(b);
+        v.wlan_name_list_r15 = try internal.decode_WLAN_NameList_r15(b);
     } else {
         v.wlan_name_list_r15 = null;
     }

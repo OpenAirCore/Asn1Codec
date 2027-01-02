@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // DRBsToBeModifiedList_ModificationResponse_SNterminated_Item_ExtIEsValue is a CHOICE type for DRBsToBeModifiedList_ModificationResponse_SNterminated_Item_ExtIEs values
 pub const DRBsToBeModifiedList_ModificationResponse_SNterminated_Item_ExtIEsValue = union(enum) {
@@ -16,20 +17,37 @@ pub const DRBsToBeModifiedList_ModificationResponse_SNterminated_Item_ExtIEsValu
     ps_ibased_sd_udiscard_ul: *root.PSIbasedSDUdiscardUL,
     ps_ibased_sd_udiscard_dl: *root.PSIbasedSDUdiscardDL,
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
@@ -50,28 +68,28 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const DRBsToBeModifiedList_Modificati
     switch (v.*) {
         .none => {},
         .additional_pdcp_duplication_tnl_list => |payload| {
-            try root.encode_Additional_PDCP_Duplication_TNL_List(b, payload);
+            try internal.encode_Additional_PDCP_Duplication_TNL_List(b, payload);
         },
         .rlc_duplication_information => |payload| {
-            try root.encode_RLCDuplicationInformation(b, payload);
+            try internal.encode_RLCDuplicationInformation(b, payload);
         },
         .up_transport_parameters => |payload| {
-            try root.encode_UPTransportParameters(b, payload);
+            try internal.encode_UPTransportParameters(b, payload);
         },
         .pdcp_duplication_configuration => |payload| {
-            try root.encode_PDCPDuplicationConfiguration(b, payload);
+            try internal.encode_PDCPDuplicationConfiguration(b, payload);
         },
         .duplication_activation => |payload| {
-            try root.encode_DuplicationActivation(b, payload);
+            try internal.encode_DuplicationActivation(b, payload);
         },
         .ecn_markingor_congestion_information_reporting_status => |payload| {
-            try root.encode_ECNMarkingorCongestionInformationReportingStatus(b, payload);
+            try internal.encode_ECNMarkingorCongestionInformationReportingStatus(b, payload);
         },
         .ps_ibased_sd_udiscard_ul => |payload| {
-            try root.encode_PSIbasedSDUdiscardUL(b, payload);
+            try internal.encode_PSIbasedSDUdiscardUL(b, payload);
         },
         .ps_ibased_sd_udiscard_dl => |payload| {
-            try root.encode_PSIbasedSDUdiscardDL(b, payload);
+            try internal.encode_PSIbasedSDUdiscardDL(b, payload);
         },
     }
 }
@@ -85,7 +103,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!DRBsToBeModifiedList_Modifi
         0 => {
             if (b.encoding == .aper) b.alignToByte();
             var val_tmp: root.Additional_PDCP_Duplication_TNL_List = undefined;
-            val_tmp = try root.decode_Additional_PDCP_Duplication_TNL_List(b);
+            val_tmp = try internal.decode_Additional_PDCP_Duplication_TNL_List(b);
             const ptr = try b.create(root.Additional_PDCP_Duplication_TNL_List);
             ptr.* = val_tmp;
             return .{ .additional_pdcp_duplication_tnl_list = ptr };
@@ -93,7 +111,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!DRBsToBeModifiedList_Modifi
         1 => {
             if (b.encoding == .aper) b.alignToByte();
             var val_tmp: root.RLCDuplicationInformation = undefined;
-            val_tmp = try root.decode_RLCDuplicationInformation(b);
+            val_tmp = try internal.decode_RLCDuplicationInformation(b);
             const ptr = try b.create(root.RLCDuplicationInformation);
             ptr.* = val_tmp;
             return .{ .rlc_duplication_information = ptr };
@@ -101,7 +119,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!DRBsToBeModifiedList_Modifi
         2 => {
             if (b.encoding == .aper) b.alignToByte();
             var val_tmp: root.UPTransportParameters = undefined;
-            val_tmp = try root.decode_UPTransportParameters(b);
+            val_tmp = try internal.decode_UPTransportParameters(b);
             const ptr = try b.create(root.UPTransportParameters);
             ptr.* = val_tmp;
             return .{ .up_transport_parameters = ptr };
@@ -109,7 +127,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!DRBsToBeModifiedList_Modifi
         3 => {
             if (b.encoding == .aper) b.alignToByte();
             var val_tmp: root.PDCPDuplicationConfiguration = undefined;
-            val_tmp = try root.decode_PDCPDuplicationConfiguration(b);
+            val_tmp = try internal.decode_PDCPDuplicationConfiguration(b);
             const ptr = try b.create(root.PDCPDuplicationConfiguration);
             ptr.* = val_tmp;
             return .{ .pdcp_duplication_configuration = ptr };
@@ -117,7 +135,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!DRBsToBeModifiedList_Modifi
         4 => {
             if (b.encoding == .aper) b.alignToByte();
             var val_tmp: root.DuplicationActivation = undefined;
-            val_tmp = try root.decode_DuplicationActivation(b);
+            val_tmp = try internal.decode_DuplicationActivation(b);
             const ptr = try b.create(root.DuplicationActivation);
             ptr.* = val_tmp;
             return .{ .duplication_activation = ptr };
@@ -125,7 +143,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!DRBsToBeModifiedList_Modifi
         5 => {
             if (b.encoding == .aper) b.alignToByte();
             var val_tmp: root.ECNMarkingorCongestionInformationReportingStatus = undefined;
-            val_tmp = try root.decode_ECNMarkingorCongestionInformationReportingStatus(b);
+            val_tmp = try internal.decode_ECNMarkingorCongestionInformationReportingStatus(b);
             const ptr = try b.create(root.ECNMarkingorCongestionInformationReportingStatus);
             ptr.* = val_tmp;
             return .{ .ecn_markingor_congestion_information_reporting_status = ptr };
@@ -133,7 +151,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!DRBsToBeModifiedList_Modifi
         6 => {
             if (b.encoding == .aper) b.alignToByte();
             var val_tmp: root.PSIbasedSDUdiscardUL = undefined;
-            val_tmp = try root.decode_PSIbasedSDUdiscardUL(b);
+            val_tmp = try internal.decode_PSIbasedSDUdiscardUL(b);
             const ptr = try b.create(root.PSIbasedSDUdiscardUL);
             ptr.* = val_tmp;
             return .{ .ps_ibased_sd_udiscard_ul = ptr };
@@ -141,7 +159,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!DRBsToBeModifiedList_Modifi
         7 => {
             if (b.encoding == .aper) b.alignToByte();
             var val_tmp: root.PSIbasedSDUdiscardDL = undefined;
-            val_tmp = try root.decode_PSIbasedSDUdiscardDL(b);
+            val_tmp = try internal.decode_PSIbasedSDUdiscardDL(b);
             const ptr = try b.create(root.PSIbasedSDUdiscardDL);
             ptr.* = val_tmp;
             return .{ .ps_ibased_sd_udiscard_dl = ptr };

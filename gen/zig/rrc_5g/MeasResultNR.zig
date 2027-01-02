@@ -3,33 +3,53 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
+
+pub const MeasResultNR_ChoCandidate_r17 = enum(i64) { true = 0, };
 
 // MeasResultNR is a SEQUENCE type
 pub const MeasResultNR = struct {
     phys_cell_id: ?root.PhysCellId = null,
     meas_result: root.MeasResultNR_MeasResult = .{},
     cgi_info: ?root.CGI_InfoNR = null,
-    cho_candidate_r17: ?i64 = null,
+    cho_candidate_r17: ?MeasResultNR_ChoCandidate_r17 = null,
     cho_config_r17: ?[]root.CondTriggerConfig_r16 = null,
     triggered_event_r17: ?root.MeasResultNR_TriggeredEvent_r17 = null,
     unknown_extension_payloads: []?[]u8 = &.{},
     unknown_extension_raw: runtime.BitString = .{},
     pub fn useTypedExtensions(self: *@This()) void { self.unknown_extension_raw = .{}; }
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
@@ -46,11 +66,11 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const MeasResultNR) runtime.Error!voi
         b.setPath("MeasResultNR.physCellId");
         if (v.phys_cell_id) |*val| {
             runtime.ignore(val);
-            try root.encode_PhysCellId(b, &val.*);
+            try internal.encode_PhysCellId(b, &val.*);
         }
     }
     b.setPath("MeasResultNR.measResult");
-    try root.encode_MeasResultNR_MeasResult(b, &v.meas_result);
+    try internal.encode_MeasResultNR_MeasResult(b, &v.meas_result);
     if (has_extensions) {
         var ext_count: usize = 2;
         if (v.unknown_extension_payloads.len > ext_count) ext_count = v.unknown_extension_payloads.len;
@@ -78,7 +98,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const MeasResultNR) runtime.Error!voi
                 group_payload_0.setPath("MeasResultNR.cgi-Info");
                 if (v.cgi_info) |*val| {
                     runtime.ignore(val);
-                    try root.encode_CGI_InfoNR(group_payload_0, &val.*);
+                    try internal.encode_CGI_InfoNR(group_payload_0, &val.*);
                 }
             }
             const _group_bytes = group_payload_0.bytes();
@@ -101,21 +121,22 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const MeasResultNR) runtime.Error!voi
                 group_payload_1.setPath("MeasResultNR.choCandidate-r17");
                 if (v.cho_candidate_r17) |*val| {
                     runtime.ignore(val);
-                    try group_payload_1.encodeEnumerated(@as(i64, val.*), 1);
+                    const _enum_int_339: i64 = @intFromEnum(val.*);
+                    try group_payload_1.encodeEnumerated(_enum_int_339, 1);
                 }
             }
             if (v.cho_config_r17 != null) {
                 group_payload_1.setPath("MeasResultNR.choConfig-r17");
                 if (v.cho_config_r17) |*val| {
                     runtime.ignore(val);
-                    try runtime.encodeList(group_payload_1, root.CondTriggerConfig_r16, val.*, 1, 2, false, root.encode_CondTriggerConfig_r16);
+                    try runtime.encodeList(group_payload_1, root.CondTriggerConfig_r16, val.*, 1, 2, false, internal.encode_CondTriggerConfig_r16);
                 }
             }
             if (v.triggered_event_r17 != null) {
                 group_payload_1.setPath("MeasResultNR.triggeredEvent-r17");
                 if (v.triggered_event_r17) |*val| {
                     runtime.ignore(val);
-                    try root.encode_MeasResultNR_TriggeredEvent_r17(group_payload_1, &val.*);
+                    try internal.encode_MeasResultNR_TriggeredEvent_r17(group_payload_1, &val.*);
                 }
             }
             const _group_bytes = group_payload_1.bytes();
@@ -146,12 +167,12 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!MeasResultNR {
     const _p_0 = try b.decodeBoolean();
     if (_p_0) {
         b.setPath("MeasResultNR.physCellId");
-        v.phys_cell_id = try root.decode_PhysCellId(b);
+        v.phys_cell_id = try internal.decode_PhysCellId(b);
     } else {
         v.phys_cell_id = null;
     }
     b.setPath("MeasResultNR.measResult");
-    v.meas_result = try root.decode_MeasResultNR_MeasResult(b);
+    v.meas_result = try internal.decode_MeasResultNR_MeasResult(b);
     v.unknown_extension_payloads = &.{};
     v.unknown_extension_raw = .{};
     v.cgi_info = null;
@@ -182,7 +203,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!MeasResultNR {
                     const p_0 = try payload.decodeBoolean();
                     if (p_0) {
                         payload.setPath("MeasResultNR.cgi-Info");
-                        v.cgi_info = try root.decode_CGI_InfoNR(payload);
+                        v.cgi_info = try internal.decode_CGI_InfoNR(payload);
                     } else {
                         v.cgi_info = null;
                     }
@@ -193,19 +214,19 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!MeasResultNR {
                     const p_2 = try payload.decodeBoolean();
                     if (p_0) {
                         payload.setPath("MeasResultNR.choCandidate-r17");
-                        v.cho_candidate_r17 = try payload.decodeEnumerated(1);
+                        v.cho_candidate_r17 = @enumFromInt(try payload.decodeEnumerated(1));
                     } else {
                         v.cho_candidate_r17 = null;
                     }
                     if (p_1) {
                         payload.setPath("MeasResultNR.choConfig-r17");
-                        v.cho_config_r17 = try runtime.decodeList(payload, root.CondTriggerConfig_r16, 1, 2, false, root.decode_CondTriggerConfig_r16);
+                        v.cho_config_r17 = try runtime.decodeList(payload, root.CondTriggerConfig_r16, 1, 2, false, internal.decode_CondTriggerConfig_r16);
                     } else {
                         v.cho_config_r17 = null;
                     }
                     if (p_2) {
                         payload.setPath("MeasResultNR.triggeredEvent-r17");
-                        v.triggered_event_r17 = try root.decode_MeasResultNR_TriggeredEvent_r17(payload);
+                        v.triggered_event_r17 = try internal.decode_MeasResultNR_TriggeredEvent_r17(payload);
                     } else {
                         v.triggered_event_r17 = null;
                     }

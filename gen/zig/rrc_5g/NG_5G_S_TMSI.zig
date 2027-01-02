@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // NG_5G_S_TMSI is a BIT STRING type
 pub const NG_5G_S_TMSI = runtime.BitString;

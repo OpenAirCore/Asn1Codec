@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // ConnEstFailReport_r16 is a SEQUENCE type
 pub const ConnEstFailReport_r16 = struct {
@@ -16,20 +17,37 @@ pub const ConnEstFailReport_r16 = struct {
     unknown_extension_raw: runtime.BitString = .{},
     pub fn useTypedExtensions(self: *@This()) void { self.unknown_extension_raw = .{}; }
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
@@ -39,22 +57,22 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const ConnEstFailReport_r16) runtime.
     try b.encodeBoolean(has_extensions);
     try b.encodeBoolean(v.location_info_r16 != null);
     b.setPath("ConnEstFailReport_r16.measResultFailedCell-r16");
-    try root.encode_MeasResultFailedCell_r16(b, &v.meas_result_failed_cell_r16);
+    try internal.encode_MeasResultFailedCell_r16(b, &v.meas_result_failed_cell_r16);
     if (v.location_info_r16 != null) {
         b.setPath("ConnEstFailReport_r16.locationInfo-r16");
         if (v.location_info_r16) |*val| {
             runtime.ignore(val);
-            try root.encode_LocationInfo_r16(b, &val.*);
+            try internal.encode_LocationInfo_r16(b, &val.*);
         }
     }
     b.setPath("ConnEstFailReport_r16.measResultNeighCells-r16");
-    try root.encode_ConnEstFailReport_r16_MeasResultNeighCells_r16(b, &v.meas_result_neigh_cells_r16);
+    try internal.encode_ConnEstFailReport_r16_MeasResultNeighCells_r16(b, &v.meas_result_neigh_cells_r16);
     b.setPath("ConnEstFailReport_r16.numberOfConnFail-r16");
     try b.encodeConstrainedInt(@as(i64, v.number_of_conn_fail_r16), 1, 8);
     b.setPath("ConnEstFailReport_r16.perRAInfoList-r16");
-    try root.encode_PerRAInfoList_r16(b, &v.per_ra_info_list_r16);
+    try internal.encode_PerRAInfoList_r16(b, &v.per_ra_info_list_r16);
     b.setPath("ConnEstFailReport_r16.timeSinceFailure-r16");
-    try root.encode_TimeSinceFailure_r16(b, &v.time_since_failure_r16);
+    try internal.encode_TimeSinceFailure_r16(b, &v.time_since_failure_r16);
     if (has_extensions) {
         if (v.unknown_extension_raw.bit_len > 0) {
             try b.writeBitStringRaw(v.unknown_extension_raw);
@@ -88,21 +106,21 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!ConnEstFailReport_r16 {
     const has_extensions = try b.decodeBoolean();
     const _p_1 = try b.decodeBoolean();
     b.setPath("ConnEstFailReport_r16.measResultFailedCell-r16");
-    v.meas_result_failed_cell_r16 = try root.decode_MeasResultFailedCell_r16(b);
+    v.meas_result_failed_cell_r16 = try internal.decode_MeasResultFailedCell_r16(b);
     if (_p_1) {
         b.setPath("ConnEstFailReport_r16.locationInfo-r16");
-        v.location_info_r16 = try root.decode_LocationInfo_r16(b);
+        v.location_info_r16 = try internal.decode_LocationInfo_r16(b);
     } else {
         v.location_info_r16 = null;
     }
     b.setPath("ConnEstFailReport_r16.measResultNeighCells-r16");
-    v.meas_result_neigh_cells_r16 = try root.decode_ConnEstFailReport_r16_MeasResultNeighCells_r16(b);
+    v.meas_result_neigh_cells_r16 = try internal.decode_ConnEstFailReport_r16_MeasResultNeighCells_r16(b);
     b.setPath("ConnEstFailReport_r16.numberOfConnFail-r16");
     v.number_of_conn_fail_r16 = try b.decodeConstrainedInt(1, 8);
     b.setPath("ConnEstFailReport_r16.perRAInfoList-r16");
-    v.per_ra_info_list_r16 = try root.decode_PerRAInfoList_r16(b);
+    v.per_ra_info_list_r16 = try internal.decode_PerRAInfoList_r16(b);
     b.setPath("ConnEstFailReport_r16.timeSinceFailure-r16");
-    v.time_since_failure_r16 = try root.decode_TimeSinceFailure_r16(b);
+    v.time_since_failure_r16 = try internal.decode_TimeSinceFailure_r16(b);
     v.unknown_extension_payloads = &.{};
     v.unknown_extension_raw = .{};
     if (has_extensions) {

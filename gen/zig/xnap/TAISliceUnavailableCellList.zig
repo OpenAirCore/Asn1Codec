@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // TAISliceUnavailableCellList is a SEQUENCE OF type
 pub const TAISliceUnavailableCellList = []root.TAISliceUnavailableCellItem;
@@ -11,7 +12,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const TAISliceUnavailableCellList) ru
     b.setPath("TAISliceUnavailableCellList");
     try runtime.encodeList(b, root.TAISliceUnavailableCellItem, v.*, 1, root.maxnoofExtSliceItems, false, struct {
         fn item(enc: *runtime.Encoder, item_val: *const root.TAISliceUnavailableCellItem) runtime.Error!void {
-            try root.encode_TAISliceUnavailableCellItem(enc, &item_val.*);
+            try internal.encode_TAISliceUnavailableCellItem(enc, &item_val.*);
         }
     }.item);
 }
@@ -22,7 +23,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!TAISliceUnavailableCellList
     b.setPath("TAISliceUnavailableCellList");
     return try runtime.decodeList(b, root.TAISliceUnavailableCellItem, 1, root.maxnoofExtSliceItems, false, struct {
         fn item(dec: *runtime.Decoder) runtime.Error!root.TAISliceUnavailableCellItem {
-            return try root.decode_TAISliceUnavailableCellItem(dec);
+            return try internal.decode_TAISliceUnavailableCellItem(dec);
         }
     }.item);
 }

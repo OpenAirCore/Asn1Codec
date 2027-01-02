@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // GNB_CU_UP_Capacity is an INTEGER type
 pub const GNB_CU_UP_Capacity = i64;

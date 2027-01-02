@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // UE_NR_Capability_v1560 is a SEQUENCE type
 pub const UE_NR_Capability_v1560 = struct {
@@ -11,27 +12,44 @@ pub const UE_NR_Capability_v1560 = struct {
     received_filters_raw: ?[]const u8 = null,
     received_filters_raw_decode_error: ?runtime.Error = null,
     non_critical_extension: ?root.UE_NR_Capability_v1570 = null,
-    pub fn setReceivedFiltersRaw(self: *@This(), data: []const u8) runtime.Error!void { self.received_filters_raw = data; self.received_filters = null; }
+    pub fn setReceivedFiltersRaw(self: *@This(), data: []const u8) void { self.received_filters_raw = data; self.received_filters = null; }
     pub fn getReceivedFiltersRaw(self: *const @This()) ?[]const u8 { return self.received_filters_raw; }
     pub fn useReceivedFiltersTyped(self: *@This()) void { self.received_filters_raw = null; self.received_filters_raw_decode_error = null; }
     pub fn ReceivedFiltersDecodeError(self: *const @This()) ?runtime.Error { return self.received_filters_raw_decode_error; }
-    pub fn setContainingRaw(self: *@This(), data: []const u8) runtime.Error!void { return self.setReceivedFiltersRaw(data); }
+    pub fn setContainingRaw(self: *@This(), data: []const u8) void { self.setReceivedFiltersRaw(data); }
     pub fn getContainingRaw(self: *const @This()) ?[]const u8 { return self.getReceivedFiltersRaw(); }
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
@@ -44,7 +62,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const UE_NR_Capability_v1560) runtime
         b.setPath("UE_NR_Capability_v1560.nrdc-Parameters");
         if (v.nrdc_parameters) |*val| {
             runtime.ignore(val);
-            try root.encode_NRDC_Parameters(b, &val.*);
+            try internal.encode_NRDC_Parameters(b, &val.*);
         }
     }
     if ((v.received_filters != null or v.received_filters_raw != null)) {
@@ -54,7 +72,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const UE_NR_Capability_v1560) runtime
         } else if (v.received_filters) |typed_val| {
             var child_received_filters = b.newChild();
             defer child_received_filters.deinit();
-            try root.encode_UECapabilityEnquiry_v1560_IEs(&child_received_filters, typed_val);
+            try internal.encode_UECapabilityEnquiry_v1560_IEs(&child_received_filters, typed_val);
             try b.encodeOctetString(child_received_filters.bytes(), 0, -1);
         } else {
             return b.fail(error.ConstraintViolation);
@@ -64,7 +82,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const UE_NR_Capability_v1560) runtime
         b.setPath("UE_NR_Capability_v1560.nonCriticalExtension");
         if (v.non_critical_extension) |*val| {
             runtime.ignore(val);
-            try root.encode_UE_NR_Capability_v1570(b, &val.*);
+            try internal.encode_UE_NR_Capability_v1570(b, &val.*);
         }
     }
 }
@@ -79,7 +97,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!UE_NR_Capability_v1560 {
     const _p_2 = try b.decodeBoolean();
     if (_p_0) {
         b.setPath("UE_NR_Capability_v1560.nrdc-Parameters");
-        v.nrdc_parameters = try root.decode_NRDC_Parameters(b);
+        v.nrdc_parameters = try internal.decode_NRDC_Parameters(b);
     } else {
         v.nrdc_parameters = null;
     }
@@ -89,7 +107,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!UE_NR_Capability_v1560 {
         v.received_filters_raw = data_received_filters;
         v.received_filters_raw_decode_error = null;
         var payload_received_filters = b.childNoDiag(data_received_filters);
-        const ptr_received_filters_val = root.decode_UECapabilityEnquiry_v1560_IEs(&payload_received_filters) catch |err| blk: {
+        const ptr_received_filters_val = internal.decode_UECapabilityEnquiry_v1560_IEs(&payload_received_filters) catch |err| blk: {
                 v.received_filters_raw_decode_error = err;
                 v.received_filters = null;
             break :blk null;
@@ -108,7 +126,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!UE_NR_Capability_v1560 {
     }
     if (_p_2) {
         b.setPath("UE_NR_Capability_v1560.nonCriticalExtension");
-        v.non_critical_extension = try root.decode_UE_NR_Capability_v1570(b);
+        v.non_critical_extension = try internal.decode_UE_NR_Capability_v1570(b);
     } else {
         v.non_critical_extension = null;
     }

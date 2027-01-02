@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // GNBDUUESliceMaximumBitRateList is a SEQUENCE OF type
 pub const GNBDUUESliceMaximumBitRateList = []root.GNBDUUESliceMaximumBitRateItem;
@@ -11,7 +12,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const GNBDUUESliceMaximumBitRateList)
     b.setPath("GNBDUUESliceMaximumBitRateList");
     try runtime.encodeList(b, root.GNBDUUESliceMaximumBitRateItem, v.*, 1, root.maxnoofSMBRValues, false, struct {
         fn item(enc: *runtime.Encoder, item_val: *const root.GNBDUUESliceMaximumBitRateItem) runtime.Error!void {
-            try root.encode_GNBDUUESliceMaximumBitRateItem(enc, &item_val.*);
+            try internal.encode_GNBDUUESliceMaximumBitRateItem(enc, &item_val.*);
         }
     }.item);
 }
@@ -22,7 +23,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!GNBDUUESliceMaximumBitRateL
     b.setPath("GNBDUUESliceMaximumBitRateList");
     return try runtime.decodeList(b, root.GNBDUUESliceMaximumBitRateItem, 1, root.maxnoofSMBRValues, false, struct {
         fn item(dec: *runtime.Decoder) runtime.Error!root.GNBDUUESliceMaximumBitRateItem {
-            return try root.decode_GNBDUUESliceMaximumBitRateItem(dec);
+            return try internal.decode_GNBDUUESliceMaximumBitRateItem(dec);
         }
     }.item);
 }

@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // ConnectionEstablishmentIndication is a SEQUENCE type
 pub const ConnectionEstablishmentIndication = struct {
@@ -11,20 +12,37 @@ pub const ConnectionEstablishmentIndication = struct {
     unknown_extension_raw: runtime.BitString = .{},
     pub fn useTypedExtensions(self: *@This()) void { self.unknown_extension_raw = .{}; }
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
@@ -33,7 +51,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const ConnectionEstablishmentIndicati
     const has_extensions: bool = v.unknown_extension_payloads.len > 0 or v.unknown_extension_raw.bit_len > 0;
     try b.encodeBoolean(has_extensions);
     b.setPath("ConnectionEstablishmentIndication.protocolIEs");
-    try runtime.encodeList(b, root.ConnectionEstablishmentIndicationIEs, v.protocol_i_es, 0, root.maxProtocolIEs, false, root.encode_ConnectionEstablishmentIndicationIEs);
+    try runtime.encodeList(b, root.ConnectionEstablishmentIndicationIEs, v.protocol_i_es, 0, root.maxProtocolIEs, false, internal.encode_ConnectionEstablishmentIndicationIEs);
     if (has_extensions) {
         if (v.unknown_extension_raw.bit_len > 0) {
             try b.writeBitStringRaw(v.unknown_extension_raw);
@@ -66,7 +84,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!ConnectionEstablishmentIndi
     var v: ConnectionEstablishmentIndication = .{};
     const has_extensions = try b.decodeBoolean();
     b.setPath("ConnectionEstablishmentIndication.protocolIEs");
-    v.protocol_i_es = try runtime.decodeList(b, root.ConnectionEstablishmentIndicationIEs, 0, root.maxProtocolIEs, false, root.decode_ConnectionEstablishmentIndicationIEs);
+    v.protocol_i_es = try runtime.decodeList(b, root.ConnectionEstablishmentIndicationIEs, 0, root.maxProtocolIEs, false, internal.decode_ConnectionEstablishmentIndicationIEs);
     v.unknown_extension_payloads = &.{};
     v.unknown_extension_raw = .{};
     if (has_extensions) {
@@ -105,7 +123,7 @@ pub fn validateImpl(v: *const ConnectionEstablishmentIndication) runtime.Error!v
             for (items[0..item_i]) |prev| {
                 if (prev.id == item.id) return error.ConstraintViolation;
             }
-            root.validate_ConnectionEstablishmentIndicationIEs(&item) catch return error.ConstraintViolation;
+            internal.validate_ConnectionEstablishmentIndicationIEs(&item) catch return error.ConstraintViolation;
         }
         var found_0: bool = false;
         for (items) |item| {

@@ -3,11 +3,12 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // LoggedMDT_NR is a SEQUENCE type
 pub const LoggedMDT_NR = struct {
-    logging_interval: root.LoggingInterval = 0,
-    logging_duration: root.LoggingDuration = 0,
+    logging_interval: root.LoggingInterval = @as(root.LoggingInterval, .ms320),
+    logging_duration: root.LoggingDuration = @as(root.LoggingDuration, .m10),
     report_type: root.ReportType = .{ .none = {} },
     bluetooth_measurement_configuration: ?root.BluetoothMeasurementConfiguration = null,
     wlan_measurement_configuration: ?root.WLANMeasurementConfiguration = null,
@@ -18,20 +19,37 @@ pub const LoggedMDT_NR = struct {
     unknown_extension_raw: runtime.BitString = .{},
     pub fn useTypedExtensions(self: *@This()) void { self.unknown_extension_raw = .{}; }
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
@@ -45,44 +63,44 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const LoggedMDT_NR) runtime.Error!voi
     try b.encodeBoolean(v.area_scope_of_neigh_cells_list != null);
     try b.encodeBoolean(v.ie_extensions != null);
     b.setPath("LoggedMDT_NR.loggingInterval");
-    try root.encode_LoggingInterval(b, &v.logging_interval);
+    try internal.encode_LoggingInterval(b, &v.logging_interval);
     b.setPath("LoggedMDT_NR.loggingDuration");
-    try root.encode_LoggingDuration(b, &v.logging_duration);
+    try internal.encode_LoggingDuration(b, &v.logging_duration);
     b.setPath("LoggedMDT_NR.reportType");
-    try root.encode_ReportType(b, &v.report_type);
+    try internal.encode_ReportType(b, &v.report_type);
     if (v.bluetooth_measurement_configuration != null) {
         b.setPath("LoggedMDT_NR.bluetoothMeasurementConfiguration");
         if (v.bluetooth_measurement_configuration) |*val| {
             runtime.ignore(val);
-            try root.encode_BluetoothMeasurementConfiguration(b, &val.*);
+            try internal.encode_BluetoothMeasurementConfiguration(b, &val.*);
         }
     }
     if (v.wlan_measurement_configuration != null) {
         b.setPath("LoggedMDT_NR.wLANMeasurementConfiguration");
         if (v.wlan_measurement_configuration) |*val| {
             runtime.ignore(val);
-            try root.encode_WLANMeasurementConfiguration(b, &val.*);
+            try internal.encode_WLANMeasurementConfiguration(b, &val.*);
         }
     }
     if (v.sensor_measurement_configuration != null) {
         b.setPath("LoggedMDT_NR.sensorMeasurementConfiguration");
         if (v.sensor_measurement_configuration) |*val| {
             runtime.ignore(val);
-            try root.encode_SensorMeasurementConfiguration(b, &val.*);
+            try internal.encode_SensorMeasurementConfiguration(b, &val.*);
         }
     }
     if (v.area_scope_of_neigh_cells_list != null) {
         b.setPath("LoggedMDT_NR.areaScopeOfNeighCellsList");
         if (v.area_scope_of_neigh_cells_list) |*val| {
             runtime.ignore(val);
-            try root.encode_AreaScopeOfNeighCellsList(b, &val.*);
+            try internal.encode_AreaScopeOfNeighCellsList(b, &val.*);
         }
     }
     if (v.ie_extensions != null) {
         b.setPath("LoggedMDT_NR.iE-Extensions");
         if (v.ie_extensions) |*val| {
             runtime.ignore(val);
-            try runtime.encodeList(b, root.LoggedMDT_NR_ExtIEs, val.*, 1, root.maxProtocolExtensions, false, root.encode_LoggedMDT_NR_ExtIEs);
+            try runtime.encodeList(b, root.LoggedMDT_NR_ExtIEs, val.*, 1, root.maxProtocolExtensions, false, internal.encode_LoggedMDT_NR_ExtIEs);
         }
     }
     if (has_extensions) {
@@ -122,38 +140,38 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!LoggedMDT_NR {
     const _p_6 = try b.decodeBoolean();
     const _p_7 = try b.decodeBoolean();
     b.setPath("LoggedMDT_NR.loggingInterval");
-    v.logging_interval = try root.decode_LoggingInterval(b);
+    v.logging_interval = try internal.decode_LoggingInterval(b);
     b.setPath("LoggedMDT_NR.loggingDuration");
-    v.logging_duration = try root.decode_LoggingDuration(b);
+    v.logging_duration = try internal.decode_LoggingDuration(b);
     b.setPath("LoggedMDT_NR.reportType");
-    v.report_type = try root.decode_ReportType(b);
+    v.report_type = try internal.decode_ReportType(b);
     if (_p_3) {
         b.setPath("LoggedMDT_NR.bluetoothMeasurementConfiguration");
-        v.bluetooth_measurement_configuration = try root.decode_BluetoothMeasurementConfiguration(b);
+        v.bluetooth_measurement_configuration = try internal.decode_BluetoothMeasurementConfiguration(b);
     } else {
         v.bluetooth_measurement_configuration = null;
     }
     if (_p_4) {
         b.setPath("LoggedMDT_NR.wLANMeasurementConfiguration");
-        v.wlan_measurement_configuration = try root.decode_WLANMeasurementConfiguration(b);
+        v.wlan_measurement_configuration = try internal.decode_WLANMeasurementConfiguration(b);
     } else {
         v.wlan_measurement_configuration = null;
     }
     if (_p_5) {
         b.setPath("LoggedMDT_NR.sensorMeasurementConfiguration");
-        v.sensor_measurement_configuration = try root.decode_SensorMeasurementConfiguration(b);
+        v.sensor_measurement_configuration = try internal.decode_SensorMeasurementConfiguration(b);
     } else {
         v.sensor_measurement_configuration = null;
     }
     if (_p_6) {
         b.setPath("LoggedMDT_NR.areaScopeOfNeighCellsList");
-        v.area_scope_of_neigh_cells_list = try root.decode_AreaScopeOfNeighCellsList(b);
+        v.area_scope_of_neigh_cells_list = try internal.decode_AreaScopeOfNeighCellsList(b);
     } else {
         v.area_scope_of_neigh_cells_list = null;
     }
     if (_p_7) {
         b.setPath("LoggedMDT_NR.iE-Extensions");
-        v.ie_extensions = try runtime.decodeList(b, root.LoggedMDT_NR_ExtIEs, 1, root.maxProtocolExtensions, false, root.decode_LoggedMDT_NR_ExtIEs);
+        v.ie_extensions = try runtime.decodeList(b, root.LoggedMDT_NR_ExtIEs, 1, root.maxProtocolExtensions, false, internal.decode_LoggedMDT_NR_ExtIEs);
     } else {
         v.ie_extensions = null;
     }
@@ -194,7 +212,7 @@ pub fn validateImpl(v: *const LoggedMDT_NR) runtime.Error!void {
             for (items[0..item_i]) |prev| {
                 if (prev.id == item.id) return error.ConstraintViolation;
             }
-            root.validate_LoggedMDT_NR_ExtIEs(&item) catch return error.ConstraintViolation;
+            internal.validate_LoggedMDT_NR_ExtIEs(&item) catch return error.ConstraintViolation;
         }
     }
     return;

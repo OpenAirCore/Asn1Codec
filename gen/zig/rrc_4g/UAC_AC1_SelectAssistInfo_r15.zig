@@ -3,20 +3,32 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // UAC_AC1_SelectAssistInfo_r15 is an ENUMERATED type
-pub const UAC_AC1_SelectAssistInfo_r15 = i64;
+pub const UAC_AC1_SelectAssistInfo_r15 = enum(i64) {
+    a = 0,
+    b = 1,
+    c = 2,
+};
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const UAC_AC1_SelectAssistInfo_r15) runtime.Error!void {
     b.setPath("UAC_AC1_SelectAssistInfo_r15");
-    try b.encodeEnumerated(v.*, 3);
+    const _int: i64 = @intFromEnum(v.*);
+    try b.encodeEnumerated(_int, 3);
 }
 
 pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!UAC_AC1_SelectAssistInfo_r15 {
     try b.enter();
     defer b.leave();
     b.setPath("UAC_AC1_SelectAssistInfo_r15");
-    return try b.decodeEnumerated(3);
+    const _raw = try b.decodeEnumerated(3);
+    return switch (_raw) {
+        0 => .a,
+        1 => .b,
+        2 => .c,
+        else => return b.fail(error.InvalidEnum),
+    };
 }
 
 pub fn validateImpl(v: *const UAC_AC1_SelectAssistInfo_r15) runtime.Error!void { _ = v; }

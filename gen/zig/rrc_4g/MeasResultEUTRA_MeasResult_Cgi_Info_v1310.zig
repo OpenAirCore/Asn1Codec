@@ -3,27 +3,47 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
+
+pub const MeasResultEUTRA_MeasResult_Cgi_Info_v1310_FreqBandIndicatorPriority_r13 = enum(i64) { true = 0, };
 
 // MeasResultEUTRA_MeasResult_Cgi_Info_v1310 is a SEQUENCE type
 pub const MeasResultEUTRA_MeasResult_Cgi_Info_v1310 = struct {
     freq_band_indicator_r13: ?root.FreqBandIndicator_r11 = null,
     multi_band_info_list_r13: ?root.MultiBandInfoList_r11 = null,
-    freq_band_indicator_priority_r13: ?i64 = null,
+    freq_band_indicator_priority_r13: ?MeasResultEUTRA_MeasResult_Cgi_Info_v1310_FreqBandIndicatorPriority_r13 = null,
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
@@ -36,21 +56,22 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const MeasResultEUTRA_MeasResult_Cgi_
         b.setPath("MeasResultEUTRA_MeasResult_Cgi_Info_v1310.freqBandIndicator-r13");
         if (v.freq_band_indicator_r13) |*val| {
             runtime.ignore(val);
-            try root.encode_FreqBandIndicator_r11(b, &val.*);
+            try internal.encode_FreqBandIndicator_r11(b, &val.*);
         }
     }
     if (v.multi_band_info_list_r13 != null) {
         b.setPath("MeasResultEUTRA_MeasResult_Cgi_Info_v1310.multiBandInfoList-r13");
         if (v.multi_band_info_list_r13) |*val| {
             runtime.ignore(val);
-            try root.encode_MultiBandInfoList_r11(b, &val.*);
+            try internal.encode_MultiBandInfoList_r11(b, &val.*);
         }
     }
     if (v.freq_band_indicator_priority_r13 != null) {
         b.setPath("MeasResultEUTRA_MeasResult_Cgi_Info_v1310.freqBandIndicatorPriority-r13");
         if (v.freq_band_indicator_priority_r13) |*val| {
             runtime.ignore(val);
-            try b.encodeEnumerated(@as(i64, val.*), 1);
+            const _enum_int_2086: i64 = @intFromEnum(val.*);
+            try b.encodeEnumerated(_enum_int_2086, 1);
         }
     }
 }
@@ -65,19 +86,19 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!MeasResultEUTRA_MeasResult_
     const _p_2 = try b.decodeBoolean();
     if (_p_0) {
         b.setPath("MeasResultEUTRA_MeasResult_Cgi_Info_v1310.freqBandIndicator-r13");
-        v.freq_band_indicator_r13 = try root.decode_FreqBandIndicator_r11(b);
+        v.freq_band_indicator_r13 = try internal.decode_FreqBandIndicator_r11(b);
     } else {
         v.freq_band_indicator_r13 = null;
     }
     if (_p_1) {
         b.setPath("MeasResultEUTRA_MeasResult_Cgi_Info_v1310.multiBandInfoList-r13");
-        v.multi_band_info_list_r13 = try root.decode_MultiBandInfoList_r11(b);
+        v.multi_band_info_list_r13 = try internal.decode_MultiBandInfoList_r11(b);
     } else {
         v.multi_band_info_list_r13 = null;
     }
     if (_p_2) {
         b.setPath("MeasResultEUTRA_MeasResult_Cgi_Info_v1310.freqBandIndicatorPriority-r13");
-        v.freq_band_indicator_priority_r13 = try b.decodeEnumerated(1);
+        v.freq_band_indicator_priority_r13 = @enumFromInt(try b.decodeEnumerated(1));
     } else {
         v.freq_band_indicator_priority_r13 = null;
     }

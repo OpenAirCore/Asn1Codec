@@ -3,40 +3,63 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
+
+pub const QuantityConfigUTRA_MeasQuantityUTRA_FDD = enum(i64) { cpich_rscp = 0, cpich_ec_n0 = 1, };
+pub const QuantityConfigUTRA_MeasQuantityUTRA_TDD = enum(i64) { pccpch_rscp = 0, };
 
 // QuantityConfigUTRA is a SEQUENCE type
 pub const QuantityConfigUTRA = struct {
-    meas_quantity_utra_fdd: i64 = 0,
-    meas_quantity_utra_tdd: i64 = 0,
-    filter_coefficient: root.FilterCoefficient = @as(root.FilterCoefficient, 4),
+    meas_quantity_utra_fdd: QuantityConfigUTRA_MeasQuantityUTRA_FDD = @as(QuantityConfigUTRA_MeasQuantityUTRA_FDD, .cpich_rscp),
+    meas_quantity_utra_tdd: QuantityConfigUTRA_MeasQuantityUTRA_TDD = @as(QuantityConfigUTRA_MeasQuantityUTRA_TDD, .pccpch_rscp),
+    filter_coefficient: root.FilterCoefficient = @as(root.FilterCoefficient, .fc4),
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const QuantityConfigUTRA) runtime.Error!void {
     b.setPath("QuantityConfigUTRA");
-    try b.encodeBoolean(v.filter_coefficient != @as(root.FilterCoefficient, 4));
+    try b.encodeBoolean(v.filter_coefficient != @as(root.FilterCoefficient, .fc4));
     b.setPath("QuantityConfigUTRA.measQuantityUTRA-FDD");
-    try b.encodeEnumerated(@as(i64, v.meas_quantity_utra_fdd), 2);
+    const _enum_int_594: i64 = @intFromEnum(v.meas_quantity_utra_fdd);
+    try b.encodeEnumerated(_enum_int_594, 2);
     b.setPath("QuantityConfigUTRA.measQuantityUTRA-TDD");
-    try b.encodeEnumerated(@as(i64, v.meas_quantity_utra_tdd), 1);
-    if (v.filter_coefficient != @as(root.FilterCoefficient, 4)) {
+    const _enum_int_595: i64 = @intFromEnum(v.meas_quantity_utra_tdd);
+    try b.encodeEnumerated(_enum_int_595, 1);
+    if (v.filter_coefficient != @as(root.FilterCoefficient, .fc4)) {
         b.setPath("QuantityConfigUTRA.filterCoefficient");
-        try root.encode_FilterCoefficient(b, &v.filter_coefficient);
+        try internal.encode_FilterCoefficient(b, &v.filter_coefficient);
     }
 }
 
@@ -47,14 +70,14 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!QuantityConfigUTRA {
     var v: QuantityConfigUTRA = .{};
     const _p_2 = try b.decodeBoolean();
     b.setPath("QuantityConfigUTRA.measQuantityUTRA-FDD");
-    v.meas_quantity_utra_fdd = try b.decodeEnumerated(2);
+    v.meas_quantity_utra_fdd = @enumFromInt(try b.decodeEnumerated(2));
     b.setPath("QuantityConfigUTRA.measQuantityUTRA-TDD");
-    v.meas_quantity_utra_tdd = try b.decodeEnumerated(1);
+    v.meas_quantity_utra_tdd = @enumFromInt(try b.decodeEnumerated(1));
     if (_p_2) {
         b.setPath("QuantityConfigUTRA.filterCoefficient");
-        v.filter_coefficient = try root.decode_FilterCoefficient(b);
+        v.filter_coefficient = try internal.decode_FilterCoefficient(b);
     } else {
-        v.filter_coefficient = @as(root.FilterCoefficient, 4);
+        v.filter_coefficient = @as(root.FilterCoefficient, .fc4);
     }
     return v;
 }

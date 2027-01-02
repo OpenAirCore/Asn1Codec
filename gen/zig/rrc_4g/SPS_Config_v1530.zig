@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // SPS_Config_v1530 is a SEQUENCE type
 pub const SPS_Config_v1530 = struct {
@@ -13,20 +14,37 @@ pub const SPS_Config_v1530 = struct {
     sps_config_ul_to_add_mod_list_r15: ?root.SPS_ConfigUL_ToAddModList_r15 = null,
     sps_config_ul_to_release_list_r15: ?root.SPS_ConfigUL_ToReleaseList_r15 = null,
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
@@ -42,42 +60,42 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const SPS_Config_v1530) runtime.Error
         b.setPath("SPS_Config_v1530.semiPersistSchedC-RNTI-r15");
         if (v.semi_persist_sched_c_rnti_r15) |*val| {
             runtime.ignore(val);
-            try root.encode_C_RNTI(b, &val.*);
+            try internal.encode_C_RNTI(b, &val.*);
         }
     }
     if (v.sps_config_dl_r15 != null) {
         b.setPath("SPS_Config_v1530.sps-ConfigDL-r15");
         if (v.sps_config_dl_r15) |*val| {
             runtime.ignore(val);
-            try root.encode_SPS_ConfigDL(b, &val.*);
+            try internal.encode_SPS_ConfigDL(b, &val.*);
         }
     }
     if (v.sps_config_ul_stti_to_add_mod_list_r15 != null) {
         b.setPath("SPS_Config_v1530.sps-ConfigUL-STTI-ToAddModList-r15");
         if (v.sps_config_ul_stti_to_add_mod_list_r15) |*val| {
             runtime.ignore(val);
-            try root.encode_SPS_ConfigUL_STTI_ToAddModList_r15(b, &val.*);
+            try internal.encode_SPS_ConfigUL_STTI_ToAddModList_r15(b, &val.*);
         }
     }
     if (v.sps_config_ul_stti_to_release_list_r15 != null) {
         b.setPath("SPS_Config_v1530.sps-ConfigUL-STTI-ToReleaseList-r15");
         if (v.sps_config_ul_stti_to_release_list_r15) |*val| {
             runtime.ignore(val);
-            try root.encode_SPS_ConfigUL_STTI_ToReleaseList_r15(b, &val.*);
+            try internal.encode_SPS_ConfigUL_STTI_ToReleaseList_r15(b, &val.*);
         }
     }
     if (v.sps_config_ul_to_add_mod_list_r15 != null) {
         b.setPath("SPS_Config_v1530.sps-ConfigUL-ToAddModList-r15");
         if (v.sps_config_ul_to_add_mod_list_r15) |*val| {
             runtime.ignore(val);
-            try root.encode_SPS_ConfigUL_ToAddModList_r15(b, &val.*);
+            try internal.encode_SPS_ConfigUL_ToAddModList_r15(b, &val.*);
         }
     }
     if (v.sps_config_ul_to_release_list_r15 != null) {
         b.setPath("SPS_Config_v1530.sps-ConfigUL-ToReleaseList-r15");
         if (v.sps_config_ul_to_release_list_r15) |*val| {
             runtime.ignore(val);
-            try root.encode_SPS_ConfigUL_ToReleaseList_r15(b, &val.*);
+            try internal.encode_SPS_ConfigUL_ToReleaseList_r15(b, &val.*);
         }
     }
 }
@@ -95,37 +113,37 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SPS_Config_v1530 {
     const _p_5 = try b.decodeBoolean();
     if (_p_0) {
         b.setPath("SPS_Config_v1530.semiPersistSchedC-RNTI-r15");
-        v.semi_persist_sched_c_rnti_r15 = try root.decode_C_RNTI(b);
+        v.semi_persist_sched_c_rnti_r15 = try internal.decode_C_RNTI(b);
     } else {
         v.semi_persist_sched_c_rnti_r15 = null;
     }
     if (_p_1) {
         b.setPath("SPS_Config_v1530.sps-ConfigDL-r15");
-        v.sps_config_dl_r15 = try root.decode_SPS_ConfigDL(b);
+        v.sps_config_dl_r15 = try internal.decode_SPS_ConfigDL(b);
     } else {
         v.sps_config_dl_r15 = null;
     }
     if (_p_2) {
         b.setPath("SPS_Config_v1530.sps-ConfigUL-STTI-ToAddModList-r15");
-        v.sps_config_ul_stti_to_add_mod_list_r15 = try root.decode_SPS_ConfigUL_STTI_ToAddModList_r15(b);
+        v.sps_config_ul_stti_to_add_mod_list_r15 = try internal.decode_SPS_ConfigUL_STTI_ToAddModList_r15(b);
     } else {
         v.sps_config_ul_stti_to_add_mod_list_r15 = null;
     }
     if (_p_3) {
         b.setPath("SPS_Config_v1530.sps-ConfigUL-STTI-ToReleaseList-r15");
-        v.sps_config_ul_stti_to_release_list_r15 = try root.decode_SPS_ConfigUL_STTI_ToReleaseList_r15(b);
+        v.sps_config_ul_stti_to_release_list_r15 = try internal.decode_SPS_ConfigUL_STTI_ToReleaseList_r15(b);
     } else {
         v.sps_config_ul_stti_to_release_list_r15 = null;
     }
     if (_p_4) {
         b.setPath("SPS_Config_v1530.sps-ConfigUL-ToAddModList-r15");
-        v.sps_config_ul_to_add_mod_list_r15 = try root.decode_SPS_ConfigUL_ToAddModList_r15(b);
+        v.sps_config_ul_to_add_mod_list_r15 = try internal.decode_SPS_ConfigUL_ToAddModList_r15(b);
     } else {
         v.sps_config_ul_to_add_mod_list_r15 = null;
     }
     if (_p_5) {
         b.setPath("SPS_Config_v1530.sps-ConfigUL-ToReleaseList-r15");
-        v.sps_config_ul_to_release_list_r15 = try root.decode_SPS_ConfigUL_ToReleaseList_r15(b);
+        v.sps_config_ul_to_release_list_r15 = try internal.decode_SPS_ConfigUL_ToReleaseList_r15(b);
     } else {
         v.sps_config_ul_to_release_list_r15 = null;
     }

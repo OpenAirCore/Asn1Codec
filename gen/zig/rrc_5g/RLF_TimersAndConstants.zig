@@ -3,31 +3,54 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
+
+pub const RLF_TimersAndConstants_T310 = enum(i64) { ms0 = 0, ms50 = 1, ms100 = 2, ms200 = 3, ms500 = 4, ms1000 = 5, ms2000 = 6, ms4000 = 7, ms6000 = 8, };
+pub const RLF_TimersAndConstants_N310 = enum(i64) { n1 = 0, n2 = 1, n3 = 2, n4 = 3, n6 = 4, n8 = 5, n10 = 6, n20 = 7, };
+pub const RLF_TimersAndConstants_N311 = enum(i64) { n1 = 0, n2 = 1, n3 = 2, n4 = 3, n5 = 4, n6 = 5, n8 = 6, n10 = 7, };
+pub const RLF_TimersAndConstants_T311 = enum(i64) { ms1000 = 0, ms3000 = 1, ms5000 = 2, ms10000 = 3, ms15000 = 4, ms20000 = 5, ms30000 = 6, };
 
 // RLF_TimersAndConstants is a SEQUENCE type
 pub const RLF_TimersAndConstants = struct {
-    t310: i64 = 0,
-    n310: i64 = 0,
-    n311: i64 = 0,
-    t311: i64 = 0,
+    t310: RLF_TimersAndConstants_T310 = @as(RLF_TimersAndConstants_T310, .ms0),
+    n310: RLF_TimersAndConstants_N310 = @as(RLF_TimersAndConstants_N310, .n1),
+    n311: RLF_TimersAndConstants_N311 = @as(RLF_TimersAndConstants_N311, .n1),
+    t311: RLF_TimersAndConstants_T311 = @as(RLF_TimersAndConstants_T311, .ms1000),
     unknown_extension_payloads: []?[]u8 = &.{},
     unknown_extension_raw: runtime.BitString = .{},
     pub fn useTypedExtensions(self: *@This()) void { self.unknown_extension_raw = .{}; }
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
@@ -37,11 +60,14 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const RLF_TimersAndConstants) runtime
     if (!has_extensions) has_extensions = true;
     try b.encodeBoolean(has_extensions);
     b.setPath("RLF_TimersAndConstants.t310");
-    try b.encodeEnumerated(@as(i64, v.t310), 9);
+    const _enum_int_599: i64 = @intFromEnum(v.t310);
+    try b.encodeEnumerated(_enum_int_599, 9);
     b.setPath("RLF_TimersAndConstants.n310");
-    try b.encodeEnumerated(@as(i64, v.n310), 8);
+    const _enum_int_600: i64 = @intFromEnum(v.n310);
+    try b.encodeEnumerated(_enum_int_600, 8);
     b.setPath("RLF_TimersAndConstants.n311");
-    try b.encodeEnumerated(@as(i64, v.n311), 8);
+    const _enum_int_601: i64 = @intFromEnum(v.n311);
+    try b.encodeEnumerated(_enum_int_601, 8);
     if (has_extensions) {
         var ext_count: usize = 1;
         if (v.unknown_extension_payloads.len > ext_count) ext_count = v.unknown_extension_payloads.len;
@@ -65,7 +91,8 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const RLF_TimersAndConstants) runtime
             defer group_payload_0_storage.deinit();
             const group_payload_0 = &group_payload_0_storage;
             group_payload_0.setPath("RLF_TimersAndConstants.t311");
-            try group_payload_0.encodeEnumerated(@as(i64, v.t311), 7);
+            const _enum_int_602: i64 = @intFromEnum(v.t311);
+            try group_payload_0.encodeEnumerated(_enum_int_602, 7);
             const _group_bytes = group_payload_0.bytes();
             if (ext_owned[0]) { if (ext_payloads[0]) |old| b.allocator.free(old); }
             if (_group_bytes.len == 0) {
@@ -92,11 +119,11 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!RLF_TimersAndConstants {
     var v: RLF_TimersAndConstants = .{};
     const has_extensions = try b.decodeBoolean();
     b.setPath("RLF_TimersAndConstants.t310");
-    v.t310 = try b.decodeEnumerated(9);
+    v.t310 = @enumFromInt(try b.decodeEnumerated(9));
     b.setPath("RLF_TimersAndConstants.n310");
-    v.n310 = try b.decodeEnumerated(8);
+    v.n310 = @enumFromInt(try b.decodeEnumerated(8));
     b.setPath("RLF_TimersAndConstants.n311");
-    v.n311 = try b.decodeEnumerated(8);
+    v.n311 = @enumFromInt(try b.decodeEnumerated(8));
     v.unknown_extension_payloads = &.{};
     v.unknown_extension_raw = .{};
     if (has_extensions) {
@@ -121,7 +148,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!RLF_TimersAndConstants {
             switch (_i) {
                 0 => {
                     payload.setPath("RLF_TimersAndConstants.t311");
-                    v.t311 = try payload.decodeEnumerated(7);
+                    v.t311 = @enumFromInt(try payload.decodeEnumerated(7));
                 },
                 else => { v.unknown_extension_payloads[_i] = data; },
             }

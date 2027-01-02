@@ -3,44 +3,65 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
+
+pub const FailureReportSCG_FailureType = enum(i64) { t310_expiry = 0, random_access_problem = 1, rlc_max_num_retx = 2, synch_reconfig_failure_scg = 3, scg_reconfig_failure = 4, srb3_integrity_failure = 5, other_r16 = 6, spare1 = 7, };
+pub const FailureReportSCG_FailureType_v1610 = enum(i64) { scg_lbt_failure_r16 = 0, beam_failure_recovery_failure_r16 = 1, t312_expiry_r16 = 2, bh_rlf_r16 = 3, beam_failure_r17 = 4, spare3 = 5, spare2 = 6, spare1 = 7, };
 
 // FailureReportSCG is a SEQUENCE type
 pub const FailureReportSCG = struct {
-    failure_type: i64 = 0,
+    failure_type: FailureReportSCG_FailureType = @as(FailureReportSCG_FailureType, .t310_expiry),
     meas_result_freq_list: ?root.MeasResultFreqList = null,
     meas_result_scg_failure: ?*root.MeasResultSCG_Failure = null,
     meas_result_scg_failure_raw: ?[]const u8 = null,
     meas_result_scg_failure_raw_decode_error: ?runtime.Error = null,
     location_info_r16: ?root.LocationInfo_r16 = null,
-    failure_type_v1610: ?i64 = null,
+    failure_type_v1610: ?FailureReportSCG_FailureType_v1610 = null,
     previous_ps_cell_id_r17: ?root.FailureReportSCG_PreviousPSCellId_r17 = null,
     failed_ps_cell_id_r17: ?root.FailureReportSCG_FailedPSCellId_r17 = null,
     time_scg_failure_r17: ?i64 = null,
     per_ra_info_list_r17: ?root.PerRAInfoList_r16 = null,
     unknown_extension_payloads: []?[]u8 = &.{},
     unknown_extension_raw: runtime.BitString = .{},
-    pub fn setMeasResultSCG_FailureRaw(self: *@This(), data: []const u8) runtime.Error!void { self.meas_result_scg_failure_raw = data; self.meas_result_scg_failure = null; }
+    pub fn setMeasResultSCG_FailureRaw(self: *@This(), data: []const u8) void { self.meas_result_scg_failure_raw = data; self.meas_result_scg_failure = null; }
     pub fn getMeasResultSCG_FailureRaw(self: *const @This()) ?[]const u8 { return self.meas_result_scg_failure_raw; }
     pub fn useMeasResultSCG_FailureTyped(self: *@This()) void { self.meas_result_scg_failure_raw = null; self.meas_result_scg_failure_raw_decode_error = null; }
     pub fn MeasResultSCG_FailureDecodeError(self: *const @This()) ?runtime.Error { return self.meas_result_scg_failure_raw_decode_error; }
-    pub fn setContainingRaw(self: *@This(), data: []const u8) runtime.Error!void { return self.setMeasResultSCG_FailureRaw(data); }
+    pub fn setContainingRaw(self: *@This(), data: []const u8) void { self.setMeasResultSCG_FailureRaw(data); }
     pub fn getContainingRaw(self: *const @This()) ?[]const u8 { return self.getMeasResultSCG_FailureRaw(); }
     pub fn useTypedExtensions(self: *@This()) void { self.unknown_extension_raw = .{}; }
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
@@ -57,12 +78,13 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const FailureReportSCG) runtime.Error
     try b.encodeBoolean(v.meas_result_freq_list != null);
     try b.encodeBoolean((v.meas_result_scg_failure != null or v.meas_result_scg_failure_raw != null));
     b.setPath("FailureReportSCG.failureType");
-    try b.encodeEnumerated(@as(i64, v.failure_type), 8);
+    const _enum_int_61: i64 = @intFromEnum(v.failure_type);
+    try b.encodeEnumerated(_enum_int_61, 8);
     if (v.meas_result_freq_list != null) {
         b.setPath("FailureReportSCG.measResultFreqList");
         if (v.meas_result_freq_list) |*val| {
             runtime.ignore(val);
-            try root.encode_MeasResultFreqList(b, &val.*);
+            try internal.encode_MeasResultFreqList(b, &val.*);
         }
     }
     if ((v.meas_result_scg_failure != null or v.meas_result_scg_failure_raw != null)) {
@@ -72,7 +94,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const FailureReportSCG) runtime.Error
         } else if (v.meas_result_scg_failure) |typed_val| {
             var child_meas_result_scg_failure = b.newChild();
             defer child_meas_result_scg_failure.deinit();
-            try root.encode_MeasResultSCG_Failure(&child_meas_result_scg_failure, typed_val);
+            try internal.encode_MeasResultSCG_Failure(&child_meas_result_scg_failure, typed_val);
             try b.encodeOctetString(child_meas_result_scg_failure.bytes(), 0, -1);
         } else {
             return b.fail(error.ConstraintViolation);
@@ -106,14 +128,15 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const FailureReportSCG) runtime.Error
                 group_payload_0.setPath("FailureReportSCG.locationInfo-r16");
                 if (v.location_info_r16) |*val| {
                     runtime.ignore(val);
-                    try root.encode_LocationInfo_r16(group_payload_0, &val.*);
+                    try internal.encode_LocationInfo_r16(group_payload_0, &val.*);
                 }
             }
             if (v.failure_type_v1610 != null) {
                 group_payload_0.setPath("FailureReportSCG.failureType-v1610");
                 if (v.failure_type_v1610) |*val| {
                     runtime.ignore(val);
-                    try group_payload_0.encodeEnumerated(@as(i64, val.*), 8);
+                    const _enum_int_62: i64 = @intFromEnum(val.*);
+                    try group_payload_0.encodeEnumerated(_enum_int_62, 8);
                 }
             }
             const _group_bytes = group_payload_0.bytes();
@@ -137,14 +160,14 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const FailureReportSCG) runtime.Error
                 group_payload_1.setPath("FailureReportSCG.previousPSCellId-r17");
                 if (v.previous_ps_cell_id_r17) |*val| {
                     runtime.ignore(val);
-                    try root.encode_FailureReportSCG_PreviousPSCellId_r17(group_payload_1, &val.*);
+                    try internal.encode_FailureReportSCG_PreviousPSCellId_r17(group_payload_1, &val.*);
                 }
             }
             if (v.failed_ps_cell_id_r17 != null) {
                 group_payload_1.setPath("FailureReportSCG.failedPSCellId-r17");
                 if (v.failed_ps_cell_id_r17) |*val| {
                     runtime.ignore(val);
-                    try root.encode_FailureReportSCG_FailedPSCellId_r17(group_payload_1, &val.*);
+                    try internal.encode_FailureReportSCG_FailedPSCellId_r17(group_payload_1, &val.*);
                 }
             }
             if (v.time_scg_failure_r17 != null) {
@@ -158,7 +181,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const FailureReportSCG) runtime.Error
                 group_payload_1.setPath("FailureReportSCG.perRAInfoList-r17");
                 if (v.per_ra_info_list_r17) |*val| {
                     runtime.ignore(val);
-                    try root.encode_PerRAInfoList_r16(group_payload_1, &val.*);
+                    try internal.encode_PerRAInfoList_r16(group_payload_1, &val.*);
                 }
             }
             const _group_bytes = group_payload_1.bytes();
@@ -189,10 +212,10 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!FailureReportSCG {
     const _p_1 = try b.decodeBoolean();
     const _p_2 = try b.decodeBoolean();
     b.setPath("FailureReportSCG.failureType");
-    v.failure_type = try b.decodeEnumerated(8);
+    v.failure_type = @enumFromInt(try b.decodeEnumerated(8));
     if (_p_1) {
         b.setPath("FailureReportSCG.measResultFreqList");
-        v.meas_result_freq_list = try root.decode_MeasResultFreqList(b);
+        v.meas_result_freq_list = try internal.decode_MeasResultFreqList(b);
     } else {
         v.meas_result_freq_list = null;
     }
@@ -202,7 +225,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!FailureReportSCG {
         v.meas_result_scg_failure_raw = data_meas_result_scg_failure;
         v.meas_result_scg_failure_raw_decode_error = null;
         var payload_meas_result_scg_failure = b.childNoDiag(data_meas_result_scg_failure);
-        const ptr_meas_result_scg_failure_val = root.decode_MeasResultSCG_Failure(&payload_meas_result_scg_failure) catch |err| blk: {
+        const ptr_meas_result_scg_failure_val = internal.decode_MeasResultSCG_Failure(&payload_meas_result_scg_failure) catch |err| blk: {
                 v.meas_result_scg_failure_raw_decode_error = err;
                 v.meas_result_scg_failure = null;
             break :blk null;
@@ -252,13 +275,13 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!FailureReportSCG {
                     const p_1 = try payload.decodeBoolean();
                     if (p_0) {
                         payload.setPath("FailureReportSCG.locationInfo-r16");
-                        v.location_info_r16 = try root.decode_LocationInfo_r16(payload);
+                        v.location_info_r16 = try internal.decode_LocationInfo_r16(payload);
                     } else {
                         v.location_info_r16 = null;
                     }
                     if (p_1) {
                         payload.setPath("FailureReportSCG.failureType-v1610");
-                        v.failure_type_v1610 = try payload.decodeEnumerated(8);
+                        v.failure_type_v1610 = @enumFromInt(try payload.decodeEnumerated(8));
                     } else {
                         v.failure_type_v1610 = null;
                     }
@@ -270,13 +293,13 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!FailureReportSCG {
                     const p_3 = try payload.decodeBoolean();
                     if (p_0) {
                         payload.setPath("FailureReportSCG.previousPSCellId-r17");
-                        v.previous_ps_cell_id_r17 = try root.decode_FailureReportSCG_PreviousPSCellId_r17(payload);
+                        v.previous_ps_cell_id_r17 = try internal.decode_FailureReportSCG_PreviousPSCellId_r17(payload);
                     } else {
                         v.previous_ps_cell_id_r17 = null;
                     }
                     if (p_1) {
                         payload.setPath("FailureReportSCG.failedPSCellId-r17");
-                        v.failed_ps_cell_id_r17 = try root.decode_FailureReportSCG_FailedPSCellId_r17(payload);
+                        v.failed_ps_cell_id_r17 = try internal.decode_FailureReportSCG_FailedPSCellId_r17(payload);
                     } else {
                         v.failed_ps_cell_id_r17 = null;
                     }
@@ -288,7 +311,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!FailureReportSCG {
                     }
                     if (p_3) {
                         payload.setPath("FailureReportSCG.perRAInfoList-r17");
-                        v.per_ra_info_list_r17 = try root.decode_PerRAInfoList_r16(payload);
+                        v.per_ra_info_list_r17 = try internal.decode_PerRAInfoList_r16(payload);
                     } else {
                         v.per_ra_info_list_r17 = null;
                     }

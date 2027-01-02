@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // NonF1TerminatingBHInformation_Item is a SEQUENCE type
 pub const NonF1TerminatingBHInformation_Item = struct {
@@ -14,20 +15,37 @@ pub const NonF1TerminatingBHInformation_Item = struct {
     unknown_extension_raw: runtime.BitString = .{},
     pub fn useTypedExtensions(self: *@This()) void { self.unknown_extension_raw = .{}; }
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
@@ -39,26 +57,26 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const NonF1TerminatingBHInformation_I
     try b.encodeBoolean(v.ul_non_f1_terminating_bh_info != null);
     try b.encodeBoolean(v.ie_extension != null);
     b.setPath("NonF1TerminatingBHInformation_Item.bHInfoIndex");
-    try root.encode_BHInfoIndex(b, &v.bh_info_index);
+    try internal.encode_BHInfoIndex(b, &v.bh_info_index);
     if (v.dl_non_f1_terminating_bh_info != null) {
         b.setPath("NonF1TerminatingBHInformation_Item.dlNon-F1TerminatingBHInfo");
         if (v.dl_non_f1_terminating_bh_info) |*val| {
             runtime.ignore(val);
-            try root.encode_DLNonF1Terminating_BHInfo(b, &val.*);
+            try internal.encode_DLNonF1Terminating_BHInfo(b, &val.*);
         }
     }
     if (v.ul_non_f1_terminating_bh_info != null) {
         b.setPath("NonF1TerminatingBHInformation_Item.ulNon-F1TerminatingBHInfo");
         if (v.ul_non_f1_terminating_bh_info) |*val| {
             runtime.ignore(val);
-            try root.encode_ULNonF1Terminating_BHInfo(b, &val.*);
+            try internal.encode_ULNonF1Terminating_BHInfo(b, &val.*);
         }
     }
     if (v.ie_extension != null) {
         b.setPath("NonF1TerminatingBHInformation_Item.iE-Extension");
         if (v.ie_extension) |*val| {
             runtime.ignore(val);
-            try runtime.encodeList(b, root.NonF1TerminatingBHInformation_Item_ExtIEs, val.*, 1, root.maxProtocolExtensions, false, root.encode_NonF1TerminatingBHInformation_Item_ExtIEs);
+            try runtime.encodeList(b, root.NonF1TerminatingBHInformation_Item_ExtIEs, val.*, 1, root.maxProtocolExtensions, false, internal.encode_NonF1TerminatingBHInformation_Item_ExtIEs);
         }
     }
     if (has_extensions) {
@@ -96,22 +114,22 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!NonF1TerminatingBHInformati
     const _p_2 = try b.decodeBoolean();
     const _p_3 = try b.decodeBoolean();
     b.setPath("NonF1TerminatingBHInformation_Item.bHInfoIndex");
-    v.bh_info_index = try root.decode_BHInfoIndex(b);
+    v.bh_info_index = try internal.decode_BHInfoIndex(b);
     if (_p_1) {
         b.setPath("NonF1TerminatingBHInformation_Item.dlNon-F1TerminatingBHInfo");
-        v.dl_non_f1_terminating_bh_info = try root.decode_DLNonF1Terminating_BHInfo(b);
+        v.dl_non_f1_terminating_bh_info = try internal.decode_DLNonF1Terminating_BHInfo(b);
     } else {
         v.dl_non_f1_terminating_bh_info = null;
     }
     if (_p_2) {
         b.setPath("NonF1TerminatingBHInformation_Item.ulNon-F1TerminatingBHInfo");
-        v.ul_non_f1_terminating_bh_info = try root.decode_ULNonF1Terminating_BHInfo(b);
+        v.ul_non_f1_terminating_bh_info = try internal.decode_ULNonF1Terminating_BHInfo(b);
     } else {
         v.ul_non_f1_terminating_bh_info = null;
     }
     if (_p_3) {
         b.setPath("NonF1TerminatingBHInformation_Item.iE-Extension");
-        v.ie_extension = try runtime.decodeList(b, root.NonF1TerminatingBHInformation_Item_ExtIEs, 1, root.maxProtocolExtensions, false, root.decode_NonF1TerminatingBHInformation_Item_ExtIEs);
+        v.ie_extension = try runtime.decodeList(b, root.NonF1TerminatingBHInformation_Item_ExtIEs, 1, root.maxProtocolExtensions, false, internal.decode_NonF1TerminatingBHInformation_Item_ExtIEs);
     } else {
         v.ie_extension = null;
     }

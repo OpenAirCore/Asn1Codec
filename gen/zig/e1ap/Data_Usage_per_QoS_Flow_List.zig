@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // Data_Usage_per_QoS_Flow_List is a SEQUENCE OF type
 pub const Data_Usage_per_QoS_Flow_List = []root.Data_Usage_per_QoS_Flow_Item;
@@ -11,7 +12,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const Data_Usage_per_QoS_Flow_List) r
     b.setPath("Data_Usage_per_QoS_Flow_List");
     try runtime.encodeList(b, root.Data_Usage_per_QoS_Flow_Item, v.*, 1, root.maxnoofQoSFlows, false, struct {
         fn item(enc: *runtime.Encoder, item_val: *const root.Data_Usage_per_QoS_Flow_Item) runtime.Error!void {
-            try root.encode_Data_Usage_per_QoS_Flow_Item(enc, &item_val.*);
+            try internal.encode_Data_Usage_per_QoS_Flow_Item(enc, &item_val.*);
         }
     }.item);
 }
@@ -22,7 +23,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!Data_Usage_per_QoS_Flow_Lis
     b.setPath("Data_Usage_per_QoS_Flow_List");
     return try runtime.decodeList(b, root.Data_Usage_per_QoS_Flow_Item, 1, root.maxnoofQoSFlows, false, struct {
         fn item(dec: *runtime.Decoder) runtime.Error!root.Data_Usage_per_QoS_Flow_Item {
-            return try root.decode_Data_Usage_per_QoS_Flow_Item(dec);
+            return try internal.decode_Data_Usage_per_QoS_Flow_Item(dec);
         }
     }.item);
 }

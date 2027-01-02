@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // BandParameters_Nr is a SEQUENCE type
 pub const BandParameters_Nr = struct {
@@ -10,20 +11,37 @@ pub const BandParameters_Nr = struct {
     ca_bandwidth_class_dl_nr: ?root.CA_BandwidthClassNR = null,
     ca_bandwidth_class_ul_nr: ?root.CA_BandwidthClassNR = null,
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
@@ -32,19 +50,19 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const BandParameters_Nr) runtime.Erro
     try b.encodeBoolean(v.ca_bandwidth_class_dl_nr != null);
     try b.encodeBoolean(v.ca_bandwidth_class_ul_nr != null);
     b.setPath("BandParameters_Nr.bandNR");
-    try root.encode_FreqBandIndicatorNR(b, &v.band_nr);
+    try internal.encode_FreqBandIndicatorNR(b, &v.band_nr);
     if (v.ca_bandwidth_class_dl_nr != null) {
         b.setPath("BandParameters_Nr.ca-BandwidthClassDL-NR");
         if (v.ca_bandwidth_class_dl_nr) |*val| {
             runtime.ignore(val);
-            try root.encode_CA_BandwidthClassNR(b, &val.*);
+            try internal.encode_CA_BandwidthClassNR(b, &val.*);
         }
     }
     if (v.ca_bandwidth_class_ul_nr != null) {
         b.setPath("BandParameters_Nr.ca-BandwidthClassUL-NR");
         if (v.ca_bandwidth_class_ul_nr) |*val| {
             runtime.ignore(val);
-            try root.encode_CA_BandwidthClassNR(b, &val.*);
+            try internal.encode_CA_BandwidthClassNR(b, &val.*);
         }
     }
 }
@@ -57,16 +75,16 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!BandParameters_Nr {
     const _p_1 = try b.decodeBoolean();
     const _p_2 = try b.decodeBoolean();
     b.setPath("BandParameters_Nr.bandNR");
-    v.band_nr = try root.decode_FreqBandIndicatorNR(b);
+    v.band_nr = try internal.decode_FreqBandIndicatorNR(b);
     if (_p_1) {
         b.setPath("BandParameters_Nr.ca-BandwidthClassDL-NR");
-        v.ca_bandwidth_class_dl_nr = try root.decode_CA_BandwidthClassNR(b);
+        v.ca_bandwidth_class_dl_nr = try internal.decode_CA_BandwidthClassNR(b);
     } else {
         v.ca_bandwidth_class_dl_nr = null;
     }
     if (_p_2) {
         b.setPath("BandParameters_Nr.ca-BandwidthClassUL-NR");
-        v.ca_bandwidth_class_ul_nr = try root.decode_CA_BandwidthClassNR(b);
+        v.ca_bandwidth_class_ul_nr = try internal.decode_CA_BandwidthClassNR(b);
     } else {
         v.ca_bandwidth_class_ul_nr = null;
     }

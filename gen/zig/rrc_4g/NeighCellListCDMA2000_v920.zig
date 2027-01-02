@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // NeighCellListCDMA2000_v920 is a SEQUENCE OF type
 pub const NeighCellListCDMA2000_v920 = []root.NeighCellCDMA2000_v920;
@@ -11,7 +12,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const NeighCellListCDMA2000_v920) run
     b.setPath("NeighCellListCDMA2000_v920");
     try runtime.encodeList(b, root.NeighCellCDMA2000_v920, v.*, 1, 16, false, struct {
         fn item(enc: *runtime.Encoder, item_val: *const root.NeighCellCDMA2000_v920) runtime.Error!void {
-            try root.encode_NeighCellCDMA2000_v920(enc, &item_val.*);
+            try internal.encode_NeighCellCDMA2000_v920(enc, &item_val.*);
         }
     }.item);
 }
@@ -22,7 +23,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!NeighCellListCDMA2000_v920 
     b.setPath("NeighCellListCDMA2000_v920");
     return try runtime.decodeList(b, root.NeighCellCDMA2000_v920, 1, 16, false, struct {
         fn item(dec: *runtime.Decoder) runtime.Error!root.NeighCellCDMA2000_v920 {
-            return try root.decode_NeighCellCDMA2000_v920(dec);
+            return try internal.decode_NeighCellCDMA2000_v920(dec);
         }
     }.item);
 }

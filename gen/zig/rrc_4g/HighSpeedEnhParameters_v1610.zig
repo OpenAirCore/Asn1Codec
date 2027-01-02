@@ -3,28 +3,51 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
+
+pub const HighSpeedEnhParameters_v1610_MeasurementEnhancementsSCell_r16 = enum(i64) { supported = 0, };
+pub const HighSpeedEnhParameters_v1610_MeasurementEnhancements2_r16 = enum(i64) { supported = 0, };
+pub const HighSpeedEnhParameters_v1610_DemodulationEnhancements2_r16 = enum(i64) { supported = 0, };
+pub const HighSpeedEnhParameters_v1610_InterRAT_enhancementNR_r16 = enum(i64) { supported = 0, };
 
 // HighSpeedEnhParameters_v1610 is a SEQUENCE type
 pub const HighSpeedEnhParameters_v1610 = struct {
-    measurement_enhancements_s_cell_r16: ?i64 = null,
-    measurement_enhancements2_r16: ?i64 = null,
-    demodulation_enhancements2_r16: ?i64 = null,
-    inter_rat_enhancement_nr_r16: ?i64 = null,
+    measurement_enhancements_s_cell_r16: ?HighSpeedEnhParameters_v1610_MeasurementEnhancementsSCell_r16 = null,
+    measurement_enhancements2_r16: ?HighSpeedEnhParameters_v1610_MeasurementEnhancements2_r16 = null,
+    demodulation_enhancements2_r16: ?HighSpeedEnhParameters_v1610_DemodulationEnhancements2_r16 = null,
+    inter_rat_enhancement_nr_r16: ?HighSpeedEnhParameters_v1610_InterRAT_enhancementNR_r16 = null,
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
@@ -38,28 +61,32 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const HighSpeedEnhParameters_v1610) r
         b.setPath("HighSpeedEnhParameters_v1610.measurementEnhancementsSCell-r16");
         if (v.measurement_enhancements_s_cell_r16) |*val| {
             runtime.ignore(val);
-            try b.encodeEnumerated(@as(i64, val.*), 1);
+            const _enum_int_1230: i64 = @intFromEnum(val.*);
+            try b.encodeEnumerated(_enum_int_1230, 1);
         }
     }
     if (v.measurement_enhancements2_r16 != null) {
         b.setPath("HighSpeedEnhParameters_v1610.measurementEnhancements2-r16");
         if (v.measurement_enhancements2_r16) |*val| {
             runtime.ignore(val);
-            try b.encodeEnumerated(@as(i64, val.*), 1);
+            const _enum_int_1231: i64 = @intFromEnum(val.*);
+            try b.encodeEnumerated(_enum_int_1231, 1);
         }
     }
     if (v.demodulation_enhancements2_r16 != null) {
         b.setPath("HighSpeedEnhParameters_v1610.demodulationEnhancements2-r16");
         if (v.demodulation_enhancements2_r16) |*val| {
             runtime.ignore(val);
-            try b.encodeEnumerated(@as(i64, val.*), 1);
+            const _enum_int_1232: i64 = @intFromEnum(val.*);
+            try b.encodeEnumerated(_enum_int_1232, 1);
         }
     }
     if (v.inter_rat_enhancement_nr_r16 != null) {
         b.setPath("HighSpeedEnhParameters_v1610.interRAT-enhancementNR-r16");
         if (v.inter_rat_enhancement_nr_r16) |*val| {
             runtime.ignore(val);
-            try b.encodeEnumerated(@as(i64, val.*), 1);
+            const _enum_int_1233: i64 = @intFromEnum(val.*);
+            try b.encodeEnumerated(_enum_int_1233, 1);
         }
     }
 }
@@ -75,25 +102,25 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!HighSpeedEnhParameters_v161
     const _p_3 = try b.decodeBoolean();
     if (_p_0) {
         b.setPath("HighSpeedEnhParameters_v1610.measurementEnhancementsSCell-r16");
-        v.measurement_enhancements_s_cell_r16 = try b.decodeEnumerated(1);
+        v.measurement_enhancements_s_cell_r16 = @enumFromInt(try b.decodeEnumerated(1));
     } else {
         v.measurement_enhancements_s_cell_r16 = null;
     }
     if (_p_1) {
         b.setPath("HighSpeedEnhParameters_v1610.measurementEnhancements2-r16");
-        v.measurement_enhancements2_r16 = try b.decodeEnumerated(1);
+        v.measurement_enhancements2_r16 = @enumFromInt(try b.decodeEnumerated(1));
     } else {
         v.measurement_enhancements2_r16 = null;
     }
     if (_p_2) {
         b.setPath("HighSpeedEnhParameters_v1610.demodulationEnhancements2-r16");
-        v.demodulation_enhancements2_r16 = try b.decodeEnumerated(1);
+        v.demodulation_enhancements2_r16 = @enumFromInt(try b.decodeEnumerated(1));
     } else {
         v.demodulation_enhancements2_r16 = null;
     }
     if (_p_3) {
         b.setPath("HighSpeedEnhParameters_v1610.interRAT-enhancementNR-r16");
-        v.inter_rat_enhancement_nr_r16 = try b.decodeEnumerated(1);
+        v.inter_rat_enhancement_nr_r16 = @enumFromInt(try b.decodeEnumerated(1));
     } else {
         v.inter_rat_enhancement_nr_r16 = null;
     }

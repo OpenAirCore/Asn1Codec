@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // AdditionalBandInfoList_NB_r14 is a SEQUENCE OF type
 pub const AdditionalBandInfoList_NB_r14 = []root.FreqBandIndicator_NB_r13;
@@ -11,7 +12,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const AdditionalBandInfoList_NB_r14) 
     b.setPath("AdditionalBandInfoList_NB_r14");
     try runtime.encodeList(b, root.FreqBandIndicator_NB_r13, v.*, 1, root.maxMultiBands, false, struct {
         fn item(enc: *runtime.Encoder, item_val: *const root.FreqBandIndicator_NB_r13) runtime.Error!void {
-            try root.encode_FreqBandIndicator_NB_r13(enc, &item_val.*);
+            try internal.encode_FreqBandIndicator_NB_r13(enc, &item_val.*);
         }
     }.item);
 }
@@ -22,7 +23,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!AdditionalBandInfoList_NB_r
     b.setPath("AdditionalBandInfoList_NB_r14");
     return try runtime.decodeList(b, root.FreqBandIndicator_NB_r13, 1, root.maxMultiBands, false, struct {
         fn item(dec: *runtime.Decoder) runtime.Error!root.FreqBandIndicator_NB_r13 {
-            return try root.decode_FreqBandIndicator_NB_r13(dec);
+            return try internal.decode_FreqBandIndicator_NB_r13(dec);
         }
     }.item);
 }

@@ -3,32 +3,53 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
+
+pub const FeatureSetDownlink_v1540_Pdsch_ProcessingType2_Limited_DifferentTB_PerSlot_SCS_30kHz = enum(i64) { upto1 = 0, upto2 = 1, upto4 = 2, upto7 = 3, };
 
 // FeatureSetDownlink_v1540_Pdsch_ProcessingType2_Limited is a SEQUENCE type
 pub const FeatureSetDownlink_v1540_Pdsch_ProcessingType2_Limited = struct {
-    different_tb_per_slot_scs_30k_hz: i64 = 0,
+    different_tb_per_slot_scs_30k_hz: FeatureSetDownlink_v1540_Pdsch_ProcessingType2_Limited_DifferentTB_PerSlot_SCS_30kHz = @as(FeatureSetDownlink_v1540_Pdsch_ProcessingType2_Limited_DifferentTB_PerSlot_SCS_30kHz, .upto1),
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const FeatureSetDownlink_v1540_Pdsch_ProcessingType2_Limited) runtime.Error!void {
     b.setPath("FeatureSetDownlink_v1540_Pdsch_ProcessingType2_Limited");
     b.setPath("FeatureSetDownlink_v1540_Pdsch_ProcessingType2_Limited.differentTB-PerSlot-SCS-30kHz");
-    try b.encodeEnumerated(@as(i64, v.different_tb_per_slot_scs_30k_hz), 4);
+    const _enum_int_2100: i64 = @intFromEnum(v.different_tb_per_slot_scs_30k_hz);
+    try b.encodeEnumerated(_enum_int_2100, 4);
 }
 
 pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!FeatureSetDownlink_v1540_Pdsch_ProcessingType2_Limited {
@@ -37,7 +58,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!FeatureSetDownlink_v1540_Pd
     b.setPath("FeatureSetDownlink_v1540_Pdsch_ProcessingType2_Limited");
     var v: FeatureSetDownlink_v1540_Pdsch_ProcessingType2_Limited = .{};
     b.setPath("FeatureSetDownlink_v1540_Pdsch_ProcessingType2_Limited.differentTB-PerSlot-SCS-30kHz");
-    v.different_tb_per_slot_scs_30k_hz = try b.decodeEnumerated(4);
+    v.different_tb_per_slot_scs_30k_hz = @enumFromInt(try b.decodeEnumerated(4));
     return v;
 }
 

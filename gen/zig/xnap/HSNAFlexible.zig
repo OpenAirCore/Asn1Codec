@@ -3,20 +3,32 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // HSNAFlexible is an ENUMERATED type
-pub const HSNAFlexible = i64;
+pub const HSNAFlexible = enum(i64) {
+    hard = 0,
+    soft = 1,
+    notavailable = 2,
+};
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const HSNAFlexible) runtime.Error!void {
     b.setPath("HSNAFlexible");
-    try b.encodeEnumerated(v.*, 3);
+    const _int: i64 = @intFromEnum(v.*);
+    try b.encodeEnumerated(_int, 3);
 }
 
 pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!HSNAFlexible {
     try b.enter();
     defer b.leave();
     b.setPath("HSNAFlexible");
-    return try b.decodeEnumerated(3);
+    const _raw = try b.decodeEnumerated(3);
+    return switch (_raw) {
+        0 => .hard,
+        1 => .soft,
+        2 => .notavailable,
+        else => return b.fail(error.InvalidEnum),
+    };
 }
 
 pub fn validateImpl(v: *const HSNAFlexible) runtime.Error!void { _ = v; }

@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // CRS_AssistanceInfoList_r15 is a SEQUENCE OF type
 pub const CRS_AssistanceInfoList_r15 = []root.CRS_AssistanceInfo_r15;
@@ -11,7 +12,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const CRS_AssistanceInfoList_r15) run
     b.setPath("CRS_AssistanceInfoList_r15");
     try runtime.encodeList(b, root.CRS_AssistanceInfo_r15, v.*, 1, root.maxCellReport, false, struct {
         fn item(enc: *runtime.Encoder, item_val: *const root.CRS_AssistanceInfo_r15) runtime.Error!void {
-            try root.encode_CRS_AssistanceInfo_r15(enc, &item_val.*);
+            try internal.encode_CRS_AssistanceInfo_r15(enc, &item_val.*);
         }
     }.item);
 }
@@ -22,7 +23,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!CRS_AssistanceInfoList_r15 
     b.setPath("CRS_AssistanceInfoList_r15");
     return try runtime.decodeList(b, root.CRS_AssistanceInfo_r15, 1, root.maxCellReport, false, struct {
         fn item(dec: *runtime.Decoder) runtime.Error!root.CRS_AssistanceInfo_r15 {
-            return try root.decode_CRS_AssistanceInfo_r15(dec);
+            return try internal.decode_CRS_AssistanceInfo_r15(dec);
         }
     }.item);
 }

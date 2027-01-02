@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // PacketDelayBudget is an INTEGER type
 pub const PacketDelayBudget = i64;

@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // AdditionalReestabInfoList is a SEQUENCE OF type
 pub const AdditionalReestabInfoList = []root.AdditionalReestabInfo;
@@ -11,7 +12,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const AdditionalReestabInfoList) runt
     b.setPath("AdditionalReestabInfoList");
     try runtime.encodeList(b, root.AdditionalReestabInfo, v.*, 1, root.maxReestabInfo, false, struct {
         fn item(enc: *runtime.Encoder, item_val: *const root.AdditionalReestabInfo) runtime.Error!void {
-            try root.encode_AdditionalReestabInfo(enc, &item_val.*);
+            try internal.encode_AdditionalReestabInfo(enc, &item_val.*);
         }
     }.item);
 }
@@ -22,7 +23,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!AdditionalReestabInfoList {
     b.setPath("AdditionalReestabInfoList");
     return try runtime.decodeList(b, root.AdditionalReestabInfo, 1, root.maxReestabInfo, false, struct {
         fn item(dec: *runtime.Decoder) runtime.Error!root.AdditionalReestabInfo {
-            return try root.decode_AdditionalReestabInfo(dec);
+            return try internal.decode_AdditionalReestabInfo(dec);
         }
     }.item);
 }

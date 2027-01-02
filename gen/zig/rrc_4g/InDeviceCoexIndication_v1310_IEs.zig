@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // InDeviceCoexIndication_v1310_IEs is a SEQUENCE type
 pub const InDeviceCoexIndication_v1310_IEs = struct {
@@ -10,20 +11,37 @@ pub const InDeviceCoexIndication_v1310_IEs = struct {
     affected_carrier_freq_comb_list_r13: ?root.AffectedCarrierFreqCombList_r13 = null,
     non_critical_extension: ?root.InDeviceCoexIndication_v1360_IEs = null,
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
@@ -36,21 +54,21 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const InDeviceCoexIndication_v1310_IE
         b.setPath("InDeviceCoexIndication_v1310_IEs.affectedCarrierFreqList-v1310");
         if (v.affected_carrier_freq_list_v1310) |*val| {
             runtime.ignore(val);
-            try root.encode_AffectedCarrierFreqList_v1310(b, &val.*);
+            try internal.encode_AffectedCarrierFreqList_v1310(b, &val.*);
         }
     }
     if (v.affected_carrier_freq_comb_list_r13 != null) {
         b.setPath("InDeviceCoexIndication_v1310_IEs.affectedCarrierFreqCombList-r13");
         if (v.affected_carrier_freq_comb_list_r13) |*val| {
             runtime.ignore(val);
-            try root.encode_AffectedCarrierFreqCombList_r13(b, &val.*);
+            try internal.encode_AffectedCarrierFreqCombList_r13(b, &val.*);
         }
     }
     if (v.non_critical_extension != null) {
         b.setPath("InDeviceCoexIndication_v1310_IEs.nonCriticalExtension");
         if (v.non_critical_extension) |*val| {
             runtime.ignore(val);
-            try root.encode_InDeviceCoexIndication_v1360_IEs(b, &val.*);
+            try internal.encode_InDeviceCoexIndication_v1360_IEs(b, &val.*);
         }
     }
 }
@@ -65,19 +83,19 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!InDeviceCoexIndication_v131
     const _p_2 = try b.decodeBoolean();
     if (_p_0) {
         b.setPath("InDeviceCoexIndication_v1310_IEs.affectedCarrierFreqList-v1310");
-        v.affected_carrier_freq_list_v1310 = try root.decode_AffectedCarrierFreqList_v1310(b);
+        v.affected_carrier_freq_list_v1310 = try internal.decode_AffectedCarrierFreqList_v1310(b);
     } else {
         v.affected_carrier_freq_list_v1310 = null;
     }
     if (_p_1) {
         b.setPath("InDeviceCoexIndication_v1310_IEs.affectedCarrierFreqCombList-r13");
-        v.affected_carrier_freq_comb_list_r13 = try root.decode_AffectedCarrierFreqCombList_r13(b);
+        v.affected_carrier_freq_comb_list_r13 = try internal.decode_AffectedCarrierFreqCombList_r13(b);
     } else {
         v.affected_carrier_freq_comb_list_r13 = null;
     }
     if (_p_2) {
         b.setPath("InDeviceCoexIndication_v1310_IEs.nonCriticalExtension");
-        v.non_critical_extension = try root.decode_InDeviceCoexIndication_v1360_IEs(b);
+        v.non_critical_extension = try internal.decode_InDeviceCoexIndication_v1360_IEs(b);
     } else {
         v.non_critical_extension = null;
     }

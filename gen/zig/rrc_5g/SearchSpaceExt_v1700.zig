@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // SearchSpaceExt_v1700 is a SEQUENCE type
 pub const SearchSpaceExt_v1700 = struct {
@@ -13,20 +14,37 @@ pub const SearchSpaceExt_v1700 = struct {
     search_space_group_id_list_r17: ?[]i64 = null,
     search_space_linking_id_r17: ?i64 = null,
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
@@ -42,14 +60,14 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const SearchSpaceExt_v1700) runtime.E
         b.setPath("SearchSpaceExt_v1700.monitoringSlotPeriodicityAndOffset-v1710");
         if (v.monitoring_slot_periodicity_and_offset_v1710) |*val| {
             runtime.ignore(val);
-            try root.encode_SearchSpaceExt_v1700_MonitoringSlotPeriodicityAndOffset_v1710(b, &val.*);
+            try internal.encode_SearchSpaceExt_v1700_MonitoringSlotPeriodicityAndOffset_v1710(b, &val.*);
         }
     }
     if (v.monitoring_slots_within_slot_group_r17 != null) {
         b.setPath("SearchSpaceExt_v1700.monitoringSlotsWithinSlotGroup-r17");
         if (v.monitoring_slots_within_slot_group_r17) |*val| {
             runtime.ignore(val);
-            try root.encode_SearchSpaceExt_v1700_MonitoringSlotsWithinSlotGroup_r17(b, &val.*);
+            try internal.encode_SearchSpaceExt_v1700_MonitoringSlotsWithinSlotGroup_r17(b, &val.*);
         }
     }
     if (v.duration_r17 != null) {
@@ -63,7 +81,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const SearchSpaceExt_v1700) runtime.E
         b.setPath("SearchSpaceExt_v1700.searchSpaceType-r17");
         if (v.search_space_type_r17) |*val| {
             runtime.ignore(val);
-            try root.encode_SearchSpaceExt_v1700_SearchSpaceType_r17(b, &val.*);
+            try internal.encode_SearchSpaceExt_v1700_SearchSpaceType_r17(b, &val.*);
         }
     }
     if (v.search_space_group_id_list_r17 != null) {
@@ -99,13 +117,13 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SearchSpaceExt_v1700 {
     const _p_5 = try b.decodeBoolean();
     if (_p_0) {
         b.setPath("SearchSpaceExt_v1700.monitoringSlotPeriodicityAndOffset-v1710");
-        v.monitoring_slot_periodicity_and_offset_v1710 = try root.decode_SearchSpaceExt_v1700_MonitoringSlotPeriodicityAndOffset_v1710(b);
+        v.monitoring_slot_periodicity_and_offset_v1710 = try internal.decode_SearchSpaceExt_v1700_MonitoringSlotPeriodicityAndOffset_v1710(b);
     } else {
         v.monitoring_slot_periodicity_and_offset_v1710 = null;
     }
     if (_p_1) {
         b.setPath("SearchSpaceExt_v1700.monitoringSlotsWithinSlotGroup-r17");
-        v.monitoring_slots_within_slot_group_r17 = try root.decode_SearchSpaceExt_v1700_MonitoringSlotsWithinSlotGroup_r17(b);
+        v.monitoring_slots_within_slot_group_r17 = try internal.decode_SearchSpaceExt_v1700_MonitoringSlotsWithinSlotGroup_r17(b);
     } else {
         v.monitoring_slots_within_slot_group_r17 = null;
     }
@@ -117,7 +135,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SearchSpaceExt_v1700 {
     }
     if (_p_3) {
         b.setPath("SearchSpaceExt_v1700.searchSpaceType-r17");
-        v.search_space_type_r17 = try root.decode_SearchSpaceExt_v1700_SearchSpaceType_r17(b);
+        v.search_space_type_r17 = try internal.decode_SearchSpaceExt_v1700_SearchSpaceType_r17(b);
     } else {
         v.search_space_type_r17 = null;
     }

@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // UEAssistanceInformation_v1430_IEs is a SEQUENCE type
 pub const UEAssistanceInformation_v1430_IEs = struct {
@@ -12,20 +13,37 @@ pub const UEAssistanceInformation_v1430_IEs = struct {
     delay_budget_report_r14: ?root.DelayBudgetReport_r14 = null,
     non_critical_extension: ?root.UEAssistanceInformation_v1450_IEs = null,
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
@@ -40,35 +58,35 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const UEAssistanceInformation_v1430_I
         b.setPath("UEAssistanceInformation_v1430_IEs.bw-Preference-r14");
         if (v.bw_preference_r14) |*val| {
             runtime.ignore(val);
-            try root.encode_BW_Preference_r14(b, &val.*);
+            try internal.encode_BW_Preference_r14(b, &val.*);
         }
     }
     if (v.sps_assistance_information_r14 != null) {
         b.setPath("UEAssistanceInformation_v1430_IEs.sps-AssistanceInformation-r14");
         if (v.sps_assistance_information_r14) |*val| {
             runtime.ignore(val);
-            try root.encode_UEAssistanceInformation_v1430_IEs_Sps_AssistanceInformation_r14(b, &val.*);
+            try internal.encode_UEAssistanceInformation_v1430_IEs_Sps_AssistanceInformation_r14(b, &val.*);
         }
     }
     if (v.rlm_report_r14 != null) {
         b.setPath("UEAssistanceInformation_v1430_IEs.rlm-Report-r14");
         if (v.rlm_report_r14) |*val| {
             runtime.ignore(val);
-            try root.encode_UEAssistanceInformation_v1430_IEs_Rlm_Report_r14(b, &val.*);
+            try internal.encode_UEAssistanceInformation_v1430_IEs_Rlm_Report_r14(b, &val.*);
         }
     }
     if (v.delay_budget_report_r14 != null) {
         b.setPath("UEAssistanceInformation_v1430_IEs.delayBudgetReport-r14");
         if (v.delay_budget_report_r14) |*val| {
             runtime.ignore(val);
-            try root.encode_DelayBudgetReport_r14(b, &val.*);
+            try internal.encode_DelayBudgetReport_r14(b, &val.*);
         }
     }
     if (v.non_critical_extension != null) {
         b.setPath("UEAssistanceInformation_v1430_IEs.nonCriticalExtension");
         if (v.non_critical_extension) |*val| {
             runtime.ignore(val);
-            try root.encode_UEAssistanceInformation_v1450_IEs(b, &val.*);
+            try internal.encode_UEAssistanceInformation_v1450_IEs(b, &val.*);
         }
     }
 }
@@ -85,31 +103,31 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!UEAssistanceInformation_v14
     const _p_4 = try b.decodeBoolean();
     if (_p_0) {
         b.setPath("UEAssistanceInformation_v1430_IEs.bw-Preference-r14");
-        v.bw_preference_r14 = try root.decode_BW_Preference_r14(b);
+        v.bw_preference_r14 = try internal.decode_BW_Preference_r14(b);
     } else {
         v.bw_preference_r14 = null;
     }
     if (_p_1) {
         b.setPath("UEAssistanceInformation_v1430_IEs.sps-AssistanceInformation-r14");
-        v.sps_assistance_information_r14 = try root.decode_UEAssistanceInformation_v1430_IEs_Sps_AssistanceInformation_r14(b);
+        v.sps_assistance_information_r14 = try internal.decode_UEAssistanceInformation_v1430_IEs_Sps_AssistanceInformation_r14(b);
     } else {
         v.sps_assistance_information_r14 = null;
     }
     if (_p_2) {
         b.setPath("UEAssistanceInformation_v1430_IEs.rlm-Report-r14");
-        v.rlm_report_r14 = try root.decode_UEAssistanceInformation_v1430_IEs_Rlm_Report_r14(b);
+        v.rlm_report_r14 = try internal.decode_UEAssistanceInformation_v1430_IEs_Rlm_Report_r14(b);
     } else {
         v.rlm_report_r14 = null;
     }
     if (_p_3) {
         b.setPath("UEAssistanceInformation_v1430_IEs.delayBudgetReport-r14");
-        v.delay_budget_report_r14 = try root.decode_DelayBudgetReport_r14(b);
+        v.delay_budget_report_r14 = try internal.decode_DelayBudgetReport_r14(b);
     } else {
         v.delay_budget_report_r14 = null;
     }
     if (_p_4) {
         b.setPath("UEAssistanceInformation_v1430_IEs.nonCriticalExtension");
-        v.non_critical_extension = try root.decode_UEAssistanceInformation_v1450_IEs(b);
+        v.non_critical_extension = try internal.decode_UEAssistanceInformation_v1450_IEs(b);
     } else {
         v.non_critical_extension = null;
     }

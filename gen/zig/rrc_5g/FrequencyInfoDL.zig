@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // FrequencyInfoDL is a SEQUENCE type
 pub const FrequencyInfoDL = struct {
@@ -14,20 +15,37 @@ pub const FrequencyInfoDL = struct {
     unknown_extension_raw: runtime.BitString = .{},
     pub fn useTypedExtensions(self: *@This()) void { self.unknown_extension_raw = .{}; }
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
@@ -40,15 +58,15 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const FrequencyInfoDL) runtime.Error!
         b.setPath("FrequencyInfoDL.absoluteFrequencySSB");
         if (v.absolute_frequency_ssb) |*val| {
             runtime.ignore(val);
-            try root.encode_ARFCN_ValueNR(b, &val.*);
+            try internal.encode_ARFCN_ValueNR(b, &val.*);
         }
     }
     b.setPath("FrequencyInfoDL.frequencyBandList");
-    try root.encode_MultiFrequencyBandListNR(b, &v.frequency_band_list);
+    try internal.encode_MultiFrequencyBandListNR(b, &v.frequency_band_list);
     b.setPath("FrequencyInfoDL.absoluteFrequencyPointA");
-    try root.encode_ARFCN_ValueNR(b, &v.absolute_frequency_point_a);
+    try internal.encode_ARFCN_ValueNR(b, &v.absolute_frequency_point_a);
     b.setPath("FrequencyInfoDL.scs-SpecificCarrierList");
-    try runtime.encodeList(b, root.SCS_SpecificCarrier, v.scs_specific_carrier_list, 1, root.maxSCSs, false, root.encode_SCS_SpecificCarrier);
+    try runtime.encodeList(b, root.SCS_SpecificCarrier, v.scs_specific_carrier_list, 1, root.maxSCSs, false, internal.encode_SCS_SpecificCarrier);
     if (has_extensions) {
         if (v.unknown_extension_raw.bit_len > 0) {
             try b.writeBitStringRaw(v.unknown_extension_raw);
@@ -83,16 +101,16 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!FrequencyInfoDL {
     const _p_0 = try b.decodeBoolean();
     if (_p_0) {
         b.setPath("FrequencyInfoDL.absoluteFrequencySSB");
-        v.absolute_frequency_ssb = try root.decode_ARFCN_ValueNR(b);
+        v.absolute_frequency_ssb = try internal.decode_ARFCN_ValueNR(b);
     } else {
         v.absolute_frequency_ssb = null;
     }
     b.setPath("FrequencyInfoDL.frequencyBandList");
-    v.frequency_band_list = try root.decode_MultiFrequencyBandListNR(b);
+    v.frequency_band_list = try internal.decode_MultiFrequencyBandListNR(b);
     b.setPath("FrequencyInfoDL.absoluteFrequencyPointA");
-    v.absolute_frequency_point_a = try root.decode_ARFCN_ValueNR(b);
+    v.absolute_frequency_point_a = try internal.decode_ARFCN_ValueNR(b);
     b.setPath("FrequencyInfoDL.scs-SpecificCarrierList");
-    v.scs_specific_carrier_list = try runtime.decodeList(b, root.SCS_SpecificCarrier, 1, root.maxSCSs, false, root.decode_SCS_SpecificCarrier);
+    v.scs_specific_carrier_list = try runtime.decodeList(b, root.SCS_SpecificCarrier, 1, root.maxSCSs, false, internal.decode_SCS_SpecificCarrier);
     v.unknown_extension_payloads = &.{};
     v.unknown_extension_raw = .{};
     if (has_extensions) {

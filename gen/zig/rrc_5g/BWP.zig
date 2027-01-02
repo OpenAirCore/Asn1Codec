@@ -3,27 +3,47 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
+
+pub const BWP_CyclicPrefix = enum(i64) { extended = 0, };
 
 // BWP is a SEQUENCE type
 pub const BWP = struct {
     location_and_bandwidth: i64 = 0,
-    subcarrier_spacing: root.SubcarrierSpacing = 0,
-    cyclic_prefix: ?i64 = null,
+    subcarrier_spacing: root.SubcarrierSpacing = @as(root.SubcarrierSpacing, .k_hz15),
+    cyclic_prefix: ?BWP_CyclicPrefix = null,
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
@@ -33,12 +53,13 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const BWP) runtime.Error!void {
     b.setPath("BWP.locationAndBandwidth");
     try b.encodeConstrainedInt(@as(i64, v.location_and_bandwidth), 0, 37949);
     b.setPath("BWP.subcarrierSpacing");
-    try root.encode_SubcarrierSpacing(b, &v.subcarrier_spacing);
+    try internal.encode_SubcarrierSpacing(b, &v.subcarrier_spacing);
     if (v.cyclic_prefix != null) {
         b.setPath("BWP.cyclicPrefix");
         if (v.cyclic_prefix) |*val| {
             runtime.ignore(val);
-            try b.encodeEnumerated(@as(i64, val.*), 1);
+            const _enum_int_177: i64 = @intFromEnum(val.*);
+            try b.encodeEnumerated(_enum_int_177, 1);
         }
     }
 }
@@ -52,10 +73,10 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!BWP {
     b.setPath("BWP.locationAndBandwidth");
     v.location_and_bandwidth = try b.decodeConstrainedInt(0, 37949);
     b.setPath("BWP.subcarrierSpacing");
-    v.subcarrier_spacing = try root.decode_SubcarrierSpacing(b);
+    v.subcarrier_spacing = try internal.decode_SubcarrierSpacing(b);
     if (_p_2) {
         b.setPath("BWP.cyclicPrefix");
-        v.cyclic_prefix = try b.decodeEnumerated(1);
+        v.cyclic_prefix = @enumFromInt(try b.decodeEnumerated(1));
     } else {
         v.cyclic_prefix = null;
     }

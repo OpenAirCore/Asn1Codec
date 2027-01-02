@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // NonF1TerminatingBHInformation_List is a SEQUENCE OF type
 pub const NonF1TerminatingBHInformation_List = []root.NonF1TerminatingBHInformation_Item;
@@ -11,7 +12,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const NonF1TerminatingBHInformation_L
     b.setPath("NonF1TerminatingBHInformation_List");
     try runtime.encodeList(b, root.NonF1TerminatingBHInformation_Item, v.*, 1, root.maxnoofBHInfo, false, struct {
         fn item(enc: *runtime.Encoder, item_val: *const root.NonF1TerminatingBHInformation_Item) runtime.Error!void {
-            try root.encode_NonF1TerminatingBHInformation_Item(enc, &item_val.*);
+            try internal.encode_NonF1TerminatingBHInformation_Item(enc, &item_val.*);
         }
     }.item);
 }
@@ -22,7 +23,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!NonF1TerminatingBHInformati
     b.setPath("NonF1TerminatingBHInformation_List");
     return try runtime.decodeList(b, root.NonF1TerminatingBHInformation_Item, 1, root.maxnoofBHInfo, false, struct {
         fn item(dec: *runtime.Decoder) runtime.Error!root.NonF1TerminatingBHInformation_Item {
-            return try root.decode_NonF1TerminatingBHInformation_Item(dec);
+            return try internal.decode_NonF1TerminatingBHInformation_Item(dec);
         }
     }.item);
 }

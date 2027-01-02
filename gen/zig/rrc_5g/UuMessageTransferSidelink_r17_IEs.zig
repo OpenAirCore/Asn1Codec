@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // UuMessageTransferSidelink_r17_IEs is a SEQUENCE type
 pub const UuMessageTransferSidelink_r17_IEs = struct {
@@ -18,33 +19,50 @@ pub const UuMessageTransferSidelink_r17_IEs = struct {
     late_non_critical_extension: ?[]u8 = null,
     non_critical_extension: ?void = null,
     non_critical_extension_trailing_raw: ?runtime.BitString = null,
-    pub fn setSl_PagingDelivery_r17Raw(self: *@This(), data: []const u8) runtime.Error!void { self.sl_paging_delivery_r17_raw = data; self.sl_paging_delivery_r17 = null; }
+    pub fn setSl_PagingDelivery_r17Raw(self: *@This(), data: []const u8) void { self.sl_paging_delivery_r17_raw = data; self.sl_paging_delivery_r17 = null; }
     pub fn getSl_PagingDelivery_r17Raw(self: *const @This()) ?[]const u8 { return self.sl_paging_delivery_r17_raw; }
     pub fn useSl_PagingDelivery_r17Typed(self: *@This()) void { self.sl_paging_delivery_r17_raw = null; self.sl_paging_delivery_r17_raw_decode_error = null; }
     pub fn Sl_PagingDelivery_r17DecodeError(self: *const @This()) ?runtime.Error { return self.sl_paging_delivery_r17_raw_decode_error; }
-    pub fn setSl_SIB1_Delivery_r17Raw(self: *@This(), data: []const u8) runtime.Error!void { self.sl_sib1_delivery_r17_raw = data; self.sl_sib1_delivery_r17 = null; }
+    pub fn setSl_SIB1_Delivery_r17Raw(self: *@This(), data: []const u8) void { self.sl_sib1_delivery_r17_raw = data; self.sl_sib1_delivery_r17 = null; }
     pub fn getSl_SIB1_Delivery_r17Raw(self: *const @This()) ?[]const u8 { return self.sl_sib1_delivery_r17_raw; }
     pub fn useSl_SIB1_Delivery_r17Typed(self: *@This()) void { self.sl_sib1_delivery_r17_raw = null; self.sl_sib1_delivery_r17_raw_decode_error = null; }
     pub fn Sl_SIB1_Delivery_r17DecodeError(self: *const @This()) ?runtime.Error { return self.sl_sib1_delivery_r17_raw_decode_error; }
-    pub fn setSl_SystemInformationDelivery_r17Raw(self: *@This(), data: []const u8) runtime.Error!void { self.sl_system_information_delivery_r17_raw = data; self.sl_system_information_delivery_r17 = null; }
+    pub fn setSl_SystemInformationDelivery_r17Raw(self: *@This(), data: []const u8) void { self.sl_system_information_delivery_r17_raw = data; self.sl_system_information_delivery_r17 = null; }
     pub fn getSl_SystemInformationDelivery_r17Raw(self: *const @This()) ?[]const u8 { return self.sl_system_information_delivery_r17_raw; }
     pub fn useSl_SystemInformationDelivery_r17Typed(self: *@This()) void { self.sl_system_information_delivery_r17_raw = null; self.sl_system_information_delivery_r17_raw_decode_error = null; }
     pub fn Sl_SystemInformationDelivery_r17DecodeError(self: *const @This()) ?runtime.Error { return self.sl_system_information_delivery_r17_raw_decode_error; }
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
@@ -62,7 +80,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const UuMessageTransferSidelink_r17_I
         } else if (v.sl_paging_delivery_r17) |typed_val| {
             var child_sl_paging_delivery_r17 = b.newChild();
             defer child_sl_paging_delivery_r17.deinit();
-            try root.encode_PagingRecord(&child_sl_paging_delivery_r17, typed_val);
+            try internal.encode_PagingRecord(&child_sl_paging_delivery_r17, typed_val);
             try b.encodeOctetString(child_sl_paging_delivery_r17.bytes(), 0, -1);
         } else {
             return b.fail(error.ConstraintViolation);
@@ -75,7 +93,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const UuMessageTransferSidelink_r17_I
         } else if (v.sl_sib1_delivery_r17) |typed_val| {
             var child_sl_sib1_delivery_r17 = b.newChild();
             defer child_sl_sib1_delivery_r17.deinit();
-            try root.encode_SIB1(&child_sl_sib1_delivery_r17, typed_val);
+            try internal.encode_SIB1(&child_sl_sib1_delivery_r17, typed_val);
             try b.encodeOctetString(child_sl_sib1_delivery_r17.bytes(), 0, -1);
         } else {
             return b.fail(error.ConstraintViolation);
@@ -88,7 +106,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const UuMessageTransferSidelink_r17_I
         } else if (v.sl_system_information_delivery_r17) |typed_val| {
             var child_sl_system_information_delivery_r17 = b.newChild();
             defer child_sl_system_information_delivery_r17.deinit();
-            try root.encode_SystemInformation(&child_sl_system_information_delivery_r17, typed_val);
+            try internal.encode_SystemInformation(&child_sl_system_information_delivery_r17, typed_val);
             try b.encodeOctetString(child_sl_system_information_delivery_r17.bytes(), 0, -1);
         } else {
             return b.fail(error.ConstraintViolation);
@@ -125,7 +143,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!UuMessageTransferSidelink_r
         v.sl_paging_delivery_r17_raw = data_sl_paging_delivery_r17;
         v.sl_paging_delivery_r17_raw_decode_error = null;
         var payload_sl_paging_delivery_r17 = b.childNoDiag(data_sl_paging_delivery_r17);
-        const ptr_sl_paging_delivery_r17_val = root.decode_PagingRecord(&payload_sl_paging_delivery_r17) catch |err| blk: {
+        const ptr_sl_paging_delivery_r17_val = internal.decode_PagingRecord(&payload_sl_paging_delivery_r17) catch |err| blk: {
                 v.sl_paging_delivery_r17_raw_decode_error = err;
                 v.sl_paging_delivery_r17 = null;
             break :blk null;
@@ -148,7 +166,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!UuMessageTransferSidelink_r
         v.sl_sib1_delivery_r17_raw = data_sl_sib1_delivery_r17;
         v.sl_sib1_delivery_r17_raw_decode_error = null;
         var payload_sl_sib1_delivery_r17 = b.childNoDiag(data_sl_sib1_delivery_r17);
-        const ptr_sl_sib1_delivery_r17_val = root.decode_SIB1(&payload_sl_sib1_delivery_r17) catch |err| blk: {
+        const ptr_sl_sib1_delivery_r17_val = internal.decode_SIB1(&payload_sl_sib1_delivery_r17) catch |err| blk: {
                 v.sl_sib1_delivery_r17_raw_decode_error = err;
                 v.sl_sib1_delivery_r17 = null;
             break :blk null;
@@ -171,7 +189,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!UuMessageTransferSidelink_r
         v.sl_system_information_delivery_r17_raw = data_sl_system_information_delivery_r17;
         v.sl_system_information_delivery_r17_raw_decode_error = null;
         var payload_sl_system_information_delivery_r17 = b.childNoDiag(data_sl_system_information_delivery_r17);
-        const ptr_sl_system_information_delivery_r17_val = root.decode_SystemInformation(&payload_sl_system_information_delivery_r17) catch |err| blk: {
+        const ptr_sl_system_information_delivery_r17_val = internal.decode_SystemInformation(&payload_sl_system_information_delivery_r17) catch |err| blk: {
                 v.sl_system_information_delivery_r17_raw_decode_error = err;
                 v.sl_system_information_delivery_r17 = null;
             break :blk null;

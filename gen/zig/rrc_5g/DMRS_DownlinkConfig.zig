@@ -3,34 +3,57 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
+
+pub const DMRS_DownlinkConfig_Dmrs_Type = enum(i64) { type2 = 0, };
+pub const DMRS_DownlinkConfig_Dmrs_AdditionalPosition = enum(i64) { pos0 = 0, pos1 = 1, pos3 = 2, };
+pub const DMRS_DownlinkConfig_MaxLength = enum(i64) { len2 = 0, };
+pub const DMRS_DownlinkConfig_Dmrs_Downlink_r16 = enum(i64) { enabled = 0, };
 
 // DMRS_DownlinkConfig is a SEQUENCE type
 pub const DMRS_DownlinkConfig = struct {
-    dmrs_type: ?i64 = null,
-    dmrs_additional_position: ?i64 = null,
-    max_length: ?i64 = null,
+    dmrs_type: ?DMRS_DownlinkConfig_Dmrs_Type = null,
+    dmrs_additional_position: ?DMRS_DownlinkConfig_Dmrs_AdditionalPosition = null,
+    max_length: ?DMRS_DownlinkConfig_MaxLength = null,
     scrambling_id0: ?i64 = null,
     scrambling_id1: ?i64 = null,
     phase_tracking_rs: ?root.SetupRelease = null,
-    dmrs_downlink_r16: ?i64 = null,
+    dmrs_downlink_r16: ?DMRS_DownlinkConfig_Dmrs_Downlink_r16 = null,
     unknown_extension_payloads: []?[]u8 = &.{},
     unknown_extension_raw: runtime.BitString = .{},
     pub fn useTypedExtensions(self: *@This()) void { self.unknown_extension_raw = .{}; }
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
@@ -49,21 +72,24 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const DMRS_DownlinkConfig) runtime.Er
         b.setPath("DMRS_DownlinkConfig.dmrs-Type");
         if (v.dmrs_type) |*val| {
             runtime.ignore(val);
-            try b.encodeEnumerated(@as(i64, val.*), 1);
+            const _enum_int_255: i64 = @intFromEnum(val.*);
+            try b.encodeEnumerated(_enum_int_255, 1);
         }
     }
     if (v.dmrs_additional_position != null) {
         b.setPath("DMRS_DownlinkConfig.dmrs-AdditionalPosition");
         if (v.dmrs_additional_position) |*val| {
             runtime.ignore(val);
-            try b.encodeEnumerated(@as(i64, val.*), 3);
+            const _enum_int_256: i64 = @intFromEnum(val.*);
+            try b.encodeEnumerated(_enum_int_256, 3);
         }
     }
     if (v.max_length != null) {
         b.setPath("DMRS_DownlinkConfig.maxLength");
         if (v.max_length) |*val| {
             runtime.ignore(val);
-            try b.encodeEnumerated(@as(i64, val.*), 1);
+            const _enum_int_257: i64 = @intFromEnum(val.*);
+            try b.encodeEnumerated(_enum_int_257, 1);
         }
     }
     if (v.scrambling_id0 != null) {
@@ -84,7 +110,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const DMRS_DownlinkConfig) runtime.Er
         b.setPath("DMRS_DownlinkConfig.phaseTrackingRS");
         if (v.phase_tracking_rs) |*val| {
             runtime.ignore(val);
-            try root.encode_SetupRelease(b, &val.*);
+            try internal.encode_SetupRelease(b, &val.*);
         }
     }
     if (has_extensions) {
@@ -114,7 +140,8 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const DMRS_DownlinkConfig) runtime.Er
                 group_payload_0.setPath("DMRS_DownlinkConfig.dmrs-Downlink-r16");
                 if (v.dmrs_downlink_r16) |*val| {
                     runtime.ignore(val);
-                    try group_payload_0.encodeEnumerated(@as(i64, val.*), 1);
+                    const _enum_int_258: i64 = @intFromEnum(val.*);
+                    try group_payload_0.encodeEnumerated(_enum_int_258, 1);
                 }
             }
             const _group_bytes = group_payload_0.bytes();
@@ -150,19 +177,19 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!DMRS_DownlinkConfig {
     const _p_5 = try b.decodeBoolean();
     if (_p_0) {
         b.setPath("DMRS_DownlinkConfig.dmrs-Type");
-        v.dmrs_type = try b.decodeEnumerated(1);
+        v.dmrs_type = @enumFromInt(try b.decodeEnumerated(1));
     } else {
         v.dmrs_type = null;
     }
     if (_p_1) {
         b.setPath("DMRS_DownlinkConfig.dmrs-AdditionalPosition");
-        v.dmrs_additional_position = try b.decodeEnumerated(3);
+        v.dmrs_additional_position = @enumFromInt(try b.decodeEnumerated(3));
     } else {
         v.dmrs_additional_position = null;
     }
     if (_p_2) {
         b.setPath("DMRS_DownlinkConfig.maxLength");
-        v.max_length = try b.decodeEnumerated(1);
+        v.max_length = @enumFromInt(try b.decodeEnumerated(1));
     } else {
         v.max_length = null;
     }
@@ -180,7 +207,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!DMRS_DownlinkConfig {
     }
     if (_p_5) {
         b.setPath("DMRS_DownlinkConfig.phaseTrackingRS");
-        v.phase_tracking_rs = try root.decode_SetupRelease(b);
+        v.phase_tracking_rs = try internal.decode_SetupRelease(b);
     } else {
         v.phase_tracking_rs = null;
     }
@@ -211,7 +238,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!DMRS_DownlinkConfig {
                     const p_0 = try payload.decodeBoolean();
                     if (p_0) {
                         payload.setPath("DMRS_DownlinkConfig.dmrs-Downlink-r16");
-                        v.dmrs_downlink_r16 = try payload.decodeEnumerated(1);
+                        v.dmrs_downlink_r16 = @enumFromInt(try payload.decodeEnumerated(1));
                     } else {
                         v.dmrs_downlink_r16 = null;
                     }

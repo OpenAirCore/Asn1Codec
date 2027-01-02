@@ -3,36 +3,54 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // EUTRAN_BearerContextModificationRequest is an IE type of CLASS E1AP_PROTOCOL_IES
 pub const EUTRAN_BearerContextModificationRequest = struct {
     id: root.ProtocolIE_ID = 0,
-    criticality: root.Criticality = 0,
+    criticality: root.Criticality = @as(root.Criticality, .reject),
     value: root.EUTRAN_BearerContextModificationRequestValue = .{ .none = {} },
     unknown_value: ?[]u8 = null,
 
+    /// Low-level entry point for callers that already own a `runtime.Encoder`.
     pub fn encode(self: *const @This(), b: *runtime.Encoder) runtime.Error!void {
         return encodeImpl(b, self);
     }
+    /// Low-level entry point for callers that already own a `runtime.Decoder`.
     pub fn decode(b: *runtime.Decoder) runtime.Error!@This() {
         return decodeImpl(b);
     }
+    /// Semantic validation; returns `error.ConstraintViolation` on failure.
     pub fn validate(self: *const @This()) runtime.Error!void {
         return validateImpl(self);
     }
+    /// High-level helper: allocate and return the encoded bytes.
     pub fn encodeAlloc(self: *const @This(), allocator: std.mem.Allocator, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error![]u8 {
         return runtime.encodeAlloc(@This(), allocator, root.default_encoding, self, options, diag, encodeImpl);
     }
+    /// High-level helper: encode into a caller-provided buffer without allocating.
+    pub fn encodeInto(self: *const @This(), out: []u8, options: runtime.EncodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!usize {
+        return runtime.encodeInto(@This(), root.default_encoding, self, out, options, diag, encodeImpl);
+    }
+    /// High-level helper: decode and own all allocations in an internal arena.
     pub fn decodeOwned(backing_allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!runtime.Decoded(@This()) {
-        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl);
+        return runtime.decodeOwned(@This(), backing_allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-owned arena.
+    pub fn decodeOwnedWithArena(arena: *std.heap.ArenaAllocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeOwnedWithArena(@This(), arena, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
+    }
+    /// High-level helper: decode using a caller-provided allocator.
+    pub fn decodeInto(allocator: std.mem.Allocator, input: []const u8, options: runtime.DecodeOptions, diag: ?*runtime.Diagnostic) runtime.Error!@This() {
+        return runtime.decodeInto(@This(), allocator, root.default_encoding, input, options, diag, decodeImpl, validateImpl);
     }
 };
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const EUTRAN_BearerContextModificationRequest) runtime.Error!void {
     b.setPath("EUTRAN_BearerContextModificationRequest");
-    b.setIeContext(@as(i64, v.id), @as(i64, v.criticality));
-    try root.encode_ProtocolIE_ID(b, &v.id);
-    try root.encode_Criticality(b, &v.criticality);
+    b.setIeContext(@as(i64, v.id), @as(i64, @intFromEnum(v.criticality)));
+    try internal.encode_ProtocolIE_ID(b, &v.id);
+    try internal.encode_Criticality(b, &v.criticality);
     if (v.unknown_value) |data| {
         try b.encodeOctetString(data, 0, -1);
         return;
@@ -44,7 +62,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const EUTRAN_BearerContextModificatio
             var child_storage = b.newChild();
             defer child_storage.deinit();
             const child = &child_storage;
-            try root.encode_DRB_To_Setup_Mod_List_EUTRAN(child, payload);
+            try internal.encode_DRB_To_Setup_Mod_List_EUTRAN(child, payload);
             if (b.encoding == .aper) b.alignToByte();
             try b.encodeOctetString(child.bytes(), 0, -1);
         },
@@ -53,7 +71,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const EUTRAN_BearerContextModificatio
             var child_storage = b.newChild();
             defer child_storage.deinit();
             const child = &child_storage;
-            try root.encode_DRB_To_Modify_List_EUTRAN(child, payload);
+            try internal.encode_DRB_To_Modify_List_EUTRAN(child, payload);
             if (b.encoding == .aper) b.alignToByte();
             try b.encodeOctetString(child.bytes(), 0, -1);
         },
@@ -62,7 +80,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const EUTRAN_BearerContextModificatio
             var child_storage = b.newChild();
             defer child_storage.deinit();
             const child = &child_storage;
-            try root.encode_DRB_To_Remove_List_EUTRAN(child, payload);
+            try internal.encode_DRB_To_Remove_List_EUTRAN(child, payload);
             if (b.encoding == .aper) b.alignToByte();
             try b.encodeOctetString(child.bytes(), 0, -1);
         },
@@ -71,7 +89,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const EUTRAN_BearerContextModificatio
             var child_storage = b.newChild();
             defer child_storage.deinit();
             const child = &child_storage;
-            try root.encode_SubscriberProfileIDforRFP(child, payload);
+            try internal.encode_SubscriberProfileIDforRFP(child, payload);
             if (b.encoding == .aper) b.alignToByte();
             try b.encodeOctetString(child.bytes(), 0, -1);
         },
@@ -80,7 +98,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const EUTRAN_BearerContextModificatio
             var child_storage = b.newChild();
             defer child_storage.deinit();
             const child = &child_storage;
-            try root.encode_AdditionalRRMPriorityIndex(child, payload);
+            try internal.encode_AdditionalRRMPriorityIndex(child, payload);
             if (b.encoding == .aper) b.alignToByte();
             try b.encodeOctetString(child.bytes(), 0, -1);
         },
@@ -92,10 +110,10 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!EUTRAN_BearerContextModific
     defer b.leave();
     b.setPath("EUTRAN_BearerContextModificationRequest");
     var v: EUTRAN_BearerContextModificationRequest = .{};
-    v.id = try root.decode_ProtocolIE_ID(b);
-    v.criticality = try root.decode_Criticality(b);
-    b.setIeContext(@as(i64, v.id), @as(i64, v.criticality));
-    switch (@as(i64, v.id)) {
+    v.id = try internal.decode_ProtocolIE_ID(b);
+    v.criticality = try internal.decode_Criticality(b);
+    b.setIeContext(@as(i64, v.id), @as(i64, @intFromEnum(v.criticality)));
+    switch (v.id) {
         root.ProtocolIEID_id_DRB_To_Setup_Mod_List_EUTRAN => {
             b.setPath("EUTRAN_BearerContextModificationRequest.value.DRB_To_Setup_Mod_List_EUTRAN");
             if (b.encoding == .aper) b.alignToByte();
@@ -103,7 +121,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!EUTRAN_BearerContextModific
             var child_storage = b.child(data);
             const child = &child_storage;
             var val_tmp: root.DRB_To_Setup_Mod_List_EUTRAN = undefined;
-            val_tmp = try root.decode_DRB_To_Setup_Mod_List_EUTRAN(child);
+            val_tmp = try internal.decode_DRB_To_Setup_Mod_List_EUTRAN(child);
             const ptr = try b.create(root.DRB_To_Setup_Mod_List_EUTRAN);
             ptr.* = val_tmp;
             v.value = .{ .drb_to_setup_mod_list_eutran = ptr };
@@ -115,7 +133,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!EUTRAN_BearerContextModific
             var child_storage = b.child(data);
             const child = &child_storage;
             var val_tmp: root.DRB_To_Modify_List_EUTRAN = undefined;
-            val_tmp = try root.decode_DRB_To_Modify_List_EUTRAN(child);
+            val_tmp = try internal.decode_DRB_To_Modify_List_EUTRAN(child);
             const ptr = try b.create(root.DRB_To_Modify_List_EUTRAN);
             ptr.* = val_tmp;
             v.value = .{ .drb_to_modify_list_eutran = ptr };
@@ -127,7 +145,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!EUTRAN_BearerContextModific
             var child_storage = b.child(data);
             const child = &child_storage;
             var val_tmp: root.DRB_To_Remove_List_EUTRAN = undefined;
-            val_tmp = try root.decode_DRB_To_Remove_List_EUTRAN(child);
+            val_tmp = try internal.decode_DRB_To_Remove_List_EUTRAN(child);
             const ptr = try b.create(root.DRB_To_Remove_List_EUTRAN);
             ptr.* = val_tmp;
             v.value = .{ .drb_to_remove_list_eutran = ptr };
@@ -139,7 +157,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!EUTRAN_BearerContextModific
             var child_storage = b.child(data);
             const child = &child_storage;
             var val_tmp: root.SubscriberProfileIDforRFP = undefined;
-            val_tmp = try root.decode_SubscriberProfileIDforRFP(child);
+            val_tmp = try internal.decode_SubscriberProfileIDforRFP(child);
             const ptr = try b.create(root.SubscriberProfileIDforRFP);
             ptr.* = val_tmp;
             v.value = .{ .subscriber_profile_i_dfor_rfp = ptr };
@@ -151,7 +169,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!EUTRAN_BearerContextModific
             var child_storage = b.child(data);
             const child = &child_storage;
             var val_tmp: root.AdditionalRRMPriorityIndex = undefined;
-            val_tmp = try root.decode_AdditionalRRMPriorityIndex(child);
+            val_tmp = try internal.decode_AdditionalRRMPriorityIndex(child);
             const ptr = try b.create(root.AdditionalRRMPriorityIndex);
             ptr.* = val_tmp;
             v.value = .{ .additional_rrm_priority_index = ptr };
@@ -164,55 +182,55 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!EUTRAN_BearerContextModific
 }
 
 pub fn validateImpl(v: *const EUTRAN_BearerContextModificationRequest) runtime.Error!void {
-    switch (@as(i64, v.id)) {
+    switch (v.id) {
         root.ProtocolIEID_id_DRB_To_Setup_Mod_List_EUTRAN => {
             switch (v.value) {
                 .drb_to_setup_mod_list_eutran => |payload| {
-                    root.validate_DRB_To_Setup_Mod_List_EUTRAN(payload) catch return error.ConstraintViolation;
+                    internal.validate_DRB_To_Setup_Mod_List_EUTRAN(payload) catch return error.ConstraintViolation;
                 },
                 else => return error.ConstraintViolation,
             }
-            if (@as(i64, v.criticality) != root.CriticalityReject) return error.ConstraintViolation;
+            if (v.criticality != root.CriticalityReject) return error.ConstraintViolation;
             return;
         },
         root.ProtocolIEID_id_DRB_To_Modify_List_EUTRAN => {
             switch (v.value) {
                 .drb_to_modify_list_eutran => |payload| {
-                    root.validate_DRB_To_Modify_List_EUTRAN(payload) catch return error.ConstraintViolation;
+                    internal.validate_DRB_To_Modify_List_EUTRAN(payload) catch return error.ConstraintViolation;
                 },
                 else => return error.ConstraintViolation,
             }
-            if (@as(i64, v.criticality) != root.CriticalityReject) return error.ConstraintViolation;
+            if (v.criticality != root.CriticalityReject) return error.ConstraintViolation;
             return;
         },
         root.ProtocolIEID_id_DRB_To_Remove_List_EUTRAN => {
             switch (v.value) {
                 .drb_to_remove_list_eutran => |payload| {
-                    root.validate_DRB_To_Remove_List_EUTRAN(payload) catch return error.ConstraintViolation;
+                    internal.validate_DRB_To_Remove_List_EUTRAN(payload) catch return error.ConstraintViolation;
                 },
                 else => return error.ConstraintViolation,
             }
-            if (@as(i64, v.criticality) != root.CriticalityReject) return error.ConstraintViolation;
+            if (v.criticality != root.CriticalityReject) return error.ConstraintViolation;
             return;
         },
         root.ProtocolIEID_id_SubscriberProfileIDforRFP => {
             switch (v.value) {
                 .subscriber_profile_i_dfor_rfp => |payload| {
-                    root.validate_SubscriberProfileIDforRFP(payload) catch return error.ConstraintViolation;
+                    internal.validate_SubscriberProfileIDforRFP(payload) catch return error.ConstraintViolation;
                 },
                 else => return error.ConstraintViolation,
             }
-            if (@as(i64, v.criticality) != root.CriticalityIgnore) return error.ConstraintViolation;
+            if (v.criticality != root.CriticalityIgnore) return error.ConstraintViolation;
             return;
         },
         root.ProtocolIEID_id_AdditionalRRMPriorityIndex => {
             switch (v.value) {
                 .additional_rrm_priority_index => |payload| {
-                    root.validate_AdditionalRRMPriorityIndex(payload) catch return error.ConstraintViolation;
+                    internal.validate_AdditionalRRMPriorityIndex(payload) catch return error.ConstraintViolation;
                 },
                 else => return error.ConstraintViolation,
             }
-            if (@as(i64, v.criticality) != root.CriticalityIgnore) return error.ConstraintViolation;
+            if (v.criticality != root.CriticalityIgnore) return error.ConstraintViolation;
             return;
         },
         else => {

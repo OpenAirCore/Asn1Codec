@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // SNSSAIAvailableCapacity_List is a SEQUENCE OF type
 pub const SNSSAIAvailableCapacity_List = []root.SNSSAIAvailableCapacity_Item;
@@ -11,7 +12,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const SNSSAIAvailableCapacity_List) r
     b.setPath("SNSSAIAvailableCapacity_List");
     try runtime.encodeList(b, root.SNSSAIAvailableCapacity_Item, v.*, 1, root.maxnoofSliceItems, false, struct {
         fn item(enc: *runtime.Encoder, item_val: *const root.SNSSAIAvailableCapacity_Item) runtime.Error!void {
-            try root.encode_SNSSAIAvailableCapacity_Item(enc, &item_val.*);
+            try internal.encode_SNSSAIAvailableCapacity_Item(enc, &item_val.*);
         }
     }.item);
 }
@@ -22,7 +23,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SNSSAIAvailableCapacity_Lis
     b.setPath("SNSSAIAvailableCapacity_List");
     return try runtime.decodeList(b, root.SNSSAIAvailableCapacity_Item, 1, root.maxnoofSliceItems, false, struct {
         fn item(dec: *runtime.Decoder) runtime.Error!root.SNSSAIAvailableCapacity_Item {
-            return try root.decode_SNSSAIAvailableCapacity_Item(dec);
+            return try internal.decode_SNSSAIAvailableCapacity_Item(dec);
         }
     }.item);
 }

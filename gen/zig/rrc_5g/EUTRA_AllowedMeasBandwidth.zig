@@ -3,20 +3,38 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // EUTRA_AllowedMeasBandwidth is an ENUMERATED type
-pub const EUTRA_AllowedMeasBandwidth = i64;
+pub const EUTRA_AllowedMeasBandwidth = enum(i64) {
+    mbw6 = 0,
+    mbw15 = 1,
+    mbw25 = 2,
+    mbw50 = 3,
+    mbw75 = 4,
+    mbw100 = 5,
+};
 
 pub fn encodeImpl(b: *runtime.Encoder, v: *const EUTRA_AllowedMeasBandwidth) runtime.Error!void {
     b.setPath("EUTRA_AllowedMeasBandwidth");
-    try b.encodeEnumerated(v.*, 6);
+    const _int: i64 = @intFromEnum(v.*);
+    try b.encodeEnumerated(_int, 6);
 }
 
 pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!EUTRA_AllowedMeasBandwidth {
     try b.enter();
     defer b.leave();
     b.setPath("EUTRA_AllowedMeasBandwidth");
-    return try b.decodeEnumerated(6);
+    const _raw = try b.decodeEnumerated(6);
+    return switch (_raw) {
+        0 => .mbw6,
+        1 => .mbw15,
+        2 => .mbw25,
+        3 => .mbw50,
+        4 => .mbw75,
+        5 => .mbw100,
+        else => return b.fail(error.InvalidEnum),
+    };
 }
 
 pub fn validateImpl(v: *const EUTRA_AllowedMeasBandwidth) runtime.Error!void { _ = v; }

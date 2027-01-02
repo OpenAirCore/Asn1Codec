@@ -3,6 +3,7 @@
 const std = @import("std");
 const runtime = @import("zigruntime");
 const root = @import("root.zig");
+const internal = @import("_internal.zig");
 
 // SupportedTAList is a SEQUENCE OF type
 pub const SupportedTAList = []root.SupportedTAItem;
@@ -11,7 +12,7 @@ pub fn encodeImpl(b: *runtime.Encoder, v: *const SupportedTAList) runtime.Error!
     b.setPath("SupportedTAList");
     try runtime.encodeList(b, root.SupportedTAItem, v.*, 1, root.maxnoofTACs, false, struct {
         fn item(enc: *runtime.Encoder, item_val: *const root.SupportedTAItem) runtime.Error!void {
-            try root.encode_SupportedTAItem(enc, &item_val.*);
+            try internal.encode_SupportedTAItem(enc, &item_val.*);
         }
     }.item);
 }
@@ -22,7 +23,7 @@ pub fn decodeImpl(b: *runtime.Decoder) runtime.Error!SupportedTAList {
     b.setPath("SupportedTAList");
     return try runtime.decodeList(b, root.SupportedTAItem, 1, root.maxnoofTACs, false, struct {
         fn item(dec: *runtime.Decoder) runtime.Error!root.SupportedTAItem {
-            return try root.decode_SupportedTAItem(dec);
+            return try internal.decode_SupportedTAItem(dec);
         }
     }.item);
 }
